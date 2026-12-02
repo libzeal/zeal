@@ -24,6 +24,11 @@ public final class ObjectFormatter {
 
     /**
      * Formats an object as a string.
+     * <p>
+     * If the resulting string is longer than 10,000 characters, the string is
+     * abbreviated using an ellipsis. This abbreviation is made to ensure that
+     * excessive strings are capped and do not populate log messages or the
+     * heap.
      *
      * @param o
      *         The object to format.
