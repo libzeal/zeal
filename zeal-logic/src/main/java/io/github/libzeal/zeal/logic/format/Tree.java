@@ -1,20 +1,12 @@
 package io.github.libzeal.zeal.logic.format;
 
-import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
-import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 import static java.util.Objects.requireNonNull;
 
@@ -24,12 +16,14 @@ record Tree(List<Tree.Entry> entries) implements Section {
     static final String DECIDED_BY = "Decided by";
     private static final String INDENT = "    ";
     private static final String MARKER_ARROW = "  <-- ";
+    private static final String SKIPPED_PREFIX = "[-] ";
+    private static final String SKIPPED_SUFFIX = " (skipped)";
 
     Tree {
         entries = List.copyOf(entries);
     }
 
-    sealed interface Entry permits Node, SkippedNode {
+    sealed interface Entry permits Node, SkippedNode, Hidden {
         int depth();
     }
 
@@ -48,104 +42,16 @@ record Tree(List<Tree.Entry> entries) implements Section {
         }
     }
 
+    // A run of consecutive siblings that are not shown
+    record Hidden(int depth, int passed, int failed, int skipped) implements Entry {
+
+        int count() {
+            return passed + failed + skipped;
+        }
+    }
+
     static Tree of(final Evaluation root, final List<Cause.Trace> traces, final DisplayNames names) {
-
-        final List<Entry> entries = new ArrayList<>();
-
-        addEvaluation(root, 0, markersOf(root, traces), names, entries);
-
-        return new Tree(entries);
-    }
-
-    private static Map<Evaluation, String> markersOf(final Evaluation root, final List<Cause.Trace> traces) {
-
-        // An identity map is used so that the root causes are keyed by
-        // identity rather than according to equals(), which might match for
-        // Evaluations with the same field values, like two Tautologies. This
-        // is critical when marking the exact instance that is a root cause
-        // during formatting, since the comparison will be done by identity,
-        // not by field comparisons.
-        //
-        // This map also reduces lookup to O(1) rather than O(n) for a List. A
-        // HashMap is not used because it relies on equals() and hashCode() to
-        // compare, requiring a CompoundEvaluation to hash its entire tree.
-        final Map<Evaluation, String> markers = new IdentityHashMap<>();
-
-        for (int i = 0; i < traces.size(); i++) {
-
-            final Evaluation rootCause = traces.get(i).rootCause();
-
-            // The root is never marked, since its result is already shown on
-            // its own line and, when it fails, it is explained under the root
-            // cause heading
-            if (rootCause != root) {
-                markers.putIfAbsent(rootCause, markerOf(root, traces.size(), i + 1));
-            }
-        }
-
-        return markers;
-    }
-
-    private static String markerOf(final Evaluation root, final int rootCauseCount, final int number) {
-
-        if (root.isTrue()) {
-            return DECIDED_BY;
-        }
-        else if (rootCauseCount == 1) {
-            return ROOT_CAUSE;
-        }
-        else {
-            return ROOT_CAUSE + " " + number;
-        }
-    }
-
-    private static void addEvaluation(
-            final Evaluation evaluation, final int depth, final Map<Evaluation, String> markers,
-            final DisplayNames names, final List<Entry> entries
-    ) {
-
-        entries.add(new Node(
-                depth,
-                evaluation.isTrue(),
-                names.nameOf(evaluation),
-                evaluation.duration(),
-                markers.get(evaluation)
-        ));
-
-        if (evaluation instanceof final CompoundEvaluation compound) {
-
-            final List<SkippableEvaluation> children = compound.children();
-            final List<String> childNames = DisplayNames.ofChildren(compound);
-
-            for (int i = 0; i < children.size(); i++) {
-                switch (children.get(i)) {
-                    case Evaluated(Evaluation evaluated) ->
-                            addEvaluation(evaluated, depth + 1, markers, names, entries);
-                    case Skipped skipped ->
-                            addSkipped(skipped.expression(), childNames.get(i), depth + 1, entries);
-                }
-            }
-        }
-    }
-
-    private static void addSkipped(
-            final Expression expression, final String name,
-            final int depth, final List<Entry> entries
-    ) {
-
-        entries.add(new SkippedNode(depth, name));
-
-        if (expression instanceof final CompoundExpression compound) {
-
-            final List<Expression> children = compound.children();
-            final List<String> childNames = DisplayNames.numbered(
-                    children.stream().map(Expression::name).toList()
-            );
-
-            for (int i = 0; i < children.size(); i++) {
-                addSkipped(children.get(i), childNames.get(i), depth + 1, entries);
-            }
-        }
+        return new Tree(TreePlanner.plan(root, traces, names));
     }
 
     @Override
@@ -156,25 +62,69 @@ record Tree(List<Tree.Entry> entries) implements Section {
         lines.add("Evaluation:");
 
         for (final Entry entry : entries) {
-            lines.add(INDENT.repeat(entry.depth()) + line(entry));
+
+            final String indent = indentOf(entry.depth());
+
+            lines.add(indent + switch (entry) {
+                case Node node -> nodeLine(node, indent.length());
+                case SkippedNode skipped -> skippedLine(skipped, indent.length());
+                case Hidden hidden -> hiddenLine(hidden);
+            });
         }
 
         return lines;
     }
 
-    private static String line(final Entry entry) {
-        return switch (entry) {
-            case Node node -> nodeLine(node);
-            case SkippedNode skipped -> "[-] " + skipped.name() + " (skipped)";
-        };
+    // Indentation stops growing at a fixed depth, so that deep trees stay
+    // within the line width. Deeper entries are tagged with how many levels
+    // they are below that depth (e.g., +2).
+    private static String indentOf(final int depth) {
+
+        if (depth <= FormatLimits.MAX_INDENT_DEPTH) {
+            return INDENT.repeat(depth);
+        }
+
+        return INDENT.repeat(FormatLimits.MAX_INDENT_DEPTH) + "+" + (depth - FormatLimits.MAX_INDENT_DEPTH) + " ";
     }
 
-    private static String nodeLine(final Node node) {
+    private static String nodeLine(final Node node, final int indentWidth) {
 
-        final String line = (node.isTrue() ? "[T] " : "[F] ") +
-                node.name() +
-                " (" + DurationFormatter.format(node.duration()) + ")";
+        final String status = node.isTrue() ? "[T] " : "[F] ";
+        final String suffix = " (" + DurationFormatter.format(node.duration()) + ")" +
+                (node.marker() == null ? "" : MARKER_ARROW + node.marker());
 
-        return node.marker() == null ? line : line + MARKER_ARROW + node.marker();
+        return status + fitName(node.name(), indentWidth + status.length() + suffix.length()) + suffix;
+    }
+
+    private static String skippedLine(final SkippedNode skipped, final int indentWidth) {
+
+        final int usedWidth = indentWidth + SKIPPED_PREFIX.length() + SKIPPED_SUFFIX.length();
+
+        return SKIPPED_PREFIX + fitName(skipped.name(), usedWidth) + SKIPPED_SUFFIX;
+    }
+
+    // The name is the only part of a line that is shortened, so that the
+    // result, timing, and marker are always shown
+    private static String fitName(final String name, final int usedWidth) {
+        return TextLayout.fit(name, Math.max(FormatLimits.MIN_TREE_NAME_WIDTH, FormatLimits.MAX_LINE_WIDTH - usedWidth));
+    }
+
+    private static String hiddenLine(final Hidden hidden) {
+
+        final List<String> results = new ArrayList<>();
+
+        if (hidden.passed() > 0) {
+            results.add(hidden.passed() + " passed");
+        }
+
+        if (hidden.failed() > 0) {
+            results.add(hidden.failed() + " failed");
+        }
+
+        if (hidden.skipped() > 0) {
+            results.add(hidden.skipped() + " skipped");
+        }
+
+        return TextLayout.caption(TextLayout.count(hidden.count()) + " more: " + String.join(", ", results));
     }
 }

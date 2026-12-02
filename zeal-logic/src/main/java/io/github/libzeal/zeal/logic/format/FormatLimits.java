@@ -34,6 +34,13 @@ final class FormatLimits {
     static final int CAUSE_TRACE_ENDS = 2;
     static final int MIN_TRACE_NAME_WIDTH = 10;
 
+    // ---- Evaluation tree ----------------------------------------------------
+
+    static final int MAX_TREE_CHILDREN = 10;
+    static final int MAX_TREE_LINES = 200;
+    static final int MAX_INDENT_DEPTH = 10;
+    static final int MIN_TREE_NAME_WIDTH = 10;
+
     private FormatLimits() {
     }
 }

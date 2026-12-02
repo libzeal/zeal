@@ -2,12 +2,15 @@ package io.github.libzeal.zeal.logic.format;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.format.Tree.Hidden;
 import io.github.libzeal.zeal.logic.format.Tree.Node;
 import io.github.libzeal.zeal.logic.format.Tree.SkippedNode;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.failingParentWithRootCauses;
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.withoutDurations;
@@ -159,6 +162,132 @@ class TreeTest {
                         "    [F] a #2",
                 formatted(or("OR", a, a).evaluate())
         );
+    }
+
+    // ------------------------------------------------------------------------
+    // Rendering of limits
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenHiddenEntry_whenLines_thenCountAndNonZeroResultsShown() {
+
+        final Tree tree = new Tree(List.of(
+                new Hidden(1, 1, 3, 2),
+                new Hidden(1, 0, 5, 0)
+        ));
+
+        assertEquals(
+                List.of("Evaluation:", "    (+6 more: 1 passed, 3 failed, 2 skipped)", "    (+5 more: 5 failed)"),
+                tree.lines()
+        );
+    }
+
+    @Test
+    void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
+
+        final Tree tree = new Tree(List.of(new Node(12, false, "a", Duration.ofMillis(1), null)));
+
+        assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", tree.lines().getLast());
+    }
+
+    @Test
+    void givenLongName_whenLines_thenNameShortenedAndTimingAndMarkerKept() {
+
+        final Tree tree = new Tree(List.of(new Node(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE)));
+
+        final String line = tree.lines().getLast();
+
+        assertEquals(120, line.length());
+        assertTrue(line.endsWith("n... (1ms)  <-- Root cause"), line);
+    }
+
+    @Test
+    void givenLongSkippedName_whenLines_thenNameShortenedAndSkippedKept() {
+
+        final String line = new Tree(List.of(new SkippedNode(1, "n".repeat(300)))).lines().getLast();
+
+        assertEquals(120, line.length());
+        assertTrue(line.endsWith("n... (skipped)"), line);
+    }
+
+    // ------------------------------------------------------------------------
+    // Limits of evaluated expressions
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenMoreChildrenThanLimit_whenFormatted_thenRemainderCounted() {
+
+        final Expression[] children = IntStream.rangeClosed(1, 15).mapToObj(i -> f("a" + i)).toArray(Expression[]::new);
+
+        final String tree = formatted(or("OR", children).evaluate());
+
+        assertTrue(tree.contains("    [F] a10\n    (+5 more: 5 failed)"), tree);
+        assertFalse(tree.contains("a11"), tree);
+    }
+
+    @Test
+    void givenRootCauseBeyondChildLimit_whenFormatted_thenRootCauseStillShown() {
+
+        final List<Expression> children = new ArrayList<>(
+                IntStream.rangeClosed(1, 12).mapToObj(i -> t("t" + i)).toList()
+        );
+        children.add(f("x"));
+        children.add(t("y1"));
+        children.add(t("y2"));
+
+        final String tree = formatted(and("AND", children.toArray(Expression[]::new)).evaluate());
+
+        assertTrue(tree.endsWith(
+                "    [T] t10\n" +
+                        "    (+2 more: 2 passed)\n" +
+                        "    [F] x  <-- Root cause\n" +
+                        "    (+2 more: 2 skipped)"
+        ), tree);
+    }
+
+    @Test
+    void givenMoreEvaluationsThanLineLimit_whenOf_thenNodesLimitedAndRemainderCounted() {
+
+        final Evaluation evaluation = or("OR", repeat(10, () ->
+                or("OR", repeat(10, () ->
+                        or("OR", repeat(10, () -> f("f")))
+                ))
+        )).evaluate();
+
+        final List<Tree.Entry> entries = treeOf(evaluation).entries();
+
+        assertTrue(entries.stream().filter(Node.class::isInstance).count() <= FormatLimits.MAX_TREE_LINES);
+        assertTrue(entries.stream().anyMatch(Hidden.class::isInstance));
+    }
+
+    @Test
+    void givenUnmarkedCompoundBelowIndentLimit_whenOf_thenChildrenCounted() {
+
+        final List<Tree.Entry> entries = treeOf(orChain(12).evaluate()).entries();
+
+        assertEquals(new Hidden(11, 0, 2, 0), entries.getLast());
+    }
+
+    @Test
+    void givenRootCauseBelowIndentLimit_whenFormatted_thenRootCauseShownWithDepthTag() {
+
+        final String tree = formatted(andChain(12).evaluate());
+
+        assertTrue(tree.endsWith(" ".repeat(40) + "+2 [F] leaf  <-- Root cause"), tree);
+    }
+
+    private static Expression[] repeat(final int count, final java.util.function.Supplier<Expression> expression) {
+        return IntStream.range(0, count).mapToObj(i -> expression.get()).toArray(Expression[]::new);
+    }
+
+    // OR(f, OR(f, ... OR(f, leaf))), which fails without a single root cause
+    private static Expression orChain(final int depth) {
+        return depth == 0 ? f("leaf") : or("OR" + depth, f("f" + depth), orChain(depth - 1));
+    }
+
+    // AND(t, AND(t, ... AND(t, leaf))), whose root cause is the deepest leaf
+    private static Expression andChain(final int depth) {
+        return depth == 0 ? f("leaf") : and("AND" + depth, t("t" + depth), andChain(depth - 1));
     }
 
     private static Tree treeOf(final Evaluation evaluation) {
