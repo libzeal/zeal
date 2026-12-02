@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
 import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 
 /**
@@ -392,7 +393,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     public StringValue matches(final String regex) {
         return append(
                 expression(s -> s.matches(regex))
-                        .name("matches[" + regex + "]")
+                        .name("matches[" + abbreviate(regex) + "]")
                         .expected("matches[" + regex + "]")
                         .build()
         );
@@ -409,7 +410,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     public StringValue doesNotMatch(final String regex) {
         return append(
                 expression(s -> !s.matches(regex))
-                        .name("doesNotMatch[" + regex + "]")
+                        .name("doesNotMatch[" + abbreviate(regex) + "]")
                         .expected("not[matches[" + regex + "]]")
                         .build()
         );
@@ -426,7 +427,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     public StringValue isCaseInsensitiveEqualTo(final @Nullable String other) {
         return append(
                 expression(s -> s.equalsIgnoreCase(other))
-                        .name("caseInsensitiveEqualTo[" + stringify(other) + "]")
+                        .name("caseInsensitiveEqualTo[" + abbreviate(other) + "]")
                         .expected(stringify(other))
                         .build()
         );

@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
 import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 import static io.github.libzeal.zeal.logic.unary.Conditions.equalTo;
 import static io.github.libzeal.zeal.logic.unary.Conditions.exactly;
@@ -70,7 +71,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The subject of the value.
      */
     protected BaseValue(final @Nullable T subject) {
-        this(subject, "Object[" + stringify(subject) + "] value");
+        this(subject, "Object[" + abbreviate(subject) + "] value");
     }
 
     /**
@@ -82,7 +83,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The name of the value.
      */
     protected BaseValue(final @Nullable T subject, final String name) {
-        this.name = requireNonNull(name) + ": " + stringify(subject);
+        this.name = requireNonNull(name) + ": " + abbreviate(subject);
         this.subject = subject;
         this.chain = new UnaryExpressionChain<>();
     }
@@ -336,7 +337,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     public E isNotExactly(final @Nullable Object other) {
         return append(
                 nullableExpression(s -> s != other)
-                        .name("isNotExactly[" + stringify(other) + "]")
+                        .name("isNotExactly[" + abbreviate(other) + "]")
                         .expected("not[" + stringify(other) + "]")
                         .hint(context -> context.ifPassedOrElse(
                                 "Actual is not identical to " + other + " (using !=)",
@@ -367,7 +368,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     public E isEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
         return append(
                 comparableEquals(other, comparator)
-                        .name("isEqualTo[" + stringify(other) + ", comparator: " + stringify(comparator) + "]")
+                        .name("isEqualTo[" + abbreviate(other) + ", comparator: " + abbreviate(comparator) + "]")
                         .expected(stringify(other))
                         .build()
         );
@@ -391,11 +392,11 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     public E isNotEqualTo(final @Nullable Object other) {
         return append(
                 nullableExpression(s -> !Objects.deepEquals(s, other))
-                        .name("isNotEqualTo[" + stringify(other) + "]")
+                        .name("isNotEqualTo[" + abbreviate(other) + "]")
                         .expected("not[" + stringify(other) + "]")
                         .hint(context -> context.ifPassedOrElse(
-                                "Actual is not equal to " + stringify(other) + " (using !subject.equals(" + stringify(other) + "))",
-                                "Actual should not be equal to " + stringify(other) + " (using !subject.equals(" + stringify(other) + "))"
+                                "Actual is not equal to " + abbreviate(other) + " (using !subject.equals(" + abbreviate(other) + "))",
+                                "Actual should not be equal to " + abbreviate(other) + " (using !subject.equals(" + abbreviate(other) + "))"
                         ))
                         .build()
         );
@@ -405,7 +406,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     public E isNotEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
         return append(
                 comparableNotEquals(other, comparator)
-                        .name("isNotEqualTo[" + stringify(other) + ", comparator: " + stringify(comparator) + "]")
+                        .name("isNotEqualTo[" + abbreviate(other) + ", comparator: " + abbreviate(comparator) + "]")
                         .expected(stringify(other))
                         .build()
         );
@@ -451,12 +452,12 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     public E toStringIs(final @Nullable String expected) {
         return append(
                 expression(s -> s.toString().equals(expected))
-                        .name("toString().equals(" + stringify(expected) + ")")
+                        .name("toString().equals(" + abbreviate(expected) + ")")
                         .expected(stringify(expected))
                         .actual(context -> String.valueOf(context.subject()))
                         .hint(context -> context.ifPassedOrElse(
-                                "Subject's toString() value equals " + stringify(expected) + " (using subject.toString().equals(" + stringify(expected) + "))",
-                                "Subject's toString() value should equal " + stringify(expected) + " (using subject.toString().equals(" + stringify(expected) + "))"
+                                "Subject's toString() value equals " + abbreviate(expected) + " (using subject.toString().equals(" + abbreviate(expected) + "))",
+                                "Subject's toString() value should equal " + abbreviate(expected) + " (using subject.toString().equals(" + abbreviate(expected) + "))"
                         ))
                         .build()
         );
@@ -466,12 +467,12 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     public E toStringIsNot(final @Nullable String expected) {
         return append(
                 expression(s -> !s.toString().equals(expected))
-                        .name("not[toString().equals(" + stringify(expected) + ")]")
+                        .name("not[toString().equals(" + abbreviate(expected) + ")]")
                         .expected("not[" + stringify(expected) + "]")
                         .actual(context -> String.valueOf(context.subject()))
                         .hint(context -> context.ifPassedOrElse(
-                                "Subject's toString() value does not equal " + stringify(expected) + " (using !subject.toString().equals(" + stringify(expected) + "))",
-                                "Subject's toString() value should not equal " + stringify(expected) + " (using !subject.toString().equals(" + stringify(expected) + "))"
+                                "Subject's toString() value does not equal " + abbreviate(expected) + " (using !subject.toString().equals(" + abbreviate(expected) + "))",
+                                "Subject's toString() value should not equal " + abbreviate(expected) + " (using !subject.toString().equals(" + abbreviate(expected) + "))"
                         ))
                         .build()
         );

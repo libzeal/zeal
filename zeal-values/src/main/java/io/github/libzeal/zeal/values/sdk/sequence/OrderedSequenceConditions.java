@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.values.sdk.StandardRationales;
 import io.github.libzeal.zeal.values.sdk.StandardRationales.Operators;
 import org.jspecify.annotations.Nullable;
 
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
 import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withValue;
@@ -76,7 +77,7 @@ public final class OrderedSequenceConditions {
     }
 
     private static <T extends @Nullable Object> String lastIndexOfName(final @Nullable T desired) {
-        return "lastIndexOf[" + stringify(desired) + "]";
+        return "lastIndexOf[" + abbreviate(desired) + "]";
     }
 
     /**

@@ -26,7 +26,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isLessThan[" + ObjectFormatter.stringify(value) + "]",
+                        "isLessThan[" + ObjectFormatter.abbreviate(value) + "]",
                         "< " + value,
                         n -> value != null && operations.lt(n, value)
                 )
@@ -38,7 +38,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isGreaterThan[" + ObjectFormatter.stringify(value) + "]",
+                        "isGreaterThan[" + ObjectFormatter.abbreviate(value) + "]",
                         "> " + value,
                         n -> value != null && operations.gt(n, value)
                 )
@@ -50,7 +50,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isLessThanOrEqualTo[" + ObjectFormatter.stringify(value) + "]",
+                        "isLessThanOrEqualTo[" + ObjectFormatter.abbreviate(value) + "]",
                         "<= " + value,
                         n -> value != null && operations.lte(n, value)
                 )
@@ -62,7 +62,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isGreaterThanOrEqualTo[" + ObjectFormatter.stringify(value) + "]",
+                        "isGreaterThanOrEqualTo[" + ObjectFormatter.abbreviate(value) + "]",
                         ">= " + value,
                         n -> value != null && operations.gte(n, value)
                 )

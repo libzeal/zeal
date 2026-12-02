@@ -3,16 +3,16 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviateElements;
 import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 import static java.util.Objects.requireNonNull;
 
@@ -99,19 +99,19 @@ public final class Conditions {
     }
 
     static <T> String exactlyName(final @Nullable T desired) {
-        return "isExactly[" + stringify(desired) + "]";
+        return "isExactly[" + abbreviate(desired) + "]";
     }
 
     static <T> String exactlyHint(final @Nullable T desired) {
-        return "Actual should be identical to " + stringify(desired) + " (using ==)";
+        return "Actual should be identical to " + abbreviate(desired) + " (using ==)";
     }
 
     static <T> String exactlyPassedHint(final @Nullable T desired) {
-        return "Actual is identical to " + stringify(desired) + " (using ==)";
+        return "Actual is identical to " + abbreviate(desired) + " (using ==)";
     }
 
     static <T> String exactlyNegatedHint(final @Nullable T desired) {
-        return "Actual should not be identical to " + stringify(desired) + " (using ==)";
+        return "Actual should not be identical to " + abbreviate(desired) + " (using ==)";
     }
 
     /**
@@ -138,7 +138,7 @@ public final class Conditions {
     }
 
     static <T> String equalToName(final @Nullable T desired) {
-        return "isEqualTo[" + stringify(desired) + "]";
+        return "isEqualTo[" + abbreviate(desired) + "]";
     }
 
     static <T> String equalToNegatedExpected(final @Nullable T desired) {
@@ -146,15 +146,15 @@ public final class Conditions {
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
-        return "Actual should be equal to " + stringify(desired) + " (using subject.equals(" + stringify(desired) + "))";
+        return "Actual should be equal to " + abbreviate(desired) + " (using subject.equals(" + abbreviate(desired) + "))";
     }
 
     static <T> String equalToPassedHint(final @Nullable T desired) {
-        return "Actual is equal to " + stringify(desired) + " (using subject.equals(" + stringify(desired) + "))";
+        return "Actual is equal to " + abbreviate(desired) + " (using subject.equals(" + abbreviate(desired) + "))";
     }
 
     static <T> String equalToNegatedHint(final @Nullable T desired) {
-        return "Actual should not be equal to " + stringify(desired) + " (using subject.equals(" + stringify(desired) + "))";
+        return "Actual should not be equal to " + abbreviate(desired) + " (using subject.equals(" + abbreviate(desired) + "))";
     }
 
     /**
@@ -426,17 +426,11 @@ public final class Conditions {
     }
 
     static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return stringify(subject) + " should be one of " + stringifyAll(values);
+        return abbreviate(subject) + " should be one of " + abbreviateElements(values);
     }
 
     static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return stringify(subject) + " should not be one of " + stringifyAll(values);
-    }
-
-    private static String stringifyAll(final List<?> values) {
-        return values.stream()
-                .map(ObjectFormatter::stringify)
-                .collect(Collectors.joining(", ", "[", "]"));
+        return abbreviate(subject) + " should not be one of " + abbreviateElements(values);
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

@@ -5,7 +5,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
+
 
 /**
  * A standard set of rationales used by value during evaluation.
@@ -181,7 +182,7 @@ public final class StandardRationales {
          * @return The formatted name and value.
          */
         public static String withValue(final String name, final @Nullable Object value) {
-            return name + "[" + stringify(value) + "]";
+            return name + "[" + abbreviate(value) + "]";
         }
 
         /**
@@ -235,7 +236,7 @@ public final class StandardRationales {
                 final Object key,
                 final @Nullable Object value
         ) {
-            return name + "[" + key + "=" + stringify(value) + "]";
+            return name + "[" + key + "=" + abbreviate(value) + "]";
         }
 
         /**
@@ -262,8 +263,8 @@ public final class StandardRationales {
                 final @Nullable Object value2
         ) {
             return name + "["
-                    + key1 + "=" + stringify(value1) + ", "
-                    + key2 + "=" + stringify(value2) + "]";
+                    + key1 + "=" + abbreviate(value1) + ", "
+                    + key2 + "=" + abbreviate(value2) + "]";
         }
     }
 
@@ -320,10 +321,10 @@ public final class StandardRationales {
     public static <T> String needleInHaystackHint(final int index, final @Nullable T element) {
 
         if (index != -1) {
-            return "'" + stringify(element) + "' found at index " + index;
+            return "'" + abbreviate(element) + "' found at index " + index;
         }
         else {
-            return "Value does not include '" + stringify(element) + "'";
+            return "Value does not include '" + abbreviate(element) + "'";
         }
     }
 }

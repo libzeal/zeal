@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
 import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 import static java.util.Objects.requireNonNull;
 
@@ -216,8 +217,8 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     private record OutOfOrder<T>(int index, T current, T next) {
 
         String describe(final String comparison) {
-            return "Element " + stringify(current) + " at index " + index + " is " + comparison + " than element " +
-                    stringify(next) + " at index " + (index + 1);
+            return "Element " + abbreviate(current) + " at index " + index + " is " + comparison + " than element " +
+                    abbreviate(next) + " at index " + (index + 1);
         }
     }
 }
