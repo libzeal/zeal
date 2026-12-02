@@ -147,14 +147,14 @@ class ObjectFormatterTest {
 
     @Test
     void givenShortList_whenAbbreviateElements_thenAllElementsShown() {
-        assertEquals("[OPEN, (null)]", ObjectFormatter.abbreviateElements(Arrays.asList("OPEN", null)));
+        assertEquals("[OPEN, (null)]", ObjectFormatter.abbreviateAll(Arrays.asList("OPEN", null)));
     }
 
     @Test
     void givenTenElements_whenAbbreviateElements_thenAllElementsShown() {
         assertEquals(
                 "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
-                ObjectFormatter.abbreviateElements(IntStream.rangeClosed(1, 10).boxed().toList())
+                ObjectFormatter.abbreviateAll(IntStream.rangeClosed(1, 10).boxed().toList())
         );
     }
 
@@ -162,7 +162,7 @@ class ObjectFormatterTest {
     void givenMoreThanTenElements_whenAbbreviateElements_thenRemainderCounted() {
         assertEquals(
                 "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...] (+40 more)",
-                ObjectFormatter.abbreviateElements(IntStream.rangeClosed(1, 50).boxed().toList())
+                ObjectFormatter.abbreviateAll(IntStream.rangeClosed(1, 50).boxed().toList())
         );
     }
 
@@ -170,7 +170,7 @@ class ObjectFormatterTest {
     void givenLongElements_whenAbbreviateElements_thenEachElementShortened() {
         assertEquals(
                 "[" + "z".repeat(47) + "..., b]",
-                ObjectFormatter.abbreviateElements(List.of("z".repeat(80), "b"))
+                ObjectFormatter.abbreviateAll(List.of("z".repeat(80), "b"))
         );
     }
 
@@ -202,19 +202,5 @@ class ObjectFormatterTest {
         array[0] = array;
 
         assertDoesNotThrow(() -> ObjectFormatter.abbreviate(array));
-    }
-
-    // ------------------------------------------------------------------------
-    // ObjectFormatter#shorten
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenNestedOpenBrackets_whenShorten_thenAllClosedInnermostFirst() {
-        assertEquals("a[b{c(d...)}]", ObjectFormatter.shorten("a[b{c(defghijklmnop)}]", 13));
-    }
-
-    @Test
-    void givenClosedBracketsBeforeCut_whenShorten_thenOnlyOpenBracketsClosed() {
-        assertEquals("[a] [b, ...]", ObjectFormatter.shorten("[a] [b, c, d, e, f, g]", 12));
     }
 }

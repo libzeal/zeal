@@ -13,12 +13,7 @@ import io.github.libzeal.zeal.logic.format.Tree.Hidden;
 import io.github.libzeal.zeal.logic.format.Tree.Node;
 import io.github.libzeal.zeal.logic.format.Tree.SkippedNode;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 // Decides which evaluations in a tree are shown. Marked evaluations (root
 // causes, the evaluations that decided a passing result, and the path to them)
@@ -28,57 +23,64 @@ import java.util.Set;
 // hidden siblings is replaced by a single line counting them.
 final class TreePlanner {
 
-    private final Map<Evaluation, String> markers;
-    private final Set<Evaluation> marked;
+    // The markers and marked evaluations are keyed by identity rather than
+    // according to equals(), which might match for Evaluations with the same
+    // field values, like two Tautologies. This is critical when marking the
+    // exact instance that is a root cause, since the comparison is done by
+    // identity, not by field comparisons.
+    //
+    // Identity also reduces lookup to O(1) rather than O(n) for a List. A
+    // HashMap is not used because it relies on equals() and hashCode() to
+    // compare, requiring a CompoundEvaluation to hash its entire tree.
+    private final Map<Evaluation, String> markers = new IdentityHashMap<>();
+    private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
     private final DisplayNames names;
     private final List<Entry> entries = new ArrayList<>();
     private int remainingLines = FormatLimits.MAX_TREE_LINES;
 
-    private TreePlanner(final Map<Evaluation, String> markers, final Set<Evaluation> marked, final DisplayNames names) {
-        this.markers = markers;
-        this.marked = marked;
+    private TreePlanner(final DisplayNames names) {
         this.names = names;
     }
 
-    static List<Entry> plan(final Evaluation root, final List<Cause.Trace> traces, final DisplayNames names) {
+    static List<Entry> plan(
+            final Evaluation root,
+            final List<Cause.Trace> traces,
+            final DisplayNames names
+    ) {
 
-        final TreePlanner planner = new TreePlanner(markersOf(root, traces), markedOf(traces), names);
+        final TreePlanner planner = new TreePlanner(names);
 
+        planner.mark(root, traces);
         planner.addEvaluation(root, 0);
 
         return planner.entries;
     }
 
-    private static Map<Evaluation, String> markersOf(final Evaluation root, final List<Cause.Trace> traces) {
-
-        // An identity map is used so that the root causes are keyed by
-        // identity rather than according to equals(), which might match for
-        // Evaluations with the same field values, like two Tautologies. This
-        // is critical when marking the exact instance that is a root cause
-        // during formatting, since the comparison will be done by identity,
-        // not by field comparisons.
-        //
-        // This map also reduces lookup to O(1) rather than O(n) for a List. A
-        // HashMap is not used because it relies on equals() and hashCode() to
-        // compare, requiring a CompoundEvaluation to hash its entire tree.
-        final Map<Evaluation, String> markers = new IdentityHashMap<>();
+    // Marks every evaluation on a cause trace (from the root down to the root
+    // cause), and labels each root cause
+    private void mark(final Evaluation root, final List<Cause.Trace> traces) {
 
         for (int i = 0; i < traces.size(); i++) {
 
-            final Evaluation rootCause = traces.get(i).rootCause();
+            final Cause.Trace trace = traces.get(i);
+            final Evaluation rootCause = trace.rootCause();
 
-            // The root is never marked, since its result is already shown on
+            marked.addAll(trace.evaluations());
+
+            // The root is never labeled, since its result is already shown on
             // its own line and, when it fails, it is explained under the root
             // cause heading
             if (rootCause != root) {
                 markers.putIfAbsent(rootCause, markerOf(root, traces.size(), i + 1));
             }
         }
-
-        return markers;
     }
 
-    private static String markerOf(final Evaluation root, final int rootCauseCount, final int number) {
+    private static String markerOf(
+            final Evaluation root,
+            final int rootCauseCount,
+            final int number
+    ) {
 
         if (root.isTrue()) {
             return Tree.DECIDED_BY;
@@ -89,19 +91,6 @@ final class TreePlanner {
         else {
             return Tree.ROOT_CAUSE + " " + number;
         }
-    }
-
-    // Every evaluation on a cause trace, from the root down to the root cause,
-    // keyed by identity for the same reasons as the markers
-    private static Set<Evaluation> markedOf(final List<Cause.Trace> traces) {
-
-        final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
-
-        for (final Cause.Trace trace : traces) {
-            marked.addAll(trace.evaluations());
-        }
-
-        return marked;
     }
 
     private void addEvaluation(final Evaluation evaluation, final int depth) {
@@ -124,7 +113,7 @@ final class TreePlanner {
         final List<SkippableEvaluation> children = compound.children();
         final List<String> childNames = DisplayNames.ofChildren(compound);
         final boolean expandsUnmarked = marked.contains(compound) || depth < FormatLimits.MAX_INDENT_DEPTH;
-        final HiddenRun hidden = new HiddenRun();
+        Hidden hidden = Hidden.none(depth + 1);
         int shown = 0;
 
         for (int i = 0; i < children.size(); i++) {
@@ -133,7 +122,7 @@ final class TreePlanner {
             final boolean isMarked = isMarked(child);
 
             if (!isMarked && !canShow(expandsUnmarked, shown)) {
-                hidden.add(child);
+                hidden = withChild(hidden, child);
                 continue;
             }
 
@@ -143,19 +132,32 @@ final class TreePlanner {
                 shown++;
             }
 
-            hidden.flush(depth + 1);
+            hidden = addHidden(hidden);
 
             switch (child) {
-                case Evaluated(Evaluation evaluation) -> addEvaluation(evaluation, depth + 1);
-                case Skipped skipped -> addSkipped(skipped.expression(), childNames.get(i), depth + 1);
+                case Evaluated(Evaluation evaluation) ->
+                        addEvaluation(evaluation, depth + 1);
+                case Skipped skipped ->
+                        addSkipped(skipped.expression(), childNames.get(i), depth + 1);
             }
         }
 
-        hidden.flush(depth + 1);
+        addHidden(hidden);
+    }
+
+    private static Hidden withChild(final Hidden hidden, final SkippableEvaluation child) {
+        return switch (child) {
+            case Evaluated(Evaluation evaluation) when evaluation.isTrue() ->
+                    hidden.withPassed();
+            case Evaluated ignored -> hidden.withFailed();
+            case Skipped ignored -> hidden.withSkipped();
+        };
     }
 
     private boolean isMarked(final SkippableEvaluation child) {
-        return child instanceof Evaluated(Evaluation evaluation) && marked.contains(evaluation);
+        return child instanceof Evaluated(
+                Evaluation evaluation
+        ) && marked.contains(evaluation);
     }
 
     private void addSkipped(final Expression expression, final String name, final int depth) {
@@ -169,21 +171,21 @@ final class TreePlanner {
                     children.stream().map(Expression::name).toList()
             );
             final boolean expands = depth < FormatLimits.MAX_INDENT_DEPTH;
-            final HiddenRun hidden = new HiddenRun();
+            Hidden hidden = Hidden.none(depth + 1);
             int shown = 0;
 
             for (int i = 0; i < children.size(); i++) {
                 if (canShow(expands, shown)) {
-                    hidden.flush(depth + 1);
+                    hidden = addHidden(hidden);
                     shown++;
                     addSkipped(children.get(i), childNames.get(i), depth + 1);
                 }
                 else {
-                    hidden.addSkipped();
+                    hidden = hidden.withSkipped();
                 }
             }
 
-            hidden.flush(depth + 1);
+            addHidden(hidden);
         }
     }
 
@@ -196,35 +198,14 @@ final class TreePlanner {
         remainingLines--;
     }
 
-    // Counts a run of consecutive hidden siblings, which is added as a single
-    // line when the run ends
-    private final class HiddenRun {
+    // Ends a run of hidden siblings, adding it as a single line if it hid any,
+    // and starts a new, empty run
+    private Hidden addHidden(final Hidden hidden) {
 
-        private int passed;
-        private int failed;
-        private int skipped;
-
-        void add(final SkippableEvaluation child) {
-            switch (child) {
-                case Evaluated(Evaluation evaluation) when evaluation.isTrue() -> passed++;
-                case Evaluated ignored -> failed++;
-                case Skipped ignored -> skipped++;
-            }
+        if (hidden.count() > 0) {
+            add(hidden);
         }
 
-        void addSkipped() {
-            skipped++;
-        }
-
-        void flush(final int depth) {
-
-            if (passed + failed + skipped > 0) {
-                TreePlanner.this.add(new Hidden(depth, passed, failed, skipped));
-            }
-
-            passed = 0;
-            failed = 0;
-            skipped = 0;
-        }
+        return Hidden.none(hidden.depth());
     }
 }

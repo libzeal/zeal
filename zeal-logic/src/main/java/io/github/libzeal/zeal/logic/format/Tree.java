@@ -45,8 +45,24 @@ record Tree(List<Tree.Entry> entries) implements Section {
     // A run of consecutive siblings that are not shown
     record Hidden(int depth, int passed, int failed, int skipped) implements Entry {
 
+        static Hidden none(final int depth) {
+            return new Hidden(depth, 0, 0, 0);
+        }
+
         int count() {
             return passed + failed + skipped;
+        }
+
+        Hidden withPassed() {
+            return new Hidden(depth, passed + 1, failed, skipped);
+        }
+
+        Hidden withFailed() {
+            return new Hidden(depth, passed, failed + 1, skipped);
+        }
+
+        Hidden withSkipped() {
+            return new Hidden(depth, passed, failed, skipped + 1);
         }
     }
 

@@ -1,14 +1,17 @@
 package io.github.libzeal.zeal.logic.format;
 
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
-
+// Fits text within a width, by escaping, shortening, and wrapping it
 final class TextLayout {
 
-    private static final String ELLIPSIS = "...";
-    private static final String CAPTION_SEPARATOR = ", ";
+    static final String ELLIPSIS = "...";
+    private static final String FIELD_SEPARATOR = ", ";
 
     private TextLayout() {
     }
@@ -24,13 +27,21 @@ final class TextLayout {
         }
     }
 
+    static String escape(final String text) {
+        return text.replace("\r", "\\r")
+                .replace("\n", "\\n")
+                .replace("\t", "\\t");
+    }
+
+    // ---- Single lines -------------------------------------------------------
+
     // Names and lines are cut at the end, so that the ellipsis always marks
     // where text was left out. Brackets are not closed, since a name is made
     // of values that may already be shortened, and closing its brackets could
     // make a shortened name look whole.
     static String fit(final String text, final int width) {
 
-        final String escaped = ObjectFormatter.escape(text);
+        final String escaped = escape(text);
 
         if (escaped.length() <= width) {
             return escaped;
@@ -41,12 +52,103 @@ final class TextLayout {
 
     // Values are cut after their last whole field, with open brackets closed
     static String fitValue(final String text, final int width) {
-        return ObjectFormatter.shorten(ObjectFormatter.escape(text), width);
+        return shorten(escape(text), width);
     }
+
+    static String shorten(final String text, final int max) {
+
+        if (text.length() <= max) {
+            return text;
+        }
+
+        final String atBoundary = shortenAtBoundary(text, max);
+
+        return atBoundary != null ? atBoundary : shortenAnywhere(text, max);
+    }
+
+    // Cuts after the last whole field (ending before a ", "), such as
+    // Order[id=2, status=OPEN, ...], so that no field is cut in half
+    private static @Nullable String shortenAtBoundary(final String text, final int max) {
+
+        int boundary = text.lastIndexOf(FIELD_SEPARATOR, max);
+
+        while (boundary > 0) {
+
+            final String prefix = text.substring(0, boundary);
+            final String shortened = prefix + FIELD_SEPARATOR + ELLIPSIS + closersOf(prefix);
+
+            if (shortened.length() <= max) {
+                return shortened;
+            }
+
+            boundary = text.lastIndexOf(FIELD_SEPARATOR, boundary - 1);
+        }
+
+        return null;
+    }
+
+    private static String shortenAnywhere(final String text, final int max) {
+
+        for (int end = max - ELLIPSIS.length(); end > 0; end--) {
+
+            final String prefix = cut(text, end);
+            final String shortened = prefix + ELLIPSIS + closersOf(prefix);
+
+            if (shortened.length() <= max) {
+                return shortened;
+            }
+        }
+
+        return ELLIPSIS;
+    }
+
+    private static String closersOf(final String prefix) {
+
+        final Deque<Character> closers = new ArrayDeque<>();
+
+        for (int i = 0; i < prefix.length(); i++) {
+            switch (prefix.charAt(i)) {
+                case '[' -> closers.push(']');
+                case '(' -> closers.push(')');
+                case '{' -> closers.push('}');
+                case ']', ')', '}' -> {
+                    if (!closers.isEmpty() && closers.peek() == prefix.charAt(i)) {
+                        closers.pop();
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+
+        final StringBuilder builder = new StringBuilder();
+
+        while (!closers.isEmpty()) {
+            builder.append(closers.pop());
+        }
+
+        return builder.toString();
+    }
+
+    // Avoids splitting a surrogate pair or an escape sequence (such as \n).
+    // At least one character is always kept, so that wrapping always makes
+    // progress.
+    static String cut(final String text, final int end) {
+
+        int safeEnd = end;
+
+        if (safeEnd > 1 && (Character.isHighSurrogate(text.charAt(safeEnd - 1)) || text.charAt(safeEnd - 1) == '\\')) {
+            safeEnd--;
+        }
+
+        return text.substring(0, safeEnd);
+    }
+
+    // ---- Multiple lines -----------------------------------------------------
 
     static Wrapped wrap(final String text, final int width, final int maxLines) {
 
-        final String escaped = ObjectFormatter.escape(text);
+        final String escaped = escape(text);
         final List<String> lines = new ArrayList<>();
         int start = 0;
 
@@ -102,67 +204,53 @@ final class TextLayout {
         return end < text.length() && text.charAt(end) == ' ' ? end + 1 : end;
     }
 
-    // Avoids splitting a surrogate pair or an escape sequence (such as \n)
-    private static String cut(final String text, final int end) {
+    // ---- Cause traces -------------------------------------------------------
 
-        int safeEnd = end;
+    static String fitTrace(final List<String> names, final String separator, final int width, final int ends) {
 
-        if (safeEnd > 1 && (Character.isHighSurrogate(text.charAt(safeEnd - 1)) || text.charAt(safeEnd - 1) == '\\')) {
-            safeEnd--;
-        }
-
-        return text.substring(0, safeEnd);
-    }
-
-    static String fitTrace(final List<String> names, final String separator, final int width, final int keptAtEachEnd) {
-
-        final String joined = ObjectFormatter.escape(String.join(separator, names));
+        final List<String> escaped = names.stream().map(TextLayout::escape).toList();
+        final List<String> kept = escaped.size() > 2 * ends ? withoutMiddle(escaped, ends) : escaped;
+        final String joined = String.join(separator, kept);
 
         if (joined.length() <= width) {
             return joined;
         }
 
-        // The middle of the trace is left out, keeping the start (where the
-        // evaluation began) and the end (the root cause)
-        final List<String> start = names.size() > 2 * keptAtEachEnd ? names.subList(0, keptAtEachEnd) : names;
-        final List<String> end = names.size() > 2 * keptAtEachEnd ?
-                names.subList(names.size() - keptAtEachEnd, names.size()) :
-                List.of();
-        final String marker = end.isEmpty() ? "" : ELLIPSIS + " " + caption(count(names.size() - 2 * keptAtEachEnd));
-
-        final List<String> kept = new ArrayList<>(start);
-
-        if (!marker.isEmpty()) {
-            kept.add(marker);
-        }
-
-        kept.addAll(end);
-
-        final String elided = ObjectFormatter.escape(String.join(separator, kept));
-
-        if (elided.length() <= width) {
-            return elided;
-        }
-
-        // If the trace is still too long, the long names are shortened to
-        // share the remaining width, rather than shortening the end of the
-        // trace, which would cut off the root cause. Names shorter than an
-        // equal share are kept whole, leaving more width for the others.
-        final List<Integer> nameWidths = kept.stream()
-                .filter(name -> !name.equals(marker))
-                .map(name -> ObjectFormatter.escape(name).length())
-                .toList();
-        final int available = width - separator.length() * (kept.size() - 1) - marker.length();
-        final int share = available / nameWidths.size();
-        final int shortWidth = nameWidths.stream().filter(w -> w <= share).mapToInt(Integer::intValue).sum();
-        final long longCount = nameWidths.stream().filter(w -> w > share).count();
-        final int longWidth = Math.max(FormatLimits.MIN_TRACE_NAME_WIDTH, (int) ((available - shortWidth) / Math.max(1, longCount)));
-        final List<String> shortened = kept.stream()
-                .map(name -> name.equals(marker) ? name : fit(name, longWidth))
-                .toList();
-
-        return fit(String.join(separator, shortened), width);
+        return fit(String.join(separator, shareWidth(kept, separator, width)), width);
     }
+
+    // Keeps the start of the trace (where the evaluation began) and the end
+    // (the root cause), counting the names left out between them
+    private static List<String> withoutMiddle(final List<String> names, final int ends) {
+
+        final List<String> kept = new ArrayList<>(names.subList(0, ends));
+
+        kept.add(ELLIPSIS + " " + caption(count(names.size() - 2 * ends)));
+        kept.addAll(names.subList(names.size() - ends, names.size()));
+
+        return kept;
+    }
+
+    // Shortens the long names to share the width, rather than shortening the
+    // end of the trace, which would cut off the root cause. Names shorter than
+    // an equal share are kept whole, leaving more width for the others.
+    private static List<String> shareWidth(final List<String> names, final String separator, final int width) {
+
+        final int available = width - separator.length() * (names.size() - 1);
+        final int share = available / names.size();
+        final int shortWidth = names.stream().mapToInt(String::length).filter(length -> length <= share).sum();
+        final long longCount = names.stream().filter(name -> name.length() > share).count();
+        final int longWidth = Math.max(
+                FormatLimits.MIN_TRACE_NAME_WIDTH,
+                (int) ((available - shortWidth) / Math.max(1, longCount))
+        );
+
+        return names.stream()
+                .map(name -> fit(name, longWidth))
+                .toList();
+    }
+
+    // ---- Counts -------------------------------------------------------------
 
     static String count(final int count) {
         return "+" + count;
@@ -172,12 +260,7 @@ final class TextLayout {
         return count(count) + " " + (count == 1 ? singular : plural);
     }
 
-    static String caption(final String... parts) {
-
-        for (final String part : parts) {
-            requireNonNull(part);
-        }
-
-        return "(" + String.join(CAPTION_SEPARATOR, parts) + ")";
+    static String caption(final String text) {
+        return "(" + text + ")";
     }
 }

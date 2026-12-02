@@ -13,7 +13,6 @@ import java.util.*;
 public final class ObjectFormatter {
 
     private static final int MAX_ABBREVIATED_DEPTH = 3;
-    private static final String ELLIPSIS = "...";
     private static final String SEPARATOR = ", ";
 
     private ObjectFormatter() {
@@ -51,7 +50,7 @@ public final class ObjectFormatter {
         // Protects against values with very large string representations
         // filling memory and output
         if (text.length() > FormatLimits.MAX_STRINGIFIED_LENGTH) {
-            return cut(text, FormatLimits.MAX_STRINGIFIED_LENGTH - ELLIPSIS.length()) + ELLIPSIS;
+            return TextLayout.cut(text, FormatLimits.MAX_STRINGIFIED_LENGTH - TextLayout.ELLIPSIS.length()) + TextLayout.ELLIPSIS;
         }
 
         return text;
@@ -74,7 +73,7 @@ public final class ObjectFormatter {
      * {@link Collection}s are not iterated, since iterating may be expensive or
      * have side effects. Instead, their {@link Object#toString()} values are
      * shortened. To abbreviate each element of a collection, use
-     * {@link #abbreviateElements(Collection)}.
+     * {@link #abbreviateAll(Collection)}.
      *
      * @param o
      *         The object to format.
@@ -106,8 +105,8 @@ public final class ObjectFormatter {
      * @throws NullPointerException
      *         The supplied collection is {@code null}.
      */
-    public static String abbreviateElements(final Collection<?> elements) {
-        return abbreviateElements(elements.iterator(), elements.size(), 0);
+    public static String abbreviateAll(final Collection<?> elements) {
+        return abbreviateAll(elements.iterator(), elements.size(), 0);
     }
 
     private static String abbreviate(final @Nullable Object o, final int depth) {
@@ -118,22 +117,22 @@ public final class ObjectFormatter {
         // have side effects (such as with lazy or single-use collections), so
         // their own string representations are shortened instead.
         if (depth < MAX_ABBREVIATED_DEPTH && o != null && o.getClass().isArray()) {
-            return abbreviateElements(arrayIterator(o), Array.getLength(o), depth);
+            return abbreviateAll(arrayIterator(o), Array.getLength(o), depth);
         }
 
-        return shorten(escape(stringify(o)), FormatLimits.MAX_ABBREVIATED_LENGTH);
+        return TextLayout.fitValue(stringify(o), FormatLimits.MAX_ABBREVIATED_LENGTH);
     }
 
-    private static String abbreviateElements(final Iterator<?> elements, final int size, final int depth) {
+    private static String abbreviateAll(final Iterator<?> elements, final int size, final int depth) {
 
         final StringJoiner joiner = new StringJoiner(SEPARATOR, "[", "]");
 
         for (int i = 0; i < FormatLimits.MAX_ABBREVIATED_ELEMENTS && elements.hasNext(); i++) {
-            joiner.add(shorten(abbreviate(elements.next(), depth + 1), FormatLimits.MAX_ABBREVIATED_LENGTH));
+            joiner.add(TextLayout.shorten(abbreviate(elements.next(), depth + 1), FormatLimits.MAX_ABBREVIATED_LENGTH));
         }
 
         if (size > FormatLimits.MAX_ABBREVIATED_ELEMENTS) {
-            joiner.add(ELLIPSIS);
+            joiner.add(TextLayout.ELLIPSIS);
             return joiner + " " + TextLayout.caption(TextLayout.count(size - FormatLimits.MAX_ABBREVIATED_ELEMENTS) + " more");
         }
 
@@ -150,98 +149,5 @@ public final class ObjectFormatter {
         }
 
         return elements.iterator();
-    }
-
-    static String escape(final String text) {
-        return text.replace("\r", "\\r")
-                .replace("\n", "\\n")
-                .replace("\t", "\\t");
-    }
-
-    static String shorten(final String text, final int max) {
-
-        if (text.length() <= max) {
-            return text;
-        }
-
-        final String atBoundary = shortenAtBoundary(text, max);
-
-        return atBoundary != null ? atBoundary : shortenAnywhere(text, max);
-    }
-
-    // Cuts after the last whole field (ending before a ", "), such as
-    // Order[id=2, status=OPEN, ...], so that no field is cut in half
-    private static @Nullable String shortenAtBoundary(final String text, final int max) {
-
-        int boundary = text.lastIndexOf(SEPARATOR, max);
-
-        while (boundary > 0) {
-
-            final String prefix = text.substring(0, boundary);
-            final String shortened = prefix + SEPARATOR + ELLIPSIS + closersOf(prefix);
-
-            if (shortened.length() <= max) {
-                return shortened;
-            }
-
-            boundary = text.lastIndexOf(SEPARATOR, boundary - 1);
-        }
-
-        return null;
-    }
-
-    private static String shortenAnywhere(final String text, final int max) {
-
-        for (int end = max - ELLIPSIS.length(); end > 0; end--) {
-
-            final String prefix = cut(text, end);
-            final String shortened = prefix + ELLIPSIS + closersOf(prefix);
-
-            if (shortened.length() <= max) {
-                return shortened;
-            }
-        }
-
-        return ELLIPSIS;
-    }
-
-    // Avoids splitting a surrogate pair or an escape sequence (such as \n)
-    private static String cut(final String text, final int end) {
-
-        int safeEnd = end;
-
-        if (safeEnd > 0 && (Character.isHighSurrogate(text.charAt(safeEnd - 1)) || text.charAt(safeEnd - 1) == '\\')) {
-            safeEnd--;
-        }
-
-        return text.substring(0, safeEnd);
-    }
-
-    private static String closersOf(final String prefix) {
-
-        final Deque<Character> closers = new ArrayDeque<>();
-
-        for (int i = 0; i < prefix.length(); i++) {
-            switch (prefix.charAt(i)) {
-                case '[' -> closers.push(']');
-                case '(' -> closers.push(')');
-                case '{' -> closers.push('}');
-                case ']', ')', '}' -> {
-                    if (!closers.isEmpty() && closers.peek() == prefix.charAt(i)) {
-                        closers.pop();
-                    }
-                }
-                default -> {
-                }
-            }
-        }
-
-        final StringBuilder builder = new StringBuilder();
-
-        while (!closers.isEmpty()) {
-            builder.append(closers.pop());
-        }
-
-        return builder.toString();
     }
 }

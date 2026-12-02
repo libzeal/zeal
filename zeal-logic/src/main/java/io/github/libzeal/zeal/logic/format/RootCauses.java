@@ -28,7 +28,7 @@ record RootCauses(List<RootCause> listed, int total) implements Section {
 
         final List<String> lines = new ArrayList<>();
 
-        if (total == 1 && listed.size() == 1) {
+        if (total == 1) {
             lines.add("Root Cause:");
             lines.addAll(listed.getFirst().lines(SINGLE_INDENT, SINGLE_INDENT));
         }

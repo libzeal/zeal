@@ -157,7 +157,31 @@ class TextLayoutTest {
     }
 
     @Test
-    void givenParts_whenCaption_thenJoinedInParentheses() {
-        assertEquals("(+240 characters, +7 diffs)", TextLayout.caption("+240 characters", "+7 diffs"));
+    void givenText_whenCaption_thenInParentheses() {
+        assertEquals("(+240 characters)", TextLayout.caption("+240 characters"));
+    }
+
+    // ------------------------------------------------------------------------
+    // TextLayout#shorten and TextLayout#escape
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNestedOpenBrackets_whenShorten_thenAllClosedInnermostFirst() {
+        assertEquals("a[b{c(d...)}]", TextLayout.shorten("a[b{c(defghijklmnop)}]", 13));
+    }
+
+    @Test
+    void givenClosedBracketsBeforeCut_whenShorten_thenOnlyOpenBracketsClosed() {
+        assertEquals("[a] [b, ...]", TextLayout.shorten("[a] [b, c, d, e, f, g]", 12));
+    }
+
+    @Test
+    void givenControlCharacters_whenEscape_thenEscaped() {
+        assertEquals("a\\nb\\r\\nc\\td", TextLayout.escape("a\nb\r\nc\td"));
+    }
+
+    @Test
+    void givenEscapedText_whenEscape_thenUnchanged() {
+        assertEquals("a\\nb", TextLayout.escape("a\\nb"));
     }
 }

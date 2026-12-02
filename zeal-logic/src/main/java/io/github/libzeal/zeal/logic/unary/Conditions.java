@@ -11,9 +11,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviateElements;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ObjectFormatter.*;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -426,11 +424,11 @@ public final class Conditions {
     }
 
     static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should be one of " + abbreviateElements(values);
+        return abbreviate(subject) + " should be one of " + abbreviateAll(values);
     }
 
     static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should not be one of " + abbreviateElements(values);
+        return abbreviate(subject) + " should not be one of " + abbreviateAll(values);
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(
