@@ -131,6 +131,7 @@ public final class Conditions {
                 .nullable()
                 .name(equalToName(desired))
                 .expected(stringify(desired))
+                .negatedExpected(equalToNegatedExpected(desired))
                 .hint(context -> context.ifPassedOrElse(equalToPassedHint(desired), equalToHint(desired)))
                 .negatedHint(equalToNegatedHint(desired))
                 .build();
@@ -138,6 +139,10 @@ public final class Conditions {
 
     static <T> String equalToName(final @Nullable T desired) {
         return "isEqualTo[" + stringify(desired) + "]";
+    }
+
+    static <T> String equalToNegatedExpected(final @Nullable T desired) {
+        return "anything except " + stringify(desired);
     }
 
     static <T> String equalToHint(final @Nullable T desired) {

@@ -248,6 +248,14 @@ class ConditionsTest {
     }
 
     @Test
+    void givenValue_whenEqualTo_thenNegatedExpectedIsAnythingExcept() {
+
+        final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate();
+
+        assertEquals("anything except CLOSED", evaluation.rationale().negatedExpected());
+    }
+
+    @Test
     void givenValue_whenEqualTo_thenNegatedHintIsShouldNotBeEqual() {
 
         final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate();

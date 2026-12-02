@@ -36,6 +36,9 @@ public final class SimpleEvaluationFormatter implements EvaluationFormatter {
         final List<Cause.Trace> traces = evaluation.cause().traces();
         final Map<Evaluation, String> names = displayNamesOf(evaluation);
 
+        builder.append(summaryOf(evaluation, traces, names))
+                .append("\n\n");
+
         if (!evaluation.isTrue()) {
             appendRootCauses(traces, names, builder);
         }
@@ -44,6 +47,37 @@ public final class SimpleEvaluationFormatter implements EvaluationFormatter {
         appendEvaluation(evaluation, markersOf(evaluation, traces), names, 0, builder);
 
         return builder.toString().trim();
+    }
+
+    private static String summaryOf(
+            final Evaluation evaluation,
+            final List<Cause.Trace> traces,
+            final Map<Evaluation, String> names
+    ) {
+
+        if (evaluation.isTrue()) {
+            return names.get(evaluation) + " passed";
+        }
+        else if (traces.isEmpty()) {
+            return names.get(evaluation) + " failed";
+        }
+
+        final String summary = rootCauseSummaryOf(traces.getFirst(), names);
+
+        if (traces.size() > 1) {
+            return traces.size() + " root causes; first: " + summary;
+        }
+
+        return summary;
+    }
+
+    private static String rootCauseSummaryOf(final Cause.Trace trace, final Map<Evaluation, String> names) {
+
+        final Evaluation rootCause = trace.rootCause();
+        final Rationale rationale = rootCause.rationale();
+        final String expected = trace.isNegated() ? rationale.negatedExpected() : rationale.expected();
+
+        return names.get(rootCause) + " failed: expected " + expected + ", actual " + rationale.actual();
     }
 
     private static void appendRootCauses(

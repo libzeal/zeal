@@ -45,7 +45,8 @@ class SimpleEvaluationFormatterTest {
         final Rationale rationale = new SimpleRationale("someExpected", "someActual", "someHint");
         final Evaluation evaluation = new TerminalEvaluation(true, name, rationale, elapsedTime);
 
-        final String expected = EVALUATION_HEADING +
+        final String expected = name + " passed\n\n" +
+                EVALUATION_HEADING +
                 "[T] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
         final String result = formatter.format(evaluation);
@@ -62,6 +63,7 @@ class SimpleEvaluationFormatterTest {
         final Evaluation evaluation = new TerminalEvaluation(false, name, rationale, elapsedTime);
 
         final String expected =
+                name + " failed: expected someExpected, actual someActual\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + name + "\n" +
                         "  Expected    : " + rationale.expected() + "\n" +
@@ -91,6 +93,7 @@ class SimpleEvaluationFormatterTest {
         final Evaluation parentEvaluation = parent(parentElapsedTime, DirectCause.of(childEvaluation), childEvaluation);
 
         final String expected =
+                "child failed: expected someExpectedChild, actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + childEvaluation.name() + "\n" +
                         "  Expected    : " + childRationale.expected() + "\n" +
@@ -121,6 +124,7 @@ class SimpleEvaluationFormatterTest {
         final Evaluation parentEvaluation = parent(parentElapsedTime, DirectCause.of(childEvaluation), childEvaluation);
 
         final String expected =
+                "child failed: expected not[someExpectedChild], actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + childEvaluation.name() + "\n" +
                         "  Expected    : " + childRationale.negatedExpected() + "\n" +
@@ -153,6 +157,7 @@ class SimpleEvaluationFormatterTest {
         );
 
         final String expected =
+                "2 root causes; first: first failed: expected firstExpected, actual firstActual\n\n" +
                 "Root Causes (2):\n" +
                         "1. Expression  : first\n" +
                         "   Expected    : firstExpected\n" +
@@ -224,6 +229,7 @@ class SimpleEvaluationFormatterTest {
         );
 
         final String expected =
+                "decider failed: expected someExpected, actual someActual\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : decider\n" +
                         "  Expected    : someExpected\n" +
@@ -252,6 +258,7 @@ class SimpleEvaluationFormatterTest {
         );
 
         final String expected =
+                "decider failed: expected someExpected, actual someActual\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : decider\n" +
                         "  Expected    : someExpected\n" +
@@ -470,6 +477,49 @@ class SimpleEvaluationFormatterTest {
         assertEquals(expected, rootCausesOf(formatter.format(evaluation)));
     }
 
+    @Test
+    void givenPassingCompound_whenFormat_thenSummaryIsPassed() {
+
+        final Evaluation evaluation = or("OR", f("a"), t("b")).evaluate();
+
+        assertEquals("OR passed", summaryOf(formatter.format(evaluation)));
+    }
+
+    @Test
+    void givenFailingNestedEvaluation_whenFormat_thenSummaryNamesRootCause() {
+
+        final Evaluation evaluation = and("AND", t("a"), f("b")).evaluate();
+
+        assertEquals("b failed: expected true, actual false", summaryOf(formatter.format(evaluation)));
+    }
+
+    @Test
+    void givenFailingCompoundRootCause_whenFormat_thenSummaryUsesCompoundRationale() {
+
+        final Evaluation evaluation = or("OR", f("a"), f("b")).evaluate();
+
+        assertEquals(
+                "OR failed: expected at least one passes, actual 0 passed, 2 failed",
+                summaryOf(formatter.format(evaluation))
+        );
+    }
+
+    @Test
+    void givenNegatedRootCause_whenFormat_thenSummaryUsesNegatedExpected() {
+
+        final Evaluation evaluation = not("NOT", t("a")).evaluate();
+
+        assertEquals("a failed: expected not[true], actual true", summaryOf(formatter.format(evaluation)));
+    }
+
+    @Test
+    void givenDuplicateRootCause_whenFormat_thenSummaryUsesDisplayName() {
+
+        final Evaluation evaluation = and("AND", t("a"), f("a")).evaluate();
+
+        assertEquals("a #2 failed: expected true, actual false", summaryOf(formatter.format(evaluation)));
+    }
+
     // The evaluation tree, without the elapsed times (which vary between runs)
     private static String treeOf(final String formatted) {
         return formatted.substring(formatted.indexOf(EVALUATION_HEADING) + EVALUATION_HEADING.length())
@@ -478,7 +528,11 @@ class SimpleEvaluationFormatterTest {
 
     // Only the root causes are compared, since the evaluation tree includes elapsed times that vary between runs
     private static String rootCausesOf(final String formatted) {
-        return formatted.substring(0, formatted.indexOf("\n" + EVALUATION_HEADING));
+        return formatted.substring(formatted.indexOf("\n\n") + 2, formatted.indexOf("\n" + EVALUATION_HEADING));
+    }
+
+    private static String summaryOf(final String formatted) {
+        return formatted.substring(0, formatted.indexOf("\n"));
     }
 
     private static Evaluation failingParentWithRootCauses(final int count) {
