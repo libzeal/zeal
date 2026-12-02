@@ -19,9 +19,6 @@ record RootCause(
 
     private static final String FIELD_FORMAT = "%-11s : %s";
     private static final String TRACE_SEPARATOR = " -> ";
-    private static final int VALUE_WIDTH = 100;
-    private static final int MAX_VALUE_LINES = 5;
-    private static final int TRACE_ENDS = 2;
 
     RootCause {
         requireNonNull(expression);
@@ -59,7 +56,7 @@ record RootCause(
 
         final List<String> lines = new ArrayList<>();
 
-        lines.add(firstLinePrefix + field("Expression", TextLayout.fit(expression, VALUE_WIDTH)));
+        lines.add(firstLinePrefix + field("Expression", TextLayout.fit(expression, FormatLimits.VALUE_COLUMN_WIDTH)));
         addWrapped(prefix, "Expected", expected, lines);
         addWrapped(prefix, "Actual", actual, lines);
 
@@ -67,7 +64,7 @@ record RootCause(
             addWrapped(prefix, "Hint", hint, lines);
         }
 
-        lines.add(prefix + field("Cause trace", TextLayout.fitTrace(trace, TRACE_SEPARATOR, VALUE_WIDTH, TRACE_ENDS)));
+        lines.add(prefix + field("Cause trace", TextLayout.fitTrace(trace, TRACE_SEPARATOR, FormatLimits.VALUE_COLUMN_WIDTH, FormatLimits.CAUSE_TRACE_ENDS)));
 
         return lines;
     }
@@ -79,7 +76,7 @@ record RootCause(
             final List<String> lines
     ) {
 
-        final TextLayout.Wrapped wrapped = TextLayout.wrap(value, VALUE_WIDTH, MAX_VALUE_LINES);
+        final TextLayout.Wrapped wrapped = TextLayout.wrap(value, FormatLimits.VALUE_COLUMN_WIDTH, FormatLimits.MAX_VALUE_LINES);
         final String continuation = prefix + " ".repeat(field(key, "").length());
 
         lines.add(prefix + field(key, wrapped.lines().getFirst()));

@@ -15,9 +15,6 @@ record Summary(
         int rootCauseCount
 ) implements Section {
 
-    private static final int MAX_LINE_WIDTH = 120;
-    private static final int MAX_NAME_WIDTH = 40;
-    private static final int MIN_VALUE_WIDTH = 10;
     private static final String FAILED_EXPECTED = " failed: expected ";
     private static final String ACTUAL = ", actual ";
 
@@ -47,25 +44,25 @@ record Summary(
     private String line() {
 
         if (passed) {
-            return TextLayout.fit(name + " passed", MAX_LINE_WIDTH);
+            return TextLayout.fit(name + " passed", FormatLimits.MAX_LINE_WIDTH);
         }
         else if (firstRootCause == null) {
-            return TextLayout.fit(name + " failed", MAX_LINE_WIDTH);
+            return TextLayout.fit(name + " failed", FormatLimits.MAX_LINE_WIDTH);
         }
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
-        final String rootCauseName = TextLayout.fit(firstRootCause.expression(), MAX_NAME_WIDTH);
+        final String rootCauseName = TextLayout.fit(firstRootCause.expression(), FormatLimits.MAX_SUMMARY_NAME_WIDTH);
 
         // The expected and actual values share the width left over after the
         // rest of the line, so that the whole summary fits on one line
-        final int remaining = MAX_LINE_WIDTH - prefix.length() - rootCauseName.length() -
+        final int remaining = FormatLimits.MAX_LINE_WIDTH - prefix.length() - rootCauseName.length() -
                 FAILED_EXPECTED.length() - ACTUAL.length();
-        final int valueWidth = Math.max(MIN_VALUE_WIDTH, remaining / 2);
+        final int valueWidth = Math.max(FormatLimits.MIN_SUMMARY_VALUE_WIDTH, remaining / 2);
 
         final String line = prefix + rootCauseName +
                 FAILED_EXPECTED + TextLayout.fitValue(firstRootCause.expected(), valueWidth) +
                 ACTUAL + TextLayout.fitValue(firstRootCause.actual(), valueWidth);
 
-        return TextLayout.fit(line, MAX_LINE_WIDTH);
+        return TextLayout.fit(line, FormatLimits.MAX_LINE_WIDTH);
     }
 }

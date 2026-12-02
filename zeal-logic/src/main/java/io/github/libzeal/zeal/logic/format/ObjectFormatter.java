@@ -12,9 +12,6 @@ import java.util.*;
  */
 public final class ObjectFormatter {
 
-    private static final int MAX_LENGTH = 10_000;
-    private static final int MAX_ABBREVIATED_LENGTH = 50;
-    private static final int MAX_ABBREVIATED_ELEMENTS = 10;
     private static final int MAX_ABBREVIATED_DEPTH = 3;
     private static final String ELLIPSIS = "...";
     private static final String SEPARATOR = ", ";
@@ -53,8 +50,8 @@ public final class ObjectFormatter {
 
         // Protects against values with very large string representations
         // filling memory and output
-        if (text.length() > MAX_LENGTH) {
-            return cut(text, MAX_LENGTH - ELLIPSIS.length()) + ELLIPSIS;
+        if (text.length() > FormatLimits.MAX_STRINGIFIED_LENGTH) {
+            return cut(text, FormatLimits.MAX_STRINGIFIED_LENGTH - ELLIPSIS.length()) + ELLIPSIS;
         }
 
         return text;
@@ -124,20 +121,20 @@ public final class ObjectFormatter {
             return abbreviateElements(arrayIterator(o), Array.getLength(o), depth);
         }
 
-        return shorten(escape(stringify(o)), MAX_ABBREVIATED_LENGTH);
+        return shorten(escape(stringify(o)), FormatLimits.MAX_ABBREVIATED_LENGTH);
     }
 
     private static String abbreviateElements(final Iterator<?> elements, final int size, final int depth) {
 
         final StringJoiner joiner = new StringJoiner(SEPARATOR, "[", "]");
 
-        for (int i = 0; i < MAX_ABBREVIATED_ELEMENTS && elements.hasNext(); i++) {
-            joiner.add(shorten(abbreviate(elements.next(), depth + 1), MAX_ABBREVIATED_LENGTH));
+        for (int i = 0; i < FormatLimits.MAX_ABBREVIATED_ELEMENTS && elements.hasNext(); i++) {
+            joiner.add(shorten(abbreviate(elements.next(), depth + 1), FormatLimits.MAX_ABBREVIATED_LENGTH));
         }
 
-        if (size > MAX_ABBREVIATED_ELEMENTS) {
+        if (size > FormatLimits.MAX_ABBREVIATED_ELEMENTS) {
             joiner.add(ELLIPSIS);
-            return joiner + " (+" + (size - MAX_ABBREVIATED_ELEMENTS) + " more)";
+            return joiner + " " + TextLayout.caption(TextLayout.count(size - FormatLimits.MAX_ABBREVIATED_ELEMENTS) + " more");
         }
 
         return joiner.toString();
@@ -145,7 +142,7 @@ public final class ObjectFormatter {
 
     private static Iterator<@Nullable Object> arrayIterator(final Object array) {
 
-        final int length = Math.min(Array.getLength(array), MAX_ABBREVIATED_ELEMENTS);
+        final int length = Math.min(Array.getLength(array), FormatLimits.MAX_ABBREVIATED_ELEMENTS);
         final List<@Nullable Object> elements = new ArrayList<>(length);
 
         for (int i = 0; i < length; i++) {

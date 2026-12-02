@@ -9,7 +9,6 @@ final class TextLayout {
 
     private static final String ELLIPSIS = "...";
     private static final String CAPTION_SEPARATOR = ", ";
-    private static final int MIN_TRACE_NAME_WIDTH = 10;
 
     private TextLayout() {
     }
@@ -157,7 +156,7 @@ final class TextLayout {
         final int share = available / nameWidths.size();
         final int shortWidth = nameWidths.stream().filter(w -> w <= share).mapToInt(Integer::intValue).sum();
         final long longCount = nameWidths.stream().filter(w -> w > share).count();
-        final int longWidth = Math.max(MIN_TRACE_NAME_WIDTH, (int) ((available - shortWidth) / Math.max(1, longCount)));
+        final int longWidth = Math.max(FormatLimits.MIN_TRACE_NAME_WIDTH, (int) ((available - shortWidth) / Math.max(1, longCount)));
         final List<String> shortened = kept.stream()
                 .map(name -> name.equals(marker) ? name : fit(name, longWidth))
                 .toList();

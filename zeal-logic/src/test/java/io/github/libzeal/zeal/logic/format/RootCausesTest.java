@@ -55,7 +55,7 @@ class RootCausesTest {
 
         assertEquals("Root Causes (5):", lines.getFirst());
         assertEquals("1. Expression  : e1", lines.get(1));
-        assertEquals("...4 more...", lines.getLast());
+        assertEquals("(+4 more root causes)", lines.getLast());
     }
 
     @Test
@@ -149,7 +149,7 @@ class RootCausesTest {
 
         final RootCauses rootCauses = rootCausesOf(failingParentWithRootCauses(12));
 
-        assertEquals(RootCauses.MAX_LISTED, rootCauses.listed().size());
+        assertEquals(FormatLimits.MAX_LISTED_ROOT_CAUSES, rootCauses.listed().size());
         assertEquals(12, rootCauses.total());
     }
 
@@ -204,7 +204,7 @@ class RootCausesTest {
                         "   Actual      : actual\n" +
                         "   Cause trace : parent -> e9"
         ));
-        assertFalse(result.contains("more..."));
+        assertFalse(result.contains("more root cause"));
     }
 
     @Test
@@ -214,7 +214,7 @@ class RootCausesTest {
 
         assertTrue(result.startsWith("Root Causes (10):\n"));
         assertFalse(result.contains("10."));
-        assertTrue(result.endsWith("   Cause trace : parent -> e9\n...1 more..."));
+        assertTrue(result.endsWith("   Cause trace : parent -> e9\n(+1 more root cause)"));
     }
 
     @Test
@@ -224,7 +224,7 @@ class RootCausesTest {
 
         assertTrue(result.startsWith("Root Causes (102):\n"));
         assertFalse(result.contains("e10"));
-        assertTrue(result.endsWith("   Cause trace : parent -> e9\n...93 more..."));
+        assertTrue(result.endsWith("   Cause trace : parent -> e9\n(+93 more root causes)"));
     }
 
     @Test

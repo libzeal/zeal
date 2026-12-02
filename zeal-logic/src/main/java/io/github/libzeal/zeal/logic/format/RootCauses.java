@@ -7,7 +7,6 @@ import java.util.List;
 
 record RootCauses(List<RootCause> listed, int total) implements Section {
 
-    static final int MAX_LISTED = 9;
     private static final String SINGLE_INDENT = "  ";
 
     RootCauses {
@@ -17,7 +16,7 @@ record RootCauses(List<RootCause> listed, int total) implements Section {
     static RootCauses of(final List<Cause.Trace> traces, final DisplayNames names) {
 
         final List<RootCause> listed = traces.stream()
-                .limit(MAX_LISTED)
+                .limit(FormatLimits.MAX_LISTED_ROOT_CAUSES)
                 .map(trace -> RootCause.of(trace, names))
                 .toList();
 
@@ -58,7 +57,7 @@ record RootCauses(List<RootCause> listed, int total) implements Section {
         }
 
         if (total > listed.size()) {
-            lines.add("..." + (total - listed.size()) + " more...");
+            lines.add(TextLayout.caption(TextLayout.count(total - listed.size(), "more root cause", "more root causes")));
         }
     }
 }
