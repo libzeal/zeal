@@ -19,6 +19,9 @@ record RootCause(
 
     private static final String FIELD_FORMAT = "%-11s : %s";
     private static final String TRACE_SEPARATOR = " -> ";
+    private static final int VALUE_WIDTH = 100;
+    private static final int MAX_VALUE_LINES = 5;
+    private static final int TRACE_ENDS = 2;
 
     RootCause {
         requireNonNull(expression);
@@ -56,17 +59,40 @@ record RootCause(
 
         final List<String> lines = new ArrayList<>();
 
-        lines.add(firstLinePrefix + field("Expression", expression));
-        lines.add(prefix + field("Expected", expected));
-        lines.add(prefix + field("Actual", actual));
+        lines.add(firstLinePrefix + field("Expression", TextLayout.fit(expression, VALUE_WIDTH)));
+        addWrapped(prefix, "Expected", expected, lines);
+        addWrapped(prefix, "Actual", actual, lines);
 
         if (hint != null) {
-            lines.add(prefix + field("Hint", hint));
+            addWrapped(prefix, "Hint", hint, lines);
         }
 
-        lines.add(prefix + field("Cause trace", String.join(TRACE_SEPARATOR, trace)));
+        lines.add(prefix + field("Cause trace", TextLayout.fitTrace(trace, TRACE_SEPARATOR, VALUE_WIDTH, TRACE_ENDS)));
 
         return lines;
+    }
+
+    // Continuation lines (and the caption, if the value was truncated) start
+    // under the value, rather than under the key
+    private static void addWrapped(
+            final String prefix, final String key, final String value,
+            final List<String> lines
+    ) {
+
+        final TextLayout.Wrapped wrapped = TextLayout.wrap(value, VALUE_WIDTH, MAX_VALUE_LINES);
+        final String continuation = prefix + " ".repeat(field(key, "").length());
+
+        lines.add(prefix + field(key, wrapped.lines().getFirst()));
+
+        for (final String line : wrapped.lines().subList(1, wrapped.lines().size())) {
+            lines.add(continuation + line);
+        }
+
+        if (wrapped.isTruncated()) {
+            lines.add(continuation + TextLayout.caption(
+                    TextLayout.count(wrapped.hiddenCharacters(), "character", "characters")
+            ));
+        }
     }
 
     private static String field(final String key, final String value) {

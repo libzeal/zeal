@@ -15,6 +15,12 @@ record Summary(
         int rootCauseCount
 ) implements Section {
 
+    private static final int MAX_LINE_WIDTH = 120;
+    private static final int MAX_NAME_WIDTH = 40;
+    private static final int MIN_VALUE_WIDTH = 10;
+    private static final String FAILED_EXPECTED = " failed: expected ";
+    private static final String ACTUAL = ", actual ";
+
     Summary {
         requireNonNull(name);
     }
@@ -41,20 +47,25 @@ record Summary(
     private String line() {
 
         if (passed) {
-            return name + " passed";
+            return TextLayout.fit(name + " passed", MAX_LINE_WIDTH);
         }
         else if (firstRootCause == null) {
-            return name + " failed";
+            return TextLayout.fit(name + " failed", MAX_LINE_WIDTH);
         }
 
-        final String summary = firstRootCause.expression() +
-                " failed: expected " + firstRootCause.expected() +
-                ", actual " + firstRootCause.actual();
+        final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
+        final String rootCauseName = TextLayout.fit(firstRootCause.expression(), MAX_NAME_WIDTH);
 
-        if (rootCauseCount > 1) {
-            return rootCauseCount + " root causes; first: " + summary;
-        }
+        // The expected and actual values share the width left over after the
+        // rest of the line, so that the whole summary fits on one line
+        final int remaining = MAX_LINE_WIDTH - prefix.length() - rootCauseName.length() -
+                FAILED_EXPECTED.length() - ACTUAL.length();
+        final int valueWidth = Math.max(MIN_VALUE_WIDTH, remaining / 2);
 
-        return summary;
+        final String line = prefix + rootCauseName +
+                FAILED_EXPECTED + TextLayout.fitValue(firstRootCause.expected(), valueWidth) +
+                ACTUAL + TextLayout.fitValue(firstRootCause.actual(), valueWidth);
+
+        return TextLayout.fit(line, MAX_LINE_WIDTH);
     }
 }

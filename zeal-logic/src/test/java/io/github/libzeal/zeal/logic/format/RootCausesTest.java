@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.failingParentWithRootCauses;
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.parent;
@@ -55,6 +56,88 @@ class RootCausesTest {
         assertEquals("Root Causes (5):", lines.getFirst());
         assertEquals("1. Expression  : e1", lines.get(1));
         assertEquals("...4 more...", lines.getLast());
+    }
+
+    @Test
+    void givenLongValue_whenLines_thenWrappedUnderValueColumn() {
+
+        final String expected = ("abcd " .repeat(30)).trim();
+        final RootCause rootCause = new RootCause("e", expected, "actual", null, List.of("e"));
+
+        final List<String> lines = rootCause.lines("  ", "  ");
+
+        assertEquals("  Expected    : " + "abcd ".repeat(19) + "abcd", lines.get(1));
+        assertEquals("                " + "abcd ".repeat(9) + "abcd", lines.get(2));
+        assertEquals("  Actual      : actual", lines.get(3));
+    }
+
+    @Test
+    void givenVeryLongValue_whenLines_thenFiveLinesAndHiddenCharactersCaptioned() {
+
+        final RootCause rootCause = new RootCause("e", "x".repeat(600), "actual", null, List.of("e"));
+
+        final List<String> lines = rootCause.lines("  ", "  ");
+
+        assertEquals("  Expected    : " + "x".repeat(100), lines.get(1));
+        assertEquals("                " + "x".repeat(97) + "...", lines.get(5));
+        assertEquals("                (+103 characters)", lines.get(6));
+        assertEquals("  Actual      : actual", lines.get(7));
+    }
+
+    @Test
+    void givenNumberedRootCause_whenLines_thenContinuationAlignedUnderValueColumn() {
+
+        final RootCause rootCause = new RootCause("e", "x".repeat(150), "actual", null, List.of("e"));
+
+        final List<String> lines = rootCause.lines("1. ", "   ");
+
+        assertEquals("   Expected    : " + "x".repeat(100), lines.get(1));
+        assertEquals("                 " + "x".repeat(50), lines.get(2));
+    }
+
+    @Test
+    void givenValuesWithNewlines_whenLines_thenEscaped() {
+
+        final RootCause rootCause = new RootCause("e", "a\nb", "c\r\nd", "e\tf", List.of("e"));
+
+        final List<String> lines = rootCause.lines("  ", "  ");
+
+        assertEquals("  Expected    : a\\nb", lines.get(1));
+        assertEquals("  Actual      : c\\r\\nd", lines.get(2));
+        assertEquals("  Hint        : e\\tf", lines.get(3));
+    }
+
+    @Test
+    void givenLongExpression_whenLines_thenExpressionShortenedToOneLine() {
+
+        final RootCause rootCause = new RootCause("y".repeat(150), "a", "b", null, List.of("e"));
+
+        assertEquals("  Expression  : " + "y".repeat(97) + "...", rootCause.lines("  ", "  ").getFirst());
+    }
+
+    @Test
+    void givenLongCauseTrace_whenLines_thenMiddleOfTraceLeftOut() {
+
+        final List<String> trace = IntStream.range(0, 30).mapToObj(i -> "step-" + i).toList();
+        final RootCause rootCause = new RootCause("step-29", "a", "b", null, trace);
+
+        assertEquals(
+                "  Cause trace : step-0 -> step-1 -> ... (+26) -> step-28 -> step-29",
+                rootCause.lines("  ", "  ").getLast()
+        );
+    }
+
+    @Test
+    void givenShortTraceWithLongNames_whenLines_thenRootCauseStillShown() {
+
+        final String root = "Object value: Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@...]]";
+        final String rootCause = "isEqualTo[Order[id=2, status=OPEN, ...]]";
+        final RootCause cause = new RootCause(rootCause, "a", "b", null, List.of(root, rootCause));
+
+        final String line = cause.lines("  ", "  ").getLast();
+
+        assertTrue(line.endsWith(" -> " + rootCause), line);
+        assertTrue(line.length() <= "  Cause trace : ".length() + 100, line);
     }
 
     // ------------------------------------------------------------------------

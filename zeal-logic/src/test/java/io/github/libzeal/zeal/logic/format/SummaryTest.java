@@ -79,6 +79,53 @@ class SummaryTest {
         );
     }
 
+    @Test
+    void givenValuesWithNewlines_whenLines_thenEscaped() {
+
+        final RootCause rootCause = new RootCause("bar", "a\nb", "c\nd", null, List.of("bar"));
+
+        assertEquals(
+                List.of("bar failed: expected a\\nb, actual c\\nd"),
+                new Summary("foo", false, rootCause, 1).lines()
+        );
+    }
+
+    @Test
+    void givenLongNameAndValues_whenLines_thenFitsOnOneLineWithBothValues() {
+
+        final RootCause rootCause = new RootCause(
+                "isEqualTo[Order[id=2, status=OPEN, ...]]",
+                "Order[id=2, status=OPEN, customer=Customer[name=Alice Smith, email=alice@example.com]]",
+                "Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@example.com]]",
+                null,
+                List.of("isEqualTo[Order[id=2, status=OPEN, ...]]")
+        );
+
+        assertEquals(
+                List.of("isEqualTo[Order[id=2, status=OPEN, ...]] failed: expected Order[id=2, ...], actual Order[id=1, ...]"),
+                new Summary("foo", false, rootCause, 1).lines()
+        );
+    }
+
+    @Test
+    void givenVeryLongName_whenLines_thenWithinMaxWidth() {
+
+        final RootCause rootCause = new RootCause("n".repeat(300), "v".repeat(300), "w".repeat(300), null, List.of("n"));
+
+        final String line = new Summary("foo", false, rootCause, 12).lines().getFirst();
+
+        assertTrue(line.length() <= 120, line);
+        assertTrue(line.startsWith("12 root causes; first: nnn"), line);
+    }
+
+    @Test
+    void givenVeryLongPassingName_whenLines_thenWithinMaxWidth() {
+
+        final String line = new Summary("n".repeat(300), true, null, 0).lines().getFirst();
+
+        assertEquals("n".repeat(117) + "...", line);
+    }
+
     // ------------------------------------------------------------------------
     // Summary of evaluated expressions
     // ------------------------------------------------------------------------

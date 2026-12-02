@@ -71,7 +71,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The subject of the value.
      */
     protected BaseValue(final @Nullable T subject) {
-        this(subject, "Object[" + abbreviate(subject) + "] value");
+        this(subject, "Object value");
     }
 
     /**
