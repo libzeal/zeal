@@ -1,0 +1,121 @@
+package io.github.libzeal.zeal.logic.format;
+
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class SummaryTest {
+
+    // ------------------------------------------------------------------------
+    // Summary#of
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenPassingEvaluation_whenOf_thenPassedWithoutRootCause() {
+
+        final Evaluation evaluation = or("OR", f("a"), t("b")).evaluate();
+
+        assertEquals(new Summary("OR", true, null, 0), summaryOf(evaluation));
+    }
+
+    @Test
+    void givenFailingNestedEvaluation_whenOf_thenFirstRootCauseIsNestedEvaluation() {
+
+        final Summary summary = summaryOf(and("AND", t("a"), f("b")).evaluate());
+
+        assertFalse(summary.passed());
+        assertEquals(1, summary.rootCauseCount());
+        assertNotNull(summary.firstRootCause());
+        assertEquals("b", summary.firstRootCause().expression());
+    }
+
+    @Test
+    void givenMultipleRootCauses_whenOf_thenCountIncludesEveryRootCause() {
+
+        final Summary summary = summaryOf(FormatFixtures.failingParentWithRootCauses(3));
+
+        assertEquals(3, summary.rootCauseCount());
+        assertNotNull(summary.firstRootCause());
+        assertEquals("e1", summary.firstRootCause().expression());
+    }
+
+    // ------------------------------------------------------------------------
+    // Summary#lines
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenPassed_whenLines_thenPassed() {
+        assertEquals(List.of("foo passed"), new Summary("foo", true, null, 0).lines());
+    }
+
+    @Test
+    void givenFailedWithoutRootCause_whenLines_thenFailed() {
+        assertEquals(List.of("foo failed"), new Summary("foo", false, null, 0).lines());
+    }
+
+    @Test
+    void givenOneRootCause_whenLines_thenRootCauseSummarized() {
+
+        final RootCause rootCause = new RootCause("bar", "OPEN", "CLOSED", null, List.of("foo", "bar"));
+
+        assertEquals(
+                List.of("bar failed: expected OPEN, actual CLOSED"),
+                new Summary("foo", false, rootCause, 1).lines()
+        );
+    }
+
+    @Test
+    void givenMultipleRootCauses_whenLines_thenCountPrecedesFirstRootCause() {
+
+        final RootCause rootCause = new RootCause("bar", "OPEN", "CLOSED", null, List.of("foo", "bar"));
+
+        assertEquals(
+                List.of("3 root causes; first: bar failed: expected OPEN, actual CLOSED"),
+                new Summary("foo", false, rootCause, 3).lines()
+        );
+    }
+
+    // ------------------------------------------------------------------------
+    // Summary of evaluated expressions
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenPassingCompound_whenSummarized_thenSummaryIsPassed() {
+        assertEquals("OR passed", lineOf(or("OR", f("a"), t("b")).evaluate()));
+    }
+
+    @Test
+    void givenFailingNestedEvaluation_whenSummarized_thenSummaryNamesRootCause() {
+        assertEquals("b failed: expected true, actual false", lineOf(and("AND", t("a"), f("b")).evaluate()));
+    }
+
+    @Test
+    void givenFailingCompoundRootCause_whenSummarized_thenSummaryUsesCompoundRationale() {
+        assertEquals(
+                "OR failed: expected at least one passes, actual 0 passed, 2 failed",
+                lineOf(or("OR", f("a"), f("b")).evaluate())
+        );
+    }
+
+    @Test
+    void givenNegatedRootCause_whenSummarized_thenSummaryUsesNegatedExpected() {
+        assertEquals("a failed: expected not[true], actual true", lineOf(not("NOT", t("a")).evaluate()));
+    }
+
+    @Test
+    void givenDuplicateRootCause_whenSummarized_thenSummaryUsesDisplayName() {
+        assertEquals("a #2 failed: expected true, actual false", lineOf(and("AND", t("a"), f("a")).evaluate()));
+    }
+
+    private static Summary summaryOf(final Evaluation evaluation) {
+        return Summary.of(evaluation, evaluation.cause().traces(), DisplayNames.of(evaluation));
+    }
+
+    private static String lineOf(final Evaluation evaluation) {
+        return summaryOf(evaluation).lines().getFirst();
+    }
+}
