@@ -9,8 +9,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 import static java.util.Map.entry;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, Integer>> {
@@ -328,7 +331,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("includesAllKeys")
             .expected("All desired keys in subject")
             .actual("At least one desired key missing in subject")
-            .hint("The following desired keys were not found: " + desired.subList(0, 20).toString().replace("]", ", ...]"))
+            .hint("The following desired keys were not found: " + desired.subList(0, 10).toString().replace("]", ", ...] (+11 more)"))
             .run();
     }
 
@@ -1070,7 +1073,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("allEntriesSatisfy")
             .expected("All entries satisfy condition")
             .actual("At least one entry does not satisfy condition")
-            .hint("The following entries do not satisfy condition: [b=-1]")
+            .hint("The first entry that does not satisfy condition: entry[b=-1]")
             .run();
     }
 
@@ -1095,7 +1098,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyEntrySatisfies")
             .expected("At least one entry satisfies condition")
             .actual("At least one entry satisfies condition")
-            .hint("The following entries satisfy condition: [a=1]")
+            .hint("The first entry that satisfies condition: entry[a=1]")
             .run();
     }
 
@@ -1132,7 +1135,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("noEntrySatisfies")
             .expected("No entries satisfy condition")
             .actual("At least one entry satisfies condition")
-            .hint("The following entries satisfy condition: [b=-1]")
+            .hint("The first entry that satisfies condition: entry[b=-1]")
             .run();
     }
 
@@ -1157,7 +1160,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("allKeysSatisfy")
             .expected("All keys satisfy condition")
             .actual("At least one key does not satisfy condition")
-            .hint("The following keys do not satisfy condition: [bb]")
+            .hint("The first key that does not satisfy condition: bb")
             .run();
     }
 
@@ -1182,8 +1185,31 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("allValuesSatisfy")
             .expected("All values satisfy condition")
             .actual("At least one value does not satisfy condition")
-            .hint("The following values do not satisfy condition: [-1]")
+            .hint("The first value that does not satisfy condition: -1")
             .run();
+    }
+
+    @Test
+    void givenManyValuesDoNotMatch_whenAllValuesSatisfy_thenSearchStopsEarly() {
+
+        final AtomicInteger tests = new AtomicInteger();
+        final Map<String, Integer> subject = new LinkedHashMap<>();
+
+        IntStream.range(0, 100).forEach(i -> subject.put("k" + i, i));
+
+        newTestCase()
+            .subject(subject)
+            .expression(value -> value.allValuesSatisfy(v -> tests.incrementAndGet() < 0))
+            .result(false)
+            .name("allValuesSatisfy")
+            .expected("All values satisfy condition")
+            .actual("At least one value does not satisfy condition")
+            .hint("The first value that does not satisfy condition: 0")
+            .run();
+
+        // The search stops at the first value that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
     }
 
     // ---- anyKeySatisfies ----
@@ -1197,12 +1223,12 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("At least one key satisfies condition")
-            .hint("The following keys satisfy condition: [bb]")
+            .hint("The first key that satisfies condition: bb")
             .run();
     }
 
     @Test
-    void givenAllKeysMatch_whenAnyKeySatisfies_thenAllMatchingKeysInHint() {
+    void givenAllKeysMatch_whenAnyKeySatisfies_thenFirstMatchingKeyInHint() {
         newTestCase()
             .subject(mapOf("a", 1, "b", 2))
             .expression(value -> value.anyKeySatisfies(k -> k.length() == 1))
@@ -1210,7 +1236,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("At least one key satisfies condition")
-            .hint("The following keys satisfy condition: [a, b]")
+            .hint("The first key that satisfies condition: a")
             .run();
     }
 
@@ -1248,7 +1274,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("At least one key satisfies condition")
-            .hint("The following keys satisfy condition: [(null)]")
+            .hint("The first key that satisfies condition: (null)")
             .run();
     }
 
@@ -1308,7 +1334,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("noKeySatisfies")
             .expected("No keys satisfy condition")
             .actual("At least one key satisfies condition")
-            .hint("The following keys satisfy condition: [bb]")
+            .hint("The first key that satisfies condition: bb")
             .run();
     }
 
@@ -1333,7 +1359,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("noKeySatisfies")
             .expected("No keys satisfy condition")
             .actual("At least one key satisfies condition")
-            .hint("The following keys satisfy condition: [(null)]")
+            .hint("The first key that satisfies condition: (null)")
             .run();
     }
 
@@ -1368,12 +1394,12 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyValueSatisfies")
             .expected("At least one value satisfies condition")
             .actual("At least one value satisfies condition")
-            .hint("The following values satisfy condition: [-1]")
+            .hint("The first value that satisfies condition: -1")
             .run();
     }
 
     @Test
-    void givenDuplicateMatchingValues_whenAnyValueSatisfies_thenEachOccurrenceInHint() {
+    void givenDuplicateMatchingValues_whenAnyValueSatisfies_thenFirstOccurrenceInHint() {
         newTestCase()
             .subject(mapOf("a", 1, "b", 1))
             .expression(value -> value.anyValueSatisfies(v -> v == 1))
@@ -1381,7 +1407,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyValueSatisfies")
             .expected("At least one value satisfies condition")
             .actual("At least one value satisfies condition")
-            .hint("The following values satisfy condition: [1, 1]")
+            .hint("The first value that satisfies condition: 1")
             .run();
     }
 
@@ -1419,7 +1445,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("anyValueSatisfies")
             .expected("At least one value satisfies condition")
             .actual("At least one value satisfies condition")
-            .hint("The following values satisfy condition: [(null)]")
+            .hint("The first value that satisfies condition: (null)")
             .run();
     }
 
@@ -1467,7 +1493,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("noValueSatisfies")
             .expected("No values satisfy condition")
             .actual("At least one value satisfies condition")
-            .hint("The following values satisfy condition: [-1]")
+            .hint("The first value that satisfies condition: -1")
             .run();
     }
 
@@ -1492,7 +1518,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("noValueSatisfies")
             .expected("No values satisfy condition")
             .actual("At least one value satisfies condition")
-            .hint("The following values satisfy condition: [(null)]")
+            .hint("The first value that satisfies condition: (null)")
             .run();
     }
 

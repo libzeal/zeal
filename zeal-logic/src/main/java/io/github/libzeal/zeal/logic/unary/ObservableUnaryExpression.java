@@ -10,7 +10,7 @@ import java.time.Duration;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 import static java.util.Objects.requireNonNull;
 
 /**

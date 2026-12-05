@@ -2025,7 +2025,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: [a]")
+            .hint("The first element that does not satisfy condition: a")
             .run();
     }
 
@@ -2038,7 +2038,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("anySatisfies")
             .expected("At least one element satisfies condition")
             .actual("At least one element satisfies condition")
-            .hint("The following elements satisfy condition: [C]")
+            .hint("The first element that satisfies condition: C")
             .run();
     }
 
@@ -2068,7 +2068,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .actual("At least one element does not satisfy condition")
             .run();
 
-        // One more than the maximum number of displayed elements
-        assertEquals(21, tests.get());
+        // The search stops at the first element that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
     }
 }

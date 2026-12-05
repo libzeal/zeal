@@ -5,12 +5,19 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import static java.util.Objects.requireNonNull;
+
+/**
+ * A utility class that captures the display name of a set of evaluations.
+ * <p>
+ * Note: Display names are keyed by identity, rather than by
+ * {@link Object#equals(Object)}. Each occurrence of a repeated expression
+ * (e.g., OR(e, e)) is evaluated separately, so each occurrence has its own
+ * evaluation and its own key, even though the evaluations may be equal to one
+ * another (according to {@link Object#equals(Object)}.
+ */
 final class DisplayNames {
 
     private final Map<Evaluation, String> names;
@@ -62,7 +69,23 @@ final class DisplayNames {
         }
     }
 
+    /**
+     * A convenience method that converts the children of the supplied compound
+     * evaluation into their corresponding display names.
+     *
+     * @param compound
+     *         The compound evaluation whose children's display names are
+     *         desired.
+     *
+     * @return A list of display names corresponding (in order) to the children
+     * of the supplied compound expression.
+     *
+     * @throws NullPointerException
+     *         The supplied compound expression is {@code null}.
+     */
     static List<String> ofChildren(final CompoundEvaluation compound) {
+
+        requireNonNull(compound, "Cannot find the display names of the children of a null compound evalation.");
 
         final List<String> names = compound.children()
                 .stream()

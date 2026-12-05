@@ -7,71 +7,60 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.format.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.Tree.Completed;
 import io.github.libzeal.zeal.logic.format.Tree.Entry;
-import io.github.libzeal.zeal.logic.format.Tree.Hidden;
-import io.github.libzeal.zeal.logic.format.Tree.Node;
-import io.github.libzeal.zeal.logic.format.Tree.SkippedNode;
+import io.github.libzeal.zeal.logic.format.Tree.Skipped;
 
 import java.util.*;
 
-// Decides which evaluations in a tree are shown. Marked evaluations (root
-// causes, the evaluations that decided a passing result, and the path to them)
-// are always shown. Every other evaluation is shown only if it fits within the
-// budgets: the number of children shown per parent, the total number of lines,
-// and the depth below which only marked evaluations are expanded. Each run of
-// hidden siblings is replaced by a single line counting them.
+/**
+ * Planning utility that decides which evaluations in a tree are shown. Marked
+ * evaluations (root causes, the evaluations that decided a passing result, and
+ * the path to them) are always shown. Every other evaluation is shown only if
+ * it fits within the budgets: the number of children shown per parent, the
+ * total number of lines, and the depth below which only marked evaluations are
+ * expanded. Each run of collapsed siblings is replaced by a single line
+ * counting them.
+ *
+ * @author Justin Albano
+ */
 final class TreePlanner {
 
-    // The markers and marked evaluations are keyed by identity rather than
-    // according to equals(), which might match for Evaluations with the same
-    // field values, like two Tautologies. This is critical when marking the
-    // exact instance that is a root cause, since the comparison is done by
-    // identity, not by field comparisons.
-    //
-    // Identity also reduces lookup to O(1) rather than O(n) for a List. A
-    // HashMap is not used because it relies on equals() and hashCode() to
-    // compare, requiring a CompoundEvaluation to hash its entire tree.
-    private final Map<Evaluation, String> markers = new IdentityHashMap<>();
-    private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
-    private final DisplayNames names;
-    private final List<Entry> entries = new ArrayList<>();
-    private int remainingLines = FormatLimits.MAX_TREE_LINES;
-
-    private TreePlanner(final DisplayNames names) {
-        this.names = names;
-    }
-
-    static List<Entry> plan(
+    List<Entry> plan(
             final Evaluation root,
             final List<Cause.Trace> traces,
             final DisplayNames names
     ) {
 
-        final TreePlanner planner = new TreePlanner(names);
+        final Context context = new Context(names);
 
-        planner.mark(root, traces);
-        planner.addEvaluation(root, 0);
+        mark(context, root, traces);
+        addEvaluation(context, root, 0);
 
-        return planner.entries;
+        return context.entries;
     }
 
     // Marks every evaluation on a cause trace (from the root down to the root
     // cause), and labels each root cause
-    private void mark(final Evaluation root, final List<Cause.Trace> traces) {
+    private static void mark(
+            final Context context,
+            final Evaluation root,
+            final List<Cause.Trace> traces
+    ) {
 
         for (int i = 0; i < traces.size(); i++) {
 
             final Cause.Trace trace = traces.get(i);
             final Evaluation rootCause = trace.rootCause();
 
-            marked.addAll(trace.evaluations());
+            context.marked.addAll(trace.evaluations());
 
             // The root is never labeled, since its result is already shown on
             // its own line and, when it fails, it is explained under the root
             // cause heading
             if (rootCause != root) {
-                markers.putIfAbsent(rootCause, markerOf(root, traces.size(), i + 1));
+                context.markers.putIfAbsent(rootCause, markerOf(root, traces.size(), i + 1));
             }
         }
     }
@@ -93,36 +82,44 @@ final class TreePlanner {
         }
     }
 
-    private void addEvaluation(final Evaluation evaluation, final int depth) {
+    private static void addEvaluation(
+            final Context context,
+            final Evaluation evaluation,
+            final int depth
+    ) {
 
-        add(new Node(
+        context.add(new Completed(
                 depth,
                 evaluation.isTrue(),
-                names.nameOf(evaluation),
+                context.names.nameOf(evaluation),
                 evaluation.duration(),
-                markers.get(evaluation)
+                context.markers.get(evaluation)
         ));
 
         if (evaluation instanceof final CompoundEvaluation compound) {
-            addChildren(compound, depth);
+            addChildren(context, compound, depth);
         }
     }
 
-    private void addChildren(final CompoundEvaluation compound, final int depth) {
+    private static void addChildren(
+            final Context context,
+            final CompoundEvaluation compound,
+            final int depth
+    ) {
 
         final List<SkippableEvaluation> children = compound.children();
         final List<String> childNames = DisplayNames.ofChildren(compound);
-        final boolean expandsUnmarked = marked.contains(compound) || depth < FormatLimits.MAX_INDENT_DEPTH;
-        Hidden hidden = Hidden.none(depth + 1);
+        final boolean expandsUnmarked = context.marked.contains(compound) || depth < FormatLimits.MAX_INDENT_DEPTH;
+        Collapsed collapsed = Collapsed.none(depth + 1);
         int shown = 0;
 
         for (int i = 0; i < children.size(); i++) {
 
             final SkippableEvaluation child = children.get(i);
-            final boolean isMarked = isMarked(child);
+            final boolean isMarked = context.isMarked(child);
 
-            if (!isMarked && !canShow(expandsUnmarked, shown)) {
-                hidden = withChild(hidden, child);
+            if (!isMarked && !context.canShow(expandsUnmarked, shown)) {
+                collapsed = withChild(collapsed, child);
                 continue;
             }
 
@@ -132,37 +129,36 @@ final class TreePlanner {
                 shown++;
             }
 
-            hidden = addHidden(hidden);
+            collapsed = context.addCollapsed(collapsed);
 
             switch (child) {
                 case Evaluated(Evaluation evaluation) ->
-                        addEvaluation(evaluation, depth + 1);
-                case Skipped skipped ->
-                        addSkipped(skipped.expression(), childNames.get(i), depth + 1);
+                        addEvaluation(context, evaluation, depth + 1);
+                case SkippableEvaluation.Skipped skipped ->
+                        addSkipped(context, skipped.expression(), childNames.get(i), depth + 1);
             }
         }
 
-        addHidden(hidden);
+        context.addCollapsed(collapsed);
     }
 
-    private static Hidden withChild(final Hidden hidden, final SkippableEvaluation child) {
+    private static Collapsed withChild(final Collapsed collapsed, final SkippableEvaluation child) {
         return switch (child) {
             case Evaluated(Evaluation evaluation) when evaluation.isTrue() ->
-                    hidden.withPassed();
-            case Evaluated ignored -> hidden.withFailed();
-            case Skipped ignored -> hidden.withSkipped();
+                    collapsed.withPassed();
+            case Evaluated ignored -> collapsed.withFailed();
+            case SkippableEvaluation.Skipped ignored -> collapsed.withSkipped();
         };
     }
 
-    private boolean isMarked(final SkippableEvaluation child) {
-        return child instanceof Evaluated(
-                Evaluation evaluation
-        ) && marked.contains(evaluation);
-    }
+    private static void addSkipped(
+            final Context context,
+            final Expression expression,
+            final String name,
+            final int depth
+    ) {
 
-    private void addSkipped(final Expression expression, final String name, final int depth) {
-
-        add(new SkippedNode(depth, name));
+        context.add(new Skipped(depth, name));
 
         if (expression instanceof final CompoundExpression compound) {
 
@@ -171,41 +167,71 @@ final class TreePlanner {
                     children.stream().map(Expression::name).toList()
             );
             final boolean expands = depth < FormatLimits.MAX_INDENT_DEPTH;
-            Hidden hidden = Hidden.none(depth + 1);
+            Collapsed collapsed = Collapsed.none(depth + 1);
             int shown = 0;
 
             for (int i = 0; i < children.size(); i++) {
-                if (canShow(expands, shown)) {
-                    hidden = addHidden(hidden);
+                if (context.canShow(expands, shown)) {
+                    collapsed = context.addCollapsed(collapsed);
                     shown++;
-                    addSkipped(children.get(i), childNames.get(i), depth + 1);
+                    addSkipped(context, children.get(i), childNames.get(i), depth + 1);
                 }
                 else {
-                    hidden = hidden.withSkipped();
+                    collapsed = collapsed.withSkipped();
                 }
             }
 
-            addHidden(hidden);
+            context.addCollapsed(collapsed);
         }
     }
 
-    private boolean canShow(final boolean expands, final int shownSiblings) {
-        return expands && shownSiblings < FormatLimits.MAX_TREE_CHILDREN && remainingLines > 0;
-    }
+    // The state of a single plan, created for each call to plan() so that a
+    // planner holds no state of its own and can be reused
+    private static final class Context {
 
-    private void add(final Entry entry) {
-        entries.add(entry);
-        remainingLines--;
-    }
+        // The markers and marked evaluations are keyed by identity rather than
+        // according to equals(), which might match for Evaluations with the
+        // same field values, like two Tautologies. This is critical when
+        // marking the exact instance that is a root cause, since the
+        // comparison is done by identity, not by field comparisons.
+        //
+        // Identity also reduces lookup to O(1) rather than O(n) for a List. A
+        // HashMap is not used because it relies on equals() and hashCode() to
+        // compare, requiring a CompoundEvaluation to hash its entire tree.
+        private final Map<Evaluation, String> markers = new IdentityHashMap<>();
+        private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
+        private final DisplayNames names;
+        private final List<Entry> entries = new ArrayList<>();
+        private int remainingLines = FormatLimits.MAX_TREE_LINES;
 
-    // Ends a run of hidden siblings, adding it as a single line if it hid any,
-    // and starts a new, empty run
-    private Hidden addHidden(final Hidden hidden) {
-
-        if (hidden.count() > 0) {
-            add(hidden);
+        private Context(final DisplayNames names) {
+            this.names = names;
         }
 
-        return Hidden.none(hidden.depth());
+        private boolean isMarked(final SkippableEvaluation child) {
+            return child instanceof Evaluated(
+                    Evaluation evaluation
+            ) && marked.contains(evaluation);
+        }
+
+        private boolean canShow(final boolean expands, final int shownSiblings) {
+            return expands && shownSiblings < FormatLimits.MAX_TREE_CHILDREN && remainingLines > 0;
+        }
+
+        private void add(final Entry entry) {
+            entries.add(entry);
+            remainingLines--;
+        }
+
+        // Ends a run of collapsed siblings, adding it as a single line if it
+        // collapsed any, and starts a new, empty run
+        private Collapsed addCollapsed(final Collapsed collapsed) {
+
+            if (collapsed.count() > 0) {
+                add(collapsed);
+            }
+
+            return Collapsed.none(collapsed.depth());
+        }
     }
 }

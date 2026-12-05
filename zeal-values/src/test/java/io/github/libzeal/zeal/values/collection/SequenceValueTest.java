@@ -745,7 +745,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: [bb]")
+            .hint("The first element that does not satisfy condition: bb")
             .run();
     }
 
@@ -772,7 +772,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("anySatisfies")
             .expected("At least one element satisfies condition")
             .actual("At least one element satisfies condition")
-            .hint("The following elements satisfy condition: [bb]")
+            .hint("The first element that satisfies condition: bb")
             .run();
     }
 
@@ -825,7 +825,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("noneSatisfies")
             .expected("No elements satisfy condition")
             .actual("At least one element satisfies condition")
-            .hint("The following elements satisfy condition: [bb]")
+            .hint("The first element that satisfies condition: bb")
             .run();
     }
 
@@ -860,7 +860,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .actual("At least one element does not satisfy condition")
             .run();
 
-        // One more than the maximum number of displayed elements
-        assertEquals(21, tests.get());
+        // The search stops at the first element that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
     }
 }

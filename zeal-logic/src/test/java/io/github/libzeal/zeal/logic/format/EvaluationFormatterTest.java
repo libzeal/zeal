@@ -8,11 +8,11 @@ class EvaluationFormatterTest {
 
     @Test
     void givenNull_whenStringify_thenNullStringReturned() {
-        assertEquals("(null)", ObjectFormatter.stringify(null));
+        assertEquals("(null)", ValueFormatter.stringify(null));
     }
 
     @Test
     void givenNonNull_whenStringify_thenToStringReturned() {
-        assertEquals("1", ObjectFormatter.stringify(1));
+        assertEquals("1", ValueFormatter.stringify(1));
     }
 }

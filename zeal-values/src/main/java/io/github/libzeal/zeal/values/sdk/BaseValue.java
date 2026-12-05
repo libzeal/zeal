@@ -15,8 +15,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 import static io.github.libzeal.zeal.logic.unary.Conditions.equalTo;
 import static io.github.libzeal.zeal.logic.unary.Conditions.exactly;
 import static io.github.libzeal.zeal.values.sdk.StandardMessages.CONDITION_SATISFIED;

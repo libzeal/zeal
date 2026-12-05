@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.function.Predicate;
 
 /**
@@ -50,8 +49,8 @@ public final class ArrayValue<T extends @Nullable Object> extends BaseOrderedSeq
         }
 
         @Override
-        public List<T> findAllSatisfying(final T[] haystack, final Predicate<? super T> predicate, final int limit) {
-            return list.findAllSatisfying(Arrays.asList(haystack), predicate, limit);
+        public Observed<T> findFirstSatisfying(final T[] haystack, final Predicate<? super T> predicate) {
+            return list.findFirstSatisfying(Arrays.asList(haystack), predicate);
         }
 
         @Override

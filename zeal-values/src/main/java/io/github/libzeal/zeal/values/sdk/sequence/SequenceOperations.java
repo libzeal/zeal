@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.unary.Observed;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -60,35 +61,22 @@ public interface SequenceOperations<T extends @Nullable Object, S> {
     int occurrences(S haystack, @Nullable T needle);
 
     /**
-     * Finds the elements of the supplied haystack that satisfy the supplied
-     * predicate. The matching elements are returned in the iteration order of
-     * the haystack (if the haystack has an order).
-     * <p>
-     * The supplied limit is an optimization hint: Implementations may stop
-     * searching once the number of matching elements reaches the supplied
-     * limit, but are not required to. Therefore, callers must not assume that
-     * the returned list contains no more than the supplied number of elements.
-     * If an implementation does honor the limit, the returned list must contain
-     * the first matching elements, up to the supplied limit.
-     * <p>
-     * Callers should supply a positive limit. A limit of zero (or less) would
-     * allow an implementation to return an empty list, regardless of whether
-     * any element satisfies the predicate.
+     * Finds the first element of the supplied haystack that satisfies the
+     * supplied predicate, in the iteration order of the haystack (if the
+     * haystack has an order). The search stops at the first matching element,
+     * so the predicate is not tested against the elements that follow it.
      *
      * @param haystack
      *         The sequence to search.
      * @param predicate
-     *         The predicate that the matching elements should satisfy.
-     * @param limit
-     *         The number of matching elements after which the search may stop.
-     *         This is supplied as an optimization that implementations
-     *         <em>may</em> honor.
+     *         The predicate that the matching element should satisfy.
      *
-     * @return A list containing the elements of the supplied haystack that
-     * satisfy the supplied predicate. This list may be truncated at, or after,
-     * the supplied limit.
+     * @return The first element of the supplied haystack that satisfies the
+     * supplied predicate, or a missing value if no element satisfies it. The
+     * found element may be {@code null}, if the haystack contains {@code null}
+     * elements.
      */
-    List<T> findAllSatisfying(S haystack, Predicate<? super T> predicate, int limit);
+    Observed<T> findFirstSatisfying(S haystack, Predicate<? super T> predicate);
 
     /**
      * Obtains a list of the supplied needles that were found in the supplied

@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
+import io.github.libzeal.zeal.logic.format.ValueFormatter;
 import org.junit.jupiter.api.Test;
 
 
@@ -46,7 +46,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(false)
                 .name("isEqualTo[1.0 +/- 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ObjectFormatter.stringify(-0.1f))
+                .actual(ValueFormatter.stringify(-0.1f))
                 .run();
     }
 
@@ -58,7 +58,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isEqualTo[1.0 +/- 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ObjectFormatter.stringify(0.0f))
+                .actual(ValueFormatter.stringify(0.0f))
                 .run();
     }
 
@@ -70,7 +70,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isEqualTo[1.0 +/- 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ObjectFormatter.stringify(0.1f))
+                .actual(ValueFormatter.stringify(0.1f))
                 .run();
     }
 
@@ -82,7 +82,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isEqualTo[1.0 +/- 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ObjectFormatter.stringify(1.9f))
+                .actual(ValueFormatter.stringify(1.9f))
                 .run();
     }
 
@@ -94,7 +94,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isEqualTo[1.0 +/- 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ObjectFormatter.stringify(2.0f))
+                .actual(ValueFormatter.stringify(2.0f))
                 .run();
     }
 
@@ -106,7 +106,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(false)
                 .name("isEqualTo[1.0 +/- 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ObjectFormatter.stringify(2.1f))
+                .actual(ValueFormatter.stringify(2.1f))
                 .run();
     }
 
@@ -120,7 +120,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(false)
                 .name("isFinite")
                 .expected("finite")
-                .actual(ObjectFormatter.stringify(Float.POSITIVE_INFINITY))
+                .actual(ValueFormatter.stringify(Float.POSITIVE_INFINITY))
                 .run();
     }
 
@@ -132,7 +132,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(false)
                 .name("isFinite")
                 .expected("finite")
-                .actual(ObjectFormatter.stringify(Float.NEGATIVE_INFINITY))
+                .actual(ValueFormatter.stringify(Float.NEGATIVE_INFINITY))
                 .run();
     }
 
@@ -144,7 +144,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isFinite")
                 .expected("finite")
-                .actual(ObjectFormatter.stringify(exampleZeroValue()))
+                .actual(ValueFormatter.stringify(exampleZeroValue()))
                 .run();
     }
 
@@ -158,7 +158,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(ObjectFormatter.stringify(Float.POSITIVE_INFINITY))
+                .actual(ValueFormatter.stringify(Float.POSITIVE_INFINITY))
                 .run();
     }
 
@@ -170,7 +170,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(ObjectFormatter.stringify(Float.NEGATIVE_INFINITY))
+                .actual(ValueFormatter.stringify(Float.NEGATIVE_INFINITY))
                 .run();
     }
 
@@ -182,7 +182,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(false)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(ObjectFormatter.stringify(exampleZeroValue()))
+                .actual(ValueFormatter.stringify(exampleZeroValue()))
                 .run();
     }
 
@@ -196,7 +196,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isNaN")
                 .expected("NaN")
-                .actual(ObjectFormatter.stringify(Float.NaN))
+                .actual(ValueFormatter.stringify(Float.NaN))
                 .run();
     }
 
@@ -208,7 +208,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(false)
                 .name("isNaN")
                 .expected("NaN")
-                .actual(ObjectFormatter.stringify(exampleZeroValue()))
+                .actual(ValueFormatter.stringify(exampleZeroValue()))
                 .run();
     }
 
@@ -248,7 +248,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .result(true)
                 .name("isEqualTo[0.1 +/- 0.97]")
                 .expected("0.1 +/- 0.97")
-                .actual(ObjectFormatter.stringify(1.07f))
+                .actual(ValueFormatter.stringify(1.07f))
                 .run();
     }
 

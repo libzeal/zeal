@@ -50,7 +50,7 @@ class CharArrayValueTest extends BaseValueTest<char[], CharArrayValue> {
     }
 
     @Test
-    void givenSomeLetters_whenNoneSatisfies_thenMatchingElementsInHint() {
+    void givenSomeLetters_whenNoneSatisfies_thenFirstMatchingElementInHint() {
         newTestCase()
                 .subject(new char[]{'1', 'a', 'b'})
                 .expression(value -> value.noneSatisfies(Character::isLetter))
@@ -58,7 +58,7 @@ class CharArrayValueTest extends BaseValueTest<char[], CharArrayValue> {
                 .name("noneSatisfies")
                 .expected("No elements satisfy condition")
                 .actual("At least one element satisfies condition")
-                .hint("The following elements satisfy condition: [a, b]")
+                .hint("The first element that satisfies condition: a")
                 .run();
     }
 

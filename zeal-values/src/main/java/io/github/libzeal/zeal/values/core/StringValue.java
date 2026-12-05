@@ -7,12 +7,10 @@ import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceConditions;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 
 /**
  * A value used to evaluate {@link String}s.
@@ -568,20 +566,18 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         }
 
         @Override
-        public List<Character> findAllSatisfying(final String haystack, final Predicate<? super Character> predicate, final int limit) {
+        public Observed<Character> findFirstSatisfying(final String haystack, final Predicate<? super Character> predicate) {
 
-            final List<Character> matches = new ArrayList<>();
-
-            for (int i = 0; i < haystack.length() && matches.size() < limit; i++) {
+            for (int i = 0; i < haystack.length(); i++) {
 
                 final char element = haystack.charAt(i);
 
                 if (predicate.test(element)) {
-                    matches.add(element);
+                    return Observed.found(element);
                 }
             }
 
-            return matches;
+            return Observed.missing();
         }
     }
 
@@ -670,20 +666,18 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         // The elements of the haystack are its characters (consistent with size), each tested as a single-character
         // string
         @Override
-        public List<String> findAllSatisfying(final String haystack, final Predicate<? super String> predicate, final int limit) {
+        public Observed<String> findFirstSatisfying(final String haystack, final Predicate<? super String> predicate) {
 
-            final List<String> matches = new ArrayList<>();
-
-            for (int i = 0; i < haystack.length() && matches.size() < limit; i++) {
+            for (int i = 0; i < haystack.length(); i++) {
 
                 final String element = String.valueOf(haystack.charAt(i));
 
                 if (predicate.test(element)) {
-                    matches.add(element);
+                    return Observed.found(element);
                 }
             }
 
-            return matches;
+            return Observed.missing();
         }
 
         // A null desired value is compared against a single character so that it is reported as not matching the

@@ -2,9 +2,9 @@ package io.github.libzeal.zeal.logic.format;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.format.Tree.Hidden;
-import io.github.libzeal.zeal.logic.format.Tree.Node;
-import io.github.libzeal.zeal.logic.format.Tree.SkippedNode;
+import io.github.libzeal.zeal.logic.format.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.Tree.Skipped;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -27,10 +27,10 @@ class TreeTest {
     void givenEntries_whenLines_thenIndentedByDepthUnderHeading() {
 
         final Tree tree = new Tree(List.of(
-                new Node(0, false, "parent", Duration.ofMillis(20), null),
-                new Node(1, false, "child", Duration.ofMillis(10), Tree.ROOT_CAUSE),
-                new SkippedNode(1, "next"),
-                new SkippedNode(2, "nested")
+                new Completed(0, false, "parent", Duration.ofMillis(20), null),
+                new Completed(1, false, "child", Duration.ofMillis(10), Tree.ROOT_CAUSE),
+                new Skipped(1, "next"),
+                new Skipped(2, "nested")
         ));
 
         assertEquals(
@@ -48,7 +48,7 @@ class TreeTest {
     @Test
     void givenPassingNode_whenLines_thenMarkedTrue() {
 
-        final Tree tree = new Tree(List.of(new Node(0, true, "a", Duration.ofMillis(1), null)));
+        final Tree tree = new Tree(List.of(new Completed(0, true, "a", Duration.ofMillis(1), null)));
 
         assertEquals("[T] a (1ms)", tree.lines().getLast());
     }
@@ -62,7 +62,7 @@ class TreeTest {
 
         final Tree tree = treeOf(f("a").evaluate());
 
-        assertNull(((Node) tree.entries().getFirst()).marker());
+        assertNull(((Completed) tree.entries().getFirst()).marker());
     }
 
     @Test
@@ -71,8 +71,8 @@ class TreeTest {
         final List<Tree.Entry> entries = treeOf(and("AND", f("a"), t("b")).evaluate()).entries();
 
         assertEquals(3, entries.size());
-        assertEquals(Tree.ROOT_CAUSE, ((Node) entries.get(1)).marker());
-        assertEquals(new SkippedNode(1, "b"), entries.get(2));
+        assertEquals(Tree.ROOT_CAUSE, ((Completed) entries.get(1)).marker());
+        assertEquals(new Skipped(1, "b"), entries.get(2));
     }
 
     // ------------------------------------------------------------------------
@@ -169,11 +169,11 @@ class TreeTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenHiddenEntry_whenLines_thenCountAndNonZeroResultsShown() {
+    void givenCollapsedEntry_whenLines_thenCountAndNonZeroResultsShown() {
 
         final Tree tree = new Tree(List.of(
-                new Hidden(1, 1, 3, 2),
-                new Hidden(1, 0, 5, 0)
+                new Collapsed(1, 1, 3, 2),
+                new Collapsed(1, 0, 5, 0)
         ));
 
         assertEquals(
@@ -185,7 +185,7 @@ class TreeTest {
     @Test
     void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
 
-        final Tree tree = new Tree(List.of(new Node(12, false, "a", Duration.ofMillis(1), null)));
+        final Tree tree = new Tree(List.of(new Completed(12, false, "a", Duration.ofMillis(1), null)));
 
         assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", tree.lines().getLast());
     }
@@ -193,7 +193,7 @@ class TreeTest {
     @Test
     void givenLongName_whenLines_thenNameShortenedAndTimingAndMarkerKept() {
 
-        final Tree tree = new Tree(List.of(new Node(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE)));
+        final Tree tree = new Tree(List.of(new Completed(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE)));
 
         final String line = tree.lines().getLast();
 
@@ -204,7 +204,7 @@ class TreeTest {
     @Test
     void givenLongSkippedName_whenLines_thenNameShortenedAndSkippedKept() {
 
-        final String line = new Tree(List.of(new SkippedNode(1, "n".repeat(300)))).lines().getLast();
+        final String line = new Tree(List.of(new Skipped(1, "n".repeat(300)))).lines().getLast();
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (skipped)"), line);
@@ -237,27 +237,35 @@ class TreeTest {
 
         final String tree = formatted(and("AND", children.toArray(Expression[]::new)).evaluate());
 
-        assertTrue(tree.endsWith(
-                "    [T] t10\n" +
-                        "    (+2 more: 2 passed)\n" +
-                        "    [F] x  <-- Root cause\n" +
-                        "    (+2 more: 2 skipped)"
-        ), tree);
+        assertTrue(
+                tree.endsWith(
+                        "    [T] t10\n" +
+                                "    (+2 more: 2 passed)\n" +
+                                "    [F] x  <-- Root cause\n" +
+                                "    (+2 more: 2 skipped)"
+                ), tree
+        );
     }
 
     @Test
     void givenMoreEvaluationsThanLineLimit_whenOf_thenNodesLimitedAndRemainderCounted() {
 
-        final Evaluation evaluation = or("OR", repeat(10, () ->
-                or("OR", repeat(10, () ->
-                        or("OR", repeat(10, () -> f("f")))
-                ))
-        )).evaluate();
+        final Evaluation evaluation = or(
+                "OR", repeat(
+                        10, () ->
+                                or(
+                                        "OR", repeat(
+                                                10, () ->
+                                                        or("OR", repeat(10, () -> f("f")))
+                                        )
+                                )
+                )
+        ).evaluate();
 
         final List<Tree.Entry> entries = treeOf(evaluation).entries();
 
-        assertTrue(entries.stream().filter(Node.class::isInstance).count() <= FormatLimits.MAX_TREE_LINES);
-        assertTrue(entries.stream().anyMatch(Hidden.class::isInstance));
+        assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= FormatLimits.MAX_TREE_LINES);
+        assertTrue(entries.stream().anyMatch(Collapsed.class::isInstance));
     }
 
     @Test
@@ -265,7 +273,7 @@ class TreeTest {
 
         final List<Tree.Entry> entries = treeOf(orChain(12).evaluate()).entries();
 
-        assertEquals(new Hidden(11, 0, 2, 0), entries.getLast());
+        assertEquals(new Collapsed(11, 0, 2, 0), entries.getLast());
     }
 
     @Test

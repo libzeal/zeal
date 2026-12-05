@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
 
 
 /**

@@ -1,8 +1,9 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.unary.Observed;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -106,17 +107,25 @@ class PrimitiveArrayOperationsTest {
     }
 
     @Test
-    void givenMatches_whenFindAllSatisfying_thenMatchesReturnedInOrder() {
-        assertEquals(List.of(2, 4), operations.findAllSatisfying(new int[]{1, 2, 3, 4}, i -> i % 2 == 0, 10));
+    void givenMatches_whenFindFirstSatisfying_thenFirstMatchFound() {
+
+        final Observed<Integer> found = operations.findFirstSatisfying(new int[]{1, 2, 3, 4}, i -> i % 2 == 0);
+
+        assertTrue(found.matches(2));
     }
 
     @Test
-    void givenMoreMatchesThanLimit_whenFindAllSatisfying_thenFirstMatchesUpToLimitReturned() {
-        assertEquals(List.of(1, 2), operations.findAllSatisfying(new int[]{1, 2, 3, 4}, i -> true, 2));
+    void givenMatches_whenFindFirstSatisfying_thenSearchStopsAtFirstMatch() {
+
+        final AtomicInteger tests = new AtomicInteger();
+
+        operations.findFirstSatisfying(new int[]{1, 2, 3, 4}, i -> tests.incrementAndGet() > 0);
+
+        assertEquals(1, tests.get());
     }
 
     @Test
-    void givenNoMatches_whenFindAllSatisfying_thenEmptyListReturned() {
-        assertEquals(List.of(), operations.findAllSatisfying(new int[]{1, 2}, i -> i > 5, 10));
+    void givenNoMatches_whenFindFirstSatisfying_thenMissing() {
+        assertTrue(operations.findFirstSatisfying(new int[]{1, 2}, i -> i > 5).isMissing());
     }
 }

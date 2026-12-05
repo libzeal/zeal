@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
+import io.github.libzeal.zeal.logic.format.ValueFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
@@ -26,7 +26,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isLessThan[" + ObjectFormatter.abbreviate(value) + "]",
+                        "isLessThan[" + ValueFormatter.abbreviate(value) + "]",
                         "< " + value,
                         n -> value != null && operations.lt(n, value)
                 )
@@ -38,7 +38,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isGreaterThan[" + ObjectFormatter.abbreviate(value) + "]",
+                        "isGreaterThan[" + ValueFormatter.abbreviate(value) + "]",
                         "> " + value,
                         n -> value != null && operations.gt(n, value)
                 )
@@ -50,7 +50,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isLessThanOrEqualTo[" + ObjectFormatter.abbreviate(value) + "]",
+                        "isLessThanOrEqualTo[" + ValueFormatter.abbreviate(value) + "]",
                         "<= " + value,
                         n -> value != null && operations.lte(n, value)
                 )
@@ -62,7 +62,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
         return append(
                 nullProtectedValueExpression(
                         value,
-                        "isGreaterThanOrEqualTo[" + ObjectFormatter.abbreviate(value) + "]",
+                        "isGreaterThanOrEqualTo[" + ValueFormatter.abbreviate(value) + "]",
                         ">= " + value,
                         n -> value != null && operations.gte(n, value)
                 )

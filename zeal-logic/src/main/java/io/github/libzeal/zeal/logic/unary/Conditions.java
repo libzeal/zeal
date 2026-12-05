@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
+import io.github.libzeal.zeal.logic.format.SequenceFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -11,7 +12,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.*;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.*;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -424,11 +425,11 @@ public final class Conditions {
     }
 
     static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should be one of " + abbreviateAll(values);
+        return abbreviate(subject) + " should be one of " + SequenceFormatter.abbreviate(values);
     }
 
     static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should not be one of " + abbreviateAll(values);
+        return abbreviate(subject) + " should not be one of " + SequenceFormatter.abbreviate(values);
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

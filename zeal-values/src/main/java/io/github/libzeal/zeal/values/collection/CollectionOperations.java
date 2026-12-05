@@ -1,12 +1,11 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.unary.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceOperations;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 import java.util.function.Predicate;
 
 class CollectionOperations<T extends @Nullable Object, C extends Collection<T>>
@@ -43,27 +42,21 @@ class CollectionOperations<T extends @Nullable Object, C extends Collection<T>>
     }
 
     @Override
-    public List<T> findAllSatisfying(final C haystack, final Predicate<? super T> predicate, final int limit) {
-        return findAllMatchingIn(haystack, predicate, limit);
+    public Observed<T> findFirstSatisfying(final C haystack, final Predicate<? super T> predicate) {
+        return findFirstMatchIn(haystack, predicate);
     }
 
-    static <T extends @Nullable Object> List<T> findAllMatchingIn(
+    static <T extends @Nullable Object> Observed<T> findFirstMatchIn(
             final Iterable<? extends T> haystack,
-            final Predicate<? super T> predicate,
-            final int limit
+            final Predicate<? super T> predicate
     ) {
 
-        final List<T> matches = new ArrayList<>();
-
         for (final T element : haystack) {
-            if (matches.size() >= limit) {
-                break;
-            }
-            else if (predicate.test(element)) {
-                matches.add(element);
+            if (predicate.test(element)) {
+                return Observed.found(element);
             }
         }
 
-        return matches;
+        return Observed.missing();
     }
 }

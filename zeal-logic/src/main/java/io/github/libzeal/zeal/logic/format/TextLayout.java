@@ -225,7 +225,7 @@ final class TextLayout {
 
         final List<String> kept = new ArrayList<>(names.subList(0, ends));
 
-        kept.add(ELLIPSIS + " " + caption(count(names.size() - 2 * ends)));
+        kept.add(ELLIPSIS + " " + caption(names.size() - 2 * ends));
         kept.addAll(names.subList(names.size() - ends, names.size()));
 
         return kept;
@@ -250,17 +250,18 @@ final class TextLayout {
                 .toList();
     }
 
-    // ---- Counts -------------------------------------------------------------
+    // ---- Captions -----------------------------------------------------------
 
-    static String count(final int count) {
-        return "+" + count;
+    // Counts what was left out, such as (+6), (+40 more), or (+240 characters)
+    static String caption(final int count) {
+        return "(+" + count + ")";
     }
 
-    static String count(final int count, final String singular, final String plural) {
-        return count(count) + " " + (count == 1 ? singular : plural);
+    static String caption(final int count, final String label) {
+        return "(+" + count + " " + label + ")";
     }
 
-    static String caption(final String text) {
-        return "(" + text + ")";
+    static String caption(final int count, final String singular, final String plural) {
+        return caption(count, count == 1 ? singular : plural);
     }
 }

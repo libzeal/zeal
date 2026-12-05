@@ -1,14 +1,22 @@
 package io.github.libzeal.zeal.logic.format;
 
-// The limits that keep formatted output readable. Every limit follows the same
-// rules:
-//   1. No line is longer than MAX_LINE_WIDTH characters. Anything cut short
-//      ends with "...".
-//   2. Every part of the output has a size limit. When it is reached, the rest
-//      is replaced by a count, such as "(+40 more)".
-//   3. Root causes, and the path to them, are never hidden.
-//   4. Each value stays on one line of text. Newlines and tabs are shown as \n
-//      and \t, and long values wrap rather than break.
+/**
+ * A collection of limits on various text-based formatting of an evaluation.
+ * <p>
+ * The limits that keep formatted output readable. Every limit follows the same
+ * rules:
+ * <ol>
+ *     <li>No line is longer than MAX_LINE_WIDTH characters. Anything cut short
+ *     ends with {@code ...}.</li>
+ *     <li>Every part of the output has a size limit. When it is reached, the
+ *     rest is replaced by a count, such as "(+40 more)".</li>
+ *     <li>Root causes, and the path to them, are never hidden.</li>
+ *     <li>Each value stays on one line of text. Newlines and tabs are shown as
+ *     \n and \t, and long values wrap rather than break.</li>
+ * </ol>
+ *
+ * @author Justin Albano
+ */
 final class FormatLimits {
 
     // ---- Every line ---------------------------------------------------------

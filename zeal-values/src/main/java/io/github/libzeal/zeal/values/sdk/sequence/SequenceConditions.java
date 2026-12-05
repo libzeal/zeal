@@ -1,17 +1,18 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
+import io.github.libzeal.zeal.logic.format.SequenceFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Observed;
 import io.github.libzeal.zeal.values.sdk.StandardRationales;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
-import static java.util.stream.Collectors.toList;
 
 /**
  * A set of common conditions for sequences. These conditions are used by the
@@ -22,10 +23,7 @@ import static java.util.stream.Collectors.toList;
  */
 public final class SequenceConditions {
 
-    private static final int MAX_LIST_DISPLAY_LENGTH = 20;
     private static final String CONDITION = "condition";
-    // One more than can be displayed, so the display can tell that more elements matched
-    private static final int MATCH_LIMIT = MAX_LIST_DISPLAY_LENGTH + 1;
     private static final String NULL_DESIRED_HINT = "Desired elements is (null), which passes by default";
 
     private SequenceConditions() {
@@ -95,7 +93,7 @@ public final class SequenceConditions {
                 .hint(context ->
                         context.passed() ?
                                 "All desired elements found in subject" :
-                                "The following desired elements were not found: " + computeMissing(desired, context.observed())
+                                "The following desired elements were not found: " + missing(desired, context.observed())
                 )
                 .build();
     }
@@ -136,7 +134,7 @@ public final class SequenceConditions {
                 )
                 .hint(context ->
                         context.passed() ?
-                                "At least one desired element found in subject: " + stringifyAll(context.observed()) :
+                                "At least one desired element found in subject: " + SequenceFormatter.abbreviate(context.observed()) :
                                 "All of the desired elements are missing in subject"
                 )
                 .build();
@@ -155,27 +153,13 @@ public final class SequenceConditions {
                 .build();
     }
 
-    private static <T extends @Nullable Object> List<String> computeMissing(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
+    private static <T extends @Nullable Object> String missing(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
 
-        final boolean truncated = desired.size() > MAX_LIST_DISPLAY_LENGTH;
-
-        final List<String> missing = desired.stream()
+        final List<? extends @Nullable T> missing = desired.stream()
                 .filter(d -> !found.contains(d))
-                .limit(MAX_LIST_DISPLAY_LENGTH)
-                .map(ObjectFormatter::stringify)
-                .collect(toList());
-
-        if (truncated) {
-            missing.add("...");
-        }
-
-        return missing;
-    }
-
-    private static List<String> stringifyAll(final List<?> elements) {
-        return elements.stream()
-                .map(ObjectFormatter::stringify)
                 .toList();
+
+        return SequenceFormatter.abbreviate(missing);
     }
 
     /**
@@ -239,7 +223,7 @@ public final class SequenceConditions {
                 .hint(context ->
                         context.passed() ?
                                 "All of the desired elements are missing in subject" :
-                                "At least one desired element found in subject: " + stringifyAll(context.observed())
+                                "At least one desired element found in subject: " + SequenceFormatter.abbreviate(context.observed())
                 )
                 .build();
     }
@@ -283,7 +267,7 @@ public final class SequenceConditions {
                 )
                 .hint(context ->
                         context.passed() ?
-                                "The following desired elements were found: " + stringifyAll(context.observed()) :
+                                "The following desired elements were found: " + SequenceFormatter.abbreviate(context.observed()) :
                                 "All desired elements found in subject"
                 )
                 .build();
@@ -506,18 +490,18 @@ public final class SequenceConditions {
 
         final String expected = "All elements satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((S s) -> ops.findAllSatisfying(s, e -> !predicate.test(e), MATCH_LIMIT))
-                .passesIf(List::isEmpty)
+        return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, e -> !predicate.test(e)))
+                .passesIf(Observed::isMissing)
                 .name("allSatisfy")
                 .expected(expected)
                 .actual(context -> context.ifPassedOrElse(
                         expected,
                         "At least one element does not satisfy " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following elements do not satisfy " + CONDITION + ": " + display(context.observed())
-                )
+                .hint(context -> context.observed().ifPresentOrElseGet(
+                        e -> "The first element that does not satisfy " + CONDITION + ": " + abbreviate(e),
+                        () -> expected
+                ))
                 .build();
     }
 
@@ -550,18 +534,18 @@ public final class SequenceConditions {
 
         final String expected = "At least one element satisfies " + CONDITION;
 
-        return ConditionBuilder.observing((S s) -> ops.findAllSatisfying(s, predicate, MATCH_LIMIT))
-                .passesIf(matching -> !matching.isEmpty())
+        return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, predicate))
+                .passesIf(Observed::isPresent)
                 .name("anySatisfies")
                 .expected(expected)
                 .actual(context -> context.ifPassedOrElse(
                         expected,
                         "No elements satisfy " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        "The following elements satisfy " + CONDITION + ": " + display(context.observed()) :
-                        "No elements satisfy " + CONDITION
-                )
+                .hint(context -> context.observed().ifPresentOrElseGet(
+                        e -> "The first element that satisfies " + CONDITION + ": " + abbreviate(e),
+                        () -> "No elements satisfy " + CONDITION
+                ))
                 .build();
     }
 
@@ -593,34 +577,18 @@ public final class SequenceConditions {
 
         final String expected = "No elements satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((S s) -> ops.findAllSatisfying(s, predicate, MATCH_LIMIT))
-                .passesIf(List::isEmpty)
+        return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, predicate))
+                .passesIf(Observed::isMissing)
                 .name("noneSatisfies")
                 .expected(expected)
                 .actual(context -> context.ifPassedOrElse(
                         expected,
                         "At least one element satisfies " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following elements satisfy " + CONDITION + ": " + display(context.observed())
-                )
+                .hint(context -> context.observed().ifPresentOrElseGet(
+                        e -> "The first element that satisfies " + CONDITION + ": " + abbreviate(e),
+                        () -> expected
+                ))
                 .build();
-    }
-
-    private static List<String> display(final List<?> matches) {
-
-        final List<String> displayed = new ArrayList<>();
-        final Iterator<?> iterator = matches.iterator();
-
-        while (iterator.hasNext() && displayed.size() < MAX_LIST_DISPLAY_LENGTH) {
-            displayed.add(stringify(iterator.next()));
-        }
-
-        if (iterator.hasNext()) {
-            displayed.add("...");
-        }
-
-        return displayed;
     }
 }

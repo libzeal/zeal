@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.unary.Observed;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -62,7 +63,7 @@ class BaseSequenceValueTest {
         }
 
         @Override
-        public List<String> findAllSatisfying(final List<String> haystack, final Predicate<? super String> predicate, final int limit) {
+        public Observed<String> findFirstSatisfying(final List<String> haystack, final Predicate<? super String> predicate) {
             throw new UnsupportedOperationException();
         }
     }

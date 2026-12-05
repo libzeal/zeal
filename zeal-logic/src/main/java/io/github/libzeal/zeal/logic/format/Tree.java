@@ -15,132 +15,322 @@ record Tree(List<Tree.Entry> entries) implements Section {
     static final String ROOT_CAUSE = "Root cause";
     static final String DECIDED_BY = "Decided by";
     private static final String INDENT = "    ";
-    private static final String MARKER_ARROW = "  <-- ";
-    private static final String SKIPPED_PREFIX = "[-] ";
-    private static final String SKIPPED_SUFFIX = " (skipped)";
+    private static final TreePlanner PLANNER = new TreePlanner();
 
     Tree {
         entries = List.copyOf(entries);
     }
 
-    sealed interface Entry permits Node, SkippedNode, Hidden {
-        int depth();
+    static Tree of(
+            final Evaluation root,
+            final List<Cause.Trace> traces,
+            final DisplayNames names
+    ) {
+        return new Tree(PLANNER.plan(root, traces, names));
     }
 
-    record Node(int depth, boolean isTrue, String name, Duration duration, @Nullable String marker) implements Entry {
+    /**
+     * An entry in the tree (usually represented as a single line in the tree).
+     * The implementation types represent the possible entries, including a
+     * complete evaluation, a skipped evaluation, and a collapsed evaluation
+     * (derived from one or more entries collapsed into a single line).
+     *
+     * @author Justin Albano
+     */
+    sealed interface Entry permits Completed, Skipped, Collapsed {
 
-        Node {
+        /**
+         * Obtains the depth of the entry.
+         *
+         * @return The depth of the entry.
+         */
+        int depth();
+
+        /**
+         * Generates the content of the line for this entry, <em>without its
+         * indentation</em>. The content must fit within the supplied maximum
+         * width, which is the width of the line that remains after the
+         * indentation.
+         *
+         * @param maxWidth
+         *         The maximum width of the content.
+         *
+         * @return The content of the line for this entry.
+         */
+        String content(int maxWidth);
+
+        /**
+         * Generates a stringified line corresponding to the entry.
+         *
+         * @return A stringified line corresponding to the entry.
+         */
+        default String line() {
+
+            final String indent = indentOf(depth());
+
+            final int contentWidth = FormatLimits.MAX_LINE_WIDTH - indent.length();
+            
+            final String content = content(contentWidth);
+
+            return indent + content;
+        }
+
+        /**
+         * Shortens the supplied name to fit in the supplied maximum width. The
+         * supplied name is not shortened if the name is already shorter than
+         * the supplied maximum width. The name is the only part of a line that
+         * is shortened, so that the result, timing, and marker are always
+         * shown
+         *
+         * @param name
+         *         The name to shorten.
+         * @param maxWidth
+         *         The maximum width.
+         *
+         * @return The supplied name shorted to fit within the supplied maximum
+         * width.
+         */
+        static String fitName(final String name, final int maxWidth) {
+
+            final int width = Math.max(
+                    FormatLimits.MIN_TREE_NAME_WIDTH,
+                    maxWidth
+            );
+
+            return TextLayout.fit(name, width);
+        }
+    }
+
+    /**
+     * An entry that completed (succeeded or failed).
+     *
+     * @param depth
+     *         The depth of the entry.
+     * @param isTrue
+     *         Flag denoting if the entry passed or failed.
+     * @param name
+     *         The name of the entry.
+     * @param duration
+     *         The duration of the execution.
+     * @param marker
+     *         An optional marker (denoting if the evaluation was decided by or
+     *         caused by this entry).
+     */
+    record Completed(
+            int depth,
+            boolean isTrue,
+            String name,
+            Duration duration,
+            @Nullable String marker
+    ) implements Entry {
+
+        private static final String MARKER_ARROW = "  <-- ";
+
+        /**
+         * Creates an entry that completed (succeeded or failed).
+         *
+         * @param depth
+         *         The depth of the entry.
+         * @param isTrue
+         *         Flag denoting if the entry passed or failed.
+         * @param name
+         *         The name of the entry.
+         * @param duration
+         *         The duration of the execution.
+         * @param marker
+         *         An optional marker (denoting if the evaluation was decided by
+         *         or caused by this entry).
+         *
+         * @throws NullPointerException
+         *         The supplied name or duration was {@code null}.
+         */
+        Completed {
             requireNonNull(name);
             requireNonNull(duration);
         }
+
+        @Override
+        public String content(final int maxWidth) {
+
+            final String status = isTrue ? "[T] " : "[F] ";
+            final String markerSuffix = marker == null ? "" : MARKER_ARROW + marker;
+
+            final String suffix = " (" + DurationFormatter.format(duration) + ")" +
+                    markerSuffix;
+
+            final int nameWidth = maxWidth - (status.length() + suffix.length());
+
+            return status + Entry.fitName(name, nameWidth) + suffix;
+        }
     }
 
-    record SkippedNode(int depth, String name) implements Entry {
+    /**
+     * An entry denoting an evaluation that was skipped.
+     *
+     * @param depth
+     *         The depth of the entry.
+     * @param name
+     *         The name of the entry.
+     */
+    record Skipped(int depth, String name) implements Entry {
 
-        SkippedNode {
+        private static final String PREFIX = "[-] ";
+        private static final String SUFFIX = " (skipped)";
+
+        /**
+         * Creates a skipped entry.
+         *
+         * @param depth
+         *         The depth of the entry.
+         * @param name
+         *         The name of the entry.
+         *
+         * @throws NullPointerException
+         *         The supplied name is {@code null}.
+         */
+        Skipped {
             requireNonNull(name);
         }
+
+        @Override
+        public String content(final int maxWidth) {
+
+            final int nameWidth = maxWidth - (PREFIX.length() + SUFFIX.length());
+
+            return PREFIX + Entry.fitName(name, nameWidth) + SUFFIX;
+        }
     }
 
-    // A run of consecutive siblings that are not shown
-    record Hidden(int depth, int passed, int failed, int skipped) implements Entry {
+    /**
+     * An entry denoting one or more evaluations that are collapsed or hidden.
+     * For example, a group of multiple evaluations with the same result (such
+     * as 10 evaluations that are all passing) collapsed into a single entry.
+     * This entry simply displays the number of passed, failed, and skipped that
+     * were collapsed into a single entry.
+     *
+     * @param depth
+     *         The depth of the entry.
+     * @param passed
+     *         The number of passed evaluations.
+     * @param failed
+     *         The number of failed evaluations.
+     * @param skipped
+     *         The number of skipped evaluations.
+     */
+    record Collapsed(
+            int depth, int passed, int failed, int skipped
+    ) implements Entry {
 
-        static Hidden none(final int depth) {
-            return new Hidden(depth, 0, 0, 0);
+        /**
+         * Creates a new entry without any evaluations (passed, failed, and
+         * skipped all equal 0).
+         *
+         * @param depth
+         *         The depth of the entry.
+         *
+         * @return The entry without any evaluations.
+         */
+        static Collapsed none(final int depth) {
+            return new Collapsed(depth, 0, 0, 0);
         }
 
+        /**
+         * The number of evaluations that are collapsed in this entry. This
+         * value equals the sum of the passed, failed, and skipped evaluations.
+         *
+         * @return The number of evaluations collapsed into this entry.
+         */
         int count() {
             return passed + failed + skipped;
         }
 
-        Hidden withPassed() {
-            return new Hidden(depth, passed + 1, failed, skipped);
+        /**
+         * A wither that creates a new collapsed entry with the passed count
+         * incremented (one more passed evaluation).
+         *
+         * @return A new collapsed entry with the passed count incremented.
+         */
+        Collapsed withPassed() {
+            return new Collapsed(depth, passed + 1, failed, skipped);
         }
 
-        Hidden withFailed() {
-            return new Hidden(depth, passed, failed + 1, skipped);
+        /**
+         * A wither that creates a new collapsed entry with the failed count
+         * incremented (one more failed evaluation).
+         *
+         * @return A new collapsed entry with the failed count incremented.
+         */
+        Collapsed withFailed() {
+            return new Collapsed(depth, passed, failed + 1, skipped);
         }
 
-        Hidden withSkipped() {
-            return new Hidden(depth, passed, failed, skipped + 1);
+        /**
+         * A wither that creates a new collapsed entry with the skipped count
+         * incremented (one more skipped evaluation).
+         *
+         * @return A new collapsed entry with the skipped count incremented.
+         */
+        Collapsed withSkipped() {
+            return new Collapsed(depth, passed, failed, skipped + 1);
         }
-    }
 
-    static Tree of(final Evaluation root, final List<Cause.Trace> traces, final DisplayNames names) {
-        return new Tree(TreePlanner.plan(root, traces, names));
+        @Override
+        public String content(final int maxWidth) {
+
+            final List<String> results = new ArrayList<>();
+
+            if (passed > 0) {
+                results.add(passed + " passed");
+            }
+
+            if (failed > 0) {
+                results.add(failed + " failed");
+            }
+
+            if (skipped > 0) {
+                results.add(skipped + " skipped");
+            }
+
+            return TextLayout.caption(count(), "more: " + String.join(", ", results));
+        }
     }
 
     @Override
     public List<String> lines() {
 
-        final List<String> lines = new ArrayList<>();
+        final List<String> lines = new ArrayList<>(entries.size() + 1);
 
         lines.add("Evaluation:");
 
-        for (final Entry entry : entries) {
-
-            final String indent = indentOf(entry.depth());
-
-            lines.add(indent + switch (entry) {
-                case Node node -> nodeLine(node, indent.length());
-                case SkippedNode skipped -> skippedLine(skipped, indent.length());
-                case Hidden hidden -> hiddenLine(hidden);
-            });
-        }
+        entries.stream()
+                .map(Entry::line)
+                .forEach(lines::add);
 
         return lines;
     }
 
-    // Indentation stops growing at a fixed depth, so that deep trees stay
-    // within the line width. Deeper entries are tagged with how many levels
-    // they are below that depth (e.g., +2).
+    /**
+     * Generates the indentation string that prefixes a line at the supplied
+     * depth.
+     * <p>
+     * Indentation stops growing at a fixed depth, so that deep trees stay
+     * within the line width. Deeper entries are tagged with how many levels
+     * they are below that depth (e.g., +2).
+     *
+     * @param depth
+     *         The depth of the line.
+     *
+     * @return The indentation prefix for a line at the supplied depth.
+     */
     private static String indentOf(final int depth) {
 
         if (depth <= FormatLimits.MAX_INDENT_DEPTH) {
             return INDENT.repeat(depth);
         }
 
-        return INDENT.repeat(FormatLimits.MAX_INDENT_DEPTH) + "+" + (depth - FormatLimits.MAX_INDENT_DEPTH) + " ";
-    }
+        final int remainingDepth = depth - FormatLimits.MAX_INDENT_DEPTH;
+        final String depthLeader = "+" + remainingDepth;
 
-    private static String nodeLine(final Node node, final int indentWidth) {
-
-        final String status = node.isTrue() ? "[T] " : "[F] ";
-        final String suffix = " (" + DurationFormatter.format(node.duration()) + ")" +
-                (node.marker() == null ? "" : MARKER_ARROW + node.marker());
-
-        return status + fitName(node.name(), indentWidth + status.length() + suffix.length()) + suffix;
-    }
-
-    private static String skippedLine(final SkippedNode skipped, final int indentWidth) {
-
-        final int usedWidth = indentWidth + SKIPPED_PREFIX.length() + SKIPPED_SUFFIX.length();
-
-        return SKIPPED_PREFIX + fitName(skipped.name(), usedWidth) + SKIPPED_SUFFIX;
-    }
-
-    // The name is the only part of a line that is shortened, so that the
-    // result, timing, and marker are always shown
-    private static String fitName(final String name, final int usedWidth) {
-        return TextLayout.fit(name, Math.max(FormatLimits.MIN_TREE_NAME_WIDTH, FormatLimits.MAX_LINE_WIDTH - usedWidth));
-    }
-
-    private static String hiddenLine(final Hidden hidden) {
-
-        final List<String> results = new ArrayList<>();
-
-        if (hidden.passed() > 0) {
-            results.add(hidden.passed() + " passed");
-        }
-
-        if (hidden.failed() > 0) {
-            results.add(hidden.failed() + " failed");
-        }
-
-        if (hidden.skipped() > 0) {
-            results.add(hidden.skipped() + " skipped");
-        }
-
-        return TextLayout.caption(TextLayout.count(hidden.count()) + " more: " + String.join(", ", results));
+        return INDENT.repeat(FormatLimits.MAX_INDENT_DEPTH) + depthLeader + " ";
     }
 }

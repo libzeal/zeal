@@ -67,7 +67,7 @@ class BaseOrderedSequenceValueTest {
         }
 
         @Override
-        public List<String> findAllSatisfying(final List<String> haystack, final Predicate<? super String> predicate, final int limit) {
+        public Observed<String> findFirstSatisfying(final List<String> haystack, final Predicate<? super String> predicate) {
             throw new UnsupportedOperationException();
         }
 

@@ -1,14 +1,14 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
+import io.github.libzeal.zeal.logic.format.ValueFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.sdk.StandardRationales;
 import io.github.libzeal.zeal.values.sdk.StandardRationales.Operators;
 import org.jspecify.annotations.Nullable;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withValue;
 
@@ -108,7 +108,7 @@ public final class OrderedSequenceConditions {
                 .expected(desiredName)
                 .actual(context ->
                         context.observed().ifPresentOrElseGet(
-                                ObjectFormatter::stringify,
+                                ValueFormatter::stringify,
                                 () -> "Index " + index + " is out of bounds"
                         ))
                 .hint(context -> {
@@ -153,7 +153,7 @@ public final class OrderedSequenceConditions {
                 .expected("not[" + desiredName + "]")
                 .actual(context ->
                         context.observed().ifPresentOrElseGet(
-                                ObjectFormatter::stringify,
+                                ValueFormatter::stringify,
                                 () -> "Index " + index + " is out of bounds"
                         ))
                 .build();
@@ -184,7 +184,7 @@ public final class OrderedSequenceConditions {
                 .name(withValue("startsWith", desiredName))
                 .expected(desiredName)
                 .actual(context ->
-                        context.observed().ifPresentOrElseGet(ObjectFormatter::stringify, () -> "Value is empty")
+                        context.observed().ifPresentOrElseGet(ValueFormatter::stringify, () -> "Value is empty")
                 )
                 .hint(context -> {
                     if (context.passed()) {
@@ -225,7 +225,7 @@ public final class OrderedSequenceConditions {
                 .name(withValue("doesNotStartWith", desiredName))
                 .expected("not[" + desiredName + "]")
                 .actual(context ->
-                        context.observed().ifPresentOrElseGet(ObjectFormatter::stringify, () -> "Value is empty")
+                        context.observed().ifPresentOrElseGet(ValueFormatter::stringify, () -> "Value is empty")
                 )
                 .hint(context ->
                         context.observed().ifPresentOrElseGet(
@@ -261,7 +261,7 @@ public final class OrderedSequenceConditions {
                 .name(withValue("endsWith", desiredName))
                 .expected(desiredName)
                 .actual(context ->
-                        context.observed().ifPresentOrElseGet(ObjectFormatter::stringify, () -> "Value is empty")
+                        context.observed().ifPresentOrElseGet(ValueFormatter::stringify, () -> "Value is empty")
                 )
                 .hint(context -> {
                     if (context.passed()) {
@@ -302,7 +302,7 @@ public final class OrderedSequenceConditions {
                 .name(withValue("doesNotEndWith", desiredName))
                 .expected("not[" + desiredName + "]")
                 .actual(context ->
-                        context.observed().ifPresentOrElseGet(ObjectFormatter::stringify, () -> "Value is empty")
+                        context.observed().ifPresentOrElseGet(ValueFormatter::stringify, () -> "Value is empty")
                 )
                 .hint(context ->
                         context.observed().ifPresentOrElseGet(

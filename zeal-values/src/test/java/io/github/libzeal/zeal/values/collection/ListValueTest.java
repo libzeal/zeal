@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -66,6 +65,24 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expected("All desired elements in subject")
             .actual("At least one desired element missing in subject")
             .hint("The following desired elements were not found: [c]")
+            .run();
+    }
+
+    @Test
+    void givenManyDesiredAndOneMissing_whenIncludesAll_thenOnlyMissingElementReported() {
+
+        final List<String> desired = IntStream.range(0, 25)
+            .mapToObj(String::valueOf)
+            .toList();
+
+        newTestCase()
+            .subject(desired.subList(0, 24))
+            .expression(value -> value.includesAll(desired))
+            .result(false)
+            .name("includesAll")
+            .expected("All desired elements in subject")
+            .actual("At least one desired element missing in subject")
+            .hint("The following desired elements were not found: [24]")
             .run();
     }
 
@@ -284,20 +301,16 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: [(null)]")
+            .hint("The first element that does not satisfy condition: (null)")
             .run();
     }
 
     @Test
-    void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenReportedElementsTruncated() {
+    void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenFirstElementReported() {
 
         final List<String> subject = IntStream.range(0, 25)
             .mapToObj(String::valueOf)
             .toList();
-
-        final String reported = IntStream.range(0, 20)
-            .mapToObj(String::valueOf)
-            .collect(Collectors.joining(", ", "[", ", ...]"));
 
         newTestCase()
             .subject(subject)
@@ -306,7 +319,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: " + reported)
+            .hint("The first element that does not satisfy condition: 0")
             .run();
     }
 }

@@ -57,7 +57,14 @@ record RootCauses(List<RootCause> listed, int total) implements Section {
         }
 
         if (total > listed.size()) {
-            lines.add(TextLayout.caption(TextLayout.count(total - listed.size(), "more root cause", "more root causes")));
+
+            final String caption = TextLayout.caption(
+                    total - listed.size(),
+                    "more root cause",
+                    "more root causes"
+            );
+
+            lines.add(caption);
         }
     }
 }

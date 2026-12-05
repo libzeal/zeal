@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
+import io.github.libzeal.zeal.logic.format.ValueFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Observed;
@@ -18,13 +18,16 @@ import java.util.function.Function;
 import java.util.function.LongPredicate;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
+import static io.github.libzeal.zeal.logic.format.MapFormatter.abbreviateEntry;
+import static io.github.libzeal.zeal.logic.format.MapFormatter.stringifyEntry;
+import static io.github.libzeal.zeal.logic.format.SequenceFormatter.abbreviate;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.quote;
+import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withValue;
 
 final class MapConditions {
 
-    private static final int MAX_LIST_DISPLAY_LENGTH = 20;
     private static final String CONDITION = "condition";
 
     private MapConditions() {
@@ -162,7 +165,7 @@ final class MapConditions {
                 ))
                 .hint(context -> context.passed() ?
                         "All desired " + noun.plural() + " found in subject" :
-                        "The following desired " + noun.plural() + " were not found: " + display(context.observed())
+                        "The following desired " + noun.plural() + " were not found: " + abbreviate(context.observed())
                 )
                 .build();
     }
@@ -189,7 +192,7 @@ final class MapConditions {
                         "All desired " + noun.plural() + " missing in subject"
                 ))
                 .hint(context -> context.passed() ?
-                        "The following desired " + noun.plural() + " were found: " + display(context.observed()) :
+                        "The following desired " + noun.plural() + " were found: " + abbreviate(context.observed()) :
                         "All of the desired " + noun.plural() + " are missing in subject"
                 )
                 .build();
@@ -218,7 +221,7 @@ final class MapConditions {
                 ))
                 .hint(context -> context.passed() ?
                         "All of the desired " + noun.plural() + " are missing in subject" :
-                        "The following desired " + noun.plural() + " were found: " + display(context.observed())
+                        "The following desired " + noun.plural() + " were found: " + abbreviate(context.observed())
                 )
                 .build();
     }
@@ -245,7 +248,7 @@ final class MapConditions {
                         "All desired " + noun.plural() + " found in subject"
                 ))
                 .hint(context -> context.passed() ?
-                        "The following desired " + noun.plural() + " were not found: " + display(context.observed()) :
+                        "The following desired " + noun.plural() + " were not found: " + abbreviate(context.observed()) :
                         "All desired " + noun.plural() + " found in subject"
                 )
                 .build();
@@ -277,20 +280,6 @@ final class MapConditions {
         return matching;
     }
 
-    private static List<String> display(final Collection<?> elements) {
-
-        final List<String> displayed = elements.stream()
-                .limit(MAX_LIST_DISPLAY_LENGTH)
-                .map(ObjectFormatter::stringify)
-                .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
-
-        if (elements.size() > MAX_LIST_DISPLAY_LENGTH) {
-            displayed.add("...");
-        }
-
-        return displayed;
-    }
-
     // -------------------------------------------------------------------------
     // Entries
     // -------------------------------------------------------------------------
@@ -300,7 +289,7 @@ final class MapConditions {
             final V value
     ) {
 
-        final String entry = entryDisplay(key, value);
+        final String entry = stringifyEntry(key, value);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.matches(value))
@@ -308,7 +297,7 @@ final class MapConditions {
                 .expected(entry)
                 .actual(context -> lookupDisplay(key, context.observed()))
                 .hint(context -> context.passed() ?
-                        "Subject includes " + entry :
+                        "Subject includes " + abbreviateEntry(key, value) :
                         lookupHint(key, context.observed())
                 )
                 .build();
@@ -319,7 +308,7 @@ final class MapConditions {
             final V value
     ) {
 
-        final String entry = entryDisplay(key, value);
+        final String entry = stringifyEntry(key, value);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> !observed.matches(value))
@@ -328,7 +317,7 @@ final class MapConditions {
                 .actual(context -> lookupDisplay(key, context.observed()))
                 .hint(context -> context.passed() ?
                         lookupHint(key, context.observed()) :
-                        "Subject includes " + entry
+                        "Subject includes " + abbreviateEntry(key, value)
                 )
                 .build();
     }
@@ -357,12 +346,8 @@ final class MapConditions {
                 .build();
     }
 
-    private static String entryDisplay(final @Nullable Object key, final @Nullable Object value) {
-        return "entry[" + stringify(key) + "=" + stringify(value) + "]";
-    }
-
     private static <V extends @Nullable Object> String lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
-        return observed.ifPresentOrElseGet(v -> entryDisplay(key, v), () -> missingKey(key));
+        return observed.ifPresentOrElseGet(v -> stringifyEntry(key, v), () -> missingKey(key));
     }
 
     private static <V extends @Nullable Object> String lookupHint(final @Nullable Object key, final Observed<V> observed) {
@@ -376,10 +361,6 @@ final class MapConditions {
         return "no entry for key " + quote(key);
     }
 
-    private static String quote(final @Nullable Object o) {
-        return "'" + stringify(o) + "'";
-    }
-
     static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> hasKeysExactly(
             final @Nullable Collection<? extends K> desired
     ) {
@@ -388,23 +369,23 @@ final class MapConditions {
             return ConditionBuilder.of((Map<K, V> m) -> false)
                     .name("hasKeysExactly[(null)]")
                     .expected("Always fail: cannot compare to (null) keys")
-                    .actual(context -> "keys = " + display(context.observed().keySet()))
+                    .actual(context -> "keys = " + abbreviate(context.observed().keySet()))
                     .hint("Desired keys is (null), which fails by default")
                     .build();
         }
 
         final LinkedHashSet<? extends K> distinct = new LinkedHashSet<>(desired);
-        final String expected = "keys = " + display(distinct);
+        final String expected = "keys = " + abbreviate(distinct);
 
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
-                .name("hasKeysExactly" + display(distinct))
+                .name("hasKeysExactly" + abbreviate(distinct))
                 .expected(expected)
-                .actual(context -> "keys = " + display(context.observed().actual()))
+                .actual(context -> "keys = " + abbreviate(context.observed().actual()))
                 .hint(context -> context.passed() ?
                         "Subject has exactly the desired keys" :
-                        "Missing keys: " + display(context.observed().missing())
-                                + ", unexpected keys: " + display(context.observed().unexpected())
+                        "Missing keys: " + abbreviate(context.observed().missing())
+                                + ", unexpected keys: " + abbreviate(context.observed().unexpected())
                 )
                 .build();
     }
@@ -482,18 +463,18 @@ final class MapConditions {
 
         final String expected = "All " + noun.plural() + " satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((M m) -> filter(elements.apply(m), x -> !predicate.test(x)))
-                .passesIf(List::isEmpty)
+        return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), x -> !predicate.test(x)))
+                .passesIf(Observed::isMissing)
                 .name("all" + capitalize(noun.plural()) + "Satisfy")
                 .expected(expected)
                 .actual(context -> context.ifPassedOrElse(
                         expected,
                         "At least one " + noun.singular() + " does not satisfy " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following " + noun.plural() + " do not satisfy " + CONDITION + ": " + display(context.observed())
-                )
+                .hint(context -> context.observed().ifPresentOrElseGet(
+                        x -> "The first " + noun.singular() + " that does not satisfy " + CONDITION + ": " + display(x),
+                        () -> expected
+                ))
                 .build();
     }
 
@@ -507,18 +488,18 @@ final class MapConditions {
 
         final String expected = "At least one " + noun.singular() + " satisfies " + CONDITION;
 
-        return ConditionBuilder.observing((M m) -> filter(elements.apply(m), predicate::test))
-                .passesIf(matching -> !matching.isEmpty())
+        return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), predicate))
+                .passesIf(Observed::isPresent)
                 .name("any" + capitalize(noun.singular()) + "Satisfies")
                 .expected(expected)
                 .actual(context -> context.ifPassedOrElse(
                         expected,
                         "No " + noun.plural() + " satisfy " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        "The following " + noun.plural() + " satisfy " + CONDITION + ": " + display(context.observed()) :
-                        "No " + noun.plural() + " satisfy " + CONDITION
-                )
+                .hint(context -> context.observed().ifPresentOrElseGet(
+                        x -> "The first " + noun.singular() + " that satisfies " + CONDITION + ": " + display(x),
+                        () -> "No " + noun.plural() + " satisfy " + CONDITION
+                ))
                 .build();
     }
 
@@ -532,19 +513,28 @@ final class MapConditions {
 
         final String expected = "No " + noun.plural() + " satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((M m) -> filter(elements.apply(m), predicate::test))
-                .passesIf(List::isEmpty)
+        return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), predicate))
+                .passesIf(Observed::isMissing)
                 .name("no" + capitalize(noun.singular()) + "Satisfies")
                 .expected(expected)
                 .actual(context -> context.ifPassedOrElse(
                         expected,
                         "At least one " + noun.singular() + " satisfies " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following " + noun.plural() + " satisfy " + CONDITION + ": " + display(context.observed())
-                )
+                .hint(context -> context.observed().ifPresentOrElseGet(
+                        x -> "The first " + noun.singular() + " that satisfies " + CONDITION + ": " + display(x),
+                        () -> expected
+                ))
                 .build();
+    }
+
+    private static String display(final @Nullable Object element) {
+
+        if (element instanceof final Map.Entry<?, ?> entry) {
+            return abbreviateEntry(entry.getKey(), entry.getValue());
+        }
+
+        return ValueFormatter.abbreviate(element);
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Collection<Map.Entry<K, V>> entriesOf(final Map<K, V> map) {

@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.format;
 
 import java.util.List;
 
-interface Section {
+sealed interface Section permits Summary, RootCauses, Tree {
 
     List<String> lines();
 }

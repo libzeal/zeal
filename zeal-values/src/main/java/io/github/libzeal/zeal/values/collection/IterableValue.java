@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.unary.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceOperations;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 
@@ -101,8 +101,8 @@ public final class IterableValue<T extends @Nullable Object> extends BaseSequenc
         }
 
         @Override
-        public List<T> findAllSatisfying(final I haystack, final Predicate<? super T> predicate, final int limit) {
-            return CollectionOperations.findAllMatchingIn(haystack, predicate, limit);
+        public Observed<T> findFirstSatisfying(final I haystack, final Predicate<? super T> predicate) {
+            return CollectionOperations.findFirstMatchIn(haystack, predicate);
         }
     }
 }

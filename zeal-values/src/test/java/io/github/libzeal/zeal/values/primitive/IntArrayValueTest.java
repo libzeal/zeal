@@ -90,7 +90,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
     }
 
     @Test
-    void givenSomeElementsFail_whenAllSatisfy_thenFailingElementsInHint() {
+    void givenSomeElementsFail_whenAllSatisfy_thenFirstFailingElementInHint() {
         newTestCase()
                 .subject(new int[]{1, 2, 3})
                 .expression(value -> value.allSatisfy(i -> i > 1))
@@ -98,7 +98,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .name("allSatisfy")
                 .expected("All elements satisfy condition")
                 .actual("At least one element does not satisfy condition")
-                .hint("The following elements do not satisfy condition: [1]")
+                .hint("The first element that does not satisfy condition: 1")
                 .run();
     }
 

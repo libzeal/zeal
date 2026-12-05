@@ -6,6 +6,11 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Duration;
 
+/**
+ * A utility class used to format durations, such as seconds.
+ *
+ * @author Justin Albano
+ */
 final class DurationFormatter {
 
     private static final Duration ONE_MINUTE = Duration.ofMinutes(1);

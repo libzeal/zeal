@@ -143,22 +143,27 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout#count and TextLayout#caption
+    // TextLayout#caption
     // ------------------------------------------------------------------------
 
     @Test
-    void givenOne_whenCount_thenSingular() {
-        assertEquals("+1 character", TextLayout.count(1, "character", "characters"));
+    void givenCount_whenCaption_thenCountInParentheses() {
+        assertEquals("(+6)", TextLayout.caption(6));
     }
 
     @Test
-    void givenMany_whenCount_thenPlural() {
-        assertEquals("+240 characters", TextLayout.count(240, "character", "characters"));
+    void givenCountAndLabel_whenCaption_thenCountAndLabelInParentheses() {
+        assertEquals("(+40 more)", TextLayout.caption(40, "more"));
     }
 
     @Test
-    void givenText_whenCaption_thenInParentheses() {
-        assertEquals("(+240 characters)", TextLayout.caption("+240 characters"));
+    void givenOne_whenCaptionWithPlural_thenSingular() {
+        assertEquals("(+1 character)", TextLayout.caption(1, "character", "characters"));
+    }
+
+    @Test
+    void givenMany_whenCaptionWithPlural_thenPlural() {
+        assertEquals("(+240 characters)", TextLayout.caption(240, "character", "characters"));
     }
 
     // ------------------------------------------------------------------------

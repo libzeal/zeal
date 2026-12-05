@@ -4,8 +4,6 @@ import io.github.libzeal.zeal.logic.unary.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -57,20 +55,18 @@ final class PrimitiveArrayOperations<T, A>
     }
 
     @Override
-    public List<T> findAllSatisfying(final A haystack, final Predicate<? super T> predicate, final int limit) {
+    public Observed<T> findFirstSatisfying(final A haystack, final Predicate<? super T> predicate) {
 
-        final List<T> matches = new ArrayList<>();
-
-        for (int i = 0; i < size(haystack) && matches.size() < limit; i++) {
+        for (int i = 0; i < size(haystack); i++) {
 
             final T current = elementAt(haystack, i);
 
             if (predicate.test(current)) {
-                matches.add(current);
+                return Observed.found(current);
             }
         }
 
-        return matches;
+        return Observed.missing();
     }
 
     @Override
