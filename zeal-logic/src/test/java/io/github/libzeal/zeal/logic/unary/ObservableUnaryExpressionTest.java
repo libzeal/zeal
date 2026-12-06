@@ -121,8 +121,8 @@ class ObservableUnaryExpressionTest {
     }
 
     private static void assertRationaleIsCorrect(final Rationale rationale) {
-        assertEquals("foo", rationale.expected());
-        assertEquals("bar", rationale.actual());
+        assertEquals("foo", rationale.expected().text());
+        assertEquals("bar", rationale.actual().text());
         assertEquals("baz", rationale.hint().orElse(null));
     }
 
@@ -140,7 +140,7 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression.evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("length = 3, subject = abc", evaluation.rationale().actual());
+        assertEquals("length = 3, subject = abc", evaluation.rationale().actual().text());
         assertEquals("passed", evaluation.rationale().hint().orElse(null));
     }
 
@@ -184,7 +184,7 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression.evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("(null)", evaluation.rationale().actual());
+        assertEquals("(null)", evaluation.rationale().actual().text());
         assertFalse(evaluation.rationale().hint().isPresent());
         assertEquals(0, observations.get());
     }

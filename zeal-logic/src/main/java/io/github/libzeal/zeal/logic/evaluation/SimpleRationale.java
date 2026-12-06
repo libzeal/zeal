@@ -5,20 +5,24 @@ import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 
+import static java.util.Objects.requireNonNull;
+
+// TODO Review generated documentation
 /**
- * A simple {@link Rationale} implementation that stores strings for the
- * expected value, actual value, and hint (the strings are already constructed
- * without any indirection).
+ * A simple {@link Rationale} implementation that stores descriptions of the
+ * expected and actual values, and a hint, which are already constructed
+ * without any indirection. Values supplied as strings are stored as textual
+ * descriptions containing the whole string.
  *
  * @author Justin Albano
  */
 public final class SimpleRationale implements Rationale {
 
     private static final SimpleRationale EMPTY = new SimpleRationale("", "");
-    private final String expected;
-    private final String actual;
+    private final Description expected;
+    private final Description actual;
     private final @Nullable String hint;
-    private final @Nullable String negatedExpected;
+    private final @Nullable Description negatedExpected;
     private final @Nullable String negatedHint;
 
     /**
@@ -87,20 +91,61 @@ public final class SimpleRationale implements Rationale {
             final @Nullable String hint,
             final @Nullable String negatedHint
     ) {
-        this.expected = expected;
-        this.actual = actual;
+        this(
+                Description.of(expected),
+                negatedExpected == null ? null : Description.of(negatedExpected),
+                Description.of(actual),
+                hint,
+                negatedHint
+        );
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Creates a new rationale from descriptions of its expected and actual
+     * values, with a negated expected value and negated hint. Unlike the
+     * constructors that accept strings, this records what was captured about
+     * each value, such as the number of characters left out of an abnormally
+     * large value.
+     *
+     * @param expected
+     *         A description of the expected value.
+     * @param negatedExpected
+     *         A description of the expected value when the evaluation is
+     *         negated. If {@code null}, the default of
+     *         {@link Rationale#negatedExpected()} is used.
+     * @param actual
+     *         A description of the actual value.
+     * @param hint
+     *         A hint as to how the expected and actual values should match.
+     * @param negatedHint
+     *         The hint when the evaluation is negated. If {@code null}, the
+     *         default of {@link Rationale#negatedHint()} is used.
+     *
+     * @throws NullPointerException
+     *         The supplied expected or actual description is {@code null}.
+     */
+    public SimpleRationale(
+            final Description expected,
+            final @Nullable Description negatedExpected,
+            final Description actual,
+            final @Nullable String hint,
+            final @Nullable String negatedHint
+    ) {
+        this.expected = requireNonNull(expected);
+        this.actual = requireNonNull(actual);
         this.hint = hint;
         this.negatedExpected = negatedExpected;
         this.negatedHint = negatedHint;
     }
 
     @Override
-    public String expected() {
+    public Description expected() {
         return expected;
     }
 
     @Override
-    public String actual() {
+    public Description actual() {
         return actual;
     }
 
@@ -110,7 +155,7 @@ public final class SimpleRationale implements Rationale {
     }
 
     @Override
-    public String negatedExpected() {
+    public Description negatedExpected() {
         return negatedExpected == null ? Rationale.super.negatedExpected() : negatedExpected;
     }
 

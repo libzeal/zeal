@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -9,20 +9,20 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.parent;
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.parentOf;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parent;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parentOf;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-class SimpleEvaluationFormatterTest {
+class DetailedTextEvaluationFormatterTest {
 
     private static final String EVALUATION_HEADING = "Evaluation:\n";
     private static final String ROOT_CAUSE_HEADING = "Root Cause:\n";
-    private SimpleEvaluationFormatter formatter;
+    private DetailedTextEvaluationFormatter formatter;
 
     @BeforeEach
     void setUp() {
-        formatter = new SimpleEvaluationFormatter();
+        formatter = new DetailedTextEvaluationFormatter();
     }
 
     @Test
@@ -62,8 +62,8 @@ class SimpleEvaluationFormatterTest {
                 name + " failed: expected someExpected, actual someActual\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + name + "\n" +
-                        "  Expected    : " + rationale.expected() + "\n" +
-                        "  Actual      : " + rationale.actual() + "\n" +
+                        "  Expected    : " + rationale.expected().text() + "\n" +
+                        "  Actual      : " + rationale.actual().text() + "\n" +
                         "  Hint        : " + rationale.hint().orElse("") + "\n" +
                         "  Cause trace : " + name + "\n" +
                         "\n" +
@@ -92,8 +92,8 @@ class SimpleEvaluationFormatterTest {
                 "child failed: expected someExpectedChild, actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + childEvaluation.name() + "\n" +
-                        "  Expected    : " + childRationale.expected() + "\n" +
-                        "  Actual      : " + childRationale.actual() + "\n" +
+                        "  Expected    : " + childRationale.expected().text() + "\n" +
+                        "  Actual      : " + childRationale.actual().text() + "\n" +
                         "  Hint        : " + childRationale.hint().orElse("") + "\n" +
                         "  Cause trace : " + parentEvaluation.name() + " -> " + childEvaluation.name() + "\n" +
                         "\n" +
@@ -123,8 +123,8 @@ class SimpleEvaluationFormatterTest {
                 "child failed: expected not[someExpectedChild], actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + childEvaluation.name() + "\n" +
-                        "  Expected    : " + childRationale.negatedExpected() + "\n" +
-                        "  Actual      : " + childRationale.actual() + "\n" +
+                        "  Expected    : " + childRationale.negatedExpected().text() + "\n" +
+                        "  Actual      : " + childRationale.actual().text() + "\n" +
                         "  Hint        : " + childRationale.negatedHint().orElse("") + "\n" +
                         "  Cause trace : " + parentEvaluation.name() + " -> " + childEvaluation.name() + "\n" +
                         "\n" +

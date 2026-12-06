@@ -1,8 +1,10 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
+import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
+import io.github.libzeal.zeal.logic.format.DisplayNames;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -25,15 +27,15 @@ final class RootCause {
     private static final String TRACE_SEPARATOR = " -> ";
 
     private final String expression;
-    private final String expected;
-    private final String actual;
+    private final Description expected;
+    private final Description actual;
     private final @Nullable String hint;
     private final List<String> trace;
 
     private RootCause(
             final String expression,
-            final String expected,
-            final String actual,
+            final Description expected,
+            final Description actual,
             final @Nullable String hint,
             final List<String> trace
     ) {
@@ -66,7 +68,7 @@ final class RootCause {
         final Rationale rationale = trace.rootCause().rationale();
         final List<String> traceNames = DisplayNames.ofTrace(trace);
 
-        final String expected = trace.isNegated() ?
+        final Description expected = trace.isNegated() ?
                 rationale.negatedExpected() :
                 rationale.expected();
 
@@ -97,7 +99,7 @@ final class RootCause {
      *
      * @return The expected value of the root cause.
      */
-    String expected() {
+    Description expected() {
         return expected;
     }
 
@@ -106,7 +108,7 @@ final class RootCause {
      *
      * @return The actual value of the root cause.
      */
-    String actual() {
+    Description actual() {
         return actual;
     }
 
@@ -140,23 +142,25 @@ final class RootCause {
     List<String> lines(final String firstLinePrefix, final String prefix) {
 
         final List<String> lines = new ArrayList<>();
-        final String fittedExpression = TextLayout.fit(expression, FormatLimits.VALUE_COLUMN_WIDTH);
-        final String fittedTrace = TextLayout.fitTrace(
+        final String joinedTrace = TextLayout.joinTrace(
                 trace,
                 TRACE_SEPARATOR,
-                FormatLimits.VALUE_COLUMN_WIDTH,
-                FormatLimits.CAUSE_TRACE_ENDS
+                TextLimits.VALUE_COLUMN_WIDTH,
+                TextLimits.MAX_TRACE_NAMES,
+                TextLimits.CAUSE_TRACE_ENDS
         );
 
-        lines.add(firstLinePrefix + field("Expression", fittedExpression));
+        lines.addAll(wrap(firstLinePrefix, "Expression", expression, TextLimits.MAX_VALUE_LINES));
         lines.addAll(wrap(prefix, "Expected", expected));
         lines.addAll(wrap(prefix, "Actual", actual));
 
         if (hint != null) {
-            lines.addAll(wrap(prefix, "Hint", hint));
+            lines.addAll(wrap(prefix, "Hint", hint, TextLimits.MAX_VALUE_LINES));
         }
 
-        lines.add(prefix + field("Cause trace", fittedTrace));
+        // The trace is never cut short, since its names are already fitted and
+        // its middle is left out if it is long
+        lines.addAll(wrap(prefix, "Cause trace", joinedTrace, Integer.MAX_VALUE));
 
         return lines;
     }
@@ -181,10 +185,45 @@ final class RootCause {
      *
      * @return The lines corresponding to the wrapped output.
      */
+    // TODO Review generated documentation
+    /**
+     * Wraps a described value under the supplied key. Any characters left out
+     * of the value when it was captured are counted along with the characters
+     * left out when it is wrapped, so that a single caption reports everything
+     * that is not shown.
+     *
+     * @param prefix
+     *         The prefix that precedes the key.
+     * @param key
+     *         The key of the field, such as {@code Expected}.
+     * @param value
+     *         The described value.
+     *
+     * @return The wrapped lines of the field.
+     */
+    private static List<String> wrap(final String prefix, final String key, final Description value) {
+        return switch (value) {
+            case Description.Text text -> {
+
+                final TextLayout.Wrapped wrapped = TextLayout.wrap(
+                        text.text(),
+                        TextLimits.VALUE_COLUMN_WIDTH,
+                        TextLimits.MAX_VALUE_LINES
+                );
+                final TextLayout.Wrapped withOmitted = new TextLayout.Wrapped(
+                        wrapped.lines(),
+                        wrapped.hiddenCharacters() + text.omitted()
+                );
+
+                yield withOmitted.linesWithLead(prefix + field(key, ""));
+            }
+        };
+    }
+
     private static List<String> wrap(
-            final String prefix, final String key, final String value
+            final String prefix, final String key, final String value, final int maxLines
     ) {
-        return TextLayout.wrap(value, FormatLimits.VALUE_COLUMN_WIDTH, FormatLimits.MAX_VALUE_LINES)
+        return TextLayout.wrap(value, TextLimits.VALUE_COLUMN_WIDTH, maxLines)
                 .linesWithLead(prefix + field(key, ""));
     }
 }

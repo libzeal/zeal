@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
+import io.github.libzeal.zeal.logic.describe.ValueDescriber;
+import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.util.StopWatch;
@@ -10,7 +12,6 @@ import java.time.Duration;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -193,9 +194,9 @@ public record ObservableUnaryExpression<S, O>(
             final Duration elapsedTime = stopWatch.stop();
             final Context<S, O> context = unobservedContext();
             final Rationale rationale = new SimpleRationale(
-                    expected.compute(context),
-                    computeIfPresent(negatedExpected, context),
-                    stringify(null),
+                    expected.describe(context),
+                    describeIfPresent(negatedExpected, context),
+                    ValueDescriber.describe(null),
                     null,
                     null
             );
@@ -209,14 +210,18 @@ public record ObservableUnaryExpression<S, O>(
 
         final Context<S, O> context = new Context<>(subject, observed, passed);
         final Rationale rationale = new SimpleRationale(
-                expected.compute(context),
-                computeIfPresent(negatedExpected, context),
-                actual.compute(context),
+                expected.describe(context),
+                describeIfPresent(negatedExpected, context),
+                actual.describe(context),
                 computeIfPresent(hint, context),
                 computeIfPresent(negatedHint, context)
         );
 
         return new TerminalEvaluation(passed, name, rationale, elapsedTime);
+    }
+
+    private static <S, O> @Nullable Description describeIfPresent(final @Nullable Field<S, O> field, final Context<S, O> context) {
+        return field == null ? null : field.describe(context);
     }
 
     private static <S, O> @Nullable String computeIfPresent(final @Nullable Field<S, O> field, final Context<S, O> context) {
@@ -300,5 +305,49 @@ public record ObservableUnaryExpression<S, O>(
          * @return The computed field.
          */
         String compute(Context<S, O> context);
+
+        // TODO Review generated documentation
+        /**
+         * Describes the field based on the supplied context. By default, the
+         * description contains the whole computed field (see
+         * {@link #compute(Context)}). Fields that capture values can override
+         * this to record what was captured, such as the number of characters
+         * left out of an abnormally large value.
+         *
+         * @param context
+         *         The context to use when describing the field.
+         *
+         * @return The description of the field.
+         */
+        default Description describe(final Context<S, O> context) {
+            return Description.of(compute(context));
+        }
+
+        // TODO Review generated documentation
+        /**
+         * Creates a field that describes the observed value, using
+         * {@link ValueDescriber#describe(Object)}.
+         *
+         * @param <S>
+         *         The type of the subject.
+         * @param <O>
+         *         The type of the observed value.
+         *
+         * @return A field that describes the observed value.
+         */
+        static <S, O> Field<S, O> observed() {
+            return new Field<>() {
+
+                @Override
+                public String compute(final Context<S, O> context) {
+                    return describe(context).text();
+                }
+
+                @Override
+                public Description describe(final Context<S, O> context) {
+                    return ValueDescriber.describe(context.observed());
+                }
+            };
+        }
     }
 }

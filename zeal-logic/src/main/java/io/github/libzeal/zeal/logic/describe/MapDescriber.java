@@ -1,11 +1,13 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.describe;
 
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
+// TODO Review generated documentation
 /**
- * A utility class containing methods that format the entries of {@link Map},
+ * A utility class containing methods that describe the entries of
+ * {@link Map}s,
  * such as:
  * <pre>{@code
  * entry[id=OPEN]
@@ -13,19 +15,19 @@ import java.util.Map;
  *
  * @author Justin Albano
  */
-public final class MapFormatter {
+public final class MapDescriber {
 
-    private MapFormatter() {
+    private MapDescriber() {
     }
 
+    // TODO Review generated documentation
     /**
-     * Formats a map entry as a string, with its key and value each formatted
-     * using {@link ValueFormatter#stringify(Object)}:
+     * Describes a map entry as a string, with its key and value each
+     * described using {@link ValueDescriber#stringify(Object)}:
      * <pre>{@code
      * entry[id=OPEN]
      * }</pre>
-     * This format is suitable for expected and actual values, which are
-     * shortened and wrapped when displayed.
+     * This is suitable for expected and actual values.
      *
      * @param key
      *         The key of the entry.
@@ -39,17 +41,18 @@ public final class MapFormatter {
             final @Nullable Object value
     ) {
         return entry(
-                ValueFormatter.stringify(key),
-                ValueFormatter.stringify(value)
+                ValueDescriber.stringify(key),
+                ValueDescriber.stringify(value)
         );
     }
 
+    // TODO Review generated documentation
     /**
-     * Formats a map entry as a short, single-line string, suitable for
-     * including in a name or hint. The key and value are each abbreviated using
-     * {@link ValueFormatter#abbreviate(Object)}:
+     * Describes a map entry as a string, suitable for including in a name or
+     * hint. The key and value are each described using
+     * {@link ValueDescriber#abbreviate(Object)}:
      * <pre>{@code
-     * entry[order=Order[id=2, status=OPEN, ...]]
+     * entry[order=Order[id=2, status=OPEN]]
      * }</pre>
      *
      * @param key
@@ -64,8 +67,8 @@ public final class MapFormatter {
             final @Nullable Object value
     ) {
         return entry(
-                ValueFormatter.abbreviate(key),
-                ValueFormatter.abbreviate(value)
+                ValueDescriber.abbreviate(key),
+                ValueDescriber.abbreviate(value)
         );
     }
 

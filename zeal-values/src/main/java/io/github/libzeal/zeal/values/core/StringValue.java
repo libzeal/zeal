@@ -9,8 +9,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
 
 /**
  * A value used to evaluate {@link String}s.

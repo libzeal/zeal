@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 
@@ -43,7 +43,7 @@ final class RootCauses implements Section {
     static RootCauses of(final List<Cause.Trace> traces) {
 
         final List<RootCause> listed = traces.stream()
-                .limit(FormatLimits.MAX_LISTED_ROOT_CAUSES)
+                .limit(TextLimits.MAX_LISTED_ROOT_CAUSES)
                 .map(RootCause::of)
                 .toList();
 

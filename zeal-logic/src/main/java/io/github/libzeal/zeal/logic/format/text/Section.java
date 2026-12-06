@@ -1,5 +1,6 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import java.util.List;
 
 /**

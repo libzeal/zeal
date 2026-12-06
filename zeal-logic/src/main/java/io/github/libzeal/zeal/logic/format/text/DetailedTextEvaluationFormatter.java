@@ -1,5 +1,6 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -16,7 +17,7 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public final class SimpleEvaluationFormatter implements EvaluationFormatter {
+public final class DetailedTextEvaluationFormatter implements EvaluationFormatter {
 
     private static final String LINE_SEPARATOR = "\n";
     private static final String SECTION_SEPARATOR = "\n\n";
@@ -24,7 +25,7 @@ public final class SimpleEvaluationFormatter implements EvaluationFormatter {
     /**
      * Creates a new formatter.
      */
-    public SimpleEvaluationFormatter() {
+    public DetailedTextEvaluationFormatter() {
     }
 
     @Override

@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.logic.format.SequenceFormatter;
+import io.github.libzeal.zeal.logic.describe.SequenceDescriber;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Observed;
@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
 
 /**
@@ -134,7 +134,7 @@ public final class SequenceConditions {
                 )
                 .hint(context ->
                         context.passed() ?
-                                "At least one desired element found in subject: " + SequenceFormatter.abbreviate(context.observed()) :
+                                "At least one desired element found in subject: " + SequenceDescriber.abbreviate(context.observed()) :
                                 "All of the desired elements are missing in subject"
                 )
                 .build();
@@ -159,7 +159,7 @@ public final class SequenceConditions {
                 .filter(d -> !found.contains(d))
                 .toList();
 
-        return SequenceFormatter.abbreviate(missing);
+        return SequenceDescriber.abbreviate(missing);
     }
 
     /**
@@ -223,7 +223,7 @@ public final class SequenceConditions {
                 .hint(context ->
                         context.passed() ?
                                 "All of the desired elements are missing in subject" :
-                                "At least one desired element found in subject: " + SequenceFormatter.abbreviate(context.observed())
+                                "At least one desired element found in subject: " + SequenceDescriber.abbreviate(context.observed())
                 )
                 .build();
     }
@@ -267,7 +267,7 @@ public final class SequenceConditions {
                 )
                 .hint(context ->
                         context.passed() ?
-                                "The following desired elements were found: " + SequenceFormatter.abbreviate(context.observed()) :
+                                "The following desired elements were found: " + SequenceDescriber.abbreviate(context.observed()) :
                                 "All desired elements found in subject"
                 )
                 .build();

@@ -84,9 +84,9 @@ class NorExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals("NOR", evaluation.name());
-        assertEquals(NorExpression.EXPECTED, rationale.expected());
-        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual());
+        assertEquals(NorExpression.EXPECTED, rationale.expected().text());
+        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NOR");
     }
@@ -98,9 +98,9 @@ class NorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NorExpression.EXPECTED, rationale.expected());
-        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected());
-        assertEquals(formatActual(new Tally(0, 2, 0)), rationale.actual());
+        assertEquals(NorExpression.EXPECTED, rationale.expected().text());
+        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(formatActual(new Tally(0, 2, 0)), rationale.actual().text());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NOR");
         assertRootCauses(evaluation, evaluation);
@@ -114,7 +114,7 @@ class NorExpressionTest {
         final Skipped f3 = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(1, 1, 1)), evaluation.rationale().actual());
+        assertEquals(formatActual(new Tally(1, 1, 1)), evaluation.rationale().actual().text());
         assertCause(evaluation, t2);
         assertTraces(evaluation, "NOR -> t2");
 

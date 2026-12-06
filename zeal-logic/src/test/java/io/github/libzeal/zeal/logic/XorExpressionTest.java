@@ -86,9 +86,9 @@ class XorExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals("XOR", evaluation.name());
-        assertEquals(XorExpression.EXPECTED, rationale.expected());
-        assertEquals(XorExpression.NEGATED_EXPECTED, rationale.negatedExpected());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual());
+        assertEquals(XorExpression.EXPECTED, rationale.expected().text());
+        assertEquals(XorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XOR");
     }
@@ -113,7 +113,7 @@ class XorExpressionTest {
         final Evaluation evaluation = xor("XOR", t("t1"), t("t2"), t("t3")).evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual());
+        assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().text());
     }
 
     @Test
@@ -147,8 +147,8 @@ class XorExpressionTest {
         final Evaluation evaluation = xor("XOR", t("t1"), f("f2")).evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(XorExpression.EXPECTED, evaluation.rationale().expected());
-        assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual());
+        assertEquals(XorExpression.EXPECTED, evaluation.rationale().expected().text());
+        assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual().text());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XOR");
         assertRootCauses(evaluation, evaluation);

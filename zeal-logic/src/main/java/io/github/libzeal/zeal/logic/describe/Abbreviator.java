@@ -1,5 +1,6 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.describe;
 
+import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -9,13 +10,19 @@ import java.util.StringJoiner;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
+// TODO Review generated documentation
 /**
- * A utility class that abbreviates values, which {@link ValueFormatter} and
- * {@link SequenceFormatter} delegate to. Arrays are abbreviated element by
- * element, while every other value has its own string representation shortened.
+ * A utility class that abbreviates values, which {@link ValueDescriber} and
+ * {@link SequenceDescriber} delegate to. Arrays are abbreviated element by
+ * element, showing their first elements followed by a count of the rest, while
+ * every other value is described using its own string representation.
  * Collections are not iterated unless they are passed directly to
  * {@link #collection(Collection)}, since iterating may be expensive or have
  * side effects (such as with lazy or single-use collections).
+ * <p>
+ * Abbreviating only bounds abnormal values (see {@link CaptureLimits}), so
+ * typical values are described in full. Fitting a value into the available
+ * space is left to the evaluation formatters.
  * <p>
  * Arrays can be nested within arrays, so abbreviating an array can recurse.
  * Each recursion tracks its depth: how many levels the current value is nested
@@ -23,32 +30,30 @@ import java.util.stream.IntStream;
  * depth of {@code 0}, and each element is one level deeper. For example, in
  * {@code [[1, 2], [3]]}, the outer array has a depth of {@code 0} and the inner
  * arrays have a depth of {@code 1}. Arrays nested beyond a fixed depth are
- * shown using their own string representations, rather than element by element,
- * for two reasons:
+ * described using their own string representations, rather than element by
+ * element, for two reasons:
  * <ol>
  *     <li>An array that contains itself cannot recurse indefinitely.</li>
  *     <li>Nested arrays do not multiply the work of abbreviating, since each
- *     level reads up to a fixed number of elements, while the detail of deeply
- *     nested elements is shortened away anyway.</li>
+ *     level reads up to a fixed number of elements.</li>
  * </ol>
- * The depth is handled entirely within this class, so the public formatters
+ * The depth is handled entirely within this class, so the public describers
  * only expose methods without a depth.
  *
  * @author Justin Albano
  */
 final class Abbreviator {
 
-    private static final int MAX_DEPTH = 3;
     private static final String SEPARATOR = ", ";
 
     private Abbreviator() {
     }
 
     /**
-     * Abbreviates a value as a short, single-line string (see
-     * {@link ValueFormatter#abbreviate(Object)}). An array is abbreviated
-     * element by element (see {@link SequenceFormatter}), while any other value
-     * has its own string representation shortened.
+     * Abbreviates a value as a single string (see
+     * {@link ValueDescriber#abbreviate(Object)}). An array is abbreviated
+     * element by element (see {@link SequenceDescriber}), while any other value
+     * is described using its own string representation.
      *
      * @param o
      *         The value to abbreviate.
@@ -60,8 +65,8 @@ final class Abbreviator {
     }
 
     /**
-     * Abbreviates the elements of a collection as a short, single-line list
-     * (see {@link SequenceFormatter#abbreviate(Collection)}). Unlike
+     * Abbreviates the elements of a collection as a list (see
+     * {@link SequenceDescriber#abbreviate(Collection)}). Unlike
      * {@link #value(Object)}, this iterates the supplied collection.
      *
      * @param elements
@@ -79,8 +84,8 @@ final class Abbreviator {
     /**
      * Abbreviates a value at the supplied depth. Arrays within the maximum
      * depth are abbreviated element by element, while any other value (or an
-     * array beyond the maximum depth) has its own string representation
-     * shortened.
+     * array beyond the maximum depth) is described using its own string
+     * representation.
      *
      * @param o
      *         The value to abbreviate.
@@ -92,13 +97,12 @@ final class Abbreviator {
      */
     private static String value(final @Nullable Object o, final int depth) {
 
-        if (depth >= MAX_DEPTH) {
-            return shortened(o);
+        if (depth >= CaptureLimits.MAX_DEPTH) {
+            return ValueDescriber.stringify(o);
         }
 
         return switch (o) {
-            case Object[] a ->
-                    join(Arrays.asList(a).iterator(), a.length, depth);
+            case Object[] a -> join(Arrays.asList(a).iterator(), a.length, depth);
             case int[] a -> array(a.length, i -> a[i], depth);
             case long[] a -> array(a.length, i -> a[i], depth);
             case double[] a -> array(a.length, i -> a[i], depth);
@@ -107,18 +111,14 @@ final class Abbreviator {
             case byte[] a -> array(a.length, i -> a[i], depth);
             case char[] a -> array(a.length, i -> a[i], depth);
             case boolean[] a -> array(a.length, i -> a[i], depth);
-            case null, default -> shortened(o);
+            case null, default -> ValueDescriber.stringify(o);
         };
-    }
-
-    private static String shortened(final @Nullable Object o) {
-        return TextLayout.fitValue(ValueFormatter.stringify(o), FormatLimits.MAX_ABBREVIATED_LENGTH);
     }
 
     /**
      * Abbreviates the elements of a primitive array, which are read lazily
      * through the supplied function. Each element is boxed only when it is
-     * shown.
+     * read.
      *
      * @param length
      *         The length of the array.
@@ -139,24 +139,26 @@ final class Abbreviator {
         return join(elements, length, depth);
     }
 
+    // TODO Review generated documentation
     /**
-     * Joins the first elements of a sequence into a short, single-line list,
-     * followed by a count of the elements that are not shown:
+     * Joins the first elements of a sequence into a list, followed by a count
+     * of the elements that are not included:
      * <pre>{@code
-     * [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...] (+40 more)
+     * [1, 2, 3, ..., 25, ...] (+40 more)
      * }</pre>
-     * Each shown element is abbreviated one level deeper and then shortened, so
-     * that a nested array cannot make a single element arbitrarily long.
+     * Each element is abbreviated one level deeper. The joined list is capped
+     * at the maximum captured length, so that many large elements cannot make
+     * it arbitrarily long.
      *
      * @param elements
-     *         The elements to show. Only the first elements are read, so the
+     *         The elements to include. Only the first elements are read, so the
      *         iterator may be lazy, reading each element only when it is
-     *         shown.
+     *         included.
      * @param size
      *         The total number of elements in the sequence. This is supplied
      *         separately from the elements, since the iterator cannot tell how
      *         many elements are left without reading them all. The number of
-     *         elements not shown is {@code size} minus the number shown.
+     *         elements not included is {@code size} minus the number included.
      * @param depth
      *         How many levels the sequence is nested within the value being
      *         abbreviated ({@code 0} for the value passed to an entry point).
@@ -171,26 +173,21 @@ final class Abbreviator {
     ) {
         final StringJoiner joiner = new StringJoiner(SEPARATOR, "[", "]");
 
-        int shown = 0;
+        int included = 0;
 
-        while (shown < FormatLimits.MAX_ABBREVIATED_ELEMENTS && elements.hasNext()) {
-
-            final String abbreviated = value(elements.next(), depth + 1);
-            final String shortened = TextLayout.shorten(abbreviated, FormatLimits.MAX_ABBREVIATED_LENGTH);
-
-            joiner.add(shortened);
-
-            shown++;
+        while (included < CaptureLimits.MAX_ELEMENTS && elements.hasNext()) {
+            joiner.add(value(elements.next(), depth + 1));
+            included++;
         }
 
-        final int hidden = size - shown;
+        final int remaining = size - included;
 
-        if (hidden == 0) {
-            return joiner.toString();
+        if (remaining > 0) {
+            joiner.add(Truncation.ELLIPSIS);
         }
 
-        joiner.add(TextLayout.ELLIPSIS);
+        final String joined = ValueDescriber.capped(joiner.toString());
 
-        return joiner + " " + TextLayout.caption(hidden, "more");
+        return remaining == 0 ? joined : joined + " " + Truncation.caption(remaining, "more");
     }
 }

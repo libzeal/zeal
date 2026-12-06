@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
@@ -7,10 +7,11 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.format.Tree.Collapsed;
-import io.github.libzeal.zeal.logic.format.Tree.Completed;
-import io.github.libzeal.zeal.logic.format.Tree.Entry;
-import io.github.libzeal.zeal.logic.format.Tree.Skipped;
+import io.github.libzeal.zeal.logic.format.DisplayNames;
+import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Entry;
+import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 
 import java.util.*;
 
@@ -123,7 +124,7 @@ final class TreePlanner {
 
         final List<SkippableEvaluation> children = compound.children();
         final List<String> childNames = DisplayNames.ofChildren(compound);
-        final boolean expandsUnmarked = context.marked.contains(compound) || depth < FormatLimits.MAX_INDENT_DEPTH;
+        final boolean expandsUnmarked = context.marked.contains(compound) || depth < TextLimits.MAX_INDENT_DEPTH;
         Collapsed collapsed = Collapsed.none(depth + 1);
         int shown = 0;
 
@@ -178,7 +179,7 @@ final class TreePlanner {
 
             final List<Expression> children = compound.children();
             final List<String> childNames = DisplayNames.ofChildren(compound);
-            final boolean expands = depth < FormatLimits.MAX_INDENT_DEPTH;
+            final boolean expands = depth < TextLimits.MAX_INDENT_DEPTH;
             Collapsed collapsed = Collapsed.none(depth + 1);
             int shown = 0;
 
@@ -216,7 +217,7 @@ final class TreePlanner {
         private final Map<Evaluation, String> markers = new IdentityHashMap<>();
         private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
         private final List<Entry> entries = new ArrayList<>();
-        private int remainingLines = FormatLimits.MAX_TREE_LINES;
+        private int remainingLines = TextLimits.MAX_TREE_LINES;
 
         private Context() {
         }
@@ -228,7 +229,7 @@ final class TreePlanner {
         }
 
         private boolean canShow(final boolean expands, final int shownSiblings) {
-            return expands && shownSiblings < FormatLimits.MAX_TREE_CHILDREN && remainingLines > 0;
+            return expands && shownSiblings < TextLimits.MAX_TREE_CHILDREN && remainingLines > 0;
         }
 
         private void add(final Entry entry) {

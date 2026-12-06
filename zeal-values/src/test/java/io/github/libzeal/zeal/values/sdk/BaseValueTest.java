@@ -14,8 +14,8 @@ import org.junit.jupiter.api.TestInstance;
 import java.util.Comparator;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardMessages.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -549,7 +549,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("toString().equals(" + abbreviate(v.toString()) + ")")
                 .expected(v.toString())
                 .actual(v.toString())
-                .hint("Subject's toString() value equals " + abbreviate(v.toString()) + " (using subject.toString().equals(" + abbreviate(v.toString()) + "))")
+                .hint("Subject's toString() value equals expected (using subject.toString().equals(expected))")
                 .run();
     }
 
@@ -591,7 +591,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("not[toString().equals(" + abbreviate(a.toString()) + ")]")
                 .expected("not[" + a + "]")
                 .actual(b.toString())
-                .hint("Subject's toString() value does not equal " + abbreviate(a.toString()) + " (using !subject.toString().equals(" + abbreviate(a.toString()) + "))")
+                .hint("Subject's toString() value does not equal expected (using !subject.toString().equals(expected))")
                 .run();
     }
 
@@ -678,7 +678,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isNotEqualTo[" + abbreviate(a) + "]")
                 .expected("not[" + stringify(a) + "]")
                 .actual(stringify(b))
-                .hint("Actual is not equal to " + abbreviate(a) + " (using !subject.equals(" + abbreviate(a) + "))")
+                .hint("Actual is not equal to expected (using !subject.equals(expected))")
                 .run();
     }
 

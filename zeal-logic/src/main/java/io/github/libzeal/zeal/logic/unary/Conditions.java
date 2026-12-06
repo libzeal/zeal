@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
-import io.github.libzeal.zeal.logic.format.SequenceFormatter;
+import io.github.libzeal.zeal.logic.describe.SequenceDescriber;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.*;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.*;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -145,15 +145,15 @@ public final class Conditions {
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
-        return "Actual should be equal to " + abbreviate(desired) + " (using subject.equals(" + abbreviate(desired) + "))";
+        return "Actual should be equal to expected (using subject.equals(expected))";
     }
 
     static <T> String equalToPassedHint(final @Nullable T desired) {
-        return "Actual is equal to " + abbreviate(desired) + " (using subject.equals(" + abbreviate(desired) + "))";
+        return "Actual is equal to expected (using subject.equals(expected))";
     }
 
     static <T> String equalToNegatedHint(final @Nullable T desired) {
-        return "Actual should not be equal to " + abbreviate(desired) + " (using subject.equals(" + abbreviate(desired) + "))";
+        return "Actual should not be equal to expected (using subject.equals(expected))";
     }
 
     /**
@@ -425,11 +425,11 @@ public final class Conditions {
     }
 
     static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should be one of " + SequenceFormatter.abbreviate(values);
+        return abbreviate(subject) + " should be one of " + SequenceDescriber.abbreviate(values);
     }
 
     static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should not be one of " + SequenceFormatter.abbreviate(values);
+        return abbreviate(subject) + " should not be one of " + SequenceDescriber.abbreviate(values);
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

@@ -319,10 +319,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
     @Test
     void givenManyKeysMissing_whenIncludesAllKeys_thenMissingKeysTruncated() {
 
-        final List<String> desired = List.of(
-            "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11",
-            "k12", "k13", "k14", "k15", "k16", "k17", "k18", "k19", "k20", "k21"
-        );
+        final List<String> desired = IntStream.rangeClosed(1, 30).mapToObj(i -> "k" + i).toList();
 
         newTestCase()
             .subject(mapOf("a", 1))
@@ -331,7 +328,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("includesAllKeys")
             .expected("All desired keys in subject")
             .actual("At least one desired key missing in subject")
-            .hint("The following desired keys were not found: " + desired.subList(0, 10).toString().replace("]", ", ...] (+11 more)"))
+            .hint("The following desired keys were not found: " + desired.subList(0, 25).toString().replace("]", ", ...] (+5 more)"))
             .run();
     }
 

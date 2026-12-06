@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.assertion;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.format.SimpleEvaluationFormatter;
+import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.jspecify.annotations.Nullable;
 
@@ -20,7 +20,7 @@ public final class Confirmation {
 
     private Confirmation() {
         this.evaluator = new AssertionExpressionEvaluator<>(
-                new SimpleEvaluationFormatter(),
+                new DetailedTextEvaluationFormatter(),
                 AssertionFailedError::new,
                 AssertionFailedError::new
         );

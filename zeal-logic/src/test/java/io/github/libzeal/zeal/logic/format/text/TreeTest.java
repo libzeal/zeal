@@ -1,11 +1,11 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.format.Tree.Completed;
-import io.github.libzeal.zeal.logic.format.Tree.Collapsed;
-import io.github.libzeal.zeal.logic.format.Tree.Skipped;
+import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -13,9 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.failingParentWithRootCauses;
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.parentOf;
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.withoutDurations;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.failingParentWithRootCauses;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parentOf;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.withoutDurations;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -260,7 +260,7 @@ class TreeTest {
 
         final List<Tree.Entry> entries = treeOf(evaluation).entries();
 
-        assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= FormatLimits.MAX_TREE_LINES);
+        assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= TextLimits.MAX_TREE_LINES);
         assertTrue(entries.stream().anyMatch(Collapsed.class::isInstance));
     }
 

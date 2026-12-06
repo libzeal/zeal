@@ -42,8 +42,8 @@ class ConditionBuilderTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(Expression.DEFAULT_NAME, evaluation.name());
-        assertEquals("<not set>", evaluation.rationale().expected());
-        assertEquals("foo", evaluation.rationale().actual());
+        assertEquals("<not set>", evaluation.rationale().expected().text());
+        assertEquals("foo", evaluation.rationale().actual().text());
         assertFalse(evaluation.rationale().hint().isPresent());
     }
 
@@ -61,8 +61,8 @@ class ConditionBuilderTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals("someName", evaluation.name());
-        assertEquals("foo", evaluation.rationale().expected());
-        assertEquals("bar", evaluation.rationale().actual());
+        assertEquals("foo", evaluation.rationale().expected().text());
+        assertEquals("bar", evaluation.rationale().actual().text());
         assertEquals("baz", evaluation.rationale().hint().orElse(null));
     }
 
@@ -75,7 +75,7 @@ class ConditionBuilderTest {
                 .bind("foo")
                 .evaluate();
 
-        assertEquals("42", evaluation.rationale().expected());
+        assertEquals("42", evaluation.rationale().expected().text());
     }
 
     @Test
@@ -88,7 +88,7 @@ class ConditionBuilderTest {
                 .evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("3", evaluation.rationale().actual());
+        assertEquals("3", evaluation.rationale().actual().text());
     }
 
     @Test
@@ -101,7 +101,7 @@ class ConditionBuilderTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("(null)", evaluation.rationale().actual());
+        assertEquals("(null)", evaluation.rationale().actual().text());
     }
 
     @Test
@@ -192,7 +192,7 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate();
 
-        assertEquals("not[foo]", evaluation.rationale().negatedExpected());
+        assertEquals("not[foo]", evaluation.rationale().negatedExpected().text());
         assertEquals("Negated: bar", evaluation.rationale().negatedHint().orElseThrow());
     }
 
@@ -208,7 +208,7 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate();
 
-        assertEquals("notFoo", evaluation.rationale().negatedExpected());
+        assertEquals("notFoo", evaluation.rationale().negatedExpected().text());
         assertEquals("notBar", evaluation.rationale().negatedHint().orElseThrow());
     }
 
@@ -223,7 +223,7 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate();
 
-        assertEquals("length != 3", evaluation.rationale().negatedExpected());
+        assertEquals("length != 3", evaluation.rationale().negatedExpected().text());
         assertEquals("Subject baz passed: true", evaluation.rationale().negatedHint().orElseThrow());
     }
 
@@ -238,6 +238,6 @@ class ConditionBuilderTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("notFoo", evaluation.rationale().negatedExpected());
+        assertEquals("notFoo", evaluation.rationale().negatedExpected().text());
     }
 }

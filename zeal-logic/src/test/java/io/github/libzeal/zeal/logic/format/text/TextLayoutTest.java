@@ -1,6 +1,6 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.format.TextLayout.Wrapped;
+import io.github.libzeal.zeal.logic.format.text.TextLayout.Wrapped;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -38,11 +38,8 @@ class TextLayoutTest {
     }
 
     @Test
-    void givenLongValue_whenFitValue_thenCutAfterLastWholeFieldAndClosed() {
-        assertEquals(
-                "Order[id=2, status=OPEN, ...]",
-                TextLayout.fitValue("Order[id=2, status=OPEN, customer=Customer[name=Alice Smith]]", 40)
-        );
+    void givenCutAfterSpace_whenFit_thenSpaceRemovedBeforeEllipsis() {
+        assertEquals("abc...", TextLayout.fit("abc def ghi", 7));
     }
 
     // ------------------------------------------------------------------------
@@ -97,6 +94,14 @@ class TextLayoutTest {
         assertEquals(List.of("abc", "\\nde"), wrapped.lines());
     }
 
+    @Test
+    void givenEllipsisAfterBreakingSpace_whenWrap_thenEllipsisKeptWithPrecedingText() {
+
+        final Wrapped wrapped = TextLayout.wrap("aaa bbb ...", 8, 5);
+
+        assertEquals(List.of("aaa", "bbb ..."), wrapped.lines());
+    }
+
     // ------------------------------------------------------------------------
     // TextLayout.Wrapped#linesWithLead
     // ------------------------------------------------------------------------
@@ -136,48 +141,44 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout#fitTrace
+    // TextLayout#joinTrace
     // ------------------------------------------------------------------------
 
     @Test
-    void givenTraceThatFits_whenFitTrace_thenAllNamesShown() {
-        assertEquals("a -> b -> c", TextLayout.fitTrace(List.of("a", "b", "c"), " -> ", 100, 2));
+    void givenShortTrace_whenJoinTrace_thenAllNamesJoined() {
+        assertEquals("a -> b -> c", TextLayout.joinTrace(List.of("a", "b", "c"), " -> ", 100, 10, 2));
     }
 
     @Test
-    void givenLongTrace_whenFitTrace_thenMiddleLeftOut() {
+    void givenTraceWithMaxNames_whenJoinTrace_thenAllNamesJoined() {
 
         final List<String> names = IntStream.range(0, 10).mapToObj(i -> "name-" + i).toList();
 
+        assertEquals(String.join(" -> ", names), TextLayout.joinTrace(names, " -> ", 100, 10, 2));
+    }
+
+    @Test
+    void givenTraceLongerThanMaxNames_whenJoinTrace_thenMiddleLeftOut() {
+
+        final List<String> names = IntStream.range(0, 11).mapToObj(i -> "name-" + i).toList();
+
         assertEquals(
-                "name-0 -> name-1 -> ... (+6) -> name-8 -> name-9",
-                TextLayout.fitTrace(names, " -> ", 50, 2)
+                "name-0 -> name-1 -> ... (+7) -> name-9 -> name-10",
+                TextLayout.joinTrace(names, " -> ", 100, 10, 2)
         );
     }
 
     @Test
-    void givenOneLongName_whenFitTrace_thenShortenedToWidth() {
-        assertEquals("a".repeat(47) + "...", TextLayout.fitTrace(List.of("a".repeat(60)), " -> ", 50, 2));
+    void givenLongName_whenJoinTrace_thenOnlyLongNameFitted() {
+        assertEquals(
+                "a".repeat(47) + "... -> rootCause",
+                TextLayout.joinTrace(List.of("a".repeat(60), "rootCause"), " -> ", 50, 10, 2)
+        );
     }
 
     @Test
-    void givenFewLongNames_whenFitTrace_thenEachNameShortenedAndRootCauseKept() {
-
-        final String trace = TextLayout.fitTrace(List.of("a".repeat(60), "rootCause"), " -> ", 50, 2);
-
-        assertEquals("a".repeat(34) + "... -> rootCause", trace);
-    }
-
-    @Test
-    void givenManyLongNames_whenFitTrace_thenMiddleLeftOutAndEachNameShortened() {
-
-        final List<String> names = IntStream.range(0, 10).mapToObj(i -> i + "x".repeat(40)).toList();
-        final String trace = TextLayout.fitTrace(names, " -> ", 100, 2);
-
-        assertTrue(trace.length() <= 100, trace);
-        assertTrue(trace.startsWith("0xxx"), trace);
-        assertTrue(trace.contains(" -> ... (+6) -> "), trace);
-        assertTrue(trace.contains(" -> 9xxx"), trace);
+    void givenNameWithNewline_whenJoinTrace_thenEscaped() {
+        assertEquals("a\\nb -> c", TextLayout.joinTrace(List.of("a\nb", "c"), " -> ", 50, 10, 2));
     }
 
     // ------------------------------------------------------------------------
@@ -205,18 +206,8 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout#shorten and TextLayout#escape
+    // TextLayout#escape
     // ------------------------------------------------------------------------
-
-    @Test
-    void givenNestedOpenBrackets_whenShorten_thenAllClosedInnermostFirst() {
-        assertEquals("a[b{c(d...)}]", TextLayout.shorten("a[b{c(defghijklmnop)}]", 13));
-    }
-
-    @Test
-    void givenClosedBracketsBeforeCut_whenShorten_thenOnlyOpenBracketsClosed() {
-        assertEquals("[a] [b, ...]", TextLayout.shorten("[a] [b, c, d, e, f, g]", 12));
-    }
 
     @Test
     void givenControlCharacters_whenEscape_thenEscaped() {

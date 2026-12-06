@@ -32,32 +32,37 @@ import java.util.Optional;
  */
 public interface Rationale {
 
+    // TODO Review generated documentation
     /**
-     * Obtains the expected value for the evaluation.
+     * Obtains a description of the expected value for the evaluation.
      *
-     * @return The expected value for the evaluation.
+     * @return A description of the expected value for the evaluation.
      */
-    String expected();
+    Description expected();
 
+    // TODO Review generated documentation
     /**
-     * Obtains the expected value for the evaluation when the evaluation is
-     * negated, such as when it is wrapped by a NOT, NOR, or NAND expression.
+     * Obtains a description of the expected value for the evaluation when the
+     * evaluation is negated, such as when it is wrapped by a NOT, NOR, or NAND
+     * expression.
      * <p>
-     * By default, the expected value is wrapped as {@code not[expected]}.
+     * By default, the text of the expected value is wrapped as
+     * {@code not[expected]}.
      *
-     * @return The expected value for the evaluation when the evaluation is
-     * negated.
+     * @return A description of the expected value for the evaluation when the
+     * evaluation is negated.
      */
-    default String negatedExpected() {
-        return "not[" + expected() + "]";
+    default Description negatedExpected() {
+        return Description.of("not[" + expected().text() + "]");
     }
 
+    // TODO Review generated documentation
     /**
-     * Obtains the actual value for the evaluation.
+     * Obtains a description of the actual value for the evaluation.
      *
-     * @return The actual value for the evaluation.
+     * @return A description of the actual value for the evaluation.
      */
-    String actual();
+    Description actual();
 
     /**
      * Obtains the optional hint for the evaluation.

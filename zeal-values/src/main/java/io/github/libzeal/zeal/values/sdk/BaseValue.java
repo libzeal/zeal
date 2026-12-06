@@ -15,8 +15,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
 import static io.github.libzeal.zeal.logic.unary.Conditions.equalTo;
 import static io.github.libzeal.zeal.logic.unary.Conditions.exactly;
 import static io.github.libzeal.zeal.values.sdk.StandardMessages.CONDITION_SATISFIED;
@@ -395,8 +395,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                         .name("isNotEqualTo[" + abbreviate(other) + "]")
                         .expected("not[" + stringify(other) + "]")
                         .hint(context -> context.ifPassedOrElse(
-                                "Actual is not equal to " + abbreviate(other) + " (using !subject.equals(" + abbreviate(other) + "))",
-                                "Actual should not be equal to " + abbreviate(other) + " (using !subject.equals(" + abbreviate(other) + "))"
+                                "Actual is not equal to expected (using !subject.equals(expected))",
+                                "Actual should not be equal to expected (using !subject.equals(expected))"
                         ))
                         .build()
         );
@@ -456,8 +456,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                         .expected(stringify(expected))
                         .actual(context -> String.valueOf(context.subject()))
                         .hint(context -> context.ifPassedOrElse(
-                                "Subject's toString() value equals " + abbreviate(expected) + " (using subject.toString().equals(" + abbreviate(expected) + "))",
-                                "Subject's toString() value should equal " + abbreviate(expected) + " (using subject.toString().equals(" + abbreviate(expected) + "))"
+                                "Subject's toString() value equals expected (using subject.toString().equals(expected))",
+                                "Subject's toString() value should equal expected (using subject.toString().equals(expected))"
                         ))
                         .build()
         );
@@ -471,8 +471,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                         .expected("not[" + stringify(expected) + "]")
                         .actual(context -> String.valueOf(context.subject()))
                         .hint(context -> context.ifPassedOrElse(
-                                "Subject's toString() value does not equal " + abbreviate(expected) + " (using !subject.toString().equals(" + abbreviate(expected) + "))",
-                                "Subject's toString() value should not equal " + abbreviate(expected) + " (using !subject.toString().equals(" + abbreviate(expected) + "))"
+                                "Subject's toString() value does not equal expected (using !subject.toString().equals(expected))",
+                                "Subject's toString() value should not equal expected (using !subject.toString().equals(expected))"
                         ))
                         .build()
         );

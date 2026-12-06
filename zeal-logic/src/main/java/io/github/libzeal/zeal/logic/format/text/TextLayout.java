@@ -1,24 +1,22 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
-import org.jspecify.annotations.Nullable;
+import io.github.libzeal.zeal.logic.util.Truncation;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 
+// TODO Review generated documentation
 /**
- * A utility class that fits text within a width, by escaping, shortening, and
- * wrapping it. Text is fitted either onto a single line (such as a name or a
- * value in a summary) or onto multiple lines (such as an expected or actual
+ * A utility class that fits text within a width, by escaping, cutting, and
+ * wrapping it. Text is fitted either onto a single line (such as a name in the
+ * evaluation tree) or onto multiple lines (such as an expected or actual
  * value), with captions counting what was left out (if any).
  *
  * @author Justin Albano
  */
 final class TextLayout {
 
-    static final String ELLIPSIS = "...";
-    private static final String FIELD_SEPARATOR = ", ";
+    static final String ELLIPSIS = Truncation.ELLIPSIS;
 
     private TextLayout() {
     }
@@ -118,22 +116,19 @@ final class TextLayout {
 
     // ---- Single lines -------------------------------------------------------
 
+    // TODO Review generated documentation
     /**
      * Fits a name or line within the supplied width, escaping it and cutting it
      * at the end if it is too long. The ellipsis always marks where text was
-     * left out. Brackets are not closed, since a name is made of values that
-     * may already be shortened, and closing its brackets could make a shortened
-     * name look whole. For example, fitting within a width of {@code 20}:
+     * left out, and any spaces before it are removed, so that the ellipsis is
+     * never separated from the text it follows. Brackets are not closed, since
+     * closing them could make a cut name look whole. For example, fitting
+     * within a width of {@code 20}:
      * <pre>{@code
      * isEqualTo[Order[id=2, status=OPEN]]  ->  isEqualTo[Order[i...
-     * }</pre>
-     * Or:
-     * <pre>{@code
      * line one
      * line two                             ->  line one\nline two
      * }</pre>
-     * By contrast, {@link #fitValue(String, int)} closes the brackets, giving
-     * {@code isEqualTo[Order...]} for the first example.
      *
      * @param text
      *         The text to fit.
@@ -150,129 +145,7 @@ final class TextLayout {
             return escaped;
         }
 
-        return cut(escaped, width - ELLIPSIS.length()) + ELLIPSIS;
-    }
-
-    /**
-     * Fits a value within the supplied width, escaping it and shortening it if
-     * it is too long. Unlike {@link #fit(String, int)}, a value is cut after
-     * its last whole field, with any open brackets closed.
-     *
-     * @param text
-     *         The value to fit.
-     * @param width
-     *         The maximum width of the result.
-     *
-     * @return The escaped value, shortened to fit within the supplied width.
-     *
-     * @see #shorten(String, int)
-     */
-    static String fitValue(final String text, final int width) {
-        return shorten(escape(text), width);
-    }
-
-    /**
-     * Shortens the supplied text to the supplied maximum length. Where
-     * possible, the text is cut after its last whole field (ending before a
-     * {@code ", "}) and any open brackets are closed, such as:
-     * <pre>{@code
-     * Order[id=2, status=OPEN, ...]
-     * }</pre>
-     * Otherwise, the text is cut at the latest point that fits, still closing
-     * any open brackets. The text is not escaped.
-     *
-     * @param text
-     *         The text to shorten.
-     * @param max
-     *         The maximum length of the result.
-     *
-     * @return The supplied text if it already fits; otherwise, the shortened
-     * text, ending with an ellipsis (and any closing brackets).
-     */
-    static String shorten(final String text, final int max) {
-
-        if (text.length() <= max) {
-            return text;
-        }
-
-        final String atBoundary = shortenAtBoundary(text, max);
-
-        return atBoundary != null ? atBoundary : shortenAnywhere(text, max);
-    }
-
-    /**
-     * Shortens the supplied text by cutting it after its last whole field
-     * (ending before a {@code ", "}), such as
-     * {@code Order[id=2, status=OPEN, ...]}, so that no field is cut in half.
-     *
-     * @param text
-     *         The text to shorten.
-     * @param max
-     *         The maximum length of the result.
-     *
-     * @return The shortened text, or {@code null} if no field boundary leaves a
-     * result that fits within the maximum length.
-     */
-    private static @Nullable String shortenAtBoundary(final String text, final int max) {
-
-        int boundary = text.lastIndexOf(FIELD_SEPARATOR, max);
-
-        while (boundary > 0) {
-
-            final String prefix = text.substring(0, boundary);
-            final String shortened = prefix + FIELD_SEPARATOR + ELLIPSIS + closersOf(prefix);
-
-            if (shortened.length() <= max) {
-                return shortened;
-            }
-
-            boundary = text.lastIndexOf(FIELD_SEPARATOR, boundary - 1);
-        }
-
-        return null;
-    }
-
-    private static String shortenAnywhere(final String text, final int max) {
-
-        for (int end = max - ELLIPSIS.length(); end > 0; end--) {
-
-            final String prefix = cut(text, end);
-            final String shortened = prefix + ELLIPSIS + closersOf(prefix);
-
-            if (shortened.length() <= max) {
-                return shortened;
-            }
-        }
-
-        return ELLIPSIS;
-    }
-
-    private static String closersOf(final String prefix) {
-
-        final Deque<Character> closers = new ArrayDeque<>();
-
-        for (int i = 0; i < prefix.length(); i++) {
-            switch (prefix.charAt(i)) {
-                case '[' -> closers.push(']');
-                case '(' -> closers.push(')');
-                case '{' -> closers.push('}');
-                case ']', ')', '}' -> {
-                    if (!closers.isEmpty() && closers.peek() == prefix.charAt(i)) {
-                        closers.pop();
-                    }
-                }
-                default -> {
-                }
-            }
-        }
-
-        final StringBuilder builder = new StringBuilder();
-
-        while (!closers.isEmpty()) {
-            builder.append(closers.pop());
-        }
-
-        return builder.toString();
+        return cut(escaped, width - ELLIPSIS.length()).stripTrailing() + ELLIPSIS;
     }
 
     /**
@@ -358,7 +231,7 @@ final class TextLayout {
             // The last shown line ends with an ellipsis, which must also fit
             // within the width
             final String last = lines.getLast();
-            final String shortened = cut(last, Math.min(last.length(), width - ELLIPSIS.length()));
+            final String shortened = cut(last, Math.min(last.length(), width - ELLIPSIS.length())).stripTrailing();
 
             hidden += last.length() - shortened.length();
             lines.set(lines.size() - 1, shortened + ELLIPSIS);
@@ -367,10 +240,13 @@ final class TextLayout {
         return new Wrapped(lines, hidden);
     }
 
+    // TODO Review generated documentation
     /**
      * Finds the end of the line that starts at the supplied index. The line
      * breaks at the last space or semicolon that fits, so that words are not
-     * split, falling back to breaking at the width.
+     * split, falling back to breaking at the width. A line never breaks at a
+     * space that is followed by an ellipsis, so that the ellipsis stays with
+     * the text it follows.
      *
      * @param text
      *         The text being wrapped.
@@ -389,7 +265,14 @@ final class TextLayout {
             return text.length();
         }
 
-        final int space = text.lastIndexOf(' ', limit);
+        int space = text.lastIndexOf(' ', limit);
+
+        // Breaking before an ellipsis would leave it alone at the start of the
+        // next line, apart from the text it follows
+        while (space > start && text.startsWith(ELLIPSIS, space + 1)) {
+            space = text.lastIndexOf(' ', space - 1);
+        }
+
         final int semicolon = text.lastIndexOf(';', limit - 1);
         final int end = Math.max(
                 space > start ? space : -1,
@@ -405,38 +288,45 @@ final class TextLayout {
 
     // ---- Cause traces -------------------------------------------------------
 
+    // TODO Review generated documentation
     /**
-     * Fits a cause trace within the supplied width, joining its names with the
-     * supplied separator. A long trace keeps the supplied number of names at
-     * each end and counts the names left out between them, such as:
+     * Joins the names along a cause trace with the supplied separator, so that
+     * the trace can be wrapped. Each name is fitted within the supplied name
+     * width, so that only abnormally long names are cut. A trace with more than
+     * the supplied maximum number of names keeps the supplied number of names
+     * at each end and counts the names left out between them, such as:
      * <pre>{@code
      * a -> b -> ... (+26) -> y -> z
      * }</pre>
-     * If the names still do not fit, the long names share the width, so that
-     * the end of the trace (the root cause) is not cut off.
+     * The end of the trace (the root cause) is always kept.
      *
      * @param names
      *         The names along the trace, in order.
      * @param separator
      *         The separator placed between the names.
-     * @param width
-     *         The maximum width of the result.
+     * @param nameWidth
+     *         The maximum width of each name.
+     * @param maxNames
+     *         The maximum number of names shown before the middle of the trace
+     *         is left out.
      * @param ends
      *         The number of names to keep at each end of a long trace.
      *
-     * @return The trace, fitted within the supplied width.
+     * @return The joined trace.
      */
-    static String fitTrace(final List<String> names, final String separator, final int width, final int ends) {
+    static String joinTrace(
+            final List<String> names,
+            final String separator,
+            final int nameWidth,
+            final int maxNames,
+            final int ends
+    ) {
+        final List<String> fitted = names.stream()
+                .map(name -> fit(name, nameWidth))
+                .toList();
+        final List<String> kept = fitted.size() > maxNames ? withoutMiddle(fitted, ends) : fitted;
 
-        final List<String> escaped = names.stream().map(TextLayout::escape).toList();
-        final List<String> kept = escaped.size() > 2 * ends ? withoutMiddle(escaped, ends) : escaped;
-        final String joined = String.join(separator, kept);
-
-        if (joined.length() <= width) {
-            return joined;
-        }
-
-        return fit(String.join(separator, shareWidth(kept, separator, width)), width);
+        return String.join(separator, kept);
     }
 
     /**
@@ -460,37 +350,6 @@ final class TextLayout {
         kept.addAll(names.subList(names.size() - ends, names.size()));
 
         return kept;
-    }
-
-    /**
-     * Shortens the long names so that they share the supplied width, rather
-     * than shortening the end of the trace, which would cut off the root cause.
-     * Names shorter than an equal share are kept whole, leaving more width for
-     * the others.
-     *
-     * @param names
-     *         The names along the trace, in order.
-     * @param separator
-     *         The separator placed between the names.
-     * @param width
-     *         The width that the names (and separators) share.
-     *
-     * @return The names, with the long names shortened.
-     */
-    private static List<String> shareWidth(final List<String> names, final String separator, final int width) {
-
-        final int available = width - separator.length() * (names.size() - 1);
-        final int share = available / names.size();
-        final int shortWidth = names.stream().mapToInt(String::length).filter(length -> length <= share).sum();
-        final long longCount = names.stream().filter(name -> name.length() > share).count();
-        final int longWidth = Math.max(
-                FormatLimits.MIN_TRACE_NAME_WIDTH,
-                (int) ((available - shortWidth) / Math.max(1, longCount))
-        );
-
-        return names.stream()
-                .map(name -> fit(name, longWidth))
-                .toList();
     }
 
     // ---- Captions -----------------------------------------------------------
@@ -520,7 +379,7 @@ final class TextLayout {
      * @return The caption.
      */
     static String caption(final int count, final String label) {
-        return "(+" + count + " " + label + ")";
+        return Truncation.caption(count, label);
     }
 
     /**

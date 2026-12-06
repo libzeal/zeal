@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.format.ValueFormatter;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Field;
 import org.jspecify.annotations.Nullable;
 
@@ -27,7 +26,7 @@ public final class ConditionBuilder<S, O> {
     private boolean nullable = false;
     private String name = Expression.DEFAULT_NAME;
     private Field<S, O> expected = context -> "<not set>";
-    private Field<S, O> actual = context -> ValueFormatter.stringify(context.observed());
+    private Field<S, O> actual = Field.observed();
     private @Nullable Field<S, O> hint = null;
     private @Nullable Field<S, O> negatedExpected = null;
     private @Nullable Field<S, O> negatedHint = null;

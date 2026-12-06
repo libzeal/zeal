@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.format.ValueFormatter;
+import io.github.libzeal.zeal.logic.describe.ValueDescriber;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Observed;
@@ -18,11 +18,11 @@ import java.util.function.Function;
 import java.util.function.LongPredicate;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.MapFormatter.abbreviateEntry;
-import static io.github.libzeal.zeal.logic.format.MapFormatter.stringifyEntry;
-import static io.github.libzeal.zeal.logic.format.SequenceFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.quote;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
+import static io.github.libzeal.zeal.logic.describe.MapDescriber.abbreviateEntry;
+import static io.github.libzeal.zeal.logic.describe.MapDescriber.stringifyEntry;
+import static io.github.libzeal.zeal.logic.describe.SequenceDescriber.abbreviate;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.quote;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
 import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withValue;
 
@@ -534,7 +534,7 @@ final class MapConditions {
             return abbreviateEntry(entry.getKey(), entry.getValue());
         }
 
-        return ValueFormatter.abbreviate(element);
+        return ValueDescriber.abbreviate(element);
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Collection<Map.Entry<K, V>> entriesOf(final Map<K, V> map) {

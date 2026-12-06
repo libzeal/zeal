@@ -14,8 +14,8 @@ class SimpleRationaleTest {
 
         Rationale rationale = new SimpleRationale(expected, actual);
 
-        assertEquals(expected, rationale.expected());
-        assertEquals(actual, rationale.actual());
+        assertEquals(expected, rationale.expected().text());
+        assertEquals(actual, rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -28,8 +28,8 @@ class SimpleRationaleTest {
 
         Rationale rationale = new SimpleRationale(expected, actual, hint);
 
-        assertEquals(expected, rationale.expected());
-        assertEquals(actual, rationale.actual());
+        assertEquals(expected, rationale.expected().text());
+        assertEquals(actual, rationale.actual().text());
         assertTrue(rationale.hint().isPresent());
         assertEquals(hint, rationale.hint().get());
     }
@@ -39,8 +39,8 @@ class SimpleRationaleTest {
 
         final Rationale rationale = SimpleRationale.empty();
 
-        assertEquals("", rationale.expected());
-        assertEquals("", rationale.actual());
+        assertEquals("", rationale.expected().text());
+        assertEquals("", rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -195,7 +195,7 @@ class SimpleRationaleTest {
 
         final Rationale rationale = new SimpleRationale("foo", "bar", "baz");
 
-        assertEquals("not[foo]", rationale.negatedExpected());
+        assertEquals("not[foo]", rationale.negatedExpected().text());
     }
 
     @Test
@@ -219,10 +219,10 @@ class SimpleRationaleTest {
 
         final Rationale rationale = new SimpleRationale("foo", "notFoo", "bar", "baz", "notBaz");
 
-        assertEquals("foo", rationale.expected());
-        assertEquals("bar", rationale.actual());
+        assertEquals("foo", rationale.expected().text());
+        assertEquals("bar", rationale.actual().text());
         assertEquals("baz", rationale.hint().orElseThrow());
-        assertEquals("notFoo", rationale.negatedExpected());
+        assertEquals("notFoo", rationale.negatedExpected().text());
         assertEquals("notBaz", rationale.negatedHint().orElseThrow());
     }
 

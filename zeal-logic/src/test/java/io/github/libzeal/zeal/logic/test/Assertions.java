@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class Assertions {
 
     public static void assertRationaleEquals(final Rationale rationale, final String expected, final String actual) {
-        assertEquals(expected, rationale.expected());
-        assertEquals(actual, rationale.actual());
+        assertEquals(expected, rationale.expected().text());
+        assertEquals(actual, rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -23,8 +23,8 @@ public class Assertions {
 
         final Optional<String> actualHint = rationale.hint();
 
-        assertEquals(expected, rationale.expected());
-        assertEquals(actual, rationale.actual());
+        assertEquals(expected, rationale.expected().text());
+        assertEquals(actual, rationale.actual().text());
         assertTrue(actualHint.isPresent());
         assertEquals(hint, actualHint.get());
     }

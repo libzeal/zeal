@@ -25,7 +25,7 @@ import static java.util.Objects.requireNonNull;
  * Names depend only on position, so they are computed only for the parents and
  * traces that are displayed, rather than for the entire tree.
  */
-final class DisplayNames {
+public final class DisplayNames {
 
     private DisplayNames() {
     }
@@ -44,7 +44,7 @@ final class DisplayNames {
      * @throws NullPointerException
      *         The supplied compound expression is {@code null}.
      */
-    static List<String> ofChildren(final CompoundEvaluation compound) {
+    public static List<String> ofChildren(final CompoundEvaluation compound) {
 
         requireNonNull(compound, "Cannot find the display names of the children of a null compound evalation.");
 
@@ -68,7 +68,7 @@ final class DisplayNames {
      * @return A list of display names corresponding (in order) to the children
      * of the supplied compound expression.
      */
-    static List<String> ofChildren(final CompoundExpression compound) {
+    public static List<String> ofChildren(final CompoundExpression compound) {
         return numbered(compound.children().stream().map(Expression::name).toList());
     }
 
@@ -89,7 +89,7 @@ final class DisplayNames {
      *         An evaluation in the trace is not one of the evaluated children
      *         of the evaluation before it.
      */
-    static List<String> ofTrace(final Cause.Trace trace) {
+    public static List<String> ofTrace(final Cause.Trace trace) {
 
         final List<Evaluation> evaluations = trace.evaluations();
         final List<String> names = new ArrayList<>(evaluations.size());

@@ -120,8 +120,8 @@ class ConditionsTest {
         assertTrue(evaluation.isTrue());
         assertEquals(Conditions.exactlyName(subject), expression.name());
         assertEquals(Conditions.exactlyName(subject), evaluation.name());
-        assertEquals(subject.toString(), evaluation.rationale().expected());
-        assertEquals(subject.toString(), evaluation.rationale().actual());
+        assertEquals(subject.toString(), evaluation.rationale().expected().text());
+        assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
         assertEquals(Conditions.exactlyPassedHint(subject), evaluation.rationale().hint().get());
     }
@@ -140,8 +140,8 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
         assertEquals(Conditions.exactlyName(desired), expression.name());
         assertEquals(Conditions.exactlyName(desired), evaluation.name());
-        assertEquals(desired.toString(), evaluation.rationale().expected());
-        assertEquals(subject.toString(), evaluation.rationale().actual());
+        assertEquals(desired.toString(), evaluation.rationale().expected().text());
+        assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
         assertEquals(Conditions.exactlyHint(desired), evaluation.rationale().hint().get());
     }
@@ -168,8 +168,8 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
         assertEquals(Conditions.exactlyName(desired), expression.name());
         assertEquals(Conditions.exactlyName(desired), evaluation.name());
-        assertEquals(desired.toString(), evaluation.rationale().expected());
-        assertEquals(subject.toString(), evaluation.rationale().actual());
+        assertEquals(desired.toString(), evaluation.rationale().expected().text());
+        assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
         assertEquals(Conditions.exactlyHint(desired), evaluation.rationale().hint().get());
     }
@@ -200,8 +200,8 @@ class ConditionsTest {
         assertTrue(evaluation.isTrue());
         assertEquals(Conditions.equalToName(desired), expression.name());
         assertEquals(Conditions.equalToName(desired), evaluation.name());
-        assertEquals(desired.toString(), evaluation.rationale().expected());
-        assertEquals(subject.toString(), evaluation.rationale().actual());
+        assertEquals(desired.toString(), evaluation.rationale().expected().text());
+        assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
         assertEquals(Conditions.equalToPassedHint(desired), evaluation.rationale().hint().get());
     }
@@ -220,8 +220,8 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
         assertEquals(Conditions.equalToName(desired), expression.name());
         assertEquals(Conditions.equalToName(desired), evaluation.name());
-        assertEquals(desired.toString(), evaluation.rationale().expected());
-        assertEquals(subject.toString(), evaluation.rationale().actual());
+        assertEquals(desired.toString(), evaluation.rationale().expected().text());
+        assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
         assertEquals(Conditions.equalToHint(desired), evaluation.rationale().hint().get());
     }
@@ -252,7 +252,7 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate();
 
-        assertEquals("anything except CLOSED", evaluation.rationale().negatedExpected());
+        assertEquals("anything except CLOSED", evaluation.rationale().negatedExpected().text());
     }
 
     @Test
@@ -261,7 +261,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate();
 
         assertEquals(
-            "Actual should not be equal to CLOSED (using subject.equals(CLOSED))",
+            "Actual should not be equal to expected (using subject.equals(expected))",
             evaluation.rationale().negatedHint().orElseThrow()
         );
     }
@@ -275,8 +275,8 @@ class ConditionsTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals("isEqualTo[[[1], [2, 3]]]", evaluation.name());
-        assertEquals("[[1], [2, 3]]", evaluation.rationale().expected());
-        assertEquals("[[1], [2, 3]]", evaluation.rationale().actual());
+        assertEquals("[[1], [2, 3]]", evaluation.rationale().expected().text());
+        assertEquals("[[1], [2, 3]]", evaluation.rationale().actual().text());
     }
 
     @Test
@@ -287,8 +287,8 @@ class ConditionsTest {
         final Evaluation evaluation = condition.bind(new String[]{"b"}).evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("[a]", evaluation.rationale().expected());
-        assertEquals("[b]", evaluation.rationale().actual());
+        assertEquals("[a]", evaluation.rationale().expected().text());
+        assertEquals("[b]", evaluation.rationale().actual().text());
     }
 
     // ------------------------------------------------------------------------
@@ -1100,9 +1100,9 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
 
-        assertEquals("at least one passes", evaluation.rationale().expected());
-        assertEquals("none pass", evaluation.rationale().negatedExpected());
-        assertEquals("0 passed, 2 failed", evaluation.rationale().actual());
+        assertEquals("at least one passes", evaluation.rationale().expected().text());
+        assertEquals("none pass", evaluation.rationale().negatedExpected().text());
+        assertEquals("0 passed, 2 failed", evaluation.rationale().actual().text());
     }
 
     @Test

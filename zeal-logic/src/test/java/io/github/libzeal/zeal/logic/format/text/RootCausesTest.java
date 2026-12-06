@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
@@ -10,9 +10,9 @@ import java.time.Duration;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.failingParentWithRootCauses;
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.parent;
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.traceOf;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.failingParentWithRootCauses;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parent;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.traceOf;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -98,11 +98,13 @@ class RootCausesTest {
     }
 
     @Test
-    void givenLongExpression_whenLines_thenExpressionShortenedToOneLine() {
+    void givenLongExpression_whenLines_thenExpressionWrappedUnderValueColumn() {
 
-        final RootCause rootCause = RootCause.of(traceOf("a", "b", null, "y".repeat(150)));
+        final List<String> lines = RootCause.of(traceOf("a", "b", null, "y".repeat(150))).lines("  ", "  ");
 
-        assertEquals("  Expression  : " + "y".repeat(97) + "...", rootCause.lines("  ", "  ").getFirst());
+        assertEquals("  Expression  : " + "y".repeat(100), lines.get(0));
+        assertEquals("                " + "y".repeat(50), lines.get(1));
+        assertEquals("  Expected    : a", lines.get(2));
     }
 
     @Test
@@ -118,16 +120,33 @@ class RootCausesTest {
     }
 
     @Test
-    void givenShortTraceWithLongNames_whenLines_thenRootCauseStillShown() {
+    void givenTraceWithLongNames_whenLines_thenTraceWrappedWithNamesWhole() {
 
-        final String root = "Object value: Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@...]]";
-        final String rootCause = "isEqualTo[Order[id=2, status=OPEN, ...]]";
-        final RootCause cause = RootCause.of(traceOf("a", "b", null, root, rootCause));
+        final String root = "Object value: Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@example]]";
+        final String rootCause = "isEqualTo[Order[id=2, status=OPEN]]";
+        final List<String> lines = RootCause.of(traceOf("a", "b", null, root, rootCause)).lines("  ", "  ");
 
-        final String line = cause.lines("  ", "  ").getLast();
+        assertEquals(
+                List.of(
+                        "  Cause trace : " + root,
+                        "                -> " + rootCause
+                ),
+                lines.subList(lines.size() - 2, lines.size())
+        );
+    }
 
-        assertTrue(line.endsWith(" -> " + rootCause), line);
-        assertTrue(line.length() <= "  Cause trace : ".length() + 100, line);
+    @Test
+    void givenTraceWithAbnormallyLongName_whenLines_thenOnlyThatNameFitted() {
+
+        final List<String> lines = RootCause.of(traceOf("a", "b", null, "n".repeat(300), "rootCause")).lines("  ", "  ");
+
+        assertEquals(
+                List.of(
+                        "  Cause trace : " + "n".repeat(97) + "...",
+                        "                -> rootCause"
+                ),
+                lines.subList(lines.size() - 2, lines.size())
+        );
     }
 
     // ------------------------------------------------------------------------
@@ -139,7 +158,7 @@ class RootCausesTest {
 
         final RootCauses rootCauses = rootCausesOf(failingParentWithRootCauses(12));
 
-        assertEquals(FormatLimits.MAX_LISTED_ROOT_CAUSES, rootCauses.listed().size());
+        assertEquals(TextLimits.MAX_LISTED_ROOT_CAUSES, rootCauses.listed().size());
         assertEquals(12, rootCauses.total());
     }
 

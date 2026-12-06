@@ -1,11 +1,11 @@
-package io.github.libzeal.zeal.logic.format;
+package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.format.FormatFixtures.traceOf;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.traceOf;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -92,19 +92,27 @@ class SummaryTest {
     }
 
     @Test
-    void givenLongNameAndValues_whenLines_thenFitsOnOneLineWithBothValues() {
+    void givenValuesThatDoNotFit_whenLines_thenValuesOmittedRatherThanCut() {
 
         final RootCause rootCause = RootCause.of(traceOf(
                 "Order[id=2, status=OPEN, customer=Customer[name=Alice Smith, email=alice@example.com]]",
                 "Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@example.com]]",
                 null,
-                "isEqualTo[Order[id=2, status=OPEN, ...]]"
+                "isEqualTo[Order[id=2]]"
         ));
 
-        assertEquals(
-                List.of("isEqualTo[Order[id=2, status=OPEN, ...]] failed: expected Order[id=2, ...], actual Order[id=1, ...]"),
-                new Summary("foo", false, rootCause, 1).lines()
-        );
+        assertEquals(List.of("isEqualTo[Order[id=2]] failed"), new Summary("foo", false, rootCause, 1).lines());
+    }
+
+    @Test
+    void givenValuesThatExactlyFit_whenLines_thenValuesIncluded() {
+
+        final String start = "e failed: expected ";
+        final String end = ", actual a";
+        final String expected = "x".repeat(TextLimits.MAX_LINE_WIDTH - start.length() - end.length());
+        final RootCause rootCause = RootCause.of(traceOf(expected, "a", null, "e"));
+
+        assertEquals(List.of(start + expected + end), new Summary("foo", false, rootCause, 1).lines());
     }
 
     @Test

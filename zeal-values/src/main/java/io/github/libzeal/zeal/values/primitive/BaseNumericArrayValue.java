@@ -8,8 +8,8 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.abbreviate;
-import static io.github.libzeal.zeal.logic.format.ValueFormatter.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
 import static java.util.Objects.requireNonNull;
 
 /**
