@@ -10,23 +10,79 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-record Tree(List<Tree.Entry> entries) implements Section {
+/**
+ * A section that displays an evaluation as a tree, with one line for each
+ * evaluation that is shown. Each line shows whether the evaluation passed,
+ * failed, or was skipped, along with its name and duration, and marks the
+ * evaluations that are root causes (or that decided a passing result). Which
+ * evaluations are shown is decided by {@link TreePlanner}, which collapses the
+ * evaluations that are not shown into lines that count them. For example:
+ * <pre>{@code
+ * Evaluation:
+ * [F] AND (2ms)
+ *     [T] a (1ms)
+ *         (+8 more: 8 passed)
+ *     [F] b (1ms)  <-- Root cause
+ * }</pre>
+ *
+ * @author Justin Albano
+ */
+final class Tree implements Section {
 
     static final String ROOT_CAUSE = "Root cause";
     static final String DECIDED_BY = "Decided by";
     private static final String INDENT = "    ";
     private static final TreePlanner PLANNER = new TreePlanner();
 
-    Tree {
-        entries = List.copyOf(entries);
+    private static final class Status {
+
+        private Status() {
+        }
+
+        // Every status is a single symbol in brackets followed by a space
+        // (e.g., "[T] "), so every status has the same width and the names that
+        // follow the statuses line up
+        private static final String FORMAT = "[%c] ";
+        private static final String PASSED = FORMAT.formatted('T');
+        private static final String FAILED = FORMAT.formatted('F');
+        private static final String SKIPPED = FORMAT.formatted('-');
+        private static final int WIDTH = FORMAT.formatted(' ').length();
     }
 
+    private final List<Entry> entries;
+
+    private Tree(final List<Entry> entries) {
+        this.entries = List.copyOf(entries);
+    }
+
+    /**
+     * Creates a tree of the supplied evaluation. The evaluations along the
+     * supplied traces are marked (and always shown), with the root cause of
+     * each trace labeled as a root cause, or as the evaluation that decided the
+     * result if the supplied evaluation passed.
+     *
+     * @param root
+     *         The evaluation at the root of the tree.
+     * @param traces
+     *         The cause traces of the supplied evaluation.
+     *
+     * @return A tree of the supplied evaluation.
+     */
     static Tree of(
             final Evaluation root,
-            final List<Cause.Trace> traces,
-            final DisplayNames names
+            final List<Cause.Trace> traces
     ) {
-        return new Tree(PLANNER.plan(root, traces, names));
+        return new Tree(PLANNER.plan(root, traces));
+    }
+
+    /**
+     * Obtains the entries of the tree, in the order in which they are
+     * displayed.
+     *
+     * @return The entries of the tree.
+     */
+    List<Entry> entries() {
+        return entries;
     }
 
     /**
@@ -69,7 +125,7 @@ record Tree(List<Tree.Entry> entries) implements Section {
             final String indent = indentOf(depth());
 
             final int contentWidth = FormatLimits.MAX_LINE_WIDTH - indent.length();
-            
+
             final String content = content(contentWidth);
 
             return indent + content;
@@ -149,10 +205,19 @@ record Tree(List<Tree.Entry> entries) implements Section {
             requireNonNull(duration);
         }
 
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The content is the status, name, and duration of the evaluation,
+         * followed by its marker (if any), such as
+         * {@code [F] isEqualTo[2] (1ms)  <-- Root cause}. Only the name is
+         * shortened to fit, so that the status, duration, and marker are always
+         * shown.
+         */
         @Override
         public String content(final int maxWidth) {
 
-            final String status = isTrue ? "[T] " : "[F] ";
+            final String status = isTrue ? Status.PASSED : Status.FAILED;
             final String markerSuffix = marker == null ? "" : MARKER_ARROW + marker;
 
             final String suffix = " (" + DurationFormatter.format(duration) + ")" +
@@ -174,7 +239,6 @@ record Tree(List<Tree.Entry> entries) implements Section {
      */
     record Skipped(int depth, String name) implements Entry {
 
-        private static final String PREFIX = "[-] ";
         private static final String SUFFIX = " (skipped)";
 
         /**
@@ -192,12 +256,18 @@ record Tree(List<Tree.Entry> entries) implements Section {
             requireNonNull(name);
         }
 
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The content is the skipped status and name of the evaluation, such as
+         * {@code [-] isNull (skipped)}. Only the name is shortened to fit.
+         */
         @Override
         public String content(final int maxWidth) {
 
-            final int nameWidth = maxWidth - (PREFIX.length() + SUFFIX.length());
+            final int nameWidth = maxWidth - (Status.SKIPPED.length() + SUFFIX.length());
 
-            return PREFIX + Entry.fitName(name, nameWidth) + SUFFIX;
+            return Status.SKIPPED + Entry.fitName(name, nameWidth) + SUFFIX;
         }
     }
 
@@ -274,6 +344,15 @@ record Tree(List<Tree.Entry> entries) implements Section {
             return new Collapsed(depth, passed, failed, skipped + 1);
         }
 
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The content is a caption counting the collapsed evaluations by
+         * result, such as {@code (+6 more: 1 passed, 3 failed, 2 skipped)},
+         * aligned with the names of its siblings. Results with a count of zero
+         * are left out. The caption is not shortened, so it ignores the maximum
+         * width.
+         */
         @Override
         public String content(final int maxWidth) {
 
@@ -291,10 +370,22 @@ record Tree(List<Tree.Entry> entries) implements Section {
                 results.add(skipped + " skipped");
             }
 
-            return TextLayout.caption(count(), "more: " + String.join(", ", results));
+            // The caption is aligned (padded) with the names of its siblings,
+            // rather than with their statuses
+            final String padding = " ".repeat(Status.WIDTH);
+            final String label = "more: " + String.join(", ", results);
+            final String caption = TextLayout.caption(count(), label);
+
+            return padding + caption;
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The lines start with an "Evaluation:" heading, followed by one line for
+     * each entry, indented by its depth.
+     */
     @Override
     public List<String> lines() {
 

@@ -12,8 +12,6 @@ import java.util.Collection;
  */
 public final class ValueFormatter {
 
-    private static final int MAX_ABBREVIATED_DEPTH = 3;
-
     private ValueFormatter() {
     }
 
@@ -79,7 +77,7 @@ public final class ValueFormatter {
      * @return The abbreviated object (as a string).
      */
     public static String abbreviate(@Nullable Object o) {
-        return abbreviate(o, 0);
+        return Abbreviator.value(o);
     }
 
     /**
@@ -97,19 +95,5 @@ public final class ValueFormatter {
      */
     public static String quote(@Nullable Object o) {
         return "'" + abbreviate(o) + "'";
-    }
-
-    static String abbreviate(final @Nullable Object o, final int depth) {
-
-        // Array elements are abbreviated individually, up to a fixed depth, so
-        // that an array nested within itself cannot recurse indefinitely.
-        // Collections are not iterated, since iterating may be expensive or
-        // have side effects (such as with lazy or single-use collections), so
-        // their own string representations are shortened instead.
-        if (depth < MAX_ABBREVIATED_DEPTH && o != null && o.getClass().isArray()) {
-            return SequenceFormatter.abbreviateArray(o, depth);
-        }
-
-        return TextLayout.fitValue(stringify(o), FormatLimits.MAX_ABBREVIATED_LENGTH);
     }
 }

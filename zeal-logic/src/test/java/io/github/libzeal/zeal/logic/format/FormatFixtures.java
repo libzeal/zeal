@@ -5,6 +5,8 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 
+import org.jspecify.annotations.Nullable;
+
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -49,6 +51,32 @@ final class FormatFixtures {
                 .toList();
 
         return parent(Duration.ZERO, DirectCause.of(children), children.toArray(Evaluation[]::new));
+    }
+
+    // A trace through evaluations with the supplied names, from the first name
+    // down to a failing root cause with the last name and the supplied values.
+    // Each evaluation has a single child, so the names are never numbered, and
+    // each fails, so the trace is not negated
+    static Cause.Trace traceOf(
+            final String expected,
+            final String actual,
+            final @Nullable String hint,
+            final String... names
+    ) {
+
+        final Rationale rootCauseRationale = new SimpleRationale(expected, actual, hint);
+        final Rationale parentRationale = new SimpleRationale("someExpectedParent", "someActualParent");
+        Evaluation evaluation = new TerminalEvaluation(false, names[names.length - 1], rootCauseRationale, Duration.ZERO);
+
+        for (int i = names.length - 2; i >= 0; i--) {
+            evaluation = CompoundEvaluation.of(
+                    new AndExpression(names[i], List.of(t(evaluation.name()))),
+                    false, parentRationale, Duration.ZERO,
+                    DirectCause.of(evaluation), List.of(new Evaluated(evaluation))
+            );
+        }
+
+        return evaluation.cause().traces().getFirst();
     }
 
     // Removes the elapsed times, which vary between runs

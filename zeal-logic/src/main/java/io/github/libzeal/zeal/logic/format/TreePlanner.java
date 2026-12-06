@@ -22,27 +22,40 @@ import java.util.*;
  * total number of lines, and the depth below which only marked evaluations are
  * expanded. Each run of collapsed siblings is replaced by a single line
  * counting them.
+ * <p>
+ * This class is stateless and designed to be reused if desired.
  *
  * @author Justin Albano
  */
 final class TreePlanner {
 
+    /**
+     * Plans the entries of a tree of the supplied evaluation. The evaluations
+     * along the supplied traces are marked, and so always shown, and the root
+     * cause of each trace is labeled (see {@link Tree#ROOT_CAUSE} and
+     * {@link Tree#DECIDED_BY}).
+     *
+     * @param root
+     *         The evaluation at the root of the tree.
+     * @param traces
+     *         The cause traces of the supplied evaluation.
+     *
+     * @return The entries of the tree, in the order in which they are
+     * displayed.
+     */
     List<Entry> plan(
             final Evaluation root,
-            final List<Cause.Trace> traces,
-            final DisplayNames names
+            final List<Cause.Trace> traces
     ) {
 
-        final Context context = new Context(names);
+        final Context context = new Context();
 
         mark(context, root, traces);
-        addEvaluation(context, root, 0);
+        addEvaluation(context, root, root.name(), 0);
 
         return context.entries;
     }
 
-    // Marks every evaluation on a cause trace (from the root down to the root
-    // cause), and labels each root cause
     private static void mark(
             final Context context,
             final Evaluation root,
@@ -85,13 +98,14 @@ final class TreePlanner {
     private static void addEvaluation(
             final Context context,
             final Evaluation evaluation,
+            final String name,
             final int depth
     ) {
 
         context.add(new Completed(
                 depth,
                 evaluation.isTrue(),
-                context.names.nameOf(evaluation),
+                name,
                 evaluation.duration(),
                 context.markers.get(evaluation)
         ));
@@ -133,7 +147,7 @@ final class TreePlanner {
 
             switch (child) {
                 case Evaluated(Evaluation evaluation) ->
-                        addEvaluation(context, evaluation, depth + 1);
+                        addEvaluation(context, evaluation, childNames.get(i), depth + 1);
                 case SkippableEvaluation.Skipped skipped ->
                         addSkipped(context, skipped.expression(), childNames.get(i), depth + 1);
             }
@@ -163,9 +177,7 @@ final class TreePlanner {
         if (expression instanceof final CompoundExpression compound) {
 
             final List<Expression> children = compound.children();
-            final List<String> childNames = DisplayNames.numbered(
-                    children.stream().map(Expression::name).toList()
-            );
+            final List<String> childNames = DisplayNames.ofChildren(compound);
             final boolean expands = depth < FormatLimits.MAX_INDENT_DEPTH;
             Collapsed collapsed = Collapsed.none(depth + 1);
             int shown = 0;
@@ -185,8 +197,11 @@ final class TreePlanner {
         }
     }
 
-    // The state of a single plan, created for each call to plan() so that a
-    // planner holds no state of its own and can be reused
+    /**
+     * The state of a single plan, created for each call to
+     * {@link #plan(Evaluation, List)}, so that a planner holds no state of its
+     * own and can be reused.
+     */
     private static final class Context {
 
         // The markers and marked evaluations are keyed by identity rather than
@@ -200,12 +215,10 @@ final class TreePlanner {
         // compare, requiring a CompoundEvaluation to hash its entire tree.
         private final Map<Evaluation, String> markers = new IdentityHashMap<>();
         private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
-        private final DisplayNames names;
         private final List<Entry> entries = new ArrayList<>();
         private int remainingLines = FormatLimits.MAX_TREE_LINES;
 
-        private Context(final DisplayNames names) {
-            this.names = names;
+        private Context() {
         }
 
         private boolean isMarked(final SkippableEvaluation child) {
@@ -223,8 +236,15 @@ final class TreePlanner {
             remainingLines--;
         }
 
-        // Ends a run of collapsed siblings, adding it as a single line if it
-        // collapsed any, and starts a new, empty run
+        /**
+         * Ends a run of collapsed siblings, adding it as a single entry if it
+         * collapsed any, and starts a new, empty run.
+         *
+         * @param collapsed
+         *         The run of collapsed siblings to end.
+         *
+         * @return A new, empty run at the same depth.
+         */
         private Collapsed addCollapsed(final Collapsed collapsed) {
 
             if (collapsed.count() > 0) {

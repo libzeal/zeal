@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.logic.format;
 
+import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
@@ -12,78 +14,114 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DisplayNamesTest {
 
+    // ------------------------------------------------------------------------
+    // DisplayNames#ofChildren(CompoundExpression)
+    // ------------------------------------------------------------------------
+
     @Test
-    void givenRepeatedNames_whenNumbered_thenRepeatsNumberedInOrder() {
+    void givenRepeatedNames_whenOfChildrenOfExpression_thenRepeatsNumberedInOrder() {
         assertEquals(
                 List.of("anyOf #1", "isNull", "anyOf #2"),
-                DisplayNames.numbered(List.of("anyOf", "isNull", "anyOf"))
+                DisplayNames.ofChildren(compound(or("OR", f("anyOf"), f("isNull"), f("anyOf"))))
         );
     }
 
     @Test
-    void givenUniqueNames_whenNumbered_thenNamesUnchanged() {
-        assertEquals(List.of("a", "b"), DisplayNames.numbered(List.of("a", "b")));
+    void givenUniqueNames_whenOfChildrenOfExpression_thenNamesUnchanged() {
+        assertEquals(List.of("a", "b"), DisplayNames.ofChildren(compound(or("OR", f("a"), f("b")))));
     }
 
     @Test
-    void givenNoNames_whenNumbered_thenEmpty() {
-        assertEquals(List.of(), DisplayNames.numbered(List.of()));
+    void givenNoChildren_whenOfChildrenOfExpression_thenEmpty() {
+        assertEquals(List.of(), DisplayNames.ofChildren(compound(or("OR"))));
     }
 
-    @Test
-    void givenRoot_whenNameOf_thenRootKeepsItsName() {
-
-        final Evaluation evaluation = or("OR", f("a")).evaluate();
-
-        assertEquals("OR", DisplayNames.of(evaluation).nameOf(evaluation));
-    }
+    // ------------------------------------------------------------------------
+    // DisplayNames#ofChildren(CompoundEvaluation)
+    // ------------------------------------------------------------------------
 
     @Test
-    void givenDuplicateSiblings_whenNameOf_thenSiblingsNumbered() {
+    void givenDuplicateSiblings_whenOfChildrenOfEvaluation_thenSiblingsNumbered() {
 
         final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", f("a"), f("a")).evaluate();
-        final DisplayNames names = DisplayNames.of(evaluation);
 
-        assertEquals("a #1", names.nameOf(evaluation.evaluated().get(0)));
-        assertEquals("a #2", names.nameOf(evaluation.evaluated().get(1)));
+        assertEquals(List.of("a #1", "a #2"), DisplayNames.ofChildren(evaluation));
     }
 
     @Test
-    void givenSameExpressionInstanceTwice_whenNameOf_thenBothNumbered() {
+    void givenSameExpressionInstanceTwice_whenOfChildrenOfEvaluation_thenBothNumbered() {
 
         final Expression a = f("a");
         final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", a, a).evaluate();
-        final DisplayNames names = DisplayNames.of(evaluation);
 
-        assertEquals("a #1", names.nameOf(evaluation.evaluated().get(0)));
-        assertEquals("a #2", names.nameOf(evaluation.evaluated().get(1)));
+        assertEquals(List.of("a #1", "a #2"), DisplayNames.ofChildren(evaluation));
     }
 
     @Test
-    void givenSameNameAtDifferentLevels_whenNameOf_thenNotNumbered() {
-
-        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", and("AND", f("a")), f("a")).evaluate();
-        final CompoundEvaluation nested = (CompoundEvaluation) evaluation.evaluated().get(0);
-        final DisplayNames names = DisplayNames.of(evaluation);
-
-        assertEquals("a", names.nameOf(nested.evaluated().getFirst()));
-        assertEquals("a", names.nameOf(evaluation.evaluated().get(1)));
-    }
-
-    @Test
-    void givenSkippedSibling_whenOfChildren_thenSkippedSiblingNumbered() {
+    void givenSkippedSibling_whenOfChildrenOfEvaluation_thenSkippedSiblingNumbered() {
 
         final CompoundEvaluation evaluation = (CompoundEvaluation) and("AND", f("a"), t("a")).evaluate();
 
         assertEquals(List.of("a #1", "a #2"), DisplayNames.ofChildren(evaluation));
     }
 
+    // ------------------------------------------------------------------------
+    // DisplayNames#ofTrace
+    // ------------------------------------------------------------------------
+
     @Test
-    void givenEvaluationOutsideTree_whenNameOf_thenExceptionThrown() {
+    void givenSingleEvaluationTrace_whenOfTrace_thenEvaluationKeepsItsName() {
+        assertEquals(List.of("a"), DisplayNames.ofTrace(firstTraceOf(f("a").evaluate())));
+    }
 
-        final DisplayNames names = DisplayNames.of(t("a").evaluate());
-        final Evaluation other = t("b").evaluate();
+    @Test
+    void givenRootCauseIsSecondOfDuplicateSiblings_whenOfTrace_thenRootCauseNumberedByPosition() {
 
-        assertThrows(IllegalArgumentException.class, () -> names.nameOf(other));
+        final Evaluation evaluation = and("AND", t("a"), f("a")).evaluate();
+
+        assertEquals(List.of("AND", "a #2"), DisplayNames.ofTrace(firstTraceOf(evaluation)));
+    }
+
+    @Test
+    void givenSameExpressionInstanceTwice_whenOfTrace_thenRootCauseNumberedByPosition() {
+
+        // Both children are evaluations of the same expression instance, so
+        // they are only told apart by their positions
+        final Expression a = not("a", f("x"));
+        final Evaluation evaluation = or("OR", a, a).evaluate();
+
+        assertEquals(List.of("OR", "a #1", "x"), DisplayNames.ofTrace(firstTraceOf(evaluation)));
+    }
+
+    @Test
+    void givenNestedTrace_whenOfTrace_thenEachEvaluationNamedAmongItsSiblings() {
+
+        final Evaluation evaluation = and("AND", t("a"), and("a", t("b"), f("b"))).evaluate();
+
+        assertEquals(List.of("AND", "a #2", "b #2"), DisplayNames.ofTrace(firstTraceOf(evaluation)));
+    }
+
+    @Test
+    void givenSameNameAtDifferentLevels_whenOfTrace_thenNotNumbered() {
+
+        final Evaluation evaluation = and("a", not("NOT", t("a"))).evaluate();
+
+        assertEquals(List.of("a", "NOT", "a"), DisplayNames.ofTrace(firstTraceOf(evaluation)));
+    }
+
+    @Test
+    void givenTraceWithEvaluationThatIsNotAChild_whenOfTrace_thenExceptionThrown() {
+
+        final Cause.Trace trace = new Cause.Trace(List.of(t("a").evaluate(), t("b").evaluate()));
+
+        assertThrows(IllegalArgumentException.class, () -> DisplayNames.ofTrace(trace));
+    }
+
+    private static CompoundExpression compound(final Expression expression) {
+        return (CompoundExpression) expression;
+    }
+
+    private static Cause.Trace firstTraceOf(final Evaluation evaluation) {
+        return evaluation.cause().traces().getFirst();
     }
 }

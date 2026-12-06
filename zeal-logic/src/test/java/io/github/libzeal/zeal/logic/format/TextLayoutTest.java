@@ -98,6 +98,44 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
+    // TextLayout.Wrapped#linesWithLead
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenSingleLine_whenLinesWithLead_thenLeadPrepended() {
+        assertEquals(List.of("Key : abc"), new Wrapped(List.of("abc"), 0).linesWithLead("Key : "));
+    }
+
+    @Test
+    void givenMultipleLines_whenLinesWithLead_thenLaterLinesAlignedAfterLead() {
+        assertEquals(
+                List.of("Key : abc", "      def", "      gh"),
+                new Wrapped(List.of("abc", "def", "gh"), 0).linesWithLead("Key : ")
+        );
+    }
+
+    @Test
+    void givenTruncatedText_whenLinesWithLead_thenCaptionAlignedAfterLead() {
+        assertEquals(
+                List.of("Key : abc...", "      (+12 characters)"),
+                new Wrapped(List.of("abc..."), 12).linesWithLead("Key : ")
+        );
+    }
+
+    @Test
+    void givenOneHiddenCharacter_whenLinesWithLead_thenCaptionSingular() {
+        assertEquals(
+                List.of("Key : abc...", "      (+1 character)"),
+                new Wrapped(List.of("abc..."), 1).linesWithLead("Key : ")
+        );
+    }
+
+    @Test
+    void givenEmptyLead_whenLinesWithLead_thenLinesUnchanged() {
+        assertEquals(List.of("abc", "def"), new Wrapped(List.of("abc", "def"), 0).linesWithLead(""));
+    }
+
+    // ------------------------------------------------------------------------
     // TextLayout#fitTrace
     // ------------------------------------------------------------------------
 

@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.format;
 
-import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.jspecify.annotations.Nullable;
 
@@ -8,6 +7,27 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * A section that summarizes an evaluation on a single line. A passing
+ * evaluation is summarized as passed, while a failing evaluation is summarized
+ * by its first root cause (with its expected and actual values), preceded by
+ * the number of root causes if there is more than one. For example:
+ * <pre>{@code
+ * 3 root causes; first: isEqualTo[2] failed: expected 2, actual 1
+ * }</pre>
+ *
+ * @param name
+ *         The name of the evaluation.
+ * @param passed
+ *         Flag denoting if the evaluation passed.
+ * @param firstRootCause
+ *         The first root cause of a failing evaluation, or {@code null} if the
+ *         evaluation passed or has no root causes.
+ * @param rootCauseCount
+ *         The total number of root causes of the evaluation.
+ *
+ * @author Justin Albano
+ */
 record Summary(
         String name,
         boolean passed,
@@ -18,24 +38,66 @@ record Summary(
     private static final String FAILED_EXPECTED = " failed: expected ";
     private static final String ACTUAL = ", actual ";
 
+    /**
+     * Creates a summary.
+     *
+     * @param name
+     *         The name of the evaluation.
+     * @param passed
+     *         Flag denoting if the evaluation passed.
+     * @param firstRootCause
+     *         The first root cause of a failing evaluation, or {@code null} if
+     *         the evaluation passed or has no root causes.
+     * @param rootCauseCount
+     *         The total number of root causes of the evaluation.
+     *
+     * @throws NullPointerException
+     *         The supplied name is {@code null}.
+     */
     Summary {
         requireNonNull(name);
     }
 
-    static Summary of(final Evaluation evaluation, final List<Cause.Trace> traces, final DisplayNames names) {
-
-        final String name = names.nameOf(evaluation);
-
-        if (evaluation.isTrue()) {
-            return new Summary(name, true, null, 0);
-        }
-        else if (traces.isEmpty()) {
-            return new Summary(name, false, null, 0);
-        }
-
-        return new Summary(name, false, RootCause.of(traces.getFirst(), names), traces.size());
+    /**
+     * Creates a summary of a passing evaluation.
+     *
+     * @param evaluation
+     *         The passing evaluation.
+     *
+     * @return A summary stating that the supplied evaluation passed.
+     */
+    static Summary passed(final Evaluation evaluation) {
+        return new Summary(evaluation.name(), true, null, 0);
     }
 
+    /**
+     * Creates a summary of a failing evaluation, based on its root causes. The
+     * root causes are supplied, rather than computed from the evaluation, so
+     * that the same root causes can be shared with the root causes section.
+     *
+     * @param evaluation
+     *         The failing evaluation.
+     * @param rootCauses
+     *         The root causes of the failing evaluation.
+     *
+     * @return A summary of the failing evaluation, naming its first root cause
+     * if it has any.
+     */
+    static Summary failed(final Evaluation evaluation, final RootCauses rootCauses) {
+
+        if (rootCauses.listed().isEmpty()) {
+            return new Summary(evaluation.name(), false, null, 0);
+        }
+
+        return new Summary(evaluation.name(), false, rootCauses.listed().getFirst(), rootCauses.total());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The summary is always a single line, which fits within the maximum line
+     * width.
+     */
     @Override
     public List<String> lines() {
         return List.of(line());

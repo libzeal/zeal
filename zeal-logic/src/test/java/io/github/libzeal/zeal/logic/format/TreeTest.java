@@ -1,7 +1,8 @@
 package io.github.libzeal.zeal.logic.format;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.*;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.Tree.Completed;
 import io.github.libzeal.zeal.logic.format.Tree.Collapsed;
 import io.github.libzeal.zeal.logic.format.Tree.Skipped;
@@ -13,11 +14,14 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.failingParentWithRootCauses;
+import static io.github.libzeal.zeal.logic.format.FormatFixtures.parentOf;
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.withoutDurations;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TreeTest {
+
+    private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
 
     // ------------------------------------------------------------------------
     // Tree#lines
@@ -26,12 +30,13 @@ class TreeTest {
     @Test
     void givenEntries_whenLines_thenIndentedByDepthUnderHeading() {
 
-        final Tree tree = new Tree(List.of(
-                new Completed(0, false, "parent", Duration.ofMillis(20), null),
-                new Completed(1, false, "child", Duration.ofMillis(10), Tree.ROOT_CAUSE),
-                new Skipped(1, "next"),
-                new Skipped(2, "nested")
-        ));
+        final Evaluation child = new TerminalEvaluation(false, "child", RATIONALE, Duration.ofMillis(10));
+        final Evaluation parent = parentOf(
+                Duration.ofMillis(20), DirectCause.of(child),
+                new Evaluated(child),
+                new SkippableEvaluation.Skipped(or("next", t("nested")), DirectCause.of(child))
+        );
+        final Tree tree = treeOf(parent);
 
         assertEquals(
                 List.of(
@@ -48,9 +53,9 @@ class TreeTest {
     @Test
     void givenPassingNode_whenLines_thenMarkedTrue() {
 
-        final Tree tree = new Tree(List.of(new Completed(0, true, "a", Duration.ofMillis(1), null)));
+        final Tree tree = treeOf(new TerminalEvaluation(true, "a", RATIONALE, Duration.ofMillis(1)));
 
-        assertEquals("[T] a (1ms)", tree.lines().getLast());
+        assertEquals(List.of("Evaluation:", "[T] a (1ms)"), tree.lines());
     }
 
     // ------------------------------------------------------------------------
@@ -171,31 +176,22 @@ class TreeTest {
     @Test
     void givenCollapsedEntry_whenLines_thenCountAndNonZeroResultsShown() {
 
-        final Tree tree = new Tree(List.of(
-                new Collapsed(1, 1, 3, 2),
-                new Collapsed(1, 0, 5, 0)
-        ));
-
-        assertEquals(
-                List.of("Evaluation:", "    (+6 more: 1 passed, 3 failed, 2 skipped)", "    (+5 more: 5 failed)"),
-                tree.lines()
-        );
+        assertEquals("        (+6 more: 1 passed, 3 failed, 2 skipped)", new Collapsed(1, 1, 3, 2).line());
+        assertEquals("        (+5 more: 5 failed)", new Collapsed(1, 0, 5, 0).line());
     }
 
     @Test
     void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
 
-        final Tree tree = new Tree(List.of(new Completed(12, false, "a", Duration.ofMillis(1), null)));
+        final Completed entry = new Completed(12, false, "a", Duration.ofMillis(1), null);
 
-        assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", tree.lines().getLast());
+        assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", entry.line());
     }
 
     @Test
     void givenLongName_whenLines_thenNameShortenedAndTimingAndMarkerKept() {
 
-        final Tree tree = new Tree(List.of(new Completed(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE)));
-
-        final String line = tree.lines().getLast();
+        final String line = new Completed(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE).line();
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (1ms)  <-- Root cause"), line);
@@ -204,7 +200,7 @@ class TreeTest {
     @Test
     void givenLongSkippedName_whenLines_thenNameShortenedAndSkippedKept() {
 
-        final String line = new Tree(List.of(new Skipped(1, "n".repeat(300)))).lines().getLast();
+        final String line = new Skipped(1, "n".repeat(300)).line();
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (skipped)"), line);
@@ -221,7 +217,7 @@ class TreeTest {
 
         final String tree = formatted(or("OR", children).evaluate());
 
-        assertTrue(tree.contains("    [F] a10\n    (+5 more: 5 failed)"), tree);
+        assertTrue(tree.contains("    [F] a10\n        (+5 more: 5 failed)"), tree);
         assertFalse(tree.contains("a11"), tree);
     }
 
@@ -240,9 +236,9 @@ class TreeTest {
         assertTrue(
                 tree.endsWith(
                         "    [T] t10\n" +
-                                "    (+2 more: 2 passed)\n" +
+                                "        (+2 more: 2 passed)\n" +
                                 "    [F] x  <-- Root cause\n" +
-                                "    (+2 more: 2 skipped)"
+                                "        (+2 more: 2 skipped)"
                 ), tree
         );
     }
@@ -299,7 +295,7 @@ class TreeTest {
     }
 
     private static Tree treeOf(final Evaluation evaluation) {
-        return Tree.of(evaluation, evaluation.cause().traces(), DisplayNames.of(evaluation));
+        return Tree.of(evaluation, evaluation.cause().traces());
     }
 
     // The tree without its heading or elapsed times

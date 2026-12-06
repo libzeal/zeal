@@ -12,6 +12,7 @@ import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.failingParentWithRootCauses;
 import static io.github.libzeal.zeal.logic.format.FormatFixtures.parent;
+import static io.github.libzeal.zeal.logic.format.FormatFixtures.traceOf;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,7 +25,7 @@ class RootCausesTest {
     @Test
     void givenOneRootCause_whenLines_thenIndentedUnderSingularHeading() {
 
-        final RootCause rootCause = new RootCause("child", "OPEN", "CLOSED", "someHint", List.of("parent", "child"));
+        final Cause.Trace trace = traceOf("OPEN", "CLOSED", "someHint", "parent", "child");
 
         assertEquals(
                 List.of(
@@ -35,34 +36,23 @@ class RootCausesTest {
                         "  Hint        : someHint",
                         "  Cause trace : parent -> child"
                 ),
-                new RootCauses(List.of(rootCause), 1).lines()
+                RootCauses.of(List.of(trace)).lines()
         );
     }
 
     @Test
     void givenRootCauseWithoutHint_whenLines_thenHintOmitted() {
 
-        final RootCause rootCause = new RootCause("child", "OPEN", "CLOSED", null, List.of("child"));
+        final Cause.Trace trace = traceOf("OPEN", "CLOSED", null, "child");
 
-        assertFalse(String.join("\n", new RootCauses(List.of(rootCause), 1).lines()).contains("Hint"));
-    }
-
-    @Test
-    void givenMoreRootCausesThanListed_whenLines_thenRemainderSummarized() {
-
-        final RootCause rootCause = new RootCause("e1", "expected", "actual", null, List.of("parent", "e1"));
-        final List<String> lines = new RootCauses(List.of(rootCause), 5).lines();
-
-        assertEquals("Root Causes (5):", lines.getFirst());
-        assertEquals("1. Expression  : e1", lines.get(1));
-        assertEquals("(+4 more root causes)", lines.getLast());
+        assertFalse(String.join("\n", RootCauses.of(List.of(trace)).lines()).contains("Hint"));
     }
 
     @Test
     void givenLongValue_whenLines_thenWrappedUnderValueColumn() {
 
         final String expected = ("abcd " .repeat(30)).trim();
-        final RootCause rootCause = new RootCause("e", expected, "actual", null, List.of("e"));
+        final RootCause rootCause = RootCause.of(traceOf(expected, "actual", null, "e"));
 
         final List<String> lines = rootCause.lines("  ", "  ");
 
@@ -74,7 +64,7 @@ class RootCausesTest {
     @Test
     void givenVeryLongValue_whenLines_thenFiveLinesAndHiddenCharactersCaptioned() {
 
-        final RootCause rootCause = new RootCause("e", "x".repeat(600), "actual", null, List.of("e"));
+        final RootCause rootCause = RootCause.of(traceOf("x".repeat(600), "actual", null, "e"));
 
         final List<String> lines = rootCause.lines("  ", "  ");
 
@@ -87,7 +77,7 @@ class RootCausesTest {
     @Test
     void givenNumberedRootCause_whenLines_thenContinuationAlignedUnderValueColumn() {
 
-        final RootCause rootCause = new RootCause("e", "x".repeat(150), "actual", null, List.of("e"));
+        final RootCause rootCause = RootCause.of(traceOf("x".repeat(150), "actual", null, "e"));
 
         final List<String> lines = rootCause.lines("1. ", "   ");
 
@@ -98,7 +88,7 @@ class RootCausesTest {
     @Test
     void givenValuesWithNewlines_whenLines_thenEscaped() {
 
-        final RootCause rootCause = new RootCause("e", "a\nb", "c\r\nd", "e\tf", List.of("e"));
+        final RootCause rootCause = RootCause.of(traceOf("a\nb", "c\r\nd", "e\tf", "e"));
 
         final List<String> lines = rootCause.lines("  ", "  ");
 
@@ -110,7 +100,7 @@ class RootCausesTest {
     @Test
     void givenLongExpression_whenLines_thenExpressionShortenedToOneLine() {
 
-        final RootCause rootCause = new RootCause("y".repeat(150), "a", "b", null, List.of("e"));
+        final RootCause rootCause = RootCause.of(traceOf("a", "b", null, "y".repeat(150)));
 
         assertEquals("  Expression  : " + "y".repeat(97) + "...", rootCause.lines("  ", "  ").getFirst());
     }
@@ -118,8 +108,8 @@ class RootCausesTest {
     @Test
     void givenLongCauseTrace_whenLines_thenMiddleOfTraceLeftOut() {
 
-        final List<String> trace = IntStream.range(0, 30).mapToObj(i -> "step-" + i).toList();
-        final RootCause rootCause = new RootCause("step-29", "a", "b", null, trace);
+        final String[] names = IntStream.range(0, 30).mapToObj(i -> "step-" + i).toArray(String[]::new);
+        final RootCause rootCause = RootCause.of(traceOf("a", "b", null, names));
 
         assertEquals(
                 "  Cause trace : step-0 -> step-1 -> ... (+26) -> step-28 -> step-29",
@@ -132,7 +122,7 @@ class RootCausesTest {
 
         final String root = "Object value: Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@...]]";
         final String rootCause = "isEqualTo[Order[id=2, status=OPEN, ...]]";
-        final RootCause cause = new RootCause(rootCause, "a", "b", null, List.of(root, rootCause));
+        final RootCause cause = RootCause.of(traceOf("a", "b", null, root, rootCause));
 
         final String line = cause.lines("  ", "  ").getLast();
 
@@ -163,7 +153,7 @@ class RootCausesTest {
         final RootCause rootCause = rootCausesOf(parent).listed().getFirst();
 
         assertEquals(rationale.negatedExpected(), rootCause.expected());
-        assertEquals(rationale.negatedHint().orElseThrow(), rootCause.hint());
+        assertEquals(rationale.negatedHint().orElseThrow(), rootCause.hint().orElseThrow());
     }
 
     // ------------------------------------------------------------------------
@@ -323,7 +313,7 @@ class RootCausesTest {
     }
 
     private static RootCauses rootCausesOf(final Evaluation evaluation) {
-        return RootCauses.of(evaluation.cause().traces(), DisplayNames.of(evaluation));
+        return RootCauses.of(evaluation.cause().traces());
     }
 
     private static String formatted(final Evaluation evaluation) {

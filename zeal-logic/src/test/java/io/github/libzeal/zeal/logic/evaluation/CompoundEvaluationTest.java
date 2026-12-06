@@ -264,6 +264,47 @@ class CompoundEvaluationTest {
     }
 
     @Test
+    void givenSameEvaluatedChildTwice_whenConstruct_thenExceptionThrown() {
+
+        final List<SkippableEvaluation> children = List.of(new Evaluated(CHILD), new Evaluated(CHILD));
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), children)
+        );
+
+        assertEquals("Evaluated child 'child' must not appear more than once", exception.getMessage());
+    }
+
+    @Test
+    void givenEqualButSeparateEvaluatedChildren_whenConstruct_thenNoExceptionThrown() {
+
+        final Evaluation copy = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+        final List<SkippableEvaluation> children = List.of(new Evaluated(CHILD), new Evaluated(copy));
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), children
+        );
+
+        assertEquals(List.of(CHILD, copy), evaluation.evaluated());
+    }
+
+    @Test
+    void givenSameEvaluatedChildTwice_whenOf_thenExceptionThrown() {
+
+        final List<SkippableEvaluation> children = List.of(new Evaluated(CHILD), new Evaluated(CHILD));
+
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> CompoundEvaluation.of(
+                        TWO_CHILD_EXPRESSION, false, RATIONALE, ELAPSED_TIME, DirectCause.self(),
+                        children
+                )
+        );
+    }
+
+    @Test
     void givenNullExpression_whenOf_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,

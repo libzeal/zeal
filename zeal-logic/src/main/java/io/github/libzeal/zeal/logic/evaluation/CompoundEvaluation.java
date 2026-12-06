@@ -5,7 +5,10 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 
 import java.time.Duration;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
 
@@ -74,6 +77,12 @@ public record CompoundEvaluation(
      *                 evaluation that delegates its direct cause points to one
      *                 of its evaluated children.
      *             </li>
+     *             <li>
+     *                 The same evaluation appears more than once among the
+     *                 evaluated children. Each evaluated child must be a
+     *                 separate object, so that an evaluation identifies exactly
+     *                 one position in the tree.
+     *             </li>
      *         </ol>
      */
     public CompoundEvaluation {
@@ -87,6 +96,7 @@ public record CompoundEvaluation(
 
         requireSkippedCausedBySiblings(children, evaluatedChildren);
         requireDelegatedToChildren(directCause, evaluatedChildren, name);
+        requireDistinctEvaluatedChildren(evaluatedChildren);
     }
 
     /**
@@ -142,6 +152,18 @@ public record CompoundEvaluation(
         }
     }
 
+    private static void requireDistinctEvaluatedChildren(final List<Evaluation> evaluated) {
+
+        final Set<Evaluation> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        for (final Evaluation child : evaluated) {
+            if (!seen.add(child)) {
+                throw new InvalidEvaluationException("Evaluated child '" + child.name() +
+                        "' must not appear more than once");
+            }
+        }
+    }
+
     /**
      * Creates a new compound evaluation based on the supplied expression.
      *
@@ -186,6 +208,12 @@ public record CompoundEvaluation(
      *                 coherent, unbroken causal chain, where each compound
      *                 evaluation that delegates its direct cause points to one
      *                 of its evaluated children.
+     *             </li>
+     *             <li>
+     *                 The same evaluation appears more than once among the
+     *                 evaluated children. Each evaluated child must be a
+     *                 separate object, so that an evaluation identifies exactly
+     *                 one position in the tree.
      *             </li>
      *         </ol>
      */

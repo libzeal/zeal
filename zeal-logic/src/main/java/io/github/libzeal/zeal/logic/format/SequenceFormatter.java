@@ -2,8 +2,9 @@ package io.github.libzeal.zeal.logic.format;
 
 import org.jspecify.annotations.Nullable;
 
-import java.lang.reflect.Array;
-import java.util.*;
+import java.util.Collection;
+
+import static java.util.Objects.requireNonNull;
 
 /**
  * A utility class containing methods that format the elements of sequences,
@@ -17,8 +18,6 @@ import java.util.*;
  * @author Justin Albano
  */
 public final class SequenceFormatter {
-
-    private static final String SEPARATOR = ", ";
 
     private SequenceFormatter() {
     }
@@ -46,7 +45,7 @@ public final class SequenceFormatter {
      *         The supplied collection is {@code null}.
      */
     public static String abbreviate(final Collection<?> elements) {
-        return join(elements.iterator(), elements.size(), 0);
+        return Abbreviator.collection(elements);
     }
 
     /**
@@ -69,7 +68,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final @Nullable Object[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -89,7 +88,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final int[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -109,7 +108,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final long[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -129,7 +128,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final double[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -149,7 +148,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final float[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -169,7 +168,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final short[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -189,7 +188,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final byte[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -209,7 +208,7 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final char[] elements) {
-        return abbreviateArray(elements, 0);
+        return Abbreviator.value(requireNonNull(elements));
     }
 
     /**
@@ -229,81 +228,6 @@ public final class SequenceFormatter {
      *         The supplied array is {@code null}.
      */
     public static String abbreviate(final boolean[] elements) {
-        return abbreviateArray(elements, 0);
-    }
-
-    static String abbreviateArray(final Object array, final int depth) {
-        return join(arrayIterator(array), Array.getLength(array), depth);
-    }
-
-    /**
-     * Joins the first elements of a sequence into a short, single-line list,
-     * followed by a count of the elements that are not shown:
-     * <pre>{@code
-     * [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...] (+40 more)
-     * }</pre>
-     * Each shown element is abbreviated using
-     * {@link ValueFormatter#abbreviate(Object)} and then shortened, so that a
-     * nested array cannot make a single element arbitrarily long.
-     *
-     * @param elements
-     *         The elements to show. Only the first elements are read, so this
-     *         iterator may supply fewer elements than {@code size}, such as
-     *         when only the first elements of an array are copied.
-     * @param size
-     *         The total number of elements in the sequence. This is supplied
-     *         separately from the elements, since the iterator cannot tell how
-     *         many elements are left without reading them all. The number of
-     *         elements not shown is {@code size} minus the number shown.
-     * @param depth
-     *         How deeply this sequence is nested within arrays, starting at
-     *         {@code 0} for the sequence being formatted. Each element is
-     *         abbreviated at {@code depth + 1}, and nested arrays beyond a
-     *         fixed depth are shown using their own string representations
-     *         rather than element by element. This ensures that an array that
-     *         contains itself does not recurse indefinitely.
-     *
-     * @return The joined elements (as a string).
-     */
-    private static String join(
-            final Iterator<?> elements,
-            final int size,
-            final int depth
-    ) {
-        final StringJoiner joiner = new StringJoiner(SEPARATOR, "[", "]");
-
-        int shown = 0;
-
-        while (shown < FormatLimits.MAX_ABBREVIATED_ELEMENTS && elements.hasNext()) {
-
-            final String abbreviated = ValueFormatter.abbreviate(elements.next(), depth + 1);
-            final String shortened = TextLayout.shorten(abbreviated, FormatLimits.MAX_ABBREVIATED_LENGTH);
-
-            joiner.add(shortened);
-
-            shown++;
-        }
-
-        final int hidden = size - shown;
-
-        if (hidden == 0) {
-            return joiner.toString();
-        }
-
-        joiner.add(TextLayout.ELLIPSIS);
-
-        return joiner + " " + TextLayout.caption(hidden, "more");
-    }
-
-    private static Iterator<@Nullable Object> arrayIterator(final Object array) {
-
-        final int length = Math.min(Array.getLength(array), FormatLimits.MAX_ABBREVIATED_ELEMENTS);
-        final List<@Nullable Object> elements = new ArrayList<>(length);
-
-        for (int i = 0; i < length; i++) {
-            elements.add(Array.get(array, i));
-        }
-
-        return elements.iterator();
+        return Abbreviator.value(requireNonNull(elements));
     }
 }
