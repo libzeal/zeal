@@ -56,11 +56,25 @@ public record CompoundEvaluation(
      * @throws NullPointerException
      *         Any of the supplied arguments are {@code null} or any of the
      *         children in the supplied list of children are {@code null}.
-     * @throws IllegalArgumentException
-     *         Any of the supplied children are skipped evaluations
-     *         ({@link SkippableEvaluation}) but do not point to a sibling
-     *         evaluation (another evaluation in the supplied children) as a
-     *         direct cause.
+     * @throws InvalidEvaluationException
+     *         At least one of the following conditions is true:
+     *         <ol>
+     *             <li>
+     *                 Any of the supplied children are skipped evaluations
+     *                 ({@link SkippableEvaluation.Skipped}) but do not point to
+     *                 a sibling evaluation (another evaluation in the supplied
+     *                 children) as a direct cause.
+     *             </li>
+     *             <li>
+     *                 The direct cause delegates to an evaluation that is not
+     *                 one of the evaluated children. A direct cause cannot be a
+     *                 grandchild or an evaluation from a different lineage, and
+     *                 cannot be a skipped child. This is enforced to ensure a
+     *                 coherent, unbroken causal chain, where each compound
+     *                 evaluation that delegates its direct cause points to one
+     *                 of its evaluated children.
+     *             </li>
+     *         </ol>
      */
     public CompoundEvaluation {
         requireNonNull(name);
@@ -69,22 +83,60 @@ public record CompoundEvaluation(
         requireNonNull(directCause);
         children = List.copyOf(children);
 
-        requireSkippedCausedBySiblings(children);
+        final List<Evaluation> evaluatedChildren = retainEvaluated(children);
+
+        requireSkippedCausedBySiblings(children, evaluatedChildren);
+        requireDelegatedToChildren(directCause, evaluatedChildren, name);
+    }
+
+    /**
+     * Filters the supplied children, retaining only the evaluations that were
+     * evaluated, dropping any skipped evaluations.
+     *
+     * @param children
+     *         The children to filter.
+     *
+     * @return A new list consisting of only the evaluated children (with all of
+     * the skipped children filtered out from the supplied list of children).
+     */
+    private static List<Evaluation> retainEvaluated(final List<SkippableEvaluation> children) {
+        return children.stream()
+                .filter(Evaluated.class::isInstance)
+                .map(Evaluated.class::cast)
+                .map(Evaluated::evaluation)
+                .toList();
     }
 
     private static void requireSkippedCausedBySiblings(
-            final List<SkippableEvaluation> children
+            final List<SkippableEvaluation> children,
+            final List<Evaluation> evaluated
     ) {
-
-        final List<Evaluation> evaluated = filterEvaluated(children);
-
         for (final SkippableEvaluation child : children) {
             if (child instanceof final Skipped skipped) {
                 for (final Evaluation cause : skipped.directCause().evaluations()) {
                     if (evaluated.stream().noneMatch(sibling -> sibling == cause)) {
-                        throw new IllegalArgumentException("Skipped child '" + skipped.name() +
+                        throw new InvalidEvaluationException("Skipped child '" + skipped.name() +
                                 "' must be caused by an evaluated sibling");
                     }
+                }
+            }
+        }
+    }
+
+    private static void requireDelegatedToChildren(
+            final DirectCause directCause,
+            final List<Evaluation> evaluated,
+            final String compoundEvaluationName
+    ) {
+
+        if (directCause instanceof DirectCause.Delegated(
+                List<Evaluation> evaluations
+        )) {
+
+            for (final Evaluation cause : evaluations) {
+                if (evaluated.stream().noneMatch(child -> child == cause)) {
+                    throw new InvalidEvaluationException("Direct cause '" + cause.name() +
+                            "' must be an evaluated child of '" + compoundEvaluationName + "'");
                 }
             }
         }
@@ -111,12 +163,31 @@ public record CompoundEvaluation(
      * @throws NullPointerException
      *         Any of the supplied arguments are {@code null} or any of the
      *         children in the supplied list of children are {@code null}.
-     * @throws IllegalArgumentException
-     *         Any of the supplied children are skipped evaluations
-     *         ({@link SkippableEvaluation}) but do not point to a sibling
-     *         evaluation (another evaluation in the supplied children) as a
-     *         direct cause; or if the number of supplied children does not
-     *         match the number of children in the supplied expression.
+     * @throws InvalidEvaluationException
+     *         At least one of the following conditions is true:
+     *         <ol>
+     *             <li>
+     *                 The supplied children differ in size from the supplied
+     *                 expression's children. The number of children and the
+     *                 number of children of the supplied expression should
+     *                 always match.
+     *             </li>
+     *             <li>
+     *                 Any of the supplied children are skipped evaluations
+     *                 ({@link SkippableEvaluation.Skipped}) but do not point to
+     *                 a sibling evaluation (another evaluation in the supplied
+     *                 children) as a direct cause.
+     *             </li>
+     *             <li>
+     *                 The direct cause delegates to an evaluation that is not
+     *                 one of the evaluated children. A direct cause cannot be a
+     *                 grandchild or an evaluation from a different lineage, and
+     *                 cannot be a skipped child. This is enforced to ensure a
+     *                 coherent, unbroken causal chain, where each compound
+     *                 evaluation that delegates its direct cause points to one
+     *                 of its evaluated children.
+     *             </li>
+     *         </ol>
      */
     public static CompoundEvaluation of(
             final CompoundExpression expression,
@@ -146,18 +217,10 @@ public record CompoundEvaluation(
         final int expected = expression.children().size();
 
         if (children.size() != expected) {
-            throw new IllegalArgumentException("Expected " + expected
+            throw new InvalidEvaluationException("Expected " + expected
                     + " children from supplied expression"
                     + " but found " + children.size());
         }
-    }
-
-    private static List<Evaluation> filterEvaluated(final List<SkippableEvaluation> children) {
-        return children.stream()
-                .filter(Evaluated.class::isInstance)
-                .map(Evaluated.class::cast)
-                .map(Evaluated::evaluation)
-                .toList();
     }
 
     @Override
@@ -172,6 +235,6 @@ public record CompoundEvaluation(
      * @return The unskipped child evaluations.
      */
     public List<Evaluation> evaluated() {
-        return filterEvaluated(children);
+        return retainEvaluated(children);
     }
 }

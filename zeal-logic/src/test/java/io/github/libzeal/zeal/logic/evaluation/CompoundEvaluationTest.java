@@ -139,7 +139,7 @@ class CompoundEvaluationTest {
         );
 
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidEvaluationException.class,
                 () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(CHILD), children)
         );
     }
@@ -154,7 +154,7 @@ class CompoundEvaluationTest {
         );
 
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidEvaluationException.class,
                 () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(CHILD), children)
         );
     }
@@ -167,9 +167,100 @@ class CompoundEvaluationTest {
         );
 
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidEvaluationException.class,
                 () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), children)
         );
+    }
+
+    @Test
+    void givenDirectCauseNotAChild_whenConstruct_thenExceptionThrown() {
+
+        final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(stranger), CHILDREN)
+        );
+
+        assertEquals("Direct cause 'stranger' must be an evaluated child of 'foo'", exception.getMessage());
+    }
+
+    @Test
+    void givenDirectCauseEqualToButNotSameAsChild_whenConstruct_thenExceptionThrown() {
+
+        final Evaluation copy = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+
+        assertEquals(CHILD, copy);
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(copy), CHILDREN)
+        );
+    }
+
+    @Test
+    void givenDirectCauseIsGrandchild_whenConstruct_thenExceptionThrown() {
+
+        final CompoundEvaluation child = new CompoundEvaluation(
+                false, "child", RATIONALE, ELAPSED_TIME,
+                DirectCause.of(CHILD), CHILDREN
+        );
+        final List<SkippableEvaluation> children = List.of(new Evaluated(child));
+
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(CHILD), children)
+        );
+    }
+
+    @Test
+    void givenDirectCauseIncludesChildAndNonChild_whenConstruct_thenExceptionThrown() {
+
+        final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
+        final DirectCause cause = DirectCause.of(List.of(CHILD, stranger));
+
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, cause, CHILDREN)
+        );
+    }
+
+    @Test
+    void givenDirectCauseIsSkippedChildCause_whenConstruct_thenExceptionThrown() {
+
+        // The skipped child's cause is valid for the skipped child, but the
+        // compound cannot delegate to it, since it is not one of the children
+        final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
+        final List<SkippableEvaluation> children = List.of(new Skipped(SIBLING_EXPRESSION, DirectCause.of(stranger)));
+
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(stranger), children)
+        );
+    }
+
+    @Test
+    void givenDirectCauseIsAllChildren_whenConstruct_thenNoExceptionThrown() {
+
+        final Evaluation sibling = new TerminalEvaluation(false, "sibling", RATIONALE, ELAPSED_TIME);
+        final DirectCause cause = DirectCause.of(List.of(CHILD, sibling));
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME,
+                cause, List.of(new Evaluated(CHILD), new Evaluated(sibling))
+        );
+
+        assertEquals(cause, evaluation.cause().direct());
+    }
+
+    @Test
+    void givenSelfDirectCause_whenConstruct_thenNoExceptionThrown() {
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), CHILDREN
+        );
+
+        assertEquals(DirectCause.self(), evaluation.cause().direct());
     }
 
     @Test
@@ -274,7 +365,7 @@ class CompoundEvaluationTest {
     @Test
     void givenFewerChildrenThanExpressionChildren_whenOf_thenExceptionThrown() {
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidEvaluationException.class,
                 () -> CompoundEvaluation.of(
                         TWO_CHILD_EXPRESSION, false, RATIONALE, ELAPSED_TIME, DirectCause.self(),
                         CHILDREN
@@ -289,7 +380,7 @@ class CompoundEvaluationTest {
         final List<SkippableEvaluation> children = List.of(new Evaluated(CHILD), new Evaluated(sibling));
 
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidEvaluationException.class,
                 () -> CompoundEvaluation.of(
                         EXPRESSION, false, RATIONALE, ELAPSED_TIME, DirectCause.self(),
                         children
@@ -324,10 +415,24 @@ class CompoundEvaluationTest {
         );
 
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidEvaluationException.class,
                 () -> CompoundEvaluation.of(
                         TWO_CHILD_EXPRESSION, false, RATIONALE, ELAPSED_TIME, DirectCause.of(CHILD),
                         children
+                )
+        );
+    }
+
+    @Test
+    void givenDirectCauseNotAChild_whenOf_thenExceptionThrown() {
+
+        final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
+
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> CompoundEvaluation.of(
+                        EXPRESSION, false, RATIONALE, ELAPSED_TIME, DirectCause.of(stranger),
+                        CHILDREN
                 )
         );
     }
