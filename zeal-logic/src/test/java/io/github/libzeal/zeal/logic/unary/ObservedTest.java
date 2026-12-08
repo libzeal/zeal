@@ -2,8 +2,6 @@ package io.github.libzeal.zeal.logic.unary;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class ObservedTest {
@@ -33,21 +31,6 @@ class ObservedTest {
 
         assertTrue(observed.isPresent());
         assertFalse(observed.isMissing());
-    }
-
-    @Test
-    void givenFound_whenValue_thenValueReturned() {
-        assertEquals(Optional.of("foo"), Observed.found("foo").value());
-    }
-
-    @Test
-    void givenFoundNull_whenValue_thenEmpty() {
-        assertEquals(Optional.empty(), Observed.found(null).value());
-    }
-
-    @Test
-    void givenMissing_whenValue_thenEmpty() {
-        assertEquals(Optional.empty(), Observed.missing().value());
     }
 
     @Test
@@ -88,16 +71,6 @@ class ObservedTest {
     @Test
     void givenMissing_whenOrElseNull_thenNullReturned() {
         assertNull(Observed.missing().orElse(null));
-    }
-
-    @Test
-    void givenFound_whenIsPresentOrElse_thenFoundValueReturned() {
-        assertEquals("found", Observed.found("foo").isPresentOrElse("found", "missing"));
-    }
-
-    @Test
-    void givenMissing_whenIsPresentOrElse_thenElseValueReturned() {
-        assertEquals("missing", Observed.missing().isPresentOrElse("found", "missing"));
     }
 
     @Test

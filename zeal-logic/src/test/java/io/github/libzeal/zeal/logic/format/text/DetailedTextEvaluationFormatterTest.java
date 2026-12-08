@@ -13,6 +13,7 @@ import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parent;
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parentOf;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 
 class DetailedTextEvaluationFormatterTest {
 
@@ -38,7 +39,7 @@ class DetailedTextEvaluationFormatterTest {
 
         final String name = "foo";
         final Duration elapsedTime = Duration.ofMillis(10);
-        final Rationale rationale = new SimpleRationale("someExpected", "someActual", "someHint");
+        final Rationale rationale = rationale("someExpected", "someActual", "someHint");
         final Evaluation evaluation = new TerminalEvaluation(true, name, rationale, elapsedTime);
 
         final String expected = name + " passed\n\n" +
@@ -55,7 +56,7 @@ class DetailedTextEvaluationFormatterTest {
 
         final String name = "foo";
         final Duration elapsedTime = Duration.ofMillis(10);
-        final Rationale rationale = new SimpleRationale("someExpected", "someActual", "someHint");
+        final Rationale rationale = rationale("someExpected", "someActual", "someHint");
         final Evaluation evaluation = new TerminalEvaluation(false, name, rationale, elapsedTime);
 
         final String expected =
@@ -79,7 +80,7 @@ class DetailedTextEvaluationFormatterTest {
     void givenOneFailingNestedEvaluation_whenFormat_thenResultIsCorrect() {
 
         final Duration childElapsedTime = Duration.ofMillis(10);
-        final Rationale childRationale = new SimpleRationale("someExpectedChild", "someActualChild", "someHintChild");
+        final Rationale childRationale = rationale("someExpectedChild", "someActualChild", "someHintChild");
         final Evaluation childEvaluation = new TerminalEvaluation(
                 false, "child", childRationale,
                 childElapsedTime
@@ -110,7 +111,7 @@ class DetailedTextEvaluationFormatterTest {
     void givenOneFailingWithTrueNestedEvaluation_whenFormat_thenNegatedExpectedAndHintFormatted() {
 
         final Duration childElapsedTime = Duration.ofMillis(10);
-        final Rationale childRationale = new SimpleRationale(
+        final Rationale childRationale = rationale(
                 "someExpectedChild", null, "someActualChild", "someHintChild", "someNegatedHintChild"
         );
         final Evaluation childEvaluation = new TerminalEvaluation(
@@ -144,7 +145,7 @@ class DetailedTextEvaluationFormatterTest {
 
         final Duration childElapsedTime = Duration.ofMillis(10);
         final Rationale firstRationale = new SimpleRationale("firstExpected", "firstActual");
-        final Rationale secondRationale = new SimpleRationale("secondExpected", "secondActual", "secondHint");
+        final Rationale secondRationale = rationale("secondExpected", "secondActual", "secondHint");
         final Evaluation first = new TerminalEvaluation(false, "first", firstRationale, childElapsedTime);
         final Evaluation second = new TerminalEvaluation(false, "second", secondRationale, childElapsedTime);
 

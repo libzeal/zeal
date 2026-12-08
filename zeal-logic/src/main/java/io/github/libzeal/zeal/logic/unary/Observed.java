@@ -1,10 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -74,17 +72,6 @@ public final class Observed<T extends @Nullable Object> {
     }
 
     /**
-     * Obtains the observed value.
-     *
-     * @return An {@link Optional} populated with the observed value if the
-     * observed value is present and not {@code null}; empty {@link Optional}
-     * otherwise.
-     */
-    public Optional<@NonNull T> value() {
-        return present == null ? Optional.empty() : Optional.ofNullable(present.value());
-    }
-
-    /**
      * Checks if the observed value matches the supplied value. If the observed
      * value is missing, this method will always return false (a missing value
      * cannot match any supplied value, including {@code null}).
@@ -116,24 +103,6 @@ public final class Observed<T extends @Nullable Object> {
      */
     public @Nullable Object orElse(final @Nullable Object other) {
         return present != null ? present.value() : other;
-    }
-
-    /**
-     * Returns a value based on whether the observed value is present.
-     *
-     * @param ifFound
-     *         The value to return if the observed value is present.
-     * @param orElse
-     *         The value to return if the observed value is missing.
-     * @param <A>
-     *         The type of the returned value (which may differ from the type of
-     *         the observed value).
-     *
-     * @return The desired value based on whether the observed value is present
-     * or missing.
-     */
-    public <A> A isPresentOrElse(final A ifFound, final A orElse) {
-        return isPresent() ? ifFound : orElse;
     }
 
     /**

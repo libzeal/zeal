@@ -105,10 +105,10 @@ public final class OrderedSequenceConditions {
                 .name(Names.of("hasAtIndex", desired, index))
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(outOfBounds))
-                .hint(context -> context.observed().isPresentOrElse(
-                        "Index " + index + " is within bounds, but the desired element was not found there",
+                .hint(context -> context.observed().isPresent() ?
+                        "Index " + index + " is within bounds, but the desired element was not found there" :
                         outOfBounds
-                ))
+                )
                 .explanation("Desired element found at index " + index)
                 .build();
     }
@@ -232,7 +232,7 @@ public final class OrderedSequenceConditions {
                 .name(Names.of(method, desired))
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(empty))
-                .hint(context -> context.observed().isPresentOrElse(notDesired, empty))
+                .hint(context -> context.observed().isPresent() ? notDesired : empty)
                 .explanation(isDesired)
                 .build();
     }

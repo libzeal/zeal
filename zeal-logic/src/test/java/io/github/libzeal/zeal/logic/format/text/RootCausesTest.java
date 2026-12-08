@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 
 class RootCausesTest {
 
@@ -163,7 +164,7 @@ class RootCausesTest {
     @Test
     void givenNegatedRootCause_whenOf_thenNegatedExpectedAndHintUsed() {
 
-        final Rationale rationale = new SimpleRationale("someExpected", null, "someActual", "someHint", "someNegatedHint");
+        final Rationale rationale = rationale("someExpected", null, "someActual", "someHint", "someNegatedHint");
         final Evaluation child = new TerminalEvaluation(true, "child", rationale, Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(child), child);
 
@@ -181,7 +182,7 @@ class RootCausesTest {
     void givenFailingEvaluationWithMultipleRootCauses_whenFormatted_thenEachRootCauseNumbered() {
 
         final Evaluation first = new TerminalEvaluation(false, "first", new SimpleRationale("firstExpected", "firstActual"), Duration.ZERO);
-        final Evaluation second = new TerminalEvaluation(false, "second", new SimpleRationale("secondExpected", "secondActual", "secondHint"), Duration.ZERO);
+        final Evaluation second = new TerminalEvaluation(false, "second", rationale("secondExpected", "secondActual", "secondHint"), Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(List.of(first, second)), first, second);
 
         final String expected =

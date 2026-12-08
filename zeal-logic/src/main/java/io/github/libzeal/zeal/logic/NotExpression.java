@@ -96,7 +96,13 @@ public record NotExpression(
         final StopWatch stopWatch = StopWatch.started();
         final Evaluation wrappedEvaluation = wrapped.evaluate();
         final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
-        final Rationale rationale = new SimpleRationale(EXPECTED, NEGATED_EXPECTED, actual, null, null);
+        final Rationale rationale = new SimpleRationale(
+                Description.of(EXPECTED),
+                Description.of(NEGATED_EXPECTED),
+                Description.of(actual),
+                null,
+                null
+        );
         final Duration elapsedTime = stopWatch.stop();
 
         return CompoundEvaluation.of(

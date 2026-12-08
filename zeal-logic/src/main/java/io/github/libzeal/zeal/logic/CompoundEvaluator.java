@@ -60,9 +60,9 @@ final class CompoundEvaluator {
         final Duration elapsedTime = stopWatch.stop();
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
-                expected,
-                negatedExpected,
-                formatActual(tally),
+                Description.of(expected),
+                Description.of(negatedExpected),
+                Description.of(formatActual(tally)),
                 null,
                 null
         );

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 
 final class FormatFixtures {
 
@@ -32,7 +33,7 @@ final class FormatFixtures {
             final SkippableEvaluation... children
     ) {
 
-        final Rationale rationale = new SimpleRationale("someExpectedParent", "someActualParent", "someHintParent");
+        final Rationale rationale = rationale("someExpectedParent", "someActualParent", "someHintParent");
         final List<Expression> expressions = Arrays.stream(children)
                 .map(child -> t(child.name()))
                 .toList();
@@ -64,7 +65,7 @@ final class FormatFixtures {
             final String... names
     ) {
 
-        final Rationale rootCauseRationale = new SimpleRationale(expected, actual, hint);
+        final Rationale rootCauseRationale = rationale(expected, actual, hint);
         final Rationale parentRationale = new SimpleRationale("someExpectedParent", "someActualParent");
         Evaluation evaluation = new TerminalEvaluation(false, names[names.length - 1], rootCauseRationale, Duration.ZERO);
 

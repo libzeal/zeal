@@ -43,66 +43,13 @@ public final class SimpleRationale implements Rationale {
      *         The actual value.
      */
     public SimpleRationale(final String expected, final String actual) {
-        this(expected, actual, null);
-    }
-
-    /**
-     * Creates a new rationale.
-     *
-     * @param expected
-     *         The expected value.
-     * @param actual
-     *         The actual value.
-     * @param hint
-     *         A hint as to how the expected and actual values should match.
-     */
-    public SimpleRationale(
-            final String expected,
-            final String actual,
-            final @Nullable String hint
-    ) {
-        this(expected, null, actual, hint, null);
-    }
-
-    /**
-     * Creates a new rationale with a negated expected value and negated hint.
-     * These values are used when the evaluation is negated, such as when it is
-     * wrapped by a NOT, NOR, or NAND expression.
-     *
-     * @param expected
-     *         The expected value.
-     * @param negatedExpected
-     *         The expected value when the evaluation is negated. If
-     *         {@code null}, the default of {@link Rationale#negatedExpected()}
-     *         is used.
-     * @param actual
-     *         The actual value.
-     * @param hint
-     *         A hint as to how the expected and actual values should match.
-     * @param negatedHint
-     *         The hint when the evaluation is negated. If {@code null}, the
-     *         default of {@link Rationale#negatedHint()} is used.
-     */
-    public SimpleRationale(
-            final String expected,
-            final @Nullable String negatedExpected,
-            final String actual,
-            final @Nullable String hint,
-            final @Nullable String negatedHint
-    ) {
-        this(
-                Description.of(expected),
-                negatedExpected == null ? null : Description.of(negatedExpected),
-                Description.of(actual),
-                hint,
-                negatedHint
-        );
+        this(Description.of(expected), null, Description.of(actual), null, null);
     }
 
     /**
      * Creates a new rationale from descriptions of its expected and actual
      * values, with a negated expected value and negated hint. Unlike the
-     * constructors that accept strings, this records what was captured about
+     * constructor that accepts strings, this records what was captured about
      * each value, such as the number of characters left out of an abnormally
      * large value.
      *
