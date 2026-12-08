@@ -347,19 +347,94 @@ public record ObservableUnaryExpression<S, O>(
     }
 
     /**
-     * The hints of an expression, each of which applies to a different outcome.
-     * Each hint is optional ({@code null} if not set).
+     * The hints of an expression, which explain the result of an evaluation.
+     *
+     * <h2>Checks, negations, and outcomes</h2>
+     * An expression performs a <em>check</em> on its subject, such as whether a
+     * list includes all the desired elements. The expression can also be
+     * <em>negated</em> (see {@link ObservableUnaryExpression#negated(String)}), in
+     * which case it is true when the check fails. For example, the negation of
+     * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is missing
+     * at least one desired element exactly when it does not include all of them.
+     * <p>
+     * The <em>outcome</em> of an evaluation is whether the check itself passed
+     * (see {@link Context#passed()}). The outcome is not affected by negation:
+     * the check is performed the same way, on the same subject, whether or not
+     * the expression is negated. Negation only changes how the outcome is
+     * interpreted:
+     * <pre>
+     * Outcome of check   Expression (not negated)   Expression (negated)
+     * passed             true                       false
+     * failed             false                      true
+     * </pre>
+     *
+     * <h2>The four hints</h2>
+     * Each hint explains one combination of an outcome and whether the
+     * expression is negated:
+     * <pre>
+     * Outcome of check   Expression (not negated)   Expression (negated)
+     * passed             explanation                negatedHint
+     * failed             hint                       negatedExplanation
+     * </pre>
+     * <ul>
+     *     <li>{@code hint}: why the check failed</li>
+     *     <li>{@code explanation}: why the check passed</li>
+     *     <li>{@code negatedHint}: why the negation failed (the check passed)</li>
+     *     <li>{@code negatedExplanation}: why the negation passed (the check
+     *     failed)</li>
+     * </ul>
+     * Since an evaluation has a single outcome, only one row applies to it. The
+     * rationale of the evaluation contains both hints of that row: the hint of
+     * the expression and the hint of its negation (see {@link Rationale#hint()}
+     * and {@link Rationale#negatedHint()}). The formatter then shows the hint
+     * that matches whether the expression was negated where it was used.
+     *
+     * <h2>The logical relationship</h2>
+     * Both hints in a row explain the same outcome of the same check on the same
+     * subject. The only difference is whether that outcome made the expression
+     * true or false. Therefore, the fact that explains one also explains the
+     * other:
+     * <ul>
+     *     <li>If the check passed, the fact that explains why it passed also
+     *     explains why its negation failed: {@code explanation} and
+     *     {@code negatedHint} explain the same fact.</li>
+     *     <li>If the check failed, the fact that explains why it failed also
+     *     explains why its negation passed: {@code hint} and
+     *     {@code negatedExplanation} explain the same fact.</li>
+     * </ul>
+     * For example, if the list {@code [a, c]} is checked for {@code [a, b]}, the
+     * check fails, and both hints of the row state the same fact:
+     * <pre>
+     * includesAll[a, b]   false   hint:               The following desired elements were not found: [b]
+     * excludesAny[a, b]   true    negatedExplanation: The following desired elements were not found: [b]
+     * </pre>
+     *
+     * <h2>Stating facts</h2>
+     * The relationship only holds if hints state facts about the outcome (what
+     * was observed), rather than what should have happened (what was desired).
+     * A fact is true regardless of what was desired, but what was desired is
+     * reversed by negation:
+     * <pre>
+     * Fact:       CLOSED is not one of [OPEN, PENDING]      (explains both oneOf and notOneOf)
+     * Desire:     CLOSED should be one of [OPEN, PENDING]   (only explains oneOf)
+     * </pre>
+     * When hints state facts, the hints of the negation are the same as the
+     * hints of the check, so {@code negatedHint} defaults to {@code explanation},
+     * and {@code negatedExplanation} defaults to {@code hint} (see
+     * {@link ConditionBuilder}). The negated hints only need to be set when the
+     * negation should be worded differently, such as to describe the fact from
+     * the point of view of the negation.
      *
      * @param hint
      *         Explains why the check failed.
      * @param explanation
      *         Explains why the check passed.
      * @param negatedHint
-     *         Explains why the negation of the expression failed (the check
-     *         passed while negated).
+     *         Explains why the negation failed (the check passed). Explains the
+     *         same fact as the explanation.
      * @param negatedExplanation
-     *         Explains why the negation of the expression passed (the check
-     *         failed while negated).
+     *         Explains why the negation passed (the check failed). Explains the
+     *         same fact as the hint.
      * @param <S>
      *         The type of the subject.
      * @param <O>

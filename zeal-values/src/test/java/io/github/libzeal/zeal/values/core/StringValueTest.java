@@ -394,7 +394,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("excludes[a]")
-            .hint("Value does not include 'a'")
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -420,7 +420,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("excludes[a]")
-            .hint("Value does not include 'a'")
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -448,7 +448,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("excludes[a]")
-            .hint("Value does not include 'a'")
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -474,7 +474,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("excludes[a]")
-            .hint("Value does not include 'a'")
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -795,6 +795,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("matches[a*b]")
             .expected("matches[a*b]")
             .actual("ccc")
+            .hint("Subject does not match 'a*b' (the regex must match the entire string)")
             .run();
     }
 
@@ -809,6 +810,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("doesNotMatch[a*b]")
             .expected("not[matches[a*b]]")
             .actual("aab")
+            .hint("Subject matches 'a*b'")
             .run();
     }
 
@@ -859,6 +861,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("isCaseInsensitiveEqualTo[bar]")
             .expected("bar")
             .actual("foo")
+            .hint("Subject is not equal to expected (using equalsIgnoreCase)")
             .run();
     }
 
@@ -1188,7 +1191,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("lastIndexOfIs[z, 0]")
             .expected("0")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1236,7 +1239,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("lastIndexOfIs[z, 0]")
             .expected("0")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1286,7 +1289,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(true)
             .name("lastIndexOfIsNot[z, 0]")
             .expected("not[0]")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1334,7 +1337,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(true)
             .name("lastIndexOfIsNot[z, 0]")
             .expected("not[0]")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1372,7 +1375,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("lastIndexOfIs[z, 0]")
             .expected("0")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1461,7 +1464,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -1472,8 +1475,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(value -> value.includesAllOf('a', null))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [(null)]")
             .run();
     }
@@ -1485,9 +1488,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(value -> value.includesAnyOf((Character) null))
             .result(false)
             .name("includesAny")
-            .expected("Any desired elements in subject")
-            .actual("All desired elements missing in subject")
-            .hint("All of the desired elements are missing in subject")
+            .expected("At least one desired element found in subject")
+            .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
 
@@ -1502,7 +1505,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -1514,7 +1517,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(true)
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1539,7 +1542,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("startsWith[(null)]")
             .expected("(null)")
             .actual("a")
-            .hint("Value has at least one element, but the first element is not (null)")
+            .hint("Subject has at least one element, but the first element is not (null)")
             .run();
     }
 
@@ -1551,8 +1554,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("startsWith[(null)]")
             .expected("(null)")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -1565,7 +1568,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("endsWith[(null)]")
             .expected("(null)")
             .actual("c")
-            .hint("Value has at least one element, but the last element is not (null)")
+            .hint("Subject has at least one element, but the last element is not (null)")
             .run();
     }
 
@@ -1577,8 +1580,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("endsWith[(null)]")
             .expected("(null)")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -1817,7 +1820,6 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includesExactly[cd, 1]")
             .expected("found 'cd' 1 time")
             .actual("found 'cd' 0 times")
-            .hint("Desired value not found in subject")
             .run();
     }
 
@@ -1928,8 +1930,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("endsWith[c]")
             .expected("c")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -1941,7 +1943,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(true)
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 

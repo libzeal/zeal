@@ -76,7 +76,7 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
                         "sum overflows a long"
                 )
                 .hint(context -> context.observed().isPresent() ?
-                        "The sum of the elements should be " + expected :
+                        "The sum of the elements is not " + expected :
                         "The sum of the elements is outside the range of a long"
                 )
                 .explanation("The sum of the elements is " + expected)

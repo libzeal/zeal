@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.quote;
 
 /**
  * A value used to evaluate {@link String}s.
@@ -406,6 +407,8 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return expression(s -> s.matches(regex))
                 .name(Names.of("matches", regex))
                 .expected("matches[" + inline(regex) + "]")
+                .hint("Subject does not match " + quote(regex) + " (the regex must match the entire string)")
+                .explanation("Subject matches " + quote(regex))
                 .build();
     }
 
@@ -422,6 +425,8 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
                 expression(s -> s.equalsIgnoreCase(other))
                         .name(Names.of("isCaseInsensitiveEqualTo", other))
                         .expectedValue(other)
+                        .hint("Subject is not equal to expected (using equalsIgnoreCase)")
+                        .explanation("Subject is equal to expected (using equalsIgnoreCase)")
                         .build()
         );
     }

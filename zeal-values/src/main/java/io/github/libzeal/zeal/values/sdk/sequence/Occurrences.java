@@ -178,12 +178,6 @@ public final class Occurrences<T extends @Nullable Object, S> {
                     .name(Names.of(occurrences.method + suffix, desired, times))
                     .expected(found + comparison + times(times))
                     .actual(context -> found + times(context.observed()))
-                    .hint(context -> context.observed() == 0 ?
-                            "Desired value not found in subject" :
-                            "Desired value was found, but " + times(context.observed()))
-                    .explanation(context -> context.observed() == 0 ?
-                            "Desired value not found in subject" :
-                            "Desired value was found " + times(context.observed()))
                     .build();
         }
 

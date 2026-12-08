@@ -32,6 +32,8 @@ public final class Conditions {
     private static final String IN = "in";
     private static final String NOT_IN = "notIn";
     private static final String NOT_NULL = "not (null)";
+    private static final String SATISFIES_PREDICATE = "satisfies predicate";
+    private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
     private Conditions() {
     }
@@ -55,8 +57,8 @@ public final class Conditions {
         return ConditionBuilder.<T>of(predicate)
                 .nullable()
                 .name(name)
-                .expected("satisfied")
-                .actual(context -> context.passed() ? "satisfied" : "unsatisfied")
+                .expected(SATISFIES_PREDICATE)
+                .negatedExpected(DOES_NOT_SATISFY_PREDICATE)
                 .build();
     }
 
@@ -98,8 +100,6 @@ public final class Conditions {
                 .negatedExpected(anyInstanceExcept(desired))
                 .hint(exactlyHint(desired))
                 .explanation(exactlyExplanation(desired))
-                .negatedHint(exactlyNegatedHint(desired))
-                .negatedExplanation(exactlyNegatedExplanation(desired))
                 .build();
     }
 
@@ -108,19 +108,11 @@ public final class Conditions {
     }
 
     static <T> String exactlyHint(final @Nullable T desired) {
-        return "Actual should be identical to " + inline(desired) + " (using ==)";
+        return "Subject is not identical to " + inline(desired) + " (using ==)";
     }
 
     static <T> String exactlyExplanation(final @Nullable T desired) {
-        return "Actual is identical to " + inline(desired) + " (using ==)";
-    }
-
-    static <T> String exactlyNegatedHint(final @Nullable T desired) {
-        return "Actual should not be identical to " + inline(desired) + " (using !=)";
-    }
-
-    static <T> String exactlyNegatedExplanation(final @Nullable T desired) {
-        return "Actual is not identical to " + inline(desired) + " (using !=)";
+        return "Subject is identical to " + inline(desired) + " (using ==)";
     }
 
     /**
@@ -143,8 +135,6 @@ public final class Conditions {
                 .negatedExpected(anythingExcept(desired))
                 .hint(equalToHint(desired))
                 .explanation(equalToExplanation(desired))
-                .negatedHint(equalToNegatedHint(desired))
-                .negatedExplanation(equalToNegatedExplanation(desired))
                 .build();
     }
 
@@ -161,19 +151,11 @@ public final class Conditions {
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
-        return "Actual should be equal to expected (using subject.equals(expected))";
+        return "Subject is not equal to expected (using equals)";
     }
 
     static <T> String equalToExplanation(final @Nullable T desired) {
-        return "Actual is equal to expected (using subject.equals(expected))";
-    }
-
-    static <T> String equalToNegatedHint(final @Nullable T desired) {
-        return "Actual should not be equal to expected (using !subject.equals(expected))";
-    }
-
-    static <T> String equalToNegatedExplanation(final @Nullable T desired) {
-        return "Actual is not equal to expected (using !subject.equals(expected))";
+        return "Subject is equal to expected (using equals)";
     }
 
     /**
@@ -503,9 +485,9 @@ public final class Conditions {
         final String list = SequenceDescriber.inline(values);
 
         return new Hints<>(
-                context -> actual + " should be one of " + list,
+                context -> actual + " is not one of " + list,
                 context -> actual + " is one of " + list,
-                context -> actual + " should not be one of " + list,
+                context -> actual + " is one of " + list,
                 context -> actual + " is not one of " + list
         );
     }

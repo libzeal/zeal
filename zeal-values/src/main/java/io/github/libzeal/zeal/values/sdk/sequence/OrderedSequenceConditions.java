@@ -20,6 +20,8 @@ import static io.github.libzeal.zeal.logic.describe.ValueDescriber.quote;
  */
 public final class OrderedSequenceConditions {
 
+    private static final String NOT_FOUND = "not found";
+
     private OrderedSequenceConditions() {
     }
 
@@ -46,6 +48,11 @@ public final class OrderedSequenceConditions {
                 .passesIf(lastIndex -> lastIndex == index)
                 .name(Names.of("lastIndexOfIs", desired, index))
                 .expectedValue(index)
+                .actualValue(context -> context.observed() == -1 ? NOT_FOUND : context.observed())
+                .hint(context -> context.observed() == -1 ?
+                        "Desired element not found in subject" :
+                        "Desired element last found at index " + context.observed())
+                .explanation("Desired element last found at index " + index)
                 .build();
     }
 
@@ -103,7 +110,6 @@ public final class OrderedSequenceConditions {
                         outOfBounds
                 ))
                 .explanation("Desired element found at index " + index)
-                .negatedHint("Undesired element found at index " + index)
                 .build();
     }
 
@@ -217,10 +223,9 @@ public final class OrderedSequenceConditions {
     ) {
 
         final String isDesired = "The " + position + " element is " + inline(desired);
-        final String isNotDesired = "The " + position + " element is not " + inline(desired);
-        final String notDesired = "Value has at least one element, but the " + position + " element is not "
+        final String notDesired = "Subject has at least one element, but the " + position + " element is not "
                 + inline(desired);
-        final String empty = "Value is empty";
+        final String empty = "Subject is empty";
 
         return ConditionBuilder.observing(find)
                 .passesIf(found -> found.matches(desired))
@@ -229,8 +234,6 @@ public final class OrderedSequenceConditions {
                 .actualValue(context -> context.observed().orElse(empty))
                 .hint(context -> context.observed().isPresentOrElse(notDesired, empty))
                 .explanation(isDesired)
-                .negatedHint(isDesired)
-                .negatedExplanation(context -> context.observed().isPresentOrElse(isNotDesired, empty))
                 .build();
     }
 
@@ -252,7 +255,7 @@ public final class OrderedSequenceConditions {
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
 
-        final String excluded = "Value does not include " + quote(desired);
+        final String excluded = "Subject does not include " + quote(desired);
 
         return ConditionBuilder.observing((S s) -> ops.indexOf(s, desired))
                 .passesIf(index -> index > -1)
@@ -262,8 +265,6 @@ public final class OrderedSequenceConditions {
                 .actual(context -> Names.of(context.passed() ? "includes" : "excludes", desired))
                 .hint(excluded)
                 .explanation(context -> quote(desired) + " found at index " + context.observed())
-                .negatedHint(context -> quote(desired) + " found at index " + context.observed())
-                .negatedExplanation(excluded)
                 .build();
     }
 

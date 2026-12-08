@@ -116,40 +116,13 @@ class OccurrencesTest {
     }
 
     @Test
-    void givenFoundButFailed_whenEvaluate_thenHintIncludesCount() {
-
-        final Evaluation evaluation = evaluate(occurrences().of("a").exactly(2));
-
-        assertFalse(evaluation.isTrue());
-        assertEquals("Desired value was found, but 3 times", evaluation.rationale().hint().orElseThrow());
-    }
-
-    @Test
-    void givenNotFoundAndFailed_whenEvaluate_thenHintSaysNotFound() {
+    void givenFailed_whenEvaluate_thenNoHintSinceActualExplainsCount() {
 
         final Evaluation evaluation = evaluate(occurrences().of("z").exactly(2));
 
         assertFalse(evaluation.isTrue());
         assertEquals("found 'z' 0 times", evaluation.rationale().actual().text());
-        assertEquals("Desired value not found in subject", evaluation.rationale().hint().orElseThrow());
-    }
-
-    @Test
-    void givenFoundAndPassed_whenEvaluate_thenExplanationIncludesCount() {
-
-        final Evaluation evaluation = evaluate(occurrences().of("a").exactly(3));
-
-        assertTrue(evaluation.isTrue());
-        assertEquals("Desired value was found 3 times", evaluation.rationale().hint().orElseThrow());
-    }
-
-    @Test
-    void givenNotFoundAndPassed_whenEvaluate_thenExplanationSaysNotFound() {
-
-        final Evaluation evaluation = evaluate(occurrences().of("z").lessThan(1));
-
-        assertTrue(evaluation.isTrue());
-        assertEquals("Desired value not found in subject", evaluation.rationale().hint().orElseThrow());
+        assertFalse(evaluation.rationale().hint().isPresent());
     }
 
     @Test

@@ -17,6 +17,7 @@ import java.util.function.Predicate;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO Review generated documentation
 /**
  * A builder used to create conditions.
  * <p>
@@ -43,8 +44,11 @@ import static java.util.Objects.requireNonNull;
  *     <li>{@link #negatedExplanation(String)}: why the negation of the condition
  *     passed</li>
  * </ul>
- * Only the hint is commonly needed. The negated hint should be supplied when
- * the condition is likely to be negated.
+ * Hints should state facts (such as {@code "3 is not one of [1, 2]"}) rather
+ * than what should happen (such as {@code "3 should be one of [1, 2]"}). The
+ * negated hint then defaults to the explanation, and the negated explanation
+ * defaults to the hint, so only the hint and explanation are commonly needed
+ * (see {@link Hints} for why).
  *
  * @param <S>
  *         The type of the subject.
@@ -325,10 +329,11 @@ public final class ConditionBuilder<S, O> {
         return this;
     }
 
+    // TODO Review generated documentation
     /**
      * Sets the hint that explains why the negation of the condition failed (the
      * condition passed while negated, such as when it is wrapped by a NOT
-     * expression).
+     * expression). If not set, the explanation is used (see {@link Hints}).
      *
      * @param negatedHint
      *         The negated hint.
@@ -342,9 +347,11 @@ public final class ConditionBuilder<S, O> {
         return negatedHint(constant(negatedHint));
     }
 
+    // TODO Review generated documentation
     /**
      * Sets the hint that explains why the negation of the condition failed,
-     * computed from the evaluation.
+     * computed from the evaluation. If not set, the explanation is used (see
+     * {@link Hints}).
      *
      * @param negatedHint
      *         The message that computes the negated hint.
@@ -359,9 +366,11 @@ public final class ConditionBuilder<S, O> {
         return this;
     }
 
+    // TODO Review generated documentation
     /**
      * Sets the explanation of why the negation of the condition passed (the
-     * condition failed while negated).
+     * condition failed while negated). If not set, the hint is used (see
+     * {@link Hints}).
      *
      * @param negatedExplanation
      *         The negated explanation.
@@ -375,9 +384,11 @@ public final class ConditionBuilder<S, O> {
         return negatedExplanation(constant(negatedExplanation));
     }
 
+    // TODO Review generated documentation
     /**
      * Sets the explanation of why the negation of the condition passed,
-     * computed from the evaluation.
+     * computed from the evaluation. If not set, the hint is used (see
+     * {@link Hints}).
      *
      * @param negatedExplanation
      *         The message that computes the negated explanation.
@@ -401,9 +412,13 @@ public final class ConditionBuilder<S, O> {
 
         final String name = this.name;
         final Observation<S, O> observation = new Observation<>(nullable, observe, condition);
-        final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(
-                expected, negatedExpected, actual, new Hints<>(hint, explanation, negatedHint, negatedExplanation)
+        final Hints<S, O> hints = new Hints<>(
+                hint,
+                explanation,
+                negatedHint != null ? negatedHint : explanation,
+                negatedExplanation != null ? negatedExplanation : hint
         );
+        final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(expected, negatedExpected, actual, hints);
 
         return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
     }

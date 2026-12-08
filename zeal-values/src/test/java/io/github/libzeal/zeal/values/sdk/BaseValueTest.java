@@ -139,7 +139,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isType[" + v.getClass() + "]")
                 .expected(v.getClass().toString())
                 .actual(v.getClass().toString())
-                .hint("Actual is exactly of type " + v.getClass())
+                .hint("Subject is exactly of type " + v.getClass())
                 .run();
     }
 
@@ -192,7 +192,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isNotType[" + otherClass() + "]")
                 .expected("not[" + otherClass() + "]")
                 .actual(v.getClass().toString())
-                .hint("Actual is a type other than " + otherClass())
+                .hint("Subject is not exactly of type " + otherClass())
                 .run();
     }
 
@@ -219,7 +219,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isInstanceOf[" + v.getClass() + "]")
                 .expected("instanceof[" + v.getClass() + "]")
                 .actual(v.getClass().toString())
-                .hint("Actual is exactly of type " + v.getClass() + " or a subtype of type " + v.getClass())
+                .hint("Subject is of type " + v.getClass() + " or a subtype of type " + v.getClass())
                 .run();
     }
 
@@ -298,7 +298,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isNotInstanceOf[" + otherClass() + "]")
                 .expected("not[instanceof[" + otherClass() + "]]")
                 .actual(v.getClass().toString())
-                .hint("Actual is a type other than " + otherClass() + " and not a subtype of type " + otherClass())
+                .hint("Subject is not of type " + otherClass() + " or a subtype of type " + otherClass())
                 .run();
     }
 
@@ -380,7 +380,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isNotExactly[" + inline(a) + "]")
                 .expected("any instance except " + inline(a))
                 .actual(inline(b))
-                .hint("Actual is not identical to " + inline(a) + " (using !=)")
+                .hint("Subject is not identical to " + inline(a) + " (using ==)")
                 .run();
     }
 
@@ -547,7 +547,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("toStringIs[" + inline(v.toString()) + "]")
                 .expected(v.toString())
                 .actual(v.toString())
-                .hint("Subject's toString() value equals expected (using subject.toString().equals(expected))")
+                .hint("Subject's toString() value equals expected (using equals)")
                 .run();
     }
 
@@ -589,7 +589,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("toStringIsNot[" + inline(a.toString()) + "]")
                 .expected("not[" + a + "]")
                 .actual(b.toString())
-                .hint("Subject's toString() value does not equal expected (using !subject.toString().equals(expected))")
+                .hint("Subject's toString() value does not equal expected (using equals)")
                 .run();
     }
 
@@ -597,25 +597,27 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
 
     @Test
     void givenAlwaysTrue_whenSatisfies_thenTrue() {
+        final T v = nonNullValueA();
         newTestCase()
-                .subject(nonNullValueA())
+                .subject(v)
                 .expression(value -> value.satisfies(o -> true))
                 .result(true)
                 .name("satisfies")
-                .expected("Condition satisfied")
-                .actual("Condition satisfied")
+                .expected("satisfies predicate")
+                .actual(inline(v))
                 .run();
     }
 
     @Test
     void givenAlwaysFalse_whenSatisfies_thenFalse() {
+        final T v = nonNullValueA();
         newTestCase()
-                .subject(nonNullValueA())
+                .subject(v)
                 .expression(value -> value.satisfies(o -> false))
                 .result(false)
                 .name("satisfies")
-                .expected("Condition satisfied")
-                .actual("Condition unsatisfied")
+                .expected("satisfies predicate")
+                .actual(inline(v))
                 .run();
     }
 
@@ -676,7 +678,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("isNotEqualTo[" + inline(a) + "]")
                 .expected("anything except " + inline(a))
                 .actual(inline(b))
-                .hint("Actual is not equal to expected (using !subject.equals(expected))")
+                .hint("Subject is not equal to expected (using equals)")
                 .run();
     }
 
@@ -743,25 +745,27 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
 
     @Test
     void givenAlwaysTrue_whenDoesNotSatisfy_thenFalse() {
+        final T v = nonNullValueA();
         newTestCase()
-                .subject(nonNullValueA())
+                .subject(v)
                 .expression(value -> value.doesNotSatisfy(o -> true))
                 .result(false)
                 .name("doesNotSatisfy")
-                .expected("Condition unsatisfied")
-                .actual("Condition satisfied")
+                .expected("does not satisfy predicate")
+                .actual(inline(v))
                 .run();
     }
 
     @Test
     void givenAlwaysFalse_whenDoesNotSatisfy_thenTrue() {
+        final T v = nonNullValueA();
         newTestCase()
-                .subject(nonNullValueA())
+                .subject(v)
                 .expression(value -> value.doesNotSatisfy(o -> false))
                 .result(true)
                 .name("doesNotSatisfy")
-                .expected("Condition unsatisfied")
-                .actual("Condition unsatisfied")
+                .expected("does not satisfy predicate")
+                .actual(inline(v))
                 .run();
     }
 

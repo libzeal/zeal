@@ -57,8 +57,8 @@ import static java.util.Objects.requireNonNull;
 public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectValue<T, E> {
 
     private static final String NULL_TYPE = "Cannot compare to a (null) type";
-    private static final String SATISFIED = "Condition satisfied";
-    private static final String UNSATISFIED = "Condition unsatisfied";
+    private static final String SATISFIES_PREDICATE = "satisfies predicate";
+    private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
     private final String name;
     private final @Nullable T subject;
@@ -250,10 +250,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                 .passesIf(c -> c.equals(type))
                 .name(Names.of("isType", type))
                 .expectedValue(type)
-                .hint("Actual should be exactly of type " + type)
-                .explanation("Actual is exactly of type " + type)
-                .negatedHint("Actual should be any type other than " + type)
-                .negatedExplanation("Actual is a type other than " + type)
+                .hint("Subject is not exactly of type " + type)
+                .explanation("Subject is exactly of type " + type)
                 .build();
     }
 
@@ -278,16 +276,13 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     private Condition<T> instanceOfCondition(final Class<?> type) {
 
         final String subtypes = type + " or a subtype of type " + type;
-        final String notSubtypes = type + " and not a subtype of type " + type;
 
         return observing(Object::getClass)
                 .passesIf(type::isAssignableFrom)
                 .name(Names.of("isInstanceOf", type))
                 .expected("instanceof[" + type + "]")
-                .hint("Actual should be exactly of type " + subtypes)
-                .explanation("Actual is exactly of type " + subtypes)
-                .negatedHint("Actual should be any type other than " + notSubtypes)
-                .negatedExplanation("Actual is a type other than " + notSubtypes)
+                .hint("Subject is not of type " + subtypes)
+                .explanation("Subject is of type " + subtypes)
                 .build();
     }
 
@@ -341,10 +336,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
         return nullableExpression(s -> comparator.compare(s, other) == 0)
                 .name(name)
                 .expectedValue(other)
-                .hint("Actual should be equal to expected (using comparator)")
-                .explanation("Actual is equal to expected (using comparator)")
-                .negatedHint("Actual should not be equal to expected (using comparator)")
-                .negatedExplanation("Actual is not equal to expected (using comparator)")
+                .hint("Subject is not equal to expected (using comparator)")
+                .explanation("Subject is equal to expected (using comparator)")
                 .build();
     }
 
@@ -381,10 +374,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                 .passesIf(s -> s.equals(expected))
                 .name(Names.of("toStringIs", expected))
                 .expectedValue(expected)
-                .hint("Subject's toString() value should equal expected (using subject.toString().equals(expected))")
-                .explanation("Subject's toString() value equals expected (using subject.toString().equals(expected))")
-                .negatedHint("Subject's toString() value should not equal expected (using !subject.toString().equals(expected))")
-                .negatedExplanation("Subject's toString() value does not equal expected (using !subject.toString().equals(expected))")
+                .hint("Subject's toString() value does not equal expected (using equals)")
+                .explanation("Subject's toString() value equals expected (using equals)")
                 .build();
     }
 
@@ -401,9 +392,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     private Condition<T> satisfiesCondition(final Predicate<? super T> predicate) {
         return expression(predicate)
                 .name(Names.of("satisfies"))
-                .expected(SATISFIED)
-                .negatedExpected(UNSATISFIED)
-                .actual(context -> context.passed() ? SATISFIED : UNSATISFIED)
+                .expected(SATISFIES_PREDICATE)
+                .negatedExpected(DOES_NOT_SATISFY_PREDICATE)
                 .build();
     }
 }

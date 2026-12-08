@@ -52,8 +52,8 @@ class ArrayValueTest extends BaseValueTest<String[], ArrayValue<String>>
             .expression(value -> value.includesAllOf("a", "c"))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
             .run();
     }

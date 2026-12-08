@@ -378,8 +378,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.includesAll(List.of("a", "b")))
             .result(true)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("All desired elements in subject")
+            .expected("All desired elements found in subject")
+            .actual("All desired elements found in subject")
             .hint("All desired elements found in subject")
             .run();
     }
@@ -391,8 +391,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.includesAll(List.of("a", "c")))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
             .run();
     }
@@ -404,8 +404,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.includesAllOf("a", "b"))
             .result(true)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("All desired elements in subject")
+            .expected("All desired elements found in subject")
+            .actual("All desired elements found in subject")
             .run();
     }
 
@@ -434,7 +434,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.includesAny(List.of("b", "c")))
             .result(true)
             .name("includesAny")
-            .expected("Any desired elements in subject")
+            .expected("At least one desired element found in subject")
             .actual("At least one desired element found in subject")
             .hint("At least one desired element found in subject: [b]")
             .run();
@@ -447,9 +447,9 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.includesAny(List.of("c")))
             .result(false)
             .name("includesAny")
-            .expected("Any desired elements in subject")
-            .actual("All desired elements missing in subject")
-            .hint("All of the desired elements are missing in subject")
+            .expected("At least one desired element found in subject")
+            .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
 
@@ -460,7 +460,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.includesAnyOf("b", "c"))
             .result(true)
             .name("includesAny")
-            .expected("Any desired elements in subject")
+            .expected("At least one desired element found in subject")
             .actual("At least one desired element found in subject")
             .run();
     }
@@ -490,9 +490,9 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.excludesAll(List.of("c")))
             .result(true)
             .name("excludesAll")
-            .expected("All desired elements missing in subject")
-            .actual("All desired elements missing in subject")
-            .hint("All of the desired elements are missing in subject")
+            .expected("No desired elements found in subject")
+            .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
 
@@ -503,7 +503,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.excludesAll(List.of("b", "c")))
             .result(false)
             .name("excludesAll")
-            .expected("All desired elements missing in subject")
+            .expected("No desired elements found in subject")
             .actual("At least one desired element found in subject")
             .hint("At least one desired element found in subject: [b]")
             .run();
@@ -516,8 +516,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.excludesAllOf("c"))
             .result(true)
             .name("excludesAll")
-            .expected("All desired elements missing in subject")
-            .actual("All desired elements missing in subject")
+            .expected("No desired elements found in subject")
+            .actual("No desired elements found in subject")
             .run();
     }
 
@@ -546,8 +546,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.excludesAny(List.of("a", "c")))
             .result(true)
             .name("excludesAny")
-            .expected("At least one desired element missing in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("At least one desired element not found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
             .run();
     }
@@ -559,8 +559,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.excludesAny(List.of("a", "b")))
             .result(false)
             .name("excludesAny")
-            .expected("At least one desired element missing in subject")
-            .actual("All desired elements in subject")
+            .expected("At least one desired element not found in subject")
+            .actual("All desired elements found in subject")
             .hint("All desired elements found in subject")
             .run();
     }
@@ -572,8 +572,8 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .expression(value -> value.excludesAnyOf("a", "c"))
             .result(true)
             .name("excludesAny")
-            .expected("At least one desired element missing in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("At least one desired element not found in subject")
+            .actual("At least one desired element not found in subject")
             .run();
     }
 
@@ -588,7 +588,6 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 1 time")
-            .hint("Desired value was found 1 time")
             .run();
     }
 
@@ -601,7 +600,6 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 0 times")
-            .hint("Desired value not found in subject")
             .run();
     }
 
@@ -640,7 +638,6 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("includesMoreThan[a, 0]")
             .expected("found 'a' more than 0 times")
             .actual("found 'a' 0 times")
-            .hint("Desired value not found in subject")
             .run();
     }
 
@@ -653,7 +650,6 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("includesMoreThan[a, 1]")
             .expected("found 'a' more than 1 time")
             .actual("found 'a' 1 time")
-            .hint("Desired value was found, but 1 time")
             .run();
     }
 

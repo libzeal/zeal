@@ -133,7 +133,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
                         .orElse("empty")
                 )
                 .hint(context -> context.observed().isPresent() ?
-                        "The " + extreme + " element should be " + expected :
+                        "The " + extreme + " element is not " + expected :
                         "An empty array has no " + extreme + " element"
                 )
                 .explanation("The " + extreme + " element is " + expected)

@@ -276,7 +276,7 @@ class ConditionBuilderTest {
     }
 
     @Test
-    void givenNoNegatedFields_whenEvaluate_thenDefaultsUsed() {
+    void givenNoNegatedFields_whenEvaluate_thenNegatedHintDefaultsToExplanation() {
 
         final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
                 .expected("foo")
@@ -286,7 +286,45 @@ class ConditionBuilderTest {
                 .evaluate();
 
         assertEquals("not[foo]", evaluation.rationale().negatedExpected().text());
+        assertEquals("bar", evaluation.rationale().negatedHint().orElseThrow());
+    }
+
+    @Test
+    void givenHintOnly_whenEvaluateFailing_thenNegatedExplanationDefaultsToHint() {
+
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> false)
+                .hint("foo")
+                .build()
+                .bind("baz")
+                .evaluate();
+
+        assertEquals("foo", evaluation.rationale().hint().orElseThrow());
+        assertEquals("foo", evaluation.rationale().negatedHint().orElseThrow());
+    }
+
+    @Test
+    void givenNoHints_whenEvaluate_thenNoNegatedHint() {
+
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .build()
+                .bind("baz")
+                .evaluate();
+
         assertFalse(evaluation.rationale().negatedHint().isPresent());
+    }
+
+    @Test
+    void givenNegatedHints_whenEvaluate_thenDefaultsOverridden() {
+
+        final Condition<String> condition = ConditionBuilder.<String>of(s -> s.equals("pass"))
+                .hint("hint")
+                .explanation("explanation")
+                .negatedHint("negatedHint")
+                .negatedExplanation("negatedExplanation")
+                .build();
+
+        assertEquals("negatedHint", condition.bind("pass").evaluate().rationale().negatedHint().orElseThrow());
+        assertEquals("negatedExplanation", condition.bind("fail").evaluate().rationale().negatedHint().orElseThrow());
     }
 
     @Test

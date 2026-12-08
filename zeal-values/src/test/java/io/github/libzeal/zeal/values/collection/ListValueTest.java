@@ -49,8 +49,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAll(List.of("a", "b")))
             .result(true)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("All desired elements in subject")
+            .expected("All desired elements found in subject")
+            .actual("All desired elements found in subject")
             .hint("All desired elements found in subject")
             .run();
     }
@@ -62,8 +62,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAll(List.of("a", "c")))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
             .run();
     }
@@ -80,8 +80,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAll(desired))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [24]")
             .run();
     }
@@ -93,8 +93,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.excludesAny(List.of("a", "c")))
             .result(true)
             .name("excludesAny")
-            .expected("At least one desired element missing in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("At least one desired element not found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
             .run();
     }
@@ -122,7 +122,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -135,7 +135,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("excludes[(null)]")
             .expected("excludes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -147,7 +147,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .result(true)
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -158,8 +158,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAllOf("a", null))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [(null)]")
             .run();
     }

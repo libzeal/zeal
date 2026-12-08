@@ -77,19 +77,17 @@ public final class SequenceConditions {
             return Conditions.pass(Names.of("includesAll"), NULL_DESIRED_HINT);
         }
 
-        final String allFound = "All desired elements in subject";
-        final String someMissing = "At least one desired element missing in subject";
+        final String allFound = "All desired elements found in subject";
+        final String someNotFound = "At least one desired element not found in subject";
 
         return ConditionBuilder.observing((S s) -> ops.findAllIn(s, desired))
                 .passesIf(found -> found.size() == desired.size())
                 .name(Names.of("includesAll"))
                 .expected(allFound)
-                .negatedExpected(someMissing)
-                .actual(context -> context.passed() ? allFound : someMissing)
-                .hint(context -> "The following desired elements were not found: " + missing(desired, context.observed()))
-                .explanation("All desired elements found in subject")
-                .negatedHint("All desired elements found in subject")
-                .negatedExplanation(context -> "The following desired elements were not found: " + missing(desired, context.observed()))
+                .negatedExpected(someNotFound)
+                .actual(context -> context.passed() ? allFound : someNotFound)
+                .hint(context -> "The following desired elements were not found: " + notFound(desired, context.observed()))
+                .explanation(allFound)
                 .build();
     }
 
@@ -116,22 +114,20 @@ public final class SequenceConditions {
         }
 
         final String someFound = "At least one desired element found in subject";
-        final String allMissing = "All desired elements missing in subject";
+        final String noneFound = "No desired elements found in subject";
 
         return ConditionBuilder.observing((S s) -> ops.findAllIn(s, desired))
                 .passesIf(found -> !found.isEmpty())
                 .name(Names.of("includesAny"))
-                .expected("Any desired elements in subject")
-                .negatedExpected(allMissing)
-                .actual(context -> context.passed() ? someFound : allMissing)
-                .hint("All of the desired elements are missing in subject")
-                .explanation(context -> "At least one desired element found in subject: " + SequenceDescriber.inline(context.observed()))
-                .negatedHint(context -> "At least one desired element found in subject: " + SequenceDescriber.inline(context.observed()))
-                .negatedExplanation("All of the desired elements are missing in subject")
+                .expected(someFound)
+                .negatedExpected(noneFound)
+                .actual(context -> context.passed() ? someFound : noneFound)
+                .hint(noneFound)
+                .explanation(context -> someFound + ": " + SequenceDescriber.inline(context.observed()))
                 .build();
     }
 
-    private static <T extends @Nullable Object> String missing(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
+    private static <T extends @Nullable Object> String notFound(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
 
         final List<? extends @Nullable T> missing = desired.stream()
                 .filter(d -> !found.contains(d))
@@ -415,8 +411,6 @@ public final class SequenceConditions {
                 .actual(context -> context.passed() ? someSatisfy : noneSatisfy)
                 .hint(noneSatisfy)
                 .explanation(context -> "The first element that satisfies " + CONDITION + ": " + inline(context.observed().orElse(null)))
-                .negatedHint(context -> "The first element that satisfies " + CONDITION + ": " + inline(context.observed().orElse(null)))
-                .negatedExplanation(noneSatisfy)
                 .build();
     }
 

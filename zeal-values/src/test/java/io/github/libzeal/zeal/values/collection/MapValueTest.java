@@ -286,8 +286,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllKeysOf("a", "b"))
             .result(true)
             .name("includesAllKeys")
-            .expected("All desired keys in subject")
-            .actual("All desired keys in subject")
+            .expected("All desired keys found in subject")
+            .actual("All desired keys found in subject")
             .hint("All desired keys found in subject")
             .run();
     }
@@ -299,8 +299,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllKeys(List.of("a", "z")))
             .result(false)
             .name("includesAllKeys")
-            .expected("All desired keys in subject")
-            .actual("At least one desired key missing in subject")
+            .expected("All desired keys found in subject")
+            .actual("At least one desired key not found in subject")
             .hint("The following desired keys were not found: [z]")
             .run();
     }
@@ -328,8 +328,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllKeys(desired))
             .result(false)
             .name("includesAllKeys")
-            .expected("All desired keys in subject")
-            .actual("At least one desired key missing in subject")
+            .expected("All desired keys found in subject")
+            .actual("At least one desired key not found in subject")
             .hint("The following desired keys were not found: " + desired.subList(0, 25).toString().replace("]", ", ...] (+5 more)"))
             .run();
     }
@@ -341,7 +341,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAnyKeysOf("z", "b"))
             .result(true)
             .name("includesAnyKeys")
-            .expected("Any desired keys in subject")
+            .expected("At least one desired key found in subject")
             .actual("At least one desired key found in subject")
             .hint("The following desired keys were found: [b]")
             .run();
@@ -354,9 +354,9 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAnyKeys(List.of("y", "z")))
             .result(false)
             .name("includesAnyKeys")
-            .expected("Any desired keys in subject")
-            .actual("All desired keys missing in subject")
-            .hint("All of the desired keys are missing in subject")
+            .expected("At least one desired key found in subject")
+            .actual("No desired keys found in subject")
+            .hint("No desired keys found in subject")
             .run();
     }
 
@@ -367,7 +367,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAllKeysOf("a", "z"))
             .result(false)
             .name("excludesAllKeys")
-            .expected("All desired keys missing in subject")
+            .expected("No desired keys found in subject")
             .actual("At least one desired key found in subject")
             .hint("The following desired keys were found: [a]")
             .run();
@@ -380,9 +380,9 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAllKeys(List.of("y", "z")))
             .result(true)
             .name("excludesAllKeys")
-            .expected("All desired keys missing in subject")
-            .actual("All desired keys missing in subject")
-            .hint("All of the desired keys are missing in subject")
+            .expected("No desired keys found in subject")
+            .actual("No desired keys found in subject")
+            .hint("No desired keys found in subject")
             .run();
     }
 
@@ -393,8 +393,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAnyKeysOf("a", "z"))
             .result(true)
             .name("excludesAnyKeys")
-            .expected("At least one desired key missing in subject")
-            .actual("At least one desired key missing in subject")
+            .expected("At least one desired key not found in subject")
+            .actual("At least one desired key not found in subject")
             .hint("The following desired keys were not found: [z]")
             .run();
     }
@@ -406,8 +406,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAnyKeys(List.of("a", "b")))
             .result(false)
             .name("excludesAnyKeys")
-            .expected("At least one desired key missing in subject")
-            .actual("All desired keys in subject")
+            .expected("At least one desired key not found in subject")
+            .actual("All desired keys found in subject")
             .hint("All desired keys found in subject")
             .run();
     }
@@ -448,7 +448,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("hasKeysExactly")
             .expected("keys = [a]")
             .actual("keys = [a, b]")
-            .hint("Missing keys: [], unexpected keys: [b]")
+            .hint("Desired keys not found: [], unexpected keys: [b]")
             .run();
     }
 
@@ -461,7 +461,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("hasKeysExactly")
             .expected("keys = [a, c]")
             .actual("keys = [a]")
-            .hint("Missing keys: [c], unexpected keys: []")
+            .hint("Desired keys not found: [c], unexpected keys: []")
             .run();
     }
 
@@ -547,8 +547,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllValuesOf(1, 3))
             .result(false)
             .name("includesAllValues")
-            .expected("All desired values in subject")
-            .actual("At least one desired value missing in subject")
+            .expected("All desired values found in subject")
+            .actual("At least one desired value not found in subject")
             .hint("The following desired values were not found: [3]")
             .run();
     }
@@ -573,7 +573,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAnyValuesOf(3, 1))
             .result(true)
             .name("includesAnyValues")
-            .expected("Any desired values in subject")
+            .expected("At least one desired value found in subject")
             .actual("At least one desired value found in subject")
             .hint("The following desired values were found: [1]")
             .run();
@@ -586,8 +586,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAnyValues(List.of(2, 3)))
             .result(false)
             .name("includesAnyValues")
-            .expected("Any desired values in subject")
-            .actual("All desired values missing in subject")
+            .expected("At least one desired value found in subject")
+            .actual("No desired values found in subject")
             .run();
     }
 
@@ -598,8 +598,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAllValuesOf(2, 3))
             .result(true)
             .name("excludesAllValues")
-            .expected("All desired values missing in subject")
-            .actual("All desired values missing in subject")
+            .expected("No desired values found in subject")
+            .actual("No desired values found in subject")
             .run();
     }
 
@@ -610,7 +610,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAllValues(List.of(1, 3)))
             .result(false)
             .name("excludesAllValues")
-            .expected("All desired values missing in subject")
+            .expected("No desired values found in subject")
             .actual("At least one desired value found in subject")
             .hint("The following desired values were found: [1]")
             .run();
@@ -623,8 +623,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAnyValuesOf(1, 2))
             .result(false)
             .name("excludesAnyValues")
-            .expected("At least one desired value missing in subject")
-            .actual("All desired values in subject")
+            .expected("At least one desired value not found in subject")
+            .actual("All desired values found in subject")
             .run();
     }
 
@@ -635,8 +635,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAnyValues(List.of(1, 3)))
             .result(true)
             .name("excludesAnyValues")
-            .expected("At least one desired value missing in subject")
-            .actual("At least one desired value missing in subject")
+            .expected("At least one desired value not found in subject")
+            .actual("At least one desired value not found in subject")
             .hint("The following desired values were not found: [3]")
             .run();
     }
@@ -664,7 +664,6 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("includesValueExactly[1, 1]")
             .expected("found '1' 1 time")
             .actual("found '1' 2 times")
-            .hint("Desired value was found, but 2 times")
             .run();
     }
 
@@ -713,7 +712,6 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("includesValueLessThan[3, 1]")
             .expected("found '3' less than 1 time")
             .actual("found '3' 0 times")
-            .hint("Desired value not found in subject")
             .run();
     }
 
@@ -898,8 +896,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllEntries(Map.of("a", 1)))
             .result(true)
             .name("includesAllEntries")
-            .expected("All desired entries in subject")
-            .actual("All desired entries in subject")
+            .expected("All desired entries found in subject")
+            .actual("All desired entries found in subject")
             .hint("All desired entries found in subject")
             .run();
     }
@@ -911,8 +909,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllEntriesOf(entry("a", 1), entry("b", 3)))
             .result(false)
             .name("includesAllEntries")
-            .expected("All desired entries in subject")
-            .actual("At least one desired entry missing in subject")
+            .expected("All desired entries found in subject")
+            .actual("At least one desired entry not found in subject")
             .hint("The following desired entries were not found: [b=3]")
             .run();
     }
@@ -924,8 +922,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAllEntriesOf(new SimpleEntry<>("a", null)))
             .result(true)
             .name("includesAllEntries")
-            .expected("All desired entries in subject")
-            .actual("All desired entries in subject")
+            .expected("All desired entries found in subject")
+            .actual("All desired entries found in subject")
             .run();
     }
 
@@ -949,7 +947,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAnyEntriesOf(entry("a", 2), entry("a", 1)))
             .result(true)
             .name("includesAnyEntries")
-            .expected("Any desired entries in subject")
+            .expected("At least one desired entry found in subject")
             .actual("At least one desired entry found in subject")
             .hint("The following desired entries were found: [a=1]")
             .run();
@@ -962,8 +960,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.includesAnyEntries(Map.of("a", 2)))
             .result(false)
             .name("includesAnyEntries")
-            .expected("Any desired entries in subject")
-            .actual("All desired entries missing in subject")
+            .expected("At least one desired entry found in subject")
+            .actual("No desired entries found in subject")
             .run();
     }
 
@@ -974,8 +972,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAllEntries(Map.of("a", 2, "b", 1)))
             .result(true)
             .name("excludesAllEntries")
-            .expected("All desired entries missing in subject")
-            .actual("All desired entries missing in subject")
+            .expected("No desired entries found in subject")
+            .actual("No desired entries found in subject")
             .run();
     }
 
@@ -986,7 +984,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAllEntriesOf(entry("a", 1), entry("b", 1)))
             .result(false)
             .name("excludesAllEntries")
-            .expected("All desired entries missing in subject")
+            .expected("No desired entries found in subject")
             .actual("At least one desired entry found in subject")
             .hint("The following desired entries were found: [a=1]")
             .run();
@@ -999,8 +997,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAnyEntries(mapOf("a", 1, "b", 2)))
             .result(true)
             .name("excludesAnyEntries")
-            .expected("At least one desired entry missing in subject")
-            .actual("At least one desired entry missing in subject")
+            .expected("At least one desired entry not found in subject")
+            .actual("At least one desired entry not found in subject")
             .hint("The following desired entries were not found: [b=2]")
             .run();
     }
@@ -1012,8 +1010,8 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .expression(value -> value.excludesAnyEntriesOf(entry("a", 1), entry("b", 2)))
             .result(false)
             .name("excludesAnyEntries")
-            .expected("At least one desired entry missing in subject")
-            .actual("All desired entries in subject")
+            .expected("At least one desired entry not found in subject")
+            .actual("All desired entries found in subject")
             .run();
     }
 

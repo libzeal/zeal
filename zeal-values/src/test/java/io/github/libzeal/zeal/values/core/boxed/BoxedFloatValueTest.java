@@ -47,6 +47,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(ValueDescriber.inline(-0.1f))
+                .hint("Subject is not within 1.0 of 1.0")
                 .run();
     }
 

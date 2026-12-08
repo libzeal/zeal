@@ -143,20 +143,18 @@ final class MapConditions {
             return Conditions.pass(name, nullDesired(noun));
         }
 
-        final String allFound = "All desired " + noun.plural() + " in subject";
-        final String someMissing = "At least one desired " + noun.singular() + " missing in subject";
+        final String allFound = "All desired " + noun.plural() + " found in subject";
+        final String someNotFound = "At least one desired " + noun.singular() + " not found in subject";
         final String notFound = "The following desired " + noun.plural() + " were not found: ";
 
         return ConditionBuilder.observing((M m) -> filter(desired, d -> !contains.test(m, d)))
                 .passesIf(List::isEmpty)
                 .name(name)
                 .expected(allFound)
-                .negatedExpected(someMissing)
-                .actual(context -> context.passed() ? allFound : someMissing)
+                .negatedExpected(someNotFound)
+                .actual(context -> context.passed() ? allFound : someNotFound)
                 .hint(context -> notFound + SequenceDescriber.inline(context.observed()))
-                .explanation("All desired " + noun.plural() + " found in subject")
-                .negatedHint("All desired " + noun.plural() + " found in subject")
-                .negatedExplanation(context -> notFound + SequenceDescriber.inline(context.observed()))
+                .explanation(allFound)
                 .build();
     }
 
@@ -173,19 +171,17 @@ final class MapConditions {
         }
 
         final String someFound = "At least one desired " + noun.singular() + " found in subject";
-        final String allMissing = "All desired " + noun.plural() + " missing in subject";
+        final String noneFound = "No desired " + noun.plural() + " found in subject";
         final String found = "The following desired " + noun.plural() + " were found: ";
 
         return ConditionBuilder.observing((M m) -> filter(desired, d -> contains.test(m, d)))
                 .passesIf(matching -> !matching.isEmpty())
                 .name(name)
-                .expected("Any desired " + noun.plural() + " in subject")
-                .negatedExpected(allMissing)
-                .actual(context -> context.passed() ? someFound : allMissing)
-                .hint("All of the desired " + noun.plural() + " are missing in subject")
+                .expected(someFound)
+                .negatedExpected(noneFound)
+                .actual(context -> context.passed() ? someFound : noneFound)
+                .hint(noneFound)
                 .explanation(context -> found + SequenceDescriber.inline(context.observed()))
-                .negatedHint(context -> found + SequenceDescriber.inline(context.observed()))
-                .negatedExplanation("All of the desired " + noun.plural() + " are missing in subject")
                 .build();
     }
 
@@ -245,8 +241,6 @@ final class MapConditions {
                 .actual(context -> lookupDisplay(key, context.observed()))
                 .hint(context -> lookupHint(key, context.observed()))
                 .explanation("Subject includes " + entry)
-                .negatedHint("Subject includes " + entry)
-                .negatedExplanation(context -> lookupHint(key, context.observed()))
                 .build();
     }
 
@@ -310,28 +304,28 @@ final class MapConditions {
                 .name(Names.of("hasKeysExactly"))
                 .expected("keys = " + SequenceDescriber.inline(distinct))
                 .actual(context -> "keys = " + SequenceDescriber.inline(context.observed().actual()))
-                .hint(context -> "Missing keys: " + SequenceDescriber.inline(context.observed().missing())
+                .hint(context -> "Desired keys not found: " + SequenceDescriber.inline(context.observed().notFound())
                         + ", unexpected keys: " + SequenceDescriber.inline(context.observed().unexpected()))
                 .explanation("Subject has exactly the desired keys")
                 .build();
     }
 
-    private record KeyDifference(List<?> actual, List<?> missing, List<?> unexpected, boolean sizeMatches) {
+    private record KeyDifference(List<?> actual, List<?> notFound, List<?> unexpected, boolean sizeMatches) {
 
         static <K extends @Nullable Object> KeyDifference of(final Map<K, ?> map, final Collection<? extends K> desired) {
 
             final List<K> actual = new ArrayList<>(map.keySet());
-            final List<K> missing = filter(desired, d -> !containsKey(map, d));
+            final List<K> notFound = filter(desired, d -> !containsKey(map, d));
             final List<K> unexpected = filter(actual, k -> !desired.contains(k));
 
-            return new KeyDifference(actual, missing, unexpected, map.size() == desired.size());
+            return new KeyDifference(actual, notFound, unexpected, map.size() == desired.size());
         }
 
         // Membership uses the map's own lookup (such as the comparator of a
         // sorted map), so all desired keys being present with matching sizes is
         // sufficient for an exact match
         boolean isEmpty() {
-            return missing.isEmpty() && sizeMatches;
+            return notFound.isEmpty() && sizeMatches;
         }
     }
 
@@ -398,8 +392,6 @@ final class MapConditions {
                 .actual(context -> context.passed() ? someSatisfy : noneSatisfy)
                 .hint(noneSatisfy)
                 .explanation(context -> firstSatisfying + display(context.observed().orElse(null)))
-                .negatedHint(context -> firstSatisfying + display(context.observed().orElse(null)))
-                .negatedExplanation(noneSatisfy)
                 .build();
     }
 

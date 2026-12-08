@@ -47,6 +47,8 @@ public final class BoxedDoubleValue extends BaseBoxedFloatingPointValue<Double, 
                 expression(d -> Math.abs(d - value) <= delta)
                         .name(Names.of("isEqualTo", value, delta))
                         .expected(value + " +/- " + delta)
+                        .hint("Subject is not within " + delta + " of " + value)
+                        .explanation("Subject is within " + delta + " of " + value)
                         .build()
         );
     }

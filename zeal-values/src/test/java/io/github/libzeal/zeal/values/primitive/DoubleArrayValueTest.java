@@ -155,7 +155,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .name("minIs[0.0]")
                 .expected("min = 0.0")
                 .actual("min = -0.0")
-                .hint("The minimum element should be 0.0")
+                .hint("The minimum element is not 0.0")
                 .run();
     }
 

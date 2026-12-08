@@ -26,8 +26,10 @@ public record NotExpression(
         Expression wrapped
 ) implements CompoundExpression {
 
-    static final String ACTUAL_VALUE_WRAPPED_TRUE = "Wrapped: true";
-    static final String ACTUAL_VALUE_WRAPPED_FALSE = "Wrapped: false";
+    static final String EXPECTED = "fails";
+    static final String NEGATED_EXPECTED = "passes";
+    static final String ACTUAL_PASSED = "passed";
+    static final String ACTUAL_FAILED = "failed";
     static final String DEFAULT_NAME = "NOT";
 
     /**
@@ -93,8 +95,8 @@ public record NotExpression(
 
         final StopWatch stopWatch = StopWatch.started();
         final Evaluation wrappedEvaluation = wrapped.evaluate();
-        final String actualValue = wrappedEvaluation.isTrue() ? ACTUAL_VALUE_WRAPPED_TRUE : ACTUAL_VALUE_WRAPPED_FALSE;
-        final Rationale rationale = new SimpleRationale(ACTUAL_VALUE_WRAPPED_FALSE, actualValue);
+        final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
+        final Rationale rationale = new SimpleRationale(EXPECTED, NEGATED_EXPECTED, actual, null, null);
         final Duration elapsedTime = stopWatch.stop();
 
         return CompoundEvaluation.of(

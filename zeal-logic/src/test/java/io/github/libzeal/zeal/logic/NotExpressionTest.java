@@ -10,8 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.NotExpression.ACTUAL_VALUE_WRAPPED_FALSE;
-import static io.github.libzeal.zeal.logic.NotExpression.ACTUAL_VALUE_WRAPPED_TRUE;
+import static io.github.libzeal.zeal.logic.NotExpression.*;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
@@ -38,7 +37,8 @@ class NotExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(NotExpression.DEFAULT_NAME, evaluation.name());
-        assertRationaleEquals(rationale, ACTUAL_VALUE_WRAPPED_FALSE, ACTUAL_VALUE_WRAPPED_TRUE);
+        assertRationaleEquals(rationale, EXPECTED, ACTUAL_PASSED);
+        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(DirectCause.of(wrappedEvaluation), evaluation.cause().direct());
         assertEquals(List.of(new Evaluated(wrappedEvaluation)), ((CompoundEvaluation) evaluation).children());
     }
@@ -54,7 +54,8 @@ class NotExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(NotExpression.DEFAULT_NAME, evaluation.name());
-        assertRationaleEquals(rationale, ACTUAL_VALUE_WRAPPED_FALSE, ACTUAL_VALUE_WRAPPED_FALSE);
+        assertRationaleEquals(rationale, EXPECTED, ACTUAL_FAILED);
+        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(DirectCause.of(wrappedEvaluation), evaluation.cause().direct());
         assertEquals(List.of(new Evaluated(wrappedEvaluation)), ((CompoundEvaluation) evaluation).children());
     }
