@@ -110,7 +110,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(ObjectValue::isNotNull)
                 .result(false)
                 .name("isNotNull")
-                .expected("not[(null)]")
+                .expected("not (null)")
                 .actual("(null)")
                 .run();
     }
@@ -122,7 +122,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(ObjectValue::isNotNull)
                 .result(true)
                 .name("isNotNull")
-                .expected("not[(null)]")
+                .expected("not (null)")
                 .actual(inline(nonNullValueA()))
                 .run();
     }
@@ -364,7 +364,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(value -> value.isNotExactly(v))
                 .result(false)
                 .name("isNotExactly[" + inline(v) + "]")
-                .expected("not[" + inline(v) + "]")
+                .expected("any instance except " + inline(v))
                 .actual(inline(v))
                 .run();
     }
@@ -378,7 +378,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(value -> value.isNotExactly(a))
                 .result(true)
                 .name("isNotExactly[" + inline(a) + "]")
-                .expected("not[" + inline(a) + "]")
+                .expected("any instance except " + inline(a))
                 .actual(inline(b))
                 .hint("Actual is not identical to " + inline(a) + " (using !=)")
                 .run();
@@ -391,7 +391,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(value -> value.isNotExactly(null))
                 .result(false)
                 .name("isNotExactly[(null)]")
-                .expected("not[(null)]")
+                .expected("not (null)")
                 .actual("(null)")
                 .run();
     }
@@ -772,7 +772,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(value -> value.isNotEqualTo(null))
                 .result(false)
                 .name("isNotEqualTo[(null)]")
-                .expected("anything except (null)")
+                .expected("not (null)")
                 .actual("(null)")
                 .run();
     }

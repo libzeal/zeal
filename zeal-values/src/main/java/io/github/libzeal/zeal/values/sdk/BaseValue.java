@@ -223,6 +223,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
         return nullableExpression(Objects::isNull)
                 .name(Names.of("isNull"))
                 .expected("(null)")
+                .negatedExpected("not (null)")
                 .build();
     }
 

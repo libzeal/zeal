@@ -29,6 +29,7 @@ public final class Conditions {
     private static final String NOT_ONE_OF = "notOneOf";
     private static final String IN = "in";
     private static final String NOT_IN = "notIn";
+    private static final String NOT_NULL = "not (null)";
 
     private Conditions() {
     }
@@ -92,6 +93,7 @@ public final class Conditions {
                 .nullable()
                 .name(exactlyName(desired))
                 .expectedValue(desired)
+                .negatedExpected(anyInstanceExcept(desired))
                 .hint(exactlyHint(desired))
                 .explanation(exactlyExplanation(desired))
                 .negatedHint(exactlyNegatedHint(desired))
@@ -136,7 +138,7 @@ public final class Conditions {
                 .nullable()
                 .name(equalToName(desired))
                 .expectedValue(desired)
-                .negatedExpected(equalToNegatedExpected(desired))
+                .negatedExpected(anythingExcept(desired))
                 .hint(equalToHint(desired))
                 .explanation(equalToExplanation(desired))
                 .negatedHint(equalToNegatedHint(desired))
@@ -148,8 +150,12 @@ public final class Conditions {
         return Names.of("isEqualTo", desired);
     }
 
-    static <T> String equalToNegatedExpected(final @Nullable T desired) {
-        return "anything except " + inline(desired);
+    static String anythingExcept(final @Nullable Object desired) {
+        return desired == null ? NOT_NULL : "anything except " + inline(desired);
+    }
+
+    static String anyInstanceExcept(final @Nullable Object desired) {
+        return desired == null ? NOT_NULL : "any instance except " + inline(desired);
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
