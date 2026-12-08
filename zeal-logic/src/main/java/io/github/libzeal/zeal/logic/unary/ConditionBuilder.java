@@ -4,12 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.ValueDescriber;
 import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Context;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Message;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Value;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
@@ -17,7 +12,6 @@ import java.util.function.Predicate;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO Review generated documentation
 /**
  * A builder used to create conditions.
  * <p>
@@ -329,7 +323,6 @@ public final class ConditionBuilder<S, O> {
         return this;
     }
 
-    // TODO Review generated documentation
     /**
      * Sets the hint that explains why the negation of the condition failed (the
      * condition passed while negated, such as when it is wrapped by a NOT
@@ -347,7 +340,6 @@ public final class ConditionBuilder<S, O> {
         return negatedHint(constant(negatedHint));
     }
 
-    // TODO Review generated documentation
     /**
      * Sets the hint that explains why the negation of the condition failed,
      * computed from the evaluation. If not set, the explanation is used (see
@@ -366,7 +358,6 @@ public final class ConditionBuilder<S, O> {
         return this;
     }
 
-    // TODO Review generated documentation
     /**
      * Sets the explanation of why the negation of the condition passed (the
      * condition failed while negated). If not set, the hint is used (see
@@ -384,7 +375,6 @@ public final class ConditionBuilder<S, O> {
         return negatedExplanation(constant(negatedExplanation));
     }
 
-    // TODO Review generated documentation
     /**
      * Sets the explanation of why the negation of the condition passed,
      * computed from the evaluation. If not set, the hint is used (see
