@@ -1049,7 +1049,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
 
         assertEquals("CLOSED should be one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED should not be one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
     }
 
     @Test
@@ -1058,7 +1058,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.oneOf("OPEN", "PENDING").bind("CLOSED").evaluate();
 
         assertEquals("CLOSED should be one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED should not be one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
     }
 
     @Test
@@ -1067,7 +1067,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.notIn(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate();
 
         assertEquals("CLOSED should not be one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED should be one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
     }
 
     @Test
@@ -1076,7 +1076,38 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.notOneOf("OPEN", "CLOSED").bind("CLOSED").evaluate();
 
         assertEquals("CLOSED should not be one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED should be one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+    }
+
+    @Test
+    void givenMatchingSubject_whenIn_thenExplanationAndNegatedHintUsed() {
+
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow());
+        assertEquals("CLOSED should not be one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+    }
+
+    @Test
+    void givenNonMatchingSubject_whenNotIn_thenExplanationAndNegatedHintUsed() {
+
+        final Evaluation evaluation = Conditions.notIn(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow());
+        assertEquals("CLOSED should be one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
+    }
+
+    @Test
+    void givenAnyOf_whenEvaluate_thenNoHint() {
+
+        final Evaluation evaluation = Conditions.<String>anyOf(Conditions.equalTo("bar"), Conditions.equalTo("baz"))
+                .bind("foo")
+                .evaluate();
+
+        assertFalse(evaluation.rationale().hint().isPresent());
+        assertFalse(evaluation.rationale().negatedHint().isPresent());
     }
 
     @Test
@@ -1084,7 +1115,7 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.in(asList("OPEN", null)).bind(null).evaluate();
 
-        assertEquals("(null) should be one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow());
+        assertEquals("(null) is one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow());
     }
 
     @Test

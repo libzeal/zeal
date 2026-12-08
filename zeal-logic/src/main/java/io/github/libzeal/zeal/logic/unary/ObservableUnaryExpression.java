@@ -254,14 +254,12 @@ public record ObservableUnaryExpression<S, O>(
 
         private Rationale render(final Context<S, O> context) {
 
-            final boolean passed = context.passed();
-
             return new SimpleRationale(
                     expected,
                     negatedExpected,
                     actual.apply(context),
-                    compute(passed ? hints.explanation() : hints.hint(), context),
-                    compute(passed ? hints.negatedHint() : hints.negatedExplanation(), context)
+                    hints.forOutcome(context),
+                    hints.negatedForOutcome(context)
             );
         }
 
@@ -275,13 +273,6 @@ public record ObservableUnaryExpression<S, O>(
                     null,
                     null
             );
-        }
-
-        private static <S, O> @Nullable String compute(
-                final @Nullable Message<S, O> message,
-                final Context<S, O> context
-        ) {
-            return message == null ? null : message.compute(context);
         }
     }
 
@@ -393,6 +384,53 @@ public record ObservableUnaryExpression<S, O>(
          */
         public static <S, O> Hints<S, O> none() {
             return new Hints<>(null, null, null, null);
+        }
+
+        /**
+         * Computes the hint for the outcome in the supplied context: the
+         * explanation if the check passed, or the hint if it failed.
+         *
+         * @param context
+         *         The context of the evaluation.
+         *
+         * @return The computed hint, or {@code null} if no hint is set for the
+         * outcome.
+         */
+        public @Nullable String forOutcome(final Context<S, O> context) {
+            return compute(context.passed() ? explanation : hint, context);
+        }
+
+        /**
+         * Computes the hint of the negation for the outcome in the supplied
+         * context: the negated hint if the check passed (so the negation
+         * failed), or the negated explanation if it failed (so the negation
+         * passed).
+         *
+         * @param context
+         *         The context of the evaluation.
+         *
+         * @return The computed hint, or {@code null} if no hint is set for the
+         * outcome.
+         */
+        public @Nullable String negatedForOutcome(final Context<S, O> context) {
+            return compute(context.passed() ? negatedHint : negatedExplanation, context);
+        }
+
+        /**
+         * Creates the hints of the negation, which swaps each hint with its
+         * negated counterpart.
+         *
+         * @return The hints of the negation.
+         */
+        public Hints<S, O> negated() {
+            return new Hints<>(negatedHint, negatedExplanation, hint, explanation);
+        }
+
+        private static <S, O> @Nullable String compute(
+                final @Nullable Message<S, O> message,
+                final Context<S, O> context
+        ) {
+            return message == null ? null : message.compute(context);
         }
     }
 }

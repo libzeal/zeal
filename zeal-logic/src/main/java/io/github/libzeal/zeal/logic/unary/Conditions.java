@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
 import io.github.libzeal.zeal.logic.describe.SequenceDescriber;
+import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -483,8 +485,7 @@ public final class Conditions {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
                 OrExpression.named(name, equalToAll(values, subject)),
-                oneOfHint(subject, values),
-                notOneOfHint(subject, values)
+                oneOfHints(subject, values)
         );
     }
 
@@ -492,17 +493,21 @@ public final class Conditions {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
                 NorExpression.named(name, equalToAll(values, subject)),
-                notOneOfHint(subject, values),
-                oneOfHint(subject, values)
+                Conditions.<T>oneOfHints(subject, values).negated()
         );
     }
 
-    static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return inline(subject) + " should be one of " + SequenceDescriber.inline(values);
-    }
+    static <T> Hints<T, CompoundEvaluation> oneOfHints(final @Nullable Object subject, final List<?> values) {
 
-    static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return inline(subject) + " should not be one of " + SequenceDescriber.inline(values);
+        final String actual = inline(subject);
+        final String list = SequenceDescriber.inline(values);
+
+        return new Hints<>(
+                context -> actual + " should be one of " + list,
+                context -> actual + " is one of " + list,
+                context -> actual + " should not be one of " + list,
+                context -> actual + " is not one of " + list
+        );
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

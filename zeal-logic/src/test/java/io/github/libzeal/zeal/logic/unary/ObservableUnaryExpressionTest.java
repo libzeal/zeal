@@ -260,4 +260,53 @@ class ObservableUnaryExpressionTest {
         assertEquals("foo", evaluation.rationale().expected().text());
         assertEquals("explanation", evaluation.rationale().hint().orElse(null));
     }
+
+    private static final Hints<Object, Object> ALL_HINTS = new Hints<>(
+            context -> "hint", context -> "explanation", context -> "negatedHint", context -> "negatedExplanation"
+    );
+
+    @Test
+    void givenFailedContext_whenForOutcome_thenHintUsed() {
+
+        final Context<Object, Object> context = new Context<>("foo", "foo", false);
+
+        assertEquals("hint", ALL_HINTS.forOutcome(context));
+        assertEquals("negatedExplanation", ALL_HINTS.negatedForOutcome(context));
+    }
+
+    @Test
+    void givenPassedContext_whenForOutcome_thenExplanationUsed() {
+
+        final Context<Object, Object> context = new Context<>("foo", "foo", true);
+
+        assertEquals("explanation", ALL_HINTS.forOutcome(context));
+        assertEquals("negatedHint", ALL_HINTS.negatedForOutcome(context));
+    }
+
+    @Test
+    void givenNoHints_whenForOutcome_thenNull() {
+
+        final Context<Object, Object> context = new Context<>("foo", "foo", true);
+
+        assertNull(Hints.none().forOutcome(context));
+        assertNull(Hints.none().negatedForOutcome(context));
+    }
+
+    @Test
+    void givenHints_whenNegated_thenHintsSwappedWithNegatedHints() {
+
+        final Hints<Object, Object> negated = ALL_HINTS.negated();
+        final Context<Object, Object> failed = new Context<>("foo", "foo", false);
+        final Context<Object, Object> passed = new Context<>("foo", "foo", true);
+
+        assertEquals("negatedHint", negated.forOutcome(failed));
+        assertEquals("negatedExplanation", negated.forOutcome(passed));
+        assertEquals("explanation", negated.negatedForOutcome(failed));
+        assertEquals("hint", negated.negatedForOutcome(passed));
+    }
+
+    @Test
+    void givenHints_whenNegatedTwice_thenOriginalHintsRestored() {
+        assertEquals(ALL_HINTS, ALL_HINTS.negated().negated());
+    }
 }
