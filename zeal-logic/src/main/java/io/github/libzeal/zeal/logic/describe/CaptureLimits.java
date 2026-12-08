@@ -1,12 +1,11 @@
 package io.github.libzeal.zeal.logic.describe;
 
-// TODO Review generated documentation
 /**
  * The limits on how much of a value is captured when it is described. These
- * limits only protect against abnormal values, such as values with enormous
- * string representations or arrays that contain themselves, so they are
- * generous: typical values are always captured in full. How much of a captured
- * value is shown is decided separately, by each evaluation formatter.
+ * limits only protect against abnormally long values, such as values with
+ * enormous string representations or arrays that contain themselves, so they
+ * are generous: typical values are always captured in full. How much of a
+ * captured value is shown is decided separately, by each evaluation formatter.
  *
  * @author Justin Albano
  */

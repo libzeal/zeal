@@ -7,16 +7,20 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO Review generated documentation
 /**
  * A section that summarizes an evaluation on a single line. A passing
  * evaluation is summarized as passed, while a failing evaluation is summarized
  * by its first root cause, preceded by the number of root causes if there is
  * more than one. The expected and actual values of the root cause are included
  * only if the whole line fits within the maximum line width, so that they are
- * never cut short. For example:
+ * never cut short.
+ * <p>
+ * For example:
  * <pre>{@code
  * 3 root causes; first: isEqualTo[2] failed: expected 2, actual 1
+ * }</pre>
+ * Or:
+ * <pre>{@code
  * isEqualTo[Order[id=2, status=OPEN, customer=Customer[name=Carol White]]] failed
  * }</pre>
  * A name that does not fit within the maximum line width is cut at the end.

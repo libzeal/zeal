@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.unary.Names;
+
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,7 +45,7 @@ public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, Bo
     public BoxedFloatValue isEqualTo(final Float value, final Float delta) {
         return append(
                 expression(d -> Math.abs(d - value) <= delta)
-                        .name("isEqualTo[" + value + " +/- " + delta + "]")
+                        .name(Names.of("isEqualTo", value, delta))
                         .expected(value + " +/- " + delta)
                         .build()
         );

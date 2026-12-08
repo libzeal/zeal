@@ -10,9 +10,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.failingParentWithRootCauses;
-import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.parent;
-import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.traceOf;
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,7 +49,7 @@ class RootCausesTest {
     @Test
     void givenLongValue_whenLines_thenWrappedUnderValueColumn() {
 
-        final String expected = ("abcd " .repeat(30)).trim();
+        final String expected = ("abcd ".repeat(30)).trim();
         final RootCause rootCause = RootCause.of(traceOf(expected, "actual", null, "e"));
 
         final List<String> lines = rootCause.lines("  ", "  ");
@@ -158,14 +156,14 @@ class RootCausesTest {
 
         final RootCauses rootCauses = rootCausesOf(failingParentWithRootCauses(12));
 
-        assertEquals(TextLimits.MAX_LISTED_ROOT_CAUSES, rootCauses.listed().size());
+        assertEquals(TextLimits.RootCauses.MAX_LISTED, rootCauses.listed().size());
         assertEquals(12, rootCauses.total());
     }
 
     @Test
     void givenNegatedRootCause_whenOf_thenNegatedExpectedAndHintUsed() {
 
-        final Rationale rationale = new SimpleRationale("someExpected", "someActual", "someHint");
+        final Rationale rationale = new SimpleRationale("someExpected", null, "someActual", "someHint", "someNegatedHint");
         final Evaluation child = new TerminalEvaluation(true, "child", rationale, Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(child), child);
 

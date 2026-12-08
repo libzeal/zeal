@@ -54,7 +54,7 @@ class IterableValueTest extends BaseValueTest<Iterable<String>, IterableValue<St
             .subject(subjectOf("a", "a", "b"))
             .expression(value -> value.includesExactly("a", 2))
             .result(true)
-            .name("includesExactly[desired=a, times=2]")
+            .name("includesExactly[a, 2]")
             .expected("found 'a' 2 times")
             .actual("found 'a' 2 times")
             .run();
@@ -81,7 +81,7 @@ class IterableValueTest extends BaseValueTest<Iterable<String>, IterableValue<St
                 .subject(subjectOf("a", "a", "b"))
                 .expression(value -> value.includesExactly("a", 2))
                 .result(true)
-                .name("includesExactly[desired=a, times=2]")
+                .name("includesExactly[a, 2]")
                 .expected("found 'a' 2 times")
                 .actual("found 'a' 2 times")
                 .run();

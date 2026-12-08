@@ -3,6 +3,8 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.Expressions;
 import org.jspecify.annotations.Nullable;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * An object that creates an expression based on a subject.
  *
@@ -24,6 +26,34 @@ public interface Condition<T> {
      * the condition.
      */
     UnaryExpression<T> bind(@Nullable T subject);
+
+    /**
+     * Creates the negation of this condition, which passes when this condition
+     * fails. The negation of each bound expression is created using
+     * {@link UnaryExpression#negated(String)}, so the negated expected value
+     * and negated hint are used as the expected value and hint of the negation,
+     * respectively.
+     * <p>
+     * A condition should only be negated when the desired condition is
+     * literally "not" this condition. For example, {@code isNotEqualTo} is the
+     * negation of {@code isEqualTo}, but {@code isLessThanOrEqualTo} is not the
+     * negation of {@code isGreaterThan} for floating-point values, since
+     * {@code NaN} is neither.
+     *
+     * @param name
+     *         The name of the negation.
+     *
+     * @return The negation of this condition.
+     *
+     * @throws NullPointerException
+     *         The supplied name is {@code null}.
+     */
+    default Condition<T> negated(final String name) {
+
+        requireNonNull(name);
+
+        return subject -> bind(subject).negated(name);
+    }
 
     /**
      * A type-safe tautological condition that always results in a true

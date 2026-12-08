@@ -43,7 +43,7 @@ class FloatArrayValueTest extends BaseValueTest<float[], FloatArrayValue> {
                 .subject(new float[]{0.5f, 0.25f})
                 .expression(value -> value.sumIs(0.75, 0.0))
                 .result(true)
-                .name("sumIs[expected=0.75, tolerance=0.0]")
+                .name("sumIs[0.75, 0.0]")
                 .expected("sum within 0.0 of 0.75")
                 .actual("sum = 0.75")
                 .run();

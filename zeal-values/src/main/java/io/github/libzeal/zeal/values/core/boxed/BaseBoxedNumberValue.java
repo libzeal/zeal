@@ -1,18 +1,18 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.ValueDescriber;
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
 
 abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberValue<N, V>>
         extends BaseValue<N, V>
         implements BoxedNumberValue<N, V> {
 
-    private static final String CANNOT_COMPARE_TO_NULL = "Always fail: cannot compare to subject to (null)";
+    private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
 
     private final BoxedNumberOperations<N> operations;
 
@@ -23,174 +23,96 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
 
     @Override
     public V isLessThan(final @Nullable N value) {
-        return append(
-                nullProtectedValueExpression(
-                        value,
-                        "isLessThan[" + ValueDescriber.abbreviate(value) + "]",
-                        "< " + value,
-                        n -> value != null && operations.lt(n, value)
-                )
-        );
+        return append(comparison(Names.of("isLessThan", value), "<", value, operations::lt));
     }
 
     @Override
     public V isGreaterThan(final @Nullable N value) {
-        return append(
-                nullProtectedValueExpression(
-                        value,
-                        "isGreaterThan[" + ValueDescriber.abbreviate(value) + "]",
-                        "> " + value,
-                        n -> value != null && operations.gt(n, value)
-                )
-        );
+        return append(comparison(Names.of("isGreaterThan", value), ">", value, operations::gt));
     }
 
     @Override
     public V isLessThanOrEqualTo(final @Nullable N value) {
-        return append(
-                nullProtectedValueExpression(
-                        value,
-                        "isLessThanOrEqualTo[" + ValueDescriber.abbreviate(value) + "]",
-                        "<= " + value,
-                        n -> value != null && operations.lte(n, value)
-                )
-        );
+        return append(comparison(Names.of("isLessThanOrEqualTo", value), "<=", value, operations::lte));
     }
 
     @Override
     public V isGreaterThanOrEqualTo(final @Nullable N value) {
-        return append(
-                nullProtectedValueExpression(
-                        value,
-                        "isGreaterThanOrEqualTo[" + ValueDescriber.abbreviate(value) + "]",
-                        ">= " + value,
-                        n -> value != null && operations.gte(n, value)
-                )
-        );
+        return append(comparison(Names.of("isGreaterThanOrEqualTo", value), ">=", value, operations::gte));
     }
 
-    private Condition<N> nullProtectedValueExpression(
-            final @Nullable N value,
+    private Condition<N> comparison(
             final String name,
-            final String expectedValue,
-            final Predicate<N> test
+            final String operator,
+            final @Nullable N value,
+            final BiPredicate<N, N> test
     ) {
 
-        final ConditionBuilder<N, N> builder = expression(test)
-                .name(name);
-
         if (value == null) {
-            builder.expected(CANNOT_COMPARE_TO_NULL);
-        }
-        else {
-            builder.expected(expectedValue);
+            return Conditions.fail(name, CANNOT_COMPARE_TO_NULL);
         }
 
-        return builder.build();
+        return expression(n -> test.test(n, value))
+                .name(name)
+                .expected(operator + " " + value)
+                .build();
     }
 
     @Override
     public V isMaxValue() {
-
-        final N max = operations.max();
-
         return append(
-                expression(n -> operations.eq(n, max))
-                        .name("isMax")
-                        .expected(String.valueOf(max))
+                expression(n -> operations.eq(n, operations.max()))
+                        .name(Names.of("isMaxValue"))
+                        .expectedValue(operations.max())
                         .build()
         );
     }
 
     @Override
     public V isMinValue() {
-
-        final N min = operations.min();
-
         return append(
-                expression(n -> operations.eq(n, min))
-                        .name("isMin")
-                        .expected(String.valueOf(min))
+                expression(n -> operations.eq(n, operations.min()))
+                        .name(Names.of("isMinValue"))
+                        .expectedValue(operations.min())
                         .build()
         );
     }
 
     @Override
     public V isZero() {
-
-        final N zero = operations.zero();
-
-        return append(
-                expression(n -> operations.eq(n, zero))
-                        .name("isZero")
-                        .expected(String.valueOf(zero))
-                        .build()
-        );
+        return append(zeroCondition());
     }
 
     @Override
     public V isNotZero() {
+        return append(zeroCondition().negated(Names.of("isNotZero")));
+    }
 
-        final N zero = operations.zero();
-
-        return append(
-                expression(n -> !operations.eq(n, zero))
-                        .name("isNotZero")
-                        .expected("not[" + zero + "]")
-                        .build()
-        );
+    private Condition<N> zeroCondition() {
+        return expression(n -> operations.eq(n, operations.zero()))
+                .name(Names.of("isZero"))
+                .expectedValue(operations.zero())
+                .build();
     }
 
     @Override
     public V isPositive() {
-
-        final N zero = operations.zero();
-
-        return append(
-                expression(n -> operations.gt(n, zero))
-                        .name("isPositive")
-                        .expected("> " + zero)
-                        .build()
-        );
+        return append(comparison(Names.of("isPositive"), ">", operations.zero(), operations::gt));
     }
 
     @Override
     public V isNotPositive() {
-
-        final N zero = operations.zero();
-
-        return append(
-                expression(n -> operations.lte(n, zero))
-                        .name("isNotPositive")
-                        .expected("<= " + zero)
-                        .build()
-        );
+        return append(comparison(Names.of("isNotPositive"), "<=", operations.zero(), operations::lte));
     }
 
     @Override
     public V isNegative() {
-
-        final N zero = operations.zero();
-
-        return append(
-                expression(n -> operations.lt(n, zero))
-                        .name("isNegative")
-                        .expected("< " + zero)
-                        .build()
-        );
+        return append(comparison(Names.of("isNegative"), "<", operations.zero(), operations::lt));
     }
 
     @Override
     public V isNotNegative() {
-
-        final N zero = operations.zero();
-
-        return append(
-                expression(n -> operations.gte(n, zero))
-                        .name("isNotNegative")
-                        .expected(">= " + zero)
-                        .build()
-        );
+        return append(comparison(Names.of("isNotNegative"), ">=", operations.zero(), operations::gte));
     }
 
     /**

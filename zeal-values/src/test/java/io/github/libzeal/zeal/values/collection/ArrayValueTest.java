@@ -39,7 +39,7 @@ class ArrayValueTest extends BaseValueTest<String[], ArrayValue<String>>
             .subject(subjectOf("a", "a", "b"))
             .expression(value -> value.includesExactly("a", 2))
             .result(true)
-            .name("includesExactly[desired=a, times=2]")
+            .name("includesExactly[a, 2]")
             .expected("found 'a' 2 times")
             .actual("found 'a' 2 times")
             .run();
@@ -91,7 +91,7 @@ class ArrayValueTest extends BaseValueTest<String[], ArrayValue<String>>
             .expression(value -> value.isNotEqualTo(new String[]{"foo", "bar"}))
             .result(false)
             .name("isNotEqualTo[[foo, bar]]")
-            .expected("not[[foo, bar]]")
+            .expected("anything except [foo, bar]")
             .actual("[foo, bar]")
             .run();
     }
@@ -103,7 +103,7 @@ class ArrayValueTest extends BaseValueTest<String[], ArrayValue<String>>
             .expression(value -> value.isNotEqualTo(new String[]{"foo"}))
             .result(true)
             .name("isNotEqualTo[[foo]]")
-            .expected("not[[foo]]")
+            .expected("anything except [foo]")
             .actual("[foo, bar]")
             .run();
     }

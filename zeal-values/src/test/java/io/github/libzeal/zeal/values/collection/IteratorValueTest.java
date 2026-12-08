@@ -63,7 +63,7 @@ class IteratorValueTest extends BaseValueTest<Iterator<String>, IteratorValue<St
             .subject(Collections.emptyIterator())
             .expression(IteratorValue::doesNotHaveNext)
             .result(true)
-            .name("not[hasNext]")
+            .name("doesNotHaveNext")
             .expected("not[hasNext]")
             .actual("not[hasNext]")
             .run();
@@ -75,7 +75,7 @@ class IteratorValueTest extends BaseValueTest<Iterator<String>, IteratorValue<St
             .subject(List.of("a").iterator())
             .expression(IteratorValue::doesNotHaveNext)
             .result(false)
-            .name("not[hasNext]")
+            .name("doesNotHaveNext")
             .expected("not[hasNext]")
             .actual("hasNext")
             .run();

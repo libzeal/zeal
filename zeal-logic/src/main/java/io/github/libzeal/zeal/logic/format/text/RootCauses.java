@@ -43,7 +43,7 @@ final class RootCauses implements Section {
     static RootCauses of(final List<Cause.Trace> traces) {
 
         final List<RootCause> listed = traces.stream()
-                .limit(TextLimits.MAX_LISTED_ROOT_CAUSES)
+                .limit(TextLimits.RootCauses.MAX_LISTED)
                 .map(RootCause::of)
                 .toList();
 

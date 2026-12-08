@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.describe.ValueDescriber;
 import io.github.libzeal.zeal.logic.evaluation.Description;
+import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.util.StopWatch;
@@ -18,51 +18,34 @@ import static java.util.Objects.requireNonNull;
  * An expression that caches an observed value to use during evaluation. The
  * observed value is the value computed during the evaluation of the expression.
  * Some evaluations can be expensive (such as finding which values are present
- * in a collection) and this caching allows for other fields, such as the actual
- * value or hint, to reuse the computed value.
+ * in a collection) and this caching allows for other parts of the rationale,
+ * such as the actual value or hint, to reuse the computed value.
  * <p>
  * For example, when computing if two values are present in a collection, the
  * observed value may be the desired elements that were found in the collection.
- * This allows other fields, such as expected, to reuse this computed value to
- * determine which values were not found (by subtracting the found values from
- * the desired values).
+ * This allows the hint to reuse this computed value to determine which values
+ * were not found (by subtracting the found values from the desired values).
  * <p>
  * The condition is then used to inspect the observed value and determine when
- * the evaluation results in true. For example, if the observed value in the
- * previous example contained both of the desired values, then the condition
- * will evaluate to true.
+ * the check passes. For example, if the observed value in the previous example
+ * contained both of the desired values, then the check passes.
+ * <p>
+ * An expression can be negated (see {@link #negated(String)}), in which case it
+ * evaluates to true when its check fails, and its rationale is swapped with the
+ * rationale of its negation (see {@link Rationale#negatedExpected()} and
+ * {@link Rationale#negatedHint()}). A {@code null} subject always fails a
+ * non-nullable expression, whether or not it is negated.
  *
  * @param name
  *         The name of the expression.
  * @param subject
  *         The subject of the expression.
- * @param nullable
- *         A flag denoting if the subject of the expression can be
- *         {@code null}.
- * @param observe
- *         The observation function that captured the cached value. For more
- *         information, see the definition of the {@code <O>} generic type
- *         parameter.
- * @param condition
- *         The predicate used to determine when the observed value is passed
- *         (true).
- * @param expected
- *         The expected value associated with the rationale of the evaluated
- *         expression.
- * @param actual
- *         The actual value associated with the rationale of the evaluated
- *         expression.
- * @param hint
- *         The optional hint associated with the rationale of the evaluated
- *         expression.
- * @param negatedExpected
- *         The optional expected value associated with the rationale of the
- *         evaluated expression when the evaluation is negated. If {@code null},
- *         the default of {@link Rationale#negatedExpected()} is used.
- * @param negatedHint
- *         The optional hint associated with the rationale of the evaluated
- *         expression when the evaluation is negated. If {@code null}, the
- *         default of {@link Rationale#negatedHint()} is used.
+ * @param observation
+ *         The observation used to check the subject.
+ * @param rationale
+ *         The template used to create the rationale of the expression.
+ * @param negated
+ *         A flag denoting if the expression is negated.
  * @param <S>
  *         The type of the subject.
  * @param <O>
@@ -71,23 +54,18 @@ import static java.util.Objects.requireNonNull;
  *         example, if an evaluation computes whether a one or more values is
  *         found in a collection, the observed value may be the values that are
  *         found. This ensures that the evaluation is only performed once. This
- *         observed value is then cached and can be leveraged by fields such as
- *         the actual value and hint without recomputing the observed value. In
- *         practice, this value can be thought of as a cached value.
+ *         observed value is then cached and can be leveraged by the actual
+ *         value and hints without recomputing the observed value. In practice,
+ *         this value can be thought of as a cached value.
  *
  * @author Justin Albano
  */
 public record ObservableUnaryExpression<S, O>(
         String name,
         @Nullable S subject,
-        boolean nullable,
-        Function<? super S, ? extends O> observe,
-        Predicate<? super O> condition,
-        Field<S, O> expected,
-        Field<S, O> actual,
-        @Nullable Field<S, O> hint,
-        @Nullable Field<S, O> negatedExpected,
-        @Nullable Field<S, O> negatedHint
+        Observation<S, O> observation,
+        RationaleTemplate<S, O> rationale,
+        boolean negated
 ) implements TerminalUnaryExpression<S> {
 
     /**
@@ -97,92 +75,41 @@ public record ObservableUnaryExpression<S, O>(
      *         The name of the expression.
      * @param subject
      *         The subject of the expression.
-     * @param nullable
-     *         A flag denoting if the subject of the expression can be
-     *         {@code null}.
-     * @param observe
-     *         The observation function that captured the cached value. For more
-     *         information, see the definition of the {@code <O>} generic type
-     *         parameter.
-     * @param condition
-     *         The predicate used to determine when the observed value is passed
-     *         (true).
-     * @param expected
-     *         The expected value associated with the rationale of the evaluated
-     *         expression.
-     * @param actual
-     *         The actual value associated with the rationale of the evaluated
-     *         expression.
-     * @param hint
-     *         The optional hint associated with the rationale of the evaluated
-     *         expression.
-     * @param negatedExpected
-     *         The optional expected value associated with the rationale of the
-     *         evaluated expression when the evaluation is negated. If
-     *         {@code null}, the default of {@link Rationale#negatedExpected()}
-     *         is used.
-     * @param negatedHint
-     *         The optional hint associated with the rationale of the evaluated
-     *         expression when the evaluation is negated. If {@code null}, the
-     *         default of {@link Rationale#negatedHint()} is used.
+     * @param observation
+     *         The observation used to check the subject.
+     * @param rationale
+     *         The template used to create the rationale of the expression.
+     * @param negated
+     *         A flag denoting if the expression is negated.
      *
      * @throws NullPointerException
-     *         The supplied name, observed value, predicate (condition),
-     *         expected value, or actual value are {@code null}.
+     *         The supplied name, observation, or rationale template are
+     *         {@code null}.
      */
     public ObservableUnaryExpression {
         requireNonNull(name);
-        requireNonNull(observe);
-        requireNonNull(condition);
-        requireNonNull(expected);
-        requireNonNull(actual);
+        requireNonNull(observation);
+        requireNonNull(rationale);
     }
 
     /**
-     * Creates a new expression without a negated expected value or negated
-     * hint. When the evaluation is negated, the defaults of
-     * {@link Rationale#negatedExpected()} and {@link Rationale#negatedHint()}
-     * are used.
+     * Creates the negation of this expression, which evaluates to true when the
+     * check of this expression fails. The negated expected value and negated
+     * hint is used as the expected value and hint of the negation,
+     * respectively. The actual value of the negation is unchanged, since
+     * negating does not change what was observed.
      *
      * @param name
-     *         The name of the expression.
-     * @param subject
-     *         The subject of the expression.
-     * @param nullable
-     *         A flag denoting if the subject of the expression can be
-     *         {@code null}.
-     * @param observe
-     *         The observation function that captured the cached value. For more
-     *         information, see the definition of the {@code <O>} generic type
-     *         parameter.
-     * @param condition
-     *         The predicate used to determine when the observed value is passed
-     *         (true).
-     * @param expected
-     *         The expected value associated with the rationale of the evaluated
-     *         expression.
-     * @param actual
-     *         The actual value associated with the rationale of the evaluated
-     *         expression.
-     * @param hint
-     *         The optional hint associated with the rationale of the evaluated
-     *         expression.
+     *         The name of the negation.
+     *
+     * @return The negation of this expression.
      *
      * @throws NullPointerException
-     *         The supplied name, observed value, predicate (condition),
-     *         expected value, or actual value are {@code null}.
+     *         The supplied name is {@code null}.
      */
-    public ObservableUnaryExpression(
-            final String name,
-            final @Nullable S subject,
-            final boolean nullable,
-            final Function<? super S, ? extends O> observe,
-            final Predicate<? super O> condition,
-            final Field<S, O> expected,
-            final Field<S, O> actual,
-            final @Nullable Field<S, O> hint
-    ) {
-        this(name, subject, nullable, observe, condition, expected, actual, hint, null, null);
+    @Override
+    public ObservableUnaryExpression<S, O> negated(final String name) {
+        return new ObservableUnaryExpression<>(name, subject, observation, rationale, !negated);
     }
 
     @Override
@@ -190,67 +117,185 @@ public record ObservableUnaryExpression<S, O>(
 
         final StopWatch stopWatch = StopWatch.started();
 
-        if (subject == null && !nullable) {
-            final Duration elapsedTime = stopWatch.stop();
-            final Context<S, O> context = unobservedContext();
-            final Rationale rationale = new SimpleRationale(
-                    expected.describe(context),
-                    describeIfPresent(negatedExpected, context),
+        if (subject == null && !observation.nullable()) {
+            return result(false, rationale.unobserved(), stopWatch.stop());
+        }
+
+        final O observed = observation.observe(subject);
+        final boolean passed = observation.condition().test(observed);
+        final Duration elapsedTime = stopWatch.stop();
+
+        return result(passed != negated, rationale.render(new Context<>(subject, observed, passed)), elapsedTime);
+    }
+
+    private TerminalEvaluation result(final boolean result, final Rationale rationale, final Duration elapsedTime) {
+        return new TerminalEvaluation(result, name, orient(rationale), elapsedTime);
+    }
+
+    private Rationale orient(final Rationale rationale) {
+
+        if (!negated) {
+            return rationale;
+        }
+
+        return new SimpleRationale(
+                rationale.negatedExpected(),
+                rationale.expected(),
+                rationale.actual(),
+                rationale.negatedHint().orElse(null),
+                rationale.hint().orElse(null)
+        );
+    }
+
+    /**
+     * The observation used to check the subject of an expression.
+     *
+     * @param nullable
+     *         A flag denoting if the subject can be {@code null}. A
+     *         {@code null} subject always fails a non-nullable expression
+     *         without being observed.
+     * @param observe
+     *         The function that computes the observed (cached) value from the
+     *         subject.
+     * @param condition
+     *         The predicate used to determine when the check passes, based on
+     *         the observed value.
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    public record Observation<S, O>(
+            boolean nullable,
+            Function<? super S, ? extends O> observe,
+            Predicate<? super O> condition
+    ) {
+
+        /**
+         * Creates a new observation.
+         *
+         * @param nullable
+         *         A flag denoting if the subject can be {@code null}. A
+         *         {@code null} subject always fails a non-nullable expression
+         *         without being observed.
+         * @param observe
+         *         The function that computes the observed (cached) value from
+         *         the subject.
+         * @param condition
+         *         The predicate used to determine when the check passes, based
+         *         on the observed value.
+         *
+         * @throws NullPointerException
+         *         The supplied observation function or condition are
+         *         {@code null}.
+         */
+        public Observation {
+            requireNonNull(observe);
+            requireNonNull(condition);
+        }
+
+        @SuppressWarnings("NullAway")
+        private O observe(final @Nullable S subject) {
+            // The subject is only null here when the observation is nullable,
+            // and  nullable observations use functions that accept null
+            return observe.apply(subject);
+        }
+    }
+
+    /**
+     * The template used to create the rationale of an expression from the
+     * context of its evaluation.
+     *
+     * @param expected
+     *         The description of the expected value.
+     * @param negatedExpected
+     *         The optional description of the expected value of the negation of
+     *         the expression. If {@code null}, the default of
+     *         {@link Rationale#negatedExpected()} is used.
+     * @param actual
+     *         A function that describes the actual value.
+     * @param hints
+     *         The hints of the expression.
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    public record RationaleTemplate<S, O>(
+            Description expected,
+            @Nullable Description negatedExpected,
+            Function<Context<S, O>, Description> actual,
+            Hints<S, O> hints
+    ) {
+
+        /**
+         * Creates a new template.
+         *
+         * @param expected
+         *         A function that describes the expected value.
+         * @param negatedExpected
+         *         An optional function that describes the expected value of the
+         *         negation of the expression. If {@code null}, the default of
+         *         {@link Rationale#negatedExpected()} is used.
+         * @param actual
+         *         A function that describes the actual value.
+         * @param hints
+         *         The hints of the expression.
+         *
+         * @throws NullPointerException
+         *         The supplied expected value, actual value, or hints are
+         *         {@code null}.
+         */
+        public RationaleTemplate {
+            requireNonNull(expected);
+            requireNonNull(actual);
+            requireNonNull(hints);
+        }
+
+        private Rationale render(final Context<S, O> context) {
+
+            final boolean passed = context.passed();
+
+            return new SimpleRationale(
+                    expected,
+                    negatedExpected,
+                    actual.apply(context),
+                    compute(passed ? hints.explanation() : hints.hint(), context),
+                    compute(passed ? hints.negatedHint() : hints.negatedExplanation(), context)
+            );
+        }
+
+        private Rationale unobserved() {
+            // A null subject is never observed by a non-nullable expression, so
+            // there is no actual value or hint
+            return new SimpleRationale(
+                    expected,
+                    negatedExpected,
                     ValueDescriber.describe(null),
                     null,
                     null
             );
-
-            return new TerminalEvaluation(false, name, rationale, elapsedTime);
         }
 
-        final O observed = observeSubject();
-        final boolean passed = condition.test(observed);
-        final Duration elapsedTime = stopWatch.stop();
-
-        final Context<S, O> context = new Context<>(subject, observed, passed);
-        final Rationale rationale = new SimpleRationale(
-                expected.describe(context),
-                describeIfPresent(negatedExpected, context),
-                actual.describe(context),
-                computeIfPresent(hint, context),
-                computeIfPresent(negatedHint, context)
-        );
-
-        return new TerminalEvaluation(passed, name, rationale, elapsedTime);
-    }
-
-    private static <S, O> @Nullable Description describeIfPresent(final @Nullable Field<S, O> field, final Context<S, O> context) {
-        return field == null ? null : field.describe(context);
-    }
-
-    private static <S, O> @Nullable String computeIfPresent(final @Nullable Field<S, O> field, final Context<S, O> context) {
-        return field == null ? null : field.compute(context);
-    }
-
-    // The subject is only null here when the condition is nullable, and nullable conditions observe using functions
-    // that accept null
-    @SuppressWarnings("NullAway")
-    private O observeSubject() {
-        return observe.apply(subject);
-    }
-
-    // A null subject is never observed by a non-nullable condition, so only the expected fields are computed, and
-    // expected fields do not use the observed value
-    @SuppressWarnings("NullAway")
-    private Context<S, O> unobservedContext() {
-        return new Context<>(subject, null, false);
+        private static <S, O> @Nullable String compute(
+                final @Nullable Message<S, O> message,
+                final Context<S, O> context
+        ) {
+            return message == null ? null : message.compute(context);
+        }
     }
 
     /**
-     * The context used when computing {@link Field} values.
+     * The context used when computing messages, such as hints.
      *
      * @param subject
      *         The subject.
      * @param observed
      *         The observed value.
      * @param passed
-     *         A boolean flag denoting if the evaluation passed.
+     *         A flag denoting if the check of the expression passed. This is
+     *         the outcome of the check itself, which is unaffected by negating
+     *         the expression.
      * @param <S>
      *         The type of the subject.
      * @param <O>
@@ -259,30 +304,11 @@ public record ObservableUnaryExpression<S, O>(
     public record Context<S, O>(
             @Nullable S subject, O observed, boolean passed
     ) {
-
-        /**
-         * Returns the supplied value if the evaluation passed (the boolean flag
-         * is true); otherwise returns the "orElse" (or default) value.
-         *
-         * @param ifPassed
-         *         The value to return if the evaluation passed.
-         * @param orElse
-         *         The value to return if the evaluation failed.
-         * @param <A>
-         *         The type of the desired result.
-         *
-         * @return The value, based on whether the evaluation passed or failed.
-         * The "ifPassed" argument is returned if the evaluation passed;
-         * otherwise, the "orElse" value is returned.
-         */
-        public <A> A ifPassedOrElse(final A ifPassed, final A orElse) {
-            return passed ? ifPassed : orElse;
-        }
     }
 
     /**
-     * A string-based field that can be computed using the context containing
-     * the subject, the observed value, and a boolean denoting if the evaluation
+     * Text, such as a hint, that is computed from the context of an evaluation,
+     * which contains the subject, the observed value, and whether the check
      * passed.
      *
      * @param <S>
@@ -291,63 +317,82 @@ public record ObservableUnaryExpression<S, O>(
      *         The type of the observed value.
      */
     @FunctionalInterface
-    public interface Field<S, O> {
+    public interface Message<S, O> {
 
         /**
-         * Computes the field based on the supplied context.
+         * Computes the message based on the supplied context.
          *
          * @param context
-         *         The context to use when computing the field. This context
-         *         contained the cached data available to the field, including
-         *         the subject, the observed value, and a boolean flag denoting
-         *         if the evaluation passed.
+         *         The context to use when computing the message.
          *
-         * @return The computed field.
+         * @return The computed message.
          */
         String compute(Context<S, O> context);
+    }
 
-        // TODO Review generated documentation
+    /**
+     * A value, such as the actual value of a rationale, that is computed from
+     * the context of an evaluation. Unlike a {@link Message}, which computes
+     * text that is shown as is, a value is described automatically using
+     * {@link ValueDescriber}.
+     *
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    @FunctionalInterface
+    public interface Value<S, O> {
+
         /**
-         * Describes the field based on the supplied context. By default, the
-         * description contains the whole computed field (see
-         * {@link #compute(Context)}). Fields that capture values can override
-         * this to record what was captured, such as the number of characters
-         * left out of an abnormally large value.
+         * Computes the value based on the supplied context.
          *
          * @param context
-         *         The context to use when describing the field.
+         *         The context to use when computing the value.
          *
-         * @return The description of the field.
+         * @return The computed value (which may be {@code null}).
          */
-        default Description describe(final Context<S, O> context) {
-            return Description.of(compute(context));
-        }
+        @Nullable Object compute(Context<S, O> context);
+    }
 
-        // TODO Review generated documentation
+    /**
+     * The hints of an expression, each of which applies to a different outcome.
+     * Each hint is optional ({@code null} if not set).
+     *
+     * @param hint
+     *         Explains why the check failed.
+     * @param explanation
+     *         Explains why the check passed.
+     * @param negatedHint
+     *         Explains why the negation of the expression failed (the check
+     *         passed while negated).
+     * @param negatedExplanation
+     *         Explains why the negation of the expression passed (the check
+     *         failed while negated).
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    public record Hints<S, O>(
+            @Nullable Message<S, O> hint,
+            @Nullable Message<S, O> explanation,
+            @Nullable Message<S, O> negatedHint,
+            @Nullable Message<S, O> negatedExplanation
+    ) {
+
         /**
-         * Creates a field that describes the observed value, using
-         * {@link ValueDescriber#describe(Object)}.
+         * Creates an empty set of hints.
          *
          * @param <S>
          *         The type of the subject.
          * @param <O>
          *         The type of the observed value.
          *
-         * @return A field that describes the observed value.
+         * @return Hints where no hint is set.
          */
-        static <S, O> Field<S, O> observed() {
-            return new Field<>() {
-
-                @Override
-                public String compute(final Context<S, O> context) {
-                    return describe(context).text();
-                }
-
-                @Override
-                public Description describe(final Context<S, O> context) {
-                    return ValueDescriber.describe(context.observed());
-                }
-            };
+        public static <S, O> Hints<S, O> none() {
+            return new Hints<>(null, null, null, null);
         }
     }
 }

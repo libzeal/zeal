@@ -79,7 +79,7 @@ class ValueDescriberTest {
     }
 
     // ------------------------------------------------------------------------
-    // ValueDescriber#abbreviate and ValueDescriber#quote
+    // ValueDescriber#inline and ValueDescriber#quote
     // ------------------------------------------------------------------------
 
     @Test
@@ -89,17 +89,17 @@ class ValueDescriberTest {
 
     @Test
     void givenNull_whenAbbreviate_thenNullPlaceholderReturned() {
-        assertEquals("(null)", ValueDescriber.abbreviate(null));
+        assertEquals("(null)", ValueDescriber.inline(null));
     }
 
     @Test
     void givenShortValue_whenAbbreviate_thenUnchanged() {
-        assertEquals("OPEN", ValueDescriber.abbreviate("OPEN"));
+        assertEquals("OPEN", ValueDescriber.inline("OPEN"));
     }
 
     @Test
     void givenNewlinesAndTabs_whenAbbreviate_thenKeptForFormattersToEscape() {
-        assertEquals("a\nb\r\nc\td", ValueDescriber.abbreviate("a\nb\r\nc\td"));
+        assertEquals("a\nb\r\nc\td", ValueDescriber.inline("a\nb\r\nc\td"));
     }
 
     @Test
@@ -107,13 +107,13 @@ class ValueDescriberTest {
 
         final String value = "Order[id=2, status=OPEN, customer=Customer[name=Alice Smith, email=alice@example.com]]";
 
-        assertEquals(value, ValueDescriber.abbreviate(value));
+        assertEquals(value, ValueDescriber.inline(value));
     }
 
     @Test
     void givenVeryLongValue_whenAbbreviate_thenCappedWithEllipsis() {
 
-        final String result = ValueDescriber.abbreviate("y".repeat(20_000));
+        final String result = ValueDescriber.inline("y".repeat(20_000));
 
         assertEquals(10_000, result.length());
         assertTrue(result.endsWith("y..."));
@@ -134,20 +134,20 @@ class ValueDescriberTest {
             }
         };
 
-        assertEquals("[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]", ValueDescriber.abbreviate(list));
+        assertEquals("[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]", ValueDescriber.inline(list));
     }
 
     @Test
     void givenLargePrimitiveArray_whenAbbreviate_thenRemainderCounted() {
         assertEquals(
                 "[" + "0, ".repeat(25) + "...] (+75 more)",
-                ValueDescriber.abbreviate(new int[100])
+                ValueDescriber.inline(new int[100])
         );
     }
 
     @Test
     void givenNestedArray_whenAbbreviate_thenNestedElementsShown() {
-        assertEquals("[[1], [2, 3]]", ValueDescriber.abbreviate(new int[][]{{1}, {2, 3}}));
+        assertEquals("[[1], [2, 3]]", ValueDescriber.inline(new int[][]{{1}, {2, 3}}));
     }
 
     @Test
@@ -155,14 +155,14 @@ class ValueDescriberTest {
 
         final String element = "z".repeat(80);
 
-        assertEquals("[" + element + ", b]", ValueDescriber.abbreviate(new String[]{element, "b"}));
+        assertEquals("[" + element + ", b]", ValueDescriber.inline(new String[]{element, "b"}));
     }
 
     @Test
     void givenManyVeryLongArrayElements_whenAbbreviate_thenCappedWithEllipsis() {
 
         final String[] elements = IntStream.range(0, 25).mapToObj(i -> "x".repeat(1_000)).toArray(String[]::new);
-        final String result = ValueDescriber.abbreviate(elements);
+        final String result = ValueDescriber.inline(elements);
 
         assertEquals(10_000, result.length());
         assertTrue(result.endsWith("x..."));
@@ -174,6 +174,6 @@ class ValueDescriberTest {
         final Object[] array = new Object[1];
         array[0] = array;
 
-        assertDoesNotThrow(() -> ValueDescriber.abbreviate(array));
+        assertDoesNotThrow(() -> ValueDescriber.inline(array));
     }
 }

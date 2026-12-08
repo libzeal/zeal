@@ -10,19 +10,22 @@ import java.util.StringJoiner;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
-// TODO Review generated documentation
 /**
- * A utility class that abbreviates values, which {@link ValueDescriber} and
- * {@link SequenceDescriber} delegate to. Arrays are abbreviated element by
+ * A utility class that abbreviates values. Arrays are abbreviated element by
  * element, showing their first elements followed by a count of the rest, while
  * every other value is described using its own string representation.
  * Collections are not iterated unless they are passed directly to
  * {@link #collection(Collection)}, since iterating may be expensive or have
  * side effects (such as with lazy or single-use collections).
  * <p>
- * Abbreviating only bounds abnormal values (see {@link CaptureLimits}), so
- * typical values are described in full. Fitting a value into the available
- * space is left to the evaluation formatters.
+ * Abbreviating only bounds abnormally large values (see {@link CaptureLimits}),
+ * so typical values are described in full. Fitting a value into the available
+ * space is left to the evaluation formatters. In practice, this limits the
+ * amount of data captured, while the formatter is responsible for limiting the
+ * data shown. For example, if a String were 100,000 characters, we might only
+ * capture the first 10,000 to limit the consumed memory, while the formatter
+ * may only show the first 120 since additional characters would go beyond the
+ * configured line width.
  * <p>
  * Arrays can be nested within arrays, so abbreviating an array can recurse.
  * Each recursion tracks its depth: how many levels the current value is nested
@@ -51,9 +54,9 @@ final class Abbreviator {
 
     /**
      * Abbreviates a value as a single string (see
-     * {@link ValueDescriber#abbreviate(Object)}). An array is abbreviated
-     * element by element (see {@link SequenceDescriber}), while any other value
-     * is described using its own string representation.
+     * {@link ValueDescriber#inline(Object)}). An array is abbreviated element
+     * by element (see {@link SequenceDescriber}), while any other value is
+     * described using its own string representation.
      *
      * @param o
      *         The value to abbreviate.
@@ -66,7 +69,7 @@ final class Abbreviator {
 
     /**
      * Abbreviates the elements of a collection as a list (see
-     * {@link SequenceDescriber#abbreviate(Collection)}). Unlike
+     * {@link SequenceDescriber#inline(Collection)}). Unlike
      * {@link #value(Object)}, this iterates the supplied collection.
      *
      * @param elements
@@ -102,7 +105,8 @@ final class Abbreviator {
         }
 
         return switch (o) {
-            case Object[] a -> join(Arrays.asList(a).iterator(), a.length, depth);
+            case Object[] a ->
+                    join(Arrays.asList(a).iterator(), a.length, depth);
             case int[] a -> array(a.length, i -> a[i], depth);
             case long[] a -> array(a.length, i -> a[i], depth);
             case double[] a -> array(a.length, i -> a[i], depth);
@@ -139,12 +143,11 @@ final class Abbreviator {
         return join(elements, length, depth);
     }
 
-    // TODO Review generated documentation
     /**
      * Joins the first elements of a sequence into a list, followed by a count
      * of the elements that are not included:
      * <pre>{@code
-     * [1, 2, 3, ..., 25, ...] (+40 more)
+     * [1, 2, 3, 4, ...] (+40 more)
      * }</pre>
      * Each element is abbreviated one level deeper. The joined list is capped
      * at the maximum captured length, so that many large elements cannot make

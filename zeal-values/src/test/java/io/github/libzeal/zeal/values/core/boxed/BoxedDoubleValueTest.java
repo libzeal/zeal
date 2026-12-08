@@ -44,9 +44,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(-0.1)
                 .expression(value -> value.isEqualTo(1.0, 1.0))
                 .result(false)
-                .name("isEqualTo[1.0 +/- 1.0]")
+                .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ValueDescriber.stringify(-0.1))
+                .actual(ValueDescriber.inline(-0.1))
                 .run();
     }
 
@@ -56,9 +56,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(0.0)
                 .expression(value -> value.isEqualTo(1.0, 1.0))
                 .result(true)
-                .name("isEqualTo[1.0 +/- 1.0]")
+                .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ValueDescriber.stringify(0.0))
+                .actual(ValueDescriber.inline(0.0))
                 .run();
     }
 
@@ -68,9 +68,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(0.1)
                 .expression(value -> value.isEqualTo(1.0, 1.0))
                 .result(true)
-                .name("isEqualTo[1.0 +/- 1.0]")
+                .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ValueDescriber.stringify(0.1))
+                .actual(ValueDescriber.inline(0.1))
                 .run();
     }
 
@@ -80,9 +80,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(1.9)
                 .expression(value -> value.isEqualTo(1.0, 1.0))
                 .result(true)
-                .name("isEqualTo[1.0 +/- 1.0]")
+                .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ValueDescriber.stringify(1.9))
+                .actual(ValueDescriber.inline(1.9))
                 .run();
     }
 
@@ -92,9 +92,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(2.0)
                 .expression(value -> value.isEqualTo(1.0, 1.0))
                 .result(true)
-                .name("isEqualTo[1.0 +/- 1.0]")
+                .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ValueDescriber.stringify(2.0))
+                .actual(ValueDescriber.inline(2.0))
                 .run();
     }
 
@@ -104,9 +104,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(2.1)
                 .expression(value -> value.isEqualTo(1.0, 1.0))
                 .result(false)
-                .name("isEqualTo[1.0 +/- 1.0]")
+                .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(ValueDescriber.stringify(2.1))
+                .actual(ValueDescriber.inline(2.1))
                 .run();
     }
 
@@ -120,7 +120,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(false)
                 .name("isFinite")
                 .expected("finite")
-                .actual(ValueDescriber.stringify(Double.POSITIVE_INFINITY))
+                .actual(ValueDescriber.inline(Double.POSITIVE_INFINITY))
                 .run();
     }
 
@@ -132,7 +132,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(false)
                 .name("isFinite")
                 .expected("finite")
-                .actual(ValueDescriber.stringify(Double.NEGATIVE_INFINITY))
+                .actual(ValueDescriber.inline(Double.NEGATIVE_INFINITY))
                 .run();
     }
 
@@ -144,7 +144,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(true)
                 .name("isFinite")
                 .expected("finite")
-                .actual(ValueDescriber.stringify(exampleZeroValue()))
+                .actual(ValueDescriber.inline(exampleZeroValue()))
                 .run();
     }
 
@@ -158,7 +158,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(true)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(ValueDescriber.stringify(Double.POSITIVE_INFINITY))
+                .actual(ValueDescriber.inline(Double.POSITIVE_INFINITY))
                 .run();
     }
 
@@ -170,7 +170,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(true)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(ValueDescriber.stringify(Double.NEGATIVE_INFINITY))
+                .actual(ValueDescriber.inline(Double.NEGATIVE_INFINITY))
                 .run();
     }
 
@@ -182,7 +182,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(false)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(ValueDescriber.stringify(exampleZeroValue()))
+                .actual(ValueDescriber.inline(exampleZeroValue()))
                 .run();
     }
 
@@ -196,7 +196,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(true)
                 .name("isNaN")
                 .expected("NaN")
-                .actual(ValueDescriber.stringify(Double.NaN))
+                .actual(ValueDescriber.inline(Double.NaN))
                 .run();
     }
 
@@ -208,7 +208,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .result(false)
                 .name("isNaN")
                 .expected("NaN")
-                .actual(ValueDescriber.stringify(exampleZeroValue()))
+                .actual(ValueDescriber.inline(exampleZeroValue()))
                 .run();
     }
 
@@ -220,7 +220,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(Double.MIN_VALUE)
                 .expression(BoxedDoubleValue::isMinValue)
                 .result(false)
-                .name("isMin")
+                .name("isMinValue")
                 .expected(String.valueOf(-Double.MAX_VALUE))
                 .actual(String.valueOf(Double.MIN_VALUE))
                 .run();
@@ -232,7 +232,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .subject(-Double.MAX_VALUE)
                 .expression(BoxedDoubleValue::isMinValue)
                 .result(true)
-                .name("isMin")
+                .name("isMinValue")
                 .expected(String.valueOf(-Double.MAX_VALUE))
                 .actual(String.valueOf(-Double.MAX_VALUE))
                 .run();

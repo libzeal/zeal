@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.unary.Names;
+
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -70,13 +72,11 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
         return append(
                 observing(this::sum)
                         .passesIf(sum -> Math.abs(sum - expected) <= tolerance)
-                        .name("sumIs[expected=" + expected + ", tolerance=" + tolerance + "]")
+                        .name(Names.of("sumIs", expected, tolerance))
                         .expected(expectedDisplay)
                         .actual(context -> "sum = " + context.observed())
-                        .hint(context -> context.passed() ?
-                                "The sum of the elements is within " + tolerance + " of " + expected :
-                                "The sum of the elements differs from " + expected + " by more than " + tolerance
-                        )
+                        .hint("The sum of the elements differs from " + expected + " by more than " + tolerance)
+                        .explanation("The sum of the elements is within " + tolerance + " of " + expected)
                         .build()
         );
     }

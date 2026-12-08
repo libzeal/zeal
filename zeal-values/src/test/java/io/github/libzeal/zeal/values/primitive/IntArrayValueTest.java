@@ -71,7 +71,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .subject(new int[]{1, 2})
                 .expression(value -> value.hasAtIndex(2, 1))
                 .result(true)
-                .name("hasAtIndex[desired=2, index=1]")
+                .name("hasAtIndex[2, 1]")
                 .expected("2")
                 .actual("2")
                 .run();
@@ -83,7 +83,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .subject(new int[]{1, 1, 2})
                 .expression(value -> value.includesExactly(1, 2))
                 .result(true)
-                .name("includesExactly[desired=1, times=2]")
+                .name("includesExactly[1, 2]")
                 .expected("found '1' 2 times")
                 .actual("found '1' 2 times")
                 .run();

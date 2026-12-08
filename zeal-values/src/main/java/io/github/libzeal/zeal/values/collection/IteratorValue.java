@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Field;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.jspecify.annotations.Nullable;
 
@@ -16,8 +17,8 @@ import java.util.Iterator;
  */
 public final class IteratorValue<T extends @Nullable Object> extends BaseValue<Iterator<T>, IteratorValue<T>> {
 
-    private static final String HAS_NEXT_NAME = "hasNext";
-    private static final String NOT_HAS_NEXT_NAME = "not[hasNext]";
+    private static final String HAS_NEXT = "hasNext";
+    private static final String NOT_HAS_NEXT = "not[hasNext]";
 
     /**
      * Creates a new iterator value.
@@ -36,18 +37,7 @@ public final class IteratorValue<T extends @Nullable Object> extends BaseValue<I
      * @return This value (fluent interface).
      */
     public IteratorValue<T> hasNext() {
-        return append(
-                observing(Iterator::hasNext)
-                        .passesIf(hasNext -> hasNext)
-                        .name(HAS_NEXT_NAME)
-                        .expected(HAS_NEXT_NAME)
-                        .actual(hasNextActual())
-                        .build()
-        );
-    }
-
-    private static <T> Field<Iterator<T>, Boolean> hasNextActual() {
-        return context -> Boolean.TRUE.equals(context.observed()) ? HAS_NEXT_NAME : NOT_HAS_NEXT_NAME;
+        return append(hasNextCondition());
     }
 
     /**
@@ -57,13 +47,15 @@ public final class IteratorValue<T extends @Nullable Object> extends BaseValue<I
      * @return This value (fluent interface).
      */
     public IteratorValue<T> doesNotHaveNext() {
-        return append(
-                observing(Iterator::hasNext)
-                        .passesIf(hasNext -> !hasNext)
-                        .name(NOT_HAS_NEXT_NAME)
-                        .expected(NOT_HAS_NEXT_NAME)
-                        .actual(hasNextActual())
-                        .build()
-        );
+        return append(hasNextCondition().negated(Names.of("doesNotHaveNext")));
+    }
+
+    private Condition<Iterator<T>> hasNextCondition() {
+        return observing(Iterator::hasNext)
+                .passesIf(hasNext -> hasNext)
+                .name(Names.of("hasNext"))
+                .expected(HAS_NEXT)
+                .actual(context -> context.passed() ? HAS_NEXT : NOT_HAS_NEXT)
+                .build();
     }
 }

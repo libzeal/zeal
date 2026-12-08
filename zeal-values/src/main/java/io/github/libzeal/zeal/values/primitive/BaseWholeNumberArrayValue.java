@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.primitive;
 
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Names;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -68,23 +69,17 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
     private Condition<A> sumIsCondition(final long expected) {
         return observing(this::sum)
                 .passesIf(sum -> sum.isPresent() && sum.getAsLong() == expected)
-                .name("sumIs[" + expected + "]")
+                .name(Names.of("sumIs", expected))
                 .expected("sum = " + expected)
                 .actual(context -> context.observed().isPresent() ?
                         "sum = " + context.observed().getAsLong() :
                         "sum overflows a long"
                 )
-                .hint(context -> {
-                    if (context.passed()) {
-                        return "The sum of the elements is " + expected;
-                    }
-                    else if (context.observed().isPresent()) {
-                        return "The sum of the elements should be " + expected;
-                    }
-                    else {
-                        return "The sum of the elements is outside the range of a long";
-                    }
-                })
+                .hint(context -> context.observed().isPresent() ?
+                        "The sum of the elements should be " + expected :
+                        "The sum of the elements is outside the range of a long"
+                )
+                .explanation("The sum of the elements is " + expected)
                 .build();
     }
 

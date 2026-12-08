@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -21,8 +22,7 @@ import java.util.function.Supplier;
  */
 public final class Observed<T extends @Nullable Object> {
 
-    private final @Nullable T value;
-    private final boolean missing;
+    private final @Nullable Present<T> present;
 
     /**
      * Creates a new empty observed value (an observed value with a missing
@@ -33,8 +33,8 @@ public final class Observed<T extends @Nullable Object> {
      *
      * @return An empty observed value.
      */
-    public static <T> Observed<T> missing() {
-        return new Observed<>(null, true);
+    public static <T extends @Nullable Object> Observed<T> missing() {
+        return new Observed<>(null);
     }
 
     /**
@@ -47,13 +47,12 @@ public final class Observed<T extends @Nullable Object> {
      *
      * @return An observed value populated with the supplied value.
      */
-    public static <T> Observed<T> found(final T value) {
-        return new Observed<>(value, false);
+    public static <T extends @Nullable Object> Observed<T> found(final T value) {
+        return new Observed<>(new Present<>(value));
     }
 
-    private Observed(final @Nullable T value, final boolean missing) {
-        this.value = value;
-        this.missing = missing;
+    private Observed(final @Nullable Present<T> present) {
+        this.present = present;
     }
 
     /**
@@ -62,7 +61,7 @@ public final class Observed<T extends @Nullable Object> {
      * @return True if the value is missing; false otherwise.
      */
     public boolean isMissing() {
-        return missing;
+        return present == null;
     }
 
     /**
@@ -78,10 +77,11 @@ public final class Observed<T extends @Nullable Object> {
      * Obtains the observed value.
      *
      * @return An {@link Optional} populated with the observed value if the
-     * observed value is present; empty {@link Optional} otherwise.
+     * observed value is present and not {@code null}; empty {@link Optional}
+     * otherwise.
      */
-    public Optional<T> value() {
-        return Optional.ofNullable(value);
+    public Optional<@NonNull T> value() {
+        return present == null ? Optional.empty() : Optional.ofNullable(present.value());
     }
 
     /**
@@ -96,7 +96,26 @@ public final class Observed<T extends @Nullable Object> {
      * otherwise.
      */
     public boolean matches(final @Nullable T other) {
-        return isPresent() && Objects.equals(value, other);
+        return present != null && Objects.equals(present.value(), other);
+    }
+
+    /**
+     * Obtains the observed value if it is present, or the supplied alternative
+     * if it is missing. This is useful for the actual value of a rationale,
+     * such as the element found at an index, or a description of why no element
+     * was found:
+     * <pre>{@code
+     * .actualValue(context -> context.observed().orElse("Value is empty"))
+     * }</pre>
+     *
+     * @param other
+     *         The alternative to return if the observed value is missing.
+     *
+     * @return The observed value (which may be {@code null}) if it is present;
+     * the supplied alternative otherwise.
+     */
+    public @Nullable Object orElse(final @Nullable Object other) {
+        return present != null ? present.value() : other;
     }
 
     /**
@@ -133,9 +152,11 @@ public final class Observed<T extends @Nullable Object> {
      * @return The desired value based on whether the observed value is present
      * or missing.
      */
-    // A present value is only null when it was found as null, which requires T to be nullable
-    @SuppressWarnings("NullAway")
     public <A> A ifPresentOrElseGet(final Function<? super T, ? extends A> ifFound, final Supplier<? extends A> orElse) {
-        return isPresent() ? ifFound.apply(value) : orElse.get();
+        return present != null ? ifFound.apply(present.value()) : orElse.get();
+    }
+
+    // Distinguishes a value that was found (which may be null if T is nullable) from a missing value
+    private record Present<T extends @Nullable Object>(T value) {
     }
 }

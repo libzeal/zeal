@@ -12,17 +12,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class SequenceDescriberTest {
 
     // ------------------------------------------------------------------------
-    // SequenceDescriber#abbreviate(Collection)
+    // SequenceDescriber#inline(Collection)
     // ------------------------------------------------------------------------
 
     @Test
     void givenEmptyList_whenAbbreviate_thenEmptyBrackets() {
-        assertEquals("[]", SequenceDescriber.abbreviate(List.of()));
+        assertEquals("[]", SequenceDescriber.inline(List.of()));
     }
 
     @Test
     void givenShortList_whenAbbreviate_thenAllElementsShown() {
-        assertEquals("[OPEN, (null)]", SequenceDescriber.abbreviate(Arrays.asList("OPEN", null)));
+        assertEquals("[OPEN, (null)]", SequenceDescriber.inline(Arrays.asList("OPEN", null)));
     }
 
     @Test
@@ -30,7 +30,7 @@ class SequenceDescriberTest {
 
         final List<Integer> elements = IntStream.rangeClosed(1, 25).boxed().toList();
 
-        assertEquals(elements.toString(), SequenceDescriber.abbreviate(elements));
+        assertEquals(elements.toString(), SequenceDescriber.inline(elements));
     }
 
     @Test
@@ -40,7 +40,7 @@ class SequenceDescriberTest {
 
         assertEquals(
                 "[" + first + ", ...] (+25 more)",
-                SequenceDescriber.abbreviate(IntStream.rangeClosed(1, 50).boxed().toList())
+                SequenceDescriber.inline(IntStream.rangeClosed(1, 50).boxed().toList())
         );
     }
 
@@ -48,41 +48,41 @@ class SequenceDescriberTest {
     void givenLongElements_whenAbbreviate_thenElementsDescribedInFull() {
         assertEquals(
                 "[" + "z".repeat(80) + ", b]",
-                SequenceDescriber.abbreviate(List.of("z".repeat(80), "b"))
+                SequenceDescriber.inline(List.of("z".repeat(80), "b"))
         );
     }
 
     @Test
     void givenNestedList_whenAbbreviate_thenNestedListNotIterated() {
-        assertEquals("[[1, 2], [3]]", SequenceDescriber.abbreviate(List.of(List.of(1, 2), List.of(3))));
+        assertEquals("[[1, 2], [3]]", SequenceDescriber.inline(List.of(List.of(1, 2), List.of(3))));
     }
 
     // ------------------------------------------------------------------------
-    // SequenceDescriber#abbreviate(array)
+    // SequenceDescriber#inline(array)
     // ------------------------------------------------------------------------
 
     @Test
     void givenObjectArray_whenAbbreviate_thenElementsShown() {
-        assertEquals("[a, (null)]", SequenceDescriber.abbreviate(new String[]{"a", null}));
+        assertEquals("[a, (null)]", SequenceDescriber.inline(new String[]{"a", null}));
     }
 
     @Test
     void givenPrimitiveArrays_whenAbbreviate_thenElementsShown() {
-        assertEquals("[1, 2]", SequenceDescriber.abbreviate(new int[]{1, 2}));
-        assertEquals("[1, 2]", SequenceDescriber.abbreviate(new long[]{1, 2}));
-        assertEquals("[1.5]", SequenceDescriber.abbreviate(new double[]{1.5}));
-        assertEquals("[1.5]", SequenceDescriber.abbreviate(new float[]{1.5f}));
-        assertEquals("[1]", SequenceDescriber.abbreviate(new short[]{1}));
-        assertEquals("[1]", SequenceDescriber.abbreviate(new byte[]{1}));
-        assertEquals("[a]", SequenceDescriber.abbreviate(new char[]{'a'}));
-        assertEquals("[true]", SequenceDescriber.abbreviate(new boolean[]{true}));
+        assertEquals("[1, 2]", SequenceDescriber.inline(new int[]{1, 2}));
+        assertEquals("[1, 2]", SequenceDescriber.inline(new long[]{1, 2}));
+        assertEquals("[1.5]", SequenceDescriber.inline(new double[]{1.5}));
+        assertEquals("[1.5]", SequenceDescriber.inline(new float[]{1.5f}));
+        assertEquals("[1]", SequenceDescriber.inline(new short[]{1}));
+        assertEquals("[1]", SequenceDescriber.inline(new byte[]{1}));
+        assertEquals("[a]", SequenceDescriber.inline(new char[]{'a'}));
+        assertEquals("[true]", SequenceDescriber.inline(new boolean[]{true}));
     }
 
     @Test
     void givenLargePrimitiveArray_whenAbbreviate_thenRemainderCounted() {
         assertEquals(
                 "[" + "0, ".repeat(25) + "...] (+75 more)",
-                SequenceDescriber.abbreviate(new int[100])
+                SequenceDescriber.inline(new int[100])
         );
     }
 }

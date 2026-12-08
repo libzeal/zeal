@@ -47,7 +47,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .subject(new double[]{1.5, 2.5})
                 .expression(value -> value.sumIs(4.0, 0.0))
                 .result(true)
-                .name("sumIs[expected=4.0, tolerance=0.0]")
+                .name("sumIs[4.0, 0.0]")
                 .expected("sum within 0.0 of 4.0")
                 .actual("sum = 4.0")
                 .hint("The sum of the elements is within 0.0 of 4.0")
@@ -60,7 +60,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .subject(new double[]{0.1, 0.2})
                 .expression(value -> value.sumIs(0.3, 1e-9))
                 .result(true)
-                .name("sumIs[expected=0.3, tolerance=1.0E-9]")
+                .name("sumIs[0.3, 1.0E-9]")
                 .expected("sum within 1.0E-9 of 0.3")
                 .actual("sum = 0.30000000000000004")
                 .run();
@@ -72,7 +72,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .subject(new double[]{0.1, 0.2})
                 .expression(value -> value.sumIs(0.3, 0.0))
                 .result(false)
-                .name("sumIs[expected=0.3, tolerance=0.0]")
+                .name("sumIs[0.3, 0.0]")
                 .expected("sum within 0.0 of 0.3")
                 .actual("sum = 0.30000000000000004")
                 .hint("The sum of the elements differs from 0.3 by more than 0.0")
@@ -85,7 +85,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .subject(new double[]{1, Double.NaN})
                 .expression(value -> value.sumIs(1.0, 100.0))
                 .result(false)
-                .name("sumIs[expected=1.0, tolerance=100.0]")
+                .name("sumIs[1.0, 100.0]")
                 .expected("sum within 100.0 of 1.0")
                 .actual("sum = NaN")
                 .run();
@@ -97,7 +97,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .subject(new double[]{})
                 .expression(value -> value.sumIs(0.0, 0.0))
                 .result(true)
-                .name("sumIs[expected=0.0, tolerance=0.0]")
+                .name("sumIs[0.0, 0.0]")
                 .expected("sum within 0.0 of 0.0")
                 .actual("sum = 0.0")
                 .run();
@@ -109,7 +109,7 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .subject(null)
                 .expression(value -> value.sumIs(0.0, 0.0))
                 .result(false)
-                .name("sumIs[expected=0.0, tolerance=0.0]")
+                .name("sumIs[0.0, 0.0]")
                 .expected("sum within 0.0 of 0.0")
                 .actual("(null)")
                 .run();

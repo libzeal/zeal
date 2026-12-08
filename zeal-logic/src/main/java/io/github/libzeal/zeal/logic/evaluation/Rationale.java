@@ -32,7 +32,6 @@ import java.util.Optional;
  */
 public interface Rationale {
 
-    // TODO Review generated documentation
     /**
      * Obtains a description of the expected value for the evaluation.
      *
@@ -40,23 +39,25 @@ public interface Rationale {
      */
     Description expected();
 
-    // TODO Review generated documentation
     /**
      * Obtains a description of the expected value for the evaluation when the
      * evaluation is negated, such as when it is wrapped by a NOT, NOR, or NAND
      * expression.
      * <p>
      * By default, the text of the expected value is wrapped as
-     * {@code not[expected]}.
+     * {@code not[expected]}, keeping the number of characters left out of the
+     * expected value (if any).
      *
      * @return A description of the expected value for the evaluation when the
      * evaluation is negated.
      */
     default Description negatedExpected() {
-        return Description.of("not[" + expected().text() + "]");
+        return switch (expected()) {
+            case Description.Text(final String text, final int omitted) ->
+                    new Description.Text("not[" + text + "]", omitted);
+        };
     }
 
-    // TODO Review generated documentation
     /**
      * Obtains a description of the actual value for the evaluation.
      *
@@ -65,7 +66,9 @@ public interface Rationale {
     Description actual();
 
     /**
-     * Obtains the optional hint for the evaluation.
+     * Obtains the optional hint for the evaluation, which explains the result
+     * of the evaluation: why it failed if it failed, or why it passed if it
+     * passed.
      *
      * @return An {@link Optional} populated with the hint if a hint is
      * available; an empty {@link Optional} otherwise.
@@ -75,13 +78,16 @@ public interface Rationale {
     /**
      * Obtains the optional hint for the evaluation when the evaluation is
      * negated, such as when it is wrapped by a NOT, NOR, or NAND expression.
+     * This hint explains the result of the negation: why the negation failed if
+     * this evaluation passed, or why the negation passed if this evaluation
+     * failed.
      * <p>
-     * By default, the hint is prefixed with {@code Negated: }.
+     * By default, there is no negated hint.
      *
      * @return An {@link Optional} populated with the negated hint if a hint is
      * available; an empty {@link Optional} otherwise.
      */
     default Optional<String> negatedHint() {
-        return hint().map(hint -> "Negated: " + hint);
+        return Optional.empty();
     }
 }

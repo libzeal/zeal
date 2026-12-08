@@ -199,15 +199,15 @@ class SimpleRationaleTest {
     }
 
     @Test
-    void givenHintAndNoNegatedHint_whenNegatedHint_thenHintPrefixedWithNegated() {
+    void givenHintAndNoNegatedHint_whenNegatedHint_thenEmpty() {
 
         final Rationale rationale = new SimpleRationale("foo", "bar", "baz");
 
-        assertEquals("Negated: baz", rationale.negatedHint().orElseThrow());
+        assertFalse(rationale.negatedHint().isPresent());
     }
 
     @Test
-    void givenNoHintAndNoNegatedHint_whenNegatedHint_thenEmpty() {
+    void givenNoHintAndNoNegatedHint_whenNegatedHint_thenEmptyWithoutHint() {
 
         final Rationale rationale = new SimpleRationale("foo", "bar");
 

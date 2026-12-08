@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.unary.Names;
+
 import org.jspecify.annotations.Nullable;
 
 abstract class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWholeNumberValue<N, V>>
@@ -14,7 +16,7 @@ abstract class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWh
     public V isEven() {
         return append(
                 expression(n -> n.longValue() % 2 == 0)
-                        .name("isEven")
+                        .name(Names.of("isEven"))
                         .expected("% 2 := 0")
                         .build()
         );
@@ -24,7 +26,7 @@ abstract class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWh
     public V isOdd() {
         return append(
                 expression(n -> n.longValue() % 2 != 0)
-                        .name("isOdd")
+                        .name(Names.of("isOdd"))
                         .expected("% 2 != 0")
                         .build()
         );

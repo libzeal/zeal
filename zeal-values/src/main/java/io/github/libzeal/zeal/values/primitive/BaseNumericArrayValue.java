@@ -1,15 +1,16 @@
 package io.github.libzeal.zeal.values.primitive;
 
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -59,16 +60,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     private Condition<A> isAscendingCondition() {
-        return observing(this::firstDescent)
-                .passesIf(Optional::isEmpty)
-                .name("isAscending")
-                .expected("ascending")
-                .actual(context -> context.ifPassedOrElse("ascending", "not ascending"))
-                .hint(context -> context.observed()
-                        .map(pair -> pair.describe("greater"))
-                        .orElse("All elements are in ascending order")
-                )
-                .build();
+        return orderCondition("isAscending", "ascending", "greater", this::firstDescent);
     }
 
     /**
@@ -82,15 +74,25 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     private Condition<A> isDescendingCondition() {
-        return observing(this::firstAscent)
+        return orderCondition("isDescending", "descending", "less", this::firstAscent);
+    }
+
+    private Condition<A> orderCondition(
+            final String method,
+            final String order,
+            final String comparison,
+            final Function<A, Optional<OutOfOrder<T>>> findOutOfOrder
+    ) {
+        return observing(findOutOfOrder)
                 .passesIf(Optional::isEmpty)
-                .name("isDescending")
-                .expected("descending")
-                .actual(context -> context.ifPassedOrElse("descending", "not descending"))
+                .name(Names.of(method))
+                .expected(order)
+                .actual(context -> context.passed() ? order : "not " + order)
                 .hint(context -> context.observed()
-                        .map(pair -> pair.describe("less"))
-                        .orElse("All elements are in descending order")
+                        .map(pair -> pair.describe(comparison))
+                        .orElse("")
                 )
+                .explanation("All elements are in " + order + " order")
                 .build();
     }
 
@@ -99,26 +101,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     private Condition<A> minIsCondition(final String expected, final Predicate<? super T> matches) {
-        return observing(this::min)
-                .passesIf(min -> min.filter(matches).isPresent())
-                .name("minIs[" + expected + "]")
-                .expected("min = " + expected)
-                .actual(context -> context.observed()
-                        .map(min -> "min = " + stringify(min))
-                        .orElse("empty")
-                )
-                .hint(context -> {
-                    if (context.passed()) {
-                        return "The minimum element is " + expected;
-                    }
-                    else if (context.observed().isPresent()) {
-                        return "The minimum element should be " + expected;
-                    }
-                    else {
-                        return "An empty array has no minimum element";
-                    }
-                })
-                .build();
+        return extremeCondition("minIs", "min", "minimum", expected, matches, this::min);
     }
 
     private Optional<T> min(final A array) {
@@ -130,25 +113,30 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     private Condition<A> maxIsCondition(final String expected, final Predicate<? super T> matches) {
-        return observing(this::max)
-                .passesIf(max -> max.filter(matches).isPresent())
-                .name("maxIs[" + expected + "]")
-                .expected("max = " + expected)
+        return extremeCondition("maxIs", "max", "maximum", expected, matches, this::max);
+    }
+
+    private Condition<A> extremeCondition(
+            final String method,
+            final String label,
+            final String extreme,
+            final String expected,
+            final Predicate<? super T> matches,
+            final Function<A, Optional<T>> find
+    ) {
+        return observing(find)
+                .passesIf(found -> found.filter(matches).isPresent())
+                .name(Names.of(method, expected))
+                .expected(label + " = " + expected)
                 .actual(context -> context.observed()
-                        .map(max -> "max = " + stringify(max))
+                        .map(found -> label + " = " + inline(found))
                         .orElse("empty")
                 )
-                .hint(context -> {
-                    if (context.passed()) {
-                        return "The maximum element is " + expected;
-                    }
-                    else if (context.observed().isPresent()) {
-                        return "The maximum element should be " + expected;
-                    }
-                    else {
-                        return "An empty array has no maximum element";
-                    }
-                })
+                .hint(context -> context.observed().isPresent() ?
+                        "The " + extreme + " element should be " + expected :
+                        "An empty array has no " + extreme + " element"
+                )
+                .explanation("The " + extreme + " element is " + expected)
                 .build();
     }
 
@@ -217,8 +205,8 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     private record OutOfOrder<T>(int index, T current, T next) {
 
         String describe(final String comparison) {
-            return "Element " + abbreviate(current) + " at index " + index + " is " + comparison + " than element " +
-                    abbreviate(next) + " at index " + (index + 1);
+            return "Element " + inline(current) + " at index " + index + " is " + comparison + " than element " +
+                    inline(next) + " at index " + (index + 1);
         }
     }
 }

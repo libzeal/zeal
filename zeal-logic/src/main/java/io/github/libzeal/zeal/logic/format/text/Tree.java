@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.format.text.TextLimits.EvaluationTrees;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -149,7 +150,7 @@ final class Tree implements Section {
         static String fitName(final String name, final int maxWidth) {
 
             final int width = Math.max(
-                    TextLimits.MIN_TREE_NAME_WIDTH,
+                    EvaluationTrees.MIN_NAME_WIDTH,
                     maxWidth
             );
 
@@ -415,13 +416,13 @@ final class Tree implements Section {
      */
     private static String indentOf(final int depth) {
 
-        if (depth <= TextLimits.MAX_INDENT_DEPTH) {
+        if (depth <= EvaluationTrees.MAX_INDENT_DEPTH) {
             return INDENT.repeat(depth);
         }
 
-        final int remainingDepth = depth - TextLimits.MAX_INDENT_DEPTH;
+        final int remainingDepth = depth - EvaluationTrees.MAX_INDENT_DEPTH;
         final String depthLeader = "+" + remainingDepth;
 
-        return INDENT.repeat(TextLimits.MAX_INDENT_DEPTH) + depthLeader + " ";
+        return INDENT.repeat(EvaluationTrees.MAX_INDENT_DEPTH) + depthLeader + " ";
     }
 }

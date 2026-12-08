@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
-import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
+import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import org.jspecify.annotations.Nullable;
@@ -145,17 +145,17 @@ final class RootCause {
         final String joinedTrace = TextLayout.joinTrace(
                 trace,
                 TRACE_SEPARATOR,
-                TextLimits.VALUE_COLUMN_WIDTH,
-                TextLimits.MAX_TRACE_NAMES,
-                TextLimits.CAUSE_TRACE_ENDS
+                TextLimits.RootCauses.VALUE_COLUMN_WIDTH,
+                TextLimits.RootCauses.MAX_TRACE_NAMES,
+                TextLimits.RootCauses.CAUSE_TRACE_ENDS
         );
 
-        lines.addAll(wrap(firstLinePrefix, "Expression", expression, TextLimits.MAX_VALUE_LINES));
+        lines.addAll(wrap(firstLinePrefix, "Expression", expression, TextLimits.RootCauses.MAX_VALUE_LINES));
         lines.addAll(wrap(prefix, "Expected", expected));
         lines.addAll(wrap(prefix, "Actual", actual));
 
         if (hint != null) {
-            lines.addAll(wrap(prefix, "Hint", hint, TextLimits.MAX_VALUE_LINES));
+            lines.addAll(wrap(prefix, "Hint", hint, TextLimits.RootCauses.MAX_VALUE_LINES));
         }
 
         // The trace is never cut short, since its names are already fitted and
@@ -165,27 +165,10 @@ final class RootCause {
         return lines;
     }
 
-    private static String field(final String key, final String value) {
-        return String.format(FIELD_FORMAT, key, value);
+    private static String field(final String key) {
+        return String.format(FIELD_FORMAT, key, "");
     }
 
-    /**
-     * Creates a set of line that represent the wrapped output for each section
-     * of a root cause.
-     *
-     * @param prefix
-     *         The prefix to prepend to each line of the output.
-     * @param key
-     *         The key for each section of the output. For example,
-     *         {@code "Expected"}. This key will be prepended to the first line
-     *         of the section.
-     * @param value
-     *         The value, which will be appended to the end of the section and
-     *         wrapped if necessary.
-     *
-     * @return The lines corresponding to the wrapped output.
-     */
-    // TODO Review generated documentation
     /**
      * Wraps a described value under the supplied key. Any characters left out
      * of the value when it was captured are counted along with the characters
@@ -207,15 +190,15 @@ final class RootCause {
 
                 final TextLayout.Wrapped wrapped = TextLayout.wrap(
                         text.text(),
-                        TextLimits.VALUE_COLUMN_WIDTH,
-                        TextLimits.MAX_VALUE_LINES
+                        TextLimits.RootCauses.VALUE_COLUMN_WIDTH,
+                        TextLimits.RootCauses.MAX_VALUE_LINES
                 );
                 final TextLayout.Wrapped withOmitted = new TextLayout.Wrapped(
                         wrapped.lines(),
                         wrapped.hiddenCharacters() + text.omitted()
                 );
 
-                yield withOmitted.linesWithLead(prefix + field(key, ""));
+                yield withOmitted.linesWithLead(prefix + field(key));
             }
         };
     }
@@ -223,7 +206,7 @@ final class RootCause {
     private static List<String> wrap(
             final String prefix, final String key, final String value, final int maxLines
     ) {
-        return TextLayout.wrap(value, TextLimits.VALUE_COLUMN_WIDTH, maxLines)
-                .linesWithLead(prefix + field(key, ""));
+        return TextLayout.wrap(value, TextLimits.RootCauses.VALUE_COLUMN_WIDTH, maxLines)
+                .linesWithLead(prefix + field(key));
     }
 }

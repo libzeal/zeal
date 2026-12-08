@@ -5,6 +5,8 @@ import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
@@ -355,13 +357,16 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
 
     @Test
     default void givenNullDesired_whenIncludesAll_thenTrue() {
+
+        final S subject = subjectOf("a");
+
         newTestCase()
-            .subject(subjectOf("a"))
+            .subject(subject)
             .expression(value -> value.includesAll(null))
             .result(true)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("All desired elements in subject")
+            .expected("(always passes)")
+            .actual(inline(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -408,13 +413,16 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
 
     @Test
     default void givenNullDesired_whenIncludesAny_thenTrue() {
+
+        final S subject = subjectOf("a");
+
         newTestCase()
-            .subject(subjectOf("a"))
+            .subject(subject)
             .expression(value -> value.includesAny(null))
             .result(true)
             .name("includesAny")
-            .expected("Any desired elements in subject")
-            .actual("At least one desired element found in subject")
+            .expected("(always passes)")
+            .actual(inline(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -461,13 +469,16 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
 
     @Test
     default void givenNullDesired_whenExcludesAll_thenTrue() {
+
+        final S subject = subjectOf("a");
+
         newTestCase()
-            .subject(subjectOf("a"))
+            .subject(subject)
             .expression(value -> value.excludesAll(null))
             .result(true)
             .name("excludesAll")
-            .expected("All desired elements missing in subject")
-            .actual("All desired elements missing in subject")
+            .expected("(always passes)")
+            .actual(inline(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -514,13 +525,16 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
 
     @Test
     default void givenNullDesired_whenExcludesAny_thenTrue() {
+
+        final S subject = subjectOf("a");
+
         newTestCase()
-            .subject(subjectOf("a"))
+            .subject(subject)
             .expression(value -> value.excludesAny(null))
             .result(true)
             .name("excludesAny")
-            .expected("At least one desired element missing in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("(always passes)")
+            .actual(inline(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -534,7 +548,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .name("excludesAny")
             .expected("At least one desired element missing in subject")
             .actual("At least one desired element missing in subject")
-            .hint("The following desired elements were found: [a]")
+            .hint("The following desired elements were not found: [c]")
             .run();
     }
 
@@ -546,7 +560,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .result(false)
             .name("excludesAny")
             .expected("At least one desired element missing in subject")
-            .actual("All desired elements found in subject")
+            .actual("All desired elements in subject")
             .hint("All desired elements found in subject")
             .run();
     }
@@ -571,10 +585,10 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesExactly("a", 1))
             .result(true)
-            .name("includesExactly[desired=a, times=1]")
+            .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 1 time")
-            .hint("Desired value was found, but 1 time")
+            .hint("Desired value was found 1 time")
             .run();
     }
 
@@ -584,7 +598,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("b"))
             .expression(value -> value.includesExactly("a", 1))
             .result(false)
-            .name("includesExactly[desired=a, times=1]")
+            .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 0 times")
             .hint("Desired value not found in subject")
@@ -597,7 +611,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesOnce("a"))
             .result(true)
-            .name("includesExactly[desired=a, times=1]")
+            .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -611,7 +625,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesMoreThan("a", 0))
             .result(true)
-            .name("includesMoreThan[desired=a, times=0]")
+            .name("includesMoreThan[a, 0]")
             .expected("found 'a' more than 0 times")
             .actual("found 'a' 1 time")
             .run();
@@ -623,7 +637,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("b"))
             .expression(value -> value.includesMoreThan("a", 0))
             .result(false)
-            .name("includesMoreThan[desired=a, times=0]")
+            .name("includesMoreThan[a, 0]")
             .expected("found 'a' more than 0 times")
             .actual("found 'a' 0 times")
             .hint("Desired value not found in subject")
@@ -636,7 +650,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesMoreThan("a", 1))
             .result(false)
-            .name("includesMoreThan[desired=a, times=1]")
+            .name("includesMoreThan[a, 1]")
             .expected("found 'a' more than 1 time")
             .actual("found 'a' 1 time")
             .hint("Desired value was found, but 1 time")
@@ -651,7 +665,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesMoreThanOrEqualTo("a", 1))
             .result(true)
-            .name("includesMoreThanOrEqualTo[desired=a, times=1]")
+            .name("includesMoreThanOrEqualTo[a, 1]")
             .expected("found 'a' more than or equal to 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -663,7 +677,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("b"))
             .expression(value -> value.includesMoreThanOrEqualTo("a", 1))
             .result(false)
-            .name("includesMoreThanOrEqualTo[desired=a, times=1]")
+            .name("includesMoreThanOrEqualTo[a, 1]")
             .expected("found 'a' more than or equal to 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -677,7 +691,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("b"))
             .expression(value -> value.includesLessThan("a", 1))
             .result(true)
-            .name("includesLessThan[desired=a, times=1]")
+            .name("includesLessThan[a, 1]")
             .expected("found 'a' less than 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -689,7 +703,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesLessThan("a", 1))
             .result(false)
-            .name("includesLessThan[desired=a, times=1]")
+            .name("includesLessThan[a, 1]")
             .expected("found 'a' less than 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -703,7 +717,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesLessThanOrEqualTo("a", 1))
             .result(true)
-            .name("includesLessThanOrEqualTo[desired=a, times=1]")
+            .name("includesLessThanOrEqualTo[a, 1]")
             .expected("found 'a' less than or equal to 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -715,7 +729,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .subject(subjectOf("a", "b"))
             .expression(value -> value.includesLessThanOrEqualTo("a", 0))
             .result(false)
-            .name("includesLessThanOrEqualTo[desired=a, times=0]")
+            .name("includesLessThanOrEqualTo[a, 0]")
             .expected("found 'a' less than or equal to 0 times")
             .actual("found 'a' 1 time")
             .run();

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.jspecify.annotations.Nullable;
 
@@ -28,9 +29,8 @@ public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValu
     public BoxedBooleanValue isTrue() {
         return append(
                 expression(Boolean::booleanValue)
-                        .name("isTrue")
-                        .expected("true")
-                        .actual(context -> String.valueOf(context.subject()))
+                        .name(Names.of("isTrue"))
+                        .expectedValue(true)
                         .build()
         );
     }
@@ -43,9 +43,8 @@ public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValu
     public BoxedBooleanValue isFalse() {
         return append(
                 expression(b -> !b)
-                        .name("isFalse")
-                        .expected("false")
-                        .actual(context -> String.valueOf(context.subject()))
+                        .name(Names.of("isFalse"))
+                        .expectedValue(false)
                         .build()
         );
     }

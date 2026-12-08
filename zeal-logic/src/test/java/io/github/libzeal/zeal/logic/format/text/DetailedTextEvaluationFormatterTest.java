@@ -110,7 +110,9 @@ class DetailedTextEvaluationFormatterTest {
     void givenOneFailingWithTrueNestedEvaluation_whenFormat_thenNegatedExpectedAndHintFormatted() {
 
         final Duration childElapsedTime = Duration.ofMillis(10);
-        final Rationale childRationale = new SimpleRationale("someExpectedChild", "someActualChild", "someHintChild");
+        final Rationale childRationale = new SimpleRationale(
+                "someExpectedChild", null, "someActualChild", "someHintChild", "someNegatedHintChild"
+        );
         final Evaluation childEvaluation = new TerminalEvaluation(
                 true, "child", childRationale,
                 childElapsedTime

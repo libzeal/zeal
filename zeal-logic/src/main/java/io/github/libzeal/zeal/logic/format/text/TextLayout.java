@@ -5,7 +5,6 @@ import io.github.libzeal.zeal.logic.util.Truncation;
 import java.util.ArrayList;
 import java.util.List;
 
-// TODO Review generated documentation
 /**
  * A utility class that fits text within a width, by escaping, cutting, and
  * wrapping it. Text is fitted either onto a single line (such as a name in the
@@ -116,16 +115,19 @@ final class TextLayout {
 
     // ---- Single lines -------------------------------------------------------
 
-    // TODO Review generated documentation
     /**
      * Fits a name or line within the supplied width, escaping it and cutting it
      * at the end if it is too long. The ellipsis always marks where text was
      * left out, and any spaces before it are removed, so that the ellipsis is
      * never separated from the text it follows. Brackets are not closed, since
-     * closing them could make a cut name look whole. For example, fitting
-     * within a width of {@code 20}:
+     * closing them could make a cut name look whole.
+     * <p>
+     * For example, fitting within a width of {@code 20}:
      * <pre>{@code
      * isEqualTo[Order[id=2, status=OPEN]]  ->  isEqualTo[Order[i...
+     * }</pre>
+     * Or:
+     * <pre>{@code
      * line one
      * line two                             ->  line one\nline two
      * }</pre>
@@ -240,7 +242,6 @@ final class TextLayout {
         return new Wrapped(lines, hidden);
     }
 
-    // TODO Review generated documentation
     /**
      * Finds the end of the line that starts at the supplied index. The line
      * breaks at the last space or semicolon that fits, so that words are not
@@ -288,7 +289,6 @@ final class TextLayout {
 
     // ---- Cause traces -------------------------------------------------------
 
-    // TODO Review generated documentation
     /**
      * Joins the names along a cause trace with the supplied separator, so that
      * the trace can be wrapped. Each name is fitted within the supplied name

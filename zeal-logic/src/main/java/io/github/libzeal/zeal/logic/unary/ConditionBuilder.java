@@ -1,8 +1,15 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.ValueDescriber;
+import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Field;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Context;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Message;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Value;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
@@ -11,7 +18,33 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A builder used to create unary expressions.
+ * A builder used to create conditions.
+ * <p>
+ * The rationale of a condition is made up of text and values:
+ * <ul>
+ *     <li>Text, such as {@link #expected(String)} and {@link #hint(String)}, is
+ *     written by the author of the condition and shown as is.</li>
+ *     <li>Values, such as {@link #expectedValue(Object)} and
+ *     {@link #actualValue(Value)}, are captured from the evaluation and
+ *     described by the builder (see {@link ValueDescriber#describe(Object)}).
+ *     </li>
+ * </ul>
+ * Text that depends on the evaluation, such as a hint that lists the missing
+ * elements of a collection, is supplied as a {@link Message}, while a value
+ * that depends on the evaluation is supplied as a {@link Value}.
+ * <p>
+ * Each hint applies to a single outcome, so a hint never needs to check
+ * whether the condition passed:
+ * <ul>
+ *     <li>{@link #hint(String)}: why the condition failed</li>
+ *     <li>{@link #explanation(String)}: why the condition passed</li>
+ *     <li>{@link #negatedHint(String)}: why the negation of the condition
+ *     failed</li>
+ *     <li>{@link #negatedExplanation(String)}: why the negation of the condition
+ *     passed</li>
+ * </ul>
+ * Only the hint is commonly needed. The negated hint should be supplied when
+ * the condition is likely to be negated.
  *
  * @param <S>
  *         The type of the subject.
@@ -21,15 +54,19 @@ import static java.util.Objects.requireNonNull;
  */
 public final class ConditionBuilder<S, O> {
 
+    private static final Description NOT_SET = Description.of("<not set>");
+
     private final Function<? super S, ? extends O> observe;
     private final Predicate<? super O> condition;
     private boolean nullable = false;
     private String name = Expression.DEFAULT_NAME;
-    private Field<S, O> expected = context -> "<not set>";
-    private Field<S, O> actual = Field.observed();
-    private @Nullable Field<S, O> hint = null;
-    private @Nullable Field<S, O> negatedExpected = null;
-    private @Nullable Field<S, O> negatedHint = null;
+    private Description expected = NOT_SET;
+    private @Nullable Description negatedExpected = null;
+    private Function<Context<S, O>, Description> actual = context -> ValueDescriber.describe(context.observed());
+    private @Nullable Message<S, O> hint = null;
+    private @Nullable Message<S, O> explanation = null;
+    private @Nullable Message<S, O> negatedHint = null;
+    private @Nullable Message<S, O> negatedExplanation = null;
 
     private ConditionBuilder(final Function<? super S, ? extends O> observe, final Predicate<? super O> condition) {
         this.observe = requireNonNull(observe);
@@ -105,151 +142,130 @@ public final class ConditionBuilder<S, O> {
     }
 
     /**
-     * Sets the expected value based on the observed value.
+     * Sets the expected value as text, such as {@code "> 5"}.
      *
      * @param expected
-     *         The desired expected value as a function of the observed value.
+     *         The expected text.
      *
      * @return The builder (fluent interface).
      *
      * @throws NullPointerException
-     *         The supplied expected value is {@code null}.
-     */
-    public ConditionBuilder<S, O> expected(final Field<S, O> expected) {
-        this.expected = requireNonNull(expected);
-        return this;
-    }
-
-    /**
-     * Sets the expected value.
-     *
-     * @param expected
-     *         The desired expected value.
-     *
-     * @return The builder (fluent interface).
-     *
-     * @throws NullPointerException
-     *         The supplied expected value is {@code null}.
+     *         The supplied text is {@code null}.
      */
     public ConditionBuilder<S, O> expected(final String expected) {
 
-        requireNonNull(expected);
+        this.expected = Description.of(expected);
 
-        return expected(context -> expected);
-    }
-
-    /**
-     * Sets the expected value. This method is a convenience method to allow
-     * numeric values to be set as the expected value (common for indices,
-     * sizes, and hash codes).
-     *
-     * @param expected
-     *         The desired expected value.
-     *
-     * @return The builder (fluent interface).
-     *
-     * @throws NullPointerException
-     *         The supplied expected value is {@code null}.
-     */
-    public ConditionBuilder<S, O> expected(final long expected) {
-        return expected(String.valueOf(expected));
-    }
-
-    /**
-     * Sets the expected value used when the evaluation is negated (such as when
-     * it is wrapped by a NOT, NOR, or NAND expression) based on the observed
-     * value. If not set, the default of {@link Rationale#negatedExpected()} is
-     * used.
-     *
-     * @param negatedExpected
-     *         The desired negated expected value as a function of the observed
-     *         value.
-     *
-     * @return The builder (fluent interface).
-     *
-     * @throws NullPointerException
-     *         The supplied negated expected value is {@code null}.
-     */
-    public ConditionBuilder<S, O> negatedExpected(final Field<S, O> negatedExpected) {
-        this.negatedExpected = requireNonNull(negatedExpected);
         return this;
     }
 
     /**
-     * Sets the expected value used when the evaluation is negated (such as when
-     * it is wrapped by a NOT, NOR, or NAND expression). If not set, the default
-     * of {@link Rationale#negatedExpected()} is used.
+     * Sets the expected value to a captured value, which is described using
+     * {@link ValueDescriber#describe(Object)}.
+     *
+     * @param expected
+     *         The expected value.
+     *
+     * @return The builder (fluent interface).
+     */
+    public ConditionBuilder<S, O> expectedValue(final @Nullable Object expected) {
+
+        this.expected = ValueDescriber.describe(expected);
+
+        return this;
+    }
+
+    /**
+     * Sets the expected value of the negation of the condition as text. If not
+     * set, the default of {@link Rationale#negatedExpected()} is used.
      *
      * @param negatedExpected
-     *         The desired negated expected value.
+     *         The negated expected text.
      *
      * @return The builder (fluent interface).
      *
      * @throws NullPointerException
-     *         The supplied negated expected value is {@code null}.
+     *         The supplied text is {@code null}.
      */
     public ConditionBuilder<S, O> negatedExpected(final String negatedExpected) {
 
-        requireNonNull(negatedExpected);
+        this.negatedExpected = Description.of(negatedExpected);
 
-        return negatedExpected(context -> negatedExpected);
-    }
-
-    /**
-     * Sets the actual value based on the observed value.
-     *
-     * @param actual
-     *         The desired actual value as a function of the observed value.
-     *
-     * @return The builder (fluent interface).
-     *
-     * @throws NullPointerException
-     *         The supplied actual value is {@code null}.
-     */
-    public ConditionBuilder<S, O> actual(final Field<S, O> actual) {
-        this.actual = requireNonNull(actual);
         return this;
     }
 
     /**
-     * Sets the actual value.
+     * Sets the actual value as text.
      *
      * @param actual
-     *         The desired actual value.
+     *         The actual text.
      *
      * @return The builder (fluent interface).
      *
      * @throws NullPointerException
-     *         The supplied actual value is {@code null}.
+     *         The supplied text is {@code null}.
      */
     public ConditionBuilder<S, O> actual(final String actual) {
 
-        requireNonNull(actual);
+        final Description description = Description.of(actual);
 
-        return actual(context -> actual);
-    }
+        this.actual = context -> description;
 
-    /**
-     * Sets the hint based on the observed value.
-     *
-     * @param hint
-     *         The desired hint as a function of the observed value.
-     *
-     * @return The builder (fluent interface).
-     *
-     * @throws NullPointerException
-     *         The supplied hint is {@code null}.
-     */
-    public ConditionBuilder<S, O> hint(final Field<S, O> hint) {
-        this.hint = requireNonNull(hint);
         return this;
     }
 
     /**
-     * Sets the hint.
+     * Sets the actual value as text computed from the evaluation, such as
+     * {@code "sum = 5"}.
+     *
+     * @param actual
+     *         The message that computes the actual text.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied message is {@code null}.
+     */
+    public ConditionBuilder<S, O> actual(final Message<S, O> actual) {
+
+        this.actual = describing(actual);
+
+        return this;
+    }
+
+    /**
+     * Sets the actual value to a value captured from the evaluation, which is
+     * described using {@link ValueDescriber#describe(Object)}. If no actual
+     * value is set, the observed value is used.
+     *
+     * @param actual
+     *         The value that computes the actual value from the context of the
+     *         evaluation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied value is {@code null}.
+     */
+    public ConditionBuilder<S, O> actualValue(final Value<S, O> actual) {
+
+        requireNonNull(actual);
+
+        this.actual = context -> {
+
+            final Object value = actual.compute(context);
+
+            return ValueDescriber.describe(value);
+        };
+
+        return this;
+    }
+
+    /**
+     * Sets the hint that explains why the condition failed.
      *
      * @param hint
-     *         The desired hint.
+     *         The hint.
      *
      * @return The builder (fluent interface).
      *
@@ -257,48 +273,123 @@ public final class ConditionBuilder<S, O> {
      *         The supplied hint is {@code null}.
      */
     public ConditionBuilder<S, O> hint(final String hint) {
-
-        requireNonNull(hint);
-
-        return hint(context -> hint);
+        return hint(constant(hint));
     }
 
     /**
-     * Sets the hint used when the evaluation is negated (such as when it is
-     * wrapped by a NOT, NOR, or NAND expression) based on the observed value.
-     * If not set, the default of {@link Rationale#negatedHint()} is used.
+     * Sets the hint that explains why the condition failed, computed from the
+     * evaluation.
      *
-     * @param negatedHint
-     *         The desired negated hint as a function of the observed value.
+     * @param hint
+     *         The message that computes the hint.
      *
      * @return The builder (fluent interface).
      *
      * @throws NullPointerException
-     *         The supplied negated hint is {@code null}.
+     *         The supplied message is {@code null}.
      */
-    public ConditionBuilder<S, O> negatedHint(final Field<S, O> negatedHint) {
+    public ConditionBuilder<S, O> hint(final Message<S, O> hint) {
+        this.hint = requireNonNull(hint);
+        return this;
+    }
+
+    /**
+     * Sets the explanation of why the condition passed.
+     *
+     * @param explanation
+     *         The explanation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied explanation is {@code null}.
+     */
+    public ConditionBuilder<S, O> explanation(final String explanation) {
+        return explanation(constant(explanation));
+    }
+
+    /**
+     * Sets the explanation of why the condition passed, computed from the
+     * evaluation.
+     *
+     * @param explanation
+     *         The message that computes the explanation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied message is {@code null}.
+     */
+    public ConditionBuilder<S, O> explanation(final Message<S, O> explanation) {
+        this.explanation = requireNonNull(explanation);
+        return this;
+    }
+
+    /**
+     * Sets the hint that explains why the negation of the condition failed (the
+     * condition passed while negated, such as when it is wrapped by a NOT
+     * expression).
+     *
+     * @param negatedHint
+     *         The negated hint.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied hint is {@code null}.
+     */
+    public ConditionBuilder<S, O> negatedHint(final String negatedHint) {
+        return negatedHint(constant(negatedHint));
+    }
+
+    /**
+     * Sets the hint that explains why the negation of the condition failed,
+     * computed from the evaluation.
+     *
+     * @param negatedHint
+     *         The message that computes the negated hint.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied message is {@code null}.
+     */
+    public ConditionBuilder<S, O> negatedHint(final Message<S, O> negatedHint) {
         this.negatedHint = requireNonNull(negatedHint);
         return this;
     }
 
     /**
-     * Sets the hint used when the evaluation is negated (such as when it is
-     * wrapped by a NOT, NOR, or NAND expression). If not set, the default of
-     * {@link Rationale#negatedHint()} is used.
+     * Sets the explanation of why the negation of the condition passed (the
+     * condition failed while negated).
      *
-     * @param negatedHint
-     *         The desired negated hint.
+     * @param negatedExplanation
+     *         The negated explanation.
      *
      * @return The builder (fluent interface).
      *
      * @throws NullPointerException
-     *         The supplied negated hint is {@code null}.
+     *         The supplied explanation is {@code null}.
      */
-    public ConditionBuilder<S, O> negatedHint(final String negatedHint) {
+    public ConditionBuilder<S, O> negatedExplanation(final String negatedExplanation) {
+        return negatedExplanation(constant(negatedExplanation));
+    }
 
-        requireNonNull(negatedHint);
-
-        return negatedHint(context -> negatedHint);
+    /**
+     * Sets the explanation of why the negation of the condition passed,
+     * computed from the evaluation.
+     *
+     * @param negatedExplanation
+     *         The message that computes the negated explanation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied message is {@code null}.
+     */
+    public ConditionBuilder<S, O> negatedExplanation(final Message<S, O> negatedExplanation) {
+        this.negatedExplanation = requireNonNull(negatedExplanation);
+        return this;
     }
 
     /**
@@ -309,17 +400,26 @@ public final class ConditionBuilder<S, O> {
     public Condition<S> build() {
 
         final String name = this.name;
-        final boolean nullable = this.nullable;
-        final Field<S, O> expected = this.expected;
-        final Field<S, O> actual = this.actual;
-        final Field<S, O> hint = this.hint;
-        final Field<S, O> negatedExpected = this.negatedExpected;
-        final Field<S, O> negatedHint = this.negatedHint;
-
-        return subject -> new ObservableUnaryExpression<>(
-                name, subject, nullable, observe, condition, expected, actual,
-                hint, negatedExpected, negatedHint
+        final Observation<S, O> observation = new Observation<>(nullable, observe, condition);
+        final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(
+                expected, negatedExpected, actual, new Hints<>(hint, explanation, negatedHint, negatedExplanation)
         );
+
+        return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
+    }
+
+    private static <S, O> Message<S, O> constant(final String text) {
+
+        requireNonNull(text);
+
+        return context -> text;
+    }
+
+    private static <S, O> Function<Context<S, O>, Description> describing(final Message<S, O> message) {
+
+        requireNonNull(message);
+
+        return context -> Description.of(message.compute(context));
     }
 
     /**

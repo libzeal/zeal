@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.unary.Names;
+
 import org.jspecify.annotations.Nullable;
 
 abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
@@ -17,7 +19,7 @@ abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxed
     public V isFinite() {
         return append(
                 expression(n -> Double.isFinite(n.doubleValue()))
-                        .name("isFinite")
+                        .name(Names.of("isFinite"))
                         .expected("finite")
                         .build()
         );
@@ -31,7 +33,7 @@ abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxed
     public V isInfinite() {
         return append(
                 expression(n -> Double.isInfinite(n.doubleValue()))
-                        .name("isInfinite")
+                        .name(Names.of("isInfinite"))
                         .expected("infinite")
                         .build()
         );
@@ -45,7 +47,7 @@ abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxed
     public V isNaN() {
         return append(
                 expression(n -> Double.isNaN(n.doubleValue()))
-                        .name("isNaN")
+                        .name(Names.of("isNaN"))
                         .expected("NaN")
                         .build()
         );

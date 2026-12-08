@@ -7,11 +7,10 @@ import java.util.Optional;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO Review generated documentation
 /**
  * A simple {@link Rationale} implementation that stores descriptions of the
- * expected and actual values, and a hint, which are already constructed
- * without any indirection. Values supplied as strings are stored as textual
+ * expected and actual values, and a hint, which are already constructed without
+ * any indirection. Values supplied as strings are stored as textual
  * descriptions containing the whole string.
  *
  * @author Justin Albano
@@ -100,7 +99,6 @@ public final class SimpleRationale implements Rationale {
         );
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a new rationale from descriptions of its expected and actual
      * values, with a negated expected value and negated hint. Unlike the

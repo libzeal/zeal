@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.logic.unary.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
@@ -9,8 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.abbreviate;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.stringify;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
 
 /**
  * A value used to evaluate {@link String}s.
@@ -37,13 +38,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue isBlank() {
-        return append(
-                expression(s -> s.trim().isEmpty())
-                        .name("isBlank")
-                        .expected("true")
-                        .actual(context -> context.ifPassedOrElse("true", "false"))
-                        .build()
-        );
+        return append(blankCondition());
     }
 
     /**
@@ -52,13 +47,16 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue isNotBlank() {
-        return append(
-                expression(s -> !s.trim().isEmpty())
-                        .name("isNotBlank")
-                        .expected("true")
-                        .actual(context -> context.ifPassedOrElse("true", "false"))
-                        .build()
-        );
+        return append(blankCondition().negated(Names.of("isNotBlank")));
+    }
+
+    private Condition<String> blankCondition() {
+        return expression(s -> s.isBlank())
+                .name(Names.of("isBlank"))
+                .expected("blank")
+                .negatedExpected("not blank")
+                .actual(context -> context.passed() ? "blank" : "not blank")
+                .build();
     }
 
     /**
@@ -389,12 +387,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue matches(final String regex) {
-        return append(
-                expression(s -> s.matches(regex))
-                        .name("matches[" + abbreviate(regex) + "]")
-                        .expected("matches[" + regex + "]")
-                        .build()
-        );
+        return append(matchesCondition(regex));
     }
 
     /**
@@ -406,12 +399,14 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue doesNotMatch(final String regex) {
-        return append(
-                expression(s -> !s.matches(regex))
-                        .name("doesNotMatch[" + abbreviate(regex) + "]")
-                        .expected("not[matches[" + regex + "]]")
-                        .build()
-        );
+        return append(matchesCondition(regex).negated(Names.of("doesNotMatch", regex)));
+    }
+
+    private Condition<String> matchesCondition(final String regex) {
+        return expression(s -> s.matches(regex))
+                .name(Names.of("matches", regex))
+                .expected("matches[" + inline(regex) + "]")
+                .build();
     }
 
     /**
@@ -425,8 +420,8 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     public StringValue isCaseInsensitiveEqualTo(final @Nullable String other) {
         return append(
                 expression(s -> s.equalsIgnoreCase(other))
-                        .name("caseInsensitiveEqualTo[" + abbreviate(other) + "]")
-                        .expected(stringify(other))
+                        .name(Names.of("isCaseInsensitiveEqualTo", other))
+                        .expectedValue(other)
                         .build()
         );
     }

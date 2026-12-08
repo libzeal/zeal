@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.*;
+import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -53,7 +53,7 @@ public final class Conditions {
                 .nullable()
                 .name(name)
                 .expected("satisfied")
-                .actual(context -> context.ifPassedOrElse("satisfied", "unsatisfied"))
+                .actual(context -> context.passed() ? "satisfied" : "unsatisfied")
                 .build();
     }
 
@@ -91,26 +91,32 @@ public final class Conditions {
         return ConditionBuilder.of((T o) -> o == desired)
                 .nullable()
                 .name(exactlyName(desired))
-                .expected(stringify(desired))
-                .hint(context -> context.ifPassedOrElse(exactlyPassedHint(desired), exactlyHint(desired)))
+                .expectedValue(desired)
+                .hint(exactlyHint(desired))
+                .explanation(exactlyExplanation(desired))
                 .negatedHint(exactlyNegatedHint(desired))
+                .negatedExplanation(exactlyNegatedExplanation(desired))
                 .build();
     }
 
     static <T> String exactlyName(final @Nullable T desired) {
-        return "isExactly[" + abbreviate(desired) + "]";
+        return Names.of("isExactly", desired);
     }
 
     static <T> String exactlyHint(final @Nullable T desired) {
-        return "Actual should be identical to " + abbreviate(desired) + " (using ==)";
+        return "Actual should be identical to " + inline(desired) + " (using ==)";
     }
 
-    static <T> String exactlyPassedHint(final @Nullable T desired) {
-        return "Actual is identical to " + abbreviate(desired) + " (using ==)";
+    static <T> String exactlyExplanation(final @Nullable T desired) {
+        return "Actual is identical to " + inline(desired) + " (using ==)";
     }
 
     static <T> String exactlyNegatedHint(final @Nullable T desired) {
-        return "Actual should not be identical to " + abbreviate(desired) + " (using ==)";
+        return "Actual should not be identical to " + inline(desired) + " (using !=)";
+    }
+
+    static <T> String exactlyNegatedExplanation(final @Nullable T desired) {
+        return "Actual is not identical to " + inline(desired) + " (using !=)";
     }
 
     /**
@@ -129,31 +135,92 @@ public final class Conditions {
         return ConditionBuilder.of((T o) -> Objects.deepEquals(o, desired))
                 .nullable()
                 .name(equalToName(desired))
-                .expected(stringify(desired))
+                .expectedValue(desired)
                 .negatedExpected(equalToNegatedExpected(desired))
-                .hint(context -> context.ifPassedOrElse(equalToPassedHint(desired), equalToHint(desired)))
+                .hint(equalToHint(desired))
+                .explanation(equalToExplanation(desired))
                 .negatedHint(equalToNegatedHint(desired))
+                .negatedExplanation(equalToNegatedExplanation(desired))
                 .build();
     }
 
     static <T> String equalToName(final @Nullable T desired) {
-        return "isEqualTo[" + abbreviate(desired) + "]";
+        return Names.of("isEqualTo", desired);
     }
 
     static <T> String equalToNegatedExpected(final @Nullable T desired) {
-        return "anything except " + stringify(desired);
+        return "anything except " + inline(desired);
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
         return "Actual should be equal to expected (using subject.equals(expected))";
     }
 
-    static <T> String equalToPassedHint(final @Nullable T desired) {
+    static <T> String equalToExplanation(final @Nullable T desired) {
         return "Actual is equal to expected (using subject.equals(expected))";
     }
 
     static <T> String equalToNegatedHint(final @Nullable T desired) {
-        return "Actual should not be equal to expected (using subject.equals(expected))";
+        return "Actual should not be equal to expected (using !subject.equals(expected))";
+    }
+
+    static <T> String equalToNegatedExplanation(final @Nullable T desired) {
+        return "Actual is not equal to expected (using !subject.equals(expected))";
+    }
+
+    /**
+     * Creates a condition that always fails, such as a condition that cannot be
+     * checked because one of its arguments is invalid. Negating the condition
+     * (see {@link Condition#negated(String)}) only renames it, so the negation
+     * also fails.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always fails, such as
+     *         {@code Cannot compare to a (null) type}, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always fails.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> fail(final String name, final String reason) {
+        return fixed(name, false, reason);
+    }
+
+    /**
+     * Creates a condition that always passes, such as a condition that has
+     * nothing to check (for example, finding an empty set of elements).
+     * Negating the condition (see {@link Condition#negated(String)}) only
+     * renames it, so the negation also passes.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always passes, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always passes.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> pass(final String name, final String reason) {
+        return fixed(name, true, reason);
+    }
+
+    private static <T> Condition<T> fixed(final String name, final boolean result, final String reason) {
+
+        requireNonNull(name);
+        requireNonNull(reason);
+
+        return subject -> new FixedUnaryExpression<>(name, subject, result, reason);
     }
 
     /**
@@ -425,11 +492,11 @@ public final class Conditions {
     }
 
     static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should be one of " + SequenceDescriber.abbreviate(values);
+        return inline(subject) + " should be one of " + SequenceDescriber.inline(values);
     }
 
     static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return abbreviate(subject) + " should not be one of " + SequenceDescriber.abbreviate(values);
+        return inline(subject) + " should not be one of " + SequenceDescriber.inline(values);
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(
