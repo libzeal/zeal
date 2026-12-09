@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.describe;
 
-import io.github.libzeal.zeal.logic.evaluation.Description;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

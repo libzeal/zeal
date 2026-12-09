@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.describe;
 
-import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
@@ -71,39 +70,7 @@ public final class ValueDescriber {
             default -> o.toString();
         };
 
-        if (text.length() <= CaptureLimits.MAX_LENGTH) {
-            return Description.of(text);
-        }
-
-        final String capped = capped(text);
-
-        final int cappedCount = capped.length() - Truncation.ELLIPSIS.length();
-        final int omitted = text.length() - cappedCount;
-
-        return new Description.Text(capped, omitted);
-    }
-
-    /**
-     * Caps the supplied text at the maximum captured length, protecting against
-     * values with enormous string representations filling memory and output.
-     * Text within the limit is returned unchanged, while longer text is cut,
-     * ending with an ellipsis.
-     *
-     * @param text
-     *         The text to cap.
-     *
-     * @return The supplied text, cut if it is longer than the maximum captured
-     * length.
-     */
-    static String capped(final String text) {
-
-        if (text.length() <= CaptureLimits.MAX_LENGTH) {
-            return text;
-        }
-
-        final int end = CaptureLimits.MAX_LENGTH - Truncation.ELLIPSIS.length();
-
-        return Truncation.cut(text, end) + Truncation.ELLIPSIS;
+        return Description.Text.of(text);
     }
 
     /**

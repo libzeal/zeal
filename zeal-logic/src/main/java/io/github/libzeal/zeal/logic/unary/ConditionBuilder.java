@@ -1,8 +1,9 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.describe.ValueDescriber;
-import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
@@ -52,7 +53,7 @@ import static java.util.Objects.requireNonNull;
  */
 public final class ConditionBuilder<S, O> {
 
-    private static final Description NOT_SET = Description.of("<not set>");
+    private static final Description NOT_SET = Text.of("<not set>");
 
     private final Function<? super S, ? extends O> observe;
     private final Predicate<? super O> condition;
@@ -152,7 +153,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expected(final String expected) {
 
-        this.expected = Description.of(expected);
+        this.expected = Text.of(expected);
 
         return this;
     }
@@ -187,7 +188,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> negatedExpected(final String negatedExpected) {
 
-        this.negatedExpected = Description.of(negatedExpected);
+        this.negatedExpected = Text.of(negatedExpected);
 
         return this;
     }
@@ -205,7 +206,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> actual(final String actual) {
 
-        final Description description = Description.of(actual);
+        final Description description = Text.of(actual);
 
         this.actual = context -> description;
 
@@ -424,7 +425,7 @@ public final class ConditionBuilder<S, O> {
 
         requireNonNull(message);
 
-        return context -> Description.of(message.compute(context));
+        return context -> Text.of(message.compute(context));
     }
 
     /**

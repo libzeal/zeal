@@ -1,4 +1,6 @@
-package io.github.libzeal.zeal.logic.evaluation;
+package io.github.libzeal.zeal.logic.describe;
+
+import io.github.libzeal.zeal.logic.util.Truncation;
 
 import static java.util.Objects.requireNonNull;
 
@@ -14,22 +16,6 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public sealed interface Description permits Description.Text {
-
-    /**
-     * Creates a textual description containing the supplied text in full.
-     *
-     * @param text
-     *         The text of the description.
-     *
-     * @return A textual description containing the supplied text, with nothing
-     * omitted.
-     *
-     * @throws NullPointerException
-     *         The supplied text is {@code null}.
-     */
-    static Text of(final String text) {
-        return new Text(text, 0);
-    }
 
     /**
      * Obtains the plain-text form of the description.
@@ -74,6 +60,33 @@ public sealed interface Description permits Description.Text {
                 throw new IllegalArgumentException(
                         "Omitted characters must not be negative. Was: " + omitted);
             }
+        }
+
+        /**
+         * Creates a textual description of the supplied text. If the supplied
+         * text is longer than the limits defined in {@link CaptureLimits}, it
+         * is truncated and an ellipsis is appended to the end. The number of
+         * truncated characters is recorded in {@link Text#omitted()}.
+         *
+         * @param text
+         *         The text of the description.
+         *
+         * @return A textual description of the supplied text.
+         *
+         * @throws NullPointerException
+         *         The supplied text is {@code null}.
+         */
+        public static Text of(final String text) {
+
+            if (text.length() <= CaptureLimits.MAX_LENGTH) {
+                return new Text(text, 0);
+            }
+
+            final int end = CaptureLimits.MAX_LENGTH - Truncation.ELLIPSIS.length();
+            final String kept = Truncation.cut(text, end);
+            final int omitted = text.length() - kept.length();
+
+            return new Text(kept + Truncation.ELLIPSIS, omitted);
         }
 
         /**

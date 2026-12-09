@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.evaluation.Description;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Context;
@@ -18,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class ObservableUnaryExpressionTest {
 
     private static final String NAME = "someName";
-    private static final Description EXPECTED = Description.of("foo");
-    private static final Function<Context<Object, Object>, Description> ACTUAL = context -> Description.of("bar");
+    private static final Description EXPECTED = Text.of("foo");
+    private static final Function<Context<Object, Object>, Description> ACTUAL = context -> Text.of("bar");
     private static final Hints<Object, Object> HINTS = new Hints<>(
             context -> "hint", context -> "explanation", null, null
     );
@@ -139,9 +140,9 @@ class ObservableUnaryExpressionTest {
                 "abc",
                 new Observation<>(false, String::length, length -> length == 3),
                 new RationaleTemplate<>(
-                        Description.of("length = 3"),
+                        Text.of("length = 3"),
                         null,
-                        context -> Description.of("length = " + context.observed() + ", subject = " + context.subject()),
+                        context -> Text.of("length = " + context.observed() + ", subject = " + context.subject()),
                         new Hints<>(null, context -> "passed: " + context.passed(), null, null)
                 ),
                 false
@@ -170,9 +171,9 @@ class ObservableUnaryExpressionTest {
                         length -> length == 3
                 ),
                 new RationaleTemplate<>(
-                        Description.of("3"),
+                        Text.of("3"),
                         null,
-                        context -> Description.of(String.valueOf(context.observed())),
+                        context -> Text.of(String.valueOf(context.observed())),
                         new Hints<>(null, context -> String.valueOf(context.observed()), null, null)
                 ),
                 false

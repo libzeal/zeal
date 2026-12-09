@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+
 import java.util.Optional;
 
 /**

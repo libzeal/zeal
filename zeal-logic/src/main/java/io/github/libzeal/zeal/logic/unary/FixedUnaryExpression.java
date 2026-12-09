@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.describe.ValueDescriber;
-import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import org.jspecify.annotations.Nullable;
@@ -53,7 +53,7 @@ record FixedUnaryExpression<S>(
     public TerminalEvaluation evaluate() {
 
         final SimpleRationale rationale = new SimpleRationale(
-                Description.of(result ? ALWAYS_PASSES : ALWAYS_FAILS),
+                Text.of(result ? ALWAYS_PASSES : ALWAYS_FAILS),
                 null,
                 ValueDescriber.describe(subject),
                 reason,

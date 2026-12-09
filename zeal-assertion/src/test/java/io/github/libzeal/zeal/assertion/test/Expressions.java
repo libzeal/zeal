@@ -6,9 +6,9 @@ import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
@@ -48,7 +48,7 @@ public class Expressions {
 
         final Expression expression = mock(TerminalExpression.class);
         final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale(Description.of("foo"), null, Description.of("bar"), "baz", null),
+                result, "foo", new SimpleRationale(Text.of("foo"), null, Text.of("bar"), "baz", null),
                 Duration.ZERO
         );
 
@@ -88,7 +88,7 @@ public class Expressions {
 
         final UnaryExpression<Object> expression = expression();
         final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale(Description.of("foo"), null, Description.of("bar"), "baz", null),
+                result, "foo", new SimpleRationale(Text.of("foo"), null, Text.of("bar"), "baz", null),
                 Duration.ZERO
         );
 

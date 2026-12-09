@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -268,7 +269,7 @@ class SimpleRationaleTest {
     void givenNullExpectedDescription_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new SimpleRationale(null, null, Description.of("bar"), null, null)
+                () -> new SimpleRationale(null, null, Text.of("bar"), null, null)
         );
     }
 
@@ -276,7 +277,7 @@ class SimpleRationaleTest {
     void givenNullActualDescription_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new SimpleRationale(Description.of("foo"), null, null, null, null)
+                () -> new SimpleRationale(Text.of("foo"), null, null, null, null)
         );
     }
 }

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.util.StopWatch;
@@ -97,9 +98,9 @@ public record NotExpression(
         final Evaluation wrappedEvaluation = wrapped.evaluate();
         final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
         final Rationale rationale = new SimpleRationale(
-                Description.of(EXPECTED),
-                Description.of(NEGATED_EXPECTED),
-                Description.of(actual),
+                Text.of(EXPECTED),
+                Text.of(NEGATED_EXPECTED),
+                Text.of(actual),
                 null,
                 null
         );

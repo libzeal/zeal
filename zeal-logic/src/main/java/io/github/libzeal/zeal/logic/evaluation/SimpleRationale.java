@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -43,7 +45,7 @@ public final class SimpleRationale implements Rationale {
      *         The actual value.
      */
     public SimpleRationale(final String expected, final String actual) {
-        this(Description.of(expected), null, Description.of(actual), null, null);
+        this(Text.of(expected), null, Text.of(actual), null, null);
     }
 
     /**

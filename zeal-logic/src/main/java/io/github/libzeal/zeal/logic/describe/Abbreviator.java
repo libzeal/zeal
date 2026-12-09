@@ -189,7 +189,7 @@ final class Abbreviator {
             joiner.add(Truncation.ELLIPSIS);
         }
 
-        final String joined = ValueDescriber.capped(joiner.toString());
+        final String joined = Description.Text.of(joiner.toString()).text();
 
         return remaining == 0 ? joined : joined + " " + Truncation.caption(remaining, "more");
     }

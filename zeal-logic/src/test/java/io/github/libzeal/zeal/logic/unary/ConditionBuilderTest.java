@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.evaluation.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
@@ -90,7 +90,19 @@ class ConditionBuilderTest {
                 .bind("foo")
                 .evaluate();
 
-        assertTrue(((Description.Text) evaluation.rationale().expected()).isTruncated());
+        assertTrue(((Text) evaluation.rationale().expected()).isTruncated());
+    }
+
+    @Test
+    void givenAbnormallyLongComputedActual_whenEvaluate_thenOmittedCharactersRecorded() {
+
+        final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
+                .actual(context -> "a".repeat(20_000))
+                .build()
+                .bind("foo")
+                .evaluate();
+
+        assertTrue(((Text) evaluation.rationale().actual()).isTruncated());
     }
 
     @Test

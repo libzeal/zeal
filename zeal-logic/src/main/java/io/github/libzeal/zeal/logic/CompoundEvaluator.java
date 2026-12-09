@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -60,9 +61,9 @@ final class CompoundEvaluator {
         final Duration elapsedTime = stopWatch.stop();
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
-                Description.of(expected),
-                Description.of(negatedExpected),
-                Description.of(formatActual(tally)),
+                Text.of(expected),
+                Text.of(negatedExpected),
+                Text.of(formatActual(tally)),
                 null,
                 null
         );
