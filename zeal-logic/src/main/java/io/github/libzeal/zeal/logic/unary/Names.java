@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.ValueDescriber;
+import io.github.libzeal.zeal.logic.describe.Inline;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -12,7 +12,7 @@ import static java.util.Objects.requireNonNull;
  * A utility class that creates the names of conditions. A name mirrors the
  * method that created the condition: the name of the method, followed by its
  * arguments in brackets, each described using
- * {@link ValueDescriber#inline(Object)}:
+ * {@link Inline#inline(Object)}:
  * <pre>{@code
  * isNull
  * isEqualTo[5]
@@ -84,7 +84,7 @@ public final class Names {
         requireNonNull(method);
 
         return Arrays.stream(arguments)
-                .map(ValueDescriber::inline)
+                .map(Inline::inline)
                 .collect(Collectors.joining(", ", method + "[", "]"));
     }
 }

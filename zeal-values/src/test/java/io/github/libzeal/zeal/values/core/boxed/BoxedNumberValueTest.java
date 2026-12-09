@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.ValueDescriber;
+import io.github.libzeal.zeal.logic.describe.Inline;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
@@ -19,9 +19,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(a)
                 .expression(value -> value.isEqualTo(a))
                 .result(true)
-                .name("isEqualTo[" + ValueDescriber.inline(a) + "]")
-                .expected(ValueDescriber.inline(a))
-                .actual(ValueDescriber.inline(a))
+                .name("isEqualTo[" + Inline.inline(a) + "]")
+                .expected(Inline.inline(a))
+                .actual(Inline.inline(a))
                 .run();
     }
 
@@ -33,9 +33,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(b)
                 .expression(value -> value.isEqualTo(a))
                 .result(false)
-                .name("isEqualTo[" + ValueDescriber.inline(a) + "]")
-                .expected(ValueDescriber.inline(a))
-                .actual(ValueDescriber.inline(b))
+                .name("isEqualTo[" + Inline.inline(a) + "]")
+                .expected(Inline.inline(a))
+                .actual(Inline.inline(b))
                 .run();
     }
 
@@ -48,9 +48,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(a)
                 .expression(value -> value.isNotEqualTo(a))
                 .result(false)
-                .name("isNotEqualTo[" + ValueDescriber.inline(a) + "]")
-                .expected("anything except " + ValueDescriber.inline(a))
-                .actual(ValueDescriber.inline(a))
+                .name("isNotEqualTo[" + Inline.inline(a) + "]")
+                .expected("anything except " + Inline.inline(a))
+                .actual(Inline.inline(a))
                 .run();
     }
 
@@ -62,9 +62,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(b)
                 .expression(value -> value.isNotEqualTo(a))
                 .result(true)
-                .name("isNotEqualTo[" + ValueDescriber.inline(a) + "]")
-                .expected("anything except " + ValueDescriber.inline(a))
-                .actual(ValueDescriber.inline(b))
+                .name("isNotEqualTo[" + Inline.inline(a) + "]")
+                .expected("anything except " + Inline.inline(a))
+                .actual(Inline.inline(b))
                 .run();
     }
 
@@ -78,9 +78,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.isLessThan(zero))
                 .result(false)
-                .name("isLessThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isLessThan[" + Inline.inline(zero) + "]")
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -91,9 +91,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.isLessThan(zero))
                 .result(false)
-                .name("isLessThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isLessThan[" + Inline.inline(zero) + "]")
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -105,9 +105,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.isLessThan(zero))
                 .result(true)
-                .name("isLessThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isLessThan[" + Inline.inline(zero) + "]")
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -121,9 +121,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.lt(zero))
                 .result(false)
-                .name("isLessThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isLessThan[" + Inline.inline(zero) + "]")
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -134,9 +134,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.lt(zero))
                 .result(false)
-                .name("isLessThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isLessThan[" + Inline.inline(zero) + "]")
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -148,9 +148,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.lt(zero))
                 .result(true)
-                .name("isLessThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isLessThan[" + Inline.inline(zero) + "]")
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -164,9 +164,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.isGreaterThan(zero))
                 .result(true)
-                .name("isGreaterThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isGreaterThan[" + Inline.inline(zero) + "]")
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -177,9 +177,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.isGreaterThan(zero))
                 .result(false)
-                .name("isGreaterThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isGreaterThan[" + Inline.inline(zero) + "]")
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -191,9 +191,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.isGreaterThan(zero))
                 .result(false)
-                .name("isGreaterThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isGreaterThan[" + Inline.inline(zero) + "]")
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -207,9 +207,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.gt(zero))
                 .result(true)
-                .name("isGreaterThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isGreaterThan[" + Inline.inline(zero) + "]")
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -220,9 +220,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.gt(zero))
                 .result(false)
-                .name("isGreaterThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isGreaterThan[" + Inline.inline(zero) + "]")
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -234,9 +234,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.gt(zero))
                 .result(false)
-                .name("isGreaterThan[" + ValueDescriber.inline(zero) + "]")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isGreaterThan[" + Inline.inline(zero) + "]")
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -250,9 +250,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.isLessThanOrEqualTo(zero))
                 .result(false)
-                .name("isLessThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isLessThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -263,9 +263,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.isLessThanOrEqualTo(zero))
                 .result(true)
-                .name("isLessThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isLessThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -277,9 +277,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.isLessThanOrEqualTo(zero))
                 .result(true)
-                .name("isLessThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isLessThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -293,9 +293,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.lte(zero))
                 .result(false)
-                .name("isLessThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isLessThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -306,9 +306,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.lte(zero))
                 .result(true)
-                .name("isLessThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isLessThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -320,9 +320,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.lte(zero))
                 .result(true)
-                .name("isLessThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isLessThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -336,9 +336,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.isGreaterThanOrEqualTo(zero))
                 .result(true)
-                .name("isGreaterThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isGreaterThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -349,9 +349,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.isGreaterThanOrEqualTo(zero))
                 .result(true)
-                .name("isGreaterThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isGreaterThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -363,9 +363,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.isGreaterThanOrEqualTo(zero))
                 .result(false)
-                .name("isGreaterThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isGreaterThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -379,9 +379,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(positive)
                 .expression(value -> value.gte(zero))
                 .result(true)
-                .name("isGreaterThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .name("isGreaterThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -392,9 +392,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(zero)
                 .expression(value -> value.gte(zero))
                 .result(true)
-                .name("isGreaterThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .name("isGreaterThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -406,9 +406,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .subject(negative)
                 .expression(value -> value.gte(zero))
                 .result(false)
-                .name("isGreaterThanOrEqualTo[" + ValueDescriber.inline(zero) + "]")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .name("isGreaterThanOrEqualTo[" + Inline.inline(zero) + "]")
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -481,8 +481,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isZero)
                 .result(false)
                 .name("isZero")
-                .expected(ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .expected(Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -494,8 +494,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isZero)
                 .result(true)
                 .name("isZero")
-                .expected(ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .expected(Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -508,8 +508,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isZero)
                 .result(false)
                 .name("isZero")
-                .expected(ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .expected(Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -524,8 +524,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotZero)
                 .result(true)
                 .name("isNotZero")
-                .expected("not[" + ValueDescriber.inline(zero) + "]")
-                .actual(ValueDescriber.inline(positive))
+                .expected("not[" + Inline.inline(zero) + "]")
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -537,8 +537,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotZero)
                 .result(false)
                 .name("isNotZero")
-                .expected("not[" + ValueDescriber.inline(zero) + "]")
-                .actual(ValueDescriber.inline(zero))
+                .expected("not[" + Inline.inline(zero) + "]")
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -551,8 +551,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotZero)
                 .result(true)
                 .name("isNotZero")
-                .expected("not[" + ValueDescriber.inline(zero) + "]")
-                .actual(ValueDescriber.inline(negative))
+                .expected("not[" + Inline.inline(zero) + "]")
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -567,8 +567,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isPositive)
                 .result(true)
                 .name("isPositive")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -580,8 +580,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isPositive)
                 .result(false)
                 .name("isPositive")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -594,8 +594,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isPositive)
                 .result(false)
                 .name("isPositive")
-                .expected("> " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .expected("> " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -610,8 +610,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotPositive)
                 .result(false)
                 .name("isNotPositive")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -623,8 +623,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotPositive)
                 .result(true)
                 .name("isNotPositive")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -637,8 +637,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotPositive)
                 .result(true)
                 .name("isNotPositive")
-                .expected("<= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .expected("<= " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -653,8 +653,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNegative)
                 .result(false)
                 .name("isNegative")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -666,8 +666,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNegative)
                 .result(false)
                 .name("isNegative")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -680,8 +680,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNegative)
                 .result(true)
                 .name("isNegative")
-                .expected("< " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .expected("< " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -696,8 +696,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotNegative)
                 .result(true)
                 .name("isNotNegative")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(positive))
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(positive))
                 .run();
     }
 
@@ -709,8 +709,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotNegative)
                 .result(true)
                 .name("isNotNegative")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(zero))
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -723,8 +723,8 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .expression(BoxedNumberValue::isNotNegative)
                 .result(false)
                 .name("isNotNegative")
-                .expected(">= " + ValueDescriber.inline(zero))
-                .actual(ValueDescriber.inline(negative))
+                .expected(">= " + Inline.inline(zero))
+                .actual(Inline.inline(negative))
                 .run();
     }
 
@@ -739,7 +739,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .result(false)
                 .name("isLessThan[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(ValueDescriber.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -752,7 +752,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .result(false)
                 .name("isGreaterThan[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(ValueDescriber.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -765,7 +765,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .result(false)
                 .name("isLessThanOrEqualTo[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(ValueDescriber.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 
@@ -778,7 +778,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .result(false)
                 .name("isGreaterThanOrEqualTo[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(ValueDescriber.inline(zero))
+                .actual(Inline.inline(zero))
                 .run();
     }
 

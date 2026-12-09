@@ -14,7 +14,7 @@ import org.junit.jupiter.api.TestInstance;
 import java.util.Comparator;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 

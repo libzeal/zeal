@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
-import io.github.libzeal.zeal.logic.describe.SequenceDescriber;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
@@ -14,7 +13,8 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inlineElements;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -482,7 +482,7 @@ public final class Conditions {
     static <T> Hints<T, CompoundEvaluation> oneOfHints(final @Nullable Object subject, final List<?> values) {
 
         final String actual = inline(subject);
-        final String list = SequenceDescriber.inline(values);
+        final String list = inlineElements(values);
 
         return new Hints<>(
                 context -> actual + " is not one of " + list,

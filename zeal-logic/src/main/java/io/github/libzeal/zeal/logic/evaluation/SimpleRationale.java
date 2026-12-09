@@ -45,7 +45,7 @@ public final class SimpleRationale implements Rationale {
      *         The actual value.
      */
     public SimpleRationale(final String expected, final String actual) {
-        this(Text.of(expected), null, Text.of(actual), null, null);
+        this(Text.of(requireNonNull(expected)), null, Text.of(requireNonNull(actual)), null, null);
     }
 
     /**

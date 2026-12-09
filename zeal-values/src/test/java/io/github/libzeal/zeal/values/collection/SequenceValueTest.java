@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

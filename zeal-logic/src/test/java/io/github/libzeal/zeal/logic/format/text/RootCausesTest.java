@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.logic.unary.Condition;
@@ -48,6 +49,43 @@ class RootCausesTest {
         final Cause.Trace trace = traceOf("OPEN", "CLOSED", null, "child");
 
         assertFalse(String.join("\n", RootCauses.of(List.of(trace), CONFIGURATION).lines()).contains("Hint"));
+    }
+
+    @Test
+    void givenSequenceValue_whenLines_thenWrappedBetweenElementsAndRestCounted() {
+
+        final List<String> elements = IntStream.range(0, 300).mapToObj(i -> "element" + i).toList();
+        final Rationale rationale = new SimpleRationale(
+                Description.of(elements), null, Description.Text.of("actual"), null, null
+        );
+        final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
+
+        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
+                .lines(CONFIGURATION, "  ", "  ");
+        final int valueLines = CONFIGURATION.maximumValueLines();
+        final List<String> expected = lines.subList(1, 1 + valueLines);
+        final String caption = lines.get(1 + valueLines);
+
+        assertTrue(expected.getFirst().startsWith("  Expected    : [element0, element1,"), expected.getFirst());
+
+        // Each line breaks between elements, never inside one
+        assertTrue(expected.subList(0, valueLines - 1).stream().allMatch(line -> line.matches(".*element\\d+,")), expected.toString());
+        assertTrue(expected.getLast().matches(".*element\\d+, \\.\\.\\.]"), expected.getLast());
+        assertTrue(caption.matches(" {16}\\(\\+\\d+ more\\)"), caption);
+    }
+
+    @Test
+    void givenMapValue_whenLines_thenEntriesShownInBraces() {
+
+        final Rationale rationale = new SimpleRationale(
+                Description.of(java.util.Map.of("a", 1)), null, Description.Text.of("actual"), null, null
+        );
+        final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
+
+        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
+                .lines(CONFIGURATION, "  ", "  ");
+
+        assertEquals("  Expected    : {a=1}", lines.get(1));
     }
 
     @Test

@@ -48,7 +48,8 @@ public interface Rationale {
      * <p>
      * By default, the text of the expected value is wrapped as
      * {@code not[expected]}, keeping the number of characters left out of the
-     * expected value (if any).
+     * expected value (if any). A sequence or map is wrapped using its
+     * plain-text form.
      *
      * @return A description of the expected value for the evaluation when the
      * evaluation is negated.
@@ -57,6 +58,8 @@ public interface Rationale {
         return switch (expected()) {
             case Description.Text(final String text, final int omitted) ->
                     new Description.Text("not[" + text + "]", omitted);
+            case Description.Sequence sequence -> Description.Text.of("not[" + sequence.text() + "]");
+            case Description.Map map -> Description.Text.of("not[" + map.text() + "]");
         };
     }
 

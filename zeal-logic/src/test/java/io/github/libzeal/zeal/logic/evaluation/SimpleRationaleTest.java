@@ -1,7 +1,10 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
@@ -190,6 +193,16 @@ class SimpleRationaleTest {
         Rationale b = rationale(expected, actual, hint2);
 
         assertNotEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void givenSequenceExpectedWithoutNegatedExpected_whenNegatedExpected_thenTextWrappedInNot() {
+
+        final Rationale rationale = new SimpleRationale(
+                Description.Sequence.of(List.of(1, 2)), null, Text.of("bar"), null, null
+        );
+
+        assertEquals(Text.of("not[[1, 2]]"), rationale.negatedExpected());
     }
 
     @Test

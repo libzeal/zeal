@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.util.Truncation;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,22 +80,79 @@ final class TextLayout {
          * @return The lines with the supplied lead.
          */
         List<String> linesWithLead(final String lead) {
-
-            final String indent = " ".repeat(lead.length());
-            final List<String> led = new ArrayList<>(lines.size() + 1);
-
-            led.add(lead + lines.getFirst());
-
-            for (final String line : lines.subList(1, lines.size())) {
-                led.add(indent + line);
-            }
-
-            if (isTruncated()) {
-                led.add(indent + caption(hiddenCharacters, "character", "characters"));
-            }
-
-            return led;
+            return withLead(
+                    lines,
+                    lead,
+                    isTruncated() ? caption(hiddenCharacters, "character", "characters") : null
+            );
         }
+    }
+
+    /**
+     * The result of wrapping the items of a sequence or map.
+     *
+     * @param lines
+     *         The wrapped lines.
+     * @param hiddenItems
+     *         The number of items that are not shown, either because they were
+     *         left out when the value was captured or because they did not fit
+     *         within the maximum number of lines.
+     *
+     * @see #wrapItems(List, String, String, int, int, int)
+     */
+    record WrappedItems(List<String> lines, int hiddenItems) {
+
+        /**
+         * Creates the result of wrapping items.
+         *
+         * @param lines
+         *         The wrapped lines.
+         * @param hiddenItems
+         *         The number of items that are not shown.
+         *
+         * @throws NullPointerException
+         *         The supplied lines are {@code null} or contain a {@code null}
+         *         line.
+         */
+        WrappedItems {
+            lines = List.copyOf(lines);
+        }
+
+        /**
+         * Obtains the lines with the supplied lead, in the same way as
+         * {@link Wrapped#linesWithLead(String)}, followed by a caption counting
+         * the hidden items (if any), such as {@code (+21 more)}.
+         *
+         * @param lead
+         *         The text that precedes the first line, such as a key.
+         *
+         * @return The lines with the supplied lead.
+         */
+        List<String> linesWithLead(final String lead) {
+            return withLead(lines, lead, hiddenItems > 0 ? caption(hiddenItems, "more") : null);
+        }
+    }
+
+    private static List<String> withLead(
+            final List<String> lines,
+            final String lead,
+            final @Nullable String caption
+    ) {
+
+        final String indent = " ".repeat(lead.length());
+        final List<String> led = new ArrayList<>(lines.size() + 1);
+
+        led.add(lead + lines.getFirst());
+
+        for (final String line : lines.subList(1, lines.size())) {
+            led.add(indent + line);
+        }
+
+        if (caption != null) {
+            led.add(indent + caption);
+        }
+
+        return led;
     }
 
     /**
@@ -285,6 +343,164 @@ final class TextLayout {
 
     private static int skipBreakingSpace(final String text, final int end) {
         return end < text.length() && text.charAt(end) == ' ' ? end + 1 : end;
+    }
+
+    // ---- Items --------------------------------------------------------------
+
+    /**
+     * Wraps the items of a sequence or map, such as the elements of a list,
+     * within the supplied width. Lines break only between items, so that each
+     * item is kept whole, unless a single item is wider than a line by itself,
+     * in which case that item is wrapped like text (see
+     * {@link #wrap(String, int, int)}). The items are separated by commas and
+     * enclosed in the supplied brackets, such as:
+     * <pre>{@code
+     * [Order[id=1, status=OPEN], Order[id=2, status=OPEN],
+     *  Order[id=3, status=CLOSED], ...]
+     * }</pre>
+     * If not every item fits within the maximum number of lines, the last line
+     * ends with an ellipsis and the closing bracket, and the items that are not
+     * shown are counted, along with any items left out when the value was
+     * captured.
+     *
+     * @param items
+     *         The plain-text forms of the items.
+     * @param open
+     *         The opening bracket, such as {@code [}.
+     * @param close
+     *         The closing bracket, such as {@code ]}.
+     * @param omitted
+     *         The number of items left out when the value was captured.
+     * @param width
+     *         The maximum width of each line.
+     * @param maxLines
+     *         The maximum number of lines.
+     *
+     * @return The wrapped items.
+     */
+    static WrappedItems wrapItems(
+            final List<String> items,
+            final String open,
+            final String close,
+            final int omitted,
+            final int width,
+            final int maxLines
+    ) {
+
+        final List<String> pieces = pieces(items, open, close, omitted);
+        final List<String> lines = new ArrayList<>();
+        final String ending = " " + ELLIPSIS + close;
+        String line = "";
+        int lastPieceStart = 0;
+        int placed = 0;
+        boolean isItemCut = false;
+
+        for (final String piece : pieces) {
+
+            final String joined = line.isEmpty() ? piece : line + " " + piece;
+
+            if (joined.length() <= width) {
+                lastPieceStart = line.isEmpty() ? 0 : line.length() + 1;
+                line = joined;
+                placed++;
+                continue;
+            }
+
+            if (!line.isEmpty()) {
+
+                // The current line is the last one allowed, so the remaining
+                // items are not shown
+                if (lines.size() + 1 >= maxLines) {
+                    break;
+                }
+
+                lines.add(line);
+                line = "";
+            }
+
+            if (piece.length() <= width) {
+                lastPieceStart = 0;
+                line = piece;
+                placed++;
+                continue;
+            }
+
+            // An item wider than a line by itself is wrapped like text, and the
+            // lines after it continue from its last line
+            final Wrapped wrapped = wrap(piece, width, maxLines - lines.size());
+
+            lines.addAll(wrapped.lines().subList(0, wrapped.lines().size() - 1));
+            lastPieceStart = 0;
+            line = wrapped.lines().getLast();
+            placed++;
+
+            if (wrapped.isTruncated()) {
+                isItemCut = true;
+                break;
+            }
+        }
+
+        final int shownItems = Math.min(placed, items.size());
+        final boolean isComplete = placed == pieces.size();
+
+        // The last line ends with an ellipsis and the closing bracket, so that
+        // it is clear that items follow. If it does not fit, the last item on
+        // the line is hidden as well.
+        if (!isComplete && !isItemCut) {
+
+            int shown = shownItems;
+
+            if (line.length() + ending.length() > width && lastPieceStart > 0) {
+                line = line.substring(0, lastPieceStart - 1);
+                shown--;
+            }
+
+            line = line.length() + ending.length() <= width ?
+                    line + ending :
+                    cut(line, width - ELLIPSIS.length() - close.length()).stripTrailing() + ELLIPSIS + close;
+
+            lines.add(line);
+
+            return new WrappedItems(lines, items.size() - shown + omitted);
+        }
+
+        lines.add(line);
+
+        return new WrappedItems(lines, items.size() - shownItems + omitted);
+    }
+
+    /**
+     * Joins each item with its separator or bracket, so that lines can only
+     * break between items: {@code [a,}, {@code b,}, {@code c]}.
+     */
+    private static List<String> pieces(
+            final List<String> items,
+            final String open,
+            final String close,
+            final int omitted
+    ) {
+
+        final List<String> all = new ArrayList<>(items.stream().map(TextLayout::escape).toList());
+
+        if (omitted > 0) {
+            all.add(ELLIPSIS);
+        }
+
+        if (all.isEmpty()) {
+            return List.of(open + close);
+        }
+
+        final List<String> pieces = new ArrayList<>(all.size());
+
+        for (int i = 0; i < all.size(); i++) {
+
+            final String prefix = i == 0 ? open : "";
+            final String suffix = i == all.size() - 1 ? close : ",";
+
+            pieces.add(prefix + all.get(i) + suffix);
+        }
+
+        return pieces;
     }
 
     // ---- Cause traces -------------------------------------------------------

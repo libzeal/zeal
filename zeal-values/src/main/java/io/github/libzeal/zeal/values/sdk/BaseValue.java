@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
 import static java.util.Objects.requireNonNull;
 
 /**

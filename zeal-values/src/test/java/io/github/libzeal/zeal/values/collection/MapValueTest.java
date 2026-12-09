@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.collection;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
 
 import java.util.AbstractMap.SimpleEntry;
 import java.util.LinkedHashMap;

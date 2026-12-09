@@ -8,8 +8,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.quote;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 
 /**
  * A set of common conditions for ordered sequences. These condition are used by

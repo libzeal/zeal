@@ -10,15 +10,18 @@ import java.util.StringJoiner;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
+// TODO Review generated documentation
 /**
- * A utility class that abbreviates values. Arrays are abbreviated element by
- * element, showing their first elements followed by a count of the rest, while
- * every other value is described using its own string representation.
- * Collections are not iterated unless they are passed directly to
- * {@link #collection(Collection)}, since iterating may be expensive or have
- * side effects (such as with lazy or single-use collections).
+ * A utility class containing methods that describe values as short strings,
+ * for including inline in the names of expressions and in sentences, such as
+ * hints. Arrays (and collections passed to
+ * {@link #inlineElements(Collection)}) are described element by element,
+ * showing their first elements followed by a count of the rest, while every
+ * other value is described using its own string representation. To describe a
+ * value in a rationale, such as an expected or actual value, use
+ * {@link Description#of(Object)}.
  * <p>
- * Abbreviating only bounds abnormally large values (see {@link CaptureLimits}),
+ * Describing only bounds abnormally large values (see {@link CaptureLimits}),
  * so typical values are described in full. Fitting a value into the available
  * space is left to the evaluation formatters. In practice, this limits the
  * amount of data captured, while the formatter is responsible for limiting the
@@ -27,9 +30,9 @@ import java.util.stream.IntStream;
  * may only show the first 120 since additional characters would go beyond the
  * configured line width.
  * <p>
- * Arrays can be nested within arrays, so abbreviating an array can recurse.
+ * Arrays can be nested within arrays, so describing an array can recurse.
  * Each recursion tracks its depth: how many levels the current value is nested
- * within the value being abbreviated. The value passed to an entry point has a
+ * within the value being described. The value passed to an entry point has a
  * depth of {@code 0}, and each element is one level deeper. For example, in
  * {@code [[1, 2], [3]]}, the outer array has a depth of {@code 0} and the inner
  * arrays have a depth of {@code 1}. Arrays nested beyond a fixed depth are
@@ -37,55 +40,109 @@ import java.util.stream.IntStream;
  * element, for two reasons:
  * <ol>
  *     <li>An array that contains itself cannot recurse indefinitely.</li>
- *     <li>Nested arrays do not multiply the work of abbreviating, since each
+ *     <li>Nested arrays do not multiply the work of describing, since each
  *     level reads up to a fixed number of elements.</li>
  * </ol>
- * The depth is handled entirely within this class, so the public describers
- * only expose methods without a depth.
+ * The depth is handled entirely within this class, so the public methods
+ * do not expose it.
+ *
  *
  * @author Justin Albano
  */
-final class Abbreviator {
+public final class Inline {
 
     private static final String SEPARATOR = ", ";
 
-    private Abbreviator() {
+    private Inline() {
     }
 
     /**
-     * Abbreviates a value as a single string (see
-     * {@link ValueDescriber#inline(Object)}). An array is abbreviated element
-     * by element (see {@link SequenceDescriber}), while any other value is
-     * described using its own string representation.
+     * Describes an object as a string, suitable for including inline in a name
+     * or a sentence, such as a hint. Arrays are described element by element,
+     * showing their first elements followed by a count of the remaining
+     * elements, which keeps large arrays from overwhelming a name:
+     * <pre>{@code
+     * [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...] (+90 more)
+     * }</pre>
+     * Any other object is described using its own string representation.
+     * {@link Collection}s are not iterated, since iterating may be expensive or
+     * have side effects. To describe each element of a collection, use
+     * {@link #inlineElements(Collection)}.
      *
      * @param o
-     *         The value to abbreviate.
+     *         The object to describe.
      *
-     * @return The abbreviated value (as a string).
+     * @return The described object (as a string).
      */
-    static String value(final @Nullable Object o) {
+    public static String inline(@Nullable Object o) {
         return value(o, 0);
     }
 
     /**
-     * Abbreviates the elements of a collection as a list (see
-     * {@link SequenceDescriber#inline(Collection)}). Unlike
-     * {@link #value(Object)}, this iterates the supplied collection.
+     * Describes the elements of a collection as a list. The first elements are
+     * included, each described using {@link #inline(Object)}, followed by a
+     * count of the remaining elements:
+     * <pre>{@code
+     * [OPEN, PENDING]
+     * [1, 2, 3, 4, ...] (+40 more)
+     * }</pre>
+     * Unlike {@link #inline(Object)}, this method iterates the supplied
+     * collection, so it should only be used for collections that are safe to
+     * iterate (avoid use with single-use iterators and collections).
      *
      * @param elements
-     *         The elements to abbreviate.
+     *         The elements to describe.
      *
-     * @return The abbreviated elements (as a string).
+     * @return The described elements (as a string).
      *
      * @throws NullPointerException
      *         The supplied collection is {@code null}.
      */
-    static String collection(final Collection<?> elements) {
+    public static String inlineElements(final Collection<?> elements) {
         return join(elements.iterator(), elements.size(), 0);
     }
 
     /**
-     * Abbreviates a value at the supplied depth. Arrays within the maximum
+     * Describes a map entry as a string, suitable for including in a name or
+     * hint. The key and value are each described using
+     * {@link #inline(Object)}:
+     * <pre>{@code
+     * entry[order=Order[id=2, status=OPEN]]
+     * }</pre>
+     *
+     * @param key
+     *         The key of the entry.
+     * @param value
+     *         The value of the entry.
+     *
+     * @return The described entry (as a string).
+     */
+    public static String inlineEntry(
+            final @Nullable Object key,
+            final @Nullable Object value
+    ) {
+        return "entry[" + inline(key) + "=" + inline(value) + "]";
+    }
+
+    /**
+     * Describes an object as a string in single quotes, suitable for including
+     * a value in a sentence, such as a hint:
+     * <pre>{@code
+     * Key 'id' maps to 'OPEN'
+     * }</pre>
+     * The object is described using {@link #inline(Object)}.
+     *
+     * @param o
+     *         The object to format.
+     *
+     * @return The described object in single quotes (as a string).
+     */
+    public static String quote(@Nullable Object o) {
+        return "'" + inline(o) + "'";
+    }
+
+    /**
+     * Describes a value at the supplied depth. Arrays within the maximum
      * depth are abbreviated element by element, while any other value (or an
      * array beyond the maximum depth) is described using its own string
      * representation.
@@ -101,7 +158,7 @@ final class Abbreviator {
     private static String value(final @Nullable Object o, final int depth) {
 
         if (depth >= CaptureLimits.MAX_DEPTH) {
-            return ValueDescriber.stringify(o);
+            return Description.Text.of(o).text();
         }
 
         return switch (o) {
@@ -115,12 +172,12 @@ final class Abbreviator {
             case byte[] a -> array(a.length, i -> a[i], depth);
             case char[] a -> array(a.length, i -> a[i], depth);
             case boolean[] a -> array(a.length, i -> a[i], depth);
-            case null, default -> ValueDescriber.stringify(o);
+            case null, default -> Description.Text.of(o).text();
         };
     }
 
     /**
-     * Abbreviates the elements of a primitive array, which are read lazily
+     * Describes the elements of a primitive array, which are read lazily
      * through the supplied function. Each element is boxed only when it is
      * read.
      *

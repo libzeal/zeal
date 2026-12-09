@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.ValueDescriber;
+import io.github.libzeal.zeal.logic.describe.Inline;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -45,7 +45,7 @@ class NamesTest {
 
         final String argument = "x".repeat(10_000);
 
-        assertEquals("isEqualTo[" + ValueDescriber.inline(argument) + "]", Names.of("isEqualTo", argument));
+        assertEquals("isEqualTo[" + Inline.inline(argument) + "]", Names.of("isEqualTo", argument));
     }
 
     @Test

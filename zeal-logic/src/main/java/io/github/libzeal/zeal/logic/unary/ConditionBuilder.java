@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
-import io.github.libzeal.zeal.logic.describe.ValueDescriber;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
@@ -22,7 +21,7 @@ import static java.util.Objects.requireNonNull;
  *     written by the author of the condition and shown as is.</li>
  *     <li>Values, such as {@link #expectedValue(Object)} and
  *     {@link #actualValue(Value)}, are captured from the evaluation and
- *     described by the builder (see {@link ValueDescriber#describe(Object)}).
+ *     described by the builder (see {@link Description#of(Object)}).
  *     </li>
  * </ul>
  * Text that depends on the evaluation, such as a hint that lists the missing
@@ -61,7 +60,7 @@ public final class ConditionBuilder<S, O> {
     private String name = Expression.DEFAULT_NAME;
     private Description expected = NOT_SET;
     private @Nullable Description negatedExpected = null;
-    private Function<Context<S, O>, Description> actual = context -> ValueDescriber.describe(context.observed());
+    private Function<Context<S, O>, Description> actual = context -> Description.of(context.observed());
     private @Nullable Message<S, O> hint = null;
     private @Nullable Message<S, O> explanation = null;
     private @Nullable Message<S, O> negatedHint = null;
@@ -153,14 +152,14 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expected(final String expected) {
 
-        this.expected = Text.of(expected);
+        this.expected = Text.of(requireNonNull(expected));
 
         return this;
     }
 
     /**
      * Sets the expected value to a captured value, which is described using
-     * {@link ValueDescriber#describe(Object)}.
+     * {@link Description#of(Object)}.
      *
      * @param expected
      *         The expected value.
@@ -169,7 +168,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expectedValue(final @Nullable Object expected) {
 
-        this.expected = ValueDescriber.describe(expected);
+        this.expected = Description.of(expected);
 
         return this;
     }
@@ -188,7 +187,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> negatedExpected(final String negatedExpected) {
 
-        this.negatedExpected = Text.of(negatedExpected);
+        this.negatedExpected = Text.of(requireNonNull(negatedExpected));
 
         return this;
     }
@@ -206,7 +205,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> actual(final String actual) {
 
-        final Description description = Text.of(actual);
+        final Description description = Text.of(requireNonNull(actual));
 
         this.actual = context -> description;
 
@@ -234,7 +233,7 @@ public final class ConditionBuilder<S, O> {
 
     /**
      * Sets the actual value to a value captured from the evaluation, which is
-     * described using {@link ValueDescriber#describe(Object)}. If no actual
+     * described using {@link Description#of(Object)}. If no actual
      * value is set, the observed value is used.
      *
      * @param actual
@@ -254,7 +253,7 @@ public final class ConditionBuilder<S, O> {
 
             final Object value = actual.compute(context);
 
-            return ValueDescriber.describe(value);
+            return Description.of(value);
         };
 
         return this;
@@ -425,7 +424,7 @@ public final class ConditionBuilder<S, O> {
 
         requireNonNull(message);
 
-        return context -> Text.of(message.compute(context));
+        return context -> Text.of(requireNonNull(message.compute(context)));
     }
 
     /**

@@ -345,7 +345,44 @@ final class RootCauses implements Section {
 
                     yield withOmitted.linesWithLead(prefix + field(key));
                 }
+                case Description.Sequence sequence -> wrapItems(
+                        configuration,
+                        prefix,
+                        key,
+                        sequence.elements().stream().map(Description::text).toList(),
+                        "[",
+                        "]",
+                        sequence.omitted()
+                );
+                case Description.Map map -> wrapItems(
+                        configuration,
+                        prefix,
+                        key,
+                        map.entries().stream().map(Description.Map.Entry::text).toList(),
+                        "{",
+                        "}",
+                        map.omitted()
+                );
             };
+        }
+
+        private static List<String> wrapItems(
+                final RootCausesConfiguration configuration,
+                final String prefix,
+                final String key,
+                final List<String> items,
+                final String open,
+                final String close,
+                final int omitted
+        ) {
+            return TextLayout.wrapItems(
+                    items,
+                    open,
+                    close,
+                    omitted,
+                    configuration.maximumValueWidth(),
+                    configuration.maximumValueLines()
+            ).linesWithLead(prefix + field(key));
         }
 
         private static List<String> wrap(

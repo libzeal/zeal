@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.LongPredicate;
 import java.util.function.ToLongBiFunction;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.quote;
+import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 import static java.util.Objects.requireNonNull;
 
 /**

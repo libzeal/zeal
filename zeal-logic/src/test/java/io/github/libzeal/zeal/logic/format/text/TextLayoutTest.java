@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.format.text.TextLayout.Wrapped;
+import io.github.libzeal.zeal.logic.format.text.TextLayout.WrappedItems;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -138,6 +139,88 @@ class TextLayoutTest {
     @Test
     void givenEmptyLead_whenLinesWithLead_thenLinesUnchanged() {
         assertEquals(List.of("abc", "def"), new Wrapped(List.of("abc", "def"), 0).linesWithLead(""));
+    }
+
+    // ------------------------------------------------------------------------
+    // TextLayout#wrapItems
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenItemsThatFit_whenWrapItems_thenSingleLine() {
+        assertEquals(
+                new WrappedItems(List.of("[a, b, c]"), 0),
+                TextLayout.wrapItems(List.of("a", "b", "c"), "[", "]", 0, 20, 5)
+        );
+    }
+
+    @Test
+    void givenNoItems_whenWrapItems_thenEmptyBrackets() {
+        assertEquals(new WrappedItems(List.of("{}"), 0), TextLayout.wrapItems(List.of(), "{", "}", 0, 20, 5));
+    }
+
+    @Test
+    void givenItemsWiderThanLine_whenWrapItems_thenBrokenBetweenItems() {
+        assertEquals(
+                new WrappedItems(List.of("[aaa, bbb,", "ccc, ddd]"), 0),
+                TextLayout.wrapItems(List.of("aaa", "bbb", "ccc", "ddd"), "[", "]", 0, 10, 5)
+        );
+    }
+
+    @Test
+    void givenOmittedItems_whenWrapItems_thenEllipsisShownAndOmittedCounted() {
+        assertEquals(
+                new WrappedItems(List.of("[a, b, ...]"), 7),
+                TextLayout.wrapItems(List.of("a", "b"), "[", "]", 7, 20, 5)
+        );
+    }
+
+    @Test
+    void givenMoreItemsThanLines_whenWrapItems_thenLastLineEndsWithEllipsisAndRestCounted() {
+        assertEquals(
+                new WrappedItems(List.of("[aaa, bbb,", "ccc, ...]"), 2),
+                TextLayout.wrapItems(List.of("aaa", "bbb", "ccc", "ddd", "eee"), "[", "]", 0, 10, 2)
+        );
+    }
+
+    @Test
+    void givenEllipsisDoesNotFitOnLastLine_whenWrapItems_thenLastItemOnLineHidden() {
+        assertEquals(
+                new WrappedItems(List.of("[aaa, ...]"), 4),
+                TextLayout.wrapItems(List.of("aaa", "bbbb", "cc", "dd", "ee"), "[", "]", 0, 10, 1)
+        );
+    }
+
+    @Test
+    void givenItemWiderThanLine_whenWrapItems_thenItemWrappedAndFollowingItemsContinue() {
+        assertEquals(
+                new WrappedItems(List.of("[a,", "bbbbbbbbbb", "bb, c]"), 0),
+                TextLayout.wrapItems(List.of("a", "b".repeat(12), "c"), "[", "]", 0, 10, 5)
+        );
+    }
+
+    @Test
+    void givenItemWithNewline_whenWrapItems_thenEscaped() {
+        assertEquals(
+                new WrappedItems(List.of("[a\\nb]"), 0),
+                TextLayout.wrapItems(List.of("a\nb"), "[", "]", 0, 20, 5)
+        );
+    }
+
+    // ------------------------------------------------------------------------
+    // TextLayout.WrappedItems#linesWithLead
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenHiddenItems_whenLinesWithLead_thenCaptionCountsItems() {
+        assertEquals(
+                List.of("Key : [a, ...]", "      (+3 more)"),
+                new WrappedItems(List.of("[a, ...]"), 3).linesWithLead("Key : ")
+        );
+    }
+
+    @Test
+    void givenNoHiddenItems_whenLinesWithLead_thenNoCaption() {
+        assertEquals(List.of("Key : [a]"), new WrappedItems(List.of("[a]"), 0).linesWithLead("Key : "));
     }
 
     // ------------------------------------------------------------------------

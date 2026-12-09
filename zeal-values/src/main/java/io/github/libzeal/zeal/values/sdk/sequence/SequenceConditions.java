@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.logic.describe.SequenceDescriber;
 import io.github.libzeal.zeal.logic.unary.*;
 import org.jspecify.annotations.Nullable;
 
@@ -9,7 +8,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inlineElements;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -123,7 +123,7 @@ public final class SequenceConditions {
                 .negatedExpected(noneFound)
                 .actual(context -> context.passed() ? someFound : noneFound)
                 .hint(noneFound)
-                .explanation(context -> someFound + ": " + SequenceDescriber.inline(context.observed()))
+                .explanation(context -> someFound + ": " + inlineElements(context.observed()))
                 .build();
     }
 
@@ -133,7 +133,7 @@ public final class SequenceConditions {
                 .filter(d -> !found.contains(d))
                 .toList();
 
-        return SequenceDescriber.inline(missing);
+        return inlineElements(missing);
     }
 
     /**

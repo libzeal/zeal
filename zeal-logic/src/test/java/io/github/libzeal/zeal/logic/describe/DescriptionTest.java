@@ -1,11 +1,21 @@
 package io.github.libzeal.zeal.logic.describe;
 
+import io.github.libzeal.zeal.logic.describe.Description.Sequence;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class DescriptionTest {
+
+    // ------------------------------------------------------------------------
+    // Description.Text
+    // ------------------------------------------------------------------------
 
     @Test
     void givenText_whenOf_thenWholeTextWithNothingOmitted() {
@@ -31,13 +41,255 @@ class DescriptionTest {
         assertTrue(description.isTruncated());
     }
 
-    @Test
-    void givenNullText_whenOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Text.of(null));
-    }
 
     @Test
     void givenNegativeOmitted_whenConstructed_thenExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> new Text("a", -1));
+    }
+
+    // ------------------------------------------------------------------------
+    // Description.Sequence
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenCollection_whenSequenceOf_thenEachElementDescribed() {
+        assertEquals(
+                new Sequence(List.of(Text.of("a"), Text.of("b")), 0),
+                Sequence.of(List.of("a", "b"))
+        );
+    }
+
+    @Test
+    void givenNullElement_whenSequenceOf_thenNullPlaceholderDescribed() {
+        assertEquals("[a, (null)]", Sequence.of(Arrays.asList("a", null)).text());
+    }
+
+    @Test
+    void givenEmptyCollection_whenText_thenEmptyBrackets() {
+        assertEquals("[]", Sequence.of(List.of()).text());
+    }
+
+    @Test
+    void givenNestedCollection_whenSequenceOf_thenNestedSequenceDescribed() {
+
+        final Sequence sequence = Sequence.of(List.of(List.of(1, 2), List.of(3)));
+
+        assertInstanceOf(Sequence.class, sequence.elements().getFirst());
+        assertEquals("[[1, 2], [3]]", sequence.text());
+    }
+
+    @Test
+    void givenOmittedElements_whenText_thenEllipsisAndCountAppended() {
+        assertEquals("[a, b, ...] (+3 more)", new Sequence(List.of(Text.of("a"), Text.of("b")), 3).text());
+    }
+
+    @Test
+    void givenOmittedElements_whenIsTruncated_thenTrue() {
+        assertTrue(new Sequence(List.of(Text.of("a")), 1).isTruncated());
+        assertFalse(new Sequence(List.of(Text.of("a")), 0).isTruncated());
+    }
+
+    @Test
+    void givenNegativeOmittedElements_whenSequenceConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Sequence(List.of(), -1));
+    }
+
+    @Test
+    void givenNullCollection_whenSequenceOf_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Sequence.of(null));
+    }
+
+    // ------------------------------------------------------------------------
+    // Description.Map
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenMap_whenMapOf_thenEachEntryDescribed() {
+
+        final java.util.Map<String, Integer> map = new LinkedHashMap<>();
+        map.put("a", 1);
+        map.put("b", 2);
+
+        assertEquals(
+                new Description.Map(
+                        List.of(
+                                new Description.Map.Entry(Text.of("a"), Text.of("1")),
+                                new Description.Map.Entry(Text.of("b"), Text.of("2"))
+                        ),
+                        0
+                ),
+                Description.Map.of(map)
+        );
+    }
+
+    @Test
+    void givenMap_whenText_thenEntriesInBraces() {
+
+        final java.util.Map<String, List<Integer>> map = new LinkedHashMap<>();
+        map.put("a", List.of(1, 2));
+        map.put("b", List.of());
+
+        assertEquals("{a=[1, 2], b=[]}", Description.Map.of(map).text());
+    }
+
+    @Test
+    void givenOmittedEntries_whenText_thenEllipsisAndCountAppended() {
+
+        final Description.Map map = new Description.Map(
+                List.of(new Description.Map.Entry(Text.of("a"), Text.of("1"))),
+                4
+        );
+
+        assertEquals("{a=1, ...} (+4 more)", map.text());
+        assertTrue(map.isTruncated());
+    }
+
+    @Test
+    void givenNegativeOmittedEntries_whenMapConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Description.Map(List.of(), -1));
+    }
+
+    @Test
+    void givenNullKey_whenEntryConstructed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Description.Map.Entry(null, Text.of("1")));
+    }
+
+    // ------------------------------------------------------------------------
+    // Description.Text#of
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNull_whenTextOf_thenNullPlaceholderReturned() {
+        assertEquals("(null)", Text.of(null).text());
+    }
+
+    @Test
+    void givenObject_whenTextOf_thenToStringReturned() {
+        assertEquals("foo", Text.of("foo").text());
+    }
+
+    @Test
+    void givenObjectArray_whenTextOf_thenElementsReturned() {
+        assertEquals("[foo, null]", Text.of(new String[]{"foo", null}).text());
+    }
+
+    @Test
+    void givenEmptyArray_whenTextOf_thenEmptyBracketsReturned() {
+        assertEquals("[]", Text.of(new String[0]).text());
+    }
+
+    @Test
+    void givenPrimitiveArray_whenTextOf_thenElementsReturned() {
+        assertEquals("[1, 2]", Text.of(new int[]{1, 2}).text());
+        assertEquals("[true, false]", Text.of(new boolean[]{true, false}).text());
+        assertEquals("[a, b]", Text.of(new char[]{'a', 'b'}).text());
+    }
+
+    @Test
+    void givenNestedArray_whenTextOf_thenNestedElementsReturned() {
+        assertEquals("[[1], [2, 3]]", Text.of(new int[][]{{1}, {2, 3}}).text());
+        assertEquals("[[a], [b]]", Text.of(new Object[]{new String[]{"a"}, new String[]{"b"}}).text());
+    }
+
+    @Test
+    void givenVeryLongValue_whenTextOf_thenCappedWithEllipsis() {
+
+        final String result = Text.of("a".repeat(20_000)).text();
+
+        assertEquals(10_000, result.length());
+        assertTrue(result.endsWith("a..."));
+    }
+
+    @Test
+    void givenValueWithNewline_whenTextOf_thenNewlineKept() {
+        assertEquals("a\nb", Text.of("a\nb").text());
+    }
+
+    // ------------------------------------------------------------------------
+    // Description#of
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenValue_whenOf_thenWholeTextWithNothingOmitted() {
+        assertEquals(new Text("OPEN", 0), Description.of("OPEN"));
+    }
+
+    @Test
+    void givenCollection_whenOf_thenSequenceReturned() {
+        assertEquals(Description.Sequence.of(List.of(1, 2)), Description.of(List.of(1, 2)));
+    }
+
+    @Test
+    void givenPrimitiveArray_whenOf_thenSequenceReturned() {
+        assertEquals(Description.Sequence.of(List.of(1, 2)), Description.of(new int[]{1, 2}));
+    }
+
+    @Test
+    void givenObjectArray_whenOf_thenSequenceReturned() {
+        assertEquals(Description.Sequence.of(List.of("a", "b")), Description.of(new String[]{"a", "b"}));
+    }
+
+    @Test
+    void givenMap_whenOf_thenMapReturned() {
+        assertEquals(Description.Map.of(java.util.Map.of("a", 1)), Description.of(java.util.Map.of("a", 1)));
+    }
+
+    @Test
+    void givenNestingBeyondMaximumDepth_whenOf_thenDeepestDescribedAsText() {
+
+        final Object nested = List.of(List.of(List.of(List.of(1))));
+
+        final Description.Sequence first = (Description.Sequence) Description.of(nested);
+        final Description.Sequence second = (Description.Sequence) first.elements().getFirst();
+        final Description.Sequence third = (Description.Sequence) second.elements().getFirst();
+
+        assertEquals(new Text("[1]", 0), third.elements().getFirst());
+    }
+
+    @Test
+    void givenMoreElementsThanMaximum_whenOf_thenRemainingElementsCounted() {
+
+        final List<Integer> elements = IntStream.range(0, 2_500).boxed().toList();
+
+        final Description.Sequence sequence = (Description.Sequence) Description.of(elements);
+
+        assertEquals(CaptureLimits.MAX_SEQUENCE_ELEMENTS, sequence.elements().size());
+        assertEquals(2_500 - CaptureLimits.MAX_SEQUENCE_ELEMENTS, sequence.omitted());
+    }
+
+    @Test
+    void givenElementsReachingMaximumLength_whenOf_thenRemainingElementsCounted() {
+
+        final List<String> elements = IntStream.range(0, 30).mapToObj(i -> "x".repeat(1_000)).toList();
+
+        final Description.Sequence sequence = (Description.Sequence) Description.of(elements);
+
+        assertEquals(CaptureLimits.MAX_LENGTH / 1_000, sequence.elements().size());
+        assertEquals(30 - CaptureLimits.MAX_LENGTH / 1_000, sequence.omitted());
+    }
+
+    @Test
+    void givenSingleElementOverMaximumLength_whenOf_thenElementStillDescribed() {
+
+        final Description.Sequence sequence = (Description.Sequence) Description.of(List.of("x".repeat(20_000), "y"));
+
+        assertEquals(1, sequence.elements().size());
+        assertTrue(((Text) sequence.elements().getFirst()).isTruncated());
+        assertEquals(1, sequence.omitted());
+    }
+
+    @Test
+    void givenCollection_whenTextOf_thenOwnStringRepresentationUsed() {
+        assertEquals("[a, null]", Text.of(java.util.Arrays.asList("a", null)).text());
+    }
+
+    @Test
+    void givenVeryLongValue_whenOf_thenCappedAndOmittedCharactersCounted() {
+
+        final Text description = (Text) Description.of("a".repeat(20_000));
+
+        assertEquals(10_000, description.text().length());
+        assertTrue(description.text().endsWith("a..."));
+        assertEquals(20_000 - 9_997, description.omitted());
     }
 }

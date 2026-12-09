@@ -106,6 +106,17 @@ class ConditionBuilderTest {
     }
 
     @Test
+    void givenComputedActualReturningNull_whenEvaluate_thenExceptionThrown() {
+
+        final Expression expression = ConditionBuilder.of((String s) -> true)
+                .actual(context -> null)
+                .build()
+                .bind("foo");
+
+        assertThrows(NullPointerException.class, expression::evaluate);
+    }
+
+    @Test
     void givenActualValue_whenEvaluate_thenActualIsDescribed() {
 
         final Evaluation evaluation = ConditionBuilder.of((String s) -> true)

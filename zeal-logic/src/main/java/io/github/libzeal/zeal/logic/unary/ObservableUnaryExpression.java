@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.ValueDescriber;
+import io.github.libzeal.zeal.logic.describe.Inline;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
@@ -269,7 +269,7 @@ public record ObservableUnaryExpression<S, O>(
             return new SimpleRationale(
                     expected,
                     negatedExpected,
-                    ValueDescriber.describe(null),
+                    Description.of(null),
                     null,
                     null
             );
@@ -325,7 +325,7 @@ public record ObservableUnaryExpression<S, O>(
      * A value, such as the actual value of a rationale, that is computed from
      * the context of an evaluation. Unlike a {@link Message}, which computes
      * text that is shown as is, a value is described automatically using
-     * {@link ValueDescriber}.
+     * {@link Inline}.
      *
      * @param <S>
      *         The type of the subject.

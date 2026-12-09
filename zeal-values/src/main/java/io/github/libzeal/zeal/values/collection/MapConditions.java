@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.describe.SequenceDescriber;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
@@ -20,9 +19,10 @@ import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.MapDescriber.inlineEntry;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.inline;
-import static io.github.libzeal.zeal.logic.describe.ValueDescriber.quote;
+import static io.github.libzeal.zeal.logic.describe.Inline.inline;
+import static io.github.libzeal.zeal.logic.describe.Inline.inlineElements;
+import static io.github.libzeal.zeal.logic.describe.Inline.inlineEntry;
+import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 
 final class MapConditions {
 
@@ -153,7 +153,7 @@ final class MapConditions {
                 .expected(allFound)
                 .negatedExpected(someNotFound)
                 .actual(context -> context.passed() ? allFound : someNotFound)
-                .hint(context -> notFound + SequenceDescriber.inline(context.observed()))
+                .hint(context -> notFound + inlineElements(context.observed()))
                 .explanation(allFound)
                 .build();
     }
@@ -181,7 +181,7 @@ final class MapConditions {
                 .negatedExpected(noneFound)
                 .actual(context -> context.passed() ? someFound : noneFound)
                 .hint(noneFound)
-                .explanation(context -> found + SequenceDescriber.inline(context.observed()))
+                .explanation(context -> found + inlineElements(context.observed()))
                 .build();
     }
 
@@ -302,10 +302,10 @@ final class MapConditions {
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
                 .name(Names.of("hasKeysExactly"))
-                .expected("keys = " + SequenceDescriber.inline(distinct))
-                .actual(context -> "keys = " + SequenceDescriber.inline(context.observed().actual()))
-                .hint(context -> "Desired keys not found: " + SequenceDescriber.inline(context.observed().notFound())
-                        + ", unexpected keys: " + SequenceDescriber.inline(context.observed().unexpected()))
+                .expected("keys = " + inlineElements(distinct))
+                .actual(context -> "keys = " + inlineElements(context.observed().actual()))
+                .hint(context -> "Desired keys not found: " + inlineElements(context.observed().notFound())
+                        + ", unexpected keys: " + inlineElements(context.observed().unexpected()))
                 .explanation("Subject has exactly the desired keys")
                 .build();
     }
