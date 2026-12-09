@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
 import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
 import io.github.libzeal.zeal.logic.format.text.Tree.Entry;
 import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 
@@ -24,6 +25,10 @@ import java.util.*;
  * total number of lines, and the depth below which only marked evaluations are
  * expanded. Each run of collapsed siblings is replaced by a single line
  * counting them.
+ * <p>
+ * The tree is never walked below its maximum depth. A path to a root cause
+ * that goes deeper has its middle left out, replaced by a single line counting
+ * the levels left out, followed by the root cause itself.
  * <p>
  * This class is stateless and designed to be reused if desired.
  *
@@ -53,7 +58,7 @@ final class TreePlanner {
             final TreeConfiguration configuration
     ) {
 
-        final Context context = new Context(configuration);
+        final Context context = new Context(configuration, traces);
 
         mark(context, root, traces);
         addEvaluation(context, root, root.name(), 0);
@@ -116,8 +121,77 @@ final class TreePlanner {
         ));
 
         if (evaluation instanceof final CompoundEvaluation compound) {
-            addChildren(context, compound, depth);
+            if (depth < context.configuration.maximumDepth()) {
+                addChildren(context, compound, depth);
+            }
+            else {
+                addBelowMaximumDepth(context, compound, depth);
+            }
         }
+    }
+
+    /**
+     * Adds what is below a compound evaluation at the maximum depth, without
+     * walking any deeper. Each root cause below the compound is shown at its
+     * own depth, preceded by a count of the levels left out between the
+     * compound and the root cause, so that root causes are never hidden. If no
+     * root cause is below the compound, its children are only counted.
+     */
+    private static void addBelowMaximumDepth(
+            final Context context,
+            final CompoundEvaluation compound,
+            final int depth
+    ) {
+
+        final Set<Evaluation> shown = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        for (final Cause.Trace trace : context.traces) {
+
+            final int index = indexOf(trace.evaluations(), compound);
+            final Evaluation rootCause = trace.rootCause();
+
+            if (index < 0 || rootCause == compound || !shown.add(rootCause)) {
+                continue;
+            }
+
+            final int levels = trace.evaluations().size() - index - 2;
+
+            if (levels > 0) {
+                context.add(new Elided(depth + 1, levels));
+            }
+
+            context.add(new Completed(
+                    depth + 1 + levels,
+                    rootCause.isTrue(),
+                    rootCause.name(),
+                    rootCause.duration(),
+                    context.markers.get(rootCause)
+            ));
+        }
+
+        if (shown.isEmpty()) {
+
+            Collapsed collapsed = Collapsed.none(depth + 1);
+
+            for (final SkippableEvaluation child : compound.children()) {
+                collapsed = withChild(collapsed, child);
+            }
+
+            context.addCollapsed(collapsed);
+        }
+    }
+
+    // Finds the evaluation by identity, rather than equals(), for the same
+    // reason that the markers are keyed by identity (see Context)
+    private static int indexOf(final List<Evaluation> evaluations, final Evaluation evaluation) {
+
+        for (int i = 0; i < evaluations.size(); i++) {
+            if (evaluations.get(i) == evaluation) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static void addChildren(
@@ -183,7 +257,8 @@ final class TreePlanner {
 
             final List<Expression> children = compound.children();
             final List<String> childNames = DisplayNames.ofChildren(compound);
-            final boolean expands = depth < context.configuration.maximumIndentDepth();
+            final boolean expands = depth < context.configuration.maximumIndentDepth()
+                    && depth < context.configuration.maximumDepth();
             Collapsed collapsed = Collapsed.none(depth + 1);
             int shown = 0;
 
@@ -222,10 +297,12 @@ final class TreePlanner {
         private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
         private final List<Entry> entries = new ArrayList<>();
         private final TreeConfiguration configuration;
+        private final List<Cause.Trace> traces;
         private int remainingLines;
 
-        private Context(final TreeConfiguration configuration) {
+        private Context(final TreeConfiguration configuration, final List<Cause.Trace> traces) {
             this.configuration = configuration;
+            this.traces = traces;
             this.remainingLines = configuration.maximumLines();
         }
 

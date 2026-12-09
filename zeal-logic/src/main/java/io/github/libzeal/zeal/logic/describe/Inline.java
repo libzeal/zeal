@@ -10,16 +10,14 @@ import java.util.StringJoiner;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
-// TODO Review generated documentation
 /**
- * A utility class containing methods that describe values as short strings,
- * for including inline in the names of expressions and in sentences, such as
- * hints. Arrays (and collections passed to
- * {@link #inlineElements(Collection)}) are described element by element,
- * showing their first elements followed by a count of the rest, while every
- * other value is described using its own string representation. To describe a
- * value in a rationale, such as an expected or actual value, use
- * {@link Description#of(Object)}.
+ * A utility class containing methods that describe values as short strings, for
+ * including inline in the names of expressions and in sentences, such as hints.
+ * Arrays (and collections passed to {@link #inlineElements(Collection)}) are
+ * described element by element, showing their first elements followed by a
+ * count of the rest, while every other value is described using its own string
+ * representation. To describe a value in a rationale, such as an expected or
+ * actual value, use {@link Description#of(Object)}.
  * <p>
  * Describing only bounds abnormally large values (see {@link CaptureLimits}),
  * so typical values are described in full. Fitting a value into the available
@@ -30,8 +28,8 @@ import java.util.stream.IntStream;
  * may only show the first 120 since additional characters would go beyond the
  * configured line width.
  * <p>
- * Arrays can be nested within arrays, so describing an array can recurse.
- * Each recursion tracks its depth: how many levels the current value is nested
+ * Arrays can be nested within arrays, so describing an array can recurse. Each
+ * recursion tracks its depth: how many levels the current value is nested
  * within the value being described. The value passed to an entry point has a
  * depth of {@code 0}, and each element is one level deeper. For example, in
  * {@code [[1, 2], [3]]}, the outer array has a depth of {@code 0} and the inner
@@ -45,7 +43,6 @@ import java.util.stream.IntStream;
  * </ol>
  * The depth is handled entirely within this class, so the public methods
  * do not expose it.
- *
  *
  * @author Justin Albano
  */
@@ -142,9 +139,9 @@ public final class Inline {
     }
 
     /**
-     * Describes a value at the supplied depth. Arrays within the maximum
-     * depth are abbreviated element by element, while any other value (or an
-     * array beyond the maximum depth) is described using its own string
+     * Describes a value at the supplied depth. Arrays within the maximum depth
+     * are abbreviated element by element, while any other value (or an array
+     * beyond the maximum depth) is described using its own string
      * representation.
      *
      * @param o

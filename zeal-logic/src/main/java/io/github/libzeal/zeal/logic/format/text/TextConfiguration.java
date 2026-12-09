@@ -32,6 +32,7 @@ record TextConfiguration(
             new TreeConfiguration(
                     10,
                     200,
+                    50,
                     10,
                     10
             )
@@ -82,6 +83,11 @@ record TextConfiguration(
      * @param maximumLines
      *         The maximum number of lines in the tree, after which only marked
      *         evaluations are shown.
+     * @param maximumDepth
+     *         The maximum depth that the tree is walked to. A path to a root
+     *         cause that goes deeper has its middle left out, so that the
+     *         root cause is still shown, while unmarked evaluations below this
+     *         depth are only counted.
      * @param maximumIndentDepth
      *         The depth at which indentation stops growing, and below which
      *         only marked evaluations are expanded.
@@ -91,6 +97,7 @@ record TextConfiguration(
     record TreeConfiguration(
             int maximumChildren,
             int maximumLines,
+            int maximumDepth,
             int maximumIndentDepth,
             int minimumNameWidth
     ) {

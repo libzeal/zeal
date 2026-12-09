@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
 import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
 import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 import org.junit.jupiter.api.Test;
 
@@ -215,7 +216,7 @@ class TreeTest {
         final TextConfiguration configuration = new TextConfiguration(
                 CONFIGURATION.maximumLineWidth(),
                 CONFIGURATION.rootCauses(),
-                new TextConfiguration.TreeConfiguration(2, 200, 10, 10)
+                new TextConfiguration.TreeConfiguration(2, 200, 50, 10, 10)
         );
         final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate();
 
@@ -292,6 +293,62 @@ class TreeTest {
         final String tree = formatted(andChain(12).evaluate());
 
         assertTrue(tree.endsWith(" ".repeat(40) + "+2 [F] leaf  <-- Root cause"), tree);
+    }
+
+    @Test
+    void givenRootCauseBelowMaximumDepth_whenFormatted_thenMiddleElidedAndRootCauseShown() {
+
+        final String tree = formatted(andChain(60).evaluate());
+        final String indent = " ".repeat(40);
+
+        assertTrue(
+                tree.endsWith(
+                        indent + "+41     (+9 levels)\n" +
+                        indent + "+50 [F] leaf  <-- Root cause"
+                ),
+                tree
+        );
+        assertFalse(tree.contains("AND9"), tree);
+    }
+
+    @Test
+    void givenRootCauseFarBelowMaximumDepth_whenOf_thenEntriesBounded() {
+
+        final List<Tree.Entry> entries = treeOf(andChain(500).evaluate()).entries();
+
+        assertEquals(new Elided(51, 449), entries.get(entries.size() - 2));
+        assertEquals(500, entries.getLast().depth());
+        assertTrue(entries.size() < 110, String.valueOf(entries.size()));
+    }
+
+    @Test
+    void givenRootCauseOneLevelBelowMaximumDepth_whenOf_thenNoLevelsElided() {
+
+        final List<Tree.Entry> entries = treeOf(andChain(51).evaluate()).entries();
+
+        assertFalse(entries.stream().anyMatch(Elided.class::isInstance));
+        assertEquals(51, entries.getLast().depth());
+    }
+
+    @Test
+    void givenUnmarkedCompoundAtMaximumDepth_whenOf_thenChildrenCounted() {
+
+        final TextConfiguration configuration = new TextConfiguration(
+                CONFIGURATION.maximumLineWidth(),
+                CONFIGURATION.rootCauses(),
+                new TextConfiguration.TreeConfiguration(10, 200, 1, 10, 10)
+        );
+        final Evaluation evaluation = or("OR", and("B", t("x"), f("y")), t("a")).evaluate();
+
+        final List<Tree.Entry> entries = Tree.of(evaluation, evaluation.cause().traces(), configuration).entries();
+
+        assertEquals(new Collapsed(2, 1, 1, 0), entries.get(2));
+    }
+
+    @Test
+    void givenElided_whenLine_thenLevelsCountedAndAlignedWithNames() {
+        assertEquals("        (+3 levels)", new Elided(1, 3).line(CONFIGURATION));
+        assertEquals("        (+1 level)", new Elided(1, 1).line(CONFIGURATION));
     }
 
     private static Expression[] repeat(final int count, final java.util.function.Supplier<Expression> expression) {

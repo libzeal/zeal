@@ -100,7 +100,7 @@ final class Tree implements Section {
      *
      * @author Justin Albano
      */
-    sealed interface Entry permits Completed, Skipped, Collapsed {
+    sealed interface Entry permits Completed, Skipped, Collapsed, Elided {
 
         /**
          * Obtains the depth of the entry.
@@ -394,6 +394,34 @@ final class Tree implements Section {
             final String caption = TextLayout.caption(count(), label);
 
             return padding + caption;
+        }
+    }
+
+    /**
+     * An entry denoting the levels of a path to a root cause that are left out
+     * because the path goes deeper than the maximum depth of the tree. The root
+     * cause itself follows this entry, so it is still shown.
+     *
+     * @param depth
+     *         The depth of the entry.
+     * @param levels
+     *         The number of levels left out.
+     */
+    record Elided(int depth, int levels) implements Entry {
+
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The content is a caption counting the levels left out, such as
+         * {@code (+4950 levels)}, aligned with the names of its siblings. The
+         * caption is not shortened, so it ignores the maximum width.
+         */
+        @Override
+        public String content(final int maxWidth, final int minNameWidth) {
+
+            final String padding = " ".repeat(Status.WIDTH);
+
+            return padding + TextLayout.caption(levels, "level", "levels");
         }
     }
 
