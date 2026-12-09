@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.format.text;
+package io.github.libzeal.zeal.logic.format;
 
 import org.jspecify.annotations.Nullable;
 
@@ -11,7 +11,7 @@ import java.time.Duration;
  *
  * @author Justin Albano
  */
-final class DurationFormatter {
+public final class DurationFormatter {
 
     private static final Duration ONE_MINUTE = Duration.ofMinutes(1);
     private static final MathContext THREE_SIGNIFICANT_FIGURES = new MathContext(3);
@@ -52,7 +52,7 @@ final class DurationFormatter {
      * @return The formatted duration, or an empty string if the supplied
      * duration is {@code null} or negative.
      */
-    static String format(final @Nullable Duration duration) {
+    public static String format(final @Nullable Duration duration) {
 
         if (duration == null || duration.isNegative()) {
             return "";

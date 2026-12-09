@@ -42,7 +42,7 @@ import static java.util.Objects.requireNonNull;
 record Summary(
         String name,
         boolean passed,
-        @Nullable RootCause firstRootCause,
+        RootCauses.@Nullable RootCause firstRootCause,
         int rootCauseCount,
         int maxLineWidth
 ) implements Section {

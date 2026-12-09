@@ -64,7 +64,7 @@ class SummaryTest {
     @Test
     void givenOneRootCause_whenLines_thenRootCauseSummarized() {
 
-        final RootCause rootCause = RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
 
         assertEquals(
                 List.of("bar failed: expected OPEN, actual CLOSED"),
@@ -75,7 +75,7 @@ class SummaryTest {
     @Test
     void givenMultipleRootCauses_whenLines_thenCountPrecedesFirstRootCause() {
 
-        final RootCause rootCause = RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
 
         assertEquals(
                 List.of("3 root causes; first: bar failed: expected OPEN, actual CLOSED"),
@@ -86,7 +86,7 @@ class SummaryTest {
     @Test
     void givenValuesWithNewlines_whenLines_thenEscaped() {
 
-        final RootCause rootCause = RootCause.of(traceOf("a\nb", "c\nd", null, "bar"));
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("a\nb", "c\nd", null, "bar"));
 
         assertEquals(
                 List.of("bar failed: expected a\\nb, actual c\\nd"),
@@ -97,7 +97,7 @@ class SummaryTest {
     @Test
     void givenValuesThatDoNotFit_whenLines_thenValuesOmittedRatherThanCut() {
 
-        final RootCause rootCause = RootCause.of(traceOf(
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf(
                 "Order[id=2, status=OPEN, customer=Customer[name=Alice Smith, email=alice@example.com]]",
                 "Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@example.com]]",
                 null,
@@ -113,7 +113,7 @@ class SummaryTest {
         final String start = "e failed: expected ";
         final String end = ", actual a";
         final String expected = "x".repeat(WIDTH - start.length() - end.length());
-        final RootCause rootCause = RootCause.of(traceOf(expected, "a", null, "e"));
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf(expected, "a", null, "e"));
 
         assertEquals(List.of(start + expected + end), new Summary("foo", false, rootCause, 1, WIDTH).lines());
     }
@@ -121,7 +121,7 @@ class SummaryTest {
     @Test
     void givenVeryLongName_whenLines_thenWithinMaxWidth() {
 
-        final RootCause rootCause = RootCause.of(traceOf("v".repeat(300), "w".repeat(300), null, "n".repeat(300)));
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("v".repeat(300), "w".repeat(300), null, "n".repeat(300)));
 
         final String line = new Summary("foo", false, rootCause, 12, WIDTH).lines().getFirst();
 
