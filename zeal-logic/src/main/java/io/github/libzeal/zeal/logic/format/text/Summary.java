@@ -34,6 +34,8 @@ import static java.util.Objects.requireNonNull;
  *         evaluation passed or has no root causes.
  * @param rootCauseCount
  *         The total number of root causes of the evaluation.
+ * @param maxLineWidth
+ *         The maximum width of the summary line.
  *
  * @author Justin Albano
  */
@@ -41,7 +43,8 @@ record Summary(
         String name,
         boolean passed,
         @Nullable RootCause firstRootCause,
-        int rootCauseCount
+        int rootCauseCount,
+        int maxLineWidth
 ) implements Section {
 
     private static final String EXPECTED = ": expected ";
@@ -59,6 +62,8 @@ record Summary(
      *         the evaluation passed or has no root causes.
      * @param rootCauseCount
      *         The total number of root causes of the evaluation.
+     * @param maxLineWidth
+     *         The maximum width of the summary line.
      *
      * @throws NullPointerException
      *         The supplied name is {@code null}.
@@ -72,11 +77,13 @@ record Summary(
      *
      * @param evaluation
      *         The passing evaluation.
+     * @param configuration
+     *         The configuration of the output.
      *
      * @return A summary stating that the supplied evaluation passed.
      */
-    static Summary passed(final Evaluation evaluation) {
-        return new Summary(evaluation.name(), true, null, 0);
+    static Summary passed(final Evaluation evaluation, final TextConfiguration configuration) {
+        return new Summary(evaluation.name(), true, null, 0, configuration.maximumLineWidth());
     }
 
     /**
@@ -88,17 +95,27 @@ record Summary(
      *         The failing evaluation.
      * @param rootCauses
      *         The root causes of the failing evaluation.
+     * @param configuration
+     *         The configuration of the output.
      *
      * @return A summary of the failing evaluation, naming its first root cause
      * if it has any.
      */
-    static Summary failed(final Evaluation evaluation, final RootCauses rootCauses) {
+    static Summary failed(
+            final Evaluation evaluation,
+            final RootCauses rootCauses,
+            final TextConfiguration configuration
+    ) {
+
+        final int maxLineWidth = configuration.maximumLineWidth();
 
         if (rootCauses.listed().isEmpty()) {
-            return new Summary(evaluation.name(), false, null, 0);
+            return new Summary(evaluation.name(), false, null, 0, maxLineWidth);
         }
 
-        return new Summary(evaluation.name(), false, rootCauses.listed().getFirst(), rootCauses.total());
+        return new Summary(
+                evaluation.name(), false, rootCauses.listed().getFirst(), rootCauses.total(), maxLineWidth
+        );
     }
 
     /**
@@ -115,10 +132,10 @@ record Summary(
     private String line() {
 
         if (passed) {
-            return TextLayout.fit(name + " passed", TextLimits.MAX_LINE_WIDTH);
+            return TextLayout.fit(name + " passed", maxLineWidth);
         }
         else if (firstRootCause == null) {
-            return TextLayout.fit(name + " failed", TextLimits.MAX_LINE_WIDTH);
+            return TextLayout.fit(name + " failed", maxLineWidth);
         }
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
@@ -129,10 +146,10 @@ record Summary(
 
         // The expected and actual values are only included if they fit whole,
         // since the root causes section shows them in full anyway
-        final String line = TextLayout.escape(withValues).length() <= TextLimits.MAX_LINE_WIDTH ?
+        final String line = TextLayout.escape(withValues).length() <= maxLineWidth ?
                 withValues :
                 failed;
 
-        return TextLayout.fit(line, TextLimits.MAX_LINE_WIDTH);
+        return TextLayout.fit(line, maxLineWidth);
     }
 }

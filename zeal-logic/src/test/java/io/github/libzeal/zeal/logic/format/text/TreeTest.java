@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.format.text.TextLimits.EvaluationTrees;
 import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
 import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
 import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
@@ -20,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TreeTest {
 
+    private static final TextConfiguration CONFIGURATION = TextConfiguration.defaults();
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
 
     // ------------------------------------------------------------------------
@@ -175,8 +175,8 @@ class TreeTest {
     @Test
     void givenCollapsedEntry_whenLines_thenCountAndNonZeroResultsShown() {
 
-        assertEquals("        (+6 more: 1 passed, 3 failed, 2 skipped)", new Collapsed(1, 1, 3, 2).line());
-        assertEquals("        (+5 more: 5 failed)", new Collapsed(1, 0, 5, 0).line());
+        assertEquals("        (+6 more: 1 passed, 3 failed, 2 skipped)", new Collapsed(1, 1, 3, 2).line(CONFIGURATION));
+        assertEquals("        (+5 more: 5 failed)", new Collapsed(1, 0, 5, 0).line(CONFIGURATION));
     }
 
     @Test
@@ -184,13 +184,13 @@ class TreeTest {
 
         final Completed entry = new Completed(12, false, "a", Duration.ofMillis(1), null);
 
-        assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", entry.line());
+        assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", entry.line(CONFIGURATION));
     }
 
     @Test
     void givenLongName_whenLines_thenNameShortenedAndTimingAndMarkerKept() {
 
-        final String line = new Completed(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE).line();
+        final String line = new Completed(1, false, "n".repeat(300), Duration.ofMillis(1), Tree.ROOT_CAUSE).line(CONFIGURATION);
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (1ms)  <-- Root cause"), line);
@@ -199,7 +199,7 @@ class TreeTest {
     @Test
     void givenLongSkippedName_whenLines_thenNameShortenedAndSkippedKept() {
 
-        final String line = new Skipped(1, "n".repeat(300)).line();
+        final String line = new Skipped(1, "n".repeat(300)).line(CONFIGURATION);
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (skipped)"), line);
@@ -208,6 +208,21 @@ class TreeTest {
     // ------------------------------------------------------------------------
     // Limits of evaluated expressions
     // ------------------------------------------------------------------------
+
+    @Test
+    void givenConfiguredMaxChildren_whenOf_thenRemainderCollapsedAtConfiguredLimit() {
+
+        final TextConfiguration configuration = new TextConfiguration(
+                CONFIGURATION.maximumLineWidth(),
+                CONFIGURATION.rootCauses(),
+                new TextConfiguration.TreeConfiguration(2, 200, 10, 10)
+        );
+        final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate();
+
+        final List<Tree.Entry> entries = Tree.of(evaluation, evaluation.cause().traces(), configuration).entries();
+
+        assertEquals(new Collapsed(1, 0, 2, 0), entries.getLast());
+    }
 
     @Test
     void givenMoreChildrenThanLimit_whenFormatted_thenRemainderCounted() {
@@ -259,7 +274,7 @@ class TreeTest {
 
         final List<Tree.Entry> entries = treeOf(evaluation).entries();
 
-        assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= EvaluationTrees.MAX_LINES);
+        assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= CONFIGURATION.tree().maximumLines());
         assertTrue(entries.stream().anyMatch(Collapsed.class::isInstance));
     }
 
@@ -294,7 +309,7 @@ class TreeTest {
     }
 
     private static Tree treeOf(final Evaluation evaluation) {
-        return Tree.of(evaluation, evaluation.cause().traces());
+        return Tree.of(evaluation, evaluation.cause().traces(), CONFIGURATION);
     }
 
     // The tree without its heading or elapsed times

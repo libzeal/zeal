@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
+import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -125,6 +126,8 @@ final class RootCause {
     /**
      * Obtains the textual lines of the root cause.
      *
+     * @param configuration
+     *         The configuration of the root causes section.
      * @param firstLinePrefix
      *         The prefix that should be prepended to the first line. This
      *         allows for indentation or numbering to be applied to the first
@@ -139,28 +142,32 @@ final class RootCause {
      *
      * @return The textual lines corresponding to the root cause.
      */
-    List<String> lines(final String firstLinePrefix, final String prefix) {
+    List<String> lines(
+            final RootCausesConfiguration configuration,
+            final String firstLinePrefix,
+            final String prefix
+    ) {
 
         final List<String> lines = new ArrayList<>();
         final String joinedTrace = TextLayout.joinTrace(
                 trace,
                 TRACE_SEPARATOR,
-                TextLimits.RootCauses.VALUE_COLUMN_WIDTH,
-                TextLimits.RootCauses.MAX_TRACE_NAMES,
-                TextLimits.RootCauses.CAUSE_TRACE_ENDS
+                configuration.maximumValueWidth(),
+                configuration.maximumTraceNames(),
+                configuration.traceNamesPerEnd()
         );
 
-        lines.addAll(wrap(firstLinePrefix, "Expression", expression, TextLimits.RootCauses.MAX_VALUE_LINES));
-        lines.addAll(wrap(prefix, "Expected", expected));
-        lines.addAll(wrap(prefix, "Actual", actual));
+        lines.addAll(wrap(configuration, firstLinePrefix, "Expression", expression, configuration.maximumValueLines()));
+        lines.addAll(wrap(configuration, prefix, "Expected", expected));
+        lines.addAll(wrap(configuration, prefix, "Actual", actual));
 
         if (hint != null) {
-            lines.addAll(wrap(prefix, "Hint", hint, TextLimits.RootCauses.MAX_VALUE_LINES));
+            lines.addAll(wrap(configuration, prefix, "Hint", hint, configuration.maximumValueLines()));
         }
 
         // The trace is never cut short, since its names are already fitted and
         // its middle is left out if it is long
-        lines.addAll(wrap(prefix, "Cause trace", joinedTrace, Integer.MAX_VALUE));
+        lines.addAll(wrap(configuration, prefix, "Cause trace", joinedTrace, Integer.MAX_VALUE));
 
         return lines;
     }
@@ -175,6 +182,8 @@ final class RootCause {
      * left out when it is wrapped, so that a single caption reports everything
      * that is not shown.
      *
+     * @param configuration
+     *         The configuration of the root causes section.
      * @param prefix
      *         The prefix that precedes the key.
      * @param key
@@ -184,14 +193,19 @@ final class RootCause {
      *
      * @return The wrapped lines of the field.
      */
-    private static List<String> wrap(final String prefix, final String key, final Description value) {
+    private static List<String> wrap(
+            final RootCausesConfiguration configuration,
+            final String prefix,
+            final String key,
+            final Description value
+    ) {
         return switch (value) {
             case Description.Text text -> {
 
                 final TextLayout.Wrapped wrapped = TextLayout.wrap(
                         text.text(),
-                        TextLimits.RootCauses.VALUE_COLUMN_WIDTH,
-                        TextLimits.RootCauses.MAX_VALUE_LINES
+                        configuration.maximumValueWidth(),
+                        configuration.maximumValueLines()
                 );
                 final TextLayout.Wrapped withOmitted = new TextLayout.Wrapped(
                         wrapped.lines(),
@@ -204,9 +218,13 @@ final class RootCause {
     }
 
     private static List<String> wrap(
-            final String prefix, final String key, final String value, final int maxLines
+            final RootCausesConfiguration configuration,
+            final String prefix,
+            final String key,
+            final String value,
+            final int maxLines
     ) {
-        return TextLayout.wrap(value, TextLimits.RootCauses.VALUE_COLUMN_WIDTH, maxLines)
+        return TextLayout.wrap(value, configuration.maximumValueWidth(), maxLines)
                 .linesWithLead(prefix + field(key));
     }
 }

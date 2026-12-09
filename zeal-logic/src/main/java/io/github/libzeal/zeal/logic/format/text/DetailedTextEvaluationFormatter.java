@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,10 +22,26 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
     private static final String LINE_SEPARATOR = "\n";
     private static final String SECTION_SEPARATOR = "\n\n";
 
+    private final TextConfiguration configuration;
+
     /**
      * Creates a new formatter.
      */
     public DetailedTextEvaluationFormatter() {
+        this(TextConfiguration.defaults());
+    }
+
+    /**
+     * Creates a formatter that uses the supplied configuration.
+     *
+     * @param configuration
+     *         The configuration of the output.
+     *
+     * @throws NullPointerException
+     *         The supplied configuration is {@code null}.
+     */
+    DetailedTextEvaluationFormatter(final TextConfiguration configuration) {
+        this.configuration = requireNonNull(configuration);
     }
 
     @Override
@@ -37,28 +53,28 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
         final List<Section> headers = headers(evaluation, traces);
         final List<Section> sections = new ArrayList<>(headers);
 
-        sections.add(Tree.of(evaluation, traces));
+        sections.add(Tree.of(evaluation, traces, configuration));
 
         return sections.stream()
                 .map(section -> String.join(LINE_SEPARATOR, section.lines()))
                 .collect(Collectors.joining(SECTION_SEPARATOR));
     }
 
-    private static List<Section> headers(
+    private List<Section> headers(
             final Evaluation evaluation, final List<Trace> traces) {
 
         if (evaluation.isTrue()) {
             return List.of(
-                    Summary.passed(evaluation)
+                    Summary.passed(evaluation, configuration)
             );
         }
         else {
             // The root causes are built once and shared, since the summary
             // names the first of them
-            final RootCauses rootCauses = RootCauses.of(traces);
+            final RootCauses rootCauses = RootCauses.of(traces, configuration.rootCauses());
 
             return List.of(
-                    Summary.failed(evaluation, rootCauses),
+                    Summary.failed(evaluation, rootCauses, configuration),
                     rootCauses
             );
         }

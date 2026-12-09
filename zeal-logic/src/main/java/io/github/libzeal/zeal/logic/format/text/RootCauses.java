@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
+import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,10 +20,16 @@ final class RootCauses implements Section {
 
     private final List<RootCause> listed;
     private final int total;
+    private final RootCausesConfiguration configuration;
 
-    private RootCauses(final List<RootCause> listed, final int total) {
+    private RootCauses(
+            final List<RootCause> listed,
+            final int total,
+            final RootCausesConfiguration configuration
+    ) {
         this.listed = List.copyOf(listed);
         this.total = total;
+        this.configuration = configuration;
     }
 
     /**
@@ -33,6 +40,8 @@ final class RootCauses implements Section {
      *
      * @param traces
      *         The traces whose root causes are desired.
+     * @param configuration
+     *         The configuration of the root causes section.
      *
      * @return The root causes section corresponding to the supplied traces.
      *
@@ -40,14 +49,14 @@ final class RootCauses implements Section {
      *         The supplied list of traces is {@code null} or contains a
      *         {@code null} trace.
      */
-    static RootCauses of(final List<Cause.Trace> traces) {
+    static RootCauses of(final List<Cause.Trace> traces, final RootCausesConfiguration configuration) {
 
         final List<RootCause> listed = traces.stream()
-                .limit(TextLimits.RootCauses.MAX_LISTED)
+                .limit(configuration.maximumListed())
                 .map(RootCause::of)
                 .toList();
 
-        return new RootCauses(listed, traces.size());
+        return new RootCauses(listed, traces.size(), configuration);
     }
 
     /**
@@ -86,7 +95,7 @@ final class RootCauses implements Section {
         if (total == 1) {
             // A single root cause is not numbered
             lines.add("Root Cause:");
-            lines.addAll(listed.getFirst().lines(SINGLE_INDENT, SINGLE_INDENT));
+            lines.addAll(listed.getFirst().lines(configuration, SINGLE_INDENT, SINGLE_INDENT));
         }
         else {
             lines.addAll(numbered());
@@ -110,7 +119,7 @@ final class RootCauses implements Section {
 
             final String number = String.format(numberFormat, (i + 1) + ".");
 
-            lines.addAll(listed.get(i).lines(number, indent));
+            lines.addAll(listed.get(i).lines(configuration, number, indent));
         }
 
         if (total > listed.size()) {

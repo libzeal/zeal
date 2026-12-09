@@ -306,10 +306,10 @@ final class TextLayout {
      *         The separator placed between the names.
      * @param nameWidth
      *         The maximum width of each name.
-     * @param maxNames
+     * @param maximumNames
      *         The maximum number of names shown before the middle of the trace
      *         is left out.
-     * @param ends
+     * @param namesPerEnd
      *         The number of names to keep at each end of a long trace.
      *
      * @return The joined trace.
@@ -318,13 +318,13 @@ final class TextLayout {
             final List<String> names,
             final String separator,
             final int nameWidth,
-            final int maxNames,
-            final int ends
+            final int maximumNames,
+            final int namesPerEnd
     ) {
         final List<String> fitted = names.stream()
                 .map(name -> fit(name, nameWidth))
                 .toList();
-        final List<String> kept = fitted.size() > maxNames ? withoutMiddle(fitted, ends) : fitted;
+        final List<String> kept = fitted.size() > maximumNames ? withoutMiddle(fitted, namesPerEnd) : fitted;
 
         return String.join(separator, kept);
     }
@@ -336,18 +336,18 @@ final class TextLayout {
      *
      * @param names
      *         The names along the trace, in order.
-     * @param ends
+     * @param namesPerEnd
      *         The number of names to keep at each end.
      *
      * @return The names at each end, with a single entry in between counting
      * the names left out.
      */
-    private static List<String> withoutMiddle(final List<String> names, final int ends) {
+    private static List<String> withoutMiddle(final List<String> names, final int namesPerEnd) {
 
-        final List<String> kept = new ArrayList<>(names.subList(0, ends));
+        final List<String> kept = new ArrayList<>(names.subList(0, namesPerEnd));
 
-        kept.add(ELLIPSIS + " " + caption(names.size() - 2 * ends));
-        kept.addAll(names.subList(names.size() - ends, names.size()));
+        kept.add(ELLIPSIS + " " + caption(names.size() - 2 * namesPerEnd));
+        kept.addAll(names.subList(names.size() - namesPerEnd, names.size()));
 
         return kept;
     }

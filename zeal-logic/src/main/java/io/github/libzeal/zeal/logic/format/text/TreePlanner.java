@@ -8,7 +8,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
-import io.github.libzeal.zeal.logic.format.text.TextLimits.EvaluationTrees;
+import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
 import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
 import io.github.libzeal.zeal.logic.format.text.Tree.Entry;
@@ -41,16 +41,19 @@ final class TreePlanner {
      *         The evaluation at the root of the tree.
      * @param traces
      *         The cause traces of the supplied evaluation.
+     * @param configuration
+     *         The configuration of the tree.
      *
      * @return The entries of the tree, in the order in which they are
      * displayed.
      */
     List<Entry> plan(
             final Evaluation root,
-            final List<Cause.Trace> traces
+            final List<Cause.Trace> traces,
+            final TreeConfiguration configuration
     ) {
 
-        final Context context = new Context();
+        final Context context = new Context(configuration);
 
         mark(context, root, traces);
         addEvaluation(context, root, root.name(), 0);
@@ -125,7 +128,7 @@ final class TreePlanner {
 
         final List<SkippableEvaluation> children = compound.children();
         final List<String> childNames = DisplayNames.ofChildren(compound);
-        final boolean expandsUnmarked = context.marked.contains(compound) || depth < EvaluationTrees.MAX_INDENT_DEPTH;
+        final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumIndentDepth();
         Collapsed collapsed = Collapsed.none(depth + 1);
         int shown = 0;
 
@@ -180,7 +183,7 @@ final class TreePlanner {
 
             final List<Expression> children = compound.children();
             final List<String> childNames = DisplayNames.ofChildren(compound);
-            final boolean expands = depth < EvaluationTrees.MAX_INDENT_DEPTH;
+            final boolean expands = depth < context.configuration.maximumIndentDepth();
             Collapsed collapsed = Collapsed.none(depth + 1);
             int shown = 0;
 
@@ -201,8 +204,8 @@ final class TreePlanner {
 
     /**
      * The state of a single plan, created for each call to
-     * {@link #plan(Evaluation, List)}, so that a planner holds no state of its
-     * own and can be reused.
+     * {@link #plan(Evaluation, List, TreeConfiguration)}, so that a planner
+     * holds no state of its own and can be reused.
      */
     private static final class Context {
 
@@ -218,9 +221,12 @@ final class TreePlanner {
         private final Map<Evaluation, String> markers = new IdentityHashMap<>();
         private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
         private final List<Entry> entries = new ArrayList<>();
-        private int remainingLines = EvaluationTrees.MAX_LINES;
+        private final TreeConfiguration configuration;
+        private int remainingLines;
 
-        private Context() {
+        private Context(final TreeConfiguration configuration) {
+            this.configuration = configuration;
+            this.remainingLines = configuration.maximumLines();
         }
 
         private boolean isMarked(final SkippableEvaluation child) {
@@ -230,7 +236,7 @@ final class TreePlanner {
         }
 
         private boolean canShow(final boolean expands, final int shownSiblings) {
-            return expands && shownSiblings < EvaluationTrees.MAX_CHILDREN && remainingLines > 0;
+            return expands && shownSiblings < configuration.maximumChildren() && remainingLines > 0;
         }
 
         private void add(final Entry entry) {

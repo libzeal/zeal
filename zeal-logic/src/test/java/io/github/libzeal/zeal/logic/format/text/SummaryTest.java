@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SummaryTest {
 
+    private static final TextConfiguration CONFIGURATION = TextConfiguration.defaults();
+    private static final int WIDTH = CONFIGURATION.maximumLineWidth();
+
     // ------------------------------------------------------------------------
     // Summary#of
     // ------------------------------------------------------------------------
@@ -20,7 +23,7 @@ class SummaryTest {
 
         final Evaluation evaluation = or("OR", f("a"), t("b")).evaluate();
 
-        assertEquals(new Summary("OR", true, null, 0), summaryOf(evaluation));
+        assertEquals(new Summary("OR", true, null, 0, WIDTH), summaryOf(evaluation));
     }
 
     @Test
@@ -50,12 +53,12 @@ class SummaryTest {
 
     @Test
     void givenPassed_whenLines_thenPassed() {
-        assertEquals(List.of("foo passed"), new Summary("foo", true, null, 0).lines());
+        assertEquals(List.of("foo passed"), new Summary("foo", true, null, 0, WIDTH).lines());
     }
 
     @Test
     void givenFailedWithoutRootCause_whenLines_thenFailed() {
-        assertEquals(List.of("foo failed"), new Summary("foo", false, null, 0).lines());
+        assertEquals(List.of("foo failed"), new Summary("foo", false, null, 0, WIDTH).lines());
     }
 
     @Test
@@ -65,7 +68,7 @@ class SummaryTest {
 
         assertEquals(
                 List.of("bar failed: expected OPEN, actual CLOSED"),
-                new Summary("foo", false, rootCause, 1).lines()
+                new Summary("foo", false, rootCause, 1, WIDTH).lines()
         );
     }
 
@@ -76,7 +79,7 @@ class SummaryTest {
 
         assertEquals(
                 List.of("3 root causes; first: bar failed: expected OPEN, actual CLOSED"),
-                new Summary("foo", false, rootCause, 3).lines()
+                new Summary("foo", false, rootCause, 3, WIDTH).lines()
         );
     }
 
@@ -87,7 +90,7 @@ class SummaryTest {
 
         assertEquals(
                 List.of("bar failed: expected a\\nb, actual c\\nd"),
-                new Summary("foo", false, rootCause, 1).lines()
+                new Summary("foo", false, rootCause, 1, WIDTH).lines()
         );
     }
 
@@ -101,7 +104,7 @@ class SummaryTest {
                 "isEqualTo[Order[id=2]]"
         ));
 
-        assertEquals(List.of("isEqualTo[Order[id=2]] failed"), new Summary("foo", false, rootCause, 1).lines());
+        assertEquals(List.of("isEqualTo[Order[id=2]] failed"), new Summary("foo", false, rootCause, 1, WIDTH).lines());
     }
 
     @Test
@@ -109,10 +112,10 @@ class SummaryTest {
 
         final String start = "e failed: expected ";
         final String end = ", actual a";
-        final String expected = "x".repeat(TextLimits.MAX_LINE_WIDTH - start.length() - end.length());
+        final String expected = "x".repeat(WIDTH - start.length() - end.length());
         final RootCause rootCause = RootCause.of(traceOf(expected, "a", null, "e"));
 
-        assertEquals(List.of(start + expected + end), new Summary("foo", false, rootCause, 1).lines());
+        assertEquals(List.of(start + expected + end), new Summary("foo", false, rootCause, 1, WIDTH).lines());
     }
 
     @Test
@@ -120,7 +123,7 @@ class SummaryTest {
 
         final RootCause rootCause = RootCause.of(traceOf("v".repeat(300), "w".repeat(300), null, "n".repeat(300)));
 
-        final String line = new Summary("foo", false, rootCause, 12).lines().getFirst();
+        final String line = new Summary("foo", false, rootCause, 12, WIDTH).lines().getFirst();
 
         assertTrue(line.length() <= 120, line);
         assertTrue(line.startsWith("12 root causes; first: nnn"), line);
@@ -129,7 +132,7 @@ class SummaryTest {
     @Test
     void givenVeryLongPassingName_whenLines_thenWithinMaxWidth() {
 
-        final String line = new Summary("n".repeat(300), true, null, 0).lines().getFirst();
+        final String line = new Summary("n".repeat(300), true, null, 0, WIDTH).lines().getFirst();
 
         assertEquals("n".repeat(117) + "...", line);
     }
@@ -168,8 +171,8 @@ class SummaryTest {
 
     private static Summary summaryOf(final Evaluation evaluation) {
         return evaluation.isTrue() ?
-                Summary.passed(evaluation) :
-                Summary.failed(evaluation, RootCauses.of(evaluation.cause().traces()));
+                Summary.passed(evaluation, CONFIGURATION) :
+                Summary.failed(evaluation, RootCauses.of(evaluation.cause().traces(), CONFIGURATION.rootCauses()), CONFIGURATION);
     }
 
     private static String lineOf(final Evaluation evaluation) {

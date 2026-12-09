@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.format.text.TextLimits.EvaluationTrees;
+import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -51,9 +51,11 @@ final class Tree implements Section {
     }
 
     private final List<Entry> entries;
+    private final TextConfiguration configuration;
 
-    private Tree(final List<Entry> entries) {
+    private Tree(final List<Entry> entries, final TextConfiguration configuration) {
         this.entries = List.copyOf(entries);
+        this.configuration = configuration;
     }
 
     /**
@@ -66,14 +68,17 @@ final class Tree implements Section {
      *         The evaluation at the root of the tree.
      * @param traces
      *         The cause traces of the supplied evaluation.
+     * @param configuration
+     *         The configuration of the output.
      *
      * @return A tree of the supplied evaluation.
      */
     static Tree of(
             final Evaluation root,
-            final List<Cause.Trace> traces
+            final List<Cause.Trace> traces,
+            final TextConfiguration configuration
     ) {
-        return new Tree(PLANNER.plan(root, traces));
+        return new Tree(PLANNER.plan(root, traces, configuration.tree()), configuration);
     }
 
     /**
@@ -111,23 +116,30 @@ final class Tree implements Section {
          *
          * @param maxWidth
          *         The maximum width of the content.
+         * @param minNameWidth
+         *         The minimum width of a name, even when the content has less
+         *         room.
          *
          * @return The content of the line for this entry.
          */
-        String content(int maxWidth);
+        String content(int maxWidth, int minNameWidth);
 
         /**
          * Generates a stringified line corresponding to the entry.
          *
+         * @param configuration
+         *         The configuration of the output.
+         *
          * @return A stringified line corresponding to the entry.
          */
-        default String line() {
+        default String line(final TextConfiguration configuration) {
 
-            final String indent = indentOf(depth());
+            final TreeConfiguration tree = configuration.tree();
+            final String indent = indentOf(depth(), tree.maximumIndentDepth());
 
-            final int contentWidth = TextLimits.MAX_LINE_WIDTH - indent.length();
+            final int contentWidth = configuration.maximumLineWidth() - indent.length();
 
-            final String content = content(contentWidth);
+            final String content = content(contentWidth, tree.minimumNameWidth());
 
             return indent + content;
         }
@@ -143,14 +155,17 @@ final class Tree implements Section {
          *         The name to shorten.
          * @param maxWidth
          *         The maximum width.
+         * @param minWidth
+         *         The minimum width, which applies even when the maximum width
+         *         is smaller.
          *
          * @return The supplied name shorted to fit within the supplied maximum
          * width.
          */
-        static String fitName(final String name, final int maxWidth) {
+        static String fitName(final String name, final int maxWidth, final int minWidth) {
 
             final int width = Math.max(
-                    EvaluationTrees.MIN_NAME_WIDTH,
+                    minWidth,
                     maxWidth
             );
 
@@ -216,7 +231,7 @@ final class Tree implements Section {
          * shown.
          */
         @Override
-        public String content(final int maxWidth) {
+        public String content(final int maxWidth, final int minNameWidth) {
 
             final String status = isTrue ? Status.PASSED : Status.FAILED;
             final String markerSuffix = marker == null ? "" : MARKER_ARROW + marker;
@@ -226,7 +241,7 @@ final class Tree implements Section {
 
             final int nameWidth = maxWidth - (status.length() + suffix.length());
 
-            return status + Entry.fitName(name, nameWidth) + suffix;
+            return status + Entry.fitName(name, nameWidth, minNameWidth) + suffix;
         }
     }
 
@@ -264,11 +279,11 @@ final class Tree implements Section {
          * {@code [-] isNull (skipped)}. Only the name is shortened to fit.
          */
         @Override
-        public String content(final int maxWidth) {
+        public String content(final int maxWidth, final int minNameWidth) {
 
             final int nameWidth = maxWidth - (Status.SKIPPED.length() + SUFFIX.length());
 
-            return Status.SKIPPED + Entry.fitName(name, nameWidth) + SUFFIX;
+            return Status.SKIPPED + Entry.fitName(name, nameWidth, minNameWidth) + SUFFIX;
         }
     }
 
@@ -355,7 +370,7 @@ final class Tree implements Section {
          * width.
          */
         @Override
-        public String content(final int maxWidth) {
+        public String content(final int maxWidth, final int minNameWidth) {
 
             final List<String> results = new ArrayList<>();
 
@@ -395,7 +410,7 @@ final class Tree implements Section {
         lines.add("Evaluation:");
 
         entries.stream()
-                .map(Entry::line)
+                .map(entry -> entry.line(configuration))
                 .forEach(lines::add);
 
         return lines;
@@ -411,18 +426,20 @@ final class Tree implements Section {
      *
      * @param depth
      *         The depth of the line.
+     * @param maxIndentDepth
+     *         The depth at which indentation stops growing.
      *
      * @return The indentation prefix for a line at the supplied depth.
      */
-    private static String indentOf(final int depth) {
+    private static String indentOf(final int depth, final int maxIndentDepth) {
 
-        if (depth <= EvaluationTrees.MAX_INDENT_DEPTH) {
+        if (depth <= maxIndentDepth) {
             return INDENT.repeat(depth);
         }
 
-        final int remainingDepth = depth - EvaluationTrees.MAX_INDENT_DEPTH;
+        final int remainingDepth = depth - maxIndentDepth;
         final String depthLeader = "+" + remainingDepth;
 
-        return INDENT.repeat(EvaluationTrees.MAX_INDENT_DEPTH) + depthLeader + " ";
+        return INDENT.repeat(maxIndentDepth) + depthLeader + " ";
     }
 }
