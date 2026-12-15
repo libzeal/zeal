@@ -1,14 +1,12 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 
 import java.time.Duration;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static java.util.Objects.requireNonNull;
 
@@ -92,11 +90,10 @@ public record CompoundEvaluation(
         requireNonNull(directCause);
         children = List.copyOf(children);
 
-        final List<Evaluation> evaluatedChildren = retainEvaluated(children);
+        final Set<Evaluation> evaluatedChildren = requireDistinctEvaluatedChildren(retainEvaluated(children));
 
         requireSkippedCausedBySiblings(children, evaluatedChildren);
         requireDelegatedToChildren(directCause, evaluatedChildren, name);
-        requireDistinctEvaluatedChildren(evaluatedChildren);
     }
 
     /**
@@ -119,12 +116,12 @@ public record CompoundEvaluation(
 
     private static void requireSkippedCausedBySiblings(
             final List<SkippableEvaluation> children,
-            final List<Evaluation> evaluated
+            final Set<Evaluation> evaluated
     ) {
         for (final SkippableEvaluation child : children) {
             if (child instanceof final Skipped skipped) {
                 for (final Evaluation cause : skipped.directCause().evaluations()) {
-                    if (evaluated.stream().noneMatch(sibling -> sibling == cause)) {
+                    if (!evaluated.contains(cause)) {
                         throw new InvalidEvaluationException("Skipped child '" + skipped.name() +
                                 "' must be caused by an evaluated sibling");
                     }
@@ -135,7 +132,7 @@ public record CompoundEvaluation(
 
     private static void requireDelegatedToChildren(
             final DirectCause directCause,
-            final List<Evaluation> evaluated,
+            final Set<Evaluation> evaluated,
             final String compoundEvaluationName
     ) {
 
@@ -144,7 +141,7 @@ public record CompoundEvaluation(
         )) {
 
             for (final Evaluation cause : evaluations) {
-                if (evaluated.stream().noneMatch(child -> child == cause)) {
+                if (!evaluated.contains(cause)) {
                     throw new InvalidEvaluationException("Direct cause '" + cause.name() +
                             "' must be an evaluated child of '" + compoundEvaluationName + "'");
                 }
@@ -152,7 +149,8 @@ public record CompoundEvaluation(
         }
     }
 
-    private static void requireDistinctEvaluatedChildren(final List<Evaluation> evaluated) {
+    // Returns the evaluated children as a set compared by identity
+    private static Set<Evaluation> requireDistinctEvaluatedChildren(final List<Evaluation> evaluated) {
 
         final Set<Evaluation> seen = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -162,6 +160,8 @@ public record CompoundEvaluation(
                         "' must not appear more than once");
             }
         }
+
+        return seen;
     }
 
     /**
@@ -264,5 +264,126 @@ public record CompoundEvaluation(
      */
     public List<Evaluation> evaluated() {
         return retainEvaluated(children);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The direct causes are compared by the positions of the children they
+     * refer to, rather than by comparing the child evaluations again. This
+     * reaches each child once (through the children), which keeps the
+     * comparison linear in the size of the evaluation, rather than exponential
+     * in its depth.
+     */
+    @Override
+    public boolean equals(final Object o) {
+        return o instanceof final CompoundEvaluation other
+                && isTrue == other.isTrue
+                && name.equals(other.name)
+                && rationale.equals(other.rationale)
+                && duration.equals(other.duration)
+                && indexed().equals(other.indexed());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The hash code is computed from the same parts as {@link #equals(Object)},
+     * so that it is also linear corresponding to size of the evaluation.
+     *
+     * @see #equals(Object)
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(isTrue, name, rationale, duration, indexed());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The string includes the result and name of this evaluation and the string
+     * of each evaluated child, while skipped children are shown by name. Other
+     * fields, such as Direct causes, are not included to avoid non-linear
+     * computation (i.e., showing the same evaluation multiple times per level,
+     * such as direct cause and children, would make the string computation
+     * non-linear).
+     */
+    @Override
+    public String toString() {
+
+        final List<String> childrenString = children.stream()
+                .map(CompoundEvaluation::childName)
+                .toList();
+
+        return "CompoundEvaluation[isTrue=" + isTrue
+                + ", name=" + name
+                + ", children=" + childrenString + "]";
+    }
+
+    private static String childName(final SkippableEvaluation child) {
+        return switch (child) {
+            case Evaluated(final Evaluation evaluation) ->
+                    evaluation.toString();
+            case Skipped skipped -> "Skipped[name=" + skipped.name() + "]";
+        };
+    }
+
+    /**
+     * Creates the direct cause and children of this evaluation with every
+     * direct cause replaced by the positions of the children it refers to, so
+     * that each child evaluation is reached once when compared or hashed.
+     */
+    private Indexed indexed() {
+
+        final Map<Evaluation, Integer> positions = new IdentityHashMap<>();
+
+        for (int i = 0; i < children.size(); i++) {
+            if (children.get(i) instanceof Evaluated(final Evaluation child)) {
+                positions.put(child, i);
+            }
+        }
+
+        return new Indexed(
+                IndexedCause.of(directCause, positions),
+                children.stream()
+                        .<Object>map(child -> switch (child) {
+                            case Evaluated evaluated -> evaluated;
+                            case Skipped skipped -> new IndexedSkipped(
+                                    skipped.expression(),
+                                    IndexedCause.of(skipped.directCause(), positions)
+                            );
+                        })
+                        .toList()
+        );
+    }
+
+    private record Indexed(IndexedCause directCause, List<Object> children) {
+    }
+
+    private record IndexedSkipped(
+            Expression expression, IndexedCause directCause
+    ) {
+    }
+
+    /**
+     * A direct cause as the positions of the children it refers to, where a
+     * direct cause of {@link DirectCause.Self} has no positions.
+     */
+    private record IndexedCause(List<Integer> positions) {
+
+        static IndexedCause of(
+                final DirectCause cause,
+                final Map<Evaluation, Integer> positions
+        ) {
+
+            return new IndexedCause(switch (cause) {
+                case DirectCause.Self ignored -> List.of();
+                case DirectCause.Delegated delegated ->
+                        delegated.evaluations().stream()
+                                .map(evaluation ->
+                                        requireNonNull(positions.get(evaluation)))
+                                .toList();
+            });
+        }
     }
 }

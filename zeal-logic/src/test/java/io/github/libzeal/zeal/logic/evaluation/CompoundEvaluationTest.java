@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -507,5 +508,144 @@ class CompoundEvaluationTest {
         );
 
         assertNotEquals(evaluation1, evaluation2);
+    }
+
+    // ------------------------------------------------------------------------
+    // CompoundEvaluation#equals, #hashCode, and #toString
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenDeepEvaluation_whenEqualsHashCodeAndToString_thenCompleteQuickly() {
+
+        final CompoundEvaluation a = chainOf(100);
+        final CompoundEvaluation b = chainOf(100);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            assertEquals(a, b);
+            assertEquals(a.hashCode(), b.hashCode());
+            assertFalse(a.toString().isEmpty());
+        });
+    }
+
+    @Test
+    void givenDifferentDecidingChild_whenEquals_thenNotEqual() {
+
+        final Evaluation first = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+        final Evaluation second = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+        final List<SkippableEvaluation> children = List.of(new Evaluated(first), new Evaluated(second));
+
+        final CompoundEvaluation decidedByFirst = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(first), children);
+        final CompoundEvaluation decidedBySecond = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(second), children);
+
+        assertNotEquals(decidedByFirst, decidedBySecond);
+    }
+
+    @Test
+    void givenDifferentSkippedCause_whenEquals_thenNotEqual() {
+
+        final Evaluation first = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+        final Evaluation second = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+
+        final CompoundEvaluation skippedByFirst = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(first),
+                List.of(new Evaluated(first), new Evaluated(second), new Skipped(SIBLING_EXPRESSION, DirectCause.of(first)))
+        );
+        final CompoundEvaluation skippedBySecond = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(first),
+                List.of(new Evaluated(first), new Evaluated(second), new Skipped(SIBLING_EXPRESSION, DirectCause.of(second)))
+        );
+
+        assertNotEquals(skippedByFirst, skippedBySecond);
+    }
+
+    @Test
+    void givenEqualStructure_whenEquals_thenEqualWithSameHashCode() {
+
+        final CompoundEvaluation a = withSkippedChild();
+        final CompoundEvaluation b = withSkippedChild();
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void givenEvaluatedAndSkippedChildren_whenToString_thenChildrenIncludedAndSkippedShownByName() {
+
+        final Evaluation child = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(child),
+                List.of(new Evaluated(child), new Skipped(SIBLING_EXPRESSION, DirectCause.of(child)))
+        );
+
+        assertEquals(
+                "CompoundEvaluation[isTrue=false, name=" + NAME + ", children=[" + child + ", " +
+                        "Skipped[name=" + SIBLING_EXPRESSION.name() + "]]]",
+                evaluation.toString()
+        );
+    }
+
+    @Test
+    void givenNestedEvaluation_whenToString_thenChildrenIncludedRecursively() {
+
+        final Evaluation leaf = new TerminalEvaluation(false, "leaf", RATIONALE, ELAPSED_TIME);
+
+        assertEquals(
+                "CompoundEvaluation[isTrue=false, name=" + NAME + ", children=[" +
+                        "CompoundEvaluation[isTrue=false, name=" + NAME + ", children=[" + leaf + "]]]]",
+                wrap(wrap(leaf)).toString()
+        );
+    }
+
+    @Test
+    void givenWideEvaluation_whenEqualsHashCodeAndToString_thenCompleteQuickly() {
+
+        final List<Evaluation> evaluations = IntStream.range(0, 10_000)
+                .mapToObj(i -> (Evaluation) new TerminalEvaluation(true, "child", RATIONALE, ELAPSED_TIME))
+                .toList();
+        final List<SkippableEvaluation> children = evaluations.stream()
+                .map(evaluation -> (SkippableEvaluation) new Evaluated(evaluation))
+                .toList();
+
+        final CompoundEvaluation a = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, new DirectCause.Delegated(evaluations), children);
+        final CompoundEvaluation b = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, new DirectCause.Delegated(evaluations), children);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            assertEquals(a, b);
+            assertEquals(a.hashCode(), b.hashCode());
+            assertFalse(a.toString().isEmpty());
+        });
+    }
+
+    private static CompoundEvaluation withSkippedChild() {
+
+        final Evaluation child = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
+
+        return new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(child),
+                List.of(new Evaluated(child), new Skipped(SIBLING_EXPRESSION, DirectCause.of(child)))
+        );
+    }
+
+    // A chain of compound evaluations with the supplied depth, each caused by
+    // its single child, ending in a terminal evaluation
+    private static CompoundEvaluation chainOf(final int depth) {
+
+        Evaluation evaluation = new TerminalEvaluation(false, "leaf", RATIONALE, ELAPSED_TIME);
+
+        for (int i = 0; i < depth; i++) {
+            evaluation = wrap(evaluation);
+        }
+
+        return (CompoundEvaluation) evaluation;
+    }
+
+    private static CompoundEvaluation wrap(final Evaluation child) {
+        return new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(child), List.of(new Evaluated(child))
+        );
     }
 }
