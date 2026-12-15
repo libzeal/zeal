@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;
 
@@ -90,10 +91,15 @@ public record CompoundEvaluation(
         requireNonNull(directCause);
         children = List.copyOf(children);
 
-        final Set<Evaluation> evaluatedChildren = requireDistinctEvaluatedChildren(retainEvaluated(children));
+        final Set<Evaluation> evaluated = requireDistinct(retainEvaluated(children));
 
-        requireSkippedCausedBySiblings(children, evaluatedChildren);
-        requireDelegatedToChildren(directCause, evaluatedChildren, name);
+        requireCausedByEvaluatedChild(
+                directCause,
+                evaluated,
+                cause -> "Direct cause '" + cause.name() +
+                        "' must be an evaluated child of '" + name + "'"
+        );
+        requireSkippedCausedByEvaluated(children, evaluated);
     }
 
     /**
@@ -106,7 +112,9 @@ public record CompoundEvaluation(
      * @return A new list consisting of only the evaluated children (with all of
      * the skipped children filtered out from the supplied list of children).
      */
-    private static List<Evaluation> retainEvaluated(final List<SkippableEvaluation> children) {
+    private static List<Evaluation> retainEvaluated(
+            final List<SkippableEvaluation> children
+    ) {
         return children.stream()
                 .filter(Evaluated.class::isInstance)
                 .map(Evaluated.class::cast)
@@ -114,43 +122,38 @@ public record CompoundEvaluation(
                 .toList();
     }
 
-    private static void requireSkippedCausedBySiblings(
+    private static void requireSkippedCausedByEvaluated(
             final List<SkippableEvaluation> children,
             final Set<Evaluation> evaluated
     ) {
         for (final SkippableEvaluation child : children) {
             if (child instanceof final Skipped skipped) {
-                for (final Evaluation cause : skipped.directCause().evaluations()) {
-                    if (!evaluated.contains(cause)) {
-                        throw new InvalidEvaluationException("Skipped child '" + skipped.name() +
-                                "' must be caused by an evaluated sibling");
-                    }
-                }
+                requireCausedByEvaluatedChild(
+                        skipped.directCause(), evaluated, cause -> "Skipped child '" +
+                                skipped.name() + "' must be caused by an evaluated sibling, but was caused by '" +
+                                cause.name() + "'"
+                );
             }
         }
     }
 
-    private static void requireDelegatedToChildren(
-            final DirectCause directCause,
+    private static void requireCausedByEvaluatedChild(
+            final DirectCause cause,
             final Set<Evaluation> evaluated,
-            final String compoundEvaluationName
+            final Function<Evaluation, String> message
     ) {
-
-        if (directCause instanceof DirectCause.Delegated(
-                List<Evaluation> evaluations
+        if (cause instanceof DirectCause.Delegated(
+                final List<Evaluation> evaluations
         )) {
-
-            for (final Evaluation cause : evaluations) {
-                if (!evaluated.contains(cause)) {
-                    throw new InvalidEvaluationException("Direct cause '" + cause.name() +
-                            "' must be an evaluated child of '" + compoundEvaluationName + "'");
+            for (final Evaluation evaluation : evaluations) {
+                if (!evaluated.contains(evaluation)) {
+                    throw new InvalidEvaluationException(message.apply(evaluation));
                 }
             }
         }
     }
 
-    // Returns the evaluated children as a set compared by identity
-    private static Set<Evaluation> requireDistinctEvaluatedChildren(final List<Evaluation> evaluated) {
+    private static Set<Evaluation> requireDistinct(final List<Evaluation> evaluated) {
 
         final Set<Evaluation> seen = Collections.newSetFromMap(new IdentityHashMap<>());
 
