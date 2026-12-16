@@ -52,4 +52,9 @@ public record TerminalEvaluation(
     public Cause cause() {
         return new Cause(this, DirectCause.self());
     }
+
+    @Override
+    public int depth() {
+        return 0;
+    }
 }

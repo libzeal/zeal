@@ -304,7 +304,7 @@ class TreeTest {
         assertTrue(
                 tree.endsWith(
                         indent + "+41     (+9 levels)\n" +
-                        indent + "+50 [F] leaf  <-- Root cause"
+                                indent + "+50 [F] leaf  <-- Root cause"
                 ),
                 tree
         );
@@ -314,11 +314,18 @@ class TreeTest {
     @Test
     void givenRootCauseFarBelowMaximumDepth_whenOf_thenEntriesBounded() {
 
-        final List<Tree.Entry> entries = treeOf(andChain(500).evaluate()).entries();
+        final TextConfiguration configuration = new TextConfiguration(
+                CONFIGURATION.maximumLineWidth(),
+                CONFIGURATION.rootCauses(),
+                new TextConfiguration.TreeConfiguration(10, 200, 10, 10, 10)
+        );
+        final Evaluation evaluation = andChain(Evaluation.MAXIMUM_DEPTH).evaluate();
 
-        assertEquals(new Elided(51, 449), entries.get(entries.size() - 2));
-        assertEquals(500, entries.getLast().depth());
-        assertTrue(entries.size() < 110, String.valueOf(entries.size()));
+        final List<Tree.Entry> entries = Tree.of(evaluation, evaluation.cause().traces(), configuration).entries();
+
+        assertEquals(new Elided(11, 89), entries.get(entries.size() - 2));
+        assertEquals(100, entries.getLast().depth());
+        assertTrue(entries.size() < 30, String.valueOf(entries.size()));
     }
 
     @Test

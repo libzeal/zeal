@@ -511,6 +511,97 @@ class CompoundEvaluationTest {
     }
 
     // ------------------------------------------------------------------------
+    // CompoundEvaluation#depth and maximum depth
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenTerminalChildren_whenDepth_thenOne() {
+        assertEquals(1, new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(CHILD), CHILDREN).depth());
+    }
+
+    @Test
+    void givenNoChildren_whenDepth_thenOne() {
+        assertEquals(1, new CompoundEvaluation(true, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), List.of()).depth());
+    }
+
+    @Test
+    void givenNestedChildren_whenDepth_thenOneMoreThanDeepestChild() {
+
+        final Evaluation shallow = new TerminalEvaluation(true, "shallow", RATIONALE, ELAPSED_TIME);
+        final Evaluation deepest = chainOf(3);
+        final Evaluation middle = chainOf(1);
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(deepest),
+                List.of(new Evaluated(shallow), new Evaluated(deepest), new Evaluated(middle))
+        );
+
+        assertEquals(4, evaluation.depth());
+    }
+
+    @Test
+    void givenSkippedCompoundChild_whenDepth_thenSkippedChildNotCounted() {
+
+        final Evaluation decider = new TerminalEvaluation(false, "decider", RATIONALE, ELAPSED_TIME);
+        final Expression skipped = new AndExpression("skipped", List.of(new AndExpression("nested", List.of())));
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(decider),
+                List.of(new Evaluated(decider), new Skipped(skipped, DirectCause.of(decider)))
+        );
+
+        assertEquals(1, evaluation.depth());
+    }
+
+    @Test
+    void givenManyChildren_whenDepth_thenOne() {
+
+        final List<SkippableEvaluation> children = IntStream.range(0, 10_000)
+                .mapToObj(i -> (SkippableEvaluation) new Evaluated(
+                        new TerminalEvaluation(true, "child", RATIONALE, ELAPSED_TIME)))
+                .toList();
+
+        assertEquals(1, new CompoundEvaluation(true, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), children).depth());
+    }
+
+    @Test
+    void givenChildAtMaximumDepth_whenConstructed_thenAtMaximumDepth() {
+        assertEquals(Evaluation.MAXIMUM_DEPTH, chainOf(Evaluation.MAXIMUM_DEPTH).depth());
+    }
+
+    @Test
+    void givenChildAtMaximumDepth_whenWrapped_thenExceptionThrown() {
+
+        final CompoundEvaluation atMaximum = chainOf(Evaluation.MAXIMUM_DEPTH);
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                () -> wrap(atMaximum)
+        );
+
+        assertEquals(
+                "Evaluation '" + NAME + "' would be 101 levels deep, but evaluations cannot be nested more than " +
+                        "100 levels deep. To combine many expressions, pass them all to a single and(...) or " +
+                        "or(...) rather than nesting them.",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void givenInvalidCauseAndBeyondMaximumDepth_whenConstructed_thenCauseReported() {
+
+        final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
+        final List<SkippableEvaluation> children = List.of(new Evaluated(chainOf(Evaluation.MAXIMUM_DEPTH)));
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(stranger), children)
+        );
+
+        assertEquals("Direct cause 'stranger' must be an evaluated child of 'foo'", exception.getMessage());
+    }
+
+    // ------------------------------------------------------------------------
     // CompoundEvaluation#equals, #hashCode, and #toString
     // ------------------------------------------------------------------------
 
@@ -520,11 +611,13 @@ class CompoundEvaluationTest {
         final CompoundEvaluation a = chainOf(100);
         final CompoundEvaluation b = chainOf(100);
 
-        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
-            assertEquals(a, b);
-            assertEquals(a.hashCode(), b.hashCode());
-            assertFalse(a.toString().isEmpty());
-        });
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(5), () -> {
+                    assertEquals(a, b);
+                    assertEquals(a.hashCode(), b.hashCode());
+                    assertFalse(a.toString().isEmpty());
+                }
+        );
     }
 
     @Test
@@ -613,11 +706,13 @@ class CompoundEvaluationTest {
         final CompoundEvaluation b = new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, new DirectCause.Delegated(evaluations), children);
 
-        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
-            assertEquals(a, b);
-            assertEquals(a.hashCode(), b.hashCode());
-            assertFalse(a.toString().isEmpty());
-        });
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(5), () -> {
+                    assertEquals(a, b);
+                    assertEquals(a.hashCode(), b.hashCode());
+                    assertFalse(a.toString().isEmpty());
+                }
+        );
     }
 
     private static CompoundEvaluation withSkippedChild() {

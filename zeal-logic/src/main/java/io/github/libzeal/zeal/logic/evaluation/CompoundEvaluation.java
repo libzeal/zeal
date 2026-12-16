@@ -82,6 +82,10 @@ public record CompoundEvaluation(
      *                 separate object, so that an evaluation identifies exactly
      *                 one position in the tree.
      *             </li>
+     *             <li>
+     *                 The evaluation would be nested more deeply than
+     *                 {@link Evaluation#MAXIMUM_DEPTH} (see {@link #depth()}).
+     *             </li>
      *         </ol>
      */
     public CompoundEvaluation {
@@ -100,6 +104,7 @@ public record CompoundEvaluation(
                         "' must be an evaluated child of '" + name + "'"
         );
         requireSkippedCausedByEvaluated(children, evaluated);
+        requireWithinMaximumDepth(name, evaluated);
     }
 
     /**
@@ -218,6 +223,10 @@ public record CompoundEvaluation(
      *                 separate object, so that an evaluation identifies exactly
      *                 one position in the tree.
      *             </li>
+     *             <li>
+     *                 The evaluation would be nested more deeply than
+     *                 {@link Evaluation#MAXIMUM_DEPTH} (see {@link #depth()}).
+     *             </li>
      *         </ol>
      */
     public static CompoundEvaluation of(
@@ -267,6 +276,33 @@ public record CompoundEvaluation(
      */
     public List<Evaluation> evaluated() {
         return retainEvaluated(children);
+    }
+
+    @Override
+    public int depth() {
+        return depthOf(retainEvaluated(children));
+    }
+
+    private static void requireWithinMaximumDepth(final String name, final Collection<Evaluation> evaluated) {
+
+        final int depth = depthOf(evaluated);
+
+        if (depth > MAXIMUM_DEPTH) {
+            throw new InvalidEvaluationException("Evaluation '" + name
+                    + "' exceeds the maximum depth of " + Evaluation.MAXIMUM_DEPTH);
+        }
+    }
+
+    // One more than the deepest evaluated child
+    private static int depthOf(final Collection<Evaluation> evaluated) {
+
+        int deepest = 0;
+
+        for (final Evaluation child : evaluated) {
+            deepest = Math.max(deepest, child.depth());
+        }
+
+        return 1 + deepest;
     }
 
     /**

@@ -21,6 +21,13 @@ import java.time.Duration;
 public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluation {
 
     /**
+     * The maximum depth of an evaluation.
+     *
+     * @see #depth()
+     */
+    int MAXIMUM_DEPTH = 100;
+
+    /**
      * Checks whether the evaluation is true.
      *
      * @return True if the evaluation is true; false otherwise.
@@ -68,4 +75,19 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      * @since 0.2.1
      */
     Cause cause();
+
+    /**
+     * Obtains the depth of the evaluation.
+     * <p>
+     * The depth of an evaluation is defined as the level of sub-evaluations
+     * contained in the evaluation. For example, a {@link CompoundEvaluation}
+     * that has another {@link CompoundEvaluation} ({@code A[B[C]]}) has a depth
+     * of 2. Likewise, a {@link TerminalEvaluation} that has no children has a
+     * depth of 0.
+     * <p>
+     * The depth is never greater than {@link Evaluation#MAXIMUM_DEPTH}.
+     *
+     * @return The depth of the evaluation.
+     */
+    int depth();
 }

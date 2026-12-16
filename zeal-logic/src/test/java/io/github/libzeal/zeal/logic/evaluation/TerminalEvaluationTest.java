@@ -77,4 +77,9 @@ class TerminalEvaluationTest {
 
         assertNotEquals(evaluation1, evaluation2);
     }
+
+    @Test
+    void whenDepth_thenZero() {
+        assertEquals(0, new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME).depth());
+    }
 }
