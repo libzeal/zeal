@@ -23,7 +23,7 @@ import static java.util.Objects.requireNonNull;
 public record OrExpression(
         String name,
         List<Expression> children
-) implements CompoundExpression {
+) implements CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "OR";
     static final String EXPECTED = "at least one passes";

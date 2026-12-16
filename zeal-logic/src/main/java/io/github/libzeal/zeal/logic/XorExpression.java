@@ -29,7 +29,7 @@ import static java.util.Objects.requireNonNull;
 public record XorExpression(
         String name,
         List<Expression> children
-) implements CompoundExpression {
+) implements CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "XOR";
     static final String EXPECTED = "an odd number pass";

@@ -23,7 +23,7 @@ import static java.util.Objects.requireNonNull;
 public record AndExpression(
         String name,
         List<Expression> children
-) implements CompoundExpression {
+) implements CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "AND";
     static final String EXPECTED = "all pass";

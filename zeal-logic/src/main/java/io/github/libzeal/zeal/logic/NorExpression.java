@@ -23,7 +23,7 @@ import static java.util.Objects.requireNonNull;
 public record NorExpression(
         String name,
         List<Expression> children
-) implements CompoundExpression {
+) implements CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "NOR";
     static final String EXPECTED = "none pass";

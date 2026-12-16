@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 
 import java.util.List;
 
@@ -10,7 +11,8 @@ import java.util.List;
  * @author Justin Albano
  * @since 0.5.0
  */
-public non-sealed interface CompoundExpression extends Expression {
+public sealed interface CompoundExpression extends Expression
+        permits CompoundLogicalExpression, CompoundUnaryExpression {
 
     /**
      * Obtains the children of the compound expression.
@@ -21,4 +23,9 @@ public non-sealed interface CompoundExpression extends Expression {
 
     @Override
     CompoundEvaluation evaluate();
+
+    @Override
+    default int depth() {
+        return Depth.of(this);
+    }
 }

@@ -25,7 +25,7 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      *
      * @see #depth()
      */
-    int MAXIMUM_DEPTH = 100;
+    int MAXIMUM_DEPTH = Expression.MAXIMUM_DEPTH;
 
     /**
      * Checks whether the evaluation is true.

@@ -25,7 +25,7 @@ import static java.util.Objects.requireNonNull;
 public record NotExpression(
         String name,
         Expression wrapped
-) implements CompoundExpression {
+) implements CompoundLogicalExpression {
 
     static final String EXPECTED = "fails";
     static final String NEGATED_EXPECTED = "passes";
