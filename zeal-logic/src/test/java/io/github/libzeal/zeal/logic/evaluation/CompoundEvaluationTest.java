@@ -580,9 +580,7 @@ class CompoundEvaluationTest {
         );
 
         assertEquals(
-                "Evaluation '" + NAME + "' would be 101 levels deep, but evaluations cannot be nested more than " +
-                        "100 levels deep. To combine many expressions, pass them all to a single and(...) or " +
-                        "or(...) rather than nesting them.",
+                "Evaluated child '" + NAME + "' must not appear more than once",
                 exception.getMessage()
         );
     }
