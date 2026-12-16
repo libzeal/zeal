@@ -6,24 +6,14 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
-
 /**
- * An expression whose children are ANDed together.
- *
- * @param name
- *         The name of the expression.
- * @param children
- *         The sub-expressions that are ANDed together. If no children are
- *         provided, the ANDed expression evaluates to true.
+ * An expression whose children are ANDed together. If there are no children,
+ * the expression evaluates to true.
  *
  * @author Justin Albano
  * @since 0.5.0
  */
-public record AndExpression(
-        String name,
-        List<Expression> children
-) implements CompoundLogicalExpression {
+public final class AndExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "AND";
     static final String EXPECTED = "all pass";
@@ -40,10 +30,11 @@ public record AndExpression(
      * @throws NullPointerException
      *         The supplied name or children is {@code null} or the children
      *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public AndExpression {
-        requireNonNull(name);
-        children = List.copyOf(children);
+    public AndExpression(final String name, final List<? extends Expression> children) {
+        super(name, children);
     }
 
     /**

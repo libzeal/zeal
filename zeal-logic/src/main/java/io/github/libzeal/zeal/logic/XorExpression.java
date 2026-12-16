@@ -4,8 +4,6 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
-
 /**
  * An expression whose children are XORed together. This expression evaluates to
  * true if there are an odd number of children that evaluate to true.
@@ -15,21 +13,12 @@ import static java.util.Objects.requireNonNull;
  * For three or more children, the expression is treated as successive XOR
  * operations. For example, {@code A ^ B ^ C} is treated as {@code (A ^ B) ^ C}.
  * Therefore, if an odd number of children evaluate to true, the XOR expression
- * will evaluate to true.
- *
- * @param name
- *         The name of the expression.
- * @param children
- *         The sub-expressions that are XORed together. If no children are
- *         provided, the XOR expression evaluates to false.
+ * will evaluate to true. If there are no children, the expression evaluates to
+ * false.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
-public record XorExpression(
-        String name,
-        List<Expression> children
-) implements CompoundLogicalExpression {
+public final class XorExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "XOR";
     static final String EXPECTED = "an odd number pass";
@@ -47,10 +36,11 @@ public record XorExpression(
      * @throws NullPointerException
      *         The supplied name or children are {@code null}, or if the
      *         supplied children list contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public XorExpression {
-        requireNonNull(name);
-        children = List.copyOf(children);
+    public XorExpression(final String name, final List<? extends Expression> children) {
+        super(name, children);
     }
 
     /**

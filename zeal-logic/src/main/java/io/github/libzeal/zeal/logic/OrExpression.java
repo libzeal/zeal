@@ -6,24 +6,13 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
-
 /**
- * An expression whose children are ORed together.
- *
- * @param name
- *         The name of the expression.
- * @param children
- *         The sub-expressions that are ORed together. If no children are
- *         provided, the OR expression evaluates to false.
+ * An expression whose children are ORed together. If there are no children, the
+ * expression evaluates to false.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
-public record OrExpression(
-        String name,
-        List<Expression> children
-) implements CompoundLogicalExpression {
+public final class OrExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "OR";
     static final String EXPECTED = "at least one passes";
@@ -40,10 +29,11 @@ public record OrExpression(
      * @throws NullPointerException
      *         The supplied name or children is {@code null} or the children
      *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public OrExpression {
-        requireNonNull(name);
-        children = List.copyOf(children);
+    public OrExpression(final String name, final List<? extends Expression> children) {
+        super(name, children);
     }
 
     /**

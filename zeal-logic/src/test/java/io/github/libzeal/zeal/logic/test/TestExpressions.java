@@ -2,8 +2,8 @@ package io.github.libzeal.zeal.logic.test;
 
 import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.BooleanExpression;
+import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 
@@ -34,7 +34,7 @@ public class TestExpressions {
     public static Expression expression(final String name, final boolean expectedResult) {
 
         final Evaluation evaluation = evaluation(name, expectedResult);
-        final Expression expression = mock(TerminalExpression.class);
+        final Expression expression = mock(TerminalUnaryExpression.class);
 
         doReturn(evaluation).when(expression).evaluate();
         doReturn(name).when(expression).name();

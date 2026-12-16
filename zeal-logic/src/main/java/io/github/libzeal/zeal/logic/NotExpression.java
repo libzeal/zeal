@@ -8,24 +8,13 @@ import io.github.libzeal.zeal.logic.util.StopWatch;
 import java.time.Duration;
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
-
 /**
  * An expression whose wrapped expression is negated. The NOT expression
  * evaluates to true only if the wrapped expression evaluates to false.
  *
- * @param name
- *         The name of the expression.
- * @param wrapped
- *         The expression to negate.
- *
  * @author Justin Albano
- * @since 0.5.0
  */
-public record NotExpression(
-        String name,
-        Expression wrapped
-) implements CompoundLogicalExpression {
+public final class NotExpression extends CompoundLogicalExpression {
 
     static final String EXPECTED = "fails";
     static final String NEGATED_EXPECTED = "passes";
@@ -43,10 +32,11 @@ public record NotExpression(
      *
      * @throws NullPointerException
      *         The supplied name or wrapped expression is {@code null}.
+     * @throws InvalidExpressionException
+     *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public NotExpression {
-        requireNonNull(name);
-        requireNonNull(wrapped);
+    public NotExpression(final String name, final Expression wrapped) {
+        super(name, List.of(wrapped));
     }
 
     /**
@@ -86,16 +76,25 @@ public record NotExpression(
         return new NotExpression(name, wrapped);
     }
 
+    /**
+     * Obtains the expression that is negated.
+     *
+     * @return The expression that is negated.
+     */
+    public Expression wrapped() {
+        return children().getFirst();
+    }
+
     @Override
-    public List<Expression> children() {
-        return List.of(wrapped);
+    public String toString() {
+        return "NotExpression[name=" + name() + ", wrapped=" + wrapped() + "]";
     }
 
     @Override
     public CompoundEvaluation evaluate() {
 
         final StopWatch stopWatch = StopWatch.started();
-        final Evaluation wrappedEvaluation = wrapped.evaluate();
+        final Evaluation wrappedEvaluation = wrapped().evaluate();
         final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
         final Rationale rationale = new SimpleRationale(
                 Text.of(EXPECTED),

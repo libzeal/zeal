@@ -6,24 +6,13 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
-
 /**
- * An expression whose children are NORed together.
- *
- * @param name
- *         The name of the expression.
- * @param children
- *         The sub-expressions that are NORed together. If no children are
- *         provided, the NOR expression evaluates to true.
+ * An expression whose children are NORed together. If there are no children,
+ * the expression evaluates to true.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
-public record NorExpression(
-        String name,
-        List<Expression> children
-) implements CompoundLogicalExpression {
+public final class NorExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "NOR";
     static final String EXPECTED = "none pass";
@@ -40,10 +29,11 @@ public record NorExpression(
      * @throws NullPointerException
      *         The supplied name or children is {@code null} or the children
      *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public NorExpression {
-        requireNonNull(name);
-        children = List.copyOf(children);
+    public NorExpression(final String name, final List<? extends Expression> children) {
+        super(name, children);
     }
 
     /**

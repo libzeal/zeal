@@ -1,11 +1,9 @@
 package io.github.libzeal.zeal.assertion.test;
 
 import io.github.libzeal.zeal.logic.AndExpression;
-import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
-import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
@@ -35,26 +33,8 @@ public class Expressions {
         return expression;
     }
 
-    public static Expression nonUnaryExpressionWithNullEvaluation() {
-
-        final Expression expression = mock(TerminalExpression.class);
-
-        doReturn(null).when(expression).evaluate();
-
-        return expression;
-    }
-
     public static Expression terminalExpression(final boolean result) {
-
-        final Expression expression = mock(TerminalExpression.class);
-        final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale(Text.of("foo"), null, Text.of("bar"), "baz", null),
-                Duration.ZERO
-        );
-
-        doReturn(evaluation).when(expression).evaluate();
-
-        return expression;
+        return result ? new Tautology() : new Contradiction();
     }
 
     public static Expression compoundExpression(final boolean result) {
@@ -63,11 +43,13 @@ public class Expressions {
 
     // A real compound evaluation records its elapsed time, which appears in the formatted message. The evaluation is
     // fixed so that repeated calls to evaluate produce the same message.
+    @SuppressWarnings("unchecked")
     public static Expression compoundExpression(final Expression... children) {
 
-        final Expression expression = mock(CompoundExpression.class);
+        final CompoundUnaryExpression<Object> expression = mock(CompoundUnaryExpression.class);
 
         doReturn(AndExpression.unnamed(children).evaluate()).when(expression).evaluate();
+        doReturn(new Object()).when(expression).subject();
 
         return expression;
     }
