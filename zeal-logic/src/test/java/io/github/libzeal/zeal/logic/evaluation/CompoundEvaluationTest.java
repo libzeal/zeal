@@ -580,7 +580,7 @@ class CompoundEvaluationTest {
         );
 
         assertEquals(
-                "Evaluated child '" + NAME + "' must not appear more than once",
+                "Evaluation '" + NAME + "' exceeds the maximum depth of " + Evaluation.MAXIMUM_DEPTH,
                 exception.getMessage()
         );
     }
