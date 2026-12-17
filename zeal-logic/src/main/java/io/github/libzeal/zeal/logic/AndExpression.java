@@ -113,7 +113,7 @@ public final class AndExpression extends CompoundLogicalExpression {
         return CompoundEvaluator.evaluate(
                 this, EXPECTED,
                 NEGATED_EXPECTED,
-                Evaluation::isFalse,
+                CompoundEvaluator.when(Evaluation::isFalse),
                 Tally::hasNoFalse
         );
     }

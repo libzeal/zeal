@@ -10,7 +10,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
@@ -33,29 +35,38 @@ final class CompoundEvaluator {
             final CompoundExpression expression,
             final String expected,
             final String negatedExpected,
-            final Predicate<Evaluation> stopWhen,
+            final StopRule stopRule,
             final Predicate<Tally> isTrue
     ) {
 
         final StopWatch stopWatch = StopWatch.started();
+        final List<Expression> expressions = expression.children();
         final List<SkippableEvaluation> children = new ArrayList<>();
         final List<Evaluation> evaluated = new ArrayList<>();
-        Delegated decidingChild = null;
+        final List<Evaluation> trues = new ArrayList<>();
+        final List<Evaluation> falses = new ArrayList<>();
+        final List<Evaluation> trueView = Collections.unmodifiableList(trues);
+        final List<Evaluation> falseView = Collections.unmodifiableList(falses);
+        Delegated decidingCause = null;
 
-        for (final Expression child : expression.children()) {
+        for (int index = 0; index < expressions.size(); index++) {
 
-            if (decidingChild != null) {
-                children.add(new Skipped(child, decidingChild));
+            final Expression child = expressions.get(index);
+
+            if (decidingCause != null) {
+                children.add(new Skipped(child, decidingCause));
                 continue;
             }
 
             final Evaluation evaluation = child.evaluate();
             children.add(new Evaluated(evaluation));
             evaluated.add(evaluation);
+            (evaluation.isTrue() ? trues : falses).add(evaluation);
 
-            if (stopWhen.test(evaluation)) {
-                decidingChild = DirectCause.of(evaluation);
-            }
+            final int remaining = expressions.size() - index - 1;
+            final Progress progress = new Progress(evaluation, trueView, falseView, remaining);
+
+            decidingCause = stopRule.decide(progress).orElse(null);
         }
 
         final Duration elapsedTime = stopWatch.stop();
@@ -67,7 +78,7 @@ final class CompoundEvaluator {
                 null,
                 null
         );
-        final DirectCauseFinder directCauseFinder = new DirectCauseFinder(decidingChild, evaluated);
+        final DirectCauseFinder directCauseFinder = new DirectCauseFinder(decidingCause, evaluated);
 
         return CompoundEvaluation.of(
                 expression,
@@ -91,7 +102,7 @@ final class CompoundEvaluator {
     }
 
     private record DirectCauseFinder(
-            @Nullable Delegated decidingChild,
+            @Nullable Delegated decidingCause,
             List<Evaluation> evaluated
     ) {
 
@@ -99,8 +110,8 @@ final class CompoundEvaluator {
          * Finds the direct cause of a compound evaluation. The direct cause is
          * found using the following decision tree:
          * <ol>
-         *     <li>If a single child ended the evaluation early, that child is
-         *     the direct cause.</li>
+         *     <li>If one or more children ended the evaluation early, those
+         *     children are the direct cause.</li>
          *     <li>If a compound evaluation contains only one child, that child
          *     is implicitly the direct cause.</li>
          *     <li>Otherwise, the compound evaluation itself is the direct
@@ -111,11 +122,11 @@ final class CompoundEvaluator {
          */
         DirectCause find() {
 
-            if (decidingChild != null) {
-                // A non-null child ended the evaluation early (such as the
-                // first false child in an AND evaluation). That child alone
+            if (decidingCause != null) {
+                // One or more children ended the evaluation early (such as the
+                // first false child in an AND evaluation). Those children alone
                 // decided the result of the evaluation.
-                return decidingChild;
+                return decidingCause;
             }
             else if (evaluated.size() == 1) {
                 // The compound evaluation only has one child, so that child
@@ -179,7 +190,87 @@ final class CompoundEvaluator {
         }
     }
 
-    static Predicate<Evaluation> never() {
-        return child -> false;
+    /**
+     * A rule defining when the evaluation of a {@link CompoundExpression}'s
+     * children should short circuit (stop early).
+     */
+    @FunctionalInterface
+    interface StopRule {
+
+        // Returns the children that decided the result (the cause of every
+        // skipped child), or null to continue evaluating
+
+        /**
+         * Decides if the ongoing evaluation should be stopped. The evaluation
+         * is considered decided (and further evaluation is stopped) if this
+         * method returns a populated {@link Optional}.
+         *
+         * @param progress
+         *         The progress of the evaluation so far.
+         *
+         * @return An {@link Optional} populated with the deciding evaluation if
+         * the evaluation should be stopped (short-circuited); an empty
+         * {@link Optional} if the evaluation should continue (i.e., nothing has
+         * decided the evaluation yet).
+         */
+        Optional<Delegated> decide(Progress progress);
+    }
+
+    /**
+     * The current progress of the evaluation. The trues and falses are
+     * read-only views of the current list and should therefore not be
+     * retained.
+     *
+     * @param latest
+     *         The last evaluation was evaluated (the current evaluation).
+     * @param trues
+     *         The evaluations that have resulted in true so far. This is a
+     *         read-only view of the true evaluations.
+     * @param falses
+     *         The evaluations that have resulted in false so far. This is a
+     *         read-only view of the false evaluations.
+     * @param remaining
+     *         The remaining number of evaluations.
+     */
+    record Progress(
+            Evaluation latest,
+            List<Evaluation> trues,
+            List<Evaluation> falses,
+            int remaining
+    ) {
+    }
+
+    /**
+     * A {@link StopRule} denoting that evaluation should be stopped once the
+     * latest evaluation has met a certain condition.
+     *
+     * @param condition
+     *         The condition that the latest evaluation is expected to meet in
+     *         order to stop.
+     *
+     * @return The {@link StopRule} corresponding to the evaluation stopping
+     * when the latest predicate meeting the supplied condition.
+     */
+    static StopRule when(final Predicate<Evaluation> condition) {
+        return progress -> {
+
+            if (condition.test(progress.latest())) {
+                final var cause = DirectCause.of(progress.latest());
+
+                return Optional.of(cause);
+            }
+            else {
+                return Optional.empty();
+            }
+        };
+    }
+
+    /**
+     * Creates a {@link StopRule} that never stops.
+     *
+     * @return A {@link StopRule} that never stops.
+     */
+    static StopRule never() {
+        return progress -> Optional.empty();
     }
 }

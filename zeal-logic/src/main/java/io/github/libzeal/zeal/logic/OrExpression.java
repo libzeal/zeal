@@ -113,7 +113,7 @@ public final class OrExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                Evaluation::isTrue,
+                CompoundEvaluator.when(Evaluation::isTrue),
                 Tally::hasAtLeastOneTrue
         );
     }

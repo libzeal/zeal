@@ -229,7 +229,6 @@ public final class Expressions {
         return XorExpression.unnamed(expressions);
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a new expression that is the logical XNOR of the supplied
      * expressions.
@@ -246,7 +245,6 @@ public final class Expressions {
         return XnorExpression.unnamed(expressions);
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a new expression that is the logical XNOR of the supplied
      * expressions.

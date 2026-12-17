@@ -1,10 +1,20 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.CompoundEvaluator.Progress;
 import io.github.libzeal.zeal.logic.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.DirectCause;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static io.github.libzeal.zeal.logic.CompoundEvaluator.formatActual;
+import static io.github.libzeal.zeal.logic.CompoundEvaluator.never;
+import static io.github.libzeal.zeal.logic.CompoundEvaluator.when;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.f;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CompoundEvaluatorTest {
 
@@ -21,5 +31,32 @@ class CompoundEvaluatorTest {
     @Test
     void givenNoChildren_whenFormatActual_thenZeroCountsShown() {
         assertEquals("0 passed, 0 failed", formatActual(new Tally(0, 0, 0)));
+    }
+
+    @Test
+    void givenLatestMatchesCondition_whenWhen_thenLatestIsDecidingCause() {
+
+        final Evaluation latest = f("a").evaluate();
+        final Progress progress = new Progress(latest, List.of(), List.of(latest), 1);
+
+        assertEquals(DirectCause.of(latest), when(Evaluation::isFalse).decide(progress));
+    }
+
+    @Test
+    void givenLatestDoesNotMatchCondition_whenWhen_thenEvaluationContinues() {
+
+        final Evaluation latest = t("a").evaluate();
+        final Progress progress = new Progress(latest, List.of(latest), List.of(), 1);
+
+        assertNull(when(Evaluation::isFalse).decide(progress));
+    }
+
+    @Test
+    void givenAnyProgress_whenNever_thenEvaluationContinues() {
+
+        final Evaluation latest = t("a").evaluate();
+        final Progress progress = new Progress(latest, List.of(latest), List.of(), 0);
+
+        assertNull(never().decide(progress));
     }
 }
