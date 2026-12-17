@@ -1,0 +1,115 @@
+package io.github.libzeal.zeal.logic.operator;
+
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.evaluation.*;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.util.StopWatch;
+
+import java.time.Duration;
+import java.util.List;
+
+/**
+ * An expression whose wrapped expression is negated. The NOT expression
+ * evaluates to true only if the wrapped expression evaluates to false.
+ *
+ * @author Justin Albano
+ */
+public final class NotExpression extends CompoundLogicalExpression {
+
+    static final String EXPECTED = "fails";
+    static final String NEGATED_EXPECTED = "passes";
+    static final String ACTUAL_PASSED = "passed";
+    static final String ACTUAL_FAILED = "failed";
+    static final String DEFAULT_NAME = "NOT";
+
+    /**
+     * Creates a new expression that negates the supplied expression.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param wrapped
+     *         The expression to negate.
+     *
+     * @throws NullPointerException
+     *         The supplied name or wrapped expression is {@code null}.
+     * @throws InvalidExpressionException
+     *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
+     */
+    public NotExpression(final String name, final Expression wrapped) {
+        super(name, List.of(wrapped));
+    }
+
+    /**
+     * Creates a NOT expression with a default name.
+     *
+     * @param wrapped
+     *         The expression to negate.
+     *
+     * @return A negated expression that evaluates to the negative of the
+     * supplied expression.
+     *
+     * @throws NullPointerException
+     *         The supplied wrapped expression is {@code null}.
+     */
+    public static NotExpression unnamed(final Expression wrapped) {
+        return new NotExpression(DEFAULT_NAME, wrapped);
+    }
+
+    /**
+     * Creates a NOT expression with the supplied name.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param wrapped
+     *         The expression to negate.
+     *
+     * @return A negated expression that evaluates to the negative of the
+     * supplied expression.
+     *
+     * @throws NullPointerException
+     *         The supplied name or wrapped expression is {@code null}.
+     */
+    public static NotExpression named(
+            final String name,
+            final Expression wrapped
+    ) {
+        return new NotExpression(name, wrapped);
+    }
+
+    /**
+     * Obtains the expression that is negated.
+     *
+     * @return The expression that is negated.
+     */
+    public Expression wrapped() {
+        return children().getFirst();
+    }
+
+    @Override
+    public String toString() {
+        return "NotExpression[name=" + name() + ", wrapped=" + wrapped() + "]";
+    }
+
+    @Override
+    public CompoundEvaluation evaluate() {
+
+        final StopWatch stopWatch = StopWatch.started();
+        final Evaluation wrappedEvaluation = wrapped().evaluate();
+        final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
+        final Rationale rationale = new SimpleRationale(
+                Text.of(EXPECTED),
+                Text.of(NEGATED_EXPECTED),
+                Text.of(actual),
+                null,
+                null
+        );
+        final Duration elapsedTime = stopWatch.stop();
+
+        return CompoundEvaluation.of(
+                this, !wrappedEvaluation.isTrue(), rationale, elapsedTime,
+                DirectCause.of(wrappedEvaluation), List.of(new Evaluated(wrappedEvaluation))
+        );
+    }
+}

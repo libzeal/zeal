@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.NotExpression;
+import io.github.libzeal.zeal.logic.operator.NotExpression;
 import org.jspecify.annotations.Nullable;
 
 /**

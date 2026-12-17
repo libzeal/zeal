@@ -1,13 +1,13 @@
 package io.github.libzeal.zeal.assertion.test;
 
-import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
+import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;

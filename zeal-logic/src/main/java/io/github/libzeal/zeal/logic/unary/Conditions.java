@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.AndExpression;
-import io.github.libzeal.zeal.logic.NorExpression;
-import io.github.libzeal.zeal.logic.OrExpression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
+import io.github.libzeal.zeal.logic.operator.NorExpression;
+import io.github.libzeal.zeal.logic.operator.OrExpression;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
 

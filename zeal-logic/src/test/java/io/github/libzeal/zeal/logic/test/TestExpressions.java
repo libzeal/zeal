@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.logic.test;
 
-import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.BooleanExpression;
-import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
+import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 
 import java.time.Duration;
 import java.util.Arrays;

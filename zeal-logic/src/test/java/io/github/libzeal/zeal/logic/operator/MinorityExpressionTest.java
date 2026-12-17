@@ -1,0 +1,141 @@
+package io.github.libzeal.zeal.logic.operator;
+
+import io.github.libzeal.zeal.logic.BooleanExpression;
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.test.TestExpressions;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
+import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
+import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class MinorityExpressionTest {
+
+    @Test
+    void givenNullName_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = List.of();
+
+        assertThrows(NullPointerException.class, () -> new MinorityExpression(null, children));
+    }
+
+    @Test
+    void givenNullChildren_whenConstruct_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new MinorityExpression("foo", null));
+    }
+
+    @Test
+    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = listWithSingleNull();
+
+        assertThrows(NullPointerException.class, () -> new MinorityExpression("foo", children));
+    }
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> MinorityExpression.unnamed((Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameUsed() {
+        assertEquals("MINORITY", MinorityExpression.unnamed(List.of()).name());
+        assertEquals("MINORITY", MinorityExpression.unnamed().name());
+    }
+
+    @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final MinorityExpression expression = new MinorityExpression("foo", children);
+
+        children.clear();
+
+        assertEquals(List.of(child), expression.children());
+    }
+
+    @Test
+    void givenNameAndList_whenNamed_thenNameAndChildrenUsed() {
+
+        final BooleanExpression child = new BooleanExpression(() -> true);
+
+        final MinorityExpression expression = MinorityExpression.named("foo", List.of(child));
+
+        assertEquals("foo", expression.name());
+        assertEquals(List.of(child), expression.children());
+    }
+
+    @Test
+    void givenNameAndVarargs_whenNamed_thenNameAndChildrenUsed() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final MinorityExpression expression = MinorityExpression.named("foo", first, second);
+
+        assertEquals("foo", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullName_whenNamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> MinorityExpression.named(null, new BooleanExpression(() -> true)));
+    }
+
+    @Test
+    void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenFewerThanHalfAreTrue() {
+        forEachCombination(6, (children, trueCount) -> assertEquals(
+                2 * trueCount < children.size(),
+                new MinorityExpression("M", children).evaluate().isTrue(),
+                children::toString
+        ));
+    }
+
+    @Test
+    void givenNoChildren_whenEvaluate_thenFalseAndCauseIsSelf() {
+
+        final Evaluation evaluation = minority("M").evaluate();
+
+        assertFalse(evaluation.isTrue());
+        assertEquals(MinorityExpression.EXPECTED, evaluation.rationale().expected().text());
+        assertEquals(MinorityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertCauseIsSelf(evaluation);
+    }
+
+    @Test
+    void givenTie_whenEvaluate_thenFalse() {
+        assertFalse(minority("M", t("a"), f("b")).evaluate().isTrue());
+        assertFalse(minority("M", t("a"), t("b"), f("c"), f("d")).evaluate().isTrue());
+    }
+
+    @Test
+    void givenHalfTrueBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
+
+        final Evaluation evaluation = minority("M", t("a"), t("b"), f("c"), f("d")).evaluate();
+        final Skipped c = skipped(evaluation, 2);
+
+        assertFalse(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));
+        assertCause(c, child(evaluation, 0), child(evaluation, 1));
+    }
+
+    @Test
+    void givenMoreThanHalfFalseBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
+
+        final Evaluation evaluation = minority("M", f("a"), f("b"), f("c"), t("d")).evaluate();
+        final Skipped d = skipped(evaluation, 3);
+
+        assertTrue(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 1), child(evaluation, 2));
+        assertCause(d, child(evaluation, 0), child(evaluation, 1), child(evaluation, 2));
+    }
+}

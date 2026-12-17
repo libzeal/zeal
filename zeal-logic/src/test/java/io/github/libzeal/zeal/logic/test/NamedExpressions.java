@@ -1,20 +1,20 @@
 package io.github.libzeal.zeal.logic.test;
 
-import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.BooleanExpression;
-import io.github.libzeal.zeal.logic.ExactlyExpression;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.LimitExpression;
-import io.github.libzeal.zeal.logic.MajorityExpression;
-import io.github.libzeal.zeal.logic.MinorityExpression;
-import io.github.libzeal.zeal.logic.NandExpression;
-import io.github.libzeal.zeal.logic.NorExpression;
-import io.github.libzeal.zeal.logic.NotExpression;
-import io.github.libzeal.zeal.logic.OrExpression;
-import io.github.libzeal.zeal.logic.ThresholdExpression;
-import io.github.libzeal.zeal.logic.UnanimityExpression;
-import io.github.libzeal.zeal.logic.XnorExpression;
-import io.github.libzeal.zeal.logic.XorExpression;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
+import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
+import io.github.libzeal.zeal.logic.operator.LimitExpression;
+import io.github.libzeal.zeal.logic.operator.MajorityExpression;
+import io.github.libzeal.zeal.logic.operator.MinorityExpression;
+import io.github.libzeal.zeal.logic.operator.NandExpression;
+import io.github.libzeal.zeal.logic.operator.NorExpression;
+import io.github.libzeal.zeal.logic.operator.NotExpression;
+import io.github.libzeal.zeal.logic.operator.OrExpression;
+import io.github.libzeal.zeal.logic.operator.ThresholdExpression;
+import io.github.libzeal.zeal.logic.operator.UnanimityExpression;
+import io.github.libzeal.zeal.logic.operator.XnorExpression;
+import io.github.libzeal.zeal.logic.operator.XorExpression;
 
 import java.util.List;
 

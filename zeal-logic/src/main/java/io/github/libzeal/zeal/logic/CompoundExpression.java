@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.operator.CompoundLogicalExpression;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 
 import java.util.List;
