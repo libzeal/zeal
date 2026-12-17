@@ -169,5 +169,17 @@ final class CompoundEvaluator {
         public boolean hasNoFalse() {
             return falseCount == 0;
         }
+
+        public boolean hasEvenTrues() {
+            return trueCount % 2 == 0;
+        }
+
+        public boolean hasOddTrues() {
+            return trueCount % 2 == 1;
+        }
+    }
+
+    static Predicate<Evaluation> never() {
+        return child -> false;
     }
 }

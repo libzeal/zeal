@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.NandExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.NotExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
+import io.github.libzeal.zeal.logic.XnorExpression;
 import io.github.libzeal.zeal.logic.XorExpression;
 
 import java.util.List;
@@ -45,5 +46,9 @@ public class NamedExpressions {
 
     public static Expression xor(final String name, final Expression... children) {
         return new XorExpression(name, List.of(children));
+    }
+
+    public static Expression xnor(final String name, final Expression... children) {
+        return new XnorExpression(name, List.of(children));
     }
 }

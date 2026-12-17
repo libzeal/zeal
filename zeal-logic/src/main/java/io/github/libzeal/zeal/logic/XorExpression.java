@@ -1,12 +1,14 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.CompoundEvaluator.Tally;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
 
 /**
  * An expression whose children are XORed together. This expression evaluates to
- * true if there are an odd number of children that evaluate to true.
+ * true if there are an odd number of children that evaluate to true (odd
+ * parity).
  * <p>
  * This expression evaluates using standard XOR logic for two children, where
  * the XOR expression evaluates to true if exactly one child evaluates to true.
@@ -114,10 +116,11 @@ public final class XorExpression extends CompoundLogicalExpression {
     @Override
     public CompoundEvaluation evaluate() {
         return CompoundEvaluator.evaluate(
-                this, EXPECTED,
+                this,
+                EXPECTED,
                 NEGATED_EXPECTED,
-                child -> false,
-                tally -> tally.trueCount() % 2 == 1
+                CompoundEvaluator.never(),
+                Tally::hasOddTrues
         );
     }
 }

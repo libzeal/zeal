@@ -228,4 +228,39 @@ public final class Expressions {
     public static XorExpression xor(final List<? extends Expression> expressions) {
         return XorExpression.unnamed(expressions);
     }
+
+    // TODO Review generated documentation
+    /**
+     * Creates a new expression that is the logical XNOR of the supplied
+     * expressions.
+     *
+     * @param expressions
+     *         The expressions to XNOR.
+     *
+     * @return The logical XNOR of the supplied expressions.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied expressions is {@code null}.
+     */
+    public static XnorExpression xnor(final Expression... expressions) {
+        return XnorExpression.unnamed(expressions);
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Creates a new expression that is the logical XNOR of the supplied
+     * expressions.
+     *
+     * @param expressions
+     *         The expressions to XNOR.
+     *
+     * @return The logical XNOR of the supplied expressions.
+     *
+     * @throws NullPointerException
+     *         The supplied list is {@code null} or any of the supplied
+     *         expressions is {@code null}.
+     */
+    public static XnorExpression xnor(final List<? extends Expression> expressions) {
+        return XnorExpression.unnamed(expressions);
+    }
 }

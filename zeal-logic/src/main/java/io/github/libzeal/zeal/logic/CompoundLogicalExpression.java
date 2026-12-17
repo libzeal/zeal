@@ -18,7 +18,8 @@ public abstract sealed class CompoundLogicalExpression
         NotExpression,
         NandExpression,
         NorExpression,
-        XorExpression {
+        XorExpression,
+        XnorExpression {
 
     private final String name;
     private final List<Expression> children;
@@ -54,9 +55,8 @@ public abstract sealed class CompoundLogicalExpression
     @Override
     public boolean equals(final Object o) {
 
-        if (o instanceof final CompoundLogicalExpression that) {
-            return depth == that.depth &&
-                    Objects.equals(name, that.name) &&
+        if (o instanceof final CompoundLogicalExpression that && getClass() == that.getClass()) {
+            return Objects.equals(name, that.name) &&
                     Objects.equals(children, that.children);
         }
         else {
@@ -66,7 +66,7 @@ public abstract sealed class CompoundLogicalExpression
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, children, depth);
+        return Objects.hash(getClass(), name, children);
     }
 
     @Override

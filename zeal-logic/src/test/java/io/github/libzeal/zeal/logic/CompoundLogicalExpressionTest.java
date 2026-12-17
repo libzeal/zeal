@@ -106,6 +106,11 @@ class CompoundLogicalExpressionTest {
         assertBeyondMaximumDepthThrows(e -> Expressions.xor(LEAF, e), "XOR");
     }
 
+    @Test
+    void givenXnorBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.xnor(LEAF, e), "XNOR");
+    }
+
     // ------------------------------------------------------------------------
     // Equality and string representation
     // ------------------------------------------------------------------------

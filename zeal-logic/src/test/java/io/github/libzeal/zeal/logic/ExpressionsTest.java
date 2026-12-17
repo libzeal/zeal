@@ -270,4 +270,40 @@ class ExpressionsTest {
     void givenNullList_whenXor_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Expressions.xor((List<Expression>) null));
     }
+
+    @Test
+    void givenNullExpression_whenXnor_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> Expressions.xnor((Expression[]) null)
+        );
+    }
+
+    @Test
+    void givenValidWrappedExpressions_whenXnor_thenCorrectExpressionReturned() {
+
+        final Expression wrappedExpression = TestExpressions.tautology();
+        final Expression expression = Expressions.xnor(wrappedExpression);
+
+        assertNotNull(expression);
+        assertInstanceOf(XnorExpression.class, expression);
+    }
+
+    @Test
+    void givenListOfExpressionSubtype_whenXnor_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final XnorExpression expression = Expressions.xnor(children);
+
+        assertEquals(XnorExpression.DEFAULT_NAME, expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenXnor_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.xnor((List<Expression>) null));
+    }
 }
