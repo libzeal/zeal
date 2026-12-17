@@ -741,4 +741,20 @@ class CompoundEvaluationTest {
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(child), List.of(new Evaluated(child))
         );
     }
+
+    @Test
+    void givenFewerChildrenThanExpression_whenOf_thenExceptionMessageAgreesWithCount() {
+
+        final InvalidEvaluationException single = assertThrows(
+                InvalidEvaluationException.class,
+                () -> CompoundEvaluation.of(EXPRESSION, true, RATIONALE, ELAPSED_TIME, DirectCause.self(), List.of())
+        );
+        final InvalidEvaluationException multiple = assertThrows(
+                InvalidEvaluationException.class,
+                () -> CompoundEvaluation.of(TWO_CHILD_EXPRESSION, true, RATIONALE, ELAPSED_TIME, DirectCause.self(), List.of())
+        );
+
+        assertEquals("Expected 1 child from supplied expression but found 0", single.getMessage());
+        assertEquals("Expected 2 children from supplied expression but found 0", multiple.getMessage());
+    }
 }

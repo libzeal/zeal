@@ -48,16 +48,18 @@ class CompoundLogicalExpressionTest {
     @Test
     void givenSharedChildren_whenConstructed_thenCompletesQuickly() {
 
-        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(5), () -> {
 
-            Expression expression = LEAF;
+                    Expression expression = LEAF;
 
-            for (int i = 0; i < MAXIMUM_DEPTH; i++) {
-                expression = Expressions.and(expression, expression);
-            }
+                    for (int i = 0; i < MAXIMUM_DEPTH; i++) {
+                        expression = Expressions.and(expression, expression);
+                    }
 
-            assertEquals(MAXIMUM_DEPTH, expression.depth());
-        });
+                    assertEquals(MAXIMUM_DEPTH, expression.depth());
+                }
+        );
     }
 
     // ------------------------------------------------------------------------
@@ -109,6 +111,36 @@ class CompoundLogicalExpressionTest {
     @Test
     void givenXnorBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
         assertBeyondMaximumDepthThrows(e -> Expressions.xnor(LEAF, e), "XNOR");
+    }
+
+    @Test
+    void givenMajorityBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.majority(LEAF, e), "MAJORITY");
+    }
+
+    @Test
+    void givenMinorityBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.minority(LEAF, e), "MINORITY");
+    }
+
+    @Test
+    void givenThresholdBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.threshold(1, LEAF, e), "AT LEAST 1");
+    }
+
+    @Test
+    void givenLimitBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.limit(1, LEAF, e), "AT MOST 1");
+    }
+
+    @Test
+    void givenExactlyBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.exactly(1, LEAF, e), "EXACTLY 1");
+    }
+
+    @Test
+    void givenUnanimityBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Expressions.unanimous(LEAF, e), "UNANIMOUS");
     }
 
     // ------------------------------------------------------------------------

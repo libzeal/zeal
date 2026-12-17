@@ -90,6 +90,11 @@ final class CompoundEvaluator {
         );
     }
 
+    // Agrees the verb with the count, such as "1 passes" and "2 pass"
+    static String pass(final int count) {
+        return count + (count == 1 ? " passes" : " pass");
+    }
+
     static String formatActual(final Tally tally) {
 
         final String actual = tally.trueCount() + PASSED_SUFFIX + SEPARATOR + tally.falseCount() + FAILED_SUFFIX;
@@ -188,6 +193,34 @@ final class CompoundEvaluator {
         public boolean hasOddTrues() {
             return trueCount % 2 == 1;
         }
+
+        public boolean hasAtLeastTrues(final int count) {
+            return trueCount >= count;
+        }
+
+        public boolean hasAtMostTrues(final int count) {
+            return trueCount <= count;
+        }
+
+        public boolean hasExactlyTrues(final int count) {
+            return trueCount == count;
+        }
+
+        public boolean hasMoreThanHalfTrue() {
+            return 2 * trueCount > total();
+        }
+
+        public boolean hasFewerThanHalfTrue() {
+            return 2 * trueCount < total();
+        }
+
+        public boolean isUnanimous() {
+            return trueCount == 0 || falseCount == 0;
+        }
+
+        private int total() {
+            return trueCount + falseCount + skippedCount;
+        }
     }
 
     /**
@@ -272,5 +305,80 @@ final class CompoundEvaluator {
      */
     static StopRule never() {
         return progress -> Optional.empty();
+    }
+
+    // Each counting rule stops on the child that makes the result certain, and
+    // the cause is the group of children that made it certain. Matching exact
+    // counts (rather than inequalities) means that a result that was certain
+    // before any child was evaluated (such as at least 3 of 2) never stops
+    // early, so every child is evaluated and the evaluation itself is the cause.
+
+    static StopRule atLeast(final int count) {
+        return progress -> {
+
+            if (progress.latest().isTrue() && progress.trues().size() == count) {
+                return Optional.of(DirectCause.of(progress.trues()));
+            }
+            else if (progress.latest().isFalse() && reachable(progress) == count - 1) {
+                return Optional.of(DirectCause.of(progress.falses()));
+            }
+            else {
+                return Optional.empty();
+            }
+        };
+    }
+
+    static StopRule atMost(final int count) {
+        return progress -> {
+
+            if (progress.latest().isTrue() && progress.trues().size() == count + 1) {
+                return Optional.of(DirectCause.of(progress.trues()));
+            }
+            else if (progress.latest().isFalse() && reachable(progress) == count) {
+                return Optional.of(DirectCause.of(progress.falses()));
+            }
+            else {
+                return Optional.empty();
+            }
+        };
+    }
+
+    static StopRule exactly(final int count) {
+        return progress -> {
+
+            if (progress.latest().isTrue() && progress.trues().size() == count + 1) {
+                return Optional.of(DirectCause.of(progress.trues()));
+            }
+            else if (progress.latest().isFalse() && reachable(progress) == count - 1) {
+                return Optional.of(DirectCause.of(progress.falses()));
+            }
+            else {
+                return Optional.empty();
+            }
+        };
+    }
+
+    // Stops on the first child that disagrees with the children before it. The
+    // cause is the first child and the disagreeing child, since a disagreement
+    // needs both sides
+    static StopRule unanimous() {
+        return progress -> {
+
+            final boolean latestIsTrue = progress.latest().isTrue();
+            final List<Evaluation> agreeing = latestIsTrue ? progress.falses() : progress.trues();
+            final List<Evaluation> disagreeing = latestIsTrue ? progress.trues() : progress.falses();
+
+            if (!agreeing.isEmpty() && disagreeing.size() == 1) {
+                return Optional.of(DirectCause.of(List.of(agreeing.getFirst(), progress.latest())));
+            }
+            else {
+                return Optional.empty();
+            }
+        };
+    }
+
+    // The largest number of true children that the evaluation can still reach
+    private static int reachable(final Progress progress) {
+        return progress.trues().size() + progress.remaining();
     }
 }

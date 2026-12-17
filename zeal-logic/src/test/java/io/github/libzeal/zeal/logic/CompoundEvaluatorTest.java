@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static io.github.libzeal.zeal.logic.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.CompoundEvaluator.never;
@@ -14,7 +15,6 @@ import static io.github.libzeal.zeal.logic.CompoundEvaluator.when;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.f;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CompoundEvaluatorTest {
 
@@ -39,7 +39,7 @@ class CompoundEvaluatorTest {
         final Evaluation latest = f("a").evaluate();
         final Progress progress = new Progress(latest, List.of(), List.of(latest), 1);
 
-        assertEquals(DirectCause.of(latest), when(Evaluation::isFalse).decide(progress));
+        assertEquals(Optional.of(DirectCause.of(latest)), when(Evaluation::isFalse).decide(progress));
     }
 
     @Test
@@ -48,7 +48,7 @@ class CompoundEvaluatorTest {
         final Evaluation latest = t("a").evaluate();
         final Progress progress = new Progress(latest, List.of(latest), List.of(), 1);
 
-        assertNull(when(Evaluation::isFalse).decide(progress));
+        assertEquals(Optional.empty(), when(Evaluation::isFalse).decide(progress));
     }
 
     @Test
@@ -57,6 +57,13 @@ class CompoundEvaluatorTest {
         final Evaluation latest = t("a").evaluate();
         final Progress progress = new Progress(latest, List.of(latest), List.of(), 0);
 
-        assertNull(never().decide(progress));
+        assertEquals(Optional.empty(), never().decide(progress));
+    }
+
+    @Test
+    void givenCount_whenPass_thenVerbAgreesWithCount() {
+        assertEquals("0 pass", CompoundEvaluator.pass(0));
+        assertEquals("1 passes", CompoundEvaluator.pass(1));
+        assertEquals("2 pass", CompoundEvaluator.pass(2));
     }
 }

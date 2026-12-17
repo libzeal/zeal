@@ -1,0 +1,225 @@
+package io.github.libzeal.zeal.logic;
+
+import io.github.libzeal.zeal.logic.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.test.TestExpressions;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static io.github.libzeal.zeal.logic.CompoundEvaluator.formatActual;
+import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
+import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
+import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ThresholdExpressionTest {
+
+    @Test
+    void givenNullName_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = List.of();
+
+        assertThrows(NullPointerException.class, () -> new ThresholdExpression(null, 1, children));
+    }
+
+    @Test
+    void givenNullChildren_whenConstruct_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new ThresholdExpression("foo", 1, null));
+    }
+
+    @Test
+    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = listWithSingleNull();
+
+        assertThrows(NullPointerException.class, () -> new ThresholdExpression("foo", 1, children));
+    }
+
+    @Test
+    void givenNegativeThreshold_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = List.of();
+
+        final InvalidExpressionException exception = assertThrows(
+                InvalidExpressionException.class,
+                () -> new ThresholdExpression("foo", -1, children)
+        );
+
+        assertEquals("Count of expression 'foo' must not be negative, but was -1", exception.getMessage());
+    }
+
+    @Test
+    void givenNegativeThreshold_whenUnnamed_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> ThresholdExpression.unnamed(-1));
+    }
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> ThresholdExpression.unnamed(1, (Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameIncludesThreshold() {
+        assertEquals("AT LEAST 2", ThresholdExpression.unnamed(2, List.of()).name());
+        assertEquals("AT LEAST 2", ThresholdExpression.unnamed(2).name());
+    }
+
+    @Test
+    void whenConstruct_thenThresholdRetained() {
+        assertEquals(2, new ThresholdExpression("foo", 2, List.of()).threshold());
+    }
+
+    @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final ThresholdExpression expression = new ThresholdExpression("foo", 1, children);
+
+        children.clear();
+
+        assertEquals(List.of(child), expression.children());
+    }
+
+    @Test
+    void givenNameAndList_whenNamed_thenNameAndThresholdAndChildrenUsed() {
+
+        final BooleanExpression child = new BooleanExpression(() -> true);
+
+        final ThresholdExpression expression = ThresholdExpression.named("foo", 1, List.of(child));
+
+        assertEquals("foo", expression.name());
+        assertEquals(1, expression.threshold());
+        assertEquals(List.of(child), expression.children());
+    }
+
+    @Test
+    void givenNameAndVarargs_whenNamed_thenNameAndThresholdAndChildrenUsed() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final ThresholdExpression expression = ThresholdExpression.named("foo", 1, first, second);
+
+        assertEquals("foo", expression.name());
+        assertEquals(1, expression.threshold());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullName_whenNamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> ThresholdExpression.named(null, 1, new BooleanExpression(() -> true)));
+    }
+
+    @Test
+    void givenSameNameAndThresholdAndChildren_whenEquals_thenEqualWithSameHashCode() {
+
+        final Expression child = new Contradiction();
+        final ThresholdExpression a = new ThresholdExpression("foo", 1, List.of(child));
+        final ThresholdExpression b = new ThresholdExpression("foo", 1, List.of(child));
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void givenDifferentThreshold_whenEquals_thenNotEqual() {
+
+        final Expression child = new Contradiction();
+
+        assertNotEquals(new ThresholdExpression("foo", 1, List.of(child)), new ThresholdExpression("foo", 2, List.of(child)));
+    }
+
+    @Test
+    void whenToString_thenNameAndThresholdAndChildrenIncluded() {
+
+        final Expression child = new Contradiction();
+
+        assertEquals(
+                "ThresholdExpression[name=foo, threshold=1, children=[" + child + "]]",
+                new ThresholdExpression("foo", 1, List.of(child)).toString()
+        );
+    }
+
+    @Test
+    void givenAnyChildrenAndThreshold_whenEvaluate_thenTrueOnlyWhenAtLeastThresholdAreTrue() {
+        for (int threshold = 0; threshold <= 7; threshold++) {
+
+            final int k = threshold;
+
+            forEachCombination(6, (children, trueCount) -> assertEquals(
+                    trueCount >= k,
+                    new ThresholdExpression("T", k, children).evaluate().isTrue(),
+                    () -> "threshold " + k + ": " + children
+            ));
+        }
+    }
+
+    @Test
+    void givenThreshold_whenEvaluate_thenRationaleIncludesThreshold() {
+
+        final Evaluation evaluation = atLeast("T", 2).evaluate();
+
+        assertEquals("at least 2 pass", evaluation.rationale().expected().text());
+        assertEquals("fewer than 2 pass", evaluation.rationale().negatedExpected().text());
+    }
+
+    @Test
+    void givenThresholdReachedBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
+
+        final Evaluation evaluation = atLeast("T", 2, t("a"), f("b"), t("c"), f("d"), t("e")).evaluate();
+        final Skipped d = skipped(evaluation, 3);
+        final Skipped e = skipped(evaluation, 4);
+
+        assertTrue(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 2));
+        assertCause(d, child(evaluation, 0), child(evaluation, 2));
+        assertCause(e, child(evaluation, 0), child(evaluation, 2));
+        assertEquals(formatActual(new Tally(2, 1, 2)), evaluation.rationale().actual().text());
+    }
+
+    @Test
+    void givenThresholdUnreachableBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
+
+        final Evaluation evaluation = atLeast("T", 3, f("a"), f("b"), t("c"), t("d")).evaluate();
+        final Skipped c = skipped(evaluation, 2);
+
+        assertFalse(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));
+        assertCause(c, child(evaluation, 0), child(evaluation, 1));
+    }
+
+    @Test
+    void givenZeroThreshold_whenEvaluate_thenTrueAndEveryChildEvaluated() {
+
+        final Evaluation evaluation = atLeast("T", 0, f("a"), f("b")).evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertCauseIsSelf(evaluation);
+        assertTrue(skippedDescendants(evaluation).isEmpty());
+    }
+
+    @Test
+    void givenThresholdGreaterThanChildren_whenEvaluate_thenFalseAndEveryChildEvaluated() {
+
+        final Evaluation evaluation = atLeast("T", 3, t("a"), f("b")).evaluate();
+
+        assertFalse(evaluation.isTrue());
+        assertCauseIsSelf(evaluation);
+        assertTrue(skippedDescendants(evaluation).isEmpty());
+    }
+
+    @Test
+    void givenThresholdOfOne_whenEvaluate_thenRationaleUsesSingularVerb() {
+
+        final Evaluation evaluation = atLeast("T", 1).evaluate();
+
+        assertEquals("at least 1 passes", evaluation.rationale().expected().text());
+        assertEquals("none pass", evaluation.rationale().negatedExpected().text());
+    }
+}

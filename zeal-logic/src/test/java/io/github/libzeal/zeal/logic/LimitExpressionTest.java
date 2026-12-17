@@ -1,0 +1,215 @@
+package io.github.libzeal.zeal.logic;
+
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.test.TestExpressions;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
+import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
+import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class LimitExpressionTest {
+
+    @Test
+    void givenNullName_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = List.of();
+
+        assertThrows(NullPointerException.class, () -> new LimitExpression(null, 1, children));
+    }
+
+    @Test
+    void givenNullChildren_whenConstruct_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new LimitExpression("foo", 1, null));
+    }
+
+    @Test
+    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = listWithSingleNull();
+
+        assertThrows(NullPointerException.class, () -> new LimitExpression("foo", 1, children));
+    }
+
+    @Test
+    void givenNegativeLimit_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = List.of();
+
+        final InvalidExpressionException exception = assertThrows(
+                InvalidExpressionException.class,
+                () -> new LimitExpression("foo", -1, children)
+        );
+
+        assertEquals("Count of expression 'foo' must not be negative, but was -1", exception.getMessage());
+    }
+
+    @Test
+    void givenNegativeLimit_whenUnnamed_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> LimitExpression.unnamed(-1));
+    }
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> LimitExpression.unnamed(1, (Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameIncludesLimit() {
+        assertEquals("AT MOST 2", LimitExpression.unnamed(2, List.of()).name());
+        assertEquals("AT MOST 2", LimitExpression.unnamed(2).name());
+    }
+
+    @Test
+    void whenConstruct_thenLimitRetained() {
+        assertEquals(2, new LimitExpression("foo", 2, List.of()).limit());
+    }
+
+    @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final LimitExpression expression = new LimitExpression("foo", 1, children);
+
+        children.clear();
+
+        assertEquals(List.of(child), expression.children());
+    }
+
+    @Test
+    void givenNameAndList_whenNamed_thenNameAndLimitAndChildrenUsed() {
+
+        final BooleanExpression child = new BooleanExpression(() -> true);
+
+        final LimitExpression expression = LimitExpression.named("foo", 1, List.of(child));
+
+        assertEquals("foo", expression.name());
+        assertEquals(1, expression.limit());
+        assertEquals(List.of(child), expression.children());
+    }
+
+    @Test
+    void givenNameAndVarargs_whenNamed_thenNameAndLimitAndChildrenUsed() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final LimitExpression expression = LimitExpression.named("foo", 1, first, second);
+
+        assertEquals("foo", expression.name());
+        assertEquals(1, expression.limit());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullName_whenNamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> LimitExpression.named(null, 1, new BooleanExpression(() -> true)));
+    }
+
+    @Test
+    void givenSameNameAndLimitAndChildren_whenEquals_thenEqualWithSameHashCode() {
+
+        final Expression child = new Contradiction();
+        final LimitExpression a = new LimitExpression("foo", 1, List.of(child));
+        final LimitExpression b = new LimitExpression("foo", 1, List.of(child));
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void givenDifferentLimit_whenEquals_thenNotEqual() {
+
+        final Expression child = new Contradiction();
+
+        assertNotEquals(new LimitExpression("foo", 1, List.of(child)), new LimitExpression("foo", 2, List.of(child)));
+    }
+
+    @Test
+    void whenToString_thenNameAndLimitAndChildrenIncluded() {
+
+        final Expression child = new Contradiction();
+
+        assertEquals(
+                "LimitExpression[name=foo, limit=1, children=[" + child + "]]",
+                new LimitExpression("foo", 1, List.of(child)).toString()
+        );
+    }
+
+    @Test
+    void givenAnyChildrenAndLimit_whenEvaluate_thenTrueOnlyWhenAtMostLimitAreTrue() {
+        for (int limit = 0; limit <= 7; limit++) {
+
+            final int k = limit;
+
+            forEachCombination(6, (children, trueCount) -> assertEquals(
+                    trueCount <= k,
+                    new LimitExpression("L", k, children).evaluate().isTrue(),
+                    () -> "limit " + k + ": " + children
+            ));
+        }
+    }
+
+    @Test
+    void givenLimit_whenEvaluate_thenRationaleIncludesLimit() {
+
+        final Evaluation evaluation = atMost("L", 2).evaluate();
+
+        assertEquals("at most 2 pass", evaluation.rationale().expected().text());
+        assertEquals("more than 2 pass", evaluation.rationale().negatedExpected().text());
+    }
+
+    @Test
+    void givenLimitExceededBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
+
+        final Evaluation evaluation = atMost("L", 1, t("a"), f("b"), t("c"), t("d")).evaluate();
+        final Skipped d = skipped(evaluation, 3);
+
+        assertFalse(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 2));
+        assertCause(d, child(evaluation, 0), child(evaluation, 2));
+    }
+
+    @Test
+    void givenLimitNoLongerExceedableBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
+
+        final Evaluation evaluation = atMost("L", 1, f("a"), f("b"), f("c"), t("d")).evaluate();
+        final Skipped d = skipped(evaluation, 3);
+
+        assertTrue(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 1), child(evaluation, 2));
+        assertCause(d, child(evaluation, 0), child(evaluation, 1), child(evaluation, 2));
+    }
+
+    @Test
+    void givenLimitAtLeastChildren_whenEvaluate_thenTrueAndEveryChildEvaluated() {
+
+        final Evaluation evaluation = atMost("L", 2, t("a"), t("b")).evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertCauseIsSelf(evaluation);
+        assertTrue(skippedDescendants(evaluation).isEmpty());
+    }
+
+    @Test
+    void givenNoChildren_whenEvaluate_thenTrue() {
+        assertTrue(atMost("L", 0).evaluate().isTrue());
+    }
+
+    @Test
+    void givenLimitOfOne_whenEvaluate_thenRationaleUsesSingularVerb() {
+
+        final Evaluation evaluation = atMost("L", 1).evaluate();
+
+        assertEquals("at most 1 passes", evaluation.rationale().expected().text());
+        assertEquals("more than 1 pass", evaluation.rationale().negatedExpected().text());
+    }
+}

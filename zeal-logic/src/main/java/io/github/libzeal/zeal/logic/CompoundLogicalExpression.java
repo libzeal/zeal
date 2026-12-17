@@ -19,7 +19,13 @@ public abstract sealed class CompoundLogicalExpression
         NandExpression,
         NorExpression,
         XorExpression,
-        XnorExpression {
+        XnorExpression,
+        MajorityExpression,
+        MinorityExpression,
+        ThresholdExpression,
+        LimitExpression,
+        ExactlyExpression,
+        UnanimityExpression {
 
     private final String name;
     private final List<Expression> children;
@@ -35,6 +41,17 @@ public abstract sealed class CompoundLogicalExpression
             throw new InvalidExpressionException("Expression '" + name
                     + "' exceeds the maximum depth of " + MAXIMUM_DEPTH);
         }
+    }
+
+    // Used by the counting expressions (such as at least k) to validate k
+    static int requireNonNegative(final String name, final int count) {
+
+        if (count < 0) {
+            throw new InvalidExpressionException("Count of expression '" + name
+                    + "' must not be negative, but was " + count);
+        }
+
+        return count;
     }
 
     @Override

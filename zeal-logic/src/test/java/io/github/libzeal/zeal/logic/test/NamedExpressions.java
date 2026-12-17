@@ -2,11 +2,17 @@ package io.github.libzeal.zeal.logic.test;
 
 import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.BooleanExpression;
+import io.github.libzeal.zeal.logic.ExactlyExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.LimitExpression;
+import io.github.libzeal.zeal.logic.MajorityExpression;
+import io.github.libzeal.zeal.logic.MinorityExpression;
 import io.github.libzeal.zeal.logic.NandExpression;
 import io.github.libzeal.zeal.logic.NorExpression;
 import io.github.libzeal.zeal.logic.NotExpression;
 import io.github.libzeal.zeal.logic.OrExpression;
+import io.github.libzeal.zeal.logic.ThresholdExpression;
+import io.github.libzeal.zeal.logic.UnanimityExpression;
 import io.github.libzeal.zeal.logic.XnorExpression;
 import io.github.libzeal.zeal.logic.XorExpression;
 
@@ -50,5 +56,29 @@ public class NamedExpressions {
 
     public static Expression xnor(final String name, final Expression... children) {
         return new XnorExpression(name, List.of(children));
+    }
+
+    public static Expression majority(final String name, final Expression... children) {
+        return new MajorityExpression(name, List.of(children));
+    }
+
+    public static Expression minority(final String name, final Expression... children) {
+        return new MinorityExpression(name, List.of(children));
+    }
+
+    public static Expression atLeast(final String name, final int threshold, final Expression... children) {
+        return new ThresholdExpression(name, threshold, List.of(children));
+    }
+
+    public static Expression atMost(final String name, final int limit, final Expression... children) {
+        return new LimitExpression(name, limit, List.of(children));
+    }
+
+    public static Expression exactly(final String name, final int count, final Expression... children) {
+        return new ExactlyExpression(name, count, List.of(children));
+    }
+
+    public static Expression unanimous(final String name, final Expression... children) {
+        return new UnanimityExpression(name, List.of(children));
     }
 }

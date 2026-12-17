@@ -306,4 +306,229 @@ class ExpressionsTest {
     void givenNullList_whenXnor_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Expressions.xnor((List<Expression>) null));
     }
+
+    @Test
+    void givenVarargs_whenMajority_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final MajorityExpression expression = Expressions.majority(first, second);
+
+        assertEquals("MAJORITY", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenMajority_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final MajorityExpression expression = Expressions.majority(children);
+
+        assertEquals("MAJORITY", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenMajority_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.majority((List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenMinority_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final MinorityExpression expression = Expressions.minority(first, second);
+
+        assertEquals("MINORITY", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenMinority_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final MinorityExpression expression = Expressions.minority(children);
+
+        assertEquals("MINORITY", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenMinority_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.minority((List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final ThresholdExpression expression = Expressions.threshold(2, first, second);
+
+        assertEquals("AT LEAST 2", expression.name());
+        assertEquals(2, expression.threshold());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final ThresholdExpression expression = Expressions.threshold(2, children);
+
+        assertEquals("AT LEAST 2", expression.name());
+        assertEquals(2, expression.threshold());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenAtLeast_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.threshold(2, (List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final LimitExpression expression = Expressions.limit(2, first, second);
+
+        assertEquals("AT MOST 2", expression.name());
+        assertEquals(2, expression.limit());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final LimitExpression expression = Expressions.limit(2, children);
+
+        assertEquals("AT MOST 2", expression.name());
+        assertEquals(2, expression.limit());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenAtMost_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.limit(2, (List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenExactly_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final ExactlyExpression expression = Expressions.exactly(2, first, second);
+
+        assertEquals("EXACTLY 2", expression.name());
+        assertEquals(2, expression.count());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenExactly_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final ExactlyExpression expression = Expressions.exactly(2, children);
+
+        assertEquals("EXACTLY 2", expression.name());
+        assertEquals(2, expression.count());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenExactly_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.exactly(2, (List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenExactlyOne_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final ExactlyExpression expression = Expressions.exactlyOne(first, second);
+
+        assertEquals("EXACTLY 1", expression.name());
+        assertEquals(1, expression.count());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenExactlyOne_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final ExactlyExpression expression = Expressions.exactlyOne(children);
+
+        assertEquals("EXACTLY 1", expression.name());
+        assertEquals(1, expression.count());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenExactlyOne_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.exactlyOne((List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenUnanimous_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final UnanimityExpression expression = Expressions.unanimous(first, second);
+
+        assertEquals("UNANIMOUS", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenUnanimous_thenUnnamedExpressionWithChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final UnanimityExpression expression = Expressions.unanimous(children);
+
+        assertEquals("UNANIMOUS", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenUnanimous_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.unanimous((List<Expression>) null));
+    }
+
+    @Test
+    void givenNegativeCount_whenCountingExpression_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> Expressions.threshold(-1));
+        assertThrows(InvalidExpressionException.class, () -> Expressions.limit(-1));
+        assertThrows(InvalidExpressionException.class, () -> Expressions.exactly(-1));
+    }
 }

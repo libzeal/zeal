@@ -257,10 +257,14 @@ public record CompoundEvaluation(
         final int expected = expression.children().size();
 
         if (children.size() != expected) {
-            throw new InvalidEvaluationException("Expected " + expected
-                    + " children from supplied expression"
+            throw new InvalidEvaluationException("Expected " + children(expected)
+                    + " from supplied expression"
                     + " but found " + children.size());
         }
+    }
+
+    private static String children(final int count) {
+        return count + (count == 1 ? " child" : " children");
     }
 
     @Override
