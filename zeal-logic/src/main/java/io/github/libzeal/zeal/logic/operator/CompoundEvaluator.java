@@ -32,6 +32,42 @@ final class CompoundEvaluator {
     private CompoundEvaluator() {
     }
 
+    /**
+     * Evaluates the children of the supplied expression in order and combines
+     * their results into a single evaluation.
+     * <p>
+     * After each child is evaluated, the supplied stop rule decides whether the
+     * result is already certain. Once it is, the remaining children are
+     * skipped, with the children that decided the result as the cause of each
+     * skip. The result of the evaluation is then decided by testing the tally
+     * of passed, failed, and skipped children against the supplied predicate.
+     * <p>
+     * The direct cause of the evaluation is the children that stopped it early,
+     * if any. Otherwise, it is the only evaluated child if there is exactly
+     * one, or the evaluation itself.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param expected
+     *         The expected value of the evaluation, such as
+     *         {@code "all pass"}.
+     * @param negatedExpected
+     *         The expected value of the evaluation when it is negated, such as
+     *         {@code "at least one fails"}.
+     * @param stopRule
+     *         The rule that decides, after each child is evaluated, whether the
+     *         remaining children should be skipped.
+     * @param isTrue
+     *         The predicate that decides the result of the evaluation from the
+     *         tally of its children.
+     *
+     * @return The evaluation of the supplied expression.
+     *
+     * @throws InvalidEvaluationException
+     *         The evaluation would be larger than
+     *         {@link Evaluation#MAXIMUM_SIZE}, or would be nested more deeply
+     *         than {@link Evaluation#MAXIMUM_DEPTH}.
+     */
     static CompoundEvaluation evaluate(
             final CompoundExpression expression,
             final String expected,
@@ -49,6 +85,7 @@ final class CompoundEvaluator {
         final List<Evaluation> trueView = Collections.unmodifiableList(trues);
         final List<Evaluation> falseView = Collections.unmodifiableList(falses);
         Delegated decidingCause = null;
+        int size = 1;
 
         for (int index = 0; index < expressions.size(); index++) {
 
@@ -60,6 +97,7 @@ final class CompoundEvaluator {
             }
 
             final Evaluation evaluation = child.evaluate();
+            size = requireWithinMaximumSize(expression, size + evaluation.size());
             children.add(new Evaluated(evaluation));
             evaluated.add(evaluation);
             (evaluation.isTrue() ? trues : falses).add(evaluation);
@@ -89,6 +127,36 @@ final class CompoundEvaluator {
                 directCauseFinder.find(),
                 children
         );
+    }
+
+    /**
+     * Checks the size of the evaluation so far, after each child is evaluated,
+     * so that an evaluation that grows beyond {@link Evaluation#MAXIMUM_SIZE}
+     * stops as soon as the child that crosses the maximum returns, rather than
+     * after every child has been evaluated. Each child is itself at most the
+     * maximum size, so at most about twice the maximum number of evaluations
+     * are performed before the evaluation stops. The size cannot overflow,
+     * since it is at most twice the maximum size.
+     *
+     * @param expression
+     *         The expression being evaluated.
+     * @param size
+     *         The size of the evaluation so far.
+     *
+     * @return The supplied size.
+     *
+     * @throws InvalidEvaluationException
+     *         The supplied size is greater than
+     *         {@link Evaluation#MAXIMUM_SIZE}.
+     */
+    private static int requireWithinMaximumSize(final CompoundExpression expression, final int size) {
+
+        if (size > Evaluation.MAXIMUM_SIZE) {
+            throw new InvalidEvaluationException("Evaluation '" + expression.name()
+                    + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE);
+        }
+
+        return size;
     }
 
     /**

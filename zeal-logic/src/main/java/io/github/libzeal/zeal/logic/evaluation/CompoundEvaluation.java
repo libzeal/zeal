@@ -79,6 +79,10 @@ public final class CompoundEvaluation implements Evaluation {
      *                 The evaluation would be nested more deeply than
      *                 {@link Evaluation#MAXIMUM_DEPTH} (see {@link #depth()}).
      *             </li>
+     *             <li>
+     *                 The evaluation would be larger than
+     *                 {@link Evaluation#MAXIMUM_SIZE} (see {@link #size()}).
+     *             </li>
      *         </ol>
      */
     public CompoundEvaluation(
@@ -106,10 +110,8 @@ public final class CompoundEvaluation implements Evaluation {
         );
         requireSkippedCausedByEvaluated(this.children, evaluated);
 
-        this.depth = depthOf(evaluated);
-        this.size = sizeOf(evaluated);
-
-        requireWithinMaximumDepth(name, depth);
+        this.depth = requireWithinMaximumDepth(name, depthOf(evaluated));
+        this.size = requireWithinMaximumSize(name, sizeOf(evaluated));
     }
 
     /**
@@ -232,6 +234,10 @@ public final class CompoundEvaluation implements Evaluation {
      *                 The evaluation would be nested more deeply than
      *                 {@link Evaluation#MAXIMUM_DEPTH} (see {@link #depth()}).
      *             </li>
+     *             <li>
+     *                 The evaluation would be larger than
+     *                 {@link Evaluation#MAXIMUM_SIZE} (see {@link #size()}).
+     *             </li>
      *         </ol>
      */
     public static CompoundEvaluation of(
@@ -335,12 +341,24 @@ public final class CompoundEvaluation implements Evaluation {
         return size;
     }
 
-    private static void requireWithinMaximumDepth(final String name, final int depth) {
+    private static int requireWithinMaximumDepth(final String name, final int depth) {
 
         if (depth > MAXIMUM_DEPTH) {
             throw new InvalidEvaluationException("Evaluation '" + name
                     + "' exceeds the maximum depth of " + Evaluation.MAXIMUM_DEPTH);
         }
+
+        return depth;
+    }
+
+    private static int requireWithinMaximumSize(final String name, final long size) {
+
+        if (size > MAXIMUM_SIZE) {
+            throw new InvalidEvaluationException("Evaluation '" + name
+                    + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE);
+        }
+
+        return (int) size;
     }
 
     /**
@@ -365,16 +383,19 @@ public final class CompoundEvaluation implements Evaluation {
 
     /**
      * Computes the size of a compound evaluation, which is one more than the
-     * sum of the sizes of its evaluated children.
+     * sum of the sizes of its evaluated children. The sum is computed as a
+     * {@code long}, so that it cannot overflow before it is compared to
+     * {@link Evaluation#MAXIMUM_SIZE}, even with many children near the
+     * maximum size.
      *
      * @param evaluated
      *         The evaluated children of the compound evaluation.
      *
      * @return The size of the compound evaluation.
      */
-    private static int sizeOf(final Collection<Evaluation> evaluated) {
+    private static long sizeOf(final Collection<Evaluation> evaluated) {
 
-        int size = 1;
+        long size = 1;
 
         for (final Evaluation child : evaluated) {
             size += child.size();

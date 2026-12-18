@@ -28,6 +28,14 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
     int MAXIMUM_DEPTH = Expression.MAXIMUM_DEPTH;
 
     /**
+     * The maximum size of an evaluation (total number of evaluations completed
+     * during evaluation, not ignoring skipped evaluations).
+     *
+     * @see #size()
+     */
+    int MAXIMUM_SIZE = 100_000;
+
+    /**
      * Checks whether the evaluation is true.
      *
      * @return True if the evaluation is true; false otherwise.
@@ -100,6 +108,8 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      * {@link CompoundEvaluation} with two evaluated {@link TerminalEvaluation}
      * children and one skipped child ({@code A[B, C, (D)]}) has a size of 3.
      * Likewise, a {@link TerminalEvaluation} has a size of 1.
+     * <p>
+     * The size is never greater than {@link Evaluation#MAXIMUM_SIZE}.
      *
      * @return The size of the evaluation.
      */

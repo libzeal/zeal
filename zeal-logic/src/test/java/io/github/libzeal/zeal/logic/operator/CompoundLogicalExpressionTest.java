@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.InvalidEvaluationException;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.Test;
 
@@ -208,6 +209,76 @@ class CompoundLogicalExpressionTest {
     @Test
     void givenNot_whenToString_thenNameAndWrappedIncluded() {
         assertEquals("NotExpression[name=foo, wrapped=" + LEAF + "]", new NotExpression("foo", LEAF).toString());
+    }
+
+    // ------------------------------------------------------------------------
+    // Size
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenSharedOperandsThatAllPass_whenEvaluated_thenStopsNearMaximumSize() {
+
+        final int[] evaluations = {0};
+        final Expression expression = doubling(20, Expressions.of(() -> {
+            evaluations[0]++;
+            return true;
+        }));
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                expression::evaluate
+        );
+
+        assertEquals("Evaluation 'AND' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE, exception.getMessage());
+        assertTrue(evaluations[0] <= 2 * Evaluation.MAXIMUM_SIZE);
+    }
+
+    @Test
+    void givenSharedOperandsThatShortCircuit_whenEvaluated_thenEachLevelEvaluatesOneChild() {
+
+        final Expression expression = doubling(MAXIMUM_DEPTH, Expressions.of(() -> false));
+
+        assertEquals(MAXIMUM_DEPTH + 1, expression.evaluate().size());
+    }
+
+    @Test
+    void givenChildrenAtMaximumSize_whenEvaluated_thenEvaluated() {
+
+        final Expression expression = Operators.and(passing(Evaluation.MAXIMUM_SIZE - 1));
+
+        assertEquals(Evaluation.MAXIMUM_SIZE, expression.evaluate().size());
+    }
+
+    @Test
+    void givenChildrenBeyondMaximumSize_whenEvaluated_thenExceptionThrown() {
+
+        final Expression expression = Operators.and(passing(Evaluation.MAXIMUM_SIZE));
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                expression::evaluate
+        );
+
+        assertEquals("Evaluation 'AND' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE, exception.getMessage());
+    }
+
+    // An AND of the supplied operand with itself, nested to the supplied
+    // depth, so that the fully expanded tree doubles in size at each level
+    private static Expression doubling(final int depth, final Expression operand) {
+
+        Expression expression = operand;
+
+        for (int i = 0; i < depth; i++) {
+            expression = Operators.and(expression, expression);
+        }
+
+        return expression;
+    }
+
+    private static List<Expression> passing(final int count) {
+        return IntStream.range(0, count)
+                .<Expression>mapToObj(i -> Expressions.of(() -> true))
+                .toList();
     }
 
     private static void assertBeyondMaximumDepthThrows(final UnaryOperator<Expression> wrap, final String name) {

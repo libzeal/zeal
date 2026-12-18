@@ -669,6 +669,39 @@ class CompoundEvaluationTest {
     }
 
     @Test
+    void givenChildrenAtMaximumSize_whenConstructed_thenAtMaximumSize() {
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), terminals(Evaluation.MAXIMUM_SIZE - 1)
+        );
+
+        assertEquals(Evaluation.MAXIMUM_SIZE, evaluation.size());
+    }
+
+    @Test
+    void givenChildrenBeyondMaximumSize_whenConstructed_thenExceptionThrown() {
+
+        final List<SkippableEvaluation> children = terminals(Evaluation.MAXIMUM_SIZE);
+
+        final InvalidEvaluationException exception = assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(true, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), children)
+        );
+
+        assertEquals(
+                "Evaluation '" + NAME + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE,
+                exception.getMessage()
+        );
+    }
+
+    private static List<SkippableEvaluation> terminals(final int count) {
+        return IntStream.range(0, count)
+                .mapToObj(i -> (SkippableEvaluation) new Evaluated(
+                        new TerminalEvaluation(true, "child", RATIONALE, ELAPSED_TIME)))
+                .toList();
+    }
+
+    @Test
     void givenInvalidCauseAndBeyondMaximumDepth_whenConstructed_thenCauseReported() {
 
         final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
