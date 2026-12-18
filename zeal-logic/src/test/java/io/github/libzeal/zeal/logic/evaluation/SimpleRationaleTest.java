@@ -206,6 +206,16 @@ class SimpleRationaleTest {
     }
 
     @Test
+    void givenDiffExpectedWithoutNegatedExpected_whenNegatedExpected_thenTextWrappedInNot() {
+
+        final Rationale rationale = new SimpleRationale(
+                Description.Diff.between("foo", "fob").expected(), null, Text.of("bar"), null, null
+        );
+
+        assertEquals(Text.of("not[foo]"), rationale.negatedExpected());
+    }
+
+    @Test
     void givenNoNegatedExpected_whenNegatedExpected_thenExpectedWrappedInNot() {
 
         final Rationale rationale = rationale("foo", "bar", "baz");

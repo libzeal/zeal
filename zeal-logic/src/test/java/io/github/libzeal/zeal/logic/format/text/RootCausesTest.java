@@ -89,6 +89,20 @@ class RootCausesTest {
     }
 
     @Test
+    void givenDiffValues_whenLines_thenShownAsPlainText() {
+
+        final Description.Diff.Pair diff = Description.Diff.between("the cat sat", "the cat sit");
+        final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
+        final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
+
+        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
+                .lines(CONFIGURATION, "  ", "  ");
+
+        assertEquals("  Expected    : the cat sat", lines.get(1));
+        assertEquals("  Actual      : the cat sit", lines.get(2));
+    }
+
+    @Test
     void givenLongValue_whenLines_thenWrappedUnderValueColumn() {
 
         final String expected = ("abcd ".repeat(30)).trim();

@@ -363,6 +363,11 @@ final class RootCauses implements Section {
                         "}",
                         map.omitted()
                 );
+                case Description.Diff diff -> TextLayout.wrap(
+                        diff.text(),
+                        configuration.maximumValueWidth(),
+                        configuration.maximumValueLines()
+                ).linesWithLead(prefix + field(key));
             };
         }
 

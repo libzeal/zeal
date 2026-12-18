@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
@@ -166,9 +167,7 @@ final class TextLayout {
      * @return The escaped text.
      */
     static String escape(final String text) {
-        return text.replace("\r", "\\r")
-                .replace("\n", "\\n")
-                .replace("\t", "\\t");
+        return Escaper.escape(text);
     }
 
     // ---- Single lines -------------------------------------------------------

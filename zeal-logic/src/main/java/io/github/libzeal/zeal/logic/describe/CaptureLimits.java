@@ -38,6 +38,56 @@ final class CaptureLimits {
      */
     static final int MAX_DEPTH = 3;
 
+    /**
+     * The limits on how much of a {@link Description.Diff} is captured.
+     */
+    static final class Diff {
+
+        /**
+         * The number of unchanged characters kept on each side of a change in a
+         * {@link Description.Diff}. Longer unchanged stretches are left out,
+         * and the number of characters left out is recorded.
+         */
+        static final int CONTEXT = 20;
+
+        /**
+         * The smallest number of unchanged characters that is left out of a
+         * {@link Description.Diff}. An unchanged stretch is cut to the
+         * {@value #CONTEXT} characters next to each change only if at least
+         * {@value} characters would be left out; otherwise, it is kept in full,
+         * since an ellipsis would save almost nothing.
+         * <p>
+         * For example, an unchanged start of 26 characters would leave out only
+         * 6, so it is kept:
+         * <pre>
+         * Expected: The quick brown fox jumps far
+         *                                     ^^^
+         * Actual:   The quick brown fox jumps low
+         *                                     ^^^
+         * </pre>
+         * An unchanged start of 44 characters leaves out 24, so only its last
+         * {@value #CONTEXT} characters are kept:
+         * <pre>
+         * Expected: ...s over the lazy dog far
+         *                                  ^^^
+         * Actual:   ...s over the lazy dog low
+         *                                  ^^^
+         * </pre>
+         */
+        static final int MIN_OMITTED = 10;
+
+        /**
+         * The maximum number of character insertions and deletions that a
+         * {@link Description.Diff} tracks individually. Values that differ by
+         * more are marked as a single change, since that many scattered changes
+         * cannot be easily read.
+         */
+        static final int MAX_EDITS = 1_000;
+
+        private Diff() {
+        }
+    }
+
     private CaptureLimits() {
     }
 }

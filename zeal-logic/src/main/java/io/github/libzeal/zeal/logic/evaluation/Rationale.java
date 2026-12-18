@@ -48,7 +48,7 @@ public interface Rationale {
      * <p>
      * By default, the text of the expected value is wrapped as
      * {@code not[expected]}, keeping the number of characters left out of the
-     * expected value (if any). A sequence or map is wrapped using its
+     * expected value (if any). A sequence, map, or diff is wrapped using its
      * plain-text form.
      *
      * @return A description of the expected value for the evaluation when the
@@ -60,6 +60,7 @@ public interface Rationale {
                     new Description.Text("not[" + text + "]", omitted);
             case Description.Sequence sequence -> Description.Text.of("not[" + sequence.text() + "]");
             case Description.Map map -> Description.Text.of("not[" + map.text() + "]");
+            case Description.Diff diff -> Description.Text.of("not[" + diff.text() + "]");
         };
     }
 

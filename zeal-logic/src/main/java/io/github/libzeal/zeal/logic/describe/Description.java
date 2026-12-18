@@ -21,7 +21,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public sealed interface Description
-        permits Description.Text, Description.Sequence, Description.Map {
+        permits Description.Text, Description.Sequence, Description.Map, Description.Diff {
 
     /**
      * Obtains the plain-text form of the description.
@@ -181,7 +181,7 @@ public sealed interface Description
          * of an array (including nested arrays), or {@link Object#toString()}
          * for any other value. {@link Collection}s and {@link Map}s are
          * described using their own string representations, rather than element
-         * by element (see {@link Description#of(Object)}).
+         * by element (see {@link of(Object)}).
          * <p>
          * If the string representation is longer than the limits defined in
          * {@link CaptureLimits}, it is truncated and an ellipsis is appended to
@@ -513,6 +513,336 @@ public sealed interface Description
              */
             public String text() {
                 return key.text() + "=" + value.text();
+            }
+        }
+    }
+
+    /**
+     * A description of a string that marks where it differs from another
+     * string, which allows formatters to show where an expected and an actual
+     * value differ. Descriptions are created in pairs, one for the expected
+     * string and one for the actual string, using
+     * {@link #between(String, String)}.
+     * <p>
+     * Each description holds the segments of its own string. Both descriptions
+     * of a pair hold the same {@link Same} segments, in the same order, so that
+     * formatters can align the two strings. Between two unchanged segments,
+     * each description holds its own segments: {@link Removed} (expected string
+     * only), {@link Added} (actual string only), {@link Updated} (both
+     * strings), or {@link Omitted}. As a result, one description may hold two
+     * adjacent unchanged segments where the other has a change between them.
+     * <p>
+     * Use {@link #isPair(Diff, Diff)} to check if two descriptions belong to
+     * the same pair before aligning them.
+     */
+    final class Diff implements Description {
+
+        private final List<Segment> segments;
+        private final Object pairingKey;
+        private final boolean isExpected;
+
+        private Diff(
+                final List<Segment> segments,
+                final Object pairingKey,
+                final boolean isExpected
+        ) {
+            this.segments = List.copyOf(segments);
+            this.pairingKey = pairingKey;
+            this.isExpected = isExpected;
+        }
+
+        static Pair pair(final List<Segment> expected, final List<Segment> actual) {
+
+            final Object pairing = new Object();
+
+            final Diff e = new Diff(expected, pairing, true);
+            final Diff a = new Diff(actual, pairing, false);
+
+            return new Pair(e, a);
+        }
+
+        /**
+         * Computes the difference between the supplied strings.
+         * <p>
+         * The text of each segment is escaped (such as {@code \n} for a
+         * newline), matching the text that is shown. Long unchanged stretches
+         * are replaced by {@link Omitted} segments, keeping only the text
+         * around each change.
+         *
+         * @param expected
+         *         The expected string.
+         * @param actual
+         *         The actual string.
+         *
+         * @return The descriptions of the expected and actual strings.
+         *
+         * @throws NullPointerException
+         *         Either of the supplied strings is {@code null}.
+         */
+        public static Pair between(final String expected, final String actual) {
+            return StringDiffer.diff(requireNonNull(expected), requireNonNull(actual));
+        }
+
+        /**
+         * Checks if the supplied descriptions are the expected and actual
+         * descriptions of the same difference, in that order.
+         *
+         * @param expected
+         *         The description of the expected string.
+         * @param actual
+         *         The description of the actual string.
+         *
+         * @return True if the supplied descriptions were created together, by
+         * the same call to {@link #between(String, String)}; false otherwise.
+         *
+         * @throws NullPointerException
+         *         Either of the supplied descriptions is {@code null}.
+         */
+        public static boolean isPair(final Diff expected, final Diff actual) {
+
+            requireNonNull(expected);
+            requireNonNull(actual);
+
+            return expected.pairingKey == actual.pairingKey
+                    && expected.isExpected
+                    && !actual.isExpected;
+        }
+
+        /**
+         * Obtains the segments of this description.
+         *
+         * @return The segments of this description, in order.
+         */
+        public List<Segment> segments() {
+            return segments;
+        }
+
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The plain-text form is the text of the segments, with an ellipsis in
+         * place of each stretch that was left out.
+         */
+        @Override
+        public String text() {
+
+            final StringBuilder text = new StringBuilder();
+
+            segments.forEach(segment -> text.append(segment.text()));
+
+            return text.toString();
+        }
+
+        /**
+         * Checks if the diff includes any changes.
+         *
+         * @return True if this diff holds any removed, added, or updated
+         * segments; false otherwise.
+         */
+        public boolean hasChanges() {
+            return segments.stream().anyMatch(segment -> !(segment instanceof Same || segment instanceof Omitted));
+        }
+
+        @Override
+        public boolean equals(final Object other) {
+            return this == other || (other instanceof Diff diff && segments.equals(diff.segments));
+        }
+
+        @Override
+        public int hashCode() {
+            return segments.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return "Diff[segments=" + segments + "]";
+        }
+
+        private static void requireText(final String text) {
+
+            requireNonNull(text);
+
+            if (text.isEmpty()) {
+                throw new IllegalArgumentException("Segment text must not be empty");
+            }
+
+        }
+
+        /**
+         * The descriptions of an expected and an actual string, as created
+         * together by {@link #between(String, String)}.
+         *
+         * @param expected
+         *         The description of the expected string.
+         * @param actual
+         *         The description of the actual string.
+         */
+        public record Pair(Diff expected, Diff actual) {
+
+            /**
+             * Creates a pair of descriptions.
+             *
+             * @param expected
+             *         The description of the expected string.
+             * @param actual
+             *         The description of the actual string.
+             *
+             * @throws NullPointerException
+             *         Either of the supplied descriptions is {@code null}.
+             */
+            public Pair {
+                requireNonNull(expected);
+                requireNonNull(actual);
+            }
+        }
+
+        /**
+         * A segment of a difference.
+         */
+        public sealed interface Segment
+                permits Same, Removed, Added, Updated, Omitted {
+
+            /**
+             * Obtains the text of this segment, as it is shown.
+             *
+             * @return The text of this segment.
+             */
+            String text();
+        }
+
+        /**
+         * A segment that is the same in both strings.
+         *
+         * @param text
+         *         The unchanged text.
+         */
+        public record Same(String text) implements Segment {
+
+            /**
+             * Creates an unchanged segment.
+             *
+             * @param text
+             *         The unchanged text.
+             *
+             * @throws NullPointerException
+             *         The supplied text is {@code null}.
+             * @throws IllegalArgumentException
+             *         The supplied text is empty.
+             */
+            public Same {
+                requireText(text);
+            }
+        }
+
+        /**
+         * A segment of the expected string that is missing from the actual
+         * string.
+         *
+         * @param text
+         *         The missing text.
+         */
+        public record Removed(String text) implements Segment {
+
+            /**
+             * Creates a removed segment.
+             *
+             * @param text
+             *         The missing text.
+             *
+             * @throws NullPointerException
+             *         The supplied text is {@code null}.
+             * @throws IllegalArgumentException
+             *         The supplied text is empty.
+             */
+            public Removed {
+                requireText(text);
+            }
+        }
+
+        /**
+         * A segment of the actual string that is missing from the expected
+         * string.
+         *
+         * @param text
+         *         The extra text.
+         */
+        public record Added(String text) implements Segment {
+
+            /**
+             * Creates an added segment.
+             *
+             * @param text
+             *         The extra text.
+             *
+             * @throws NullPointerException
+             *         The supplied text is {@code null}.
+             * @throws IllegalArgumentException
+             *         The supplied text is empty.
+             */
+            public Added {
+                requireText(text);
+            }
+        }
+
+        /**
+         * A segment that differs between the strings, holding the text of this
+         * description's string. The other description holds an updated segment
+         * with the text of the other string in the same place.
+         *
+         * @param text
+         *         The text of this description's string.
+         */
+        public record Updated(String text) implements Segment {
+
+            /**
+             * Creates an updated segment.
+             *
+             * @param text
+             *         The text of this description's string.
+             *
+             * @throws NullPointerException
+             *         The supplied text is {@code null}.
+             * @throws IllegalArgumentException
+             *         The supplied text is empty.
+             */
+            public Updated {
+                requireText(text);
+            }
+        }
+
+        /**
+         * A stretch of text that was left out, such as a long unchanged stretch
+         * far from any change.
+         *
+         * @param count
+         *         The number of characters left out.
+         */
+        public record Omitted(int count) implements Segment {
+
+            /**
+             * Creates a segment that was left out.
+             *
+             * @param count
+             *         The number of characters left out.
+             *
+             * @throws IllegalArgumentException
+             *         The supplied count is not positive.
+             */
+            public Omitted {
+                if (count <= 0) {
+                    throw new IllegalArgumentException(
+                            "Omitted count must be positive. Was: " + count);
+                }
+            }
+
+            /**
+             * {@inheritDoc}
+             * <p>
+             * The text of an omitted segment is an ellipsis.
+             */
+            @Override
+            public String text() {
+                return Truncation.ELLIPSIS;
             }
         }
     }

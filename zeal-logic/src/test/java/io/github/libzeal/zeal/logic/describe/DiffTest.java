@@ -1,0 +1,437 @@
+package io.github.libzeal.zeal.logic.describe;
+
+import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.Added;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.Removed;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.Updated;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DiffTest {
+
+    // ------------------------------------------------------------------------
+    // Diff#between: changes
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenEqualStrings_whenBetween_thenSingleUnchangedSegmentOnEachSide() {
+
+        final Diff.Pair pair = Diff.between("same", "same");
+
+        assertEquals(List.of(new Same("same")), pair.expected().segments());
+        assertEquals(List.of(new Same("same")), pair.actual().segments());
+        assertFalse(pair.expected().hasChanges());
+        assertFalse(pair.actual().hasChanges());
+    }
+
+    @Test
+    void givenEmptyStrings_whenBetween_thenNoSegments() {
+
+        final Diff.Pair pair = Diff.between("", "");
+
+        assertEquals(List.of(), pair.expected().segments());
+        assertEquals(List.of(), pair.actual().segments());
+    }
+
+    @Test
+    void givenMissingAndChangedCharacters_whenBetween_thenEachChangeMarked() {
+
+        final Diff.Pair pair = Diff.between(
+                "Hello, world! Welcome to the zeal library.",
+                "Hello, wrld! Welcome to the Zeal library."
+        );
+
+        assertEquals(
+                List.of(
+                        new Same("Hello, w"),
+                        new Removed("o"),
+                        new Same("rld! Welcome to the "),
+                        new Updated("z"),
+                        new Same("eal library.")
+                ),
+                pair.expected().segments()
+        );
+        assertEquals(
+                List.of(
+                        new Same("Hello, w"),
+                        new Same("rld! Welcome to the "),
+                        new Updated("Z"),
+                        new Same("eal library.")
+                ),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenInsertedCharacter_whenBetween_thenInsertionMarkedOnActualSideOnly() {
+
+        final Diff.Pair pair = Diff.between("The cat sat on the mat", "The cat xsat on the mat");
+
+        assertEquals(List.of(new Same("The cat "), new Same("sat on the mat")), pair.expected().segments());
+        assertEquals(
+                List.of(new Same("The cat "), new Added("x"), new Same("sat on the mat")),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenChangesFewerThanMergeGapApart_whenBetween_thenChangesMerged() {
+
+        final Diff.Pair pair = Diff.between("---------- a.b ----------", "---------- c.d ----------");
+
+        assertEquals(
+                List.of(new Same("---------- "), new Updated("a.b"), new Same(" ----------")),
+                pair.expected().segments()
+        );
+        assertEquals(
+                List.of(new Same("---------- "), new Updated("c.d"), new Same(" ----------")),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenChangesMergeGapApart_whenBetween_thenChangesKeptSeparate() {
+        assertEquals(
+                List.of(
+                        new Same("---------- "),
+                        new Updated("a"),
+                        new Same("...."),
+                        new Updated("b"),
+                        new Same(" ----------")
+                ),
+                Diff.between("---------- a....b ----------", "---------- c....d ----------")
+                        .expected()
+                        .segments()
+        );
+    }
+
+    @Test
+    void givenMostOfWordChanged_whenBetween_thenWholeWordMarked() {
+
+        final Diff.Pair pair = Diff.between("the quick editor was here today", "the quick viewer was here today");
+
+        assertEquals(
+                List.of(new Same("the quick "), new Updated("editor"), new Same(" was here today")),
+                pair.expected().segments()
+        );
+        assertEquals(
+                List.of(new Same("the quick "), new Updated("viewer"), new Same(" was here today")),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenMostOfValueChanged_whenBetween_thenWholeValueMarked() {
+
+        final Diff.Pair pair = Diff.between("true", "false");
+
+        assertEquals(List.of(new Updated("true")), pair.expected().segments());
+        assertEquals(List.of(new Updated("false")), pair.actual().segments());
+    }
+
+    @Test
+    void givenEmptyExpected_whenBetween_thenWholeActualAdded() {
+
+        final Diff.Pair pair = Diff.between("", "abc");
+
+        assertEquals(List.of(), pair.expected().segments());
+        assertEquals(List.of(new Added("abc")), pair.actual().segments());
+    }
+
+    @Test
+    void givenEmptyActual_whenBetween_thenWholeExpectedRemoved() {
+
+        final Diff.Pair pair = Diff.between("abc", "");
+
+        assertEquals(List.of(new Removed("abc")), pair.expected().segments());
+        assertEquals(List.of(), pair.actual().segments());
+    }
+
+    // ------------------------------------------------------------------------
+    // Diff#between: escapes and surrogate pairs
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenControlCharacters_whenBetween_thenSegmentTextEscaped() {
+
+        final Diff.Pair pair = Diff.between("line one \nline two", "line one \tline two");
+
+        assertEquals(
+                List.of(new Same("line one "), new Updated("\\n"), new Same("line two")),
+                pair.expected().segments()
+        );
+        assertEquals(
+                List.of(new Same("line one "), new Updated("\\t"), new Same("line two")),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenControlCharacterAndItsEscapedForm_whenBetween_thenStillMarkedAsChanged() {
+
+        final Diff.Pair pair = Diff.between("a\nb", "a\\nb");
+
+        assertEquals(List.of(new Same("a"), new Updated("\\n"), new Same("b")), pair.expected().segments());
+        assertEquals(List.of(new Same("a"), new Updated("\\n"), new Same("b")), pair.actual().segments());
+        assertTrue(pair.expected().hasChanges());
+    }
+
+    @Test
+    void givenDifferentEmojiSharingHighSurrogate_whenBetween_thenSurrogatePairsKeptWhole() {
+
+        final Diff.Pair pair = Diff.between("smile 😀 please", "smile 😁 please");
+
+        assertEquals(List.of(new Same("smile "), new Updated("😀"), new Same(" please")), pair.expected().segments());
+        assertEquals(List.of(new Same("smile "), new Updated("😁"), new Same(" please")), pair.actual().segments());
+    }
+
+    // ------------------------------------------------------------------------
+    // Diff#between: bounded storage
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenLongCommonPrefix_whenBetween_thenOnlyContextBeforeChangeKept() {
+
+        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.Diff.CONTEXT);
+
+        assertEquals(
+                List.of(
+                        new Omitted(100),
+                        new Same("-".repeat(CaptureLimits.Diff.CONTEXT)),
+                        new Updated("X"),
+                        new Same(" end of the value")
+                ),
+                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().segments()
+        );
+    }
+
+    @Test
+    void givenLongCommonSuffix_whenBetween_thenOnlyContextAfterChangeKept() {
+
+        final String suffix = "-".repeat(CaptureLimits.Diff.CONTEXT) + "a".repeat(100);
+
+        assertEquals(
+                List.of(
+                        new Same("start of the value "),
+                        new Updated("Y"),
+                        new Same("-".repeat(CaptureLimits.Diff.CONTEXT)),
+                        new Omitted(100)
+                ),
+                Diff.between("start of the value X" + suffix, "start of the value Y" + suffix).actual().segments()
+        );
+    }
+
+    @Test
+    void givenLongStretchBetweenChanges_whenBetween_thenContextAroundEachChangeKept() {
+
+        final String context = "-".repeat(CaptureLimits.Diff.CONTEXT);
+        final String between = context + "a".repeat(100) + context;
+        final String padding = " and so on";
+
+        assertEquals(
+                List.of(
+                        new Same(padding),
+                        new Updated("X"),
+                        new Same(context),
+                        new Omitted(100),
+                        new Same(context),
+                        new Updated("X"),
+                        new Same(padding)
+                ),
+                Diff.between(padding + "X" + between + "X" + padding, padding + "Y" + between + "Y" + padding)
+                        .expected()
+                        .segments()
+        );
+    }
+
+    @Test
+    void givenUnchangedStretchJustOverContext_whenBetween_thenKeptWhole() {
+
+        final String prefix = "b".repeat(CaptureLimits.Diff.CONTEXT + CaptureLimits.Diff.MIN_OMITTED - 1);
+
+        assertEquals(
+                new Same(prefix),
+                Diff.between(prefix + "X and then more", prefix + "Y and then more").expected().segments().getFirst()
+        );
+    }
+
+    @Test
+    void givenUnchangedStartLeavingOutTooLittle_whenBetween_thenKeptWhole() {
+        assertEquals(
+                "The quick brown fox jumps far",
+                Diff.between("The quick brown fox jumps far", "The quick brown fox jumps low").expected().text()
+        );
+    }
+
+    @Test
+    void givenUnchangedStartLeavingOutEnough_whenBetween_thenOnlyContextKept() {
+
+        final Diff.Pair pair = Diff.between(
+                "The quick brown fox jumps over the lazy dog far",
+                "The quick brown fox jumps over the lazy dog low"
+        );
+
+        assertEquals(
+                List.of(new Omitted(24), new Same("s over the lazy dog "), new Updated("far")),
+                pair.expected().segments()
+        );
+        assertEquals("...s over the lazy dog low", pair.actual().text());
+    }
+
+    @Test
+    void givenVeryDifferentLongStrings_whenBetween_thenSingleChangeCappedAtMaximumLength() {
+
+        final Diff.Pair pair = Diff.between(randomLetters(1, 30_000), randomLetters(2, 25_000));
+
+        assertEquals(
+                List.of(new Updated(randomLetters(1, CaptureLimits.MAX_LENGTH)), new Omitted(20_000)),
+                pair.expected().segments()
+        );
+        assertEquals(
+                List.of(new Updated(randomLetters(2, CaptureLimits.MAX_LENGTH)), new Omitted(15_000)),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenLongEqualStrings_whenBetween_thenCappedAtMaximumLength() {
+
+        final String text = "a".repeat(CaptureLimits.MAX_LENGTH + 500);
+
+        assertEquals(
+                List.of(new Same("a".repeat(CaptureLimits.MAX_LENGTH)), new Omitted(500)),
+                Diff.between(text, text).expected().segments()
+        );
+    }
+
+    @Test
+    void givenLongStringsWithOneChange_whenBetween_thenStoredTextStaysSmall() {
+
+        final String base = randomLetters(3, 1_000_000);
+        final String changed = base.substring(0, 500_000) + "#" + base.substring(500_001);
+
+        final Diff.Pair pair = Diff.between(base, changed);
+        final int stored = pair.expected().text().length() + pair.actual().text().length();
+
+        assertTrue(stored < 200, pair.toString());
+    }
+
+    // ------------------------------------------------------------------------
+    // Text and changes
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenPair_whenText_thenTextOfEachString() {
+
+        final Diff.Pair pair = Diff.between("the cat sat on the mat", "the cat sat on the hat");
+
+        assertEquals("the cat sat on the mat", pair.expected().text());
+        assertEquals("the cat sat on the hat", pair.actual().text());
+    }
+
+    @Test
+    void givenOmittedSegments_whenText_thenEllipsisInPlaceOfOmittedText() {
+
+        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.Diff.CONTEXT);
+
+        assertEquals(
+                "..." + "-".repeat(CaptureLimits.Diff.CONTEXT) + "X end of the value",
+                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().text()
+        );
+    }
+
+    @Test
+    void givenInsertionOnly_whenHasChanges_thenOnlyActualHasChanges() {
+
+        final Diff.Pair pair = Diff.between("The cat sat on the mat", "The cat xsat on the mat");
+
+        assertFalse(pair.expected().hasChanges());
+        assertTrue(pair.actual().hasChanges());
+    }
+
+    // ------------------------------------------------------------------------
+    // Pairing
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenDescriptionsOfSamePair_whenIsPair_thenTrue() {
+
+        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
+
+        assertTrue(Diff.isPair(pair.expected(), pair.actual()));
+    }
+
+    @Test
+    void givenSwappedDescriptions_whenIsPair_thenFalse() {
+
+        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
+
+        assertFalse(Diff.isPair(pair.actual(), pair.expected()));
+    }
+
+    @Test
+    void givenDescriptionsOfDifferentPairs_whenIsPair_thenFalse() {
+
+        final Diff.Pair first = Diff.between("abc def", "abc xyz");
+        final Diff.Pair second = Diff.between("abc def", "abc xyz");
+
+        assertFalse(Diff.isPair(first.expected(), second.actual()));
+    }
+
+    @Test
+    void givenEqualComparisons_whenEquals_thenEqualDespiteDifferentPairs() {
+
+        final Diff.Pair first = Diff.between("abc def", "abc xyz");
+        final Diff.Pair second = Diff.between("abc def", "abc xyz");
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+        assertEquals(first.expected(), second.expected());
+        assertNotEquals(first.expected(), first.actual());
+    }
+
+    // ------------------------------------------------------------------------
+    // Segments
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenEmptyText_whenSegmentConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Same(""));
+        assertThrows(IllegalArgumentException.class, () -> new Removed(""));
+        assertThrows(IllegalArgumentException.class, () -> new Added(""));
+        assertThrows(IllegalArgumentException.class, () -> new Updated(""));
+    }
+
+    @Test
+    void givenNonPositiveCount_whenOmittedConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Omitted(0));
+        assertThrows(IllegalArgumentException.class, () -> new Omitted(-1));
+    }
+
+    @Test
+    void givenOmitted_whenText_thenEllipsis() {
+
+        final Segment omitted = new Omitted(5);
+
+        assertEquals("...", omitted.text());
+    }
+
+    private static String randomLetters(final long seed, final int length) {
+
+        final Random random = new Random(seed);
+        final StringBuilder text = new StringBuilder(length);
+
+        for (int i = 0; i < length; i++) {
+            text.append((char) ('a' + random.nextInt(26)));
+        }
+
+        return text.toString();
+    }
+}
