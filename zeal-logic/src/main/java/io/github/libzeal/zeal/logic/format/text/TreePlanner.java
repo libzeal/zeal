@@ -9,11 +9,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
-import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
-import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
-import io.github.libzeal.zeal.logic.format.text.Tree.Entry;
-import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
+import io.github.libzeal.zeal.logic.format.text.Tree.*;
 
 import java.util.*;
 
@@ -26,9 +22,9 @@ import java.util.*;
  * expanded. Each run of collapsed siblings is replaced by a single line
  * counting them.
  * <p>
- * The tree is never walked below its maximum depth. A path to a root cause
- * that goes deeper has its middle left out, replaced by a single line counting
- * the levels left out, followed by the root cause itself.
+ * The tree is never walked below its maximum depth. A path to a root cause that
+ * goes deeper has its middle left out, replaced by a single line counting the
+ * levels left out, followed by the root cause itself.
  * <p>
  * This class is stateless and designed to be reused if desired.
  *
@@ -181,8 +177,18 @@ final class TreePlanner {
         }
     }
 
-    // Finds the evaluation by identity, rather than equals(), for the same
-    // reason that the markers are keyed by identity (see Context)
+    /**
+     * Finds the index of the supplied evaluation by identity, rather than
+     * {@code equals()}, for the same reason that the markers are keyed by
+     * identity (see {@code Context}).
+     *
+     * @param evaluations
+     *         The evaluations to search.
+     * @param evaluation
+     *         The evaluation to find.
+     *
+     * @return The index of the evaluation, or {@code -1} if it is not found.
+     */
     private static int indexOf(final List<Evaluation> evaluations, final Evaluation evaluation) {
 
         for (int i = 0; i < evaluations.size(); i++) {

@@ -66,8 +66,8 @@ class ExactlyExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesCount() {
-        assertEquals("EXACTLY 2", ExactlyExpression.unnamed(2, List.of()).name());
-        assertEquals("EXACTLY 2", ExactlyExpression.unnamed(2).name());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name());
     }
 
     @Test

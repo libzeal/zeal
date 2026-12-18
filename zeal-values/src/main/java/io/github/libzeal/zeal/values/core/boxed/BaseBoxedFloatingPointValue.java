@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.unary.Names;
-
 import org.jspecify.annotations.Nullable;
 
 abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
@@ -53,9 +52,22 @@ abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxed
         );
     }
 
-    // Widening to a double is exact for both floating point types (float and double). Primitive comparisons are used
-    // (rather than compareTo) to keep IEEE 754 behavior: NaN is neither less than nor greater than any value and -0.0
-    // is not less than 0.0
+    /**
+     * The operations for boxed floating point numbers. Widening to a double is
+     * exact for both floating point types (float and double). Primitive
+     * comparisons are used (rather than {@code compareTo}) to keep IEEE 754
+     * behavior: NaN is neither less than nor greater than any value and -0.0 is
+     * not less than 0.0.
+     *
+     * @param zero
+     *         The zero value of the number type.
+     * @param min
+     *         The minimum value of the number type.
+     * @param max
+     *         The maximum value of the number type.
+     * @param <N>
+     *         The type of the number.
+     */
     record FloatingPointOperations<N extends Number>(
             N zero, N min, N max
     )

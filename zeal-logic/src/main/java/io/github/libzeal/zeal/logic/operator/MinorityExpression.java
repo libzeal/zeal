@@ -23,7 +23,7 @@ import java.util.List;
  */
 public final class MinorityExpression extends CompoundLogicalExpression {
 
-    static final String DEFAULT_NAME = "MINORITY";
+    static final String DEFAULT_NAME = "Minority";
     static final String EXPECTED = "fewer than half pass";
     static final String NEGATED_EXPECTED = "at least half pass";
 
@@ -124,7 +124,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                CompoundEvaluator.atMost((children().size() - 1) / 2),
+                StopRule.atMost((children().size() - 1) / 2),
                 Tally::hasFewerThanHalfTrue
         );
     }

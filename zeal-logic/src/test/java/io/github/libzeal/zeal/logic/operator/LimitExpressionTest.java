@@ -66,8 +66,8 @@ class LimitExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesLimit() {
-        assertEquals("AT MOST 2", LimitExpression.unnamed(2, List.of()).name());
-        assertEquals("AT MOST 2", LimitExpression.unnamed(2).name());
+        assertEquals("Limit 2", LimitExpression.unnamed(2, List.of()).name());
+        assertEquals("Limit 2", LimitExpression.unnamed(2).name());
     }
 
     @Test

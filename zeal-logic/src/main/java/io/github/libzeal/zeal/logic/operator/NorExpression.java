@@ -115,7 +115,7 @@ public final class NorExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                CompoundEvaluator.when(Evaluation::isTrue),
+                StopRule.when(Evaluation::isTrue),
                 Tally::hasNoTrue
         );
     }

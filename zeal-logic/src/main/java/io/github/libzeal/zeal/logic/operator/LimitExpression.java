@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An expression that evaluates to true if at most a limited number (k) of its
@@ -24,7 +25,7 @@ import java.util.List;
  */
 public final class LimitExpression extends CompoundLogicalExpression {
 
-    static final String DEFAULT_NAME = "AT MOST";
+    static final String DEFAULT_NAME = "Limit";
 
     private final int limit;
 
@@ -173,7 +174,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
                 this,
                 "at most " + CompoundEvaluator.pass(limit),
                 "more than " + limit + " pass",
-                CompoundEvaluator.atMost(limit),
+                StopRule.atMost(limit),
                 tally -> tally.hasAtMostTrues(limit)
         );
     }
@@ -186,7 +187,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
 
     @Override
     public int hashCode() {
-        return 31 * super.hashCode() + Integer.hashCode(limit);
+        return Objects.hash(super.hashCode(), limit);
     }
 
     @Override

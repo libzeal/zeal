@@ -254,7 +254,7 @@ class OperatorsTest {
 
         final MajorityExpression expression = Operators.majority(first, second);
 
-        assertEquals("MAJORITY", expression.name());
+        assertEquals("Majority", expression.name());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -267,7 +267,7 @@ class OperatorsTest {
 
         final MajorityExpression expression = Operators.majority(children);
 
-        assertEquals("MAJORITY", expression.name());
+        assertEquals("Majority", expression.name());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -284,7 +284,7 @@ class OperatorsTest {
 
         final MinorityExpression expression = Operators.minority(first, second);
 
-        assertEquals("MINORITY", expression.name());
+        assertEquals("Minority", expression.name());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -297,7 +297,7 @@ class OperatorsTest {
 
         final MinorityExpression expression = Operators.minority(children);
 
-        assertEquals("MINORITY", expression.name());
+        assertEquals("Minority", expression.name());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -314,7 +314,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactly(2, first, second);
 
-        assertEquals("EXACTLY 2", expression.name());
+        assertEquals("Exactly 2", expression.name());
         assertEquals(2, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -328,7 +328,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactly(2, children);
 
-        assertEquals("EXACTLY 2", expression.name());
+        assertEquals("Exactly 2", expression.name());
         assertEquals(2, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -346,7 +346,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactlyOne(first, second);
 
-        assertEquals("EXACTLY 1", expression.name());
+        assertEquals("Exactly 1", expression.name());
         assertEquals(1, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -360,7 +360,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactlyOne(children);
 
-        assertEquals("EXACTLY 1", expression.name());
+        assertEquals("Exactly 1", expression.name());
         assertEquals(1, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -378,7 +378,7 @@ class OperatorsTest {
 
         final UnanimityExpression expression = Operators.unanimous(first, second);
 
-        assertEquals("UNANIMOUS", expression.name());
+        assertEquals("Unanimous", expression.name());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -391,7 +391,7 @@ class OperatorsTest {
 
         final UnanimityExpression expression = Operators.unanimous(children);
 
-        assertEquals("UNANIMOUS", expression.name());
+        assertEquals("Unanimous", expression.name());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -414,7 +414,7 @@ class OperatorsTest {
 
         final ThresholdExpression expression = Operators.threshold(2, first, second);
 
-        assertEquals("AT LEAST 2", expression.name());
+        assertEquals("Threshold 2", expression.name());
         assertEquals(2, expression.threshold());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -428,7 +428,7 @@ class OperatorsTest {
 
         final ThresholdExpression expression = Operators.threshold(2, children);
 
-        assertEquals("AT LEAST 2", expression.name());
+        assertEquals("Threshold 2", expression.name());
         assertEquals(2, expression.threshold());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -446,7 +446,7 @@ class OperatorsTest {
 
         final LimitExpression expression = Operators.limit(2, first, second);
 
-        assertEquals("AT MOST 2", expression.name());
+        assertEquals("Limit 2", expression.name());
         assertEquals(2, expression.limit());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -460,7 +460,7 @@ class OperatorsTest {
 
         final LimitExpression expression = Operators.limit(2, children);
 
-        assertEquals("AT MOST 2", expression.name());
+        assertEquals("Limit 2", expression.name());
         assertEquals(2, expression.limit());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -468,5 +468,94 @@ class OperatorsTest {
     @Test
     void givenNullList_whenAtMost_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Operators.limit(2, (List<Expression>) null));
+    }
+
+    @Test
+    void givenVarargs_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+
+        final BetweenExpression expression = Operators.between(1, 2, first, second);
+
+        assertEquals("Between 1 and 2", expression.name());
+        assertEquals(1, expression.minimum());
+        assertEquals(2, expression.maximum());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
+
+        final BooleanExpression first = new BooleanExpression(() -> true);
+        final BooleanExpression second = new BooleanExpression(() -> false);
+        final List<BooleanExpression> children = List.of(first, second);
+
+        final BetweenExpression expression = Operators.between(1, 2, children);
+
+        assertEquals("Between 1 and 2", expression.name());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenBetween_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Operators.between(1, 2, (List<Expression>) null));
+    }
+
+    @Test
+    void givenInvalidRange_whenBetween_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> Operators.between(-1, 2));
+        assertThrows(InvalidExpressionException.class, () -> Operators.between(3, 2));
+    }
+
+    @Test
+    void givenOperands_whenImplies_thenUnnamedExpressionWithOperandsReturned() {
+
+        final BooleanExpression antecedent = new BooleanExpression(() -> true);
+        final BooleanExpression consequent = new BooleanExpression(() -> false);
+
+        final ImplicationExpression expression = Operators.implies(antecedent, consequent);
+
+        assertEquals("Implies", expression.name());
+        assertSame(antecedent, expression.antecedent());
+        assertSame(consequent, expression.consequent());
+    }
+
+    @Test
+    void givenOperands_whenIff_thenUnnamedExpressionWithOperandsReturned() {
+
+        final BooleanExpression left = new BooleanExpression(() -> true);
+        final BooleanExpression right = new BooleanExpression(() -> false);
+
+        final EquivalenceExpression expression = Operators.iff(left, right);
+
+        assertEquals("Iff", expression.name());
+        assertSame(left, expression.left());
+        assertSame(right, expression.right());
+    }
+
+    @Test
+    void givenOperands_whenIfThenElse_thenUnnamedExpressionWithOperandsReturned() {
+
+        final BooleanExpression condition = new BooleanExpression(() -> true);
+        final BooleanExpression then = new BooleanExpression(() -> false);
+        final BooleanExpression otherwise = new BooleanExpression(() -> true);
+
+        final IfThenElseExpression expression = Operators.ifThenElse(condition, then, otherwise);
+
+        assertEquals("If-Then-Else", expression.name());
+        assertSame(condition, expression.condition());
+        assertSame(then, expression.then());
+        assertSame(otherwise, expression.otherwise());
+    }
+
+    @Test
+    void givenNullOperand_whenPositionalOperator_thenExceptionThrown() {
+
+        final Expression operand = new BooleanExpression(() -> true);
+
+        assertThrows(NullPointerException.class, () -> Operators.implies(null, operand));
+        assertThrows(NullPointerException.class, () -> Operators.iff(operand, null));
+        assertThrows(NullPointerException.class, () -> Operators.ifThenElse(operand, operand, null));
     }
 }

@@ -32,7 +32,7 @@ import java.util.List;
  */
 public final class UnanimityExpression extends CompoundLogicalExpression {
 
-    static final String DEFAULT_NAME = "UNANIMOUS";
+    static final String DEFAULT_NAME = "Unanimous";
     static final String EXPECTED = "all pass or all fail";
     static final String NEGATED_EXPECTED = "some pass and some fail";
 
@@ -129,7 +129,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                CompoundEvaluator.unanimous(),
+                StopRule.unanimous(),
                 Tally::isUnanimous
         );
     }

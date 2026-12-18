@@ -121,7 +121,7 @@ public final class XorExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                CompoundEvaluator.never(),
+                StopRule.never(),
                 Tally::hasOddTrues
         );
     }

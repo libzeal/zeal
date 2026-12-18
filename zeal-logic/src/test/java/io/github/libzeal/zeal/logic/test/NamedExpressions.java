@@ -3,7 +3,11 @@ package io.github.libzeal.zeal.logic.test;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
+import io.github.libzeal.zeal.logic.operator.BetweenExpression;
+import io.github.libzeal.zeal.logic.operator.EquivalenceExpression;
 import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
+import io.github.libzeal.zeal.logic.operator.IfThenElseExpression;
+import io.github.libzeal.zeal.logic.operator.ImplicationExpression;
 import io.github.libzeal.zeal.logic.operator.LimitExpression;
 import io.github.libzeal.zeal.logic.operator.MajorityExpression;
 import io.github.libzeal.zeal.logic.operator.MinorityExpression;
@@ -80,5 +84,23 @@ public class NamedExpressions {
 
     public static Expression unanimous(final String name, final Expression... children) {
         return new UnanimityExpression(name, List.of(children));
+    }
+
+    public static Expression between(final String name, final int minimum, final int maximum,
+                                     final Expression... children) {
+        return new BetweenExpression(name, minimum, maximum, List.of(children));
+    }
+
+    public static Expression implies(final String name, final Expression antecedent, final Expression consequent) {
+        return new ImplicationExpression(name, antecedent, consequent);
+    }
+
+    public static Expression iff(final String name, final Expression left, final Expression right) {
+        return new EquivalenceExpression(name, left, right);
+    }
+
+    public static Expression ifThenElse(final String name, final Expression condition, final Expression then,
+                                        final Expression otherwise) {
+        return new IfThenElseExpression(name, condition, then, otherwise);
     }
 }

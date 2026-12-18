@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.operator.StopRule.Progress;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 import org.jspecify.annotations.Nullable;
 
@@ -14,14 +15,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
  * A common evaluator used to evaluate {@link CompoundExpression}s.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 final class CompoundEvaluator {
 
@@ -92,7 +91,15 @@ final class CompoundEvaluator {
         );
     }
 
-    // Agrees the verb with the count, such as "1 passes" and "2 pass"
+    /**
+     * Formats the supplied count of passing children such that the verb agrees
+     * with the count, such as {@code "1 passes"} and {@code "2 pass"}.
+     *
+     * @param count
+     *         The count of passing children.
+     *
+     * @return The count and its agreeing verb.
+     */
     static String pass(final int count) {
         return count + (count == 1 ? " passes" : " pass");
     }
@@ -220,167 +227,24 @@ final class CompoundEvaluator {
             return trueCount == 0 || falseCount == 0;
         }
 
+        public boolean hasTruesBetween(final int minimum, final int maximum) {
+            return trueCount >= minimum && trueCount <= maximum;
+        }
+
+        /**
+         * Determines if the tally satisfies an implication. An implication is
+         * false only if its antecedent passed and its consequent failed. A
+         * failed antecedent skips the consequent, so this is the only case with
+         * exactly one pass and one fail.
+         *
+         * @return True if the tally satisfies an implication; false otherwise.
+         */
+        public boolean isImplied() {
+            return !(trueCount == 1 && falseCount == 1);
+        }
+
         private int total() {
             return trueCount + falseCount + skippedCount;
         }
-    }
-
-    /**
-     * A rule defining when the evaluation of a {@link CompoundExpression}'s
-     * children should short circuit (stop early).
-     */
-    @FunctionalInterface
-    interface StopRule {
-
-        // Returns the children that decided the result (the cause of every
-        // skipped child), or null to continue evaluating
-
-        /**
-         * Decides if the ongoing evaluation should be stopped. The evaluation
-         * is considered decided (and further evaluation is stopped) if this
-         * method returns a populated {@link Optional}.
-         *
-         * @param progress
-         *         The progress of the evaluation so far.
-         *
-         * @return An {@link Optional} populated with the deciding evaluation if
-         * the evaluation should be stopped (short-circuited); an empty
-         * {@link Optional} if the evaluation should continue (i.e., nothing has
-         * decided the evaluation yet).
-         */
-        Optional<Delegated> decide(Progress progress);
-    }
-
-    /**
-     * The current progress of the evaluation. The trues and falses are
-     * read-only views of the current list and should therefore not be
-     * retained.
-     *
-     * @param latest
-     *         The last evaluation was evaluated (the current evaluation).
-     * @param trues
-     *         The evaluations that have resulted in true so far. This is a
-     *         read-only view of the true evaluations.
-     * @param falses
-     *         The evaluations that have resulted in false so far. This is a
-     *         read-only view of the false evaluations.
-     * @param remaining
-     *         The remaining number of evaluations.
-     */
-    record Progress(
-            Evaluation latest,
-            List<Evaluation> trues,
-            List<Evaluation> falses,
-            int remaining
-    ) {
-    }
-
-    /**
-     * A {@link StopRule} denoting that evaluation should be stopped once the
-     * latest evaluation has met a certain condition.
-     *
-     * @param condition
-     *         The condition that the latest evaluation is expected to meet in
-     *         order to stop.
-     *
-     * @return The {@link StopRule} corresponding to the evaluation stopping
-     * when the latest predicate meeting the supplied condition.
-     */
-    static StopRule when(final Predicate<Evaluation> condition) {
-        return progress -> {
-
-            if (condition.test(progress.latest())) {
-                final var cause = DirectCause.of(progress.latest());
-
-                return Optional.of(cause);
-            }
-            else {
-                return Optional.empty();
-            }
-        };
-    }
-
-    /**
-     * Creates a {@link StopRule} that never stops.
-     *
-     * @return A {@link StopRule} that never stops.
-     */
-    static StopRule never() {
-        return progress -> Optional.empty();
-    }
-
-    // Each counting rule stops on the child that makes the result certain, and
-    // the cause is the group of children that made it certain. Matching exact
-    // counts (rather than inequalities) means that a result that was certain
-    // before any child was evaluated (such as at least 3 of 2) never stops
-    // early, so every child is evaluated and the evaluation itself is the cause.
-
-    static StopRule atLeast(final int count) {
-        return progress -> {
-
-            if (progress.latest().isTrue() && progress.trues().size() == count) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == count - 1) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
-    }
-
-    static StopRule atMost(final int count) {
-        return progress -> {
-
-            if (progress.latest().isTrue() && progress.trues().size() == count + 1) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == count) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
-    }
-
-    static StopRule exactly(final int count) {
-        return progress -> {
-
-            if (progress.latest().isTrue() && progress.trues().size() == count + 1) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == count - 1) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
-    }
-
-    // Stops on the first child that disagrees with the children before it. The
-    // cause is the first child and the disagreeing child, since a disagreement
-    // needs both sides
-    static StopRule unanimous() {
-        return progress -> {
-
-            final boolean latestIsTrue = progress.latest().isTrue();
-            final List<Evaluation> agreeing = latestIsTrue ? progress.falses() : progress.trues();
-            final List<Evaluation> disagreeing = latestIsTrue ? progress.trues() : progress.falses();
-
-            if (!agreeing.isEmpty() && disagreeing.size() == 1) {
-                return Optional.of(DirectCause.of(List.of(agreeing.getFirst(), progress.latest())));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
-    }
-
-    // The largest number of true children that the evaluation can still reach
-    private static int reachable(final Progress progress) {
-        return progress.trues().size() + progress.remaining();
     }
 }

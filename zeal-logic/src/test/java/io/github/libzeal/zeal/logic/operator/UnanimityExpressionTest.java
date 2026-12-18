@@ -48,8 +48,8 @@ class UnanimityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("UNANIMOUS", UnanimityExpression.unnamed(List.of()).name());
-        assertEquals("UNANIMOUS", UnanimityExpression.unnamed().name());
+        assertEquals("Unanimous", UnanimityExpression.unnamed(List.of()).name());
+        assertEquals("Unanimous", UnanimityExpression.unnamed().name());
     }
 
     @Test

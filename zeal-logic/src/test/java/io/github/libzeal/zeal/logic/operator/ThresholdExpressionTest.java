@@ -68,8 +68,8 @@ class ThresholdExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesThreshold() {
-        assertEquals("AT LEAST 2", ThresholdExpression.unnamed(2, List.of()).name());
-        assertEquals("AT LEAST 2", ThresholdExpression.unnamed(2).name());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name());
     }
 
     @Test

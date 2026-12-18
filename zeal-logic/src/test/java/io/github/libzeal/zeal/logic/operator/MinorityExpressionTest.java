@@ -46,8 +46,8 @@ class MinorityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("MINORITY", MinorityExpression.unnamed(List.of()).name());
-        assertEquals("MINORITY", MinorityExpression.unnamed().name());
+        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name());
+        assertEquals("Minority", MinorityExpression.unnamed().name());
     }
 
     @Test

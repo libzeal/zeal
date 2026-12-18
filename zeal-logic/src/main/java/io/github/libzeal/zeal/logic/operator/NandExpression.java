@@ -112,7 +112,7 @@ public final class NandExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                CompoundEvaluator.when(Evaluation::isFalse),
+                StopRule.when(Evaluation::isFalse),
                 Tally::hasAtLeastOneFalse
         );
     }

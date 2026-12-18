@@ -120,32 +120,52 @@ class CompoundLogicalExpressionTest {
 
     @Test
     void givenMajorityBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
-        assertBeyondMaximumDepthThrows(e -> Operators.majority(LEAF, e), "MAJORITY");
+        assertBeyondMaximumDepthThrows(e -> Operators.majority(LEAF, e), "Majority");
     }
 
     @Test
     void givenMinorityBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
-        assertBeyondMaximumDepthThrows(e -> Operators.minority(LEAF, e), "MINORITY");
+        assertBeyondMaximumDepthThrows(e -> Operators.minority(LEAF, e), "Minority");
     }
 
     @Test
     void givenThresholdBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
-        assertBeyondMaximumDepthThrows(e -> Operators.threshold(1, LEAF, e), "AT LEAST 1");
+        assertBeyondMaximumDepthThrows(e -> Operators.threshold(1, LEAF, e), "Threshold 1");
     }
 
     @Test
     void givenLimitBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
-        assertBeyondMaximumDepthThrows(e -> Operators.limit(1, LEAF, e), "AT MOST 1");
+        assertBeyondMaximumDepthThrows(e -> Operators.limit(1, LEAF, e), "Limit 1");
     }
 
     @Test
     void givenExactlyBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
-        assertBeyondMaximumDepthThrows(e -> Operators.exactly(1, LEAF, e), "EXACTLY 1");
+        assertBeyondMaximumDepthThrows(e -> Operators.exactly(1, LEAF, e), "Exactly 1");
     }
 
     @Test
     void givenUnanimityBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
-        assertBeyondMaximumDepthThrows(e -> Operators.unanimous(LEAF, e), "UNANIMOUS");
+        assertBeyondMaximumDepthThrows(e -> Operators.unanimous(LEAF, e), "Unanimous");
+    }
+
+    @Test
+    void givenBetweenBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Operators.between(0, 1, LEAF, e), "Between 0 and 1");
+    }
+
+    @Test
+    void givenImplicationBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Operators.implies(LEAF, e), "Implies");
+    }
+
+    @Test
+    void givenEquivalenceBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Operators.iff(LEAF, e), "Iff");
+    }
+
+    @Test
+    void givenIfThenElseBeyondMaximumDepth_whenConstructed_thenExceptionThrown() {
+        assertBeyondMaximumDepthThrows(e -> Operators.ifThenElse(LEAF, e, LEAF), "If-Then-Else");
     }
 
     // ------------------------------------------------------------------------

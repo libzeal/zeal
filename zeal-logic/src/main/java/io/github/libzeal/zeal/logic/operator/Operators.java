@@ -498,4 +498,133 @@ public final class Operators {
     public static UnanimityExpression unanimous(final List<? extends Expression> expressions) {
         return UnanimityExpression.unnamed(expressions);
     }
+
+    /**
+     * Creates a new expression that evaluates to true if the number of the
+     * supplied expressions that evaluate to true is between the supplied
+     * minimum and maximum (inclusive).
+     *
+     * @param minimum
+     *         The minimum number of expressions that must evaluate to true
+     *         (inclusive).
+     * @param maximum
+     *         The maximum number of expressions that may evaluate to true
+     *         (inclusive).
+     * @param expressions
+     *         The expressions to check.
+     *
+     * @return An expression that requires between the minimum and maximum,
+     * inclusively, of the supplied expressions to evaluate to true.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied expressions is {@code null}.
+     * @throws InvalidExpressionException
+     *         The supplied minimum is negative or the supplied maximum is less
+     *         than the minimum.
+     */
+    public static BetweenExpression between(final int minimum, final int maximum, final Expression... expressions) {
+        return BetweenExpression.unnamed(minimum, maximum, expressions);
+    }
+
+    /**
+     * Creates a new expression that evaluates to true if the number of the
+     * supplied expressions that evaluate to true is between the supplied
+     * minimum and maximum (inclusive).
+     *
+     * @param minimum
+     *         The minimum number of expressions that must evaluate to true
+     *         (inclusive).
+     * @param maximum
+     *         The maximum number of expressions that may evaluate to true
+     *         (inclusive).
+     * @param expressions
+     *         The expressions to check.
+     *
+     * @return An expression that requires between the minimum and maximum,
+     * inclusively, of the supplied expressions to evaluate to true.
+     *
+     * @throws NullPointerException
+     *         The supplied list is {@code null} or any of the supplied
+     *         expressions is {@code null}.
+     * @throws InvalidExpressionException
+     *         The supplied minimum is negative or the supplied maximum is less
+     *         than the minimum.
+     */
+    public static BetweenExpression between(final int minimum, final int maximum, final List<? extends Expression> expressions) {
+        return BetweenExpression.unnamed(minimum, maximum, expressions);
+    }
+
+    /**
+     * Creates a new expression where the supplied antecedent implies the
+     * supplied consequent. The expression evaluates to false only if the
+     * antecedent evaluates to true and the consequent evaluates to false (true
+     * in every other case).
+     *
+     * @param antecedent
+     *         The antecedent expression ({@code a} in {@code a implies b}).
+     * @param consequent
+     *         The consequent expression ({@code b} in {@code a implies b}).
+     *
+     * @return An expression where the antecedent implies the consequent.
+     *
+     * @throws NullPointerException
+     *         The supplied antecedent or consequent is {@code null}.
+     * @see ImplicationExpression
+     */
+    public static ImplicationExpression implies(final Expression antecedent, final Expression consequent) {
+        return ImplicationExpression.unnamed(antecedent, consequent);
+    }
+
+    /**
+     * Creates a new expression that evaluates to true if the supplied
+     * expressions are equivalent: both evaluate to true or both evaluate to
+     * false (if and only if).
+     *
+     * @param left
+     *         The first expression.
+     * @param right
+     *         The second expression.
+     *
+     * @return An expression where the supplied expressions are equivalent.
+     *
+     * @throws NullPointerException
+     *         The supplied left or right expression is {@code null}.
+     */
+    public static EquivalenceExpression iff(final Expression left, final Expression right) {
+        return EquivalenceExpression.unnamed(left, right);
+    }
+
+    /**
+     * Creates a new expression that evaluates to the result of the supplied
+     * then branch if the supplied condition evaluates to true, or the result of
+     * the supplied else branch otherwise. For example, given the expression:
+     * <pre>{@code if condition then b otherwise c}</pre>
+     * the result of the expression is the result of the expression {@code b} if
+     * {@code condition} is true or the result of the expression {@code c} if
+     * {@code condition} is false.
+     * <p>
+     * Only the chosen branch is evaluated.
+     *
+     * @param condition
+     *         The expression that chooses the branch.
+     * @param then
+     *         The branch that is evaluated if the condition evaluates to true
+     *         ({@code b}).
+     * @param otherwise
+     *         The branch that is evaluated if the condition evaluates to false
+     *         ({@code c)}.
+     *
+     * @return An expression that chooses between the supplied branches.
+     *
+     * @throws NullPointerException
+     *         The supplied condition, then branch, or else branch is
+     *         {@code null}.
+     */
+    public static IfThenElseExpression ifThenElse(
+            final Expression condition,
+            final Expression then,
+            final Expression otherwise
+    ) {
+        return IfThenElseExpression.unnamed(condition, then, otherwise);
+    }
 }

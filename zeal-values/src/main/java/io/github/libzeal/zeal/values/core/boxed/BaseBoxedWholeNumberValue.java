@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.unary.Names;
-
 import org.jspecify.annotations.Nullable;
 
 abstract class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWholeNumberValue<N, V>>
@@ -32,7 +31,19 @@ abstract class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWh
         );
     }
 
-    // Widening to a long is exact for all whole number types (byte, short, int, and long)
+    /**
+     * The operations for boxed whole numbers. Widening to a long is exact for
+     * all whole number types (byte, short, int, and long).
+     *
+     * @param zero
+     *         The zero value of the number type.
+     * @param min
+     *         The minimum value of the number type.
+     * @param max
+     *         The maximum value of the number type.
+     * @param <N>
+     *         The type of the number.
+     */
     record WholeNumberOperations<N extends Number>(N zero, N min, N max)
             implements BoxedNumberOperations<N> {
 

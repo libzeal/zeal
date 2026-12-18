@@ -297,7 +297,15 @@ public record CompoundEvaluation(
         }
     }
 
-    // One more than the deepest evaluated child
+    /**
+     * Computes the depth of a compound evaluation, which is one more than the
+     * deepest evaluated child.
+     *
+     * @param evaluated
+     *         The evaluated children of the compound evaluation.
+     *
+     * @return The depth of the compound evaluation.
+     */
     private static int depthOf(final Collection<Evaluation> evaluated) {
 
         int deepest = 0;

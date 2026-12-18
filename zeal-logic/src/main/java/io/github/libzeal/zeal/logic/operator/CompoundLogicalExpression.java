@@ -29,7 +29,11 @@ public abstract sealed class CompoundLogicalExpression
         ThresholdExpression,
         LimitExpression,
         ExactlyExpression,
-        UnanimityExpression {
+        UnanimityExpression,
+        BetweenExpression,
+        ImplicationExpression,
+        EquivalenceExpression,
+        IfThenElseExpression {
 
     private final String name;
     private final List<Expression> children;

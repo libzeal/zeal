@@ -125,7 +125,15 @@ public final class Observed<T extends @Nullable Object> {
         return present != null ? ifFound.apply(present.value()) : orElse.get();
     }
 
-    // Distinguishes a value that was found (which may be null if T is nullable) from a missing value
+    /**
+     * Distinguishes a value that was found (which may be {@code null} if
+     * {@code T} is nullable) from a missing value.
+     *
+     * @param value
+     *         The value that was found.
+     * @param <T>
+     *         The type of the value.
+     */
     private record Present<T extends @Nullable Object>(T value) {
     }
 }

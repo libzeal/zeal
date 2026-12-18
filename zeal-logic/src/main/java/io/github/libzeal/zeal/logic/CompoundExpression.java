@@ -27,6 +27,13 @@ public sealed interface CompoundExpression extends Expression
 
     @Override
     default int depth() {
-        return Depth.of(this);
+
+        int deepest = 0;
+
+        for (final Expression child : children()) {
+            deepest = Math.max(deepest, child.depth());
+        }
+
+        return 1 + deepest;
     }
 }

@@ -121,7 +121,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
                 this,
                 EXPECTED,
                 NEGATED_EXPECTED,
-                CompoundEvaluator.never(),
+                StopRule.never(),
                 Tally::hasEvenTrues
         );
     }

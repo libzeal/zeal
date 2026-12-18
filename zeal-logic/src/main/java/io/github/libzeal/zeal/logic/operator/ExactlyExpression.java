@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An expression that evaluates to true if exactly a given number (k) of its
@@ -27,7 +28,7 @@ import java.util.List;
  */
 public final class ExactlyExpression extends CompoundLogicalExpression {
 
-    static final String DEFAULT_NAME = "EXACTLY";
+    static final String DEFAULT_NAME = "Exactly";
 
     private final int count;
 
@@ -169,7 +170,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
                 this,
                 "exactly " + CompoundEvaluator.pass(count),
                 negatedExpected(count),
-                CompoundEvaluator.exactly(count),
+                StopRule.exactly(count),
                 tally -> tally.hasExactlyTrues(count)
         );
     }
@@ -191,7 +192,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
 
     @Override
     public int hashCode() {
-        return 31 * super.hashCode() + Integer.hashCode(count);
+        return Objects.hash(super.hashCode(), count);
     }
 
     @Override

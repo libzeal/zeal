@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * An expression that evaluates to true if at least a threshold number (k) of
@@ -24,7 +25,7 @@ import java.util.List;
  */
 public final class ThresholdExpression extends CompoundLogicalExpression {
 
-    static final String DEFAULT_NAME = "AT LEAST";
+    static final String DEFAULT_NAME = "Threshold";
 
     private final int threshold;
 
@@ -158,7 +159,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
                 this,
                 "at least " + CompoundEvaluator.pass(threshold),
                 threshold == 1 ? "none pass" : "fewer than " + CompoundEvaluator.pass(threshold),
-                CompoundEvaluator.atLeast(threshold),
+                StopRule.atLeast(threshold),
                 tally -> tally.hasAtLeastTrues(threshold)
         );
     }
@@ -171,7 +172,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
 
     @Override
     public int hashCode() {
-        return 31 * super.hashCode() + Integer.hashCode(threshold);
+        return Objects.hash(super.hashCode(), threshold);
     }
 
     @Override

@@ -663,8 +663,12 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
             return indexOf(haystack, needle) >= 0;
         }
 
-        // The elements of the haystack are its characters (consistent with size), each tested as a single-character
-        // string
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The elements of the haystack are its characters (consistent with
+         * size), each tested as a single-character string.
+         */
         @Override
         public Observed<String> findFirstSatisfying(final String haystack, final Predicate<? super String> predicate) {
 
@@ -680,8 +684,18 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
             return Observed.missing();
         }
 
-        // A null desired value is compared against a single character so that it is reported as not matching the
-        // element at the index (rather than as an empty match or an out-of-bounds index)
+        /**
+         * Obtains the length of the supplied desired value. A {@code null}
+         * desired value is compared against a single character so that it is
+         * reported as not matching the element at the index (rather than as an
+         * empty match or an out-of-bounds index).
+         *
+         * @param desired
+         *         The desired value.
+         *
+         * @return The length of the desired value, or 1 if the desired value is
+         * {@code null}.
+         */
         private static int lengthOf(final @Nullable String desired) {
             return desired == null ? 1 : desired.length();
         }
