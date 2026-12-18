@@ -578,6 +578,64 @@ class CompoundEvaluationTest {
         assertEquals(5, evaluation.depth());
     }
 
+    // ------------------------------------------------------------------------
+    // CompoundEvaluation#size
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNoChildren_whenSize_thenOne() {
+        assertEquals(1, new CompoundEvaluation(true, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), List.of()).size());
+    }
+
+    @Test
+    void givenTerminalChildren_whenSize_thenOneMoreThanChildCount() {
+
+        final List<SkippableEvaluation> children = IntStream.range(0, 3)
+                .mapToObj(i -> (SkippableEvaluation) new Evaluated(
+                        new TerminalEvaluation(true, "child", RATIONALE, ELAPSED_TIME)))
+                .toList();
+
+        assertEquals(4, new CompoundEvaluation(true, NAME, RATIONALE, ELAPSED_TIME, DirectCause.self(), children).size());
+    }
+
+    @Test
+    void givenNestedChildren_whenSize_thenSumOfChildSizesPlusOne() {
+
+        final Evaluation terminal = new TerminalEvaluation(true, "terminal", RATIONALE, ELAPSED_TIME);
+        final Evaluation chain = chainOf(3);
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(chain),
+                List.of(new Evaluated(terminal), new Evaluated(chain))
+        );
+
+        assertEquals(4, chain.size());
+        assertEquals(1 + 1 + 4, evaluation.size());
+    }
+
+    @Test
+    void givenSkippedChildren_whenSize_thenSkippedChildrenNotCounted() {
+
+        final Evaluation decider = new TerminalEvaluation(false, "decider", RATIONALE, ELAPSED_TIME);
+        final Expression skipped = new AndExpression("skipped", List.of(new AndExpression("nested", List.of())));
+
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(decider),
+                List.of(new Evaluated(decider), new Skipped(skipped, DirectCause.of(decider)))
+        );
+
+        assertEquals(2, evaluation.size());
+    }
+
+    @Test
+    void givenEvaluation_whenSizeCalledRepeatedly_thenSameSize() {
+
+        final CompoundEvaluation evaluation = chainOf(5);
+
+        assertEquals(6, evaluation.size());
+        assertEquals(6, evaluation.size());
+    }
+
     @Test
     void givenArguments_whenConstructed_thenAccessorsReturnArguments() {
 

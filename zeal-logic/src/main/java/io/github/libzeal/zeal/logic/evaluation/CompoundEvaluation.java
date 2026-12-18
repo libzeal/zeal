@@ -16,8 +16,9 @@ import static java.util.Objects.requireNonNull;
  * evaluation contains child evaluations that make up the evaluation.
  * <p>
  * Unlike {@link TerminalEvaluation}, this evaluation is a class rather than a
- * record, so that it can compute derived state (such as its depth) once, when
- * it is created, without exposing that state as a constructor argument.
+ * record, so that it can compute derived state (such as its depth and size)
+ * once, when it is created, without exposing that state as a constructor
+ * argument.
  */
 public final class CompoundEvaluation implements Evaluation {
 
@@ -28,6 +29,7 @@ public final class CompoundEvaluation implements Evaluation {
     private final DirectCause directCause;
     private final List<SkippableEvaluation> children;
     private final int depth;
+    private final int size;
 
     /**
      * Creates a new compound evaluation.
@@ -105,6 +107,7 @@ public final class CompoundEvaluation implements Evaluation {
         requireSkippedCausedByEvaluated(this.children, evaluated);
 
         this.depth = depthOf(evaluated);
+        this.size = sizeOf(evaluated);
 
         requireWithinMaximumDepth(name, depth);
     }
@@ -327,6 +330,11 @@ public final class CompoundEvaluation implements Evaluation {
         return depth;
     }
 
+    @Override
+    public int size() {
+        return size;
+    }
+
     private static void requireWithinMaximumDepth(final String name, final int depth) {
 
         if (depth > MAXIMUM_DEPTH) {
@@ -353,6 +361,26 @@ public final class CompoundEvaluation implements Evaluation {
         }
 
         return 1 + deepest;
+    }
+
+    /**
+     * Computes the size of a compound evaluation, which is one more than the
+     * sum of the sizes of its evaluated children.
+     *
+     * @param evaluated
+     *         The evaluated children of the compound evaluation.
+     *
+     * @return The size of the compound evaluation.
+     */
+    private static int sizeOf(final Collection<Evaluation> evaluated) {
+
+        int size = 1;
+
+        for (final Evaluation child : evaluated) {
+            size += child.size();
+        }
+
+        return size;
     }
 
     /**

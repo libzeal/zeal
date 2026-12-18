@@ -57,4 +57,9 @@ public record TerminalEvaluation(
     public int depth() {
         return 0;
     }
+
+    @Override
+    public int size() {
+        return 1;
+    }
 }

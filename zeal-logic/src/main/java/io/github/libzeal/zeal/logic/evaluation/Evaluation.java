@@ -90,4 +90,18 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      * @return The depth of the evaluation.
      */
     int depth();
+
+    /**
+     * Obtains the size of the evaluation.
+     * <p>
+     * The size of an evaluation is the number of evaluations in its tree,
+     * counting the evaluation itself and every evaluated descendant. Skipped
+     * children are not evaluations and are not counted. For example, a
+     * {@link CompoundEvaluation} with two evaluated {@link TerminalEvaluation}
+     * children and one skipped child ({@code A[B, C, (D)]}) has a size of 3.
+     * Likewise, a {@link TerminalEvaluation} has a size of 1.
+     *
+     * @return The size of the evaluation.
+     */
+    int size();
 }

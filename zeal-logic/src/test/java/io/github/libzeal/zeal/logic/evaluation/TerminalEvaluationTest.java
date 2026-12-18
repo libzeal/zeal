@@ -82,4 +82,9 @@ class TerminalEvaluationTest {
     void whenDepth_thenZero() {
         assertEquals(0, new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME).depth());
     }
+
+    @Test
+    void whenSize_thenOne() {
+        assertEquals(1, new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME).size());
+    }
 }
