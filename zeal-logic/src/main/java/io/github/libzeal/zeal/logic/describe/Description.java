@@ -538,25 +538,28 @@ public sealed interface Description
     final class Diff implements Description {
 
         private final List<Segment> segments;
+        private final int firstDiffIndex;
         private final Object pairingKey;
         private final boolean isExpected;
 
         private Diff(
                 final List<Segment> segments,
+                final int firstDiffIndex,
                 final Object pairingKey,
                 final boolean isExpected
         ) {
             this.segments = List.copyOf(segments);
+            this.firstDiffIndex = firstDiffIndex;
             this.pairingKey = pairingKey;
             this.isExpected = isExpected;
         }
 
-        static Pair pair(final List<Segment> expected, final List<Segment> actual) {
+        static Pair pair(final List<Segment> expected, final List<Segment> actual, final int firstDiffIndex) {
 
             final Object pairing = new Object();
 
-            final Diff e = new Diff(expected, pairing, true);
-            final Diff a = new Diff(actual, pairing, false);
+            final Diff e = new Diff(expected, firstDiffIndex, pairing, true);
+            final Diff a = new Diff(actual, firstDiffIndex, pairing, false);
 
             return new Pair(e, a);
         }
@@ -643,19 +646,35 @@ public sealed interface Description
             return segments.stream().anyMatch(segment -> !(segment instanceof Same || segment instanceof Omitted));
         }
 
+        /**
+         * Obtains the index of the first character at which the expected and
+         * actual strings differ. The index refers to the strings as they were
+         * supplied (before escaping), and is the same for both descriptions of
+         * a pair.
+         *
+         * @return An {@link OptionalInt} populated with the index of the first
+         * difference if the strings differ; an empty {@link OptionalInt}
+         * otherwise.
+         */
+        public OptionalInt firstDiffIndex() {
+            return firstDiffIndex < 0 ? OptionalInt.empty() : OptionalInt.of(firstDiffIndex);
+        }
+
         @Override
         public boolean equals(final Object other) {
-            return this == other || (other instanceof Diff diff && segments.equals(diff.segments));
+            return this == other || (other instanceof Diff diff
+                    && segments.equals(diff.segments)
+                    && firstDiffIndex == diff.firstDiffIndex);
         }
 
         @Override
         public int hashCode() {
-            return segments.hashCode();
+            return Objects.hash(segments, firstDiffIndex);
         }
 
         @Override
         public String toString() {
-            return "Diff[segments=" + segments + "]";
+            return "Diff[segments=" + segments + ", firstDiffIndex=" + firstDiffIndex + "]";
         }
 
         private static void requireText(final String text) {

@@ -216,7 +216,8 @@ class TreeTest {
         final TextConfiguration configuration = new TextConfiguration(
                 CONFIGURATION.maximumLineWidth(),
                 CONFIGURATION.rootCauses(),
-                new TextConfiguration.TreeConfiguration(2, 200, 50, 10, 10)
+                new TextConfiguration.TreeConfiguration(2, 200, 50, 10, 10),
+                CONFIGURATION.diffFormatter()
         );
         final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate();
 
@@ -317,7 +318,8 @@ class TreeTest {
         final TextConfiguration configuration = new TextConfiguration(
                 CONFIGURATION.maximumLineWidth(),
                 CONFIGURATION.rootCauses(),
-                new TextConfiguration.TreeConfiguration(10, 200, 10, 10, 10)
+                new TextConfiguration.TreeConfiguration(10, 200, 10, 10, 10),
+                CONFIGURATION.diffFormatter()
         );
         final Evaluation evaluation = andChain(Evaluation.MAXIMUM_DEPTH).evaluate();
 
@@ -343,7 +345,8 @@ class TreeTest {
         final TextConfiguration configuration = new TextConfiguration(
                 CONFIGURATION.maximumLineWidth(),
                 CONFIGURATION.rootCauses(),
-                new TextConfiguration.TreeConfiguration(10, 200, 1, 10, 10)
+                new TextConfiguration.TreeConfiguration(10, 200, 1, 10, 10),
+                CONFIGURATION.diffFormatter()
         );
         final Evaluation evaluation = or("OR", and("B", t("x"), f("y")), t("a")).evaluate();
 

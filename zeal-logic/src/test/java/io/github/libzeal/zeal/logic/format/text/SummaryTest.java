@@ -172,7 +172,7 @@ class SummaryTest {
     private static Summary summaryOf(final Evaluation evaluation) {
         return evaluation.isTrue() ?
                 Summary.passed(evaluation, CONFIGURATION) :
-                Summary.failed(evaluation, RootCauses.of(evaluation.cause().traces(), CONFIGURATION.rootCauses()), CONFIGURATION);
+                Summary.failed(evaluation, RootCauses.of(evaluation.cause().traces(), CONFIGURATION.rootCauses(), CONFIGURATION.diffFormatter()), CONFIGURATION);
     }
 
     private static String lineOf(final Evaluation evaluation) {

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -31,6 +32,50 @@ class DetailedTextEvaluationFormatterTest {
         assertThrows(
                 NullPointerException.class,
                 () -> formatter.format(null)
+        );
+    }
+
+    @Test
+    void givenDiffValues_whenFormatWithDefaults_thenGuideLinesShown() {
+
+        final String result = formatter.format(diffEvaluation());
+
+        assertTrue(result.contains(
+                "  Expected    : \"the cat sat\"\n"
+                        + "                          ^\n"
+                        + "  Actual      : \"the cat sit\"\n"
+                        + "                          ^\n"
+        ), result);
+    }
+
+    @Test
+    void givenBracketDiffFormatter_whenFormat_thenBracketsShown() {
+
+        final TextConfiguration defaults = TextConfiguration.defaults();
+        final TextConfiguration configuration = new TextConfiguration(
+                defaults.maximumLineWidth(),
+                defaults.rootCauses(),
+                defaults.tree(),
+                new BracketDiffFormatter()
+        );
+
+        final String result = new DetailedTextEvaluationFormatter(configuration).format(diffEvaluation());
+
+        assertTrue(result.contains(
+                "  Expected    : \"the cat s[a]t\"\n"
+                        + "  Actual      : \"the cat s[i]t\"\n"
+        ), result);
+    }
+
+    private static Evaluation diffEvaluation() {
+
+        final Description.Diff.Pair diff = Description.Diff.between("the cat sat", "the cat sit");
+
+        return new TerminalEvaluation(
+                false,
+                "e",
+                new SimpleRationale(diff.expected(), null, diff.actual(), null, null),
+                Duration.ZERO
         );
     }
 

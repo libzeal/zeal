@@ -10,6 +10,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Updated;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -354,6 +355,31 @@ class DiffTest {
 
         assertFalse(pair.expected().hasChanges());
         assertTrue(pair.actual().hasChanges());
+    }
+
+    @Test
+    void givenDifferentStrings_whenFirstDiffIndex_thenIndexOfFirstDifferenceOnBothSides() {
+
+        final Diff.Pair pair = Diff.between("the quick editor", "the quick viewer");
+
+        // The whole word is marked, but the first difference is at the 'e'/'v'
+        assertEquals(OptionalInt.of(10), pair.expected().firstDiffIndex());
+        assertEquals(OptionalInt.of(10), pair.actual().firstDiffIndex());
+    }
+
+    @Test
+    void givenControlCharactersBeforeDifference_whenFirstDiffIndex_thenIndexInUnescapedString() {
+        assertEquals(OptionalInt.of(4), Diff.between("a\nb\tX", "a\nb\tY").expected().firstDiffIndex());
+    }
+
+    @Test
+    void givenEqualStrings_whenFirstDiffIndex_thenEmpty() {
+        assertEquals(OptionalInt.empty(), Diff.between("same", "same").expected().firstDiffIndex());
+    }
+
+    @Test
+    void givenMostlyChangedValues_whenFirstDiffIndex_thenIndexOfFirstDifference() {
+        assertEquals(OptionalInt.of(3), Diff.between("abcdefgh", "abcXYZWV").expected().firstDiffIndex());
     }
 
     // ------------------------------------------------------------------------

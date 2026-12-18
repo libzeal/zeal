@@ -11,13 +11,18 @@ package io.github.libzeal.zeal.logic.format.text;
  *         The configuration of the root causes section.
  * @param tree
  *         The configuration of the evaluation tree.
+ * @param diffFormatter
+ *         The formatter of the expected and actual values of a root cause
+ *         when they are a difference (see
+ *         {@link io.github.libzeal.zeal.logic.describe.Description.Diff}).
  *
  * @author Justin Albano
  */
 record TextConfiguration(
         int maximumLineWidth,
         RootCausesConfiguration rootCauses,
-        TreeConfiguration tree
+        TreeConfiguration tree,
+        DiffFormatter diffFormatter
 ) {
 
     private static final TextConfiguration DEFAULTS = new TextConfiguration(
@@ -35,7 +40,8 @@ record TextConfiguration(
                     50,
                     10,
                     10
-            )
+            ),
+            new GuideLineDiffFormatter()
     );
 
     /**

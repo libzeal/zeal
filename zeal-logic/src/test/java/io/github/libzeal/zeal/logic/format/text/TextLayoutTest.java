@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.format.text.TextLayout.WrappedItems;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -286,6 +287,33 @@ class TextLayoutTest {
     @Test
     void givenMany_whenCaptionWithPlural_thenPlural() {
         assertEquals("(+240 characters)", TextLayout.caption(240, "character", "characters"));
+    }
+
+    @Test
+    void givenSeveralCounts_whenCaption_thenCountsCombined() {
+        assertEquals(
+                Optional.of("(+240 characters, +1 diff)"),
+                TextLayout.caption(
+                        new TextLayout.Count(240, "character", "characters"),
+                        new TextLayout.Count(1, "diff", "diffs")
+                )
+        );
+    }
+
+    @Test
+    void givenZeroCount_whenCaption_thenCountLeftOut() {
+        assertEquals(
+                Optional.of("(+3 diffs)"),
+                TextLayout.caption(
+                        new TextLayout.Count(0, "character", "characters"),
+                        new TextLayout.Count(3, "diff", "diffs")
+                )
+        );
+    }
+
+    @Test
+    void givenOnlyZeroCounts_whenCaption_thenEmpty() {
+        assertEquals(Optional.empty(), TextLayout.caption(new TextLayout.Count(0, "diff", "diffs")));
     }
 
     // ------------------------------------------------------------------------

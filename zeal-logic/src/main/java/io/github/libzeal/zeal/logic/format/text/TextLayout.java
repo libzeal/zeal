@@ -5,7 +5,9 @@ import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A utility class that fits text within a width, by escaping, cutting, and
@@ -616,5 +618,53 @@ final class TextLayout {
         final String label = count == 1 ? singular : plural;
 
         return caption(count, label);
+    }
+
+    /**
+     * Creates a caption combining several counts of what was left out, such as
+     * {@code (+240 characters, +3 diffs)}. Counts of zero are left out of the
+     * caption.
+     *
+     * @param counts
+     *         The counts, in the order in which they are shown.
+     *
+     * @return An {@link Optional} populated with the caption if any count is
+     * greater than zero; an empty {@link Optional} otherwise.
+     */
+    static Optional<String> caption(final Count... counts) {
+
+        final List<String> shown = Arrays.stream(counts)
+                .filter(count -> count.count() > 0)
+                .map(Count::text)
+                .toList();
+
+        if (shown.isEmpty()) {
+            return Optional.empty();
+        }
+        else {
+            return Optional.of("(" + String.join(", ", shown) + ")");
+        }
+    }
+
+    /**
+     * A count of something that was left out, labeled in the singular or the
+     * plural depending on the count, such as {@code +1 character} or
+     * {@code +240 characters}.
+     *
+     * @param count
+     *         The number left out.
+     * @param singular
+     *         The label used when the count is one.
+     * @param plural
+     *         The label used for any other count.
+     */
+    record Count(int count, String singular, String plural) {
+
+        private String text() {
+
+            final String label = count == 1 ? singular : plural;
+
+            return "+" + count + " " + label;
+        }
     }
 }

@@ -94,16 +94,14 @@ final class StringDiffer {
      */
     static Diff.Pair diff(final String expected, final String actual) {
 
-        final List<Piece> pieces;
-
         if (expected.equals(actual)) {
-            pieces = expected.isEmpty() ? List.of() : List.of(new Common(expected));
-        }
-        else {
-            pieces = changes(expected, actual);
+            return split(bound(expected.isEmpty() ? List.of() : List.of(new Common(expected))), -1);
         }
 
-        return split(bound(pieces));
+        // The first difference is the end of the common prefix, which is found
+        // directly, since the readability rules may mark unchanged text before
+        // it (such as the start of a word)
+        return split(bound(changes(expected, actual)), commonPrefix(expected, actual));
     }
 
     // ---- Internal pieces ----------------------------------------------------
@@ -636,7 +634,7 @@ final class StringDiffer {
      * as text missing from the actual value), so that the values can be aligned
      * by their unchanged segments.
      */
-    private static Diff.Pair split(final List<Piece> pieces) {
+    private static Diff.Pair split(final List<Piece> pieces, final int firstDiffIndex) {
 
         final List<Segment> expected = new ArrayList<>();
         final List<Segment> actual = new ArrayList<>();
@@ -673,6 +671,6 @@ final class StringDiffer {
             }
         }
 
-        return Diff.pair(expected, actual);
+        return Diff.pair(expected, actual, firstDiffIndex);
     }
 }

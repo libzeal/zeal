@@ -71,7 +71,7 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
         else {
             // The root causes are built once and shared, since the summary
             // names the first of them
-            final RootCauses rootCauses = RootCauses.of(traces, configuration.rootCauses());
+            final RootCauses rootCauses = RootCauses.of(traces, configuration.rootCauses(), configuration.diffFormatter());
 
             return List.of(
                     Summary.failed(evaluation, rootCauses, configuration),

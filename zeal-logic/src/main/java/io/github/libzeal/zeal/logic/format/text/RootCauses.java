@@ -29,15 +29,18 @@ final class RootCauses implements Section {
     private final List<RootCause> listed;
     private final int total;
     private final RootCausesConfiguration configuration;
+    private final DiffFormatter diffFormatter;
 
     private RootCauses(
             final List<RootCause> listed,
             final int total,
-            final RootCausesConfiguration configuration
+            final RootCausesConfiguration configuration,
+            final DiffFormatter diffFormatter
     ) {
         this.listed = List.copyOf(listed);
         this.total = total;
         this.configuration = configuration;
+        this.diffFormatter = diffFormatter;
     }
 
     /**
@@ -50,6 +53,9 @@ final class RootCauses implements Section {
      *         The traces whose root causes are desired.
      * @param configuration
      *         The configuration of the root causes section.
+     * @param diffFormatter
+     *         The formatter of expected and actual values that are a
+     *         difference.
      *
      * @return The root causes section corresponding to the supplied traces.
      *
@@ -57,14 +63,18 @@ final class RootCauses implements Section {
      *         The supplied list of traces is {@code null} or contains a
      *         {@code null} trace.
      */
-    static RootCauses of(final List<Cause.Trace> traces, final RootCausesConfiguration configuration) {
+    static RootCauses of(
+            final List<Cause.Trace> traces,
+            final RootCausesConfiguration configuration,
+            final DiffFormatter diffFormatter
+    ) {
 
         final List<RootCause> listed = traces.stream()
                 .limit(configuration.maximumListed())
                 .map(RootCause::of)
                 .toList();
 
-        return new RootCauses(listed, traces.size(), configuration);
+        return new RootCauses(listed, traces.size(), configuration, diffFormatter);
     }
 
     /**
@@ -103,7 +113,7 @@ final class RootCauses implements Section {
         if (total == 1) {
             // A single root cause is not numbered
             lines.add("Root Cause:");
-            lines.addAll(listed.getFirst().lines(configuration, SINGLE_INDENT, SINGLE_INDENT));
+            lines.addAll(listed.getFirst().lines(configuration, diffFormatter, SINGLE_INDENT, SINGLE_INDENT));
         }
         else {
             lines.addAll(numbered());
@@ -127,7 +137,7 @@ final class RootCauses implements Section {
 
             final String number = String.format(numberFormat, (i + 1) + ".");
 
-            lines.addAll(listed.get(i).lines(configuration, number, indent));
+            lines.addAll(listed.get(i).lines(configuration, diffFormatter, number, indent));
         }
 
         if (total > listed.size()) {
@@ -259,6 +269,9 @@ final class RootCauses implements Section {
          *
          * @param configuration
          *         The configuration of the root causes section.
+         * @param diffFormatter
+         *         The formatter of the expected and actual values when they are
+         *         a difference.
          * @param firstLinePrefix
          *         The prefix that should be prepended to the first line. This
          *         allows for indentation or numbering to be applied to the
@@ -275,6 +288,7 @@ final class RootCauses implements Section {
          */
         List<String> lines(
                 final RootCausesConfiguration configuration,
+                final DiffFormatter diffFormatter,
                 final String firstLinePrefix,
                 final String prefix
         ) {
@@ -289,8 +303,7 @@ final class RootCauses implements Section {
             );
 
             lines.addAll(wrap(configuration, firstLinePrefix, "Expression", expression, configuration.maximumValueLines()));
-            lines.addAll(wrap(configuration, prefix, "Expected", expected));
-            lines.addAll(wrap(configuration, prefix, "Actual", actual));
+            lines.addAll(values(configuration, diffFormatter, prefix));
 
             if (hint != null) {
                 lines.addAll(wrap(configuration, prefix, "Hint", hint, configuration.maximumValueLines()));
@@ -299,6 +312,77 @@ final class RootCauses implements Section {
             // The trace is never cut short, since its names are already fitted and
             // its middle is left out if it is long
             lines.addAll(wrap(configuration, prefix, "Cause trace", joinedTrace, Integer.MAX_VALUE));
+
+            return lines;
+        }
+
+        /**
+         * Obtains the lines of the expected and actual values. Values that are
+         * a pair of differences with changes are formatted together by the
+         * supplied formatter; any other values are wrapped separately.
+         */
+        private List<String> values(
+                final RootCausesConfiguration configuration,
+                final DiffFormatter diffFormatter,
+                final String prefix
+        ) {
+
+            if (expected instanceof Description.Diff expectedDiff
+                    && actual instanceof Description.Diff actualDiff
+                    && Description.Diff.isPair(expectedDiff, actualDiff)
+                    && (expectedDiff.hasChanges() || actualDiff.hasChanges())) {
+
+                return diffLines(
+                        diffFormatter.format(
+                                expectedDiff,
+                                actualDiff,
+                                configuration.maximumValueWidth(),
+                                configuration.maximumValueLines()
+                        ), prefix
+                );
+            }
+
+            final List<String> lines = new ArrayList<>();
+
+            lines.addAll(wrap(configuration, prefix, "Expected", expected));
+            lines.addAll(wrap(configuration, prefix, "Actual", actual));
+
+            return lines;
+        }
+
+        /**
+         * Adds the field labels to the supplied lines of a diff: the first
+         * expected line is labeled {@code Expected}, the first actual line is
+         * labeled {@code Actual}, and every other line is indented under the
+         * values.
+         */
+        private static List<String> diffLines(final List<DiffLine> diffLines, final String prefix) {
+
+            final String expectedLead = prefix + field("Expected");
+            final String actualLead = prefix + field("Actual");
+            final String indent = " ".repeat(expectedLead.length());
+            final List<String> lines = new ArrayList<>();
+            boolean isExpectedLabeled = false;
+            boolean isActualLabeled = false;
+
+            for (final DiffLine line : diffLines) {
+
+                final String lead;
+
+                if (line instanceof DiffLine.Expected && !isExpectedLabeled) {
+                    lead = expectedLead;
+                    isExpectedLabeled = true;
+                }
+                else if (line instanceof DiffLine.Actual && !isActualLabeled) {
+                    lead = actualLead;
+                    isActualLabeled = true;
+                }
+                else {
+                    lead = indent;
+                }
+
+                lines.add(lead + line.text());
+            }
 
             return lines;
         }
