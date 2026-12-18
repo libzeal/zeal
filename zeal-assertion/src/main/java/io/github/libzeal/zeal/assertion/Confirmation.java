@@ -5,6 +5,8 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -59,7 +61,8 @@ public final class Confirmation {
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
      */
-    public <T> T confirm(final UnaryExpression<T> expression) {
+    @NullUnmarked
+    public <T> T confirm(final @NonNull UnaryExpression<@NonNull T> expression) {
         return confirm(expression, DEFAULT_MESSAGE);
     }
 
@@ -89,7 +92,8 @@ public final class Confirmation {
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
      */
-    public <T> T confirm(final UnaryExpression<T> expression, final @Nullable String message) {
+    @NullUnmarked
+    public <T> T confirm(final @NonNull UnaryExpression<@NonNull T> expression, final @Nullable String message) {
         return evaluator.evaluate(expression, message);
     }
 

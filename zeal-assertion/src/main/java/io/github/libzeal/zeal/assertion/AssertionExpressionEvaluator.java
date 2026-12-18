@@ -93,7 +93,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         the supplied expression (when calling
      *         {@link UnaryExpression#evaluate()}) is {@code null}.
      */
-    public <T> T evaluate(final UnaryExpression<T> expression, final @Nullable String message) throws N, F {
+    public <T> @Nullable T evaluate(final UnaryExpression<T> expression, final @Nullable String message) throws N, F {
 
         if (expression == null) {
             throw new NullPointerException(Messages.NULL_EXPRESSION);
@@ -119,16 +119,8 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             }
         }
         else {
-            return passedSubject(subject);
+            return subject;
         }
-    }
-
-    @SuppressWarnings("NullAway")
-    private static <T> T passedSubject(final @Nullable T subject) {
-        // A passing evaluation only has a null subject when every condition
-        // accepts null (such as isNull), in which case the null subject is
-        // returned
-        return subject;
     }
 
     static String formatMessage(
@@ -163,9 +155,9 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         {@link UnaryExpression} or has a subject that is not
      *         {@code null}.
      * @throws NullPointerException
-     *         The supplied expression is {@code null} or the evaluation from
-     *         the supplied expression (when calling
-     *         {@link Expression#evaluate()}) is {@code null}.
+     *         The supplied expression is {@code null}, or the supplied
+     *         expression is a {@link UnaryExpression} whose evaluation (when
+     *         calling {@link UnaryExpression#evaluate()}) is {@code null}.
      */
     public void evaluate(
             final Expression expression,
@@ -182,10 +174,6 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
 
         final Evaluation evaluation = expression.evaluate();
-
-        if (evaluation == null) {
-            throw new NullPointerException(Messages.NULL_EVALUATION);
-        }
 
         if (evaluation.isFalse()) {
 

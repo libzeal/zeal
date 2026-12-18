@@ -6,6 +6,8 @@ import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,7 +48,8 @@ public final class Assertions {
      *         expression is not {@code null}.
      * @see Requirement#require(UnaryExpression)
      */
-    public static <T> T require(final UnaryExpression<T> expression) {
+    @NullUnmarked
+    public static <T> T require(final @NonNull UnaryExpression<@NonNull T> expression) {
         return Requirement.create().require(expression);
     }
 
@@ -80,8 +83,9 @@ public final class Assertions {
      *         expression is not {@code null}.
      * @see Requirement#require(UnaryExpression, String)
      */
+    @NullUnmarked
     public static <T> T require(
-            final UnaryExpression<T> expression,
+            final @NonNull UnaryExpression<@NonNull T> expression,
             final @Nullable String message
     ) {
         return Requirement.create().require(expression, message);
@@ -187,7 +191,8 @@ public final class Assertions {
      *         The supplied expression evaluates to false.
      * @see Confirmation#confirm(UnaryExpression)
      */
-    public static <T> T confirm(final UnaryExpression<T> expression) {
+    @NullUnmarked
+    public static <T> T confirm(final @NonNull UnaryExpression<@NonNull T> expression) {
         return Confirmation.create().confirm(expression);
     }
 
@@ -218,8 +223,9 @@ public final class Assertions {
      *         The supplied expression evaluates to false.
      * @see Confirmation#confirm(UnaryExpression, String)
      */
+    @NullUnmarked
     public static <T> T confirm(
-            final UnaryExpression<T> expression,
+            final @NonNull UnaryExpression<@NonNull T> expression,
             final @Nullable String message
     ) {
         return Confirmation.create().confirm(expression, message);
@@ -309,7 +315,8 @@ public final class Assertions {
      *         The supplied expression evaluates to false.
      * @see Assurance#ensure(UnaryExpression)
      */
-    public static <T> T ensure(final UnaryExpression<T> expression) {
+    @NullUnmarked
+    public static <T> T ensure(final @NonNull UnaryExpression<@NonNull T> expression) {
         return Assurance.create().ensure(expression);
     }
 
@@ -340,8 +347,9 @@ public final class Assertions {
      *         The supplied expression evaluates to false.
      * @see Assurance#ensure(UnaryExpression, String)
      */
+    @NullUnmarked
     public static <T> T ensure(
-            final UnaryExpression<T> expression,
+            final @NonNull UnaryExpression<@NonNull T> expression,
             final @Nullable String message
     ) {
         return Assurance.create().ensure(expression, message);
