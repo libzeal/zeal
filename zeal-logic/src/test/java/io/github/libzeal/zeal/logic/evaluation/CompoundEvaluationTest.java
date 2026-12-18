@@ -570,6 +570,31 @@ class CompoundEvaluationTest {
     }
 
     @Test
+    void givenEvaluation_whenDepthCalledRepeatedly_thenSameDepth() {
+
+        final CompoundEvaluation evaluation = chainOf(5);
+
+        assertEquals(5, evaluation.depth());
+        assertEquals(5, evaluation.depth());
+    }
+
+    @Test
+    void givenArguments_whenConstructed_thenAccessorsReturnArguments() {
+
+        final DirectCause cause = DirectCause.of(CHILD);
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                false, NAME, RATIONALE, ELAPSED_TIME, cause, CHILDREN
+        );
+
+        assertFalse(evaluation.isTrue());
+        assertEquals(NAME, evaluation.name());
+        assertEquals(RATIONALE, evaluation.rationale());
+        assertEquals(ELAPSED_TIME, evaluation.duration());
+        assertEquals(cause, evaluation.directCause());
+        assertEquals(CHILDREN, evaluation.children());
+    }
+
+    @Test
     void givenChildAtMaximumDepth_whenWrapped_thenExceptionThrown() {
 
         final CompoundEvaluation atMaximum = chainOf(Evaluation.MAXIMUM_DEPTH);

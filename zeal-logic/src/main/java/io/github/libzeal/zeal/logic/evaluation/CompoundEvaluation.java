@@ -14,29 +14,20 @@ import static java.util.Objects.requireNonNull;
 /**
  * An evaluation that results from evaluating a {@link CompoundExpression}. This
  * evaluation contains child evaluations that make up the evaluation.
- *
- * @param isTrue
- *         The result (true or false) of the evaluation.
- * @param name
- *         The name of the evaluation (often the name of the original
- *         expression).
- * @param rationale
- *         The rationale of the evaluation.
- * @param duration
- *         The duration that the evaluation took to complete.
- * @param directCause
- *         The direct cause of the result of the evaluation.
- * @param children
- *         The sub-evaluations that this evaluation is composed of.
+ * <p>
+ * Unlike {@link TerminalEvaluation}, this evaluation is a class rather than a
+ * record, so that it can compute derived state (such as its depth) once, when
+ * it is created, without exposing that state as a constructor argument.
  */
-public record CompoundEvaluation(
-        boolean isTrue,
-        String name,
-        Rationale rationale,
-        Duration duration,
-        DirectCause directCause,
-        List<SkippableEvaluation> children
-) implements Evaluation {
+public final class CompoundEvaluation implements Evaluation {
+
+    private final boolean isTrue;
+    private final String name;
+    private final Rationale rationale;
+    private final Duration duration;
+    private final DirectCause directCause;
+    private final List<SkippableEvaluation> children;
+    private final int depth;
 
     /**
      * Creates a new compound evaluation.
@@ -88,14 +79,22 @@ public record CompoundEvaluation(
      *             </li>
      *         </ol>
      */
-    public CompoundEvaluation {
-        requireNonNull(name);
-        requireNonNull(rationale);
-        requireNonNull(duration);
-        requireNonNull(directCause);
-        children = List.copyOf(children);
+    public CompoundEvaluation(
+            final boolean isTrue,
+            final String name,
+            final Rationale rationale,
+            final Duration duration,
+            final DirectCause directCause,
+            final List<SkippableEvaluation> children
+    ) {
+        this.isTrue = isTrue;
+        this.name = requireNonNull(name);
+        this.rationale = requireNonNull(rationale);
+        this.duration = requireNonNull(duration);
+        this.directCause = requireNonNull(directCause);
+        this.children = List.copyOf(children);
 
-        final Set<Evaluation> evaluated = requireDistinct(retainEvaluated(children));
+        final Set<Evaluation> evaluated = requireDistinct(retainEvaluated(this.children));
 
         requireCausedByEvaluatedChild(
                 directCause,
@@ -103,8 +102,11 @@ public record CompoundEvaluation(
                 cause -> "Direct cause '" + cause.name() +
                         "' must be an evaluated child of '" + name + "'"
         );
-        requireSkippedCausedByEvaluated(children, evaluated);
-        requireWithinMaximumDepth(name, evaluated);
+        requireSkippedCausedByEvaluated(this.children, evaluated);
+
+        this.depth = depthOf(evaluated);
+
+        requireWithinMaximumDepth(name, depth);
     }
 
     /**
@@ -268,6 +270,44 @@ public record CompoundEvaluation(
     }
 
     @Override
+    public boolean isTrue() {
+        return isTrue;
+    }
+
+    @Override
+    public String name() {
+        return name;
+    }
+
+    @Override
+    public Rationale rationale() {
+        return rationale;
+    }
+
+    @Override
+    public Duration duration() {
+        return duration;
+    }
+
+    /**
+     * Obtains the direct cause of the result of the evaluation.
+     *
+     * @return The direct cause of the result of the evaluation.
+     */
+    public DirectCause directCause() {
+        return directCause;
+    }
+
+    /**
+     * Obtains the sub-evaluations that this evaluation is composed of.
+     *
+     * @return The sub-evaluations that this evaluation is composed of.
+     */
+    public List<SkippableEvaluation> children() {
+        return children;
+    }
+
+    @Override
     public Cause cause() {
         return new Cause(this, directCause);
     }
@@ -284,12 +324,10 @@ public record CompoundEvaluation(
 
     @Override
     public int depth() {
-        return depthOf(retainEvaluated(children));
+        return depth;
     }
 
-    private static void requireWithinMaximumDepth(final String name, final Collection<Evaluation> evaluated) {
-
-        final int depth = depthOf(evaluated);
+    private static void requireWithinMaximumDepth(final String name, final int depth) {
 
         if (depth > MAXIMUM_DEPTH) {
             throw new InvalidEvaluationException("Evaluation '" + name
