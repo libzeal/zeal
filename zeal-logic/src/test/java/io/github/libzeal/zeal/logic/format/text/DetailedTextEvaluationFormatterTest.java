@@ -229,7 +229,7 @@ class DetailedTextEvaluationFormatterTest {
         final Duration childElapsedTime = Duration.ofMillis(10);
         final Rationale rationale = new SimpleRationale("someExpected", "someActual");
         final Evaluation decider = new TerminalEvaluation(false, "decider", rationale, childElapsedTime);
-        final Skipped skipped = new Skipped(t("next"), SkipCause.of(decider));
+        final Skipped skipped = Skipped.of(t("next"), SkipCause.of(decider));
 
         final Duration parentElapsedTime = Duration.ofMillis(20);
         final Evaluation parentEvaluation = parentOf(
@@ -260,7 +260,7 @@ class DetailedTextEvaluationFormatterTest {
 
         final Rationale rationale = new SimpleRationale("someExpected", "someActual");
         final Evaluation decider = new TerminalEvaluation(false, "decider", rationale, Duration.ofMillis(10));
-        final Skipped skipped = new Skipped(or("OR", t("t1"), not("NOT", t("t2"))), SkipCause.of(decider));
+        final Skipped skipped = Skipped.of(or("OR", t("t1"), not("NOT", t("t2"))), SkipCause.of(decider));
         final Evaluation parentEvaluation = parentOf(
                 Duration.ofMillis(20), DirectCause.of(decider),
                 new Evaluated(decider), skipped

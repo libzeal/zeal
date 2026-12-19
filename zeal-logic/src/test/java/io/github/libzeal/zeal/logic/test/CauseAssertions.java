@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -55,8 +56,10 @@ public class CauseAssertions {
 
         found.add(skipped);
 
-        for (final Skipped child : skipped.children()) {
-            addSkipped(child, found);
+        if (skipped instanceof final SkippedCompound compound) {
+            for (final Skipped child : compound.children()) {
+                addSkipped(child, found);
+            }
         }
     }
 

@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,7 +61,7 @@ public final class DisplayNames {
      * @return A list of display names corresponding (in order) to the children
      * of the supplied skipped evaluation.
      */
-    public static List<String> ofChildren(final Skipped skipped) {
+    public static List<String> ofChildren(final SkippedCompound skipped) {
         return numbered(skipped.children());
     }
 

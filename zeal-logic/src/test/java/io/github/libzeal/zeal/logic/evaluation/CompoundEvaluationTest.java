@@ -118,7 +118,7 @@ class CompoundEvaluationTest {
 
         final List<SkippableEvaluation> children = List.of(
                 new Evaluated(CHILD),
-                new Skipped(SIBLING_EXPRESSION, SkipCause.of(CHILD))
+                Skipped.of(SIBLING_EXPRESSION, SkipCause.of(CHILD))
         );
 
         final CompoundEvaluation evaluation = new CompoundEvaluation(
@@ -136,7 +136,7 @@ class CompoundEvaluationTest {
         final Evaluation stranger = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
         final List<SkippableEvaluation> children = List.of(
                 new Evaluated(CHILD),
-                new Skipped(SIBLING_EXPRESSION, SkipCause.of(stranger))
+                Skipped.of(SIBLING_EXPRESSION, SkipCause.of(stranger))
         );
 
         assertThrows(
@@ -151,7 +151,7 @@ class CompoundEvaluationTest {
         final Evaluation stranger = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
         final List<SkippableEvaluation> children = List.of(
                 new Evaluated(CHILD),
-                new Skipped(SIBLING_EXPRESSION, SkipCause.of(List.of(CHILD, stranger)))
+                Skipped.of(SIBLING_EXPRESSION, SkipCause.of(List.of(CHILD, stranger)))
         );
 
         assertThrows(
@@ -163,10 +163,10 @@ class CompoundEvaluationTest {
     @Test
     void givenSkippedChildInheritsCause_whenConstruct_thenExceptionThrown() {
 
-        final Skipped parent = new Skipped(SIBLING_EXPRESSION, SkipCause.of(CHILD));
+        final Skipped parent = Skipped.of(SIBLING_EXPRESSION, SkipCause.of(CHILD));
         final List<SkippableEvaluation> children = List.of(
                 new Evaluated(CHILD),
-                new Skipped(SIBLING_EXPRESSION, new SkipCause.Inherited(parent))
+                Skipped.of(SIBLING_EXPRESSION, new SkipCause.Inherited(parent))
         );
 
         final InvalidEvaluationException exception = assertThrows(
@@ -185,7 +185,7 @@ class CompoundEvaluationTest {
     void givenSkippedChildWithoutEvaluatedSiblings_whenConstruct_thenExceptionThrown() {
 
         final List<SkippableEvaluation> children = List.of(
-                new Skipped(SIBLING_EXPRESSION, SkipCause.of(CHILD))
+                Skipped.of(SIBLING_EXPRESSION, SkipCause.of(CHILD))
         );
 
         assertThrows(
@@ -252,7 +252,7 @@ class CompoundEvaluationTest {
         // The skipped child's cause is valid for the skipped child, but the
         // compound cannot delegate to it, since it is not one of the children
         final Evaluation stranger = new TerminalEvaluation(false, "stranger", RATIONALE, ELAPSED_TIME);
-        final List<SkippableEvaluation> children = List.of(new Skipped(SIBLING_EXPRESSION, SkipCause.of(stranger)));
+        final List<SkippableEvaluation> children = List.of(Skipped.of(SIBLING_EXPRESSION, SkipCause.of(stranger)));
 
         assertThrows(
                 InvalidEvaluationException.class,
@@ -456,7 +456,7 @@ class CompoundEvaluationTest {
 
         final List<SkippableEvaluation> children = List.of(
                 new Evaluated(CHILD),
-                new Skipped(SIBLING_EXPRESSION, SkipCause.of(CHILD))
+                Skipped.of(SIBLING_EXPRESSION, SkipCause.of(CHILD))
         );
 
         final CompoundEvaluation evaluation = CompoundEvaluation.of(
@@ -474,7 +474,7 @@ class CompoundEvaluationTest {
         final Evaluation stranger = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
         final List<SkippableEvaluation> children = List.of(
                 new Evaluated(CHILD),
-                new Skipped(SIBLING_EXPRESSION, SkipCause.of(stranger))
+                Skipped.of(SIBLING_EXPRESSION, SkipCause.of(stranger))
         );
 
         assertThrows(
@@ -568,7 +568,7 @@ class CompoundEvaluationTest {
 
         final CompoundEvaluation evaluation = new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(decider),
-                List.of(new Evaluated(decider), new Skipped(skipped, SkipCause.of(decider)))
+                List.of(new Evaluated(decider), Skipped.of(skipped, SkipCause.of(decider)))
         );
 
         assertEquals(1, evaluation.depth());
@@ -642,7 +642,7 @@ class CompoundEvaluationTest {
 
         final CompoundEvaluation evaluation = new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(decider),
-                List.of(new Evaluated(decider), new Skipped(skipped, SkipCause.of(decider)))
+                List.of(new Evaluated(decider), Skipped.of(skipped, SkipCause.of(decider)))
         );
 
         assertEquals(2, evaluation.size());
@@ -778,11 +778,11 @@ class CompoundEvaluationTest {
 
         final CompoundEvaluation skippedByFirst = new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(first),
-                List.of(new Evaluated(first), new Evaluated(second), new Skipped(SIBLING_EXPRESSION, SkipCause.of(first)))
+                List.of(new Evaluated(first), new Evaluated(second), Skipped.of(SIBLING_EXPRESSION, SkipCause.of(first)))
         );
         final CompoundEvaluation skippedBySecond = new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(first),
-                List.of(new Evaluated(first), new Evaluated(second), new Skipped(SIBLING_EXPRESSION, SkipCause.of(second)))
+                List.of(new Evaluated(first), new Evaluated(second), Skipped.of(SIBLING_EXPRESSION, SkipCause.of(second)))
         );
 
         assertNotEquals(skippedByFirst, skippedBySecond);
@@ -804,7 +804,7 @@ class CompoundEvaluationTest {
         final Evaluation child = new TerminalEvaluation(false, "child", RATIONALE, ELAPSED_TIME);
         final CompoundEvaluation evaluation = new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(child),
-                List.of(new Evaluated(child), new Skipped(SIBLING_EXPRESSION, SkipCause.of(child)))
+                List.of(new Evaluated(child), Skipped.of(SIBLING_EXPRESSION, SkipCause.of(child)))
         );
 
         assertEquals(
@@ -856,7 +856,7 @@ class CompoundEvaluationTest {
 
         return new CompoundEvaluation(
                 false, NAME, RATIONALE, ELAPSED_TIME, DirectCause.of(child),
-                List.of(new Evaluated(child), new Skipped(SIBLING_EXPRESSION, SkipCause.of(child)))
+                List.of(new Evaluated(child), Skipped.of(SIBLING_EXPRESSION, SkipCause.of(child)))
         );
     }
 

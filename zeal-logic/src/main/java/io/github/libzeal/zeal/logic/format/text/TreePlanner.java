@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.logic.format.text.Tree.*;
@@ -256,6 +257,17 @@ final class TreePlanner {
     ) {
 
         context.add(new Skipped(depth, name));
+
+        if (skipped instanceof final SkippedCompound compound) {
+            addSkippedChildren(context, compound, depth);
+        }
+    }
+
+    private static void addSkippedChildren(
+            final Context context,
+            final SkippedCompound skipped,
+            final int depth
+    ) {
 
         final List<SkippableEvaluation.Skipped> children = skipped.children();
         final List<String> childNames = DisplayNames.ofChildren(skipped);

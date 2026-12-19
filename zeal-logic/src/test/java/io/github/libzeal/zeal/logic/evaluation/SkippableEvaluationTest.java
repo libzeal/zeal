@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedTerminal;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
@@ -15,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SkippableEvaluationTest {
 
     private static final Evaluation DECIDER = TestExpressions.evaluation("decider", false);
-    private static final Expression EXPRESSION = new BooleanExpression("skipped", () -> true);
+    private static final BooleanExpression EXPRESSION = new BooleanExpression("skipped", () -> true);
 
     @Test
     void givenNullEvaluation_whenEvaluated_thenExceptionThrown() {
@@ -41,7 +43,7 @@ class SkippableEvaluationTest {
 
         assertThrows(
             NullPointerException.class,
-            () -> new Skipped(null, directCause)
+            () -> Skipped.of(null, directCause)
         );
     }
 
@@ -49,33 +51,45 @@ class SkippableEvaluationTest {
     void givenNullDirectCause_whenSkipped_thenExceptionThrown() {
         assertThrows(
             NullPointerException.class,
-            () -> new Skipped(EXPRESSION, null)
+            () -> Skipped.of(EXPRESSION, null)
         );
     }
 
     @Test
     void givenDecider_whenSkipped_thenNameIsExpressionNameAndDirectCauseIsDecider() {
 
-        final Skipped skipped = new Skipped(EXPRESSION, SkipCause.of(DECIDER));
+        final Skipped skipped = Skipped.of(EXPRESSION, SkipCause.of(DECIDER));
 
         assertEquals("skipped", skipped.name());
         assertEquals(List.of(DECIDER), skipped.directCause().decidedBy());
     }
 
     @Test
-    void givenTerminalExpression_whenChildren_thenEmpty() {
-        assertEquals(List.of(), new Skipped(EXPRESSION, SkipCause.of(DECIDER)).children());
+    void givenTerminalExpression_whenSkipped_thenSkippedTerminal() {
+
+        final SkipCause cause = SkipCause.of(DECIDER);
+
+        assertEquals(new SkippedTerminal(EXPRESSION, cause), Skipped.of(EXPRESSION, cause));
+    }
+
+    @Test
+    void givenCompoundExpression_whenSkipped_thenSkippedCompound() {
+
+        final AndExpression compound = new AndExpression("compound", List.of(EXPRESSION));
+        final SkipCause cause = SkipCause.of(DECIDER);
+
+        assertEquals(new SkippedCompound(compound, cause), Skipped.of(compound, cause));
     }
 
     @Test
     void givenNestedExpressions_whenChildren_thenEachCausedByItsParentAndDecidedByDecider() {
 
         final Expression inner = new AndExpression("inner", List.of(EXPRESSION));
-        final Expression outer = new AndExpression("outer", List.of(EXPRESSION, inner));
-        final Skipped skipped = new Skipped(outer, SkipCause.of(DECIDER));
+        final AndExpression outer = new AndExpression("outer", List.of(EXPRESSION, inner));
+        final SkippedCompound skipped = new SkippedCompound(outer, SkipCause.of(DECIDER));
 
         final List<Skipped> children = skipped.children();
-        final Skipped grandchild = children.get(1).children().getFirst();
+        final Skipped grandchild = assertInstanceOf(SkippedCompound.class, children.get(1)).children().getFirst();
 
         assertEquals(List.of(EXPRESSION, inner), children.stream().map(Skipped::expression).toList());
         assertEquals(new SkipCause.Inherited(skipped), children.get(0).directCause());

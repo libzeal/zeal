@@ -92,7 +92,7 @@ final class CompoundEvaluator {
             final Expression child = expressions.get(index);
 
             if (decidingCause != null) {
-                children.add(new Skipped(child, SkipCause.of(decidingCause.evaluations())));
+                children.add(Skipped.of(child, SkipCause.of(decidingCause.evaluations())));
                 continue;
             }
 

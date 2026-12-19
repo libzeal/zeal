@@ -158,11 +158,11 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
         if (condition.isTrue()) {
             branch = then().evaluate();
-            children = List.of(new Evaluated(condition), new Evaluated(branch), new Skipped(otherwise(), byCondition));
+            children = List.of(new Evaluated(condition), new Evaluated(branch), Skipped.of(otherwise(), byCondition));
         }
         else {
             branch = otherwise().evaluate();
-            children = List.of(new Evaluated(condition), new Skipped(then(), byCondition), new Evaluated(branch));
+            children = List.of(new Evaluated(condition), Skipped.of(then(), byCondition), new Evaluated(branch));
         }
 
         final Duration elapsedTime = stopWatch.stop();

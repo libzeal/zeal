@@ -1,11 +1,12 @@
 package io.github.libzeal.zeal.logic.format;
 
+import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkipCause;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DisplayNamesTest {
 
     // ------------------------------------------------------------------------
-    // DisplayNames#ofChildren(Skipped)
+    // DisplayNames#ofChildren(SkippedCompound)
     // ------------------------------------------------------------------------
 
     @Test
@@ -118,8 +119,8 @@ class DisplayNamesTest {
         assertThrows(IllegalArgumentException.class, () -> DisplayNames.ofTrace(trace));
     }
 
-    private static Skipped skipped(final Expression expression) {
-        return new Skipped(expression, SkipCause.of(f("decider").evaluate()));
+    private static SkippedCompound skipped(final Expression expression) {
+        return new SkippedCompound((CompoundExpression) expression, SkipCause.of(f("decider").evaluate()));
     }
 
     private static Cause.Trace firstTraceOf(final Evaluation evaluation) {
