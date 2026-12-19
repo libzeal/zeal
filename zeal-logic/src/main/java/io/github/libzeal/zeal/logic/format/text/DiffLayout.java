@@ -28,8 +28,8 @@ import static java.util.Objects.requireNonNull;
  * <p>
  * The strings are quoted, so that leading and trailing whitespace is visible.
  * If the strings need more than the maximum number of lines, the layout is
- * truncated, leaving room for an ellipsis at the end of the last row, and
- * counts what is not shown (see {@link Layout#caption()}).
+ * truncated, ending the last row with an ellipsis, and counts what is not shown
+ * (see {@link Layout#caption()}).
  *
  * @author Justin Albano
  */
@@ -139,11 +139,9 @@ final class DiffLayout {
      * The rows of a pair of strings, along with what is not shown.
      *
      * @param rows
-     *         The rows that are shown, in order.
-     * @param isTruncated
-     *         True if the strings needed more than the maximum number of lines,
-     *         in which case the last row leaves room for an ellipsis; false
-     *         otherwise.
+     *         The rows that are shown, in order. If the strings needed more
+     *         than the maximum number of lines, the last row ends with an
+     *         ellipsis.
      * @param hiddenCharacters
      *         The number of characters of the actual string that are not shown,
      *         both those that were left out when the difference was created and
@@ -152,8 +150,7 @@ final class DiffLayout {
      *         The number of changes that did not fit.
      */
     record Layout(
-            List<Row> rows, boolean isTruncated, int hiddenCharacters,
-            int hiddenDiffs
+            List<Row> rows, int hiddenCharacters, int hiddenDiffs
     ) {
 
         Layout {
@@ -420,11 +417,27 @@ final class DiffLayout {
             }
         }
 
-        final List<Row> rows = shown.stream()
-                .map(chunk -> new Row(withoutSurroundingSpaces(chunk).stream().map(Piece::token).toList()))
-                .toList();
+        return new Layout(rows(shown, isTruncated), hiddenCharacters, hiddenDiffs);
+    }
 
-        return new Layout(rows, isTruncated, hiddenCharacters, hiddenDiffs);
+    private static List<Row> rows(final List<List<Piece>> chunks, final boolean isTruncated) {
+
+        final List<Row> rows = new ArrayList<>();
+
+        for (int i = 0; i < chunks.size(); i++) {
+
+            final List<Token> tokens = new ArrayList<>();
+
+            withoutSurroundingSpaces(chunks.get(i)).forEach(piece -> tokens.add(piece.token()));
+
+            if (isTruncated && i == chunks.size() - 1) {
+                tokens.add(Token.unchanged(ELLIPSIS, ELLIPSIS));
+            }
+
+            rows.add(new Row(tokens));
+        }
+
+        return rows;
     }
 
     /**

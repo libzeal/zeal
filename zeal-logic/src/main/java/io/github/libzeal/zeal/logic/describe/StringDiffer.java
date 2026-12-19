@@ -225,7 +225,7 @@ final class StringDiffer {
             pieces.add(new Common(expected.substring(expected.length() - suffix)));
         }
 
-        return keepSurrogatePairsWhole(pieces);
+        return pieces;
     }
 
     /**
@@ -390,52 +390,6 @@ final class StringDiffer {
         if (!expected.isEmpty() || !actual.isEmpty()) {
             pieces.add(new Change(expected, actual));
         }
-    }
-
-    /**
-     * Moves characters from unchanged pieces into the neighboring changes so
-     * that no change splits a surrogate pair.
-     */
-    private static List<Piece> keepSurrogatePairsWhole(final List<Piece> pieces) {
-
-        final List<Piece> adjusted = new ArrayList<>(pieces);
-
-        for (int i = 0; i < adjusted.size(); i++) {
-            if (adjusted.get(i) instanceof Change change) {
-
-                String expected = change.expected();
-                String actual = change.actual();
-
-                if (i > 0 && adjusted.get(i - 1) instanceof Common(
-                        final String before
-                )
-                        && !before.isEmpty()
-                        && Character.isHighSurrogate(before.charAt(before.length() - 1))) {
-
-                    final String moved = before.substring(before.length() - 1);
-
-                    expected = moved + expected;
-                    actual = moved + actual;
-                    adjusted.set(i - 1, new Common(before.substring(0, before.length() - 1)));
-                }
-
-                if (i + 1 < adjusted.size() && adjusted.get(i + 1) instanceof Common(
-                        final String after
-                )
-                        && Character.isLowSurrogate(after.charAt(0))) {
-
-                    final String moved = after.substring(0, 1);
-
-                    expected = expected + moved;
-                    actual = actual + moved;
-                    adjusted.set(i + 1, new Common(after.substring(1)));
-                }
-
-                adjusted.set(i, new Change(expected, actual));
-            }
-        }
-
-        return withoutEmptyPieces(adjusted);
     }
 
     // ---- Readability rules --------------------------------------------------

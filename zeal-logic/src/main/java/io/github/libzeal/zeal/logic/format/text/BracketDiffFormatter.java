@@ -36,13 +36,9 @@ final class BracketDiffFormatter implements DiffFormatter {
         final Layout layout = DiffLayout.layout(expected, actual, BracketDiffFormatter::token, maximumWidth, maximumLines);
         final List<DiffLine> lines = new ArrayList<>();
 
-        for (int i = 0; i < layout.rows().size(); i++) {
-
-            final Row row = layout.rows().get(i);
-            final String suffix = layout.isTruncated() && i == layout.rows().size() - 1 ? TextLayout.ELLIPSIS : "";
-
-            lines.add(new DiffLine.Expected(row.expected() + suffix));
-            lines.add(new DiffLine.Actual(row.actual() + suffix));
+        for (final Row row : layout.rows()) {
+            lines.add(new DiffLine.Expected(row.expected()));
+            lines.add(new DiffLine.Actual(row.actual()));
         }
 
         layout.caption().map(DiffLine.Caption::new).ifPresent(lines::add);

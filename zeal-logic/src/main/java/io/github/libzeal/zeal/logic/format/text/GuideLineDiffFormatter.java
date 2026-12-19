@@ -46,14 +46,10 @@ final class GuideLineDiffFormatter implements DiffFormatter {
         final Layout layout = DiffLayout.layout(expected, actual, GuideLineDiffFormatter::token, maximumWidth, maximumLines);
         final List<DiffLine> lines = new ArrayList<>();
 
-        for (int i = 0; i < layout.rows().size(); i++) {
-
-            final Row row = layout.rows().get(i);
-            final String suffix = layout.isTruncated() && i == layout.rows().size() - 1 ? TextLayout.ELLIPSIS : "";
-
-            lines.add(new DiffLine.Expected(row.expected() + suffix));
+        for (final Row row : layout.rows()) {
+            lines.add(new DiffLine.Expected(row.expected()));
             guide(row, Token::expected, Change::expected).ifPresent(lines::add);
-            lines.add(new DiffLine.Actual(row.actual() + suffix));
+            lines.add(new DiffLine.Actual(row.actual()));
             guide(row, Token::actual, Change::actual).ifPresent(lines::add);
         }
 
