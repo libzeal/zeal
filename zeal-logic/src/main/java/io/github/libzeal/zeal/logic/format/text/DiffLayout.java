@@ -89,8 +89,8 @@ final class DiffLayout {
             return new Token(expected, actual, Optional.of(change), 0);
         }
 
-        private static Token unchanged(final String text) {
-            return new Token(text, text, Optional.empty(), 0);
+        private static Token unchanged(final String expected, final String actual) {
+            return new Token(expected, actual, Optional.empty(), 0);
         }
     }
 
@@ -310,13 +310,16 @@ final class DiffLayout {
         /**
          * Creates a piece of unchanged text, such as a word or a space.
          *
-         * @param text
-         *         The unchanged text.
+         * @param expected
+         *         The unchanged text of the expected string.
+         * @param actual
+         *         The unchanged text of the actual string, which may not be
+         *         identical (such as in a different case).
          *
          * @return A piece of the supplied unchanged text.
          */
-        private static Piece unchanged(final String text) {
-            return new Piece(Token.unchanged(text), text.length(), 0, false);
+        private static Piece unchanged(final String expected, final String actual) {
+            return new Piece(Token.unchanged(expected, actual), actual.length(), 0, false);
         }
 
         /**
@@ -325,7 +328,7 @@ final class DiffLayout {
          * @return A piece holding a quote.
          */
         private static Piece quote() {
-            return new Piece(Token.unchanged(QUOTE), 0, 0, false);
+            return new Piece(Token.unchanged(QUOTE, QUOTE), 0, 0, false);
         }
 
         /**
@@ -334,7 +337,7 @@ final class DiffLayout {
          * @return True if this piece is an unchanged space; false otherwise.
          */
         private boolean isSpace() {
-            return token.change().isEmpty() && token.expected().equals(" ");
+            return token.change().isEmpty() && token.expected().equals(" ") && token.actual().equals(" ");
         }
 
         /**
@@ -451,12 +454,10 @@ final class DiffLayout {
         while (i < expectedSegments.size() || j < actualSegments.size()) {
 
             if (i < expectedSegments.size() && j < actualSegments.size()
-                    && expectedSegments.get(i) instanceof Same(
-                    final String text
-            )
-                    && actualSegments.get(j) instanceof Same) {
+                    && expectedSegments.get(i) instanceof Same(final String expectedText)
+                    && actualSegments.get(j) instanceof Same(final String actualText)) {
 
-                pieces.addAll(words(text));
+                pieces.addAll(words(expectedText, actualText));
                 i++;
                 j++;
             }
@@ -487,25 +488,35 @@ final class DiffLayout {
         return pieces;
     }
 
-    private static List<Piece> words(final String text) {
+    /**
+     * Breaks the supplied unchanged text into words and the spaces that both
+     * strings share. The characters of the texts line up, unless the text is a
+     * single character that is shown differently in each string (such as a space
+     * and an escaped tab), which is kept as one piece.
+     */
+    private static List<Piece> words(final String expected, final String actual) {
+
+        if (expected.length() != actual.length()) {
+            return List.of(Piece.unchanged(expected, actual));
+        }
 
         final List<Piece> words = new ArrayList<>();
         int start = 0;
 
-        for (int i = 0; i < text.length(); i++) {
-            if (text.charAt(i) == ' ') {
+        for (int i = 0; i < expected.length(); i++) {
+            if (expected.charAt(i) == ' ' && actual.charAt(i) == ' ') {
 
                 if (i > start) {
-                    words.add(Piece.unchanged(text.substring(start, i)));
+                    words.add(Piece.unchanged(expected.substring(start, i), actual.substring(start, i)));
                 }
 
-                words.add(Piece.unchanged(" "));
+                words.add(Piece.unchanged(" ", " "));
                 start = i + 1;
             }
         }
 
-        if (start < text.length()) {
-            words.add(Piece.unchanged(text.substring(start)));
+        if (start < expected.length()) {
+            words.add(Piece.unchanged(expected.substring(start), actual.substring(start)));
         }
 
         return words;

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
@@ -33,6 +34,8 @@ import static java.util.Objects.requireNonNull;
  * values, and the index of the first difference are all derived from it. If
  * either string is {@code null}, there are no characters to compare, so both
  * values are shown as they are.
+ * <p>
+ * Use {@link #ignoringCase()} if the strings may differ in case.
  *
  * @param <S>
  *         The type of the subject.
@@ -43,14 +46,16 @@ public final class StringEqualityBuilder<S> {
 
     private static final String DEFAULT_HINT = "Subject is not equal to expected";
     private static final String DEFAULT_EXPLANATION = "Subject is equal to expected";
+    private static final String IGNORING_CASE = ", ignoring case";
 
     private final Function<? super S, String> observe;
     private final @Nullable String expected;
     private boolean nullable = false;
+    private boolean ignoringCase = false;
     private @Nullable String name = null;
     private @Nullable String negatedExpected = null;
-    private String hint = DEFAULT_HINT;
-    private String explanation = DEFAULT_EXPLANATION;
+    private @Nullable String hint = null;
+    private @Nullable String explanation = null;
 
     private StringEqualityBuilder(final Function<? super S, String> observe, final @Nullable String expected) {
         this.observe = observe;
@@ -170,60 +175,96 @@ public final class StringEqualityBuilder<S> {
     }
 
     /**
+     * Ignores case when comparing the strings, using the same rules as
+     * {@link String#equalsIgnoreCase(String)}. Differences in case are not
+     * shown as differences, and the default name, hint, explanation, and
+     * negated expected value state that case is ignored.
+     *
+     * @return The builder (fluent interface).
+     */
+    public StringEqualityBuilder<S> ignoringCase() {
+        this.ignoringCase = true;
+        return this;
+    }
+
+    /**
      * Creates the condition based on the current state of the builder.
      *
      * @return The built condition.
      */
     public Condition<S> build() {
 
-        final String name = this.name != null ? this.name : Conditions.equalToName(expected);
-        final String hint = this.hint;
-        final String explanation = this.explanation;
+        final Equality equality = new Equality(expected, ignoringCase);
+        final String suffix = ignoringCase ? IGNORING_CASE : "";
+        final String name = this.name != null ? this.name : defaultName();
+        final String hint = this.hint != null ? this.hint : DEFAULT_HINT + suffix;
+        final String explanation = this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix;
         final String negatedExpected = this.negatedExpected != null
                 ? this.negatedExpected
-                : Conditions.anythingExcept(expected);
+                : Conditions.anythingExcept(expected) + suffix;
 
-        final Observation<S, String> observation = new Observation<>(nullable, observe, this::isEqual);
+        final Observation<S, String> observation = new Observation<>(nullable, observe, equality::isEqual);
         final Hints<S, String> hints = new Hints<>(
-                context -> hint + differenceFrom(context.observed()),
+                context -> hint + equality.differenceFrom(context.observed()),
                 context -> explanation,
                 context -> explanation,
-                context -> hint + differenceFrom(context.observed())
+                context -> hint + equality.differenceFrom(context.observed())
         );
         final RationaleTemplate<S, String> rationale = new RationaleTemplate<>(
                 Description.of(expected),
                 Text.of(negatedExpected),
-                context -> compare(context.observed()),
+                context -> equality.compare(context.observed()),
                 hints
         );
 
         return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
     }
 
-    private boolean isEqual(final @Nullable String actual) {
-        return Objects.equals(expected, actual);
+    private String defaultName() {
+        return ignoringCase ? Names.of("isEqualToIgnoringCase", expected) : Conditions.equalToName(expected);
     }
 
-    private Comparison compare(final @Nullable String actual) {
+    /**
+     * The comparison with the expected string, which keeps the check and the
+     * difference that is shown consistent with each other.
+     */
+    private record Equality(@Nullable String expected, boolean ignoringCase) {
 
-        if (expected == null || actual == null || isEqual(actual)) {
-            return new Comparison(Description.of(expected), Description.of(actual));
+        private boolean isEqual(final @Nullable String actual) {
+            return expected != null && ignoringCase
+                    ? expected.equalsIgnoreCase(actual)
+                    : Objects.equals(expected, actual);
         }
 
-        final Diff.Pair diff = Diff.between(expected, actual);
+        private Comparison compare(final @Nullable String actual) {
 
-        return new Comparison(diff.expected(), diff.actual());
-    }
+            if (expected == null || actual == null || isEqual(actual)) {
+                return new Comparison(Description.of(expected), Description.of(actual));
+            }
 
-    private String differenceFrom(final @Nullable String actual) {
+            final Diff.Pair diff = diff(expected, actual);
 
-        if (expected == null || actual == null || isEqual(actual)) {
-            return "";
+            return new Comparison(diff.expected(), diff.actual());
         }
 
-        final int index = Diff.between(expected, actual).expected().firstDiffIndex().orElseThrow();
+        private String differenceFrom(final @Nullable String actual) {
 
-        return " (first difference at index " + index + ")";
+            if (expected == null || actual == null || isEqual(actual)) {
+                return "";
+            }
+
+            final int index = diff(expected, actual).expected().firstDiffIndex().orElseThrow();
+
+            return " (first difference at index " + index + ")";
+        }
+
+        private Diff.Pair diff(final String expected, final String actual) {
+            return Diff.between(
+                    expected,
+                    actual,
+                    ignoringCase ? CharacterMatcher.IGNORING_CASE : CharacterMatcher.EXACT
+            );
+        }
     }
 
     /**

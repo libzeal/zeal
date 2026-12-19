@@ -525,12 +525,15 @@ public sealed interface Description
      * {@link #between(String, String)}.
      * <p>
      * Each description holds the segments of its own string. Both descriptions
-     * of a pair hold the same {@link Same} segments, in the same order, so that
-     * formatters can align the two strings. Between two unchanged segments,
-     * each description holds its own segments: {@link Removed} (expected string
-     * only), {@link Added} (actual string only), {@link Updated} (both
-     * strings), or {@link Omitted}. As a result, one description may hold two
-     * adjacent unchanged segments where the other has a change between them.
+     * of a pair hold the same number of {@link Same} segments, in the same
+     * order, so that formatters can align the two strings. The text of
+     * corresponding unchanged segments is identical, unless a
+     * {@link CharacterMatcher} treats different characters as the same (such as
+     * when ignoring case). Between two unchanged segments, each description
+     * holds its own segments: {@link Removed} (expected string only),
+     * {@link Added} (actual string only), {@link Updated} (both strings), or
+     * {@link Omitted}. As a result, one description may hold two adjacent
+     * unchanged segments where the other has a change between them.
      * <p>
      * Use {@link #isPair(Diff, Diff)} to check if two descriptions belong to
      * the same pair before aligning them.
@@ -583,7 +586,37 @@ public sealed interface Description
          *         Either of the supplied strings is {@code null}.
          */
         public static Pair between(final String expected, final String actual) {
-            return StringDiffer.diff(requireNonNull(expected), requireNonNull(actual));
+            return between(expected, actual, CharacterMatcher.EXACT);
+        }
+
+        /**
+         * Computes the difference between the supplied strings, treating the
+         * characters accepted by the supplied matcher as unchanged (matching).
+         * Each description shows the unchanged text as it appears in its own
+         * string.
+         * <p>
+         * For example, when ignoring case, only the missing {@code d} is marked
+         * when comparing {@code Hello World} with {@code hello Worl}:
+         * <pre>{@code
+         * Diff.between("Hello World", "hello Worl", CharacterMatcher.IGNORING_CASE);
+         * }</pre>
+         *
+         * @param expected
+         *         The expected string.
+         * @param actual
+         *         The actual string.
+         * @param matcher
+         *         The matcher that decides which characters that are not
+         *         identical are treated as the same.
+         *
+         * @return The descriptions of the expected and actual strings.
+         *
+         * @throws NullPointerException
+         *         Any of the supplied arguments are {@code null}.
+         * @see #between(String, String)
+         */
+        public static Pair between(final String expected, final String actual, final CharacterMatcher matcher) {
+            return StringDiffer.diff(requireNonNull(expected), requireNonNull(actual), requireNonNull(matcher));
         }
 
         /**
@@ -596,7 +629,7 @@ public sealed interface Description
          *         The description of the actual string.
          *
          * @return True if the supplied descriptions were created together, by
-         * the same call to {@link #between(String, String)}; false otherwise.
+         * the same call to {@code between}; false otherwise.
          *
          * @throws NullPointerException
          *         Either of the supplied descriptions is {@code null}.
@@ -643,7 +676,8 @@ public sealed interface Description
          * segments; false otherwise.
          */
         public boolean hasChanges() {
-            return segments.stream().anyMatch(segment -> !(segment instanceof Same || segment instanceof Omitted));
+            return segments.stream()
+                    .anyMatch(segment -> !(segment instanceof Same || segment instanceof Omitted));
         }
 
         /**
@@ -689,7 +723,7 @@ public sealed interface Description
 
         /**
          * The descriptions of an expected and an actual string, as created
-         * together by {@link #between(String, String)}.
+         * together by {@code between}.
          *
          * @param expected
          *         The description of the expected string.
@@ -730,7 +764,9 @@ public sealed interface Description
         }
 
         /**
-         * A segment that is the same in both strings.
+         * A segment that is unchanged between both strings. The other string
+         * may hold matching text that is not identical (such as in a different
+         * case), depending on the {@link CharacterMatcher} that was used.
          *
          * @param text
          *         The unchanged text.

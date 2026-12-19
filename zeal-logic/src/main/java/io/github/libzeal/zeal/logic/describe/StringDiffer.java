@@ -42,6 +42,12 @@ import java.util.List;
  * The strings are compared before they are escaped, so that a control character
  * (such as a newline) is compared as a single character, and only the text that
  * is kept is escaped. Changes never split a surrogate pair.
+ * <p>
+ * Characters are unchanged if they are identical or if they match according to
+ * a {@link CharacterMatcher}. Matching characters have the same length, so the
+ * steps only track the unchanged text of the expected string, and the
+ * corresponding text of the actual string is found by its position when the
+ * result is split.
  *
  * @author Justin Albano
  */
@@ -88,20 +94,25 @@ final class StringDiffer {
      *         The expected string.
      * @param actual
      *         The actual string.
+     * @param matcher
+     *         The matcher that decides which characters that are not identical
+     *         are unchanged.
      *
      * @return The descriptions of the expected and actual strings, marking
      * where they differ.
      */
-    static Diff.Pair diff(final String expected, final String actual) {
-
-        if (expected.equals(actual)) {
-            return split(bound(expected.isEmpty() ? List.of() : List.of(new Common(expected))), -1);
-        }
+    static Diff.Pair diff(final String expected, final String actual, final CharacterMatcher matcher) {
 
         // The first difference is the end of the common prefix, which is found
         // directly, since the readability rules may mark unchanged text before
         // it (such as the start of a word)
-        return split(bound(changes(expected, actual)), commonPrefix(expected, actual));
+        final int prefix = commonPrefix(expected, actual, matcher);
+
+        if (prefix == expected.length() && prefix == actual.length()) {
+            return split(bound(expected.isEmpty() ? List.of() : List.of(new Common(expected))), actual, -1);
+        }
+
+        return split(bound(changes(expected, actual, prefix, matcher)), actual, prefix);
     }
 
     // ---- Internal pieces ----------------------------------------------------
@@ -109,6 +120,11 @@ final class StringDiffer {
     // The comparison works on pieces that hold both values, since merging and
     // expanding changes must consider both values together. The pieces are
     // split into the segments of each value as the last step.
+    //
+    // Unchanged text is the text of the expected value, including any that is
+    // moved into the actual text of a change. This text may differ from the
+    // text of the actual value (such as in case), but always has the same
+    // length, so only the length of the actual text is used when splitting.
 
     private sealed interface Piece permits Common, Change, Skip {
     }
@@ -124,9 +140,52 @@ final class StringDiffer {
 
     // ---- Comparison ---------------------------------------------------------
 
-    private static List<Piece> changes(final String expected, final String actual) {
+    /**
+     * Checks if the characters at the supplied indices match. A character that
+     * is stored as a surrogate pair is compared as a whole, so each half only
+     * matches the same half of a matching character.
+     */
+    private static boolean matches(
+            final String expected,
+            final int expectedIndex,
+            final String actual,
+            final int actualIndex,
+            final CharacterMatcher matcher
+    ) {
 
-        List<Piece> pieces = compareAroundMiddle(expected, actual);
+        final char expectedChar = expected.charAt(expectedIndex);
+        final char actualChar = actual.charAt(actualIndex);
+
+        if (!Character.isSurrogate(expectedChar) && !Character.isSurrogate(actualChar)) {
+            return expectedChar == actualChar || matcher.matches(expectedChar, actualChar);
+        }
+
+        final int expectedStart = characterStart(expected, expectedIndex);
+        final int actualStart = characterStart(actual, actualIndex);
+        final int expectedCharacter = expected.codePointAt(expectedStart);
+        final int actualCharacter = actual.codePointAt(actualStart);
+
+        return expectedIndex - expectedStart == actualIndex - actualStart
+                && Character.charCount(expectedCharacter) == Character.charCount(actualCharacter)
+                && (expectedCharacter == actualCharacter || matcher.matches(expectedCharacter, actualCharacter));
+    }
+
+    private static int characterStart(final String text, final int index) {
+
+        final boolean isSecondHalf = index > 0
+                && Character.isSurrogatePair(text.charAt(index - 1), text.charAt(index));
+
+        return isSecondHalf ? index - 1 : index;
+    }
+
+    private static List<Piece> changes(
+            final String expected,
+            final String actual,
+            final int prefix,
+            final CharacterMatcher matcher
+    ) {
+
+        List<Piece> pieces = compareAroundMiddle(expected, actual, prefix, matcher);
 
         pieces = mergeCloseChanges(pieces);
         pieces = expandToWords(pieces);
@@ -139,10 +198,14 @@ final class StringDiffer {
         return pieces;
     }
 
-    private static List<Piece> compareAroundMiddle(final String expected, final String actual) {
+    private static List<Piece> compareAroundMiddle(
+            final String expected,
+            final String actual,
+            final int prefix,
+            final CharacterMatcher matcher
+    ) {
 
-        final int prefix = commonPrefix(expected, actual);
-        final int suffix = commonSuffix(expected, actual, prefix);
+        final int suffix = commonSuffix(expected, actual, prefix, matcher);
         final String expectedMiddle = expected.substring(prefix, expected.length() - suffix);
         final String actualMiddle = actual.substring(prefix, actual.length() - suffix);
         final List<Piece> pieces = new ArrayList<>();
@@ -151,7 +214,12 @@ final class StringDiffer {
             pieces.add(new Common(expected.substring(0, prefix)));
         }
 
-        pieces.addAll(compareMiddle(expectedMiddle, actualMiddle, editsBeforeMostlyChanged(expected, actual)));
+        pieces.addAll(compareMiddle(
+                expectedMiddle,
+                actualMiddle,
+                editsBeforeMostlyChanged(expected, actual),
+                matcher
+        ));
 
         if (suffix > 0) {
             pieces.add(new Common(expected.substring(expected.length() - suffix)));
@@ -170,42 +238,47 @@ final class StringDiffer {
         return (expected.length() + actual.length()) / 2;
     }
 
-    private static int commonPrefix(final String expected, final String actual) {
+    private static int commonPrefix(final String expected, final String actual, final CharacterMatcher matcher) {
 
         final int limit = Math.min(expected.length(), actual.length());
         int prefix = 0;
 
-        while (prefix < limit && expected.charAt(prefix) == actual.charAt(prefix)) {
+        while (prefix < limit && matches(expected, prefix, actual, prefix, matcher)) {
             prefix++;
-        }
-
-        // Do not end the prefix between the halves of a surrogate pair
-        if (prefix > 0 && Character.isHighSurrogate(expected.charAt(prefix - 1))) {
-            prefix--;
         }
 
         return prefix;
     }
 
-    private static int commonSuffix(final String expected, final String actual, final int prefix) {
+    private static int commonSuffix(
+            final String expected,
+            final String actual,
+            final int prefix,
+            final CharacterMatcher matcher
+    ) {
 
         final int limit = Math.min(expected.length(), actual.length()) - prefix;
         int suffix = 0;
 
-        while (suffix < limit && expected.charAt(expected.length() - 1 - suffix)
-                == actual.charAt(actual.length() - 1 - suffix)) {
+        while (suffix < limit && matches(
+                expected,
+                expected.length() - 1 - suffix,
+                actual,
+                actual.length() - 1 - suffix,
+                matcher
+        )) {
             suffix++;
-        }
-
-        // Do not start the suffix between the halves of a surrogate pair
-        if (suffix > 0 && Character.isLowSurrogate(expected.charAt(expected.length() - suffix))) {
-            suffix--;
         }
 
         return suffix;
     }
 
-    private static List<Piece> compareMiddle(final String expected, final String actual, final int maximumEdits) {
+    private static List<Piece> compareMiddle(
+            final String expected,
+            final String actual,
+            final int maximumEdits,
+            final CharacterMatcher matcher
+    ) {
 
         if (expected.isEmpty() && actual.isEmpty()) {
             return List.of();
@@ -215,7 +288,7 @@ final class StringDiffer {
             return List.of(new Change(expected, actual));
         }
 
-        final List<Piece> pieces = myers(expected, actual, maximumEdits);
+        final List<Piece> pieces = myers(expected, actual, maximumEdits, matcher);
 
         return pieces == null ? List.of(new Change(expected, actual)) : pieces;
     }
@@ -229,7 +302,12 @@ final class StringDiffer {
      * differ by more than {@link CaptureLimits.Diff#MAX_EDITS} edits or by more
      * than the supplied number of edits.
      */
-    private static @Nullable List<Piece> myers(final String expected, final String actual, final int edits) {
+    private static @Nullable List<Piece> myers(
+            final String expected,
+            final String actual,
+            final int edits,
+            final CharacterMatcher matcher
+    ) {
 
         final int n = expected.length();
         final int m = actual.length();
@@ -251,7 +329,7 @@ final class StringDiffer {
                         : furthest[offset + k - 1] + 1;
                 int y = x - k;
 
-                while (x < n && y < m && expected.charAt(x) == actual.charAt(y)) {
+                while (x < n && y < m && matches(expected, x, actual, y, matcher)) {
                     x++;
                     y++;
                 }
@@ -269,7 +347,7 @@ final class StringDiffer {
 
     /**
      * Walks the trace of the comparison backwards, from the end of both
-     * strings, recording each run of equal characters and each change between
+     * strings, recording each run of matching characters and each change between
      * runs as ranges of the strings, so that each piece is cut from the strings
      * only once.
      */
@@ -331,6 +409,7 @@ final class StringDiffer {
                 if (i > 0 && adjusted.get(i - 1) instanceof Common(
                         final String before
                 )
+                        && !before.isEmpty()
                         && Character.isHighSurrogate(before.charAt(before.length() - 1))) {
 
                     final String moved = before.substring(before.length() - 1);
@@ -629,38 +708,33 @@ final class StringDiffer {
 
     /**
      * Splits the supplied pieces into the segments of each value, escaping the
-     * text of each segment. Both values receive the same unchanged segments, in
-     * the same order, even where only one value has a change between them (such
-     * as text missing from the actual value), so that the values can be aligned
-     * by their unchanged segments.
+     * text of each segment. Both values receive an unchanged segment for the
+     * same stretch of text, in the same order, even where only one value has a
+     * change between them (such as text missing from the actual value), so that
+     * the values can be aligned by their unchanged segments. The text of the
+     * actual value is taken from the actual string, since its unchanged text
+     * may differ from that of the expected value.
      */
-    private static Diff.Pair split(final List<Piece> pieces, final int firstDiffIndex) {
+    private static Diff.Pair split(final List<Piece> pieces, final String actualString, final int firstDiffIndex) {
 
         final List<Segment> expected = new ArrayList<>();
         final List<Segment> actual = new ArrayList<>();
+        int position = 0;
 
         for (final Piece piece : pieces) {
             switch (piece) {
                 case Common(final String text) -> {
-                    final Same same = new Same(Escaper.escape(text));
-                    expected.add(same);
-                    actual.add(same);
+                    final int end = position + text.length();
+                    addUnchanged(expected, actual, text, actualString.substring(position, end));
+                    position = end;
                 }
-                case Change(
-                        final String expectedText, final String actualText
-                ) when expectedText.isEmpty() ->
-                        actual.add(new Added(Escaper.escape(actualText)));
-                case Change(
-                        final String expectedText, final String actualText
-                ) when actualText.isEmpty() ->
-                        expected.add(new Removed(Escaper.escape(expectedText)));
-                case Change(
-                        final String expectedText, final String actualText
-                ) -> {
-                    expected.add(new Updated(Escaper.escape(expectedText)));
-                    actual.add(new Updated(Escaper.escape(actualText)));
+                case Change(final String expectedText, final String trackedText) -> {
+                    final int end = position + trackedText.length();
+                    addChanged(expected, actual, expectedText, actualString.substring(position, end));
+                    position = end;
                 }
                 case Skip(final int expectedCount, final int actualCount) -> {
+                    position += actualCount;
                     if (expectedCount > 0) {
                         expected.add(new Omitted(expectedCount));
                     }
@@ -672,5 +746,68 @@ final class StringDiffer {
         }
 
         return Diff.pair(expected, actual, firstDiffIndex);
+    }
+
+    /**
+     * Adds unchanged text to the segments of each value. Matching characters
+     * may be escaped to different lengths (such as a space and a tab), in which
+     * case they are given their own segments, so that the characters of every
+     * other pair of unchanged segments line up.
+     */
+    private static void addUnchanged(
+            final List<Segment> expected,
+            final List<Segment> actual,
+            final String expectedText,
+            final String actualText
+    ) {
+
+        int start = 0;
+
+        if (!expectedText.equals(actualText)) {
+            for (int i = 0; i < expectedText.length(); i++) {
+                if (isEscapedUnevenly(expectedText.charAt(i), actualText.charAt(i))) {
+                    addSame(expected, actual, expectedText.substring(start, i), actualText.substring(start, i));
+                    addSame(expected, actual, expectedText.substring(i, i + 1), actualText.substring(i, i + 1));
+                    start = i + 1;
+                }
+            }
+        }
+
+        addSame(expected, actual, expectedText.substring(start), actualText.substring(start));
+    }
+
+    private static boolean isEscapedUnevenly(final char expected, final char actual) {
+        return expected != actual
+                && Escaper.escape(String.valueOf(expected)).length() != Escaper.escape(String.valueOf(actual)).length();
+    }
+
+    private static void addSame(
+            final List<Segment> expected,
+            final List<Segment> actual,
+            final String expectedText,
+            final String actualText
+    ) {
+        if (!expectedText.isEmpty()) {
+            expected.add(new Same(Escaper.escape(expectedText)));
+            actual.add(new Same(Escaper.escape(actualText)));
+        }
+    }
+
+    private static void addChanged(
+            final List<Segment> expected,
+            final List<Segment> actual,
+            final String expectedText,
+            final String actualText
+    ) {
+        if (expectedText.isEmpty()) {
+            actual.add(new Added(Escaper.escape(actualText)));
+        }
+        else if (actualText.isEmpty()) {
+            expected.add(new Removed(Escaper.escape(expectedText)));
+        }
+        else {
+            expected.add(new Updated(Escaper.escape(expectedText)));
+            actual.add(new Updated(Escaper.escape(actualText)));
+        }
     }
 }

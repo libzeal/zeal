@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -168,6 +169,70 @@ class StringEqualityBuilderTest {
 
         assertEquals("before", evaluation.name());
         assertHint("before (first difference at index 0)", evaluation);
+    }
+
+    @Test
+    void givenDifferentCase_whenIgnoringCase_thenPasses() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("Foo").ignoringCase().build().bind("foo").evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("isEqualToIgnoringCase[Foo]", evaluation.name());
+        assertPlain("Foo", "foo", evaluation.rationale());
+        assertHint("Subject is equal to expected, ignoring case", evaluation);
+    }
+
+    @Test
+    void givenDifferentStrings_whenIgnoringCase_thenOnlyRealDifferenceShown() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("Hello World")
+                .ignoringCase()
+                .build()
+                .bind("hello Worl")
+                .evaluate();
+
+        final Diff.Pair diff = Diff.between("Hello World", "hello Worl", CharacterMatcher.IGNORING_CASE);
+
+        assertFalse(evaluation.isTrue());
+        assertEquals(diff.expected(), evaluation.rationale().expected());
+        assertEquals(diff.actual(), evaluation.rationale().actual());
+        assertHint("Subject is not equal to expected, ignoring case (first difference at index 10)", evaluation);
+    }
+
+    @Test
+    void givenDifferentCase_whenIgnoringCaseNegated_thenFails() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("Foo")
+                .ignoringCase()
+                .build()
+                .negated("isNot")
+                .bind("foo")
+                .evaluate();
+
+        assertFalse(evaluation.isTrue());
+        assertPlain("anything except Foo, ignoring case", "foo", evaluation.rationale());
+    }
+
+    @Test
+    void givenNulls_whenIgnoringCase_thenOnlyNullEqualsNull() {
+
+        final Condition<String> isNull = StringEqualityBuilder.equalTo(null).ignoringCase().nullable().build();
+        final Condition<String> isFoo = StringEqualityBuilder.equalTo("foo").ignoringCase().nullable().build();
+
+        assertTrue(isNull.bind(null).evaluate().isTrue());
+        assertFalse(isNull.bind("foo").evaluate().isTrue());
+        assertFalse(isFoo.bind(null).evaluate().isTrue());
+    }
+
+    @Test
+    void givenBuiltCondition_whenBuilderIgnoresCaseLater_thenConditionUnchanged() {
+
+        final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
+        final Condition<String> condition = builder.build();
+
+        builder.ignoringCase();
+
+        assertFalse(condition.bind("FOO").evaluate().isTrue());
     }
 
     @Test

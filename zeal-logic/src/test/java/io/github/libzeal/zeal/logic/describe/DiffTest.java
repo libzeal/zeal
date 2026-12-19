@@ -449,6 +449,53 @@ class DiffTest {
         assertEquals("...", omitted.text());
     }
 
+    @Test
+    void givenEmojiBetweenChanges_whenBetween_thenSurrogatePairsKeptWhole() {
+
+        final Diff.Pair pair = Diff.between("\uD83D\uDE01\uD83D\uDE00a ", "\uD83D\uDE00");
+
+        assertEquals("\uD83D\uDE01\uD83D\uDE00a ", pair.expected().text());
+        assertEquals("\uD83D\uDE00", pair.actual().text());
+    }
+
+    @Test
+    void givenRandomEmoji_whenBetween_thenTextKeptAndSurrogatePairsNeverSplit() {
+
+        final String[] characters = {"\uD83D\uDE00", "\uD83D\uDE01", "a", " "};
+        final Random random = new Random(42);
+
+        for (int i = 0; i < 50_000; i++) {
+
+            final String expected = randomText(random, characters);
+            final String actual = randomText(random, characters);
+            final Diff.Pair pair = Diff.between(expected, actual);
+
+            assertEquals(expected, pair.expected().text());
+            assertEquals(actual, pair.actual().text());
+            assertPairsWhole(pair.expected());
+            assertPairsWhole(pair.actual());
+        }
+    }
+
+    private static void assertPairsWhole(final Diff diff) {
+        for (final Segment segment : diff.segments()) {
+            assertFalse(Character.isLowSurrogate(segment.text().charAt(0)), diff::toString);
+            assertFalse(Character.isHighSurrogate(segment.text().charAt(segment.text().length() - 1)), diff::toString);
+        }
+    }
+
+    private static String randomText(final Random random, final String[] characters) {
+
+        final StringBuilder text = new StringBuilder();
+        final int length = random.nextInt(12);
+
+        for (int i = 0; i < length; i++) {
+            text.append(characters[random.nextInt(characters.length)]);
+        }
+
+        return text.toString();
+    }
+
     private static String randomLetters(final long seed, final int length) {
 
         final Random random = new Random(seed);

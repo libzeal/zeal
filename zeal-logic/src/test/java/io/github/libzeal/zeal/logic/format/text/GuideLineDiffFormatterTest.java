@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,38 @@ class GuideLineDiffFormatterTest {
                         new DiffLine.Guide("                             ^")
                 ),
                 format("Hello, world! Welcome to the zeal library.", "Hello, wrld! Welcome to the Zeal library.", 100, 5)
+        );
+    }
+
+    @Test
+    void givenDifferentCaseIgnored_whenFormat_thenEachLineKeepsItsCase() {
+
+        final Diff.Pair pair = Diff.between("Hello World", "hello Worl", CharacterMatcher.IGNORING_CASE);
+
+        assertEquals(
+                List.of(
+                        new DiffLine.Expected("\"Hello World\""),
+                        new DiffLine.Guide("           -"),
+                        new DiffLine.Actual("\"hello Worl\"")
+                ),
+                FORMATTER.format(pair.expected(), pair.actual(), 100, 5)
+        );
+    }
+
+    @Test
+    void givenMatchingCharactersOfDifferentWidths_whenFormat_thenGuideLinesStayAligned() {
+
+        final CharacterMatcher whitespace = (e, a) -> Character.isWhitespace(e) && Character.isWhitespace(a);
+        final Diff.Pair pair = Diff.between("one two three", "one\ttwo thrxe", whitespace);
+
+        assertEquals(
+                List.of(
+                        new DiffLine.Expected("\"one two three\""),
+                        new DiffLine.Guide("            ^"),
+                        new DiffLine.Actual("\"one\\ttwo thrxe\""),
+                        new DiffLine.Guide("             ^")
+                ),
+                FORMATTER.format(pair.expected(), pair.actual(), 100, 5)
         );
     }
 

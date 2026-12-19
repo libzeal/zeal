@@ -864,7 +864,44 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("isCaseInsensitiveEqualTo[bar]")
             .expected("bar")
             .actual("foo")
-            .hint("Subject is not equal to expected (using equalsIgnoreCase)")
+            .hint("Subject is not equal to expected, ignoring case (first difference at index 0)")
+            .run();
+    }
+
+    @Test
+    void givenDifferentCaseAndMissingCharacter_whenIsCaseInsensitiveEqualTo_thenOnlyMissingCharacterShown() {
+
+        final Rationale rationale = new StringValue("hello Worl")
+            .isCaseInsensitiveEqualTo("Hello World")
+            .evaluate()
+            .evaluated()
+            .get(0)
+            .rationale();
+
+        assertEquals(
+            List.of(new Diff.Same("Hello Worl"), new Diff.Removed("d")),
+            assertInstanceOf(Diff.class, rationale.expected()).segments()
+        );
+        assertEquals(
+            List.of(new Diff.Same("hello Worl")),
+            assertInstanceOf(Diff.class, rationale.actual()).segments()
+        );
+        assertEquals(
+            "Subject is not equal to expected, ignoring case (first difference at index 10)",
+            rationale.hint().orElse(null)
+        );
+    }
+
+    @Test
+    void givenNullArgument_whenIsCaseInsensitiveEqualTo_thenFalse() {
+        newTestCase()
+            .subject("foo")
+            .expression(value -> value.isCaseInsensitiveEqualTo(null))
+            .result(false)
+            .name("isCaseInsensitiveEqualTo[(null)]")
+            .expected("(null)")
+            .actual("foo")
+            .hint("Subject is not equal to expected, ignoring case")
             .run();
     }
 

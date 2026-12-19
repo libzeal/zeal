@@ -430,11 +430,9 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      */
     public StringValue isCaseInsensitiveEqualTo(final @Nullable String other) {
         return append(
-                expression(s -> s.equalsIgnoreCase(other))
+                StringEqualityBuilder.equalTo(other)
+                        .ignoringCase()
                         .name(Names.of("isCaseInsensitiveEqualTo", other))
-                        .expectedValue(other)
-                        .hint("Subject is not equal to expected (using equalsIgnoreCase)")
-                        .explanation("Subject is equal to expected (using equalsIgnoreCase)")
                         .build()
         );
     }
