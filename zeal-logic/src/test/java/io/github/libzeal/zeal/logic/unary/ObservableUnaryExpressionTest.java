@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Context;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
@@ -20,13 +21,14 @@ class ObservableUnaryExpressionTest {
 
     private static final String NAME = "someName";
     private static final Description EXPECTED = Text.of("foo");
-    private static final Function<Context<Object, Object>, Description> ACTUAL = context -> Text.of("bar");
+    private static final Function<Context<Object, Object>, Comparison> VALUES =
+            context -> new Comparison(EXPECTED, Text.of("bar"));
     private static final Hints<Object, Object> HINTS = new Hints<>(
             context -> "hint", context -> "explanation", null, null
     );
 
     private static final Observation<Object, Object> OBSERVATION = new Observation<>(false, Function.identity(), o -> true);
-    private static final RationaleTemplate<Object, Object> RATIONALE = new RationaleTemplate<>(EXPECTED, null, ACTUAL, HINTS);
+    private static final RationaleTemplate<Object, Object> RATIONALE = new RationaleTemplate<>(EXPECTED, null, VALUES, HINTS);
 
     private static ObservableUnaryExpression<Object, Object> expression(
             final Object subject,
@@ -38,7 +40,7 @@ class ObservableUnaryExpressionTest {
                 NAME,
                 subject,
                 new Observation<>(nullable, Function.identity(), condition),
-                new RationaleTemplate<>(EXPECTED, null, ACTUAL, hints),
+                new RationaleTemplate<>(EXPECTED, null, VALUES, hints),
                 false
         );
     }
@@ -79,17 +81,17 @@ class ObservableUnaryExpressionTest {
 
     @Test
     void givenNullExpected_whenConstructRationaleTemplate_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(null, null, ACTUAL, HINTS));
+        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(null, null, VALUES, HINTS));
     }
 
     @Test
-    void givenNullActual_whenConstructRationaleTemplate_thenExceptionThrown() {
+    void givenNullValues_whenConstructRationaleTemplate_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(EXPECTED, null, null, HINTS));
     }
 
     @Test
     void givenNullHints_whenConstructRationaleTemplate_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(EXPECTED, null, ACTUAL, null));
+        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(EXPECTED, null, VALUES, null));
     }
 
     @Test
@@ -142,7 +144,10 @@ class ObservableUnaryExpressionTest {
                 new RationaleTemplate<>(
                         Text.of("length = 3"),
                         null,
-                        context -> Text.of("length = " + context.observed() + ", subject = " + context.subject()),
+                        context -> new Comparison(
+                                Text.of("length = 3"),
+                                Text.of("length = " + context.observed() + ", subject = " + context.subject())
+                        ),
                         new Hints<>(null, context -> "passed: " + context.passed(), null, null)
                 ),
                 false
@@ -173,7 +178,7 @@ class ObservableUnaryExpressionTest {
                 new RationaleTemplate<>(
                         Text.of("3"),
                         null,
-                        context -> Text.of(String.valueOf(context.observed())),
+                        context -> new Comparison(Text.of("3"), Text.of(String.valueOf(context.observed()))),
                         new Hints<>(null, context -> String.valueOf(context.observed()), null, null)
                 ),
                 false

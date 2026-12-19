@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.values.core;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.logic.unary.Observed;
+import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
@@ -31,6 +32,13 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      */
     public StringValue(final @Nullable String subject) {
         super(subject, "String value", new StringOperations());
+    }
+
+    @Override
+    public StringValue isEqualTo(final @Nullable Object other) {
+        return other instanceof String expected
+                ? append(StringEqualityBuilder.equalTo(expected).nullable().build())
+                : super.isEqualTo(other);
     }
 
     /**

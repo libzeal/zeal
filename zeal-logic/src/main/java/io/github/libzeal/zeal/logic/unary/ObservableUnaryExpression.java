@@ -207,13 +207,15 @@ public record ObservableUnaryExpression<S, O>(
      * context of its evaluation.
      *
      * @param expected
-     *         The description of the expected value.
+     *         The description of the expected value when the subject is
+     *         {@code null} and is not observed.
      * @param negatedExpected
      *         The optional description of the expected value of the negation of
      *         the expression. If {@code null}, the default of
      *         {@link Rationale#negatedExpected()} is used.
-     * @param actual
-     *         A function that describes the actual value.
+     * @param values
+     *         A function that describes the expected and actual values when the
+     *         subject is observed.
      * @param hints
      *         The hints of the expression.
      * @param <S>
@@ -224,7 +226,7 @@ public record ObservableUnaryExpression<S, O>(
     public record RationaleTemplate<S, O>(
             Description expected,
             @Nullable Description negatedExpected,
-            Function<Context<S, O>, Description> actual,
+            Function<Context<S, O>, Comparison> values,
             Hints<S, O> hints
     ) {
 
@@ -232,32 +234,36 @@ public record ObservableUnaryExpression<S, O>(
          * Creates a new template.
          *
          * @param expected
-         *         A function that describes the expected value.
+         *         The description of the expected value when the subject is
+         *         {@code null} and is not observed.
          * @param negatedExpected
          *         An optional function that describes the expected value of the
          *         negation of the expression. If {@code null}, the default of
          *         {@link Rationale#negatedExpected()} is used.
-         * @param actual
-         *         A function that describes the actual value.
+         * @param values
+         *         A function that describes the expected and actual values when
+         *         the subject is observed.
          * @param hints
          *         The hints of the expression.
          *
          * @throws NullPointerException
-         *         The supplied expected value, actual value, or hints are
+         *         The supplied expected value, values function, or hints are
          *         {@code null}.
          */
         public RationaleTemplate {
             requireNonNull(expected);
-            requireNonNull(actual);
+            requireNonNull(values);
             requireNonNull(hints);
         }
 
         private Rationale render(final Context<S, O> context) {
 
+            final Comparison comparison = values.apply(context);
+
             return new SimpleRationale(
-                    expected,
+                    comparison.expected(),
                     negatedExpected,
-                    actual.apply(context),
+                    comparison.actual(),
                     hints.forOutcome(context),
                     hints.negatedForOutcome(context)
             );
@@ -273,6 +279,34 @@ public record ObservableUnaryExpression<S, O>(
                     null,
                     null
             );
+        }
+    }
+
+    /**
+     * The expected and actual values of an evaluation, which are described
+     * together so that each description can depend on both values.
+     *
+     * @param expected
+     *         The description of the expected value.
+     * @param actual
+     *         The description of the actual value.
+     */
+    public record Comparison(Description expected, Description actual) {
+
+        /**
+         * Creates a new comparison.
+         *
+         * @param expected
+         *         The description of the expected value.
+         * @param actual
+         *         The description of the actual value.
+         *
+         * @throws NullPointerException
+         *         Either of the supplied descriptions is {@code null}.
+         */
+        public Comparison {
+            requireNonNull(expected);
+            requireNonNull(actual);
         }
     }
 
@@ -352,10 +386,12 @@ public record ObservableUnaryExpression<S, O>(
      * <h2>Checks, negations, and outcomes</h2>
      * An expression performs a <em>check</em> on its subject, such as whether a
      * list includes all the desired elements. The expression can also be
-     * <em>negated</em> (see {@link ObservableUnaryExpression#negated(String)}), in
+     * <em>negated</em> (see {@link ObservableUnaryExpression#negated(String)}),
+     * in
      * which case it is true when the check fails. For example, the negation of
-     * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is missing
-     * at least one desired element exactly when it does not include all of them.
+     * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is
+     * missing at least one desired element exactly when it does not include all
+     * of them.
      * <p>
      * The <em>outcome</em> of an evaluation is whether the check itself passed
      * (see {@link Context#passed()}). The outcome is not affected by negation:

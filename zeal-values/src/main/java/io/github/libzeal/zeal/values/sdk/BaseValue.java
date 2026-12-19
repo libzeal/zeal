@@ -8,6 +8,7 @@ import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Names;
+import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.core.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
@@ -370,12 +371,11 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     }
 
     private Condition<T> toStringCondition(final @Nullable String expected) {
-        return observing(Object::toString)
-                .passesIf(s -> s.equals(expected))
+        return StringEqualityBuilder.<T>observing(Object::toString)
+                .equalTo(expected)
                 .name(Names.of("toStringIs", expected))
-                .expectedValue(expected)
-                .hint("Subject's toString() value does not equal expected (using equals)")
-                .explanation("Subject's toString() value equals expected (using equals)")
+                .hint("Subject's toString() value does not equal expected")
+                .explanation("Subject's toString() value equals expected")
                 .build();
     }
 

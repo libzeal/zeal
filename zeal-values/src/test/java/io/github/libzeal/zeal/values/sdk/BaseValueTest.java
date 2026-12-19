@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk;
 
+import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -547,7 +548,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .name("toStringIs[" + inline(v.toString()) + "]")
                 .expected(v.toString())
                 .actual(v.toString())
-                .hint("Subject's toString() value equals expected (using equals)")
+                .hint("Subject's toString() value equals expected")
                 .run();
     }
 
@@ -555,13 +556,16 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
     void givenDifferentToString_whenToStringIs_thenFalse() {
         final T a = nonNullValueA();
         final T b = nonNullValueB();
+        final Diff.Pair diff = Diff.between(a.toString(), b.toString());
         newTestCase()
                 .subject(b)
                 .expression(value -> value.toStringIs(a.toString()))
                 .result(false)
                 .name("toStringIs[" + inline(a.toString()) + "]")
-                .expected(a.toString())
-                .actual(b.toString())
+                .expected(diff.expected().text())
+                .actual(diff.actual().text())
+                .hint("Subject's toString() value does not equal expected (first difference at index "
+                        + diff.expected().firstDiffIndex().orElseThrow() + ")")
                 .run();
     }
 
@@ -573,7 +577,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expression(value -> value.toStringIsNot(v.toString()))
                 .result(false)
                 .name("toStringIsNot[" + inline(v.toString()) + "]")
-                .expected("not[" + v + "]")
+                .expected("anything except " + inline(v.toString()))
                 .actual(v.toString())
                 .run();
     }
@@ -582,14 +586,16 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
     void givenDifferentToString_whenToStringIsNot_thenTrue() {
         final T a = nonNullValueA();
         final T b = nonNullValueB();
+        final Diff.Pair diff = Diff.between(a.toString(), b.toString());
         newTestCase()
                 .subject(b)
                 .expression(value -> value.toStringIsNot(a.toString()))
                 .result(true)
                 .name("toStringIsNot[" + inline(a.toString()) + "]")
-                .expected("not[" + a + "]")
-                .actual(b.toString())
-                .hint("Subject's toString() value does not equal expected (using equals)")
+                .expected("anything except " + inline(a.toString()))
+                .actual(diff.actual().text())
+                .hint("Subject's toString() value does not equal expected (first difference at index "
+                        + diff.expected().firstDiffIndex().orElseThrow() + ")")
                 .run();
     }
 

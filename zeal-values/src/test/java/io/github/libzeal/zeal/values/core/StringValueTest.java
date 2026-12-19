@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class StringValueTest extends BaseValueTest<String, StringValue> {
 
@@ -862,6 +865,45 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expected("bar")
             .actual("foo")
             .hint("Subject is not equal to expected (using equalsIgnoreCase)")
+            .run();
+    }
+
+    // ---- isEqualTo ----
+
+    @Test
+    void givenDifferentString_whenIsEqualTo_thenDifferenceShown() {
+
+        final Rationale rationale = new StringValue("Hello, wrld!")
+            .isEqualTo("Hello, world!")
+            .evaluate()
+            .evaluated()
+            .get(0)
+            .rationale();
+
+        assertInstanceOf(Diff.class, rationale.expected());
+        assertInstanceOf(Diff.class, rationale.actual());
+
+        newTestCase()
+            .subject("Hello, wrld!")
+            .expression(value -> value.isEqualTo("Hello, world!"))
+            .result(false)
+            .name("isEqualTo[Hello, world!]")
+            .expected("Hello, world!")
+            .actual("Hello, wrld!")
+            .hint("Subject is not equal to expected (first difference at index 8)")
+            .run();
+    }
+
+    @Test
+    void givenNonString_whenIsEqualTo_thenValuesAreCompared() {
+        newTestCase()
+            .subject("1")
+            .expression(value -> value.isEqualTo(1))
+            .result(false)
+            .name("isEqualTo[1]")
+            .expected("1")
+            .actual("1")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 

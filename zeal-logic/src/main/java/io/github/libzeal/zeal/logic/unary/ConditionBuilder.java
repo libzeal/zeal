@@ -13,7 +13,9 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A builder used to create conditions.
+ * A builder used to create conditions. To check that a string equals another
+ * string, use {@link StringEqualityBuilder} instead, which shows where the
+ * strings differ.
  * <p>
  * The rationale of a condition is made up of text and values:
  * <ul>
@@ -401,6 +403,8 @@ public final class ConditionBuilder<S, O> {
     public Condition<S> build() {
 
         final String name = this.name;
+        final Description expected = this.expected;
+        final Function<Context<S, O>, Description> actual = this.actual;
         final Observation<S, O> observation = new Observation<>(nullable, observe, condition);
         final Hints<S, O> hints = new Hints<>(
                 hint,
@@ -408,7 +412,12 @@ public final class ConditionBuilder<S, O> {
                 negatedHint != null ? negatedHint : explanation,
                 negatedExplanation != null ? negatedExplanation : hint
         );
-        final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(expected, negatedExpected, actual, hints);
+        final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(
+                expected,
+                negatedExpected,
+                context -> new Comparison(expected, actual.apply(context)),
+                hints
+        );
 
         return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
     }
