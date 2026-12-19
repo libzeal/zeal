@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -234,7 +232,7 @@ final class TreePlanner {
                 case Evaluated(Evaluation evaluation) ->
                         addEvaluation(context, evaluation, childNames.get(i), depth + 1);
                 case SkippableEvaluation.Skipped skipped ->
-                        addSkipped(context, skipped.expression(), childNames.get(i), depth + 1);
+                        addSkipped(context, skipped, childNames.get(i), depth + 1);
             }
         }
 
@@ -252,35 +250,32 @@ final class TreePlanner {
 
     private static void addSkipped(
             final Context context,
-            final Expression expression,
+            final SkippableEvaluation.Skipped skipped,
             final String name,
             final int depth
     ) {
 
         context.add(new Skipped(depth, name));
 
-        if (expression instanceof final CompoundExpression compound) {
+        final List<SkippableEvaluation.Skipped> children = skipped.children();
+        final List<String> childNames = DisplayNames.ofChildren(skipped);
+        final boolean expands = depth < context.configuration.maximumIndentDepth()
+                && depth < context.configuration.maximumDepth();
+        Collapsed collapsed = Collapsed.none(depth + 1);
+        int shown = 0;
 
-            final List<Expression> children = compound.children();
-            final List<String> childNames = DisplayNames.ofChildren(compound);
-            final boolean expands = depth < context.configuration.maximumIndentDepth()
-                    && depth < context.configuration.maximumDepth();
-            Collapsed collapsed = Collapsed.none(depth + 1);
-            int shown = 0;
-
-            for (int i = 0; i < children.size(); i++) {
-                if (context.canShow(expands, shown)) {
-                    collapsed = context.addCollapsed(collapsed);
-                    shown++;
-                    addSkipped(context, children.get(i), childNames.get(i), depth + 1);
-                }
-                else {
-                    collapsed = collapsed.withSkipped();
-                }
+        for (int i = 0; i < children.size(); i++) {
+            if (context.canShow(expands, shown)) {
+                collapsed = context.addCollapsed(collapsed);
+                shown++;
+                addSkipped(context, children.get(i), childNames.get(i), depth + 1);
             }
-
-            context.addCollapsed(collapsed);
+            else {
+                collapsed = collapsed.withSkipped();
+            }
         }
+
+        context.addCollapsed(collapsed);
     }
 
     /**

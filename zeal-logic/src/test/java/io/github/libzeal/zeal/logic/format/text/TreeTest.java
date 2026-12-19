@@ -34,7 +34,7 @@ class TreeTest {
         final Evaluation parent = parentOf(
                 Duration.ofMillis(20), DirectCause.of(child),
                 new Evaluated(child),
-                new SkippableEvaluation.Skipped(or("next", t("nested")), DirectCause.of(child))
+                new SkippableEvaluation.Skipped(or("next", t("nested")), SkipCause.of(child))
         );
         final Tree tree = treeOf(parent);
 

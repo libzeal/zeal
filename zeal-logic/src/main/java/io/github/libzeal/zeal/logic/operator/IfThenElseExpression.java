@@ -4,7 +4,6 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.*;
-import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.util.StopWatch;
@@ -153,7 +152,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
         final StopWatch stopWatch = StopWatch.started();
         final Evaluation condition = condition().evaluate();
-        final Delegated byCondition = DirectCause.of(condition);
+        final SkipCause byCondition = SkipCause.of(condition);
         final Evaluation branch;
         final List<SkippableEvaluation> children;
 

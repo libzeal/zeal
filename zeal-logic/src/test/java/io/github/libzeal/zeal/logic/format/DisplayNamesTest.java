@@ -1,10 +1,11 @@
 package io.github.libzeal.zeal.logic.format;
 
-import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkipCause;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,25 +16,25 @@ import static org.junit.jupiter.api.Assertions.*;
 class DisplayNamesTest {
 
     // ------------------------------------------------------------------------
-    // DisplayNames#ofChildren(CompoundExpression)
+    // DisplayNames#ofChildren(Skipped)
     // ------------------------------------------------------------------------
 
     @Test
-    void givenRepeatedNames_whenOfChildrenOfExpression_thenRepeatsNumberedInOrder() {
+    void givenRepeatedNames_whenOfChildrenOfSkipped_thenRepeatsNumberedInOrder() {
         assertEquals(
                 List.of("anyOf #1", "isNull", "anyOf #2"),
-                DisplayNames.ofChildren(compound(or("OR", f("anyOf"), f("isNull"), f("anyOf"))))
+                DisplayNames.ofChildren(skipped(or("OR", f("anyOf"), f("isNull"), f("anyOf"))))
         );
     }
 
     @Test
-    void givenUniqueNames_whenOfChildrenOfExpression_thenNamesUnchanged() {
-        assertEquals(List.of("a", "b"), DisplayNames.ofChildren(compound(or("OR", f("a"), f("b")))));
+    void givenUniqueNames_whenOfChildrenOfSkipped_thenNamesUnchanged() {
+        assertEquals(List.of("a", "b"), DisplayNames.ofChildren(skipped(or("OR", f("a"), f("b")))));
     }
 
     @Test
-    void givenNoChildren_whenOfChildrenOfExpression_thenEmpty() {
-        assertEquals(List.of(), DisplayNames.ofChildren(compound(or("OR"))));
+    void givenNoChildren_whenOfChildrenOfSkipped_thenEmpty() {
+        assertEquals(List.of(), DisplayNames.ofChildren(skipped(or("OR"))));
     }
 
     // ------------------------------------------------------------------------
@@ -117,8 +118,8 @@ class DisplayNamesTest {
         assertThrows(IllegalArgumentException.class, () -> DisplayNames.ofTrace(trace));
     }
 
-    private static CompoundExpression compound(final Expression expression) {
-        return (CompoundExpression) expression;
+    private static Skipped skipped(final Expression expression) {
+        return new Skipped(expression, SkipCause.of(f("decider").evaluate()));
     }
 
     private static Cause.Trace firstTraceOf(final Evaluation evaluation) {

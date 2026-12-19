@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.test;
 
-import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
@@ -57,10 +55,8 @@ public class CauseAssertions {
 
         found.add(skipped);
 
-        if (skipped.expression() instanceof final CompoundExpression compound) {
-            for (final Expression child : compound.children()) {
-                addSkipped(new Skipped(child, skipped.directCause()), found);
-            }
+        for (final Skipped child : skipped.children()) {
+            addSkipped(child, found);
         }
     }
 
@@ -76,7 +72,7 @@ public class CauseAssertions {
     }
 
     public static void assertCause(final Skipped skipped, final Evaluation... expected) {
-        assertSameElements(List.of(expected), skipped.directCause().evaluations());
+        assertSameElements(List.of(expected), skipped.directCause().decidedBy());
     }
 
     public static void assertTraces(final Evaluation evaluation, final String... expected) {
@@ -103,7 +99,7 @@ public class CauseAssertions {
 
     private static List<Cause.Trace> tracesOf(final Skipped skipped) {
         return skipped.directCause()
-            .evaluations()
+            .decidedBy()
             .stream()
             .flatMap(decider -> decider.cause().traces().stream())
             .toList();

@@ -1,6 +1,9 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+
+import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -60,7 +63,7 @@ public sealed interface SkippableEvaluation {
      */
     record Skipped(
             Expression expression,
-            DirectCause.Delegated directCause
+            SkipCause directCause
     ) implements SkippableEvaluation {
 
         /**
@@ -82,6 +85,27 @@ public sealed interface SkippableEvaluation {
         @Override
         public String name() {
             return expression.name();
+        }
+
+        /**
+         * Obtains the children of the skipped expression. Each child was
+         * skipped because this expression was skipped (see
+         * {@link SkipCause.Inherited}).
+         *
+         * @return The skipped children, in order.
+         */
+        public List<Skipped> children() {
+
+            if (!(expression instanceof final CompoundExpression compound)) {
+                return List.of();
+            }
+
+            final SkipCause inherited = new SkipCause.Inherited(this);
+
+            return compound.children()
+                    .stream()
+                    .map(child -> new Skipped(child, inherited))
+                    .toList();
         }
     }
 }

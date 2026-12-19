@@ -31,8 +31,7 @@ public sealed interface DirectCause {
 
     /**
      * Creates a delegated cause, where one evaluation references another
-     * evaluation as its cause. This is common with compound evaluations and
-     * skipped evaluations.
+     * evaluation as its cause. This is common with compound evaluations.
      *
      * @param evaluation
      *         The referenced evaluation (the delegated cause).
@@ -48,8 +47,7 @@ public sealed interface DirectCause {
 
     /**
      * Creates a delegated cause, where one evaluation references the supplied
-     * evaluations as its causes. This is common with compound evaluations and
-     * skipped evaluation.
+     * evaluations as its causes. This is common with compound evaluations.
      *
      * @param evaluations
      *         The referenced evaluations (the delegated causes).

@@ -140,12 +140,27 @@ public final class CompoundEvaluation implements Evaluation {
     ) {
         for (final SkippableEvaluation child : children) {
             if (child instanceof final Skipped skipped) {
-                requireCausedByEvaluatedChild(
-                        skipped.directCause(), evaluated, cause -> "Skipped child '" +
-                                skipped.name() + "' must be caused by an evaluated sibling, but was caused by '" +
-                                cause.name() + "'"
-                );
+                requireCausedByEvaluatedSibling(skipped, evaluated);
             }
+        }
+    }
+
+    private static void requireCausedByEvaluatedSibling(
+            final Skipped skipped,
+            final Set<Evaluation> evaluated
+    ) {
+
+        final String prefix = "Skipped child '" + skipped.name() + "' must be caused by an evaluated sibling, but ";
+
+        switch (skipped.directCause()) {
+            case SkipCause.Decided(final List<Evaluation> evaluations) -> requireAllEvaluated(
+                    evaluations,
+                    evaluated,
+                    cause -> prefix + "was caused by '" + cause.name() + "'"
+            );
+            case SkipCause.Inherited(final Skipped parent) -> throw new InvalidEvaluationException(
+                    prefix + "inherited its cause from '" + parent.name() + "'"
+            );
         }
     }
 
@@ -157,10 +172,18 @@ public final class CompoundEvaluation implements Evaluation {
         if (cause instanceof DirectCause.Delegated(
                 final List<Evaluation> evaluations
         )) {
-            for (final Evaluation evaluation : evaluations) {
-                if (!evaluated.contains(evaluation)) {
-                    throw new InvalidEvaluationException(message.apply(evaluation));
-                }
+            requireAllEvaluated(evaluations, evaluated, message);
+        }
+    }
+
+    private static void requireAllEvaluated(
+            final List<Evaluation> causes,
+            final Set<Evaluation> evaluated,
+            final Function<Evaluation, String> message
+    ) {
+        for (final Evaluation cause : causes) {
+            if (!evaluated.contains(cause)) {
+                throw new InvalidEvaluationException(message.apply(cause));
             }
         }
     }
@@ -488,7 +511,7 @@ public final class CompoundEvaluation implements Evaluation {
                             case Evaluated evaluated -> evaluated;
                             case Skipped skipped -> new IndexedSkipped(
                                     skipped.expression(),
-                                    IndexedCause.of(skipped.directCause(), positions)
+                                    IndexedCause.of(skipped.directCause().decidedBy(), positions)
                             );
                         })
                         .toList()
@@ -514,14 +537,21 @@ public final class CompoundEvaluation implements Evaluation {
                 final Map<Evaluation, Integer> positions
         ) {
 
-            return new IndexedCause(switch (cause) {
-                case DirectCause.Self ignored -> List.of();
-                case DirectCause.Delegated delegated ->
-                        delegated.evaluations().stream()
-                                .map(evaluation ->
-                                        requireNonNull(positions.get(evaluation)))
-                                .toList();
-            });
+            return switch (cause) {
+                case DirectCause.Self ignored -> new IndexedCause(List.of());
+                case DirectCause.Delegated delegated -> of(delegated.evaluations(), positions);
+            };
+        }
+
+        static IndexedCause of(
+                final List<Evaluation> causes,
+                final Map<Evaluation, Integer> positions
+        ) {
+            return new IndexedCause(
+                    causes.stream()
+                            .map(evaluation -> requireNonNull(positions.get(evaluation)))
+                            .toList()
+            );
         }
     }
 }

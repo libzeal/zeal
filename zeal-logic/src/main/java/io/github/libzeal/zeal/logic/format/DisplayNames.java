@@ -1,12 +1,11 @@
 package io.github.libzeal.zeal.logic.format;
 
-import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,28 +47,26 @@ public final class DisplayNames {
 
         requireNonNull(compound, "Cannot find the display names of the children of a null compound evalation.");
 
-        final List<String> names = compound.children()
-                .stream()
-                .map(SkippableEvaluation::name)
-                .toList();
-
-        return numbered(names);
+        return numbered(compound.children());
     }
 
     /**
-     * Converts the children of the supplied compound expression into their
-     * corresponding display names. This is used for expressions that were
-     * skipped, and therefore have no evaluations of their own.
+     * Converts the children of the supplied skipped evaluation into their
+     * corresponding display names.
      *
-     * @param compound
-     *         The compound expression whose children's display names are
+     * @param skipped
+     *         The skipped evaluation whose children's display names are
      *         desired.
      *
      * @return A list of display names corresponding (in order) to the children
-     * of the supplied compound expression.
+     * of the supplied skipped evaluation.
      */
-    public static List<String> ofChildren(final CompoundExpression compound) {
-        return numbered(compound.children().stream().map(Expression::name).toList());
+    public static List<String> ofChildren(final Skipped skipped) {
+        return numbered(skipped.children());
+    }
+
+    private static List<String> numbered(final List<? extends SkippableEvaluation> siblings) {
+        return numberedNames(siblings.stream().map(SkippableEvaluation::name).toList());
     }
 
     /**
@@ -150,7 +147,7 @@ public final class DisplayNames {
      * @return The display names of the siblings, in the same order as the
      * supplied names.
      */
-    private static List<String> numbered(final List<String> names) {
+    private static List<String> numberedNames(final List<String> names) {
 
         final Map<String, Integer> totals = new HashMap<>();
         final Map<String, Integer> seen = new HashMap<>();
