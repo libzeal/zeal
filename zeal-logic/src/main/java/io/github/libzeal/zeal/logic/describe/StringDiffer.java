@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.describe;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.*;
 import io.github.libzeal.zeal.logic.util.Escaper;
-import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -44,10 +43,8 @@ import java.util.List;
  * is kept is escaped. Changes never split a surrogate pair.
  * <p>
  * Characters are unchanged if they are identical or if they match according to
- * a {@link CharacterMatcher}. Matching characters have the same length, so the
- * steps only track the unchanged text of the expected string, and the
- * corresponding text of the actual string is found by its position when the
- * result is split.
+ * a {@link CharacterMatcher}. Each step tracks ranges of both strings, so each
+ * description always shows the text of its own string.
  *
  * @author Justin Albano
  */
@@ -84,7 +81,14 @@ final class StringDiffer {
      */
     static final int MERGE_GAP = 4;
 
-    private StringDiffer() {
+    private final String expected;
+    private final String actual;
+    private final CharacterMatcher matcher;
+
+    private StringDiffer(final String expected, final String actual, final CharacterMatcher matcher) {
+        this.expected = expected;
+        this.actual = actual;
+        this.matcher = matcher;
     }
 
     /**
@@ -102,40 +106,106 @@ final class StringDiffer {
      * where they differ.
      */
     static Diff.Pair diff(final String expected, final String actual, final CharacterMatcher matcher) {
+        return new StringDiffer(expected, actual, matcher).diff();
+    }
+
+    private Diff.Pair diff() {
+
+        final Range wholeExpected = new Range(0, expected.length());
+        final Range wholeActual = new Range(0, actual.length());
 
         // The first difference is the end of the common prefix, which is found
         // directly, since the readability rules may mark unchanged text before
         // it (such as the start of a word)
-        final int prefix = commonPrefix(expected, actual, matcher);
+        final int prefix = commonPrefix();
 
         if (prefix == expected.length() && prefix == actual.length()) {
-            return split(bound(expected.isEmpty() ? List.of() : List.of(new Common(expected))), actual, -1);
+            return split(bound(withoutEmptyPieces(List.of(new Common(wholeExpected, wholeActual)))), -1);
         }
 
-        return split(bound(changes(expected, actual, prefix, matcher)), actual, prefix);
+        List<Piece> pieces = compare(wholeExpected, wholeActual, prefix);
+
+        pieces = mergeCloseChanges(pieces);
+        pieces = expandToWords(pieces);
+        pieces = mergeCloseChanges(pieces);
+
+        if (isMostlyChanged(pieces)) {
+            pieces = List.of(new Change(wholeExpected, wholeActual));
+        }
+
+        return split(bound(pieces), prefix);
     }
 
     // ---- Internal pieces ----------------------------------------------------
 
-    // The comparison works on pieces that hold both values, since merging and
-    // expanding changes must consider both values together. The pieces are
-    // split into the segments of each value as the last step.
-    //
-    // Unchanged text is the text of the expected value, including any that is
-    // moved into the actual text of a change. This text may differ from the
-    // text of the actual value (such as in case), but always has the same
-    // length, so only the length of the actual text is used when splitting.
+    // The comparison works on pieces that cover a range of both strings, since
+    // merging and expanding changes must consider both strings together. The
+    // text of each piece is only read from the strings as the last step, when
+    // the pieces are split into the segments of each string.
+
+    /**
+     * A range of a string, from the start index (inclusive) to the end index
+     * (exclusive).
+     */
+    private record Range(int start, int end) {
+
+        private int length() {
+            return end - start;
+        }
+
+        private boolean isEmpty() {
+            return start == end;
+        }
+
+        /**
+         * Obtains a part of this range, using indices that are relative to the
+         * start of this range.
+         */
+        private Range slice(final int from, final int to) {
+            return new Range(start + from, start + to);
+        }
+
+        /**
+         * Obtains the range from the start of this range to the end of the
+         * supplied range.
+         */
+        private Range through(final Range last) {
+            return new Range(start, last.end);
+        }
+
+        private String of(final String text) {
+            return text.substring(start, end);
+        }
+    }
 
     private sealed interface Piece permits Common, Change, Skip {
     }
 
-    private record Common(String text) implements Piece {
+    /**
+     * Unchanged text. Both ranges have the same length, but their text may
+     * differ if the matcher treats different characters as the same.
+     */
+    private record Common(Range expected, Range actual) implements Piece {
+
+        private int length() {
+            return expected.length();
+        }
+
+        private Common slice(final int from, final int to) {
+            return new Common(expected.slice(from, to), actual.slice(from, to));
+        }
     }
 
-    private record Change(String expected, String actual) implements Piece {
+    private record Change(Range expected, Range actual) implements Piece {
     }
 
-    private record Skip(int expected, int actual) implements Piece {
+    private record Skip(Range expected, Range actual) implements Piece {
+    }
+
+    private static List<Piece> withoutEmptyPieces(final List<Piece> pieces) {
+        return pieces.stream()
+                .filter(piece -> !(piece instanceof Common common && common.length() == 0))
+                .toList();
     }
 
     // ---- Comparison ---------------------------------------------------------
@@ -145,13 +215,7 @@ final class StringDiffer {
      * is stored as a surrogate pair is compared as a whole, so each half only
      * matches the same half of a matching character.
      */
-    private static boolean matches(
-            final String expected,
-            final int expectedIndex,
-            final String actual,
-            final int actualIndex,
-            final CharacterMatcher matcher
-    ) {
+    private boolean matches(final int expectedIndex, final int actualIndex) {
 
         final char expectedChar = expected.charAt(expectedIndex);
         final char actualChar = actual.charAt(actualIndex);
@@ -178,54 +242,59 @@ final class StringDiffer {
         return isSecondHalf ? index - 1 : index;
     }
 
-    private static List<Piece> changes(
-            final String expected,
-            final String actual,
-            final int prefix,
-            final CharacterMatcher matcher
-    ) {
+    private List<Piece> compare(final Range wholeExpected, final Range wholeActual, final int prefix) {
 
-        List<Piece> pieces = compareAroundMiddle(expected, actual, prefix, matcher);
-
-        pieces = mergeCloseChanges(pieces);
-        pieces = expandToWords(pieces);
-        pieces = mergeCloseChanges(pieces);
-
-        if (isMostlyChanged(pieces, expected.length(), actual.length())) {
-            return List.of(new Change(expected, actual));
-        }
-
-        return pieces;
-    }
-
-    private static List<Piece> compareAroundMiddle(
-            final String expected,
-            final String actual,
-            final int prefix,
-            final CharacterMatcher matcher
-    ) {
-
-        final int suffix = commonSuffix(expected, actual, prefix, matcher);
-        final String expectedMiddle = expected.substring(prefix, expected.length() - suffix);
-        final String actualMiddle = actual.substring(prefix, actual.length() - suffix);
+        final int suffix = commonSuffix(prefix);
+        final int expectedEnd = expected.length() - suffix;
+        final int actualEnd = actual.length() - suffix;
         final List<Piece> pieces = new ArrayList<>();
 
-        if (prefix > 0) {
-            pieces.add(new Common(expected.substring(0, prefix)));
-        }
-
-        pieces.addAll(compareMiddle(
-                expectedMiddle,
-                actualMiddle,
-                editsBeforeMostlyChanged(expected, actual),
-                matcher
+        pieces.add(new Common(wholeExpected.slice(0, prefix), wholeActual.slice(0, prefix)));
+        pieces.addAll(compareMiddle(new Range(prefix, expectedEnd), new Range(prefix, actualEnd)));
+        pieces.add(new Common(
+                new Range(expectedEnd, expected.length()),
+                new Range(actualEnd, actual.length())
         ));
 
-        if (suffix > 0) {
-            pieces.add(new Common(expected.substring(expected.length() - suffix)));
+        return withoutEmptyPieces(pieces);
+    }
+
+    private int commonPrefix() {
+
+        final int limit = Math.min(expected.length(), actual.length());
+        int prefix = 0;
+
+        while (prefix < limit && matches(prefix, prefix)) {
+            prefix++;
         }
 
-        return pieces;
+        return prefix;
+    }
+
+    private int commonSuffix(final int prefix) {
+
+        final int limit = Math.min(expected.length(), actual.length()) - prefix;
+        int suffix = 0;
+
+        while (suffix < limit && matches(expected.length() - 1 - suffix, actual.length() - 1 - suffix)) {
+            suffix++;
+        }
+
+        return suffix;
+    }
+
+    private List<Piece> compareMiddle(final Range expectedMiddle, final Range actualMiddle) {
+
+        final List<Piece> whole = List.of(new Change(expectedMiddle, actualMiddle));
+
+        if (expectedMiddle.isEmpty() || actualMiddle.isEmpty()
+                || expectedMiddle.length() + actualMiddle.length() > CaptureLimits.MAX_LENGTH) {
+            return whole;
+        }
+
+        final List<Piece> pieces = myers(expectedMiddle, actualMiddle);
+
+        return pieces == null ? whole : pieces;
     }
 
     /**
@@ -234,84 +303,24 @@ final class StringDiffer {
      * length of the values, then more than half of one of the values is
      * marked.
      */
-    private static int editsBeforeMostlyChanged(final String expected, final String actual) {
+    private int editsBeforeMostlyChanged() {
         return (expected.length() + actual.length()) / 2;
     }
 
-    private static int commonPrefix(final String expected, final String actual, final CharacterMatcher matcher) {
-
-        final int limit = Math.min(expected.length(), actual.length());
-        int prefix = 0;
-
-        while (prefix < limit && matches(expected, prefix, actual, prefix, matcher)) {
-            prefix++;
-        }
-
-        return prefix;
-    }
-
-    private static int commonSuffix(
-            final String expected,
-            final String actual,
-            final int prefix,
-            final CharacterMatcher matcher
-    ) {
-
-        final int limit = Math.min(expected.length(), actual.length()) - prefix;
-        int suffix = 0;
-
-        while (suffix < limit && matches(
-                expected,
-                expected.length() - 1 - suffix,
-                actual,
-                actual.length() - 1 - suffix,
-                matcher
-        )) {
-            suffix++;
-        }
-
-        return suffix;
-    }
-
-    private static List<Piece> compareMiddle(
-            final String expected,
-            final String actual,
-            final int maximumEdits,
-            final CharacterMatcher matcher
-    ) {
-
-        if (expected.isEmpty() && actual.isEmpty()) {
-            return List.of();
-        }
-        else if (expected.isEmpty() || actual.isEmpty()
-                || expected.length() + actual.length() > CaptureLimits.MAX_LENGTH) {
-            return List.of(new Change(expected, actual));
-        }
-
-        final List<Piece> pieces = myers(expected, actual, maximumEdits, matcher);
-
-        return pieces == null ? List.of(new Change(expected, actual)) : pieces;
-    }
-
     /**
-     * Compares the supplied strings character by character using the Myers
+     * Compares the supplied ranges character by character using the Myers
      * difference algorithm, which finds the fewest insertions and deletions
-     * that turn the expected string into the actual string.
+     * that turn the expected text into the actual text.
      *
-     * @return The pieces of the comparison, or {@code null} if the strings
-     * differ by more than {@link CaptureLimits.Diff#MAX_EDITS} edits or by more
-     * than the supplied number of edits.
+     * @return The pieces of the comparison, or {@code null} if the ranges
+     * differ by more than {@link CaptureLimits.Diff#MAX_EDITS} edits or by so
+     * many edits that the whole value would be marked anyway.
      */
-    private static @Nullable List<Piece> myers(
-            final String expected,
-            final String actual,
-            final int edits,
-            final CharacterMatcher matcher
-    ) {
+    private @Nullable List<Piece> myers(final Range expectedRange, final Range actualRange) {
 
-        final int n = expected.length();
-        final int m = actual.length();
-        final int maximumEdits = Math.min(Math.min(n + m, edits), CaptureLimits.Diff.MAX_EDITS);
+        final int n = expectedRange.length();
+        final int m = actualRange.length();
+        final int maximumEdits = Math.min(Math.min(n + m, editsBeforeMostlyChanged()), CaptureLimits.Diff.MAX_EDITS);
         final int offset = n + m + 1;
         final int[] furthest = new int[2 * (n + m) + 3];
         final List<int[]> trace = new ArrayList<>();
@@ -329,7 +338,7 @@ final class StringDiffer {
                         : furthest[offset + k - 1] + 1;
                 int y = x - k;
 
-                while (x < n && y < m && matches(expected, x, actual, y, matcher)) {
+                while (x < n && y < m && matches(expectedRange.start() + x, actualRange.start() + y)) {
                     x++;
                     y++;
                 }
@@ -337,7 +346,7 @@ final class StringDiffer {
                 furthest[offset + k] = x;
 
                 if (x >= n && y >= m) {
-                    return backtrack(expected, actual, trace);
+                    return backtrack(expectedRange, actualRange, trace);
                 }
             }
         }
@@ -346,16 +355,18 @@ final class StringDiffer {
     }
 
     /**
-     * Walks the trace of the comparison backwards, from the end of both
-     * strings, recording each run of matching characters and each change between
-     * runs as ranges of the strings, so that each piece is cut from the strings
-     * only once.
+     * Walks the trace of the comparison backwards, from the end of both ranges,
+     * recording each run of matching characters and each change between runs.
      */
-    private static List<Piece> backtrack(final String expected, final String actual, final List<int[]> trace) {
+    private static List<Piece> backtrack(
+            final Range expectedRange,
+            final Range actualRange,
+            final List<int[]> trace
+    ) {
 
         final List<Piece> pieces = new ArrayList<>();
-        int x = expected.length();
-        int y = actual.length();
+        int x = expectedRange.length();
+        int y = actualRange.length();
         int changeEndX = x;
         int changeEndY = y;
 
@@ -370,23 +381,26 @@ final class StringDiffer {
             final int runStartX = d == 0 ? 0 : (down ? previousX : previousX + 1);
 
             if (x > runStartX) {
-                addChange(pieces, expected.substring(x, changeEndX), actual.substring(y, changeEndY));
-                pieces.add(new Common(expected.substring(runStartX, x)));
+
+                final int runStartY = runStartX - k;
+
+                addChange(pieces, expectedRange.slice(x, changeEndX), actualRange.slice(y, changeEndY));
+                pieces.add(new Common(expectedRange.slice(runStartX, x), actualRange.slice(runStartY, y)));
                 changeEndX = runStartX;
-                changeEndY = runStartX - k;
+                changeEndY = runStartY;
             }
 
             x = previousX;
             y = previousY;
         }
 
-        addChange(pieces, expected.substring(0, changeEndX), actual.substring(0, changeEndY));
+        addChange(pieces, expectedRange.slice(0, changeEndX), actualRange.slice(0, changeEndY));
         Collections.reverse(pieces);
 
         return pieces;
     }
 
-    private static void addChange(final List<Piece> pieces, final String expected, final String actual) {
+    private static void addChange(final List<Piece> pieces, final Range expected, final Range actual) {
         if (!expected.isEmpty() || !actual.isEmpty()) {
             pieces.add(new Change(expected, actual));
         }
@@ -403,15 +417,16 @@ final class StringDiffer {
             final int size = merged.size();
 
             if (piece instanceof Change next && size >= 2
-                    && merged.get(size - 1) instanceof Common(final String gap)
+                    && merged.get(size - 1) instanceof Common gap
                     && gap.length() < MERGE_GAP
                     && merged.get(size - 2) instanceof Change previous) {
 
                 merged.remove(size - 1);
                 merged.set(
-                        size - 2, new Change(
-                                previous.expected() + gap + next.expected(),
-                                previous.actual() + gap + next.actual()
+                        size - 2,
+                        new Change(
+                                previous.expected().through(next.expected()),
+                                previous.actual().through(next.actual())
                         )
                 );
             }
@@ -423,48 +438,40 @@ final class StringDiffer {
         return merged;
     }
 
-    private static List<Piece> expandToWords(final List<Piece> pieces) {
+    private List<Piece> expandToWords(final List<Piece> pieces) {
 
         final List<Piece> expanded = new ArrayList<>(pieces);
 
         for (int i = 0; i < expanded.size(); i++) {
             if (expanded.get(i) instanceof Change change) {
 
-                final String before = i > 0 && expanded.get(i - 1) instanceof Common(
-                        final String text
-                ) ? text : "";
-                final String after = i + 1 < expanded.size() && expanded.get(i + 1) instanceof Common(
-                        final String text
-                )
-                        ? text
-                        : "";
+                final Common before = i > 0 && expanded.get(i - 1) instanceof Common common ? common : null;
+                final Common after = i + 1 < expanded.size() && expanded.get(i + 1) instanceof Common common
+                        ? common
+                        : null;
 
                 // A word can only be mostly marked if its unmarked part is
                 // shorter than the change, so no more than the length of the
                 // change needs to be scanned on either side
                 final int limit = Math.max(change.expected().length(), change.actual().length());
-                final int left = trailingWordCharacters(before, limit);
-                final int right = leadingWordCharacters(after, limit);
+                final int left = before == null ? 0 : trailingWordCharacters(before.expected(), limit);
+                final int right = after == null ? 0 : leadingWordCharacters(after.expected(), limit);
 
-                if (left + right > 0
-                        && (isMostlyMarked(change.expected(), left, right)
-                        || isMostlyMarked(change.actual(), left, right))) {
+                if (isMostlyMarked(change.expected(), left, right) || isMostlyMarked(change.actual(), left, right)) {
 
-                    final String leftPart = before.substring(before.length() - left);
-                    final String rightPart = after.substring(0, right);
-
-                    if (left > 0) {
-                        expanded.set(i - 1, new Common(before.substring(0, before.length() - left)));
+                    if (before != null) {
+                        expanded.set(i - 1, before.slice(0, before.length() - left));
                     }
 
-                    if (right > 0) {
-                        expanded.set(i + 1, new Common(after.substring(right)));
+                    if (after != null) {
+                        expanded.set(i + 1, after.slice(right, after.length()));
                     }
 
                     expanded.set(
-                            i, new Change(
-                                    leftPart + change.expected() + rightPart,
-                                    leftPart + change.actual() + rightPart
+                            i,
+                            new Change(
+                                    change.expected().slice(-left, change.expected().length() + right),
+                                    change.actual().slice(-left, change.actual().length() + right)
                             )
                     );
                 }
@@ -474,26 +481,26 @@ final class StringDiffer {
         return withoutEmptyPieces(expanded);
     }
 
-    private static boolean isMostlyMarked(final String marked, final int left, final int right) {
+    private static boolean isMostlyMarked(final Range marked, final int left, final int right) {
         return 2 * marked.length() > left + marked.length() + right;
     }
 
-    private static int trailingWordCharacters(final String text, final int limit) {
+    private int trailingWordCharacters(final Range range, final int limit) {
 
         int count = 0;
 
-        while (count < text.length() && count < limit && isWordCharacter(text.charAt(text.length() - 1 - count))) {
+        while (count < range.length() && count < limit && isWordCharacter(expected.charAt(range.end() - 1 - count))) {
             count++;
         }
 
         return count;
     }
 
-    private static int leadingWordCharacters(final String text, final int limit) {
+    private int leadingWordCharacters(final Range range, final int limit) {
 
         int count = 0;
 
-        while (count < text.length() && count < limit && isWordCharacter(text.charAt(count))) {
+        while (count < range.length() && count < limit && isWordCharacter(expected.charAt(range.start() + count))) {
             count++;
         }
 
@@ -504,30 +511,24 @@ final class StringDiffer {
         return Character.isLetterOrDigit(character) || character == '_';
     }
 
-    private static boolean isMostlyChanged(
-            final List<Piece> pieces,
-            final int expectedLength,
-            final int actualLength
-    ) {
+    private boolean isMostlyChanged(final List<Piece> pieces) {
 
         int expectedMarked = 0;
         int actualMarked = 0;
 
         for (final Piece piece : pieces) {
-            if (piece instanceof Change(
-                    final String expected, final String actual
-            )) {
-                expectedMarked += expected.length();
-                actualMarked += actual.length();
+            if (piece instanceof Change(final Range e, final Range a)) {
+                expectedMarked += e.length();
+                actualMarked += a.length();
             }
         }
 
-        return 2 * expectedMarked > expectedLength || 2 * actualMarked > actualLength;
+        return 2 * expectedMarked > expected.length() || 2 * actualMarked > actual.length();
     }
 
     // ---- Bounding -----------------------------------------------------------
 
-    private static List<Piece> bound(final List<Piece> pieces) {
+    private List<Piece> bound(final List<Piece> pieces) {
 
         final boolean hasChanges = pieces.stream().anyMatch(Change.class::isInstance);
         final List<Piece> bounded = new ArrayList<>();
@@ -538,13 +539,10 @@ final class StringDiffer {
             final boolean isLast = i == pieces.size() - 1;
 
             switch (pieces.get(i)) {
-                case Common(final String text) when !hasChanges ->
-                        boundUnchanged(bounded, text);
-                case Common(final String text) when isFirst ->
-                        boundLeading(bounded, text);
-                case Common(final String text) when isLast ->
-                        boundTrailing(bounded, text);
-                case Common(final String text) -> boundBetween(bounded, text);
+                case Common common when !hasChanges ->
+                        boundUnchanged(bounded, common);
+                case Common common ->
+                        boundContext(bounded, common, !isFirst, !isLast);
                 case Change change -> boundChange(bounded, change);
                 case Skip skip -> bounded.add(skip);
             }
@@ -553,153 +551,150 @@ final class StringDiffer {
         return bounded;
     }
 
-    private static void boundUnchanged(final List<Piece> bounded, final String text) {
+    private void boundUnchanged(final List<Piece> bounded, final Common common) {
 
-        if (text.length() <= CaptureLimits.MAX_LENGTH) {
-            bounded.add(new Common(text));
+        final int kept = headLength(expected, common.expected(), CaptureLimits.MAX_LENGTH);
+
+        bounded.add(common.slice(0, kept));
+
+        if (kept < common.length()) {
+            addSkip(bounded, common.slice(kept, common.length()));
+        }
+    }
+
+    /**
+     * Cuts unchanged text to the context at its start (if it follows a change)
+     * and at its end (if it precedes a change), unless that would leave out too
+     * little to be worthwhile.
+     */
+    private void boundContext(
+            final List<Piece> bounded,
+            final Common common,
+            final boolean followsChange,
+            final boolean precedesChange
+    ) {
+
+        final int length = common.length();
+        final int headEnd = followsChange
+                ? headLength(expected, common.expected(), CaptureLimits.Diff.CONTEXT)
+                : 0;
+        final int tailStart = precedesChange
+                ? length - tailLength(expected, common.expected().slice(headEnd, length))
+                : length;
+
+        if (tailStart - headEnd < CaptureLimits.Diff.MIN_OMITTED) {
+            bounded.add(common);
             return;
         }
 
-        final String kept = Truncation.cut(text, CaptureLimits.MAX_LENGTH);
-        final int omitted = text.length() - kept.length();
-
-        bounded.add(new Common(kept));
-        bounded.add(new Skip(omitted, omitted));
-    }
-
-    private static void boundLeading(final List<Piece> bounded, final String text) {
-
-        final String kept = tail(text);
-        final int omitted = text.length() - kept.length();
-
-        if (omitted >= CaptureLimits.Diff.MIN_OMITTED) {
-            bounded.add(new Skip(omitted, omitted));
-            bounded.add(new Common(kept));
+        if (followsChange) {
+            bounded.add(common.slice(0, headEnd));
         }
-        else {
-            bounded.add(new Common(text));
+
+        addSkip(bounded, common.slice(headEnd, tailStart));
+
+        if (precedesChange) {
+            bounded.add(common.slice(tailStart, length));
         }
     }
 
-    private static void boundTrailing(final List<Piece> bounded, final String text) {
+    private void boundChange(final List<Piece> bounded, final Change change) {
 
-        final String kept = head(text);
-        final int omitted = text.length() - kept.length();
+        final Range expectedRange = change.expected();
+        final Range actualRange = change.actual();
+        final int expectedKept = headLength(expected, expectedRange, CaptureLimits.MAX_LENGTH);
+        final int actualKept = headLength(actual, actualRange, CaptureLimits.MAX_LENGTH);
 
-        if (omitted >= CaptureLimits.Diff.MIN_OMITTED) {
-            bounded.add(new Common(kept));
-            bounded.add(new Skip(omitted, omitted));
-        }
-        else {
-            bounded.add(new Common(text));
-        }
-    }
+        bounded.add(new Change(expectedRange.slice(0, expectedKept), actualRange.slice(0, actualKept)));
 
-    private static void boundBetween(final List<Piece> bounded, final String text) {
-
-        final String head = head(text);
-        final String tail = tail(text.substring(head.length()));
-        final int omitted = text.length() - head.length() - tail.length();
-
-        if (omitted >= CaptureLimits.Diff.MIN_OMITTED) {
-            bounded.add(new Common(head));
-            bounded.add(new Skip(omitted, omitted));
-            bounded.add(new Common(tail));
-        }
-        else {
-            bounded.add(new Common(text));
+        if (expectedKept < expectedRange.length() || actualKept < actualRange.length()) {
+            bounded.add(new Skip(
+                    expectedRange.slice(expectedKept, expectedRange.length()),
+                    actualRange.slice(actualKept, actualRange.length())
+            ));
         }
     }
 
-    private static void boundChange(final List<Piece> bounded, final Change change) {
-
-        final String expected = cutToMaximumLength(change.expected());
-        final String actual = cutToMaximumLength(change.actual());
-
-        bounded.add(new Change(expected, actual));
-
-        final int expectedOmitted = change.expected().length() - expected.length();
-        final int actualOmitted = change.actual().length() - actual.length();
-
-        if (expectedOmitted > 0 || actualOmitted > 0) {
-            bounded.add(new Skip(expectedOmitted, actualOmitted));
-        }
+    private static void addSkip(final List<Piece> bounded, final Common omitted) {
+        bounded.add(new Skip(omitted.expected(), omitted.actual()));
     }
 
-    private static String cutToMaximumLength(final String text) {
-        return text.length() <= CaptureLimits.MAX_LENGTH ? text : Truncation.cut(text, CaptureLimits.MAX_LENGTH);
-    }
+    /**
+     * Obtains the length of the start of the supplied range that fits within
+     * the supplied maximum, without ending between the halves of a surrogate
+     * pair.
+     */
+    private static int headLength(final String text, final Range range, final int maximum) {
 
-    private static String head(final String text) {
-        return text.length() <= CaptureLimits.Diff.CONTEXT ? text : Truncation.cut(text, CaptureLimits.Diff.CONTEXT);
-    }
-
-    private static String tail(final String text) {
-
-        if (text.length() <= CaptureLimits.Diff.CONTEXT) {
-            return text;
+        if (range.length() <= maximum) {
+            return range.length();
         }
 
-        int start = text.length() - CaptureLimits.Diff.CONTEXT;
-
-        // Do not start between the halves of a surrogate pair
-        if (Character.isLowSurrogate(text.charAt(start))) {
-            start++;
-        }
-
-        return text.substring(start);
+        return Character.isHighSurrogate(text.charAt(range.start() + maximum - 1)) ? maximum - 1 : maximum;
     }
 
-    private static List<Piece> withoutEmptyPieces(final List<Piece> pieces) {
-        return pieces.stream()
-                .filter(piece -> !(piece instanceof Common(
-                        final String text
-                ) && text.isEmpty()))
-                .toList();
+    /**
+     * Obtains the length of the end of the supplied range that fits within the
+     * supplied maximum, without starting between the halves of a surrogate
+     * pair.
+     */
+    private static int tailLength(final String text, final Range range) {
+
+        if (range.length() <= CaptureLimits.Diff.CONTEXT) {
+            return range.length();
+        }
+
+        return Character.isLowSurrogate(text.charAt(range.end() - CaptureLimits.Diff.CONTEXT)) ? CaptureLimits.Diff.CONTEXT - 1 : CaptureLimits.Diff.CONTEXT;
     }
 
     // ---- Splitting ----------------------------------------------------------
 
     /**
-     * Splits the supplied pieces into the segments of each value, escaping the
-     * text of each segment. Both values receive an unchanged segment for the
-     * same stretch of text, in the same order, even where only one value has a
-     * change between them (such as text missing from the actual value), so that
-     * the values can be aligned by their unchanged segments. The text of the
-     * actual value is taken from the actual string, since its unchanged text
-     * may differ from that of the expected value.
+     * Splits the supplied pieces into the segments of each string, escaping the
+     * text of each segment. Both strings receive an unchanged segment for the
+     * same stretch of text, in the same order, even where only one string has a
+     * change between them (such as text missing from the actual string), so
+     * that the strings can be aligned by their unchanged segments.
      */
-    private static Diff.Pair split(final List<Piece> pieces, final String actualString, final int firstDiffIndex) {
+    private Diff.Pair split(final List<Piece> pieces, final int firstDiffIndex) {
 
-        final List<Segment> expected = new ArrayList<>();
-        final List<Segment> actual = new ArrayList<>();
-        int position = 0;
+        final List<Segment> expectedSegments = new ArrayList<>();
+        final List<Segment> actualSegments = new ArrayList<>();
 
         for (final Piece piece : pieces) {
             switch (piece) {
-                case Common(final String text) -> {
-                    final int end = position + text.length();
-                    addUnchanged(expected, actual, text, actualString.substring(position, end));
-                    position = end;
-                }
-                case Change(final String expectedText, final String trackedText) -> {
-                    final int end = position + trackedText.length();
-                    addChanged(expected, actual, expectedText, actualString.substring(position, end));
-                    position = end;
-                }
-                case Skip(final int expectedCount, final int actualCount) -> {
-                    position += actualCount;
-                    if (expectedCount > 0) {
-                        expected.add(new Omitted(expectedCount));
-                    }
-                    if (actualCount > 0) {
-                        actual.add(new Omitted(actualCount));
-                    }
+                case Common(
+                        final Range expectedRange, final Range actualRange
+                ) -> addUnchanged(
+                        expectedSegments,
+                        actualSegments,
+                        expectedRange.of(expected),
+                        actualRange.of(actual)
+                );
+                case Change(
+                        final Range expectedRange, final Range actualRange
+                ) -> addChanged(
+                        expectedSegments,
+                        actualSegments,
+                        expectedRange.of(expected),
+                        actualRange.of(actual)
+                );
+                case Skip(
+                        final Range expectedRange, final Range actualRange
+                ) -> {
+                    addOmitted(expectedSegments, expectedRange);
+                    addOmitted(actualSegments, actualRange);
                 }
             }
         }
 
-        return Diff.pair(expected, actual, firstDiffIndex);
+        return Diff.pair(expectedSegments, actualSegments, firstDiffIndex);
+    }
+
+    private static void addOmitted(final List<Segment> segments, final Range range) {
+        if (!range.isEmpty()) {
+            segments.add(new Omitted(range.length()));
+        }
     }
 
     /**
