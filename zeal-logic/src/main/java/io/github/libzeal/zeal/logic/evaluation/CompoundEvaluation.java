@@ -26,7 +26,7 @@ public final class CompoundEvaluation implements Evaluation {
     private final String name;
     private final Rationale rationale;
     private final Duration duration;
-    private final DirectCause directCause;
+    private final Cause cause;
     private final List<SkippableEvaluation> children;
     private final int depth;
     private final int size;
@@ -97,7 +97,7 @@ public final class CompoundEvaluation implements Evaluation {
         this.name = requireNonNull(name);
         this.rationale = requireNonNull(rationale);
         this.duration = requireNonNull(duration);
-        this.directCause = requireNonNull(directCause);
+        this.cause = new Cause(this, directCause);
         this.children = List.copyOf(children);
 
         final Set<Evaluation> evaluated = requireDistinct(retainEvaluated(this.children));
@@ -304,7 +304,7 @@ public final class CompoundEvaluation implements Evaluation {
      * @return The direct cause of the result of the evaluation.
      */
     public DirectCause directCause() {
-        return directCause;
+        return cause.direct();
     }
 
     /**
@@ -318,7 +318,7 @@ public final class CompoundEvaluation implements Evaluation {
 
     @Override
     public Cause cause() {
-        return new Cause(this, directCause);
+        return cause;
     }
 
     /**
@@ -482,7 +482,7 @@ public final class CompoundEvaluation implements Evaluation {
         }
 
         return new Indexed(
-                IndexedCause.of(directCause, positions),
+                IndexedCause.of(directCause(), positions),
                 children.stream()
                         .<Object>map(child -> switch (child) {
                             case Evaluated evaluated -> evaluated;

@@ -16,7 +16,7 @@ class EvaluationTest {
 
         final Evaluation evaluation = terminal("a");
 
-        assertEquals(List.of(Cause.Trace.of(evaluation)), evaluation.cause().traces());
+        assertEquals(List.of(new Cause.Trace(List.of(evaluation))), evaluation.cause().traces());
     }
 
     @Test

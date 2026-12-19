@@ -42,7 +42,7 @@ class CauseTest {
         final Cause cause = new Cause(FIRST, DirectCause.self());
 
         assertEquals(DirectCause.self(), cause.direct());
-        assertEquals(List.of(Cause.Trace.of(FIRST)), cause.traces());
+        assertEquals(List.of(new Cause.Trace(List.of(FIRST))), cause.traces());
         assertEquals(List.of(FIRST), cause.rootCauses());
     }
 
@@ -105,28 +105,8 @@ class CauseTest {
     }
 
     @Test
-    void givenRootCause_whenOf_thenTraceContainsOnlyRootCause() {
-
-        final Cause.Trace trace = Cause.Trace.of(FIRST);
-
-        assertEquals(List.of(FIRST), trace.evaluations());
-        assertSame(FIRST, trace.evaluation());
-        assertSame(FIRST, trace.rootCause());
-    }
-
-    @Test
-    void givenTrace_whenPrepend_thenEvaluationIsFirst() {
-
-        final Cause.Trace trace = Cause.Trace.of(SECOND).prepend(FIRST);
-
-        assertEquals(List.of(FIRST, SECOND), trace.evaluations());
-        assertSame(FIRST, trace.evaluation());
-        assertSame(SECOND, trace.rootCause());
-    }
-
-    @Test
     void givenSingleEvaluationTrace_whenToString_thenNameReturned() {
-        assertEquals("first", Cause.Trace.of(FIRST).toString());
+        assertEquals("first", new Cause.Trace(List.of(FIRST)).toString());
     }
 
     @Test
@@ -136,7 +116,7 @@ class CauseTest {
 
     @Test
     void givenSelfTrace_whenIsNegated_thenFalse() {
-        assertFalse(Cause.Trace.of(FIRST).isNegated());
+        assertFalse(new Cause.Trace(List.of(FIRST)).isNegated());
     }
 
     @Test
@@ -172,6 +152,44 @@ class CauseTest {
     @Test
     void givenNandOfTrueChildren_whenIsNegated_thenFalse() {
         assertFalse(onlyTraceOf(nand("NAND", t("t1"), t("t2"))).isNegated());
+    }
+
+    @Test
+    void givenTracesRequestedTwice_whenTraces_thenSameTracesReturned() {
+
+        final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate();
+
+        assertSame(evaluation.cause().traces(), evaluation.cause().traces());
+    }
+
+    @Test
+    void givenBranchingCauses_whenTraces_thenEachTraceHasItsOwnPath() {
+
+        final Evaluation left = TestExpressions.compound(false, "left", DirectCause.of(FIRST), FIRST);
+        final Evaluation right = TestExpressions.compound(false, "right", DirectCause.of(SECOND), SECOND);
+        final Cause cause = new Cause(OWNER, DirectCause.of(List.of(left, right)));
+
+        assertEquals(
+                List.of(
+                        new Cause.Trace(List.of(OWNER, left, FIRST)),
+                        new Cause.Trace(List.of(OWNER, right, SECOND))
+                ),
+                cause.traces()
+        );
+    }
+
+    @Test
+    void givenSameEvaluationAndDirectCause_whenEquals_thenEqualEvenIfTraced() {
+
+        final Cause cause = new Cause(FIRST, DirectCause.self());
+        final Cause traced = new Cause(FIRST, DirectCause.self());
+
+        traced.traces();
+
+        assertEquals(cause, traced);
+        assertEquals(cause.hashCode(), traced.hashCode());
+        assertNotEquals(cause, new Cause(SECOND, DirectCause.self()));
+        assertNotEquals(cause, new Cause(FIRST, DirectCause.of(SECOND)));
     }
 
     private static Cause.Trace onlyTraceOf(final Expression expression) {

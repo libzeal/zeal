@@ -2,10 +2,12 @@ package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Self;
+import io.github.libzeal.zeal.logic.util.LazyConstant;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 
@@ -14,13 +16,15 @@ import static java.util.Objects.requireNonNull;
  * caused the evaluation result. This information includes the direct cause of
  * the evaluation, the root causes, and the traces that show the chain of
  * evaluations that led to the result of the evaluation.
- *
- * @param evaluation
- *         The evaluation associated with this cause.
- * @param direct
- *         The direct cause of the evaluation.
+ * <p>
+ * The traces are found the first time they are requested and then kept, since
+ * most evaluations are never traced.
  */
-public record Cause(Evaluation evaluation, DirectCause direct) {
+public final class Cause {
+
+    private final Evaluation evaluation;
+    private final DirectCause direct;
+    private final LazyConstant<List<Trace>> traces = LazyConstant.of(this::findTraces);
 
     /**
      * Creates a new cause.
@@ -33,9 +37,27 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
      * @throws NullPointerException
      *         The supplied evaluation or direct cause are {@code null}.
      */
-    public Cause {
-        requireNonNull(evaluation);
-        requireNonNull(direct);
+    public Cause(final Evaluation evaluation, final DirectCause direct) {
+        this.evaluation = requireNonNull(evaluation);
+        this.direct = requireNonNull(direct);
+    }
+
+    /**
+     * Obtains the evaluation associated with this cause.
+     *
+     * @return The evaluation associated with this cause.
+     */
+    public Evaluation evaluation() {
+        return evaluation;
+    }
+
+    /**
+     * Obtains the direct cause of the evaluation.
+     *
+     * @return The direct cause of the evaluation.
+     */
+    public DirectCause direct() {
+        return direct;
     }
 
     /**
@@ -57,15 +79,42 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
      * @return The traces associated with the cause.
      */
     public List<Trace> traces() {
-        return switch (direct) {
-            case DirectCause.Self() -> List.of(Trace.of(evaluation));
-            case final DirectCause.Delegated delegated ->
-                    delegated.evaluations()
-                            .stream()
-                            .flatMap(delegate -> delegate.cause().traces().stream())
-                            .map(trace -> trace.prepend(evaluation))
-                            .toList();
-        };
+        return traces.get();
+    }
+
+    private List<Trace> findTraces() {
+
+        final List<Trace> found = new ArrayList<>();
+
+        addTraces(found, new ArrayList<>(), evaluation, direct);
+
+        return List.copyOf(found);
+    }
+
+    /**
+     * Follows the causes of the supplied evaluation, adding a trace for each
+     * root cause that is reached. The path from the original evaluation is
+     * shared by the whole search, so that only complete traces are copied.
+     */
+    private static void addTraces(
+            final List<Trace> found,
+            final List<Evaluation> path,
+            final Evaluation evaluation,
+            final DirectCause direct
+    ) {
+
+        path.add(evaluation);
+
+        switch (direct) {
+            case Self() -> found.add(new Trace(path));
+            case Delegated(final List<Evaluation> delegates) -> {
+                for (final Evaluation delegate : delegates) {
+                    addTraces(found, path, delegate, delegate.cause().direct());
+                }
+            }
+        }
+
+        path.removeLast();
     }
 
     /**
@@ -82,14 +131,24 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
      * @return The evaluations that represent the root causes of the evaluation.
      */
     public List<Evaluation> rootCauses() {
-        return switch (direct) {
-            case DirectCause.Self() -> List.of(evaluation);
-            case final DirectCause.Delegated delegated ->
-                    delegated.evaluations()
-                            .stream()
-                            .flatMap(delegate -> delegate.cause().rootCauses().stream())
-                            .toList();
-        };
+        return traces().stream().map(Trace::rootCause).toList();
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        return this == o || (o instanceof final Cause other
+                && evaluation.equals(other.evaluation)
+                && direct.equals(other.direct));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(evaluation, direct);
+    }
+
+    @Override
+    public String toString() {
+        return "Cause[evaluation=" + evaluation + ", direct=" + direct + "]";
     }
 
     /**
@@ -134,43 +193,6 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
             }
 
             evaluations = List.copyOf(evaluations);
-        }
-
-        /**
-         * Creates a trace of a single evaluation. Common when constructing
-         * traces of root causes.
-         *
-         * @param rootCause
-         *         The single evaluation in the trace.
-         *
-         * @return A trace consisting of the single supplied evaluation.
-         *
-         * @throws NullPointerException
-         *         The supplied evaluation is {@code null}.
-         */
-        static Trace of(final Evaluation rootCause) {
-            return new Trace(List.of(rootCause));
-        }
-
-        /**
-         * Creates a new trace with the supplied evaluation prepended to the
-         * beginning of this trace. For example, if the current trace is B -> C
-         * and A is prepended, a new trace of A -> B -> C will be returned.
-         *
-         * @param evaluation
-         *         The evaluation to prepend.
-         *
-         * @return A new trace with the supplied evaluation prepended.
-         *
-         * @throws NullPointerException
-         *         The supplied evaluation is {@code null}.
-         */
-        Trace prepend(final Evaluation evaluation) {
-
-            final Stream<Evaluation> stream = Stream.concat(Stream.of(evaluation), this.evaluations.stream());
-            final List<Evaluation> evaluations = stream.toList();
-
-            return new Trace(evaluations);
         }
 
         /**
