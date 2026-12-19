@@ -194,7 +194,11 @@ public final class StringEqualityBuilder<S> {
      */
     public Condition<S> build() {
 
-        final Equality equality = new Equality(expected, ignoringCase);
+        // The strings are compared when the subject is observed, so that the
+        // check, the values, and the hints all share a single comparison
+        final boolean ignoringCase = this.ignoringCase;
+        final Function<S, Compared> compare = subject -> Compared.of(expected, observe.apply(subject), ignoringCase);
+
         final String suffix = ignoringCase ? IGNORING_CASE : "";
         final String name = this.name != null ? this.name : defaultName();
         final String hint = this.hint != null ? this.hint : DEFAULT_HINT + suffix;
@@ -203,17 +207,17 @@ public final class StringEqualityBuilder<S> {
                 ? this.negatedExpected
                 : Conditions.anythingExcept(expected) + suffix;
 
-        final Observation<S, String> observation = new Observation<>(nullable, observe, equality::isEqual);
-        final Hints<S, String> hints = new Hints<>(
-                context -> hint + equality.differenceFrom(context.observed()),
+        final Observation<S, Compared> observation = new Observation<>(nullable, compare, Compared::isEqual);
+        final Hints<S, Compared> hints = new Hints<>(
+                context -> hint + context.observed().difference(),
                 context -> explanation,
                 context -> explanation,
-                context -> hint + equality.differenceFrom(context.observed())
+                context -> hint + context.observed().difference()
         );
-        final RationaleTemplate<S, String> rationale = new RationaleTemplate<>(
+        final RationaleTemplate<S, Compared> rationale = new RationaleTemplate<>(
                 Description.of(expected),
                 Text.of(negatedExpected),
-                context -> equality.compare(context.observed()),
+                context -> context.observed().values(),
                 hints
         );
 
@@ -225,45 +229,48 @@ public final class StringEqualityBuilder<S> {
     }
 
     /**
-     * The comparison with the expected string, which keeps the check and the
-     * difference that is shown consistent with each other.
+     * The result of comparing the observed string with the expected string. The
+     * diff is {@code null} if the strings are equal or if either of them is
+     * {@code null}.
      */
-    private record Equality(@Nullable String expected, boolean ignoringCase) {
+    private record Compared(
+            @Nullable String expected,
+            @Nullable String actual,
+            boolean isEqual,
+            Diff.@Nullable Pair diff
+    ) {
 
-        private boolean isEqual(final @Nullable String actual) {
-            return expected != null && ignoringCase
-                    ? expected.equalsIgnoreCase(actual)
-                    : Objects.equals(expected, actual);
-        }
+        private static Compared of(
+                final @Nullable String expected,
+                final @Nullable String actual,
+                final boolean ignoringCase
+        ) {
 
-        private Comparison compare(final @Nullable String actual) {
-
-            if (expected == null || actual == null || isEqual(actual)) {
-                return new Comparison(Description.of(expected), Description.of(actual));
+            if (expected == null || actual == null) {
+                return new Compared(expected, actual, Objects.equals(expected, actual), null);
             }
 
-            final Diff.Pair diff = diff(expected, actual);
+            final boolean isEqual = ignoringCase ? expected.equalsIgnoreCase(actual) : expected.equals(actual);
 
-            return new Comparison(diff.expected(), diff.actual());
-        }
-
-        private String differenceFrom(final @Nullable String actual) {
-
-            if (expected == null || actual == null || isEqual(actual)) {
-                return "";
+            if (isEqual) {
+                return new Compared(expected, actual, true, null);
             }
 
-            final int index = diff(expected, actual).expected().firstDiffIndex().orElseThrow();
+            final CharacterMatcher matcher = ignoringCase ? CharacterMatcher.IGNORING_CASE : CharacterMatcher.EXACT;
 
-            return " (first difference at index " + index + ")";
+            return new Compared(expected, actual, false, Diff.between(expected, actual, matcher));
         }
 
-        private Diff.Pair diff(final String expected, final String actual) {
-            return Diff.between(
-                    expected,
-                    actual,
-                    ignoringCase ? CharacterMatcher.IGNORING_CASE : CharacterMatcher.EXACT
-            );
+        private Comparison values() {
+            return diff == null
+                    ? new Comparison(Description.of(expected), Description.of(actual))
+                    : new Comparison(diff.expected(), diff.actual());
+        }
+
+        private String difference() {
+            return diff == null
+                    ? ""
+                    : " (first difference at index " + diff.expected().firstDiffIndex().orElseThrow() + ")";
         }
     }
 

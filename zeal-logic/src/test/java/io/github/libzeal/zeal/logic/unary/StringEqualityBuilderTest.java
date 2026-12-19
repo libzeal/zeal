@@ -7,6 +7,9 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.Test;
 
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class StringEqualityBuilderTest {
@@ -78,6 +81,20 @@ class StringEqualityBuilderTest {
 
         assertTrue(passed.isTrue());
         assertHint("Person has the right name", passed);
+    }
+
+    @Test
+    void givenDifferentStrings_whenEvaluate_thenObservedOnce() {
+
+        final AtomicInteger observations = new AtomicInteger();
+        final Function<Person, String> name = person -> {
+            observations.incrementAndGet();
+            return person.name();
+        };
+
+        StringEqualityBuilder.observing(name).equalTo("foo").build().bind(new Person("bar")).evaluate();
+
+        assertEquals(1, observations.get());
     }
 
     @Test
