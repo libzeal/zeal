@@ -1,12 +1,14 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -155,6 +157,43 @@ class CauseTest {
     }
 
     @Test
+    void givenNotNegated_whenExplain_thenOwnValuesUsed() {
+
+        final Cause.Trace trace = new Cause.Trace(List.of(explained("hint", "negated hint")));
+
+        assertEquals(Text.of("expected"), trace.expected());
+        assertEquals(Text.of("actual"), trace.actual());
+        assertEquals(Optional.of("hint"), trace.hint());
+    }
+
+    @Test
+    void givenNegated_whenExplain_thenNegatedValuesUsed() {
+
+        final Cause.Trace trace = negated(explained("hint", "negated hint"));
+
+        assertEquals(Text.of("negated expected"), trace.expected());
+        assertEquals(Text.of("actual"), trace.actual());
+        assertEquals(Optional.of("negated hint"), trace.hint());
+    }
+
+    @Test
+    void givenNegatedTwice_whenExplain_thenOwnValuesUsed() {
+
+        final Evaluation rootCause = explained("hint", "negated hint");
+        final Evaluation inner = TestExpressions.compound(true, "inner", DirectCause.of(rootCause), rootCause);
+        final Evaluation outer = TestExpressions.compound(false, "outer", DirectCause.of(inner), inner);
+        final Cause.Trace trace = outer.cause().traces().getFirst();
+
+        assertEquals(Text.of("expected"), trace.expected());
+        assertEquals(Optional.of("hint"), trace.hint());
+    }
+
+    @Test
+    void givenNegatedWithoutNegatedHint_whenHint_thenEmptyRatherThanOwnHint() {
+        assertEquals(Optional.empty(), negated(explained("hint", null)).hint());
+    }
+
+    @Test
     void givenTracesRequestedTwice_whenTraces_thenSameTracesReturned() {
 
         final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate();
@@ -190,6 +229,26 @@ class CauseTest {
         assertEquals(cause.hashCode(), traced.hashCode());
         assertNotEquals(cause, new Cause(SECOND, DirectCause.self()));
         assertNotEquals(cause, new Cause(FIRST, DirectCause.of(SECOND)));
+    }
+
+    private static Evaluation explained(final String hint, final String negatedHint) {
+
+        final Rationale rationale = new SimpleRationale(
+                Text.of("expected"),
+                Text.of("negated expected"),
+                Text.of("actual"),
+                hint,
+                negatedHint
+        );
+
+        return new TerminalEvaluation(false, "explained", rationale, Duration.ZERO);
+    }
+
+    private static Cause.Trace negated(final Evaluation rootCause) {
+        return TestExpressions.compound(true, "NOT", DirectCause.of(rootCause), rootCause)
+                .cause()
+                .traces()
+                .getFirst();
     }
 
     private static Cause.Trace onlyTraceOf(final Expression expression) {

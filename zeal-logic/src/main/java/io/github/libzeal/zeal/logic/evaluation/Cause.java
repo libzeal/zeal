@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Self;
 import io.github.libzeal.zeal.logic.util.LazyConstant;
@@ -7,6 +8,7 @@ import io.github.libzeal.zeal.logic.util.LazyConstant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static java.util.Objects.requireNonNull;
@@ -226,6 +228,53 @@ public final class Cause {
          */
         public boolean isNegated() {
             return rootCause().isTrue() != evaluation().isTrue();
+        }
+
+        /**
+         * Obtains the expected value that explains the result of this trace.
+         * This is the expected value of the root cause, or its negated expected
+         * value if this trace is negated. For example, if
+         * {@code NOT(isEqualTo[5])} fails because the value is {@code 5}, the
+         * expected value is {@code not[5]} rather than {@code 5}.
+         *
+         * @return The expected value that explains the result of this trace.
+         *
+         * @see #isNegated()
+         * @see Rationale#negatedExpected()
+         */
+        public Description expected() {
+
+            final Rationale rationale = rootCause().rationale();
+
+            return isNegated() ? rationale.negatedExpected() : rationale.expected();
+        }
+
+        /**
+         * Obtains the actual value of the root cause, which is the same whether
+         * this trace is negated or not.
+         *
+         * @return The actual value of the root cause.
+         */
+        public Description actual() {
+            return rootCause().rationale().actual();
+        }
+
+        /**
+         * Obtains the hint that explains the result of this trace. This is the
+         * hint of the root cause, or its negated hint if this trace is
+         * negated.
+         *
+         * @return An {@link Optional} populated with the hint if it exists; an
+         * empty {@link Optional} otherwise.
+         *
+         * @see #isNegated()
+         * @see Rationale#negatedHint()
+         */
+        public Optional<String> hint() {
+
+            final Rationale rationale = rootCause().rationale();
+
+            return isNegated() ? rationale.negatedHint() : rationale.hint();
         }
 
         @Override

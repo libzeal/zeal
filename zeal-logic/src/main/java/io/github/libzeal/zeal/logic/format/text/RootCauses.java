@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
-import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import org.jspecify.annotations.Nullable;
@@ -207,22 +206,13 @@ final class RootCauses implements Section {
          */
         static RootCause of(final Trace trace) {
 
-            final Rationale rationale = trace.rootCause().rationale();
             final List<String> traceNames = DisplayNames.ofTrace(trace);
-
-            final Description expected = trace.isNegated() ?
-                    rationale.negatedExpected() :
-                    rationale.expected();
-
-            final String hint = trace.isNegated() ?
-                    rationale.negatedHint().orElse(null) :
-                    rationale.hint().orElse(null);
 
             return new RootCause(
                     traceNames.getLast(),
-                    expected,
-                    rationale.actual(),
-                    hint,
+                    trace.expected(),
+                    trace.actual(),
+                    trace.hint().orElse(null),
                     traceNames
             );
         }
