@@ -50,8 +50,8 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
         requireNonNull(evaluation);
 
         final List<Cause.Trace> traces = evaluation.cause().traces();
-        final List<Section> headers = headers(evaluation, traces);
-        final List<Section> sections = new ArrayList<>(headers);
+        final List<TextSection> headers = headers(evaluation, traces);
+        final List<TextSection> sections = new ArrayList<>(headers);
 
         sections.add(Tree.of(evaluation, traces, configuration));
 
@@ -60,7 +60,7 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
                 .collect(Collectors.joining(SECTION_SEPARATOR));
     }
 
-    private List<Section> headers(
+    private List<TextSection> headers(
             final Evaluation evaluation, final List<Trace> traces) {
 
         if (evaluation.isTrue()) {

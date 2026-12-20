@@ -29,7 +29,7 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-final class Tree implements Section {
+final class Tree implements TextSection {
 
     static final String ROOT_CAUSE = "Root cause";
     static final String DECIDED_BY = "Decided by";

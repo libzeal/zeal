@@ -21,7 +21,7 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-final class RootCauses implements Section {
+final class RootCauses implements TextSection {
 
     private static final String SINGLE_INDENT = "  ";
 

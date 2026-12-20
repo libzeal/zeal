@@ -1,0 +1,303 @@
+package io.github.libzeal.zeal.logic.format.text;
+
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Supplier;
+
+import static java.util.Objects.requireNonNull;
+
+/**
+ * Rows of blocks whose columns line up. Each column is as wide as its widest
+ * cell, except that the last cell of each row uses the rest of the width. For
+ * example:
+ * <pre>{@code
+ * Table.dividedBy(Divider.onlyFirstLine(" : "))
+ *         .row("Expected", Paragraph.of("Not all those who wander are lost"))
+ *         .row("Hint", Paragraph.of("Compare the first word"))
+ *         .render(30);
+ * }</pre>
+ * This creates:
+ * <pre>{@code
+ * Expected : Not all those who
+ *            wander are lost
+ * Hint     : Compare the first
+ *            word
+ * }</pre>
+ *
+ * @author Justin Albano
+ */
+public final class Table implements Block {
+
+    private final Divider divider;
+    private final List<Row> rows = new ArrayList<>();
+
+    private Table(final Divider divider) {
+        this.divider = requireNonNull(divider);
+    }
+
+    /**
+     * Creates an empty table whose columns are separated by the supplied
+     * divider. A row can use its own divider instead (see
+     * {@link Row#dividedBy(Divider)}).
+     *
+     * @param divider
+     *         The divider between the columns.
+     *
+     * @return The empty table.
+     *
+     * @throws NullPointerException
+     *         The supplied divider is {@code null}.
+     */
+    public static Table dividedBy(final Divider divider) {
+        return new Table(divider);
+    }
+
+    /**
+     * Adds a row with a label and a value.
+     *
+     * @param label
+     *         The label, which is kept on a single line.
+     * @param value
+     *         The value.
+     *
+     * @return This table (fluent interface).
+     *
+     * @throws NullPointerException
+     *         Any of the supplied arguments are {@code null}.
+     */
+    public Table row(final String label, final Block value) {
+        return row(Row.of(label, value));
+    }
+
+    /**
+     * Adds a row.
+     *
+     * @param row
+     *         The row to add.
+     *
+     * @return This table (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied row is {@code null}.
+     */
+    public Table row(final Row row) {
+
+        rows.add(requireNonNull(row));
+
+        return this;
+    }
+
+    /**
+     * Adds a row if the supplied condition is true.
+     *
+     * @param condition
+     *         Whether to add the row.
+     * @param row
+     *         Creates the row. This is only called if the condition is true.
+     *
+     * @return This table (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The condition is true and the created row is {@code null}.
+     */
+    public Table rowIf(final boolean condition, final Supplier<Row> row) {
+        return condition ? row(row.get()) : this;
+    }
+
+    /**
+     * Adds each of the supplied rows, in order.
+     *
+     * @param rows
+     *         The rows to add.
+     *
+     * @return This table (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied collection is {@code null} or contains a
+     *         {@code null} row.
+     */
+    public Table rows(final Collection<Row> rows) {
+
+        rows.forEach(this::row);
+
+        return this;
+    }
+
+    @Override
+    public Lines render(final int width) {
+
+        // Every cell but the last in each row is rendered first, since the
+        // widths of the columns depend on them
+        final List<List<Lines>> leading = rows.stream()
+                .map(row -> row.renderLeading(width))
+                .toList();
+        
+        final int[] columnWidths = columnWidths(leading);
+        final int[] dividerWidths = dividerWidths();
+        final List<Lines> rendered = new ArrayList<>(rows.size());
+
+        for (int i = 0; i < rows.size(); i++) {
+            rendered.add(render(rows.get(i), leading.get(i), columnWidths, dividerWidths, width));
+        }
+
+        return Lines.stack(rendered);
+    }
+
+    private int[] columnWidths(final List<List<Lines>> leading) {
+
+        final int[] widths = new int[leadingColumns()];
+
+        for (final List<Lines> cells : leading) {
+            for (int column = 0; column < cells.size(); column++) {
+                widths[column] = Math.max(widths[column], cells.get(column).width());
+            }
+        }
+
+        return widths;
+    }
+
+    private int[] dividerWidths() {
+
+        final int[] widths = new int[leadingColumns()];
+
+        for (final Row row : rows) {
+            for (int column = 0; column < row.cells.size() - 1; column++) {
+                widths[column] = Math.max(widths[column], dividerOf(row).width());
+            }
+        }
+
+        return widths;
+    }
+
+    private int leadingColumns() {
+        return rows.stream().mapToInt(row -> row.cells.size() - 1).max().orElse(0);
+    }
+
+    private Divider dividerOf(final Row row) {
+        return row.divider == null ? divider : row.divider;
+    }
+
+    private Lines render(
+            final Row row,
+            final List<Lines> leading,
+            final int[] columnWidths,
+            final int[] dividerWidths,
+            final int width
+    ) {
+
+        int remainingWidth = width;
+
+        for (int column = 0; column < leading.size(); column++) {
+            remainingWidth -= columnWidths[column] + dividerWidths[column];
+        }
+
+        final Lines last = row.cells.getLast().render(Math.max(1, remainingWidth));
+        int height = last.height();
+
+        for (final Lines cell : leading) {
+            height = Math.max(height, cell.height());
+        }
+
+        final Lines dividers = dividerOf(row).lines(height);
+        Lines rendered = Lines.empty();
+
+        for (int column = 0; column < leading.size(); column++) {
+
+            final Lines cell = leading.get(column);
+
+            // Every cell is made as high as the row, so that the cells to its
+            // right line up even if it has no lines
+            rendered = rendered
+                    .beside(cell.above(Lines.blank(height - cell.height())).padTo(columnWidths[column]))
+                    .beside(dividers.padTo(dividerWidths[column]));
+        }
+
+        return rendered.beside(last);
+    }
+
+    /**
+     * A row of a {@link Table}.
+     */
+    public static final class Row {
+
+        private final List<Block> cells;
+        private @Nullable Divider divider = null;
+
+        private Row(final List<Block> cells) {
+            this.cells = cells;
+        }
+
+        /**
+         * Creates a row with a label and a value.
+         *
+         * @param label
+         *         The label, which is kept on a single line.
+         * @param value
+         *         The value.
+         *
+         * @return The row.
+         *
+         * @throws NullPointerException
+         *         Any of the supplied arguments are {@code null}.
+         */
+        public static Row of(final String label, final Block value) {
+            return of(Line.of(label), value);
+        }
+
+        /**
+         * Creates a row with the supplied cells.
+         *
+         * @param cells
+         *         The cells, from left to right. Rows in the same table can
+         *         have different numbers of cells: the last cell of each row
+         *         uses the rest of the width.
+         *
+         * @return The row.
+         *
+         * @throws NullPointerException
+         *         Any of the supplied cells are {@code null}.
+         * @throws IllegalArgumentException
+         *         No cells were supplied.
+         */
+        public static Row of(final Block... cells) {
+
+            if (cells.length == 0) {
+                throw new IllegalArgumentException(
+                        "A table row requires at least one cell");
+            }
+
+            return new Row(List.of(cells));
+        }
+
+        /**
+         * Sets the divider between the cells of this row, replacing the divider
+         * of the table. If the dividers of a table have different widths, the
+         * narrower ones are padded with spaces, so that the columns still line
+         * up.
+         *
+         * @param divider
+         *         The divider.
+         *
+         * @return This row (fluent interface).
+         *
+         * @throws NullPointerException
+         *         The supplied divider is {@code null}.
+         */
+        public Row dividedBy(final Divider divider) {
+
+            this.divider = requireNonNull(divider);
+
+            return this;
+        }
+
+        private List<Lines> renderLeading(final int width) {
+            return cells.subList(0, cells.size() - 1)
+                    .stream()
+                    .map(cell -> cell.render(width))
+                    .toList();
+        }
+    }
+}

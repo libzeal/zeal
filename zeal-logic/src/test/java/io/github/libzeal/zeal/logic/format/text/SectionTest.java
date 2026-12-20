@@ -1,0 +1,43 @@
+package io.github.libzeal.zeal.logic.format.text;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class SectionTest {
+
+    private static final Block CONTENT = Line.of("content");
+
+    @Test
+    void givenNothingSet_whenRender_thenOnlyContent() {
+        assertEquals(Lines.of("content"), Section.of(CONTENT).render(20));
+    }
+
+    @Test
+    void givenHeadingAndSpace_whenRender_thenAroundContent() {
+        assertEquals(
+                Lines.of("", "Heading:", "content", "", ""),
+                Section.of(CONTENT).heading("Heading:").spaceAbove(1).spaceBelow(2).render(20)
+        );
+    }
+
+    @Test
+    void givenHeadingWithRules_whenRender_thenRulesAroundTitle() {
+        assertEquals(
+                Lines.of("", "==========", "Title", "-----", "content"),
+                Section.of(CONTENT)
+                        .heading(Heading.of("Title").ruleAbove(Rule.full("=")).ruleBelow(Rule.matching("-")))
+                        .spaceAbove(1)
+                        .render(10)
+        );
+    }
+
+    @Test
+    void givenNegativeSpace_whenSet_thenExceptionThrown() {
+
+        final Section section = Section.of(CONTENT);
+
+        assertThrows(IllegalArgumentException.class, () -> section.spaceAbove(-1));
+        assertThrows(IllegalArgumentException.class, () -> section.spaceBelow(-1));
+    }
+}

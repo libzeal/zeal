@@ -1,0 +1,115 @@
+package io.github.libzeal.zeal.logic.format.text;
+
+import static java.util.Objects.requireNonNull;
+
+/**
+ * Text that is kept on a single line. If the line is too wide, the text is cut
+ * and ends with an ellipsis, while its prefix and suffix are always shown in
+ * full. For example:
+ * <pre>{@code
+ * Line.of("The Road goes ever on and on")
+ *         .prefix("Bilbo: ")
+ *         .suffix(" (song)")
+ *         .render(30);
+ * }</pre>
+ * This creates:
+ * <pre>{@code
+ * Bilbo: The Road goes... (song)
+ * }</pre>
+ *
+ * @author Justin Albano
+ */
+public final class Line implements Block {
+
+    /**
+     * The narrowest text that shows something other than the ellipsis.
+     */
+    private static final int NARROWEST = TextLayout.ELLIPSIS.length() + 1;
+
+    private final String text;
+    private String prefix = "";
+    private String suffix = "";
+    private int minimumWidth = NARROWEST;
+
+    private Line(final String text) {
+        this.text = requireNonNull(text);
+    }
+
+    /**
+     * Creates a line with the supplied text.
+     *
+     * @param text
+     *         The text of the line. Line breaks and tabs are escaped.
+     *
+     * @return This line (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied text is {@code null}.
+     */
+    public static Line of(final String text) {
+        return new Line(text);
+    }
+
+    /**
+     * Sets what is shown before the text, which is never cut.
+     *
+     * @param prefix
+     *         The prefix, including any space between it and the text.
+     *
+     * @return This line (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied prefix is {@code null}.
+     */
+    public Line prefix(final String prefix) {
+
+        this.prefix = TextLayout.escape(prefix);
+
+        return this;
+    }
+
+    /**
+     * Sets what is shown after the text, which is never cut.
+     *
+     * @param suffix
+     *         The suffix, including any space between it and the text.
+     *
+     * @return This line (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied suffix is {@code null}.
+     */
+    public Line suffix(final String suffix) {
+
+        this.suffix = TextLayout.escape(suffix);
+
+        return this;
+    }
+
+    /**
+     * Sets the width that the text can always use, even if the line becomes
+     * wider than the space it was given. This keeps the text readable when
+     * little space is left for it, such as when it is deeply indented.
+     *
+     * @param minimumWidth
+     *         The minimum width of the text, excluding the prefix and suffix.
+     *         Text is never cut to fewer than 4 characters (a single character
+     *         and the ellipsis).
+     *
+     * @return This line (fluent interface).
+     */
+    public Line minimumWidth(final int minimumWidth) {
+
+        this.minimumWidth = Math.max(NARROWEST, minimumWidth);
+
+        return this;
+    }
+
+    @Override
+    public Lines render(final int width) {
+
+        final int textWidth = Math.max(minimumWidth, width - prefix.length() - suffix.length());
+
+        return Lines.of(prefix + TextLayout.fit(text, textWidth) + suffix);
+    }
+}

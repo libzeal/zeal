@@ -45,7 +45,7 @@ record Summary(
         RootCauses.@Nullable RootCause firstRootCause,
         int rootCauseCount,
         int maxLineWidth
-) implements Section {
+) implements TextSection {
 
     private static final String EXPECTED = ": expected ";
     private static final String ACTUAL = ", actual ";
