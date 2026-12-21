@@ -4,10 +4,12 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 
 import static java.util.Objects.requireNonNull;
@@ -48,28 +50,59 @@ final class DiffLayout {
     }
 
     /**
-     * A piece of both strings at the same place.
+     * Adds a line beneath the supplied content.
      *
-     * @param expected
-     *         The text of the expected string.
-     * @param actual
-     *         The text of the actual string.
-     * @param change
-     *         The change that the token shows, or an empty {@link Optional} if
-     *         the token is unchanged text.
-     * @param offset
-     *         The index in the text of the change at which this token starts.
-     *         This index is only greater than zero when a change is too wide
-     *         for a line and is split into several tokens.
+     * @param content
+     *         The content.
+     * @param line
+     *         The line to add, or {@code null} if there is none.
+     *
+     * @return The content, followed by the line (if any).
      */
-    record Token(
-            String expected, String actual, Optional<Change> change, int offset
-    ) {
+    static Block withLine(final Block content, final @Nullable String line) {
+        return Optional.ofNullable(line)
+                .<Block>map(text -> Blocks.stacked().add(content).add(Line.of(text)))
+                .orElse(content);
+    }
 
-        Token {
-            requireNonNull(expected);
-            requireNonNull(actual);
-            requireNonNull(change);
+    /**
+     * A piece of both strings at the same place.
+     * <p>
+     * This is a class rather than a record, so that the change can be supplied
+     * as {@code null} while its accessor returns an {@link Optional}.
+     */
+    static final class Token {
+
+        private final String expected;
+        private final String actual;
+        private final @Nullable Change change;
+        private final int offset;
+
+        /**
+         * Creates a token.
+         *
+         * @param expected
+         *         The text of the expected string.
+         * @param actual
+         *         The text of the actual string.
+         * @param change
+         *         The change that the token shows, or {@code null} if the token
+         *         is unchanged text.
+         * @param offset
+         *         The index in the text of the change at which this token
+         *         starts. This index is only greater than zero when a change is
+         *         too wide for a line and is split into several tokens.
+         */
+        private Token(
+                final String expected,
+                final String actual,
+                final @Nullable Change change,
+                final int offset
+        ) {
+            this.expected = requireNonNull(expected);
+            this.actual = requireNonNull(actual);
+            this.change = change;
+            this.offset = offset;
         }
 
         /**
@@ -86,11 +119,50 @@ final class DiffLayout {
          * @return A token that shows the supplied change.
          */
         static Token of(final Change change, final String expected, final String actual) {
-            return new Token(expected, actual, Optional.of(change), 0);
+            return new Token(expected, actual, requireNonNull(change), 0);
         }
 
         private static Token unchanged(final String expected, final String actual) {
-            return new Token(expected, actual, Optional.empty(), 0);
+            return new Token(expected, actual, null, 0);
+        }
+
+        /**
+         * Obtains the text of the expected string.
+         *
+         * @return The text of the expected string.
+         */
+        String expected() {
+            return expected;
+        }
+
+        /**
+         * Obtains the text of the actual string.
+         *
+         * @return The text of the actual string.
+         */
+        String actual() {
+            return actual;
+        }
+
+        /**
+         * Obtains the change that the token shows.
+         *
+         * @return An {@link Optional} populated with the change, or an empty
+         * {@link Optional} if the token is unchanged text.
+         */
+        Optional<Change> change() {
+            return Optional.ofNullable(change);
+        }
+
+        /**
+         * Obtains the index in the text of the change at which this token
+         * starts. This index is only greater than zero when a change is too
+         * wide for a line and is split into several tokens.
+         *
+         * @return The index at which this token starts.
+         */
+        int offset() {
+            return offset;
         }
     }
 
@@ -169,6 +241,39 @@ final class DiffLayout {
                     new TextLayout.Count(hiddenCharacters, "character", "characters"),
                     new TextLayout.Count(hiddenDiffs, "diff", "diffs")
             );
+        }
+
+        /**
+         * Creates the parts of a diff that shows each string separately, with a
+         * part for each string on every row. The caption (if any) is added to
+         * the end of the last part.
+         *
+         * @param expected
+         *         The function that creates the content that shows the expected
+         *         string of a row.
+         * @param actual
+         *         The function that creates the content that shows the actual
+         *         string of a row.
+         *
+         * @return The parts, in display order.
+         */
+        List<DiffPart> parts(
+                final Function<Row, Block> expected,
+                final Function<Row, Block> actual
+        ) {
+
+            final List<DiffPart> parts = new ArrayList<>(2 * rows.size());
+
+            for (int i = 0; i < rows.size(); i++) {
+
+                final Row row = rows.get(i);
+                final String ending = i == rows.size() - 1 ? caption().orElse(null) : null;
+
+                parts.add(new DiffPart.Expected(expected.apply(row)));
+                parts.add(new DiffPart.Actual(withLine(actual.apply(row), ending)));
+            }
+
+            return parts;
         }
     }
 
@@ -467,8 +572,12 @@ final class DiffLayout {
         while (i < expectedSegments.size() || j < actualSegments.size()) {
 
             if (i < expectedSegments.size() && j < actualSegments.size()
-                    && expectedSegments.get(i) instanceof Same(final String expectedText)
-                    && actualSegments.get(j) instanceof Same(final String actualText)) {
+                    && expectedSegments.get(i) instanceof Same(
+                    final String expectedText
+            )
+                    && actualSegments.get(j) instanceof Same(
+                    final String actualText
+            )) {
 
                 pieces.addAll(words(expectedText, actualText));
                 i++;
@@ -504,8 +613,8 @@ final class DiffLayout {
     /**
      * Breaks the supplied unchanged text into words and the spaces that both
      * strings share. The characters of the texts line up, unless the text is a
-     * single character that is shown differently in each string (such as a space
-     * and an escaped tab), which is kept as one piece.
+     * single character that is shown differently in each string (such as a
+     * space and an escaped tab), which is kept as one piece.
      */
     private static List<Piece> words(final String expected, final String actual) {
 
@@ -572,7 +681,7 @@ final class DiffLayout {
 
             remainingCharacters -= characters;
             pieces.add(new Piece(
-                    new Token(part(token.expected(), k, width), actual, token.change(), token.offset() + k * width),
+                    new Token(part(token.expected(), k, width), actual, token.change, token.offset + k * width),
                     characters,
                     isLast ? piece.actualOmitted() : 0,
                     piece.isChange() && k == 0

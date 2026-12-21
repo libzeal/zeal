@@ -6,27 +6,28 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.renderDiff;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GuideLineDiffFormatterTest {
 
     private static final DiffFormatter FORMATTER = new GuideLineDiffFormatter();
 
-    private static List<DiffLine> format(final String expected, final String actual, final int width, final int lines) {
+    private static Lines format(final String expected, final String actual, final int width, final int lines) {
 
         final Diff.Pair pair = Diff.between(expected, actual);
 
-        return FORMATTER.format(pair.expected(), pair.actual(), width, lines);
+        return renderDiff(FORMATTER.format(pair.expected(), pair.actual(), width, lines));
     }
 
     @Test
     void givenChanges_whenFormat_thenGuideLinesMarkChanges() {
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"Hello, world! Welcome to the zeal library.\""),
-                        new DiffLine.Guide("         -                    ^"),
-                        new DiffLine.Actual("\"Hello, wrld! Welcome to the Zeal library.\""),
-                        new DiffLine.Guide("                             ^")
+                Lines.of(
+                        "Expected : \"Hello, world! Welcome to the zeal library.\"",
+                        "                    -                    ^",
+                        "Actual   : \"Hello, wrld! Welcome to the Zeal library.\"",
+                        "                                        ^"
                 ),
                 format("Hello, world! Welcome to the zeal library.", "Hello, wrld! Welcome to the Zeal library.", 100, 5)
         );
@@ -38,12 +39,12 @@ class GuideLineDiffFormatterTest {
         final Diff.Pair pair = Diff.between("Hello World", "hello Worl", CharacterMatcher.IGNORING_CASE);
 
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"Hello World\""),
-                        new DiffLine.Guide("           -"),
-                        new DiffLine.Actual("\"hello Worl\"")
+                Lines.of(
+                        "Expected : \"Hello World\"",
+                        "                      -",
+                        "Actual   : \"hello Worl\""
                 ),
-                FORMATTER.format(pair.expected(), pair.actual(), 100, 5)
+                renderDiff(FORMATTER.format(pair.expected(), pair.actual(), 100, 5))
         );
     }
 
@@ -54,23 +55,23 @@ class GuideLineDiffFormatterTest {
         final Diff.Pair pair = Diff.between("one two three", "one\ttwo thrxe", whitespace);
 
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"one two three\""),
-                        new DiffLine.Guide("            ^"),
-                        new DiffLine.Actual("\"one\\ttwo thrxe\""),
-                        new DiffLine.Guide("             ^")
+                Lines.of(
+                        "Expected : \"one two three\"",
+                        "                       ^",
+                        "Actual   : \"one\\ttwo thrxe\"",
+                        "                        ^"
                 ),
-                FORMATTER.format(pair.expected(), pair.actual(), 100, 5)
+                renderDiff(FORMATTER.format(pair.expected(), pair.actual(), 100, 5))
         );
     }
 
     @Test
     void givenInsertion_whenFormat_thenOnlyActualHasGuideLine() {
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"The cat sat\""),
-                        new DiffLine.Actual("\"The cat xsat\""),
-                        new DiffLine.Guide("         +")
+                Lines.of(
+                        "Expected : \"The cat sat\"",
+                        "Actual   : \"The cat xsat\"",
+                        "                    +"
                 ),
                 format("The cat sat", "The cat xsat", 100, 5)
         );
@@ -79,14 +80,14 @@ class GuideLineDiffFormatterTest {
     @Test
     void givenNarrowWidth_whenFormat_thenBothStringsBrokenAtSamePoint() {
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"Hello, world! Welcome"),
-                        new DiffLine.Guide("         -"),
-                        new DiffLine.Actual("\"Hello, wrld! Welcome"),
-                        new DiffLine.Expected("to the zeal library.\""),
-                        new DiffLine.Guide("       ^"),
-                        new DiffLine.Actual("to the Zeal library.\""),
-                        new DiffLine.Guide("       ^")
+                Lines.of(
+                        "Expected : \"Hello, world! Welcome",
+                        "                    -",
+                        "Actual   : \"Hello, wrld! Welcome",
+                        "           to the zeal library.\"",
+                        "                  ^",
+                        "           to the Zeal library.\"",
+                        "                  ^"
                 ),
                 format("Hello, world! Welcome to the zeal library.", "Hello, wrld! Welcome to the Zeal library.", 22, 5)
         );
@@ -95,7 +96,7 @@ class GuideLineDiffFormatterTest {
     @Test
     void givenMoreLinesThanMaximum_whenFormat_thenLastLineEndsWithEllipsisAndCaptionCountsRest() {
 
-        final List<DiffLine> lines = format(
+        final Lines lines = format(
                 "aaaa bbbb cccc dddd eeee ffff",
                 "aaaa bbbb cccc dddd eeee fffX",
                 10,
@@ -103,12 +104,12 @@ class GuideLineDiffFormatterTest {
         );
 
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"aaaa bbbb"),
-                        new DiffLine.Actual("\"aaaa bbbb"),
-                        new DiffLine.Expected("cccc..."),
-                        new DiffLine.Actual("cccc..."),
-                        new DiffLine.Caption("(+14 characters, +1 diff)")
+                Lines.of(
+                        "Expected : \"aaaa bbbb",
+                        "Actual   : \"aaaa bbbb",
+                        "           cccc...",
+                        "           cccc...",
+                        "           (+14 characters, +1 diff)"
                 ),
                 lines
         );
@@ -119,15 +120,15 @@ class GuideLineDiffFormatterTest {
 
         final String prefix = "a".repeat(100) + " the context is here ";
 
-        final List<DiffLine> lines = format(prefix + "X", prefix + "Y", 100, 5);
+        final Lines lines = format(prefix + "X", prefix + "Y", 100, 5);
 
         assertEquals(
-                List.of(
-                        new DiffLine.Expected("\"...the context is here X\""),
-                        new DiffLine.Guide("                        ^"),
-                        new DiffLine.Actual("\"...the context is here Y\""),
-                        new DiffLine.Guide("                        ^"),
-                        new DiffLine.Caption("(+101 characters)")
+                Lines.of(
+                        "Expected : \"...the context is here X\"",
+                        "                                   ^",
+                        "Actual   : \"...the context is here Y\"",
+                        "                                   ^",
+                        "           (+101 characters)"
                 ),
                 lines
         );
@@ -136,15 +137,57 @@ class GuideLineDiffFormatterTest {
     @Test
     void givenChangeWiderThanLine_whenFormat_thenChangeSplitAcrossLines() {
 
-        final List<DiffLine> lines = format("x".repeat(30), "y".repeat(30), 20, 5);
+        final Lines lines = format("x".repeat(30), "y".repeat(30), 20, 5);
 
-        assertTrue(lines.stream().allMatch(line -> line.text().length() <= 20), lines.toString());
+        assertTrue(lines.width() <= "Expected : ".length() + 20, lines.toString());
+
+        // The label also contains an x
+        assertEquals(31, lines.toString().chars().filter(c -> c == 'x').count());
+    }
+
+    @Test
+    void givenChangeWiderThanLineInOnlyOneString_whenFormat_thenOtherStringIsBlank() {
         assertEquals(
-                30,
-                lines.stream()
-                        .filter(line -> line instanceof DiffLine.Expected)
-                        .mapToLong(line -> line.text().chars().filter(c -> c == 'x').count())
-                        .sum()
+                Lines.of(
+                        "Expected : \"",
+                        "Actual   : \"yyyyy",
+                        "            +++++",
+                        "           \"",
+                        "           yyyyyyy\"",
+                        "           +++++++"
+                ),
+                format("", "y".repeat(12), 10, 5)
+        );
+    }
+
+    @Test
+    void givenTwoLines_whenFormat_thenPartsPairedByLine() {
+
+        final Diff.Pair pair = Diff.between(
+                "Not all those who wander are lost.",
+                "Not all those who wonder are lost."
+        );
+        final List<DiffPart> parts = FORMATTER.format(pair.expected(), pair.actual(), 25, 5);
+
+        assertEquals(
+                List.of(
+                        DiffPart.Expected.class,
+                        DiffPart.Actual.class,
+                        DiffPart.Expected.class,
+                        DiffPart.Actual.class
+                ),
+                parts.stream().map(DiffPart::getClass).toList()
+        );
+        assertEquals(
+                Lines.of(
+                        "Expected : \"Not all those who wander",
+                        "                               ^",
+                        "Actual   : \"Not all those who wonder",
+                        "                               ^",
+                        "           are lost.\"",
+                        "           are lost.\""
+                ),
+                renderDiff(parts)
         );
     }
 

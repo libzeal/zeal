@@ -3,10 +3,8 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.format.text.DiffLayout.Change;
 import io.github.libzeal.zeal.logic.format.text.DiffLayout.Layout;
-import io.github.libzeal.zeal.logic.format.text.DiffLayout.Row;
 import io.github.libzeal.zeal.logic.format.text.DiffLayout.Token;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,13 +18,19 @@ import java.util.List;
  *
  * @author Justin Albano
  */
-final class BracketDiffFormatter implements DiffFormatter {
+public final class BracketDiffFormatter implements DiffFormatter {
 
     private static final String OPEN = "[";
     private static final String CLOSE = "]";
 
+    /**
+     * Creates a new bracket diff formatter.
+     */
+    public BracketDiffFormatter() {
+    }
+
     @Override
-    public List<DiffLine> format(
+    public List<DiffPart> format(
             final Diff expected,
             final Diff actual,
             final int maximumWidth,
@@ -34,16 +38,11 @@ final class BracketDiffFormatter implements DiffFormatter {
     ) {
 
         final Layout layout = DiffLayout.layout(expected, actual, BracketDiffFormatter::token, maximumWidth, maximumLines);
-        final List<DiffLine> lines = new ArrayList<>();
 
-        for (final Row row : layout.rows()) {
-            lines.add(new DiffLine.Expected(row.expected()));
-            lines.add(new DiffLine.Actual(row.actual()));
-        }
-
-        layout.caption().map(DiffLine.Caption::new).ifPresent(lines::add);
-
-        return lines;
+        return layout.parts(
+                row -> Line.of(row.expected()),
+                row -> Line.of(row.actual())
+        );
     }
 
     private static Token token(final Change change) {

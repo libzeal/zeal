@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RootCausesTest {
 
     private static final RootCausesConfiguration CONFIGURATION = TextConfiguration.defaults().rootCauses();
+    private static final int MAXIMUM_WIDTH = TextConfiguration.defaults().maximumLineWidth();
     private static final DiffFormatter DIFF_FORMATTER = TextConfiguration.defaults().diffFormatter();
 
     // ------------------------------------------------------------------------
@@ -40,7 +41,7 @@ class RootCausesTest {
                         "  Hint        : someHint",
                         "  Cause trace : parent -> child"
                 ),
-                RootCauses.of(List.of(trace), CONFIGURATION, DIFF_FORMATTER).lines()
+                lines(RootCauses.of(List.of(trace), CONFIGURATION, DIFF_FORMATTER))
         );
     }
 
@@ -49,7 +50,7 @@ class RootCausesTest {
 
         final Cause.Trace trace = traceOf("OPEN", "CLOSED", null, "child");
 
-        assertFalse(String.join("\n", RootCauses.of(List.of(trace), CONFIGURATION, DIFF_FORMATTER).lines()).contains("Hint"));
+        assertFalse(String.join("\n", lines(RootCauses.of(List.of(trace), CONFIGURATION, DIFF_FORMATTER))).contains("Hint"));
     }
 
     @Test
@@ -61,8 +62,7 @@ class RootCausesTest {
         );
         final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
 
-        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
-                .lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(evaluation.cause().traces().getFirst()));
         final int valueLines = CONFIGURATION.maximumValueLines();
         final List<String> expected = lines.subList(1, 1 + valueLines);
         final String caption = lines.get(1 + valueLines);
@@ -83,8 +83,7 @@ class RootCausesTest {
         );
         final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
 
-        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
-                .lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(evaluation.cause().traces().getFirst()));
 
         assertEquals("  Expected    : {a=1}", lines.get(1));
     }
@@ -96,8 +95,7 @@ class RootCausesTest {
         final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
         final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
 
-        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
-                .lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(evaluation.cause().traces().getFirst()));
 
         assertEquals(
                 List.of(
@@ -107,6 +105,26 @@ class RootCausesTest {
                         "                          ^"
                 ),
                 lines.subList(1, 5)
+        );
+    }
+
+    @Test
+    void givenDiffFormatterThatCombinesStrings_whenLines_thenShownAsDifference() {
+
+        final Description.Diff.Pair diff = Description.Diff.between("wander", "wonder");
+        final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
+        final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
+        final DiffFormatter combining = (expected, actual, width, lines) ->
+                List.of(new DiffPart.Combined(Line.of("w[a->o]nder")));
+
+        assertEquals(
+                List.of(
+                        "Root Cause:",
+                        "  Expression  : e",
+                        "  Difference  : w[a->o]nder",
+                        "  Cause trace : e"
+                ),
+                lines(RootCauses.of(evaluation.cause().traces(), CONFIGURATION, combining))
         );
     }
 
@@ -122,8 +140,7 @@ class RootCausesTest {
         );
         final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
 
-        final List<String> lines = RootCauses.RootCause.of(evaluation.cause().traces().getFirst())
-                .lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(evaluation.cause().traces().getFirst()));
 
         assertEquals("  Expected    : the cat sat", lines.get(1));
         assertEquals("  Actual      : the cat sit", lines.get(2));
@@ -135,7 +152,7 @@ class RootCausesTest {
         final String expected = ("abcd ".repeat(30)).trim();
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf(expected, "actual", null, "e"));
 
-        final List<String> lines = rootCause.lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(rootCause);
 
         assertEquals("  Expected    : " + "abcd ".repeat(19) + "abcd", lines.get(1));
         assertEquals("                " + "abcd ".repeat(9) + "abcd", lines.get(2));
@@ -147,7 +164,7 @@ class RootCausesTest {
 
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("x".repeat(600), "actual", null, "e"));
 
-        final List<String> lines = rootCause.lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(rootCause);
 
         assertEquals("  Expected    : " + "x".repeat(100), lines.get(1));
         assertEquals("                " + "x".repeat(97) + "...", lines.get(5));
@@ -158,12 +175,16 @@ class RootCausesTest {
     @Test
     void givenNumberedRootCause_whenLines_thenContinuationAlignedUnderValueColumn() {
 
-        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("x".repeat(150), "actual", null, "e"));
+        final Rationale rationale = new SimpleRationale("x".repeat(150), "actual");
+        final Evaluation first = new TerminalEvaluation(false, "first", rationale, Duration.ZERO);
+        final Evaluation second = new TerminalEvaluation(false, "second", rationale, Duration.ZERO);
+        final Evaluation parent = parent(Duration.ZERO, DirectCause.of(List.of(first, second)), first, second);
 
-        final List<String> lines = rootCause.lines(CONFIGURATION, DIFF_FORMATTER, "1. ", "   ");
+        final List<String> lines = lines(rootCausesOf(parent));
 
-        assertEquals("   Expected    : " + "x".repeat(100), lines.get(1));
-        assertEquals("                 " + "x".repeat(50), lines.get(2));
+        assertEquals("1. Expression  : first", lines.get(1));
+        assertEquals("   Expected    : " + "x".repeat(100), lines.get(2));
+        assertEquals("                 " + "x".repeat(50), lines.get(3));
     }
 
     @Test
@@ -171,7 +192,7 @@ class RootCausesTest {
 
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("a\nb", "c\r\nd", "e\tf", "e"));
 
-        final List<String> lines = rootCause.lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(rootCause);
 
         assertEquals("  Expected    : a\\nb", lines.get(1));
         assertEquals("  Actual      : c\\r\\nd", lines.get(2));
@@ -181,7 +202,7 @@ class RootCausesTest {
     @Test
     void givenLongExpression_whenLines_thenExpressionWrappedUnderValueColumn() {
 
-        final List<String> lines = RootCauses.RootCause.of(traceOf("a", "b", null, "y".repeat(150))).lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(traceOf("a", "b", null, "y".repeat(150))));
 
         assertEquals("  Expression  : " + "y".repeat(100), lines.get(0));
         assertEquals("                " + "y".repeat(50), lines.get(1));
@@ -196,7 +217,7 @@ class RootCausesTest {
 
         assertEquals(
                 "  Cause trace : step-0 -> step-1 -> ... (+26) -> step-28 -> step-29",
-                rootCause.lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ").getLast()
+                lines(rootCause).getLast()
         );
     }
 
@@ -205,7 +226,7 @@ class RootCausesTest {
 
         final String root = "Object value: Order[id=1, status=CLOSED, customer=Customer[name=Carol White, email=carol@example]]";
         final String rootCause = "isEqualTo[Order[id=2, status=OPEN]]";
-        final List<String> lines = RootCauses.RootCause.of(traceOf("a", "b", null, root, rootCause)).lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(traceOf("a", "b", null, root, rootCause)));
 
         assertEquals(
                 List.of(
@@ -219,7 +240,7 @@ class RootCausesTest {
     @Test
     void givenTraceWithAbnormallyLongName_whenLines_thenOnlyThatNameFitted() {
 
-        final List<String> lines = RootCauses.RootCause.of(traceOf("a", "b", null, "n".repeat(300), "rootCause")).lines(CONFIGURATION, DIFF_FORMATTER, "  ", "  ");
+        final List<String> lines = lines(RootCauses.RootCause.of(traceOf("a", "b", null, "n".repeat(300), "rootCause")));
 
         assertEquals(
                 List.of(
@@ -252,7 +273,7 @@ class RootCausesTest {
         final RootCauses rootCauses = RootCauses.of(evaluation.cause().traces(), configuration, DIFF_FORMATTER);
 
         assertEquals(2, rootCauses.listed().size());
-        assertTrue(rootCauses.lines().getLast().contains("3 more root causes"), rootCauses.lines().getLast());
+        assertTrue(lines(rootCauses).getLast().contains("3 more root causes"), lines(rootCauses).getLast());
     }
 
     @Test
@@ -429,6 +450,21 @@ class RootCausesTest {
     }
 
     private static String formatted(final Evaluation evaluation) {
-        return String.join("\n", rootCausesOf(evaluation).lines());
+        return String.join("\n", lines(rootCausesOf(evaluation)));
+    }
+
+    // The lines of the section, without the blank line above it
+    private static List<String> lines(final RootCauses rootCauses) {
+
+        final List<String> lines = rootCauses.render(MAXIMUM_WIDTH).toString().lines().toList();
+
+        assertEquals("", lines.getFirst());
+
+        return lines.subList(1, lines.size());
+    }
+
+    // The lines of a single root cause, as indented when it is the only one
+    private static List<String> lines(final RootCauses.RootCause rootCause) {
+        return rootCause.block(CONFIGURATION, DIFF_FORMATTER).render(MAXIMUM_WIDTH).indent(2).toString().lines().toList();
     }
 }

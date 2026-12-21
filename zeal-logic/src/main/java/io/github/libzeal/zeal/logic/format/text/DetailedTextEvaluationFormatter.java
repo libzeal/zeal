@@ -1,13 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
-import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static java.util.Objects.requireNonNull;
 
@@ -18,9 +15,6 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public final class DetailedTextEvaluationFormatter implements EvaluationFormatter {
-
-    private static final String LINE_SEPARATOR = "\n";
-    private static final String SECTION_SEPARATOR = "\n\n";
 
     private final TextConfiguration configuration;
 
@@ -50,33 +44,27 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
         requireNonNull(evaluation);
 
         final List<Cause.Trace> traces = evaluation.cause().traces();
-        final List<TextSection> headers = headers(evaluation, traces);
-        final List<TextSection> sections = new ArrayList<>(headers);
-
-        sections.add(Tree.of(evaluation, traces, configuration));
-
-        return sections.stream()
-                .map(section -> String.join(LINE_SEPARATOR, section.lines()))
-                .collect(Collectors.joining(SECTION_SEPARATOR));
-    }
-
-    private List<TextSection> headers(
-            final Evaluation evaluation, final List<Trace> traces) {
+        final Blocks.Stacked blocks = Blocks.stacked();
 
         if (evaluation.isTrue()) {
-            return List.of(
-                    Summary.passed(evaluation, configuration)
-            );
+            blocks.add(blockOf(Summary.passed(evaluation, configuration)));
         }
         else {
+
             // The root causes are built once and shared, since the summary
             // names the first of them
             final RootCauses rootCauses = RootCauses.of(traces, configuration.rootCauses(), configuration.diffFormatter());
 
-            return List.of(
-                    Summary.failed(evaluation, rootCauses, configuration),
-                    rootCauses
-            );
+            blocks.add(blockOf(Summary.failed(evaluation, rootCauses, configuration)));
+            blocks.add(rootCauses);
         }
+
+        return blocks.add(Section.of(blockOf(Tree.of(evaluation, traces, configuration))).spaceAbove(1))
+                .render(configuration.maximumLineWidth())
+                .toString();
+    }
+
+    private static Block blockOf(final TextSection section) {
+        return width -> Lines.of(section.lines());
     }
 }

@@ -105,41 +105,18 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout.Wrapped#linesWithLead
+    // TextLayout.Wrapped#linesWithCaption
     // ------------------------------------------------------------------------
 
     @Test
-    void givenSingleLine_whenLinesWithLead_thenLeadPrepended() {
-        assertEquals(List.of("Key : abc"), new Wrapped(List.of("abc"), 0).linesWithLead("Key : "));
+    void givenNotTruncated_whenLinesWithCaption_thenOnlyLines() {
+        assertEquals(List.of("abc", "def"), new Wrapped(List.of("abc", "def"), 0).linesWithCaption());
     }
 
     @Test
-    void givenMultipleLines_whenLinesWithLead_thenLaterLinesAlignedAfterLead() {
-        assertEquals(
-                List.of("Key : abc", "      def", "      gh"),
-                new Wrapped(List.of("abc", "def", "gh"), 0).linesWithLead("Key : ")
-        );
-    }
-
-    @Test
-    void givenTruncatedText_whenLinesWithLead_thenCaptionAlignedAfterLead() {
-        assertEquals(
-                List.of("Key : abc...", "      (+12 characters)"),
-                new Wrapped(List.of("abc..."), 12).linesWithLead("Key : ")
-        );
-    }
-
-    @Test
-    void givenOneHiddenCharacter_whenLinesWithLead_thenCaptionSingular() {
-        assertEquals(
-                List.of("Key : abc...", "      (+1 character)"),
-                new Wrapped(List.of("abc..."), 1).linesWithLead("Key : ")
-        );
-    }
-
-    @Test
-    void givenEmptyLead_whenLinesWithLead_thenLinesUnchanged() {
-        assertEquals(List.of("abc", "def"), new Wrapped(List.of("abc", "def"), 0).linesWithLead(""));
+    void givenTruncated_whenLinesWithCaption_thenHiddenCharactersCounted() {
+        assertEquals(List.of("abc...", "(+12 characters)"), new Wrapped(List.of("abc..."), 12).linesWithCaption());
+        assertEquals(List.of("abc...", "(+1 character)"), new Wrapped(List.of("abc..."), 1).linesWithCaption());
     }
 
     // ------------------------------------------------------------------------
@@ -208,20 +185,17 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout.WrappedItems#linesWithLead
+    // TextLayout.WrappedItems#linesWithCaption
     // ------------------------------------------------------------------------
 
     @Test
-    void givenHiddenItems_whenLinesWithLead_thenCaptionCountsItems() {
-        assertEquals(
-                List.of("Key : [a, ...]", "      (+3 more)"),
-                new WrappedItems(List.of("[a, ...]"), 3).linesWithLead("Key : ")
-        );
+    void givenHiddenItems_whenLinesWithCaption_thenHiddenItemsCounted() {
+        assertEquals(List.of("[a, ...]", "(+3 more)"), new WrappedItems(List.of("[a, ...]"), 3).linesWithCaption());
     }
 
     @Test
-    void givenNoHiddenItems_whenLinesWithLead_thenNoCaption() {
-        assertEquals(List.of("Key : [a]"), new WrappedItems(List.of("[a]"), 0).linesWithLead("Key : "));
+    void givenNoHiddenItems_whenLinesWithCaption_thenOnlyLines() {
+        assertEquals(List.of("[a]"), new WrappedItems(List.of("[a]"), 0).linesWithCaption());
     }
 
     // ------------------------------------------------------------------------

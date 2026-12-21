@@ -7,9 +7,10 @@ import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
 
@@ -21,9 +22,10 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-final class RootCauses implements TextSection {
+final class RootCauses implements Block {
 
-    private static final String SINGLE_INDENT = "  ";
+    private static final int SINGLE_INDENT = 2;
+    private static final int NARROWEST_VALUE = 10;
 
     private final List<RootCause> listed;
     private final int total;
@@ -96,61 +98,37 @@ final class RootCauses implements TextSection {
         return total;
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * A single root cause is shown under a "Root Cause:" heading without a
-     * number. Multiple root causes are shown under a "Root Causes (N):"
-     * heading, numbered, followed by a caption counting any root causes that
-     * are not listed.
-     */
     @Override
-    public List<String> lines() {
+    public Lines render(final int width) {
 
-        final List<String> lines = new ArrayList<>();
+        // A single root cause is indented rather than numbered
+        final Section section = total == 1 ?
+                Section.of(single()).heading("Root Cause:") :
+                Section.of(numbered()).heading("Root Causes (" + total + "):");
 
-        if (total == 1) {
-            // A single root cause is not numbered
-            lines.add("Root Cause:");
-            lines.addAll(listed.getFirst().lines(configuration, diffFormatter, SINGLE_INDENT, SINGLE_INDENT));
-        }
-        else {
-            lines.addAll(numbered());
-        }
-
-        return lines;
+        return section.spaceAbove(1).render(width);
     }
 
-    private List<String> numbered() {
+    private Block single() {
 
-        // The numbers are padded to the width of the largest listed number so
-        // that the fields of every root cause line up
-        final int numberWidth = String.valueOf(listed.size()).length() + ". ".length();
-        final String indent = " ".repeat(numberWidth);
-        final String numberFormat = "%-" + numberWidth + "s";
-        final List<String> lines = new ArrayList<>();
+        final Block rootCause = listed.getFirst().block(configuration, diffFormatter);
 
-        lines.add("Root Causes (" + total + "):");
+        return width -> rootCause.render(width - SINGLE_INDENT).indent(SINGLE_INDENT);
+    }
+
+    private Block numbered() {
+
+        final Table table = Table.dividedBy(Divider.onlyFirstLine(" "));
 
         for (int i = 0; i < listed.size(); i++) {
-
-            final String number = String.format(numberFormat, (i + 1) + ".");
-
-            lines.addAll(listed.get(i).lines(configuration, diffFormatter, number, indent));
+            table.row((i + 1) + ".", listed.get(i).block(configuration, diffFormatter));
         }
 
-        if (total > listed.size()) {
+        final int hidden = total - listed.size();
 
-            final String caption = TextLayout.caption(
-                    total - listed.size(),
-                    "more root cause",
-                    "more root causes"
-            );
-
-            lines.add(caption);
-        }
-
-        return lines;
+        return Blocks.stacked()
+                .add(table)
+                .addIf(hidden > 0, () -> Line.of(TextLayout.caption(hidden, "more root cause", "more root causes")));
     }
 
     /**
@@ -164,7 +142,14 @@ final class RootCauses implements TextSection {
      */
     static final class RootCause {
 
-        private static final String FIELD_FORMAT = "%-11s : %s";
+        private static final Divider DIVIDER = Divider.onlyFirstLine(" : ");
+        private static final String TRACE_LABEL = "Cause trace";
+
+        /**
+         * The width of everything but the values. The label of the cause trace
+         * is the widest label and is always shown.
+         */
+        private static final int LABEL_WIDTH = TRACE_LABEL.length() + DIVIDER.width();
         private static final String TRACE_SEPARATOR = " -> ";
 
         private final String expression;
@@ -255,224 +240,89 @@ final class RootCauses implements TextSection {
         }
 
         /**
-         * Obtains the textual lines of the root cause.
+         * Creates a block that shows this root cause as a table of labels and
+         * values.
          *
          * @param configuration
          *         The configuration of the root causes section.
          * @param diffFormatter
          *         The formatter of the expected and actual values when they are
          *         a difference.
-         * @param firstLinePrefix
-         *         The prefix that should be prepended to the first line. This
-         *         allows for indentation or numbering to be applied to the
-         *         first line of the root cause. For example, if the root cause
-         *         is numbered as 2, this argument can be {@code "2. "}.
-         * @param prefix
-         *         The prefix applied to the remaining lines of the root cause
-         *         (the second line and all further lines). This argument can be
-         *         used to ensure proper alignment with the first line prefix
-         *         and indentation if the root cause is displayed within a
-         *         nested structure.
          *
-         * @return The textual lines corresponding to the root cause.
+         * @return The block.
          */
-        List<String> lines(
+        Block block(
                 final RootCausesConfiguration configuration,
-                final DiffFormatter diffFormatter,
-                final String firstLinePrefix,
-                final String prefix
+                final DiffFormatter diffFormatter
         ) {
+            return width -> {
 
-            final List<String> lines = new ArrayList<>();
-            final String joinedTrace = TextLayout.joinTrace(
-                    trace,
-                    TRACE_SEPARATOR,
-                    configuration.maximumValueWidth(),
-                    configuration.maximumTraceNames(),
-                    configuration.traceNamesPerEnd()
-            );
-
-            lines.addAll(wrap(configuration, firstLinePrefix, "Expression", expression, configuration.maximumValueLines()));
-            lines.addAll(values(configuration, diffFormatter, prefix));
-
-            if (hint != null) {
-                lines.addAll(wrap(configuration, prefix, "Hint", hint, configuration.maximumValueLines()));
-            }
-
-            // The trace is never cut short, since its names are already fitted and
-            // its middle is left out if it is long
-            lines.addAll(wrap(configuration, prefix, "Cause trace", joinedTrace, Integer.MAX_VALUE));
-
-            return lines;
-        }
-
-        /**
-         * Obtains the lines of the expected and actual values. Values that are
-         * a pair of differences with changes are formatted together by the
-         * supplied formatter; any other values are wrapped separately.
-         */
-        private List<String> values(
-                final RootCausesConfiguration configuration,
-                final DiffFormatter diffFormatter,
-                final String prefix
-        ) {
-
-            if (expected instanceof Description.Diff expectedDiff
-                    && actual instanceof Description.Diff actualDiff
-                    && Description.Diff.isPair(expectedDiff, actualDiff)
-                    && (expectedDiff.hasChanges() || actualDiff.hasChanges())) {
-
-                return diffLines(
-                        diffFormatter.format(
-                                expectedDiff,
-                                actualDiff,
-                                configuration.maximumValueWidth(),
-                                configuration.maximumValueLines()
-                        ), prefix
+                final int valueWidth = Math.max(
+                        NARROWEST_VALUE,
+                        Math.min(configuration.maximumValueWidth(), width - LABEL_WIDTH)
                 );
-            }
 
-            final List<String> lines = new ArrayList<>();
-
-            lines.addAll(wrap(configuration, prefix, "Expected", expected));
-            lines.addAll(wrap(configuration, prefix, "Actual", actual));
-
-            return lines;
-        }
-
-        /**
-         * Adds the field labels to the supplied lines of a diff: the first
-         * expected line is labeled {@code Expected}, the first actual line is
-         * labeled {@code Actual}, and every other line is indented under the
-         * values.
-         */
-        private static List<String> diffLines(final List<DiffLine> diffLines, final String prefix) {
-
-            final String expectedLead = prefix + field("Expected");
-            final String actualLead = prefix + field("Actual");
-            final String indent = " ".repeat(expectedLead.length());
-            final List<String> lines = new ArrayList<>();
-            boolean isExpectedLabeled = false;
-            boolean isActualLabeled = false;
-
-            for (final DiffLine line : diffLines) {
-
-                final String lead;
-
-                if (line instanceof DiffLine.Expected && !isExpectedLabeled) {
-                    lead = expectedLead;
-                    isExpectedLabeled = true;
-                }
-                else if (line instanceof DiffLine.Actual && !isActualLabeled) {
-                    lead = actualLead;
-                    isActualLabeled = true;
-                }
-                else {
-                    lead = indent;
-                }
-
-                lines.add(lead + line.text());
-            }
-
-            return lines;
-        }
-
-        private static String field(final String key) {
-            return String.format(FIELD_FORMAT, key, "");
-        }
-
-        /**
-         * Wraps a described value under the supplied key. Any characters left
-         * out of the value when it was captured are counted along with the
-         * characters left out when it is wrapped, so that a single caption
-         * reports everything that is not shown.
-         *
-         * @param configuration
-         *         The configuration of the root causes section.
-         * @param prefix
-         *         The prefix that precedes the key.
-         * @param key
-         *         The key of the field, such as {@code Expected}.
-         * @param value
-         *         The described value.
-         *
-         * @return The wrapped lines of the field.
-         */
-        private static List<String> wrap(
-                final RootCausesConfiguration configuration,
-                final String prefix,
-                final String key,
-                final Description value
-        ) {
-            return switch (value) {
-                case Description.Text text -> {
-
-                    final TextLayout.Wrapped wrapped = TextLayout.wrap(
-                            text.text(),
-                            configuration.maximumValueWidth(),
-                            configuration.maximumValueLines()
-                    );
-                    final TextLayout.Wrapped withOmitted = new TextLayout.Wrapped(
-                            wrapped.lines(),
-                            wrapped.hiddenCharacters() + text.omitted()
-                    );
-
-                    yield withOmitted.linesWithLead(prefix + field(key));
-                }
-                case Description.Sequence sequence -> wrapItems(
-                        configuration,
-                        prefix,
-                        key,
-                        sequence.elements().stream().map(Description::text).toList(),
-                        "[",
-                        "]",
-                        sequence.omitted()
-                );
-                case Description.Map map -> wrapItems(
-                        configuration,
-                        prefix,
-                        key,
-                        map.entries().stream().map(Description.Map.Entry::text).toList(),
-                        "{",
-                        "}",
-                        map.omitted()
-                );
-                case Description.Diff diff -> TextLayout.wrap(
-                        diff.text(),
-                        configuration.maximumValueWidth(),
-                        configuration.maximumValueLines()
-                ).linesWithLead(prefix + field(key));
+                return table(configuration, diffFormatter, valueWidth).render(LABEL_WIDTH + valueWidth);
             };
         }
 
-        private static List<String> wrapItems(
+        private Table table(
                 final RootCausesConfiguration configuration,
-                final String prefix,
-                final String key,
-                final List<String> items,
-                final String open,
-                final String close,
-                final int omitted
+                final DiffFormatter diffFormatter,
+                final int valueWidth
         ) {
-            return TextLayout.wrapItems(
-                    items,
-                    open,
-                    close,
-                    omitted,
-                    configuration.maximumValueWidth(),
-                    configuration.maximumValueLines()
-            ).linesWithLead(prefix + field(key));
+
+            final int maximumLines = configuration.maximumValueLines();
+            final String joinedTrace = TextLayout.joinTrace(
+                    trace,
+                    TRACE_SEPARATOR,
+                    valueWidth,
+                    configuration.maximumTraceNames(),
+                    configuration.traceNamesPerEnd()
+            );
+            final Table table = Table.dividedBy(DIVIDER)
+                    .row("Expression", Paragraph.of(expression).maximumLines(maximumLines));
+
+            // A diff is only formatted as such if both of its sides are shown
+            // and there is something to point out
+            if (expected instanceof final Description.Diff expectedDiff
+                    && actual instanceof final Description.Diff actualDiff
+                    && Description.Diff.isPair(expectedDiff, actualDiff)
+                    && (expectedDiff.hasChanges() || actualDiff.hasChanges())) {
+
+                addDiff(table, diffFormatter.format(expectedDiff, actualDiff, valueWidth, maximumLines));
+            }
+            else {
+                table.row("Expected", DescribedValue.of(expected).maximumLines(maximumLines));
+                table.row("Actual", DescribedValue.of(actual).maximumLines(maximumLines));
+            }
+
+            if (hint != null) {
+                table.row("Hint", Paragraph.of(hint).maximumLines(maximumLines));
+            }
+
+            // The trace is never cut short, since its names are already fitted
+            // and its middle is left out if it is long
+            return table.row(TRACE_LABEL, Paragraph.of(joinedTrace));
         }
 
-        private static List<String> wrap(
-                final RootCausesConfiguration configuration,
-                final String prefix,
-                final String key,
-                final String value,
-                final int maxLines
-        ) {
-            return TextLayout.wrap(value, configuration.maximumValueWidth(), maxLines)
-                    .linesWithLead(prefix + field(key));
+        private static void addDiff(final Table table, final List<DiffPart> parts) {
+
+            final Set<String> labeled = new HashSet<>();
+
+            for (final DiffPart part : parts) {
+
+                final String label = switch (part) {
+                    case DiffPart.Expected ignored -> "Expected";
+                    case DiffPart.Actual ignored -> "Actual";
+                    case DiffPart.Combined ignored -> "Difference";
+                };
+
+                // Only the first part of each type is labeled
+                table.row(labeled.add(label) ?
+                        Table.Row.of(label, part.content()) :
+                        Table.Row.unlabeled(part.content()));
+            }
         }
     }
 }

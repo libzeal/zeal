@@ -9,7 +9,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
@@ -78,6 +80,28 @@ final class FormatFixtures {
         }
 
         return evaluation.cause().traces().getFirst();
+    }
+
+    // Displays the parts of a diff as suggested by DiffFormatter#format
+    static Lines renderDiff(final List<DiffPart> parts) {
+
+        final Table table = Table.dividedBy(Divider.onlyFirstLine(" : "));
+        final Set<String> labeled = new HashSet<>();
+
+        for (final DiffPart part : parts) {
+
+            final String label = switch (part) {
+                case DiffPart.Expected ignored -> "Expected";
+                case DiffPart.Actual ignored -> "Actual";
+                case DiffPart.Combined ignored -> "Difference";
+            };
+
+            table.row(labeled.add(label) ?
+                    Table.Row.of(label, part.content()) :
+                    Table.Row.unlabeled(part.content()));
+        }
+
+        return table.render(200);
     }
 
     // Removes the elapsed times, which vary between runs

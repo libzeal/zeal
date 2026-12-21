@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -66,28 +65,20 @@ final class TextLayout {
         }
 
         /**
-         * Obtains the lines with the supplied lead. The first line follows the
-         * lead, and each later line is indented by the lead's width, so that
-         * every line starts in the same column. If the text was truncated, a
-         * caption counting the hidden characters is added in the same column.
-         * For example, with the lead {@code "Expected : "}:
+         * Obtains the lines, followed by a caption counting the hidden
+         * characters (if any). For example:
          * <pre>{@code
-         * Expected : the first line of the value
-         *            the second line of the value...
-         *            (+240 characters)
+         * the first line of the value
+         * the second line of the value...
+         * (+240 characters)
          * }</pre>
          *
-         * @param lead
-         *         The text that precedes the first line, such as a key.
-         *
-         * @return The lines with the supplied lead.
+         * @return The lines and caption.
          */
-        List<String> linesWithLead(final String lead) {
-            return withLead(
-                    lines,
-                    lead,
-                    isTruncated() ? caption(hiddenCharacters, "character", "characters") : null
-            );
+        List<String> linesWithCaption() {
+            return isTruncated() ?
+                    withCaption(lines, caption(hiddenCharacters, "character", "characters")) :
+                    lines;
         }
     }
 
@@ -122,40 +113,23 @@ final class TextLayout {
         }
 
         /**
-         * Obtains the lines with the supplied lead, in the same way as
-         * {@link Wrapped#linesWithLead(String)}, followed by a caption counting
-         * the hidden items (if any), such as {@code (+21 more)}.
+         * Obtains the lines, followed by a caption counting the hidden items
+         * (if any), such as {@code (+21 more)}.
          *
-         * @param lead
-         *         The text that precedes the first line, such as a key.
-         *
-         * @return The lines with the supplied lead.
+         * @return The lines and caption.
          */
-        List<String> linesWithLead(final String lead) {
-            return withLead(lines, lead, hiddenItems > 0 ? caption(hiddenItems, "more") : null);
+        List<String> linesWithCaption() {
+            return hiddenItems > 0 ? withCaption(lines, caption(hiddenItems, "more")) : lines;
         }
     }
 
-    private static List<String> withLead(
-            final List<String> lines,
-            final String lead,
-            final @Nullable String caption
-    ) {
+    private static List<String> withCaption(final List<String> lines, final String caption) {
 
-        final String indent = " ".repeat(lead.length());
-        final List<String> led = new ArrayList<>(lines.size() + 1);
+        final List<String> captioned = new ArrayList<>(lines);
 
-        led.add(lead + lines.getFirst());
+        captioned.add(caption);
 
-        for (final String line : lines.subList(1, lines.size())) {
-            led.add(indent + line);
-        }
-
-        if (caption != null) {
-            led.add(indent + caption);
-        }
-
-        return led;
+        return captioned;
     }
 
     /**

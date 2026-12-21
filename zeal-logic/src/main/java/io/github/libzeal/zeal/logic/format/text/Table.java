@@ -134,7 +134,7 @@ public final class Table implements Block {
         final List<List<Lines>> leading = rows.stream()
                 .map(row -> row.renderLeading(width))
                 .toList();
-        
+
         final int[] columnWidths = columnWidths(leading);
         final int[] dividerWidths = dividerWidths();
         final List<Lines> rendered = new ArrayList<>(rows.size());
@@ -270,6 +270,27 @@ public final class Table implements Block {
             }
 
             return new Row(List.of(cells));
+        }
+
+        /**
+         * Creates a row with a value but no label or divider, so that the value
+         * lines up beneath the value of a labeled row. For example, the second
+         * row here is unlabeled:
+         * <pre>{@code
+         * Actual : Not all those who wonder are lost
+         *                             ^
+         * }</pre>
+         *
+         * @param value
+         *         The value.
+         *
+         * @return The row.
+         *
+         * @throws NullPointerException
+         *         The supplied value is {@code null}.
+         */
+        public static Row unlabeled(final Block value) {
+            return of("", value).dividedBy(Divider.onlyFirstLine(""));
         }
 
         /**

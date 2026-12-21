@@ -9,7 +9,7 @@ import java.util.List;
  *
  * @author Justin Albano
  */
-sealed interface TextSection permits Summary, RootCauses, Tree {
+sealed interface TextSection permits Summary, Tree {
 
     /**
      * Obtains the textual lines for the section. Each element represents a

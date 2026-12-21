@@ -6,9 +6,7 @@ import io.github.libzeal.zeal.logic.format.text.DiffLayout.Change;
 import io.github.libzeal.zeal.logic.format.text.DiffLayout.Layout;
 import io.github.libzeal.zeal.logic.format.text.DiffLayout.Row;
 import io.github.libzeal.zeal.logic.format.text.DiffLayout.Token;
-import io.github.libzeal.zeal.logic.format.text.DiffLine.Guide;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -33,10 +31,16 @@ import java.util.function.Function;
  *
  * @author Justin Albano
  */
-final class GuideLineDiffFormatter implements DiffFormatter {
+public final class GuideLineDiffFormatter implements DiffFormatter {
+
+    /**
+     * Creates a new guideline formatter.
+     */
+    public GuideLineDiffFormatter() {
+    }
 
     @Override
-    public List<DiffLine> format(
+    public List<DiffPart> format(
             final Diff expected,
             final Diff actual,
             final int maximumWidth,
@@ -44,18 +48,17 @@ final class GuideLineDiffFormatter implements DiffFormatter {
     ) {
 
         final Layout layout = DiffLayout.layout(expected, actual, GuideLineDiffFormatter::token, maximumWidth, maximumLines);
-        final List<DiffLine> lines = new ArrayList<>();
 
-        for (final Row row : layout.rows()) {
-            lines.add(new DiffLine.Expected(row.expected()));
-            guide(row, Token::expected, Change::expected).ifPresent(lines::add);
-            lines.add(new DiffLine.Actual(row.actual()));
-            guide(row, Token::actual, Change::actual).ifPresent(lines::add);
-        }
-
-        layout.caption().map(DiffLine.Caption::new).ifPresent(lines::add);
-
-        return lines;
+        return layout.parts(
+                row -> DiffLayout.withLine(
+                        Line.of(row.expected()),
+                        guide(row, Token::expected, Change::expected).orElse(null)
+                ),
+                row -> DiffLayout.withLine(
+                        Line.of(row.actual()),
+                        guide(row, Token::actual, Change::actual).orElse(null)
+                )
+        );
     }
 
     private static Token token(final Change change) {
@@ -77,7 +80,7 @@ final class GuideLineDiffFormatter implements DiffFormatter {
      * @return An {@link Optional} populated with the guideline if the string
      * has any changes on the row; an empty {@link Optional} otherwise.
      */
-    private static Optional<Guide> guide(
+    private static Optional<String> guide(
             final Row row,
             final Function<Token, String> text,
             final Function<Change, List<Segment>> segments
@@ -88,6 +91,13 @@ final class GuideLineDiffFormatter implements DiffFormatter {
         for (final Token token : row.tokens()) {
 
             final String tokenText = text.apply(token);
+
+            // When a change is split across rows, the shorter string runs out
+            // of text first, so there is nothing left to mark in it
+            if (tokenText.isEmpty()) {
+                continue;
+            }
+
             final String tokenMarks = token.change()
                     .map(change -> marks(segments.apply(change)))
                     .map(marks -> marks.substring(token.offset(), token.offset() + tokenText.length()))
@@ -102,7 +112,7 @@ final class GuideLineDiffFormatter implements DiffFormatter {
             return Optional.empty();
         }
         else {
-            return Optional.of(new DiffLine.Guide(stripped));
+            return Optional.of(stripped);
         }
     }
 
