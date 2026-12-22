@@ -84,6 +84,16 @@ final class CaptureLimits {
          */
         static final int MAX_EDITS = 1_000;
 
+        /**
+         * The maximum number of character comparisons made when finding the
+         * differences between two values. Values whose differences take more
+         * comparisons to find are marked as a single change, so that the time
+         * taken stays small even for very long values whose characters repeat
+         * (such as {@code abcabcabc...}), where many alignments match for long
+         * stretches.
+         */
+        static final int MAX_COMPARISONS = 20_000_000;
+
         private Diff() {
         }
     }

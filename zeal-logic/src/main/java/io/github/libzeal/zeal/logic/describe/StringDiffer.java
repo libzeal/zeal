@@ -287,8 +287,7 @@ final class StringDiffer {
 
         final List<Piece> whole = List.of(new Change(expectedMiddle, actualMiddle));
 
-        if (expectedMiddle.isEmpty() || actualMiddle.isEmpty()
-                || expectedMiddle.length() + actualMiddle.length() > CaptureLimits.MAX_LENGTH) {
+        if (expectedMiddle.isEmpty() || actualMiddle.isEmpty()) {
             return whole;
         }
 
@@ -313,17 +312,22 @@ final class StringDiffer {
      * that turn the expected text into the actual text.
      *
      * @return The pieces of the comparison, or {@code null} if the ranges
-     * differ by more than {@link CaptureLimits.Diff#MAX_EDITS} edits or by so
-     * many edits that the whole value would be marked anyway.
+     * differ by more than {@link CaptureLimits.Diff#MAX_EDITS} edits, by so
+     * many edits that the whole value would be marked anyway, or if finding
+     * the differences takes more than
+     * {@link CaptureLimits.Diff#MAX_COMPARISONS} comparisons.
      */
     private @Nullable List<Piece> myers(final Range expectedRange, final Range actualRange) {
 
         final int n = expectedRange.length();
         final int m = actualRange.length();
         final int maximumEdits = Math.min(Math.min(n + m, editsBeforeMostlyChanged()), CaptureLimits.Diff.MAX_EDITS);
-        final int offset = n + m + 1;
-        final int[] furthest = new int[2 * (n + m) + 3];
+        // Only the diagonals within the maximum number of edits are reached, so
+        // the memory used depends on that number rather than on the lengths
+        final int offset = maximumEdits + 1;
+        final int[] furthest = new int[2 * maximumEdits + 3];
         final List<int[]> trace = new ArrayList<>();
+        long comparisons = 0;
 
         for (int d = 0; d <= maximumEdits; d++) {
 
@@ -337,10 +341,17 @@ final class StringDiffer {
                         ? furthest[offset + k + 1]
                         : furthest[offset + k - 1] + 1;
                 int y = x - k;
+                final int snakeStart = x;
 
                 while (x < n && y < m && matches(expectedRange.start() + x, actualRange.start() + y)) {
                     x++;
                     y++;
+                }
+
+                comparisons += x - snakeStart + 1;
+
+                if (comparisons > CaptureLimits.Diff.MAX_COMPARISONS) {
+                    return null;
                 }
 
                 furthest[offset + k] = x;

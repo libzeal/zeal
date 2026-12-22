@@ -324,6 +324,36 @@ class DiffTest {
         assertTrue(stored < 200, pair.toString());
     }
 
+    @Test
+    void givenLongStringsWithChangesFarApart_whenBetween_thenOnlyChangesMarked() {
+
+        final String base = "Frodo Baggins of the Shire ".repeat(2_000);
+        final String changed = "Frodo Boggins" + base.substring(13, base.length() - 10) + "the Shirt ";
+
+        final Diff.Pair pair = Diff.between(base, changed);
+
+        assertEquals(2, changes(pair.expected()), pair.toString());
+        assertEquals(2, changes(pair.actual()), pair.toString());
+    }
+
+    @Test
+    void givenLongRepeatingStringsTakingTooManyComparisons_whenBetween_thenSingleChange() {
+
+        // Many alignments of a repeating string match for long stretches, so
+        // finding these scattered changes would take too many comparisons
+        final String base = "abc".repeat(333_334);
+        final StringBuilder changed = new StringBuilder(base);
+
+        for (int i = 0; i < 400; i++) {
+            changed.setCharAt(1_000 + i * 2_400, 'X');
+        }
+
+        final Diff.Pair pair = Diff.between(base, changed.toString());
+
+        assertEquals(1, changes(pair.expected()), pair.toString());
+        assertEquals(1, changes(pair.actual()), pair.toString());
+    }
+
     // ------------------------------------------------------------------------
     // Text and changes
     // ------------------------------------------------------------------------
@@ -494,6 +524,14 @@ class DiffTest {
         }
 
         return text.toString();
+    }
+
+    // The number of segments that mark a change
+    private static long changes(final Diff diff) {
+        return diff.segments()
+                .stream()
+                .filter(segment -> !(segment instanceof Same || segment instanceof Omitted))
+                .count();
     }
 
     private static String randomLetters(final long seed, final int length) {
