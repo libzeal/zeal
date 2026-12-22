@@ -67,7 +67,9 @@ public final class TextConfiguration {
      * width.
      *
      * @param maximumLineWidth
-     *         The maximum width of every line.
+     *         The maximum width of every line. A width greater than
+     *         {@link Block#MAXIMUM_WIDTH} is treated as
+     *         {@link Block#MAXIMUM_WIDTH}.
      *
      * @return The copy of this configuration.
      *
@@ -224,7 +226,9 @@ public final class TextConfiguration {
          * width.
          *
          * @param maximumValueWidth
-         *         The maximum width of a value.
+         *         The maximum width of a value. A width greater than
+         *         {@link Block#MAXIMUM_WIDTH} is treated as
+         *         {@link Block#MAXIMUM_WIDTH}.
          *
          * @return The copy of this configuration.
          *

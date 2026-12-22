@@ -90,7 +90,8 @@ public final class Line implements Block {
      *         The minimum width of the text, excluding the prefix and suffix.
      *         Text is never cut to fewer than 4 characters (a single character
      *         and the ellipsis), and a minimum width greater than
-     *         {@link Block#MAXIMUM_WIDTH} is treated as that width.
+     *         {@link Block#MAXIMUM_WIDTH} is treated as
+     *         {@link Block#MAXIMUM_WIDTH}.
      *
      * @return This line (fluent interface).
      */

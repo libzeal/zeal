@@ -20,15 +20,16 @@ public interface Block {
 
     /**
      * The narrowest width that blocks are rendered to: enough for one character
-     * and an ellipsis. A narrower width is treated as this width (see
-     * {@link #width(int)}).
+     * and an ellipsis. A width narrower than {@code MINIMUM_WIDTH} is treated as
+     * {@code MINIMUM_WIDTH} (see {@link #width(int)}).
      */
     int MINIMUM_WIDTH = 4;
 
     /**
-     * The widest width that blocks are rendered to. A wider width is treated as
-     * this width (see {@link #width(int)}), so that a very large width cannot
-     * cause a block to create very long lines, such as rules or padding.
+     * The widest width that blocks are rendered to. A width wider than
+     * {@code MAXIMUM_WIDTH} is treated as {@code MAXIMUM_WIDTH} (see
+     * {@link #width(int)}), so that a very large width cannot cause a block to
+     * create very long lines, such as rules or padding.
      */
     int MAXIMUM_WIDTH = 10_000;
 

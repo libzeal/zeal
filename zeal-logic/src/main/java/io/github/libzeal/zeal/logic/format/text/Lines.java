@@ -132,7 +132,8 @@ public final class Lines {
      *
      * @param count
      *         The number of blank lines. A count greater than
-     *         {@link #MAXIMUM_BLANK_LINES} is treated as that number.
+     *         {@link #MAXIMUM_BLANK_LINES} is treated as
+     *         {@link #MAXIMUM_BLANK_LINES}.
      *
      * @return The blank lines.
      *
@@ -229,7 +230,8 @@ public final class Lines {
      *
      * @param spaces
      *         The number of spaces. A number greater than
-     *         {@link Block#MAXIMUM_WIDTH} is treated as that number.
+     *         {@link Block#MAXIMUM_WIDTH} is treated as
+     *         {@link Block#MAXIMUM_WIDTH}.
      *
      * @return The indented lines.
      *
@@ -254,7 +256,8 @@ public final class Lines {
      *
      * @param width
      *         The width of the narrowest line in the result. A width greater
-     *         than {@link Block#MAXIMUM_WIDTH} is treated as that width.
+     *         than {@link Block#MAXIMUM_WIDTH} is treated as
+     *         {@link Block#MAXIMUM_WIDTH}.
      *
      * @return The padded lines.
      */

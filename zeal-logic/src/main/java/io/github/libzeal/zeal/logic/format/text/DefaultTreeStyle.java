@@ -60,8 +60,11 @@ public class DefaultTreeStyle implements TreeStyle {
 
     /**
      * Creates a style with the supplied settings. The deepest indentation is
-     * never wider than {@link Block#MAXIMUM_WIDTH}: an indent width or maximum
-     * indent depth that would make it wider is reduced.
+     * never wider than {@link Block#MAXIMUM_WIDTH}: an indent width greater
+     * than {@link Block#MAXIMUM_WIDTH} is treated as
+     * {@link Block#MAXIMUM_WIDTH}, and a maximum indent depth that would make
+     * the indentation wider is treated as the deepest depth whose indentation
+     * fits within {@link Block#MAXIMUM_WIDTH}.
      *
      * @param indentWidth
      *         The number of spaces that each level is indented by.

@@ -65,7 +65,8 @@ public interface Rule {
      * @param count
      *         The number of times to repeat the pattern. A rule is never wider
      *         than {@link Block#MAXIMUM_WIDTH}, so a count that would make it
-     *         wider is reduced.
+     *         wider is treated as the fewest repetitions that reach
+     *         {@link Block#MAXIMUM_WIDTH} (the heading cuts the rest).
      *
      * @return The rule.
      *
@@ -86,8 +87,9 @@ public interface Rule {
         // The pattern is checked when the rule is created, so an empty pattern
         // is counted as a single character here
         final int patternLength = Math.max(1, pattern.length());
-        final int mostNeeded = Block.MAXIMUM_WIDTH / patternLength + 1;
-        final int repeated = Math.min(count, mostNeeded);
+        // The fewest repetitions that reach the maximum width, rounded up
+        final int fewestToMaximum = (Block.MAXIMUM_WIDTH + patternLength - 1) / patternLength;
+        final int repeated = Math.min(count, fewestToMaximum);
 
         return of(pattern.repeat(repeated));
     }
