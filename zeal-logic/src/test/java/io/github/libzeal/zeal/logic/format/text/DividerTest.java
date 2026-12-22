@@ -9,12 +9,11 @@ class DividerTest {
     @Test
     void givenOnlyFirstLine_whenCreate_thenRemainingLinesAreSpaces() {
         assertEquals(new Divider(" : ", "   "), Divider.onlyFirstLine(" : "));
-        assertEquals(Lines.of(" : ", "   ", "   "), Divider.onlyFirstLine(" : ").lines(3));
     }
 
     @Test
     void givenEveryLine_whenCreate_thenRepeated() {
-        assertEquals(Lines.of(" | ", " | "), Divider.everyLine(" | ").lines(2));
+        assertEquals(new Divider(" | ", " | "), Divider.everyLine(" | "));
     }
 
     @Test
@@ -22,11 +21,6 @@ class DividerTest {
         assertEquals(new Divider("=>", "| "), new Divider("=>", "|"));
         assertEquals(new Divider("= ", "||"), new Divider("=", "||"));
         assertEquals(2, new Divider("=", "||").width());
-    }
-
-    @Test
-    void givenNoHeight_whenLines_thenEmpty() {
-        assertEquals(Lines.empty(), Divider.everyLine("|").lines(0));
     }
 
     @Test

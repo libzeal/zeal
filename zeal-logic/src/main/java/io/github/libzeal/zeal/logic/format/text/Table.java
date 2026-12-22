@@ -275,15 +275,17 @@ public final class Table implements Block {
     }
 
     /**
-     * A row of a {@link Table}.
+     * A row of a {@link Table}. A row is immutable, so it can be added to more
+     * than one table.
      */
     public static final class Row {
 
         private final List<Block> cells;
-        private @Nullable Divider divider = null;
+        private final @Nullable Divider divider;
 
-        private Row(final List<Block> cells) {
+        private Row(final List<Block> cells, final @Nullable Divider divider) {
             this.cells = cells;
+            this.divider = divider;
         }
 
         /**
@@ -325,7 +327,7 @@ public final class Table implements Block {
                         "A table row requires at least one cell");
             }
 
-            return new Row(List.of(cells));
+            return new Row(List.of(cells), null);
         }
 
         /**
@@ -350,24 +352,21 @@ public final class Table implements Block {
         }
 
         /**
-         * Sets the divider between the cells of this row, replacing the divider
-         * of the table. If the dividers of a table have different widths, the
-         * narrower ones are padded with spaces, so that the columns still line
-         * up.
+         * Creates a copy of this row with the supplied divider between its
+         * cells, replacing the divider of the table. If the dividers of a table
+         * have different widths, the narrower ones are padded with spaces, so
+         * that the columns still line up.
          *
          * @param divider
          *         The divider.
          *
-         * @return This row (fluent interface).
+         * @return A copy of this row with the supplied divider.
          *
          * @throws NullPointerException
          *         The supplied divider is {@code null}.
          */
         public Row dividedBy(final Divider divider) {
-
-            this.divider = requireNonNull(divider);
-
-            return this;
+            return new Row(cells, requireNonNull(divider));
         }
 
         private List<Lines> renderLeading(final int width) {

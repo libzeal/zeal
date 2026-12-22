@@ -1,9 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses
@@ -23,7 +19,8 @@ import java.util.List;
  *         it.
  * @param remainingLines
  *         The divider on every line after the first, including any spaces
- *         around it. The shorter of the two dividers is padded with spaces, so
+ *         around it. Both dividers are escaped (e.g., a tab becomes
+ *         {@code \t}), and the shorter of the two is padded with spaces, so
  *         that both have the same width.
  *
  * @author Justin Albano
@@ -85,19 +82,5 @@ public record Divider(String firstLine, String remainingLines) {
 
     int width() {
         return firstLine.length();
-    }
-
-    Lines lines(final int height) {
-
-        if (height == 0) {
-            return Lines.empty();
-        }
-
-        final List<String> lines = new ArrayList<>(height);
-
-        lines.add(firstLine);
-        lines.addAll(Collections.nCopies(height - 1, remainingLines));
-
-        return Lines.of(lines);
     }
 }

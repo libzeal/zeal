@@ -141,6 +141,10 @@ public interface TreeStyle {
 
     /**
      * Creates the indentation in front of the content of a line.
+     * <p>
+     * The indentation must depend only on the supplied depth: each time a tree
+     * is rendered, this method is called once for each depth, and the
+     * indentation is reused for every line at that depth.
      *
      * @param depth
      *         The depth of the line, where the root of the tree is at depth 0.
