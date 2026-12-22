@@ -109,7 +109,7 @@ class GuideLineDiffFormatterTest {
                         "Actual   : \"aaaa bbbb",
                         "           cccc...",
                         "           cccc...",
-                        "           (+14 characters, +1 diff)"
+                        "           (+15 characters, +1 diff)"
                 ),
                 lines
         );

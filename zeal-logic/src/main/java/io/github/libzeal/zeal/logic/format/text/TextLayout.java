@@ -265,7 +265,11 @@ final class TextLayout {
             final int end = lineEnd(escaped, start, width);
 
             lines.add(escaped.substring(start, end));
-            start = skipBreakingSpace(escaped, end);
+
+            // The end of the line stands in for the space at which it breaks,
+            // but only if another line follows; otherwise, the space is hidden
+            // like the rest of the text
+            start = lines.size() < maxLines ? skipBreakingSpace(escaped, end) : end;
         }
 
         if (lines.isEmpty()) {
@@ -330,7 +334,9 @@ final class TextLayout {
     }
 
     private static int skipBreakingSpace(final String text, final int end) {
-        return end < text.length() && text.charAt(end) == ' ' ? end + 1 : end;
+
+        // A space that ends the text is kept, since no line follows it
+        return end + 1 < text.length() && text.charAt(end) == ' ' ? end + 1 : end;
     }
 
     // ---- Items --------------------------------------------------------------
@@ -401,7 +407,8 @@ final class TextLayout {
 
         // An item that did not fit within the maximum number of lines ends
         // with an ellipsis, as text does
-        if (!remaining.isEmpty() && remaining.getFirst().hidden() == 0) {
+        if (!remaining.isEmpty() && remaining.getFirst() instanceof Flow.Token.Text continuation
+                && continuation.hidden() == 0) {
 
             final String shortened = cut(line, Math.min(line.length(), width - ELLIPSIS.length())).stripTrailing();
 

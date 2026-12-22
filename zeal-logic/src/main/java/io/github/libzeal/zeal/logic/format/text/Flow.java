@@ -1,6 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.*;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Places tokens onto lines of a maximum width, filling each line before
@@ -41,9 +44,35 @@ final class Flow {
             final int maximumLines,
             final Splitter splitter
     ) {
+        return lines(tokens, line -> width, maximumLines, splitter);
+    }
+
+    /**
+     * Places the supplied tokens onto lines, each with its own maximum width,
+     * such as a last line that leaves room for an ellipsis.
+     *
+     * @param tokens
+     *         The tokens, in order.
+     * @param widthOfLine
+     *         The maximum width of each line, given the index of the line. A
+     *         width less than 1 is treated as 1.
+     * @param maximumLines
+     *         The maximum number of lines.
+     * @param splitter
+     *         The splitter of tokens that are too wide for a line.
+     *
+     * @return The lines, along with the tokens that did not fit within the
+     * maximum number of lines.
+     */
+    static Result lines(
+            final List<? extends Token> tokens,
+            final IntUnaryOperator widthOfLine,
+            final int maximumLines,
+            final Splitter splitter
+    ) {
 
         final Iterator<? extends Token> iterator = tokens.iterator();
-        final Result result = lines(iterator, width, maximumLines, splitter);
+        final Result result = lines(iterator, widthOfLine, maximumLines, splitter);
         final List<Token> remaining = new ArrayList<>(result.remaining());
 
         iterator.forEachRemaining(remaining::add);
@@ -76,13 +105,43 @@ final class Flow {
             final int maximumLines,
             final Splitter splitter
     ) {
+        return lines(tokens, line -> width, maximumLines, splitter);
+    }
 
-        final int lineWidth = Math.max(1, width);
+    /**
+     * Places the tokens of the supplied iterator onto lines, each with its own
+     * maximum width, taking only as many tokens as the lines need.
+     *
+     * @param tokens
+     *         The iterator of the tokens, in order.
+     * @param widthOfLine
+     *         The maximum width of each line, given the index of the line. A
+     *         width less than 1 is treated as 1.
+     * @param maximumLines
+     *         The maximum number of lines.
+     * @param splitter
+     *         The splitter of tokens that are too wide for a line.
+     *
+     * @return The lines, along with the tokens that were taken from the
+     * iterator but did not fit within the maximum number of lines. The tokens
+     * that were never taken are left in the iterator.
+     */
+    static Result lines(
+            final Iterator<? extends Token> tokens,
+            final IntUnaryOperator widthOfLine,
+            final int maximumLines,
+            final Splitter splitter
+    ) {
+
         final Input input = new Input(tokens);
         final List<List<Token>> lines = new ArrayList<>();
 
         while (input.isNotEmpty() && lines.size() < maximumLines) {
-            lines.add(nextLine(input, lineWidth, splitter));
+
+            final List<Token> line = nextLine(input, Math.max(1, widthOfLine.applyAsInt(lines.size())), splitter);
+
+            lines.add(line);
+            endLine(line, input, lines.size() < maximumLines);
         }
 
         return new Result(lines, List.copyOf(input.taken));
@@ -91,47 +150,103 @@ final class Flow {
     private static List<Token> nextLine(final Input input, final int width, final Splitter splitter) {
 
         final List<Token> line = new ArrayList<>();
-        int used = 0;
+        final int[] used = new int[input.peekFirst().texts().size()];
         int lastBreak = -1;
 
         while (input.isNotEmpty()) {
 
             final Token token = input.peekFirst();
-            final int tokenWidth = token.width();
 
             if (token instanceof Token.Break) {
 
                 // A line never breaks before its first token, since the line
                 // would be empty
-                if (!line.isEmpty() && used <= width) {
+                if (!line.isEmpty() && fits(used, null, width)) {
                     lastBreak = line.size();
                 }
             }
-            else if (used + tokenWidth > width) {
+            else if (!fits(used, token, width)) {
                 return lastBreak >= 0 ?
                         breakAt(line, lastBreak, input) :
                         split(line, input, width, splitter);
             }
 
             line.add(input.removeFirst());
-            used += tokenWidth;
+            add(used, token);
         }
 
         // Breaks at the end can still make the line too wide, such as spaces
         // that end the text, in which case the line breaks as it would before
         // any other token that does not fit
-        return used > width && lastBreak >= 0 ? breakAt(line, lastBreak, input) : line;
+        return !fits(used, null, width) && lastBreak >= 0 ? breakAt(line, lastBreak, input) : line;
     }
 
-    // The line ends before the break, which is dropped, and whatever followed
-    // the break starts the next line
+    // Each track must fit within the width by itself, so a token that is wide
+    // in one track can share a line with one that is wide in another
+    private static boolean fits(final int[] used, final @Nullable Token token, final int width) {
+
+        for (int track = 0; track < used.length; track++) {
+
+            final int added = token == null ? 0 : token.texts().get(track).length();
+
+            if (used[track] + added > width) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static void add(final int[] used, final Token token) {
+        for (int track = 0; track < used.length; track++) {
+            used[track] += token.texts().get(track).length();
+        }
+    }
+
+    /**
+     * Handles the breaks between the supplied line and whatever follows it. If
+     * another line follows, the breaks are dropped, since the end of the line
+     * stands in for them. If the line is the last one allowed, the breaks did
+     * not fit, like the tokens that follow them, and are left with them.
+     * <p>
+     * The breaks at the end of all the tokens are kept, since no line follows
+     * them: those that fit stay on the line, and those that do not start the
+     * next line.
+     */
+    private static void endLine(final List<Token> line, final Input input, final boolean isNextLineAllowed) {
+
+        final List<Token> onLine = new ArrayList<>();
+        final List<Token> following = new ArrayList<>();
+
+        while (!line.isEmpty() && line.getLast() instanceof Token.Break) {
+            onLine.addFirst(line.removeLast());
+        }
+
+        while (input.isNotEmpty() && input.peekFirst() instanceof Token.Break) {
+            following.add(input.removeFirst());
+        }
+
+        if (!input.isNotEmpty()) {
+            line.addAll(onLine);
+            putBack(following, input);
+        }
+        else if (!isNextLineAllowed) {
+            putBack(following, input);
+            putBack(onLine, input);
+        }
+    }
+
+    private static void putBack(final List<Token> tokens, final Input input) {
+        for (int i = tokens.size() - 1; i >= 0; i--) {
+            input.addFirst(tokens.get(i));
+        }
+    }
+
+    // The line ends before the break, and the break and whatever followed it
+    // are left for the next line
     private static List<Token> breakAt(final List<Token> line, final int index, final Input input) {
 
-        final List<Token> following = line.subList(index + 1, line.size());
-
-        for (int i = following.size() - 1; i >= 0; i--) {
-            input.addFirst(following.get(i));
-        }
+        putBack(line.subList(index, line.size()), input);
 
         return new ArrayList<>(line.subList(0, index));
     }
@@ -146,13 +261,10 @@ final class Flow {
         line.add(input.removeFirst());
 
         final Split split = splitter.split(line, width);
-        final List<Token> tail = split.tail();
 
-        for (int i = tail.size() - 1; i >= 0; i--) {
-            input.addFirst(tail.get(i));
-        }
+        putBack(split.tail(), input);
 
-        return split.head();
+        return new ArrayList<>(split.head());
     }
 
     // The tokens still to be placed: those taken back from a line, followed by

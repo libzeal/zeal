@@ -19,7 +19,7 @@ class ParagraphTest {
     @Test
     void givenMaximumLines_whenRender_thenRestCounted() {
         assertEquals(
-                Lines.of("All we have to decide is what to", "do with the time that is give...", "(+6 characters)"),
+                Lines.of("All we have to decide is what to", "do with the time that is give...", "(+7 characters)"),
                 Paragraph.of(TEXT).maximumLines(2).render(32)
         );
     }

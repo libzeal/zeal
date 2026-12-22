@@ -50,29 +50,40 @@ class FlowTest {
     }
 
     @Test
-    void givenBreaksAtEndThatDoNotFit_whenLines_thenBrokenAtLastBreakThatFits() {
+    void givenBreaksAtEndThatDoNotFit_whenLines_thenNextLineStartsWithThem() {
         assertEquals(
-                List.of("Sam"),
+                List.of("Sam", " "),
                 lines(Flow.lines(List.of(Token.Text.of("Sam"), SPACE), 3, 5, AT_WIDTH))
         );
     }
 
     @Test
-    void givenMoreLinesThanMaximum_whenLines_thenRemainingTokensReturned() {
+    void givenMoreLinesThanMaximum_whenLines_thenRemainingTokensReturnedWithBreakBeforeThem() {
 
         final Flow.Result result = Flow.lines(words("Frodo", "Sam", "Merry"), 5, 2, AT_WIDTH);
 
         assertEquals(List.of("Frodo", "Sam"), lines(result));
-        assertEquals(List.of(Token.Text.of("Merry")), result.remaining());
+        assertEquals(List.of(SPACE, Token.Text.of("Merry")), result.remaining());
     }
 
     @Test
-    void givenSeveralTracks_whenLines_thenWidestTextDecidesWidth() {
+    void givenSeveralTracks_whenLines_thenEachTrackFitsByItself() {
 
-        final Token wander = new Token.Text(List.of("wander", "wonder!"), 6);
+        final Token removed = new Token.Text(List.of("Sam", ""), 3);
+        final Token added = new Token.Text(List.of("", "Rosie"), 5);
 
-        assertEquals(7, wander.width());
-        assertEquals(2, Flow.lines(List.of(wander, SPACE, wander), 10, 5, AT_WIDTH).lines().size());
+        assertEquals(1, Flow.lines(List.of(removed, added), 5, 5, AT_WIDTH).lines().size());
+        final Token space = new Token.Break(List.of(" ", " "), 1);
+
+        assertEquals(2, Flow.lines(List.of(removed, added, space, removed), 5, 5, AT_WIDTH).lines().size());
+    }
+
+    @Test
+    void givenWidthOfEachLine_whenLines_thenEachLineFitsItsWidth() {
+        assertEquals(
+                List.of("Not all", "those", "who", "wander"),
+                lines(Flow.lines(words("Not", "all", "those", "who", "wander"), line -> line == 0 ? 9 : 6, 5, AT_WIDTH))
+        );
     }
 
     @Test
