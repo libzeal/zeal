@@ -19,11 +19,6 @@ import static java.util.Objects.requireNonNull;
  */
 public final class Paragraph implements Block {
 
-    /**
-     * The narrowest line that shows something other than the ellipsis.
-     */
-    private static final int NARROWEST = TextLayout.ELLIPSIS.length() + 1;
-
     private final String text;
     private int maximumLines = Integer.MAX_VALUE;
 
@@ -77,7 +72,7 @@ public final class Paragraph implements Block {
 
         final TextLayout.Wrapped wrapped = TextLayout.wrap(
                 text,
-                Math.max(NARROWEST, width),
+                width,
                 maximumLines
         );
         

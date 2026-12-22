@@ -3,8 +3,10 @@ package io.github.libzeal.zeal.logic.describe;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
+import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.StringJoiner;
 import java.util.function.Function;
@@ -157,7 +159,7 @@ public final class Inline {
     private static String value(final @Nullable Object o, final int depth) {
 
         if (depth >= CaptureLimits.MAX_DEPTH) {
-            return Description.Text.of(o).text();
+            return counted(o);
         }
 
         return switch (o) {
@@ -192,6 +194,19 @@ public final class Inline {
      *
      * @return The abbreviated elements (as a string).
      */
+    // A collection, map, or array at the maximum depth is shown without any of
+    // its elements, only counting them, since its string representation may
+    // hold every element, however many there are
+    private static String counted(final @Nullable Object o) {
+        return switch (o) {
+            case Collection<?> c -> join(Collections.emptyIterator(), c.size(), CaptureLimits.MAX_DEPTH);
+            case java.util.Map<?, ?> m -> join(Collections.emptyIterator(), m.size(), "{", "}", String::valueOf);
+            case Object a when a.getClass().isArray() ->
+                    join(Collections.emptyIterator(), Array.getLength(a), CaptureLimits.MAX_DEPTH);
+            case null, default -> Description.Text.of(o).text();
+        };
+    }
+
     private static String array(final int length, final IntFunction<?> elementAt, final int depth) {
 
         final Iterator<?> elements = IntStream.range(0, length)
@@ -271,9 +286,17 @@ public final class Inline {
         final StringJoiner joiner = new StringJoiner(SEPARATOR, open, close);
 
         int included = 0;
+        int length = 0;
 
-        while (included < CaptureLimits.MAX_ELEMENTS && elements.hasNext()) {
-            joiner.add(describe.apply(elements.next()));
+        // Elements are only described until the text is as long as it can be,
+        // so that each level of a nested value describes a bounded number of
+        // characters
+        while (included < CaptureLimits.MAX_ELEMENTS && length < CaptureLimits.MAX_LENGTH && elements.hasNext()) {
+
+            final String element = describe.apply(elements.next());
+
+            joiner.add(element);
+            length += element.length() + SEPARATOR.length();
             included++;
         }
 

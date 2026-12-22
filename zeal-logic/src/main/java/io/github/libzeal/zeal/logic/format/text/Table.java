@@ -129,7 +129,9 @@ public final class Table implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final int requestedWidth) {
+
+        final int width = Block.width(requestedWidth);
 
         // Every cell but the last in each row is rendered first, since the
         // widths of the columns depend on them

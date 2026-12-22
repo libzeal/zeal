@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
+import io.github.libzeal.zeal.logic.util.Counts;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -510,12 +511,12 @@ final class DiffLayout {
         int hiddenDiffs = 0;
 
         for (final Piece piece : pieces.subList(0, firstHidden)) {
-            hiddenCharacters += piece.actualOmitted();
+            hiddenCharacters = Counts.sum(hiddenCharacters, piece.actualOmitted());
         }
 
         for (final Piece piece : pieces.subList(firstHidden, pieces.size())) {
 
-            hiddenCharacters += piece.actualCharacters();
+            hiddenCharacters = Counts.sum(hiddenCharacters, piece.actualCharacters());
 
             if (piece.isChange()) {
                 hiddenDiffs++;

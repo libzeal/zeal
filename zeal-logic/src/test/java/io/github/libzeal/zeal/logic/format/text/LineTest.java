@@ -38,4 +38,17 @@ class LineTest {
             assertEquals(Lines.of("a..."), Line.of("abcdef").render(width));
         }
     }
+
+    @Test
+    void givenVeryLargeWidth_whenRender_thenTextShownWhole() {
+        assertEquals(Lines.of("abcdef"), Line.of("abcdef").render(Integer.MAX_VALUE));
+    }
+
+    @Test
+    void givenVeryLargeMinimumWidth_whenRender_thenTextCutToMaximumWidth() {
+
+        final String text = "a".repeat(Block.MAXIMUM_WIDTH + 10);
+
+        assertEquals(Block.MAXIMUM_WIDTH, Line.of(text).minimumWidth(Integer.MAX_VALUE).render(10).width());
+    }
 }

@@ -105,7 +105,7 @@ public final class Heading implements Block {
             return Lines.empty();
         }
 
-        final int available = Math.max(1, width);
+        final int available = Block.width(width);
         final String text = TextLayout.escape(rule.render(titleWidth, available));
 
         // The title may be wider than a very narrow width, in which case the

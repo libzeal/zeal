@@ -4,9 +4,13 @@ import io.github.libzeal.zeal.logic.describe.Description.Sequence;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.junit.jupiter.api.Test;
 
+import java.util.AbstractCollection;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -235,7 +239,7 @@ class DescriptionTest {
     }
 
     @Test
-    void givenNestingBeyondMaximumDepth_whenOf_thenDeepestDescribedAsText() {
+    void givenNestingBeyondMaximumDepth_whenOf_thenDeepestOnlyCounted() {
 
         final Object nested = List.of(List.of(List.of(List.of(1))));
 
@@ -243,7 +247,7 @@ class DescriptionTest {
         final Description.Sequence second = (Description.Sequence) first.elements().getFirst();
         final Description.Sequence third = (Description.Sequence) second.elements().getFirst();
 
-        assertEquals(new Text("[1]", 0), third.elements().getFirst());
+        assertEquals(new Sequence(List.of(), 1), third.elements().getFirst());
     }
 
     @Test
@@ -291,5 +295,50 @@ class DescriptionTest {
         assertEquals(10_000, description.text().length());
         assertTrue(description.text().endsWith("a..."));
         assertEquals(20_000 - 9_997, description.omitted());
+    }
+
+    @Test
+    void givenLongText_whenOf_thenOnlyStartCapturedAndPlainTextEndsWithEllipsis() {
+
+        final Text description = Text.of("a".repeat(20_000));
+
+        assertEquals("a".repeat(CaptureLimits.MAX_LENGTH - 3), description.captured());
+        assertEquals(20_000 - CaptureLimits.MAX_LENGTH + 3, description.omitted());
+        assertEquals(description.captured() + "...", description.text());
+    }
+
+    @Test
+    void givenHugeCollectionsMapsAndArraysAtMaximumDepth_whenOf_thenOnlyCounted() {
+
+        final Object nested = List.of(List.of(List.of(new HugeCollection(), Map.of(1, 2), new int[3], List.of())));
+
+        final Sequence first = (Sequence) Description.of(nested);
+        final Sequence second = (Sequence) first.elements().getFirst();
+        final Sequence third = (Sequence) second.elements().getFirst();
+
+        assertEquals("[[[[...] (+2147483647 more), {...} (+1 more), [...] (+3 more), []]]]", first.text());
+        assertEquals(new Sequence(List.of(), Integer.MAX_VALUE), third.elements().getFirst());
+    }
+
+    /**
+     * A collection that reports holding as many elements as possible, without
+     * holding any, and fails if its string representation is used.
+     */
+    static final class HugeCollection extends AbstractCollection<Object> {
+
+        @Override
+        public Iterator<Object> iterator() {
+            return Collections.emptyIterator();
+        }
+
+        @Override
+        public int size() {
+            return Integer.MAX_VALUE;
+        }
+
+        @Override
+        public String toString() {
+            throw new AssertionError("The string representation was used");
+        }
     }
 }

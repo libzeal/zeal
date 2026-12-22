@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.describe;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
+import java.lang.reflect.Array;
 import java.util.*;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
@@ -55,9 +56,10 @@ public sealed interface Description
 
     /**
      * Describes a value at the supplied depth within a described value (see
-     * {@link #of(Object)}). Values nested at or below the maximum depth are
-     * described using their own string representations, so that deeply nested
-     * (or recursive) structures stay bounded.
+     * {@link #of(Object)}). Collections, maps, and arrays nested at or below
+     * the maximum depth are described only by their number of elements (see
+     * {@link #counted(Object)}), so that deeply nested (or recursive)
+     * structures stay bounded.
      *
      * @param value
      *         The value to describe.
@@ -69,7 +71,7 @@ public sealed interface Description
     private static Description of(final @Nullable Object value, final int depth) {
 
         if (depth >= CaptureLimits.MAX_DEPTH) {
-            return Text.of(value);
+            return counted(value);
         }
 
         return switch (value) {
@@ -85,6 +87,28 @@ public sealed interface Description
             case byte[] a -> array(a.length, i -> a[i], depth);
             case char[] a -> array(a.length, i -> a[i], depth);
             case boolean[] a -> array(a.length, i -> a[i], depth);
+            case null, default -> Text.of(value);
+        };
+    }
+
+    /**
+     * Describes a value nested at the maximum depth. A collection, map, or
+     * array is described without any of its elements, only counting them (such
+     * as {@code [...] (+3 more)}), since its string representation may hold
+     * every element, however many there are. Any other value is described using
+     * its own string representation.
+     *
+     * @param value
+     *         The value to describe.
+     *
+     * @return The description of the value.
+     */
+    private static Description counted(final @Nullable Object value) {
+        return switch (value) {
+            case Collection<?> c -> new Sequence(List.of(), c.size());
+            case java.util.Map<?, ?> m -> new Map(List.of(), m.size());
+            case Object a when a.getClass().isArray() ->
+                    new Sequence(List.of(), Array.getLength(a));
             case null, default -> Text.of(value);
         };
     }
@@ -139,23 +163,25 @@ public sealed interface Description
 
     /**
      * A textual description of a value, such as the string representation of an
-     * object. If the value was abnormally large when it was captured, the text
-     * is cut short, ending with an ellipsis, and the number of characters left
-     * out is recorded, so that formatters can report it.
+     * object. If the value was abnormally large when it was captured, only the
+     * start of its text is captured, and the number of characters left out is
+     * recorded, so that formatters can report it.
      *
-     * @param text
-     *         The captured text.
+     * @param captured
+     *         The captured text, which is the start of the text if characters
+     *         were left out.
      * @param omitted
      *         The number of characters left out of the text when it was
      *         captured ({@code 0} if the text is complete).
      */
-    record Text(String text, int omitted) implements Description {
+    record Text(String captured, int omitted) implements Description {
 
         /**
          * Creates a textual description.
          *
-         * @param text
-         *         The captured text.
+         * @param captured
+         *         The captured text, which is the start of the text if
+         *         characters were left out.
          * @param omitted
          *         The number of characters left out of the text when it was
          *         captured ({@code 0} if the text is complete).
@@ -167,7 +193,7 @@ public sealed interface Description
          */
         public Text {
 
-            requireNonNull(text);
+            requireNonNull(captured);
 
             if (omitted < 0) {
                 throw new IllegalArgumentException(
@@ -184,9 +210,8 @@ public sealed interface Description
          * by element (see {@link of(Object)}).
          * <p>
          * If the string representation is longer than the limits defined in
-         * {@link CaptureLimits}, it is truncated and an ellipsis is appended to
-         * the end. The number of truncated characters is recorded in
-         * {@link Text#omitted()}.
+         * {@link CaptureLimits}, only its start is captured, and the number of
+         * characters left out is recorded in {@link Text#omitted()}.
          *
          * @param value
          *         The value to describe.
@@ -201,11 +226,23 @@ public sealed interface Description
                 return new Text(text, 0);
             }
 
+            // The captured text is cut short enough to be followed by an
+            // ellipsis in its plain-text form
             final int end = CaptureLimits.MAX_LENGTH - Truncation.ELLIPSIS.length();
             final String kept = Truncation.cut(text, end);
-            final int omitted = text.length() - kept.length();
 
-            return new Text(kept + Truncation.ELLIPSIS, omitted);
+            return new Text(kept, text.length() - kept.length());
+        }
+
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The plain-text form is the captured text, followed by an ellipsis if
+         * any characters were left out.
+         */
+        @Override
+        public String text() {
+            return omitted == 0 ? captured : captured + Truncation.ELLIPSIS;
         }
 
         private static String stringOf(final @Nullable Object value) {

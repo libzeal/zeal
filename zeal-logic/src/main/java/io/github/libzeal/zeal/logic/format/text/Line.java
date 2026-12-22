@@ -21,15 +21,10 @@ import static java.util.Objects.requireNonNull;
  */
 public final class Line implements Block {
 
-    /**
-     * The narrowest text that shows something other than the ellipsis.
-     */
-    private static final int NARROWEST = TextLayout.ELLIPSIS.length() + 1;
-
     private final String text;
     private Escaped prefix = Escaped.empty();
     private Escaped suffix = Escaped.empty();
-    private int minimumWidth = NARROWEST;
+    private int minimumWidth = Block.MINIMUM_WIDTH;
 
     private Line(final String text) {
         this.text = requireNonNull(text);
@@ -94,13 +89,14 @@ public final class Line implements Block {
      * @param minimumWidth
      *         The minimum width of the text, excluding the prefix and suffix.
      *         Text is never cut to fewer than 4 characters (a single character
-     *         and the ellipsis).
+     *         and the ellipsis), and a minimum width greater than
+     *         {@link Block#MAXIMUM_WIDTH} is treated as that width.
      *
      * @return This line (fluent interface).
      */
     public Line minimumWidth(final int minimumWidth) {
 
-        this.minimumWidth = Math.max(NARROWEST, minimumWidth);
+        this.minimumWidth = Math.clamp(minimumWidth, Block.MINIMUM_WIDTH, Block.MAXIMUM_WIDTH);
 
         return this;
     }
@@ -108,7 +104,9 @@ public final class Line implements Block {
     @Override
     public Lines render(final int width) {
 
-        final int textWidth = Math.max(minimumWidth, width - prefix.length() - suffix.length());
+        final int available = Block.width(width);
+        final int leftForText = available - prefix.length() - suffix.length();
+        final int textWidth = Math.max(minimumWidth, leftForText);
 
         return Lines.of(Escaped.join(prefix, TextLayout.fit(text, textWidth), suffix));
     }

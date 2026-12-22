@@ -40,4 +40,15 @@ class SectionTest {
         assertThrows(IllegalArgumentException.class, () -> section.spaceAbove(-1));
         assertThrows(IllegalArgumentException.class, () -> section.spaceBelow(-1));
     }
+
+    @Test
+    void givenVeryLargeSpace_whenRender_thenAtMostMaximumBlankLines() {
+
+        final Lines lines = Section.of(Line.of("a"))
+                .spaceAbove(Integer.MAX_VALUE)
+                .spaceBelow(Integer.MAX_VALUE)
+                .render(80);
+
+        assertEquals(2 * Lines.MAXIMUM_BLANK_LINES + 1, lines.height());
+    }
 }

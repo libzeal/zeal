@@ -90,7 +90,8 @@ public final class Section implements Block {
      * there is no heading.
      *
      * @param lines
-     *         The number of blank lines.
+     *         The number of blank lines. At most
+     *         {@link Lines#MAXIMUM_BLANK_LINES} blank lines are shown.
      *
      * @return This section (fluent interface).
      *
@@ -108,7 +109,8 @@ public final class Section implements Block {
      * Sets the number of blank lines below the content.
      *
      * @param lines
-     *         The number of blank lines.
+     *         The number of blank lines. At most
+     *         {@link Lines#MAXIMUM_BLANK_LINES} blank lines are shown.
      *
      * @return This section (fluent interface).
      *

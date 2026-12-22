@@ -2,7 +2,9 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 
+import java.util.AbstractList;
 import java.util.List;
+import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;
 
@@ -26,8 +28,6 @@ import static java.util.Objects.requireNonNull;
  * @since 0.5.0
  */
 public final class DescribedValue implements Block {
-
-    private static final int NARROWEST = TextLayout.ELLIPSIS.length() + 1;
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -80,27 +80,20 @@ public final class DescribedValue implements Block {
     @Override
     public Lines render(final int width) {
 
-        final int available = Math.max(NARROWEST, width);
+        final int available = Block.width(width);
 
         return switch (description) {
-            case final Description.Text text -> {
-
-                final TextLayout.Wrapped wrapped = TextLayout.wrap(text.text(), available, maximumLines);
-
-                yield new TextLayout.Wrapped(
-                        wrapped.lines(),
-                        wrapped.hiddenCharacters() + text.omitted()
-                ).linesWithCaption();
-            }
+            case final Description.Text text ->
+                    TextLayout.wrap(text.captured(), available, maximumLines, text.omitted()).linesWithCaption();
             case final Description.Sequence sequence -> items(
-                    sequence.elements().stream().map(Description::text).toList(),
+                    texts(sequence.elements(), Description::text),
                     "[",
                     "]",
                     sequence.omitted(),
                     available
             );
             case final Description.Map map -> items(
-                    map.entries().stream().map(Description.Map.Entry::text).toList(),
+                    texts(map.entries(), Description.Map.Entry::text),
                     "{",
                     "}",
                     map.omitted(),
@@ -108,6 +101,23 @@ public final class DescribedValue implements Block {
             );
             case final Description.Diff diff ->
                     TextLayout.wrap(diff.text(), available, maximumLines).linesWithCaption();
+        };
+    }
+
+    // The text of each item is obtained only when the lines need it, since most
+    // items of a long sequence or map are not shown
+    private static <T> List<String> texts(final List<T> items, final Function<? super T, String> text) {
+        return new AbstractList<>() {
+
+            @Override
+            public String get(final int index) {
+                return text.apply(items.get(index));
+            }
+
+            @Override
+            public int size() {
+                return items.size();
+            }
         };
     }
 

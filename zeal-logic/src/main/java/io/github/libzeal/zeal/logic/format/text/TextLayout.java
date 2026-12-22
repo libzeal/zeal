@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
+import io.github.libzeal.zeal.logic.util.Counts;
 import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
@@ -184,15 +185,17 @@ final class TextLayout {
      */
     static Escaped fit(final String text, final int width) {
 
+        final int available = Block.width(width);
+
         // Only as much of the text is escaped as can be shown, so that long
         // text is not escaped in full only to be cut
-        final String escaped = Escaper.escapeStart(text, width);
+        final String escaped = Escaper.escapeStart(text, available);
 
-        if (escaped.length() <= width) {
+        if (escaped.length() <= available) {
             return Escaped.trusted(escaped);
         }
 
-        return Escaped.trusted(cut(escaped, width - ELLIPSIS.length()).stripTrailing() + ELLIPSIS);
+        return Escaped.trusted(cut(escaped, available - ELLIPSIS.length()).stripTrailing() + ELLIPSIS);
     }
 
     /**
@@ -254,12 +257,38 @@ final class TextLayout {
      * @see Wrapped#hiddenCharacters()
      */
     static Wrapped wrap(final String text, final int width, final int maxLines) {
+        return wrap(text, width, maxLines, 0);
+    }
+
+    /**
+     * Wraps the supplied text (see {@link #wrap(String, int, int)}), which is
+     * the start of a longer text: the supplied number of characters, which
+     * follow the text, were left out before it was wrapped. If any characters
+     * were left out, the last line ends with an ellipsis, even if the whole of
+     * the supplied text is shown, and the characters left out are counted as
+     * hidden.
+     *
+     * @param text
+     *         The text to wrap.
+     * @param width
+     *         The maximum width of each line.
+     * @param maxLines
+     *         The maximum number of lines.
+     * @param omitted
+     *         The number of characters that follow the text, which were left
+     *         out before it was wrapped.
+     *
+     * @return The wrapped text.
+     */
+    static Wrapped wrap(final String text, final int width, final int maxLines, final int omitted) {
+
+        final int available = Block.width(width);
 
         // The lines reach at most their widths and the spaces at which they
         // break, along with an ellipsis and the space before it
-        final long reach = (long) maxLines * (Math.max(1, width) + 1) + ELLIPSIS.length() + 2;
+        final long reach = (long) maxLines * (available + 1) + ELLIPSIS.length() + 2;
         final EscapedText source = new EscapedText(text, (int) Math.min(Integer.MAX_VALUE / 2, reach));
-        final Flow.Result flowed = Flow.lines(source, width, maxLines);
+        final Flow.Result flowed = Flow.lines(source, available, maxLines);
         final List<String> lines = new ArrayList<>(Math.max(1, flowed.count()));
 
         for (int i = 0; i < flowed.count(); i++) {
@@ -270,7 +299,7 @@ final class TextLayout {
             lines.add("");
         }
 
-        if (source.isEnd(flowed.remaining())) {
+        if (omitted == 0 && source.isEnd(flowed.remaining())) {
             return new Wrapped(lines, 0);
         }
 
@@ -279,15 +308,17 @@ final class TextLayout {
         // including a space dropped before a line that is left with only the
         // ellipsis.
         final int last = lines.size() - 1;
-        final String shortened = cut(lines.getLast(), Math.min(lines.getLast().length(), width - ELLIPSIS.length()))
-                .stripTrailing();
+        final String lastLine = lines.getLast();
+        final int beforeEllipsis = available - ELLIPSIS.length();
+        final int kept = Math.min(lastLine.length(), beforeEllipsis);
+        final String shortened = cut(lastLine, kept).stripTrailing();
         final int shownEnd = !shortened.isEmpty() ? flowed.start(last) + shortened.length() :
                 last > 0 ? flowed.end(last - 1) :
                 0;
 
         lines.set(last, shortened + ELLIPSIS);
 
-        return new Wrapped(lines, source.length() - shownEnd);
+        return new Wrapped(lines, Counts.sum(source.length() - shownEnd, omitted));
     }
 
     /**
@@ -414,8 +445,10 @@ final class TextLayout {
             final int maxLines
     ) {
 
+        final int available = Block.width(width);
+
         final ItemText source = new ItemText(pieces(items, open, close, omitted));
-        final Flow.Result flowed = Flow.lines(source, width, Math.max(1, maxLines));
+        final Flow.Result flowed = Flow.lines(source, available, Math.max(1, maxLines));
         final int lastLine = flowed.count() - 1;
         final List<String> lines = new ArrayList<>(flowed.count());
 
@@ -431,11 +464,13 @@ final class TextLayout {
         // with an ellipsis, as text does
         if (source.isWithinPiece(remaining)) {
 
-            final String shortened = cut(line, Math.min(line.length(), width - ELLIPSIS.length())).stripTrailing();
+            final int beforeEllipsis = available - ELLIPSIS.length();
+            final int kept = Math.min(line.length(), beforeEllipsis);
+            final String shortened = cut(line, kept).stripTrailing();
 
             lines.add(shortened + ELLIPSIS);
 
-            return new WrappedItems(lines, items.size() - shownItems + omitted);
+            return new WrappedItems(lines, Counts.sum(items.size() - shownItems, omitted));
         }
 
         // The last line ends with an ellipsis and the closing bracket, so that
@@ -447,23 +482,23 @@ final class TextLayout {
             final int lastPieceStart = source.lastPieceStart(flowed.start(lastLine), flowed.end(lastLine));
             int shown = shownItems;
 
-            if (line.length() + ending.length() > width && lastPieceStart > 0) {
+            if (line.length() + ending.length() > available && lastPieceStart > 0) {
                 line = line.substring(0, lastPieceStart - 1);
                 shown--;
             }
 
-            line = line.length() + ending.length() <= width ?
+            line = line.length() + ending.length() <= available ?
                     line + ending :
-                    cut(line, width - ELLIPSIS.length() - close.length()).stripTrailing() + ELLIPSIS + close;
+                    cut(line, available - ELLIPSIS.length() - close.length()).stripTrailing() + ELLIPSIS + close;
 
             lines.add(line);
 
-            return new WrappedItems(lines, items.size() - shown + omitted);
+            return new WrappedItems(lines, Counts.sum(items.size() - shown, omitted));
         }
 
         lines.add(line);
 
-        return new WrappedItems(lines, items.size() - shownItems + omitted);
+        return new WrappedItems(lines, Counts.sum(items.size() - shownItems, omitted));
     }
 
     /**

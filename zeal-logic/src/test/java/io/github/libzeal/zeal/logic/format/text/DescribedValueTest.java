@@ -23,7 +23,7 @@ class DescribedValueTest {
     @Test
     void givenTextWithOmittedCharacters_whenRender_thenOmittedCharactersCounted() {
         assertEquals(
-                Lines.of("Not all", "(+7 characters)"),
+                Lines.of("Not all...", "(+7 characters)"),
                 DescribedValue.of(new Description.Text("Not all", 7)).render(20)
         );
     }
@@ -71,5 +71,41 @@ class DescribedValueTest {
         final DescribedValue value = DescribedValue.of(HOBBITS);
 
         assertThrows(IllegalArgumentException.class, () -> value.maximumLines(0));
+    }
+
+    @Test
+    void givenLongCapturedText_whenRender_thenOnlyCharactersOfValueCountedAsHidden() {
+
+        final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).maximumLines(1).render(20);
+
+        assertEquals(Lines.of("a".repeat(17) + "...", "(+19983 characters)"), lines);
+    }
+
+    @Test
+    void givenLongCapturedTextShownWhole_whenRender_thenEndsWithEllipsis() {
+
+        final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).render(Integer.MAX_VALUE);
+
+        assertEquals(Lines.of("a".repeat(9_997) + "...", "(+10003 characters)"), lines);
+    }
+
+    @Test
+    void givenMaximumOmittedCharacters_whenRender_thenCountNeverNegative() {
+
+        final Lines lines = DescribedValue.of(new Description.Text("Frodo Baggins", Integer.MAX_VALUE))
+                .maximumLines(1)
+                .render(8);
+
+        assertEquals(Lines.of("Frodo...", "(+" + Integer.MAX_VALUE + " characters)"), lines);
+    }
+
+    @Test
+    void givenMaximumOmittedElements_whenRender_thenCountNeverNegative() {
+
+        final Lines lines = DescribedValue.of(new Description.Sequence(List.of(Description.of("Frodo"), Description.of("Sam")), Integer.MAX_VALUE))
+                .maximumLines(1)
+                .render(12);
+
+        assertEquals(Lines.of("[Frodo, ...]", "(+" + Integer.MAX_VALUE + " more)"), lines);
     }
 }

@@ -101,7 +101,7 @@ public final class Summary implements Block {
      */
     @Override
     public Lines render(final int width) {
-        return Lines.of(line(width));
+        return Lines.of(line(Block.width(width)));
     }
 
     private Escaped line(final int width) {

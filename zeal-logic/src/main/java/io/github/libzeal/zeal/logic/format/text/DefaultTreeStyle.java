@@ -59,7 +59,9 @@ public class DefaultTreeStyle implements TreeStyle {
     }
 
     /**
-     * Creates a style with the supplied settings.
+     * Creates a style with the supplied settings. The deepest indentation is
+     * never wider than {@link Block#MAXIMUM_WIDTH}: an indent width or maximum
+     * indent depth that would make it wider is reduced.
      *
      * @param indentWidth
      *         The number of spaces that each level is indented by.
@@ -80,8 +82,14 @@ public class DefaultTreeStyle implements TreeStyle {
                             + indentWidth + " and " + maximumIndentDepth);
         }
 
-        this.indent = " ".repeat(indentWidth);
-        this.maximumIndentDepth = maximumIndentDepth;
+        final int width = Math.min(indentWidth, Block.MAXIMUM_WIDTH);
+
+        // An indent width of 0 never grows, so any depth fits
+        final int widthOfLevel = Math.max(1, width);
+        final int deepestWithinMaximumWidth = Block.MAXIMUM_WIDTH / widthOfLevel;
+
+        this.indent = " ".repeat(width);
+        this.maximumIndentDepth = Math.min(maximumIndentDepth, deepestWithinMaximumWidth);
         this.minimumNameWidth = minimumNameWidth;
     }
 

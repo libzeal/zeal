@@ -77,6 +77,21 @@ class FlowTest {
         assertEquals(List.of("S", "a", "m"), lines("Sam", Flow.lines(source, 1, 5)));
     }
 
+    @Test
+    void givenContentWiderThanEveryLine_whenLines_thenEachLineHoldsOnePosition() {
+
+        // Nothing fits within the width, such as a character that is wider than
+        // the line and cannot be split
+        final Words source = new Words("Sam ") {
+            @Override
+            public int fitEnd(final int start, final int width) {
+                return start;
+            }
+        };
+
+        assertEquals(List.of("S", "a", "m", " "), lines("Sam ", Flow.lines(source, 1, 5)));
+    }
+
     private static List<String> lines(final String text, final int width, final int maximumLines) {
         return lines(text, Flow.lines(new Words(text), width, maximumLines));
     }

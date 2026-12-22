@@ -69,7 +69,11 @@ final class Flow {
 
         while (!source.isEnd(start) && result.count < maximumLines) {
 
-            final int limit = source.fitEnd(start, Math.max(1, widthOfLine.applyAsInt(result.count)));
+            // Every line holds at least one unit of the content, even if that
+            // unit is wider than the line
+            final int width = Math.max(1, widthOfLine.applyAsInt(result.count));
+            final int fitEnd = source.fitEnd(start, width);
+            final int limit = Math.max(start + 1, fitEnd);
 
             // The rest of the content fits on the line
             if (source.isEnd(limit)) {
@@ -79,11 +83,24 @@ final class Flow {
             }
 
             final int lastBreak = source.lastBreak(start, limit);
-            int end = lastBreak > start ? lastBreak : Math.max(start + 1, source.split(start, limit));
+            int end;
+
+            if (lastBreak > start) {
+                end = lastBreak;
+            }
+            else {
+
+                // Content that cannot break is split, still holding at least
+                // one unit
+                final int splitEnd = source.split(start, limit);
+
+                end = Math.max(start + 1, splitEnd);
+            }
+
             final int gapEnd = source.gapEnd(end);
 
             if (source.isEnd(gapEnd)) {
-                end = Math.max(end, Math.min(limit, gapEnd));
+                end = Math.clamp(gapEnd, end, limit);
                 result.add(start, end);
                 start = end;
             }

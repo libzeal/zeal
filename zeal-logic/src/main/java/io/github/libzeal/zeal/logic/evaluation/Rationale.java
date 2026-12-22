@@ -56,8 +56,8 @@ public interface Rationale {
      */
     default Description negatedExpected() {
         return switch (expected()) {
-            case Description.Text(final String text, final int omitted) ->
-                    new Description.Text("not[" + text + "]", omitted);
+            case Description.Text(final String captured, final int omitted) ->
+                    new Description.Text("not[" + captured + "]", omitted);
             case Description.Sequence sequence -> Description.Text.of("not[" + sequence.text() + "]");
             case Description.Map map -> Description.Text.of("not[" + map.text() + "]");
             case Description.Diff diff -> Description.Text.of("not[" + diff.text() + "]");

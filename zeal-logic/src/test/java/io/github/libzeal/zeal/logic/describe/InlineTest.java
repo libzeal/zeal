@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -143,13 +145,15 @@ class InlineTest {
     }
 
     @Test
-    void givenManyVeryLongArrayElements_whenAbbreviate_thenCappedWithEllipsis() {
+    void givenManyVeryLongArrayElements_whenAbbreviate_thenCappedWithEllipsisAndUndescribedCounted() {
 
         final String[] elements = IntStream.range(0, 25).mapToObj(i -> "x".repeat(1_000)).toArray(String[]::new);
         final String result = Inline.inline(elements);
 
-        assertEquals(10_000, result.length());
-        assertTrue(result.endsWith("x..."));
+        // Elements are only described until the text reaches the maximum
+        // length, which takes 10 of them
+        assertEquals(10_000 + " (+15 more)".length(), result.length());
+        assertTrue(result.endsWith("x... (+15 more)"));
     }
 
     @Test
@@ -246,5 +250,26 @@ class InlineTest {
     @Test
     void givenLongValue_whenInlineEntry_thenValueDescribedInFull() {
         assertEquals("entry[a=" + "x".repeat(80) + "]", Inline.inlineEntry("a", "x".repeat(80)));
+    }
+
+    @Test
+    void givenHugeCollectionsMapsAndArraysAtMaximumDepth_whenInline_thenOnlyCounted() {
+
+        final Object nested = List.of(List.of(List.of(new DescriptionTest.HugeCollection(), Map.of(1, 2), new int[3], List.of())));
+
+        assertEquals("[[[[...] (+2147483647 more), {...} (+1 more), [...] (+3 more), []]]]", Inline.inline(nested));
+    }
+
+    @Test
+    void givenNestedValuesWithLongElements_whenInline_thenEachLevelStopsAtMaximumLength() {
+
+        final List<Object> inner = Collections.nCopies(25, "z".repeat(CaptureLimits.MAX_LENGTH));
+        final List<Object> middle = Collections.nCopies(25, inner);
+        final List<Object> outer = Collections.nCopies(25, middle);
+
+        // Each level describes a single element, which is as long as the text
+        // can be, rather than all 25
+        assertEquals("[[[" + "z".repeat(CaptureLimits.MAX_LENGTH - 6) + "...", Inline.inline(outer).substring(0, CaptureLimits.MAX_LENGTH));
+        assertTrue(Inline.inline(outer).endsWith(" (+24 more)"));
     }
 }

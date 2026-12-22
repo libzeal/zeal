@@ -28,7 +28,8 @@ public interface Rule {
      * @param titleWidth
      *         The width of the title, after it is shortened to fit.
      * @param width
-     *         The width available to the heading, which is at least 1.
+     *         The width available to the heading, from
+     *         {@link Block#MINIMUM_WIDTH} to {@link Block#MAXIMUM_WIDTH}.
      *
      * @return The text of the rule. The heading cuts the rule if it is too
      * wide.
@@ -62,7 +63,9 @@ public interface Rule {
      * @param pattern
      *         The pattern to repeat (e.g., "-" or "=-").
      * @param count
-     *         The number of times to repeat the pattern.
+     *         The number of times to repeat the pattern. A rule is never wider
+     *         than {@link Block#MAXIMUM_WIDTH}, so a count that would make it
+     *         wider is reduced.
      *
      * @return The rule.
      *
@@ -80,7 +83,13 @@ public interface Rule {
                             + count);
         }
 
-        return of(pattern.repeat(count));
+        // The pattern is checked when the rule is created, so an empty pattern
+        // is counted as a single character here
+        final int patternLength = Math.max(1, pattern.length());
+        final int mostNeeded = Block.MAXIMUM_WIDTH / patternLength + 1;
+        final int repeated = Math.min(count, mostNeeded);
+
+        return of(pattern.repeat(repeated));
     }
 
     /**
@@ -137,12 +146,14 @@ public interface Rule {
 
     private static String repeatTo(final String pattern, final int width) {
 
-        if (width == 0) {
+        final int length = Math.clamp(width, 0, Block.MAXIMUM_WIDTH);
+
+        if (length == 0) {
             return "";
         }
 
-        final int count = width / pattern.length() + 1;
+        final int count = length / pattern.length() + 1;
 
-        return Truncation.cut(pattern.repeat(count), width);
+        return Truncation.cut(pattern.repeat(count), length);
     }
 }

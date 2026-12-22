@@ -74,7 +74,7 @@ class HeadingTest {
         final Heading heading = Heading.of("").ruleAbove(Rule.full("=-")).ruleBelow(Rule.matching("-"));
 
         for (int width = -5; width < 2; width++) {
-            assertEquals(Lines.of("=", "", ""), heading.render(width));
+            assertEquals(Lines.of("=-=-", "", ""), heading.render(width));
         }
     }
 
@@ -83,5 +83,27 @@ class HeadingTest {
         assertThrows(IllegalArgumentException.class, () -> Rule.of(""));
         assertThrows(IllegalArgumentException.class, () -> Rule.matching(""));
         assertThrows(IllegalArgumentException.class, () -> Rule.full(""));
+    }
+
+    @Test
+    void givenVeryLargeWidth_whenRenderFullRule_thenRuleAtMostMaximumWidth() {
+
+        final Lines lines = Heading.of("Title").ruleBelow(Rule.full("=-")).render(Integer.MAX_VALUE);
+
+        assertEquals(Block.MAXIMUM_WIDTH, lines.width());
+    }
+
+    @Test
+    void givenVeryLargeWidth_whenFullRuleRendered_thenAtMostMaximumWidth() {
+        assertEquals(Block.MAXIMUM_WIDTH, Rule.full("=").render(5, Integer.MAX_VALUE).length());
+        assertEquals("", Rule.full("=").render(5, -1));
+    }
+
+    @Test
+    void givenVeryLargeCount_whenRepeatRule_thenNoWiderThanMaximumWidthAfterCut() {
+
+        final Lines lines = Heading.of("Title").ruleBelow(Rule.repeat("=-", Integer.MAX_VALUE)).render(Integer.MAX_VALUE);
+
+        assertEquals(Block.MAXIMUM_WIDTH, lines.width());
     }
 }

@@ -85,4 +85,19 @@ class LinesTest {
         assertEquals(Lines.of("a").hashCode(), Lines.of("a").hashCode());
         assertNotEquals(Lines.of("a"), Lines.of("b"));
     }
+
+    @Test
+    void givenVeryLargeCount_whenBlank_thenAtMostMaximumBlankLines() {
+        assertEquals(Lines.MAXIMUM_BLANK_LINES, Lines.blank(Integer.MAX_VALUE).height());
+    }
+
+    @Test
+    void givenVeryLargeIndent_whenIndent_thenIndentedByAtMostMaximumWidth() {
+        assertEquals(Block.MAXIMUM_WIDTH + 1, Lines.of("a").indent(Integer.MAX_VALUE).width());
+    }
+
+    @Test
+    void givenVeryLargeWidth_whenPadTo_thenPaddedToAtMostMaximumWidth() {
+        assertEquals(Block.MAXIMUM_WIDTH, Lines.of("a").padTo(Integer.MAX_VALUE).width());
+    }
 }

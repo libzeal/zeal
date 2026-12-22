@@ -100,4 +100,12 @@ class TableTest {
     void givenNoCells_whenRowOf_thenExceptionThrown() {
         assertThrows(IllegalArgumentException.class, Table.Row::of);
     }
+
+    @Test
+    void givenVeryLargeWidth_whenRender_thenRendered() {
+
+        final Table table = Table.dividedBy(Divider.everyLine(" | ")).row(Table.Row.of(Line.of("Frodo"), Line.of("Baggins")));
+
+        assertEquals(Lines.of("Frodo | Baggins"), table.render(Integer.MAX_VALUE));
+    }
 }

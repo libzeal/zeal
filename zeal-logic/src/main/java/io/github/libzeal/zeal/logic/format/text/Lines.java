@@ -12,6 +12,13 @@ import java.util.List;
  */
 public final class Lines {
 
+    /**
+     * The most blank lines created at once (see {@link #blank(int)}), such as
+     * the space above or below a {@link Section}, so that a very large count
+     * cannot create very large output.
+     */
+    public static final int MAXIMUM_BLANK_LINES = 1_000;
+
     private static final Lines EMPTY = new Lines(List.of());
 
     private final List<String> lines;
@@ -124,7 +131,8 @@ public final class Lines {
      * Creates the supplied number of blank lines.
      *
      * @param count
-     *         The number of blank lines.
+     *         The number of blank lines. A count greater than
+     *         {@link #MAXIMUM_BLANK_LINES} is treated as that number.
      *
      * @return The blank lines.
      *
@@ -132,7 +140,9 @@ public final class Lines {
      *         The supplied count is negative.
      */
     public static Lines blank(final int count) {
-        return new Lines(Collections.nCopies(count, ""));
+        final int shown = Math.min(count, MAXIMUM_BLANK_LINES);
+
+        return new Lines(Collections.nCopies(shown, ""));
     }
 
     /**
@@ -218,7 +228,8 @@ public final class Lines {
      * indented.
      *
      * @param spaces
-     *         The number of spaces.
+     *         The number of spaces. A number greater than
+     *         {@link Block#MAXIMUM_WIDTH} is treated as that number.
      *
      * @return The indented lines.
      *
@@ -227,7 +238,8 @@ public final class Lines {
      */
     public Lines indent(final int spaces) {
 
-        final String indent = " ".repeat(spaces);
+        final int width = Math.min(spaces, Block.MAXIMUM_WIDTH);
+        final String indent = " ".repeat(width);
 
         return new Lines(
                 lines.stream()
@@ -241,14 +253,18 @@ public final class Lines {
      * width. Wider lines are not changed.
      *
      * @param width
-     *         The width of the narrowest line in the result.
+     *         The width of the narrowest line in the result. A width greater
+     *         than {@link Block#MAXIMUM_WIDTH} is treated as that width.
      *
      * @return The padded lines.
      */
     public Lines padTo(final int width) {
+
+        final int padded = Math.min(width, Block.MAXIMUM_WIDTH);
+
         return new Lines(
                 lines.stream()
-                        .map(line -> pad(line, width))
+                        .map(line -> pad(line, padded))
                         .toList()
         );
     }

@@ -477,4 +477,22 @@ class TreeTest {
 
         return withoutDurations(String.join("\n", lines(treeOf(evaluation))));
     }
+
+    @Test
+    void givenVeryWideAndDeepIndentation_whenIndent_thenAtMostMaximumWidth() {
+
+        final DefaultTreeStyle style = new DefaultTreeStyle(Integer.MAX_VALUE, Integer.MAX_VALUE, 10);
+
+        assertEquals(Block.MAXIMUM_WIDTH, style.indent(1).length());
+        assertEquals(Block.MAXIMUM_WIDTH + "+1 ".length(), style.indent(2).length());
+    }
+
+    @Test
+    void givenDeepIndentation_whenIndentBeyondMaximumWidth_thenDepthTagged() {
+
+        final DefaultTreeStyle style = new DefaultTreeStyle(4, Integer.MAX_VALUE, 10);
+
+        assertEquals(Block.MAXIMUM_WIDTH, style.indent(Block.MAXIMUM_WIDTH / 4).length());
+        assertTrue(style.indent(Block.MAXIMUM_WIDTH / 4 + 3).endsWith("+3 "));
+    }
 }
