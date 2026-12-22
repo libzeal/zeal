@@ -5,11 +5,10 @@ import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
@@ -24,8 +23,6 @@ final class TextLayout {
 
     static final String ELLIPSIS = Truncation.ELLIPSIS;
 
-    // Items are separated by a comma and a space, and lines break at the space
-    private static final Flow.Token ITEM_BREAK = new Flow.Token.Break(List.of(" "), 0);
 
     private TextLayout() {
     }
@@ -187,7 +184,9 @@ final class TextLayout {
      */
     static Escaped fit(final String text, final int width) {
 
-        final String escaped = escape(text);
+        // Only as much of the text is escaped as can be shown, so that long
+        // text is not escaped in full only to be cut
+        final String escaped = Escaper.escapeStart(text, width);
 
         if (escaped.length() <= width) {
             return Escaped.trusted(escaped);
@@ -256,87 +255,121 @@ final class TextLayout {
      */
     static Wrapped wrap(final String text, final int width, final int maxLines) {
 
-        final String escaped = escape(text);
-        final List<String> lines = new ArrayList<>();
-        int start = 0;
+        // The lines reach at most their widths and the spaces at which they
+        // break, along with an ellipsis and the space before it
+        final long reach = (long) maxLines * (Math.max(1, width) + 1) + ELLIPSIS.length() + 2;
+        final EscapedText source = new EscapedText(text, (int) Math.min(Integer.MAX_VALUE / 2, reach));
+        final Flow.Result flowed = Flow.lines(source, width, maxLines);
+        final List<String> lines = new ArrayList<>(Math.max(1, flowed.count()));
 
-        while (start < escaped.length() && lines.size() < maxLines) {
-
-            final int end = lineEnd(escaped, start, width);
-
-            lines.add(escaped.substring(start, end));
-
-            // The end of the line stands in for the space at which it breaks,
-            // but only if another line follows; otherwise, the space is hidden
-            // like the rest of the text
-            start = lines.size() < maxLines ? skipBreakingSpace(escaped, end) : end;
+        for (int i = 0; i < flowed.count(); i++) {
+            lines.add(source.substring(flowed.start(i), flowed.end(i)));
         }
 
         if (lines.isEmpty()) {
             lines.add("");
         }
 
-        int hidden = escaped.length() - start;
-
-        if (hidden > 0) {
-
-            // The last shown line ends with an ellipsis, which must also fit
-            // within the width
-            final String last = lines.getLast();
-            final String shortened = cut(last, Math.min(last.length(), width - ELLIPSIS.length())).stripTrailing();
-
-            hidden += last.length() - shortened.length();
-            lines.set(lines.size() - 1, shortened + ELLIPSIS);
+        if (source.isEnd(flowed.remaining())) {
+            return new Wrapped(lines, 0);
         }
 
-        return new Wrapped(lines, hidden);
+        // The last shown line ends with an ellipsis, which must also fit within
+        // the width. Every character after the last one shown is hidden,
+        // including a space dropped before a line that is left with only the
+        // ellipsis.
+        final int last = lines.size() - 1;
+        final String shortened = cut(lines.getLast(), Math.min(lines.getLast().length(), width - ELLIPSIS.length()))
+                .stripTrailing();
+        final int shownEnd = !shortened.isEmpty() ? flowed.start(last) + shortened.length() :
+                last > 0 ? flowed.end(last - 1) :
+                0;
+
+        lines.set(last, shortened + ELLIPSIS);
+
+        return new Wrapped(lines, source.length() - shownEnd);
     }
 
     /**
-     * Finds the end of the line that starts at the supplied index. The line
-     * breaks at the last space or semicolon that fits, so that words are not
-     * split, falling back to breaking at the width. A line never breaks at a
-     * space that is followed by an ellipsis, so that the ellipsis stays with
-     * the text it follows.
-     *
-     * @param text
-     *         The text being wrapped.
-     * @param start
-     *         The index at which the line starts.
-     * @param width
-     *         The maximum width of the line.
-     *
-     * @return The index at which the line ends (exclusive).
+     * Text to wrap, which is escaped only as far as its lines reach, so that
+     * long text is not escaped in full only to be cut. Positions are those of
+     * the escaped text.
      */
-    private static int lineEnd(final String text, final int start, final int width) {
+    private static final class EscapedText implements Flow.Source {
 
-        final int limit = start + width;
+        private final String text;
+        private String escaped;
+        private boolean isComplete;
 
-        if (text.length() <= limit) {
-            return text.length();
+        // The text is escaped as far as the supplied reach at first, and
+        // further only if the lines need more
+        private EscapedText(final String text, final int reach) {
+
+            this.text = text;
+            this.escaped = Escaper.escapeStart(text, reach);
+            this.isComplete = escaped.length() <= reach;
         }
 
-        int space = text.lastIndexOf(' ', limit);
+        // The escaped text, escaped at least as far as the supplied length, or
+        // whole if it is shorter. Text that is escaped only in part is longer
+        // than the length it was escaped to.
+        private String escaped(final int needed) {
 
-        // Breaking before an ellipsis would leave it alone at the start of the
-        // next line, apart from the text it follows
-        while (space > start && text.startsWith(ELLIPSIS, space + 1)) {
-            space = text.lastIndexOf(' ', space - 1);
+            while (!isComplete && escaped.length() < needed) {
+
+                final int length = Math.max(needed, 2 * escaped.length());
+
+                escaped = Escaper.escapeStart(text, length);
+                isComplete = escaped.length() <= length;
+            }
+
+            return escaped;
         }
 
-        final int semicolon = text.lastIndexOf(';', limit - 1);
-        final int end = Math.max(
-                space > start ? space : -1,
-                semicolon >= start ? semicolon + 1 : -1
-        );
+        private int length() {
+            return isComplete ? escaped.length() : Escaper.escapedLength(text, Integer.MAX_VALUE - 1);
+        }
 
-        return end > start ? end : start + cut(text.substring(start, limit), width).length();
-    }
+        private String substring(final int start, final int end) {
+            return escaped(end).substring(start, end);
+        }
 
-    private static int skipBreakingSpace(final String text, final int end) {
+        @Override
+        public boolean isEnd(final int position) {
+            return position >= escaped(position + 1).length() && isComplete;
+        }
 
-        // A space that ends the text is kept, since no line follows it
-        return end + 1 < text.length() && text.charAt(end) == ' ' ? end + 1 : end;
+        @Override
+        public int fitEnd(final int start, final int width) {
+
+            final int limit = (int) Math.min(Integer.MAX_VALUE - 2, (long) start + width);
+
+            return Math.min(limit, escaped(limit + 1).length());
+        }
+
+        @Override
+        public int lastBreak(final int start, final int limit) {
+            return TextBreaks.lastBreak(escaped(limit + ELLIPSIS.length() + 1), start, limit);
+        }
+
+        @Override
+        public int gapEnd(final int position) {
+            int end = position;
+
+            // The run of spaces may continue past the part that is escaped
+            do {
+                final String escaped = escaped(end + 1);
+
+                end = TextBreaks.spacesEnd(escaped, end, escaped.length());
+            } while (end == escaped.length() && !isComplete);
+
+            return end;
+        }
+
+        @Override
+        public int split(final int start, final int limit) {
+            return TextBreaks.cut(escaped(limit), start, limit);
+        }
     }
 
     // ---- Items --------------------------------------------------------------
@@ -381,34 +414,22 @@ final class TextLayout {
             final int maxLines
     ) {
 
-        final List<String> pieces = pieces(items, open, close, omitted);
-        final Iterator<Flow.Token> tokens = itemTokens(pieces);
-        final Flow.Result flowed = Flow.lines(tokens, width, Math.max(1, maxLines), TextLayout::splitItem);
-        final List<List<Flow.Token>> flowedLines = flowed.lines();
-        final List<String> lines = new ArrayList<>(flowedLines.size());
-        int placed = 0;
+        final ItemText source = new ItemText(pieces(items, open, close, omitted));
+        final Flow.Result flowed = Flow.lines(source, width, Math.max(1, maxLines));
+        final int lastLine = flowed.count() - 1;
+        final List<String> lines = new ArrayList<>(flowed.count());
 
-        for (int i = 0; i < flowedLines.size(); i++) {
-
-            for (final Flow.Token token : flowedLines.get(i)) {
-                placed += token.hidden();
-            }
-
-            if (i < flowedLines.size() - 1) {
-                lines.add(join(flowedLines.get(i)));
-            }
+        for (int i = 0; i < lastLine; i++) {
+            lines.add(source.substring(flowed.start(i), flowed.end(i)));
         }
 
-        final List<Flow.Token> lastLine = flowedLines.getLast();
-        final List<Flow.Token> remaining = flowed.remaining();
-        final boolean isComplete = remaining.isEmpty() && !tokens.hasNext();
-        final int shownItems = Math.min(placed, items.size());
-        String line = join(lastLine);
+        final int remaining = flowed.remaining();
+        final int shownItems = Math.min(source.piecesBefore(remaining), items.size());
+        String line = source.substring(flowed.start(lastLine), flowed.end(lastLine));
 
         // An item that did not fit within the maximum number of lines ends
         // with an ellipsis, as text does
-        if (!remaining.isEmpty() && remaining.getFirst() instanceof Flow.Token.Text continuation
-                && continuation.hidden() == 0) {
+        if (source.isWithinPiece(remaining)) {
 
             final String shortened = cut(line, Math.min(line.length(), width - ELLIPSIS.length())).stripTrailing();
 
@@ -420,10 +441,10 @@ final class TextLayout {
         // The last line ends with an ellipsis and the closing bracket, so that
         // it is clear that items follow. If it does not fit, the last item on
         // the line is hidden as well.
-        if (!isComplete) {
+        if (!source.isEnd(remaining)) {
 
             final String ending = " " + ELLIPSIS + close;
-            final int lastPieceStart = lastPieceStart(lastLine);
+            final int lastPieceStart = source.lastPieceStart(flowed.start(lastLine), flowed.end(lastLine));
             int shown = shownItems;
 
             if (line.length() + ending.length() > width && lastPieceStart > 0) {
@@ -445,95 +466,159 @@ final class TextLayout {
         return new WrappedItems(lines, items.size() - shownItems + omitted);
     }
 
-    // The supplied pieces separated by breaks, created as the lines need them.
-    // Each piece counts as one item when it is not shown.
-    private static Iterator<Flow.Token> itemTokens(final List<String> pieces) {
-        return new Iterator<>() {
+    /**
+     * The pieces of a list (see {@link #pieces(List, String, String, int)}),
+     * joined by spaces as far as the lines reach. Lines break only at the
+     * spaces between pieces; a piece that is too wide for a line by itself is
+     * wrapped like text (see {@link TextBreaks}). Positions are those of the
+     * joined pieces.
+     */
+    private static final class ItemText implements Flow.Source {
 
-            private int index = 0;
-            private boolean isBreakNext = false;
+        private final List<String> pieces;
+        private final StringBuilder joined = new StringBuilder();
+        private int[] pieceStarts = new int[8];
+        private int joinedPieces = 0;
 
-            @Override
-            public boolean hasNext() {
-                return index < pieces.size();
-            }
+        private ItemText(final List<String> pieces) {
+            this.pieces = pieces;
+        }
 
-            @Override
-            public Flow.Token next() {
+        // Joins pieces until the joined text reaches the supplied length or
+        // every piece is joined
+        private void join(final long length) {
 
-                if (!hasNext()) {
-                    throw new NoSuchElementException();
+            while (joined.length() < length && joinedPieces < pieces.size()) {
+
+                if (joinedPieces > 0) {
+                    joined.append(' ');
                 }
 
-                if (isBreakNext) {
-                    isBreakNext = false;
-                    return ITEM_BREAK;
+                if (joinedPieces == pieceStarts.length) {
+                    pieceStarts = Arrays.copyOf(pieceStarts, 2 * joinedPieces);
                 }
 
-                isBreakNext = true;
-
-                return new Flow.Token.Text(List.of(pieces.get(index++)), 1);
+                pieceStarts[joinedPieces++] = joined.length();
+                joined.append(pieces.get(joinedPieces - 1));
             }
-        };
-    }
-
-    /**
-     * Splits an item that is too wide for a line by itself, as text is wrapped
-     * (see {@link #wrap(String, int, int)}). The rest of the item starts the
-     * next line, and counts as nothing when it is not shown, since the item
-     * is counted with the part on the line.
-     */
-    private static Flow.Split splitItem(final List<Flow.Token> tokens, final int width) {
-
-        final String item = join(tokens);
-        final int end = lineEnd(item, 0, width);
-        final String rest = item.substring(skipBreakingSpace(item, end));
-        int items = 0;
-
-        for (final Flow.Token token : tokens) {
-            items += token.hidden();
         }
 
-        return new Flow.Split(
-                List.of(new Flow.Token.Text(List.of(item.substring(0, end)), items)),
-                rest.isEmpty() ? List.of() : List.of(new Flow.Token.Text(List.of(rest), 0))
-        );
-    }
+        private String substring(final int start, final int end) {
+            return joined.substring(start, end);
+        }
 
-    // The index at which the last item on the line starts, or 0 if it is the
-    // only item on the line
-    private static int lastPieceStart(final List<Flow.Token> line) {
+        // The index of the joined piece that the supplied position is in, or
+        // the space before
+        private int pieceAt(final int position) {
 
-        int start = 0;
-        int lastStart = 0;
+            int piece = joinedPieces - 1;
 
-        for (final Flow.Token token : line) {
-
-            if (token instanceof Flow.Token.Text) {
-                lastStart = start;
+            while (piece > 0 && pieceStarts[piece] > position) {
+                piece--;
             }
 
-            start += token.width();
+            return piece;
         }
 
-        return lastStart;
-    }
+        private boolean isSeparator(final int position) {
 
-    private static String join(final List<Flow.Token> tokens) {
+            final int next = pieceAt(position) + 1;
 
-        final StringBuilder joined = new StringBuilder();
-
-        for (final Flow.Token token : tokens) {
-            joined.append(token.texts().getFirst());
+            return next < joinedPieces && pieceStarts[next] - 1 == position;
         }
 
-        return joined.toString();
+        // The number of pieces that start before the supplied position
+        private int piecesBefore(final int position) {
+            return position == 0 ? 0 : pieceAt(position - 1) + 1;
+        }
+
+        private boolean isWithinPiece(final int position) {
+            return !isEnd(position) && !isSeparator(position) && position > pieceStarts[pieceAt(position)];
+        }
+
+        // Where the last piece that starts on the supplied line starts, from
+        // the start of the line, or 0 if no other piece starts on the line
+        private int lastPieceStart(final int start, final int end) {
+
+            final int piece = pieceAt(end - 1);
+
+            return pieceStarts[piece] > start ? pieceStarts[piece] - start : 0;
+        }
+
+        @Override
+        public boolean isEnd(final int position) {
+
+            join((long) position + 1);
+
+            return joinedPieces == pieces.size() && position >= joined.length();
+        }
+
+        @Override
+        public int fitEnd(final int start, final int width) {
+
+            final long limit = (long) start + width;
+
+            join(limit + 1);
+
+            return (int) Math.min(limit, joined.length());
+        }
+
+        @Override
+        public int lastBreak(final int start, final int limit) {
+
+            // The space at the limit is before the piece after it
+            for (int piece = pieceAt(limit + 1); piece > 0; piece--) {
+
+                final int separator = pieceStarts[piece] - 1;
+
+                if (separator <= start) {
+                    break;
+                }
+                else if (separator <= limit) {
+                    return separator;
+                }
+            }
+
+            return -1;
+        }
+
+        @Override
+        public int gapEnd(final int position) {
+
+            join((long) position + 2);
+
+            if (isSeparator(position)) {
+                return position + 1;
+            }
+
+            final int piece = pieceAt(position);
+            final int pieceEnd = piece + 1 < joinedPieces ? pieceStarts[piece + 1] - 1 : joined.length();
+
+            int end = position;
+
+            while (end < pieceEnd && joined.charAt(end) == ' ') {
+                end++;
+            }
+
+            return end;
+        }
+
+        @Override
+        public int split(final int start, final int limit) {
+
+            join((long) limit + ELLIPSIS.length() + 1);
+
+            // Only the part of the joined text that the line can reach is
+            // searched, since a piece is split only if it is too wide for a
+            // line by itself
+            final int end = Math.min(joined.length(), limit + ELLIPSIS.length() + 1);
+            final String reached = joined.substring(start, end);
+            final int lastBreak = TextBreaks.lastBreak(reached, 0, limit - start);
+
+            return start + (lastBreak > 0 ? lastBreak : TextBreaks.cut(reached, 0, limit - start));
+        }
     }
 
-    /**
-     * Joins each item with its separator or bracket, so that lines can only
-     * break between items: {@code [a,}, {@code b,}, {@code c]}.
-     */
     private static List<String> pieces(
             final List<String> items,
             final String open,
@@ -541,27 +626,31 @@ final class TextLayout {
             final int omitted
     ) {
 
-        final List<String> all = new ArrayList<>(items.stream().map(TextLayout::escape).toList());
+        final int count = items.size() + (omitted > 0 ? 1 : 0);
 
-        if (omitted > 0) {
-            all.add(ELLIPSIS);
-        }
-
-        if (all.isEmpty()) {
+        if (count == 0) {
             return List.of(open + close);
         }
 
-        final List<String> pieces = new ArrayList<>(all.size());
+        // Each piece is created and escaped only when the lines need it, since
+        // most items of a long list are not shown
+        return new AbstractList<>() {
 
-        for (int i = 0; i < all.size(); i++) {
+            @Override
+            public String get(final int index) {
 
-            final String prefix = i == 0 ? open : "";
-            final String suffix = i == all.size() - 1 ? close : ",";
+                final String item = index < items.size() ? escape(items.get(index)) : ELLIPSIS;
+                final String prefix = index == 0 ? open : "";
+                final String suffix = index == count - 1 ? close : ",";
 
-            pieces.add(prefix + all.get(i) + suffix);
-        }
+                return prefix + item + suffix;
+            }
 
-        return pieces;
+            @Override
+            public int size() {
+                return count;
+            }
+        };
     }
 
     // ---- Cause traces -------------------------------------------------------

@@ -133,9 +133,12 @@ public final class Table implements Block {
 
         // Every cell but the last in each row is rendered first, since the
         // widths of the columns depend on them
-        final List<List<Lines>> leading = rows.stream()
-                .map(row -> row.renderLeading(width))
-                .toList();
+        final List<List<Lines>> leading = new ArrayList<>(rows.size());
+
+        for (final Row row : rows) {
+            leading.add(row.renderLeading(width));
+        }
+
 
         final int[] columnWidths = columnWidths(leading);
         final int[] dividerWidths = dividerWidths();
@@ -175,7 +178,13 @@ public final class Table implements Block {
     }
 
     private int leadingColumns() {
-        return rows.stream().mapToInt(row -> row.cells.size() - 1).max().orElse(0);
+        int columns = 0;
+
+        for (final Row row : rows) {
+            columns = Math.max(columns, row.cells.size() - 1);
+        }
+
+        return columns;
     }
 
     private Divider dividerOf(final Row row) {
@@ -203,7 +212,8 @@ public final class Table implements Block {
             height = Math.max(height, cell.height());
         }
 
-        final List<String> dividers = dividerOf(row).lines(height).asList();
+        final Divider divider = dividerOf(row);
+        final IntFunction<String> dividers = i -> i == 0 ? divider.firstLine() : divider.remainingLines();
         final StringBuilder[] lines = new StringBuilder[height];
 
         for (int i = 0; i < height; i++) {
@@ -220,7 +230,7 @@ public final class Table implements Block {
             final List<String> cell = leading.get(column).asList();
 
             start = append(lines, start, i -> i < cell.size() ? cell.get(i) : "", columnWidths[column], height);
-            start = append(lines, start, dividers::get, dividerWidths[column], height);
+            start = append(lines, start, dividers, dividerWidths[column], height);
         }
 
         final List<String> lastLines = last.asList();
@@ -261,11 +271,7 @@ public final class Table implements Block {
 
     private static StringBuilder pad(final StringBuilder line, final int width) {
 
-        while (line.length() < width) {
-            line.append(' ');
-        }
-
-        return line;
+        return line.length() < width ? line.repeat(' ', width - line.length()) : line;
     }
 
     /**
@@ -365,10 +371,13 @@ public final class Table implements Block {
         }
 
         private List<Lines> renderLeading(final int width) {
-            return cells.subList(0, cells.size() - 1)
-                    .stream()
-                    .map(cell -> cell.render(width))
-                    .toList();
+            final List<Lines> leading = new ArrayList<>(cells.size() - 1);
+
+            for (int i = 0; i < cells.size() - 1; i++) {
+                leading.add(cells.get(i).render(width));
+            }
+
+            return leading;
         }
     }
 }

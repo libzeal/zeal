@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -78,9 +79,10 @@ public final class Tree implements Block {
     public Lines render(final int width) {
 
         final EscapedLinedBuilder lines = Lines.builder(entries.size());
+        final List<String> indents = new ArrayList<>();
 
         for (final Entry entry : entries) {
-            addLines(lines, entry, style, width);
+            addLines(lines, entry, style, width, indents);
         }
 
         return lines.build();
@@ -103,7 +105,7 @@ public final class Tree implements Block {
 
         final EscapedLinedBuilder lines = Lines.builder(1);
 
-        addLines(lines, entry, style, width);
+        addLines(lines, entry, style, width, new ArrayList<>());
 
         return lines.build();
     }
@@ -112,14 +114,33 @@ public final class Tree implements Block {
     // after it are aligned with the first, as with Lines#beside. The
     // indentation is escaped and the content is made of escaped lines, so the
     // joined lines are escaped as well.
+    // The escaped indent of each depth is obtained from the style once, and
+    // kept in the supplied list for the other entries at the same depth
+    private static String indent(final TreeStyle style, final int depth, final List<String> indents) {
+
+        while (indents.size() <= depth) {
+            indents.add(null);
+        }
+
+        String indent = indents.get(depth);
+
+        if (indent == null) {
+            indent = TextLayout.escape(style.indent(depth));
+            indents.set(depth, indent);
+        }
+
+        return indent;
+    }
+
     private static void addLines(
             final EscapedLinedBuilder lines,
             final Entry entry,
             final TreeStyle style,
-            final int width
+            final int width,
+            final List<String> indents
     ) {
 
-        final String indent = TextLayout.escape(style.indent(entry.depth()));
+        final String indent = indent(style, entry.depth(), indents);
         final List<String> content = entry.content(style).render(width - indent.length()).asList();
 
         if (content.isEmpty()) {

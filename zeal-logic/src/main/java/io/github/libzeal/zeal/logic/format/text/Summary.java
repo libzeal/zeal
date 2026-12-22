@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.util.Escaper;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -114,16 +115,21 @@ public final class Summary implements Block {
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
         final String failed = prefix + firstRootCause.expression() + " failed";
-        final String withValues = failed +
-                EXPECTED + firstRootCause.expected().text() +
-                ACTUAL + firstRootCause.actual().text();
+        final String expected = firstRootCause.expected().text();
+        final String actual = firstRootCause.actual().text();
 
         // The expected and actual values are only included if they fit whole,
-        // since the root causes section shows them in full anyway
-        final String line = TextLayout.escape(withValues).length() <= width ?
-                withValues :
-                failed;
+        // since the root causes section shows them in full anyway. The length
+        // is counted without escaping the values, which can be long.
+        int length = Escaper.escapedLength(failed, width) + EXPECTED.length() + ACTUAL.length();
 
-        return TextLayout.fit(line, width);
+        length += Escaper.escapedLength(expected, width);
+        length += Escaper.escapedLength(actual, width);
+
+        if (length <= width) {
+            return TextLayout.fit(failed + EXPECTED + expected + ACTUAL + actual, width);
+        }
+
+        return TextLayout.fit(failed, width);
     }
 }

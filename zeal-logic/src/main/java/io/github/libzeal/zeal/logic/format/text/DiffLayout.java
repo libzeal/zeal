@@ -489,35 +489,23 @@ final class DiffLayout {
         requireNonNull(tokenizer);
 
         final List<Piece> pieces = quoted(fitted(pieces(expected, actual, tokenizer), Math.max(1, width - RESERVED_WIDTH)));
-        final List<Flow.Token> tokens = new ArrayList<>(pieces.size());
-
-        // Rows break at unchanged spaces, so that the pieces between two
-        // spaces (such as a change and the unchanged rest of its word, or a
-        // quote and the word it encloses) stay together, unless they are too
-        // wide for a row by themselves
-        for (final Piece piece : pieces) {
-
-            final List<String> texts = List.of(piece.token().expected(), piece.token().actual());
-
-            tokens.add(piece.isSpace() ? new Flow.Token.Break(texts, 0) : new Flow.Token.Text(texts, 0));
-        }
-
-        Flow.Result flowed = Flow.lines(tokens, width, maxLines, DiffLayout::splitWord);
-        final boolean isTruncated = !flowed.remaining().isEmpty();
+        final PieceSource source = new PieceSource(pieces);
+        Flow.Result flowed = Flow.lines(source, width, maxLines);
+        final boolean isTruncated = !source.isEnd(flowed.remaining());
 
         if (isTruncated) {
 
             // The last shown row ends with an ellipsis, which must also fit
-            flowed = Flow.lines(
-                    tokens,
-                    line -> line == maxLines - 1 ? width - ELLIPSIS.length() : width,
-                    maxLines,
-                    DiffLayout::splitWord
-            );
+            flowed = Flow.lines(source, line -> line == maxLines - 1 ? width - ELLIPSIS.length() : width, maxLines);
         }
 
-        final List<List<Piece>> shown = shownPieces(flowed.lines(), tokens, pieces);
-        final int firstHidden = pieces.size() - flowed.remaining().size();
+        final List<List<Piece>> shown = new ArrayList<>(flowed.count());
+
+        for (int i = 0; i < flowed.count(); i++) {
+            shown.add(pieces.subList(flowed.start(i), flowed.end(i)));
+        }
+
+        final int firstHidden = flowed.remaining();
         int hiddenCharacters = 0;
         int hiddenDiffs = 0;
 
@@ -538,52 +526,89 @@ final class DiffLayout {
     }
 
     /**
-     * Splits the pieces between two spaces that are too wide for a row
-     * together, so that the row holds as many of them as fit. Each piece is
-     * narrow enough for a row by itself, unless the row is very narrow, in
-     * which case the row holds the piece anyway.
+     * The pieces of a pair of strings, placed onto rows that break at
+     * unchanged spaces, so that the pieces between two spaces (such as a
+     * change and the unchanged rest of its word, or a quote and the word it
+     * encloses) stay together, unless they are too wide for a row by
+     * themselves. Positions are the indices of the pieces, and each string
+     * must fit within the width by itself.
      */
-    private static Flow.Split splitWord(final List<Flow.Token> tokens, final int width) {
+    private static final class PieceSource implements Flow.Source {
 
-        if (tokens.size() == 1) {
-            return new Flow.Split(tokens, List.of());
+        private final List<Piece> pieces;
+        private final int[] expectedWidths;
+        private final int[] actualWidths;
+
+        private PieceSource(final List<Piece> pieces) {
+
+            this.pieces = pieces;
+            this.expectedWidths = new int[pieces.size() + 1];
+            this.actualWidths = new int[pieces.size() + 1];
+
+            // The width of the pieces before each position, so that the width
+            // between any two positions is a subtraction
+            for (int i = 0; i < pieces.size(); i++) {
+                expectedWidths[i + 1] = expectedWidths[i] + pieces.get(i).token().expected().length();
+                actualWidths[i + 1] = actualWidths[i] + pieces.get(i).token().actual().length();
+            }
         }
 
-        return new Flow.Split(List.copyOf(tokens.subList(0, tokens.size() - 1)), List.of(tokens.getLast()));
-    }
+        @Override
+        public boolean isEnd(final int position) {
+            return position >= pieces.size();
+        }
 
-    /**
-     * Finds the piece of each token on the supplied lines. The flow keeps the
-     * order of the tokens and never creates new ones, so each token is found
-     * by moving through the tokens in order, passing the spaces at which the
-     * rows break.
-     */
-    private static List<List<Piece>> shownPieces(
-            final List<List<Flow.Token>> lines,
-            final List<Flow.Token> tokens,
-            final List<Piece> pieces
-    ) {
+        @Override
+        public int fitEnd(final int start, final int width) {
 
-        final List<List<Piece>> shown = new ArrayList<>(lines.size());
-        int index = 0;
+            int end = start;
 
-        for (final List<Flow.Token> line : lines) {
-
-            final List<Piece> linePieces = new ArrayList<>(line.size());
-
-            for (final Flow.Token token : line) {
-
-                while (tokens.get(index) != token) {
-                    index++;
-                }
-
-                linePieces.add(pieces.get(index++));
+            while (end < pieces.size()
+                    && expectedWidths[end + 1] - expectedWidths[start] <= width
+                    && actualWidths[end + 1] - actualWidths[start] <= width) {
+                end++;
             }
 
-            shown.add(linePieces);
+            return end;
         }
 
-        return shown;
+        @Override
+        public int lastBreak(final int start, final int limit) {
+
+            for (int position = Math.min(limit, pieces.size() - 1); position > start; position--) {
+                if (pieces.get(position).isSpace()) {
+
+                    int runStart = position;
+
+                    while (runStart - 1 > start && pieces.get(runStart - 1).isSpace()) {
+                        runStart--;
+                    }
+
+                    return runStart;
+                }
+            }
+
+            return -1;
+        }
+
+        @Override
+        public int gapEnd(final int position) {
+
+            int end = position;
+
+            while (end < pieces.size() && pieces.get(end).isSpace()) {
+                end++;
+            }
+
+            return end;
+        }
+
+        // The row holds as many whole pieces as fit, or a single piece if none
+        // fits
+        @Override
+        public int split(final int start, final int limit) {
+            return limit;
+        }
     }
 
     private static List<Row> rows(final List<List<Piece>> chunks, final boolean isTruncated) {

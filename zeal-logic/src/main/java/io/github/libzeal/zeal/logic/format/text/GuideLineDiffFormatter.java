@@ -98,12 +98,14 @@ public final class GuideLineDiffFormatter implements DiffFormatter {
                 continue;
             }
 
-            final String tokenMarks = token.change()
-                    .map(change -> marks(segments.apply(change)))
-                    .map(marks -> marks.substring(token.offset(), token.offset() + tokenText.length()))
-                    .orElse(" ".repeat(tokenText.length()));
+            final Optional<Change> change = token.change();
 
-            guide.append(tokenMarks);
+            if (change.isPresent()) {
+                appendMarks(guide, segments.apply(change.get()), token.offset(), tokenText.length());
+            }
+            else {
+                guide.repeat(' ', tokenText.length());
+            }
         }
 
         final String stripped = guide.toString().stripTrailing();
@@ -116,23 +118,42 @@ public final class GuideLineDiffFormatter implements DiffFormatter {
         }
     }
 
-    private static String marks(final List<Segment> segments) {
+    // Appends the marks of the part of a change that a token shows, which
+    // starts at the supplied offset into the change
+    private static void appendMarks(
+            final StringBuilder guide,
+            final List<Segment> segments,
+            final int offset,
+            final int length
+    ) {
 
-        final StringBuilder marks = new StringBuilder();
+        final int end = offset + length;
+        int position = 0;
 
         for (final Segment segment : segments) {
 
-            final char mark = switch (segment) {
-                case Removed removed -> '-';
-                case Added added -> '+';
-                case Updated updated -> '^';
-                case Omitted omitted -> ' ';
-                case Same same -> ' ';
-            };
+            final int segmentEnd = position + segment.text().length();
+            final int count = Math.min(segmentEnd, end) - Math.max(position, offset);
 
-            marks.repeat(String.valueOf(mark), segment.text().length());
+            if (count > 0) {
+                guide.repeat(mark(segment), count);
+            }
+
+            position = segmentEnd;
+
+            if (position >= end) {
+                break;
+            }
         }
+    }
 
-        return marks.toString();
+    private static char mark(final Segment segment) {
+        return switch (segment) {
+            case Removed removed -> '-';
+            case Added added -> '+';
+            case Updated updated -> '^';
+            case Omitted omitted -> ' ';
+            case Same same -> ' ';
+        };
     }
 }

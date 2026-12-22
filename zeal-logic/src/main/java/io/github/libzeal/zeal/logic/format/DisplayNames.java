@@ -9,9 +9,9 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompou
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 import static java.util.Objects.requireNonNull;
 
@@ -66,7 +66,13 @@ public final class DisplayNames {
     }
 
     private static List<String> numbered(final List<? extends SkippableEvaluation> siblings) {
-        return numberedNames(siblings.stream().map(SkippableEvaluation::name).toList());
+        final List<String> names = new ArrayList<>(siblings.size());
+
+        for (final SkippableEvaluation sibling : siblings) {
+            names.add(sibling.name());
+        }
+
+        return numberedNames(names);
     }
 
     /**
@@ -108,19 +114,48 @@ public final class DisplayNames {
             // The child is found by identity, rather than by equals(), since
             // separate siblings may be equal to one another
             final List<SkippableEvaluation> children = compound.children();
-            final int index = IntStream.range(0, children.size())
-                    .filter(j -> children.get(j) instanceof Evaluated(
-                            Evaluation evaluation
-                    ) && evaluation == child)
-                    .findFirst()
-                    .orElseThrow(() -> notAChild(parent, child));
 
-            final String childName = ofChildren(compound).get(index);
-
-            names.add(childName);
+            names.add(numberedName(children, indexOf(children, child, parent)));
         }
 
         return names;
+    }
+
+    private static int indexOf(
+            final List<SkippableEvaluation> children,
+            final Evaluation child,
+            final Evaluation parent
+    ) {
+
+        for (int i = 0; i < children.size(); i++) {
+            if (children.get(i) instanceof Evaluated(final Evaluation evaluation) && evaluation == child) {
+                return i;
+            }
+        }
+
+        throw notAChild(parent, child);
+    }
+
+    // The display name of a single sibling, numbered as numberedNames numbers
+    // the names of all siblings, without numbering the others
+    private static String numberedName(final List<SkippableEvaluation> siblings, final int index) {
+
+        final String name = siblings.get(index).name();
+        int total = 0;
+        int number = 0;
+
+        for (int i = 0; i < siblings.size(); i++) {
+            if (siblings.get(i).name().equals(name)) {
+
+                total++;
+
+                if (i <= index) {
+                    number++;
+                }
+            }
+        }
+
+        return total > 1 ? name + " #" + number : name;
     }
 
     private static IllegalArgumentException notAChild(final Evaluation parent, final Evaluation child) {
@@ -149,6 +184,11 @@ public final class DisplayNames {
      */
     private static List<String> numberedNames(final List<String> names) {
 
+        // Most siblings have distinct names, which are used as they are
+        if (areDistinct(names)) {
+            return names;
+        }
+
         final Map<String, Integer> totals = new HashMap<>();
         final Map<String, Integer> seen = new HashMap<>();
 
@@ -172,5 +212,23 @@ public final class DisplayNames {
         }
 
         return displayNames;
+    }
+
+    private static boolean areDistinct(final List<String> names) {
+
+        // Comparing every pair is faster than hashing for a few names
+        if (names.size() <= 16) {
+            for (int i = 1; i < names.size(); i++) {
+                for (int j = 0; j < i; j++) {
+                    if (names.get(i).equals(names.get(j))) {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        return new HashSet<>(names).size() == names.size();
     }
 }
