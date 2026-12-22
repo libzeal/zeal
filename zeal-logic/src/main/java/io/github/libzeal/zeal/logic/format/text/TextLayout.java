@@ -7,7 +7,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
@@ -21,6 +23,9 @@ import java.util.Optional;
 final class TextLayout {
 
     static final String ELLIPSIS = Truncation.ELLIPSIS;
+
+    // Items are separated by a comma and a space, and lines break at the space
+    private static final Flow.Token ITEM_BREAK = new Flow.Token.Break(List.of(" "), 0);
 
     private TextLayout() {
     }
@@ -371,66 +376,47 @@ final class TextLayout {
     ) {
 
         final List<String> pieces = pieces(items, open, close, omitted);
-        final List<String> lines = new ArrayList<>();
-        final String ending = " " + ELLIPSIS + close;
-        String line = "";
-        int lastPieceStart = 0;
+        final Iterator<Flow.Token> tokens = itemTokens(pieces);
+        final Flow.Result flowed = Flow.lines(tokens, width, Math.max(1, maxLines), TextLayout::splitItem);
+        final List<List<Flow.Token>> flowedLines = flowed.lines();
+        final List<String> lines = new ArrayList<>(flowedLines.size());
         int placed = 0;
-        boolean isItemCut = false;
 
-        for (final String piece : pieces) {
+        for (int i = 0; i < flowedLines.size(); i++) {
 
-            final String joined = line.isEmpty() ? piece : line + " " + piece;
-
-            if (joined.length() <= width) {
-                lastPieceStart = line.isEmpty() ? 0 : line.length() + 1;
-                line = joined;
-                placed++;
-                continue;
+            for (final Flow.Token token : flowedLines.get(i)) {
+                placed += token.hidden();
             }
 
-            if (!line.isEmpty()) {
-
-                // The current line is the last one allowed, so the remaining
-                // items are not shown
-                if (lines.size() + 1 >= maxLines) {
-                    break;
-                }
-
-                lines.add(line);
-                line = "";
-            }
-
-            if (piece.length() <= width) {
-                lastPieceStart = 0;
-                line = piece;
-                placed++;
-                continue;
-            }
-
-            // An item wider than a line by itself is wrapped like text, and the
-            // lines after it continue from its last line
-            final Wrapped wrapped = wrap(piece, width, maxLines - lines.size());
-
-            lines.addAll(wrapped.lines().subList(0, wrapped.lines().size() - 1));
-            lastPieceStart = 0;
-            line = wrapped.lines().getLast();
-            placed++;
-
-            if (wrapped.isTruncated()) {
-                isItemCut = true;
-                break;
+            if (i < flowedLines.size() - 1) {
+                lines.add(join(flowedLines.get(i)));
             }
         }
 
+        final List<Flow.Token> lastLine = flowedLines.getLast();
+        final List<Flow.Token> remaining = flowed.remaining();
+        final boolean isComplete = remaining.isEmpty() && !tokens.hasNext();
         final int shownItems = Math.min(placed, items.size());
-        final boolean isComplete = placed == pieces.size();
+        String line = join(lastLine);
+
+        // An item that did not fit within the maximum number of lines ends
+        // with an ellipsis, as text does
+        if (!remaining.isEmpty() && remaining.getFirst().hidden() == 0) {
+
+            final String shortened = cut(line, Math.min(line.length(), width - ELLIPSIS.length())).stripTrailing();
+
+            lines.add(shortened + ELLIPSIS);
+
+            return new WrappedItems(lines, items.size() - shownItems + omitted);
+        }
 
         // The last line ends with an ellipsis and the closing bracket, so that
         // it is clear that items follow. If it does not fit, the last item on
         // the line is hidden as well.
-        if (!isComplete && !isItemCut) {
+        if (!isComplete) {
 
+            final String ending = " " + ELLIPSIS + close;
+            final int lastPieceStart = lastPieceStart(lastLine);
             int shown = shownItems;
 
             if (line.length() + ending.length() > width && lastPieceStart > 0) {
@@ -450,6 +436,91 @@ final class TextLayout {
         lines.add(line);
 
         return new WrappedItems(lines, items.size() - shownItems + omitted);
+    }
+
+    // The supplied pieces separated by breaks, created as the lines need them.
+    // Each piece counts as one item when it is not shown.
+    private static Iterator<Flow.Token> itemTokens(final List<String> pieces) {
+        return new Iterator<>() {
+
+            private int index = 0;
+            private boolean isBreakNext = false;
+
+            @Override
+            public boolean hasNext() {
+                return index < pieces.size();
+            }
+
+            @Override
+            public Flow.Token next() {
+
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
+
+                if (isBreakNext) {
+                    isBreakNext = false;
+                    return ITEM_BREAK;
+                }
+
+                isBreakNext = true;
+
+                return new Flow.Token.Text(List.of(pieces.get(index++)), 1);
+            }
+        };
+    }
+
+    /**
+     * Splits an item that is too wide for a line by itself, as text is wrapped
+     * (see {@link #wrap(String, int, int)}). The rest of the item starts the
+     * next line, and counts as nothing when it is not shown, since the item
+     * is counted with the part on the line.
+     */
+    private static Flow.Split splitItem(final List<Flow.Token> tokens, final int width) {
+
+        final String item = join(tokens);
+        final int end = lineEnd(item, 0, width);
+        final String rest = item.substring(skipBreakingSpace(item, end));
+        int items = 0;
+
+        for (final Flow.Token token : tokens) {
+            items += token.hidden();
+        }
+
+        return new Flow.Split(
+                List.of(new Flow.Token.Text(List.of(item.substring(0, end)), items)),
+                rest.isEmpty() ? List.of() : List.of(new Flow.Token.Text(List.of(rest), 0))
+        );
+    }
+
+    // The index at which the last item on the line starts, or 0 if it is the
+    // only item on the line
+    private static int lastPieceStart(final List<Flow.Token> line) {
+
+        int start = 0;
+        int lastStart = 0;
+
+        for (final Flow.Token token : line) {
+
+            if (token instanceof Flow.Token.Text) {
+                lastStart = start;
+            }
+
+            start += token.width();
+        }
+
+        return lastStart;
+    }
+
+    private static String join(final List<Flow.Token> tokens) {
+
+        final StringBuilder joined = new StringBuilder();
+
+        for (final Flow.Token token : tokens) {
+            joined.append(token.texts().getFirst());
+        }
+
+        return joined.toString();
     }
 
     /**
