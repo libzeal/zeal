@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import io.github.libzeal.zeal.logic.util.Counts;
+import io.github.libzeal.zeal.logic.util.Cuts;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -489,7 +490,8 @@ final class DiffLayout {
 
         requireNonNull(tokenizer);
 
-        final List<Piece> pieces = quoted(fitted(pieces(expected, actual, tokenizer), Math.max(1, width - RESERVED_WIDTH)));
+        final int pieceWidth = Math.max(1, width - RESERVED_WIDTH);
+        final List<Piece> pieces = quoted(fitted(pieces(expected, actual, tokenizer), pieceWidth, width, maxLines));
         final PieceSource source = new PieceSource(pieces);
         Flow.Result flowed = Flow.lines(source, width, maxLines);
         final boolean isTruncated = !source.isEnd(flowed.remaining());
@@ -527,12 +529,12 @@ final class DiffLayout {
     }
 
     /**
-     * The pieces of a pair of strings, placed onto rows that break at
-     * unchanged spaces, so that the pieces between two spaces (such as a
-     * change and the unchanged rest of its word, or a quote and the word it
-     * encloses) stay together, unless they are too wide for a row by
-     * themselves. Positions are the indices of the pieces, and each string
-     * must fit within the width by itself.
+     * The pieces of a pair of strings, placed onto rows that break at unchanged
+     * spaces, so that the pieces between two spaces (such as a change and the
+     * unchanged rest of its word, or a quote and the word it encloses) stay
+     * together, unless they are too wide for a row by themselves. Positions are
+     * the indices of the pieces, and each string must fit within the width by
+     * itself.
      */
     private static final class PieceSource implements Flow.Source {
 
@@ -604,8 +606,12 @@ final class DiffLayout {
             return end;
         }
 
-        // The row holds as many whole pieces as fit, or a single piece if none
-        // fits
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The row holds as many whole pieces as fit, or a single piece if none
+         * fits.
+         */
         @Override
         public int split(final int start, final int limit) {
             return limit;
@@ -732,58 +738,161 @@ final class DiffLayout {
     }
 
     /**
-     * Splits any piece that is too wide for a line into pieces that fit.
+     * Splits any piece that is too wide for a line into pieces that fit. Only
+     * the part of the pieces that the rows can reach is split, since finding
+     * where to cut takes time in proportion to the text that is searched; the
+     * rest of a piece is kept whole, and is counted but never shown.
      */
-    private static List<Piece> fitted(final List<Piece> pieces, final int width) {
+    private static List<Piece> fitted(
+            final List<Piece> pieces,
+            final int width,
+            final int rowWidth,
+            final int maxLines
+    ) {
 
         final List<Piece> fitted = new ArrayList<>();
+
+        // The characters that the rows can still show, after the opening quote
+        long reach = (long) maxLines * rowWidth - QUOTE.length();
 
         for (final Piece piece : pieces) {
             if (piece.width() <= width) {
                 fitted.add(piece);
+                reach -= piece.width();
             }
             else {
-                fitted.addAll(split(piece, width));
+                reach = split(piece, width, reach, fitted);
             }
         }
 
         return fitted;
     }
 
-    private static List<Piece> split(final Piece piece, final int width) {
+    /**
+     * Splits the supplied piece into parts that fit within the supplied width.
+     * Both texts of the piece are cut at the same positions, so that their
+     * parts line up, and never inside a character or an escape sequence. Once
+     * the parts pass the characters that the rows can reach, the rest of the
+     * piece is a single part.
+     *
+     * @param piece
+     *         The piece to split.
+     * @param width
+     *         The maximum width of each part.
+     * @param reach
+     *         The number of characters that the rows can still show, from the
+     *         start of the piece.
+     * @param parts
+     *         The list to add the parts to.
+     *
+     * @return The number of characters that the rows can still show after the
+     * piece.
+     */
+    private static long split(final Piece piece, final int width, final long reach, final List<Piece> parts) {
 
         final Token token = piece.token();
-        final List<Piece> pieces = new ArrayList<>();
-        final int count = (piece.width() + width - 1) / width;
+        final Cuts expectedCuts = Cuts.of(token.expected());
+        final Cuts actualCuts = Cuts.of(token.actual());
+        final int length = piece.width();
         int remainingCharacters = piece.actualCharacters();
+        long remainingReach = reach;
+        int start = 0;
 
-        for (int k = 0; k < count; k++) {
+        while (start < length) {
 
-            final String actual = part(token.actual(), k, width);
-            final boolean isLast = k == count - 1;
+            final boolean isReachable = start < remainingReach;
+            final int end = isReachable ? partEnd(expectedCuts, actualCuts, start, width, length) : length;
+            final int partWidth = end - start;
+
+            // A part that holds a single character wider than the width takes
+            // a row by itself, which shows more than the width
+            if (isReachable && partWidth > width) {
+                remainingReach += partWidth - width;
+            }
+
+            final String actual = part(token.actual(), start, end);
+            final boolean isLast = end >= length;
 
             // The first part counts as the change, and the last part carries
             // whatever characters the earlier parts do not account for
             final int characters = isLast ? remainingCharacters : actual.length();
 
             remainingCharacters -= characters;
-            pieces.add(new Piece(
-                    new Token(part(token.expected(), k, width), actual, token.change, token.offset + k * width),
+            parts.add(new Piece(
+                    new Token(part(token.expected(), start, end), actual, token.change, token.offset + start),
                     characters,
                     isLast ? piece.actualOmitted() : 0,
-                    piece.isChange() && k == 0
+                    piece.isChange() && start == 0
             ));
+
+            start = end;
         }
 
-        return pieces;
+        return remainingReach - length;
     }
 
-    private static String part(final String text, final int index, final int width) {
+    /**
+     * Finds the furthest end of a part, within the supplied width, at which
+     * both texts of a piece can be cut. If no such end fits, the part holds the
+     * first character, which is wider than the width by itself.
+     *
+     * @param expected
+     *         The positions at which the expected text can be cut.
+     * @param actual
+     *         The positions at which the actual text can be cut.
+     * @param start
+     *         The start of the part.
+     * @param width
+     *         The maximum width of the part.
+     * @param length
+     *         The length of the longer text.
+     *
+     * @return The end of the part.
+     */
+    private static int partEnd(
+            final Cuts expected,
+            final Cuts actual,
+            final int start,
+            final int width,
+            final int length
+    ) {
 
-        final int start = Math.min(text.length(), index * width);
-        final int end = Math.min(text.length(), start + width);
+        final int limit = Math.min(length, start + width);
 
-        return text.substring(start, end);
+        for (int end = limit; end > start; end--) {
+            if (expected.isAllowed(end) && actual.isAllowed(end)) {
+                return end;
+            }
+        }
+
+        int end = limit + 1;
+
+        while (end < length && !(expected.isAllowed(end) && actual.isAllowed(end))) {
+            end++;
+        }
+
+        return end;
+    }
+
+    /**
+     * Obtains the part of the supplied text between the supplied positions.
+     *
+     * @param text
+     *         The text.
+     * @param start
+     *         The start of the part.
+     * @param end
+     *         The end of the part.
+     *
+     * @return The part of the text, which is empty if the text ends before the
+     * start.
+     */
+    private static String part(final String text, final int start, final int end) {
+
+        final int partStart = Math.min(text.length(), start);
+        final int partEnd = Math.min(text.length(), end);
+
+        return text.substring(partStart, partEnd);
     }
 
     private static List<Piece> quoted(final List<Piece> pieces) {

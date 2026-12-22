@@ -7,6 +7,7 @@ import java.util.List;
 
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.renderDiff;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BracketDiffFormatterTest {
 
@@ -54,5 +55,41 @@ class BracketDiffFormatterTest {
                 ),
                 format("Hello, world! Welcome to the zeal library.", "Hello, wrld! Welcome to the Zeal library.", 18, 5)
         );
+    }
+
+    @Test
+    void givenChangeWiderThanRowWithCharacterAtCut_whenFormat_thenCharacterNotSplit() {
+        assertEquals(
+                Lines.of(
+                        "Expected : \"[Frodo",
+                        "Actual   : \"[Samwi",
+                        "           ]",
+                        "           \uD83D\uDE00seXX",
+                        "           \"",
+                        "           \\nYYYYYYYY]\""
+                ),
+                format("Frodo", "Samwi\uD83D\uDE00seXX\nYYYYYYYY", 12, 10)
+        );
+    }
+
+    @Test
+    void givenChangeWiderThanRowWithEscapeAtCut_whenFormat_thenEscapeNotSplit() {
+        assertEquals(
+                Lines.of(
+                        "Expected : \"[Frodo",
+                        "Actual   : \"[Sam\\n",
+                        "           ]\"",
+                        "           Gamgee]\""
+                ),
+                format("Frodo", "Sam\nGamgee", 8, 10)
+        );
+    }
+
+    @Test
+    void givenCharacterWiderThanRow_whenFormat_thenCharacterGivenItsOwnRow() {
+
+        final Lines lines = format("a\uD83D\uDE00b", "a\uD83D\uDE01b", 1, 10);
+
+        assertTrue(lines.toString().contains("\n           \uD83D\uDE00\n           \uD83D\uDE01\n"));
     }
 }

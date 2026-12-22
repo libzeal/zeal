@@ -2,15 +2,12 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.util.Counts;
+import io.github.libzeal.zeal.logic.util.Cuts;
 import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
-import java.util.AbstractList;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * A utility class that fits text within a width, by escaping, cutting, and
@@ -126,10 +123,21 @@ final class TextLayout {
         }
     }
 
-    // The lines were escaped when they were wrapped, and the caption only
-    // holds a count and a label
+    /**
+     * Creates lines from the supplied wrapped lines, followed by the supplied
+     * caption, if there is one.
+     *
+     * @param lines
+     *         The wrapped lines.
+     * @param caption
+     *         The caption, or {@code null} if there is none.
+     *
+     * @return The lines.
+     */
     private static Lines withCaption(final List<String> lines, final @Nullable String caption) {
 
+        // The lines were escaped when they were wrapped, and the caption only
+        // holds a count and a label, so both are trusted as escaped
         final EscapedLinedBuilder builder = Lines.builder(lines.size() + 1);
 
         for (final String line : lines) {
@@ -199,40 +207,22 @@ final class TextLayout {
     }
 
     /**
-     * Cuts the supplied text to its first {@code end} characters, without
-     * splitting a character in two. If the last character kept would be the
-     * first half of a pair that belongs together, the text is cut one character
-     * earlier, so that the whole pair is left out:
-     * <ul>
-     *     <li>A surrogate pair: the two {@code char}s that represent a single
-     *     character such as an emoji. For example, cutting
-     *     {@code "ab[emoji]cd"} at {@code 3} gives {@code "ab"} rather than
-     *     {@code "ab"} followed by half of the emoji.</li>
-     *     <li>An escape sequence: the two {@code char}s represent an escape
-     *     sequence, such {@code \n} in escaped text. For example, cutting
-     *     {@code "a\nb"} at {@code 2} gives {@code "a"} rather than
-     *     {@code "a\"}.</li>
-     * </ul>
-     * At least one character is always kept, so that wrapping always makes
-     * progress.
+     * Cuts the supplied escaped text to at most its first {@code end}
+     * {@code char}s, without splitting a character or an escape sequence (see
+     * {@link Cuts}). For example, cutting {@code "a\nb"} at {@code 2} gives
+     * {@code "a"} rather than {@code "a\"}.
      *
      * @param text
      *         The text to cut.
      * @param end
-     *         The number of {@code char}s to keep, if no pair would be split.
+     *         The most {@code char}s to keep.
      *
-     * @return The start of the supplied text, with {@code end} or
-     * {@code end - 1} {@code char}s.
+     * @return The start of the supplied text, with at most {@code end}
+     * {@code char}s, which is empty if the first character is longer than
+     * {@code end}.
      */
     static String cut(final String text, final int end) {
-
-        int safeEnd = end;
-
-        if (safeEnd > 1 && (Character.isHighSurrogate(text.charAt(safeEnd - 1)) || text.charAt(safeEnd - 1) == '\\')) {
-            safeEnd--;
-        }
-
-        return text.substring(0, safeEnd);
+        return Truncation.cut(text, end);
     }
 
     // ---- Multiple lines -----------------------------------------------------
@@ -314,7 +304,7 @@ final class TextLayout {
         final String shortened = cut(lastLine, kept).stripTrailing();
         final int shownEnd = !shortened.isEmpty() ? flowed.start(last) + shortened.length() :
                 last > 0 ? flowed.end(last - 1) :
-                0;
+                        0;
 
         lines.set(last, shortened + ELLIPSIS);
 
@@ -332,8 +322,15 @@ final class TextLayout {
         private String escaped;
         private boolean isComplete;
 
-        // The text is escaped as far as the supplied reach at first, and
-        // further only if the lines need more
+        /**
+         * Creates text to wrap, which is escaped as far as the supplied reach
+         * at first, and further only if the lines need more.
+         *
+         * @param text
+         *         The text, before it is escaped.
+         * @param reach
+         *         How far to escape the text at first.
+         */
         private EscapedText(final String text, final int reach) {
 
             this.text = text;
@@ -341,9 +338,17 @@ final class TextLayout {
             this.isComplete = escaped.length() <= reach;
         }
 
-        // The escaped text, escaped at least as far as the supplied length, or
-        // whole if it is shorter. Text that is escaped only in part is longer
-        // than the length it was escaped to.
+        /**
+         * Obtains the escaped text, escaped at least as far as the supplied
+         * length, or whole if it is shorter. Text that is escaped only in part
+         * is longer than the length it was escaped to.
+         *
+         * @param needed
+         *         The length that the escaped text must reach, if the text is
+         *         that long.
+         *
+         * @return The escaped text.
+         */
         private String escaped(final int needed) {
 
             while (!isComplete && escaped.length() < needed) {
@@ -399,7 +404,19 @@ final class TextLayout {
 
         @Override
         public int split(final int start, final int limit) {
-            return TextBreaks.cut(escaped(limit), start, limit);
+
+            // Whether the text can be cut at a position depends on the char
+            // after it, and a character that is wider than the line is taken
+            // whole, so the text is escaped further until the cut is known
+            String escaped = escaped(limit + 1);
+            int end = TextBreaks.cut(escaped, start, limit);
+
+            while (end >= escaped.length() && !isComplete) {
+                escaped = escaped(2 * escaped.length());
+                end = TextBreaks.cut(escaped, start, limit);
+            }
+
+            return end;
         }
     }
 
@@ -519,8 +536,13 @@ final class TextLayout {
             this.pieces = pieces;
         }
 
-        // Joins pieces until the joined text reaches the supplied length or
-        // every piece is joined
+        /**
+         * Joins pieces until the joined text reaches the supplied length or
+         * every piece is joined.
+         *
+         * @param length
+         *         The length that the joined text must reach.
+         */
         private void join(final long length) {
 
             while (joined.length() < length && joinedPieces < pieces.size()) {
@@ -542,8 +564,15 @@ final class TextLayout {
             return joined.substring(start, end);
         }
 
-        // The index of the joined piece that the supplied position is in, or
-        // the space before
+        /**
+         * Finds the joined piece that the supplied position is in. A position
+         * at the space between two pieces is in the piece before it.
+         *
+         * @param position
+         *         The position.
+         *
+         * @return The index of the piece.
+         */
         private int pieceAt(final int position) {
 
             int piece = joinedPieces - 1;
@@ -562,7 +591,14 @@ final class TextLayout {
             return next < joinedPieces && pieceStarts[next] - 1 == position;
         }
 
-        // The number of pieces that start before the supplied position
+        /**
+         * Counts the pieces that start before the supplied position.
+         *
+         * @param position
+         *         The position.
+         *
+         * @return The number of pieces that start before the position.
+         */
         private int piecesBefore(final int position) {
             return position == 0 ? 0 : pieceAt(position - 1) + 1;
         }
@@ -571,8 +607,18 @@ final class TextLayout {
             return !isEnd(position) && !isSeparator(position) && position > pieceStarts[pieceAt(position)];
         }
 
-        // Where the last piece that starts on the supplied line starts, from
-        // the start of the line, or 0 if no other piece starts on the line
+        /**
+         * Finds where the last piece that starts on the supplied line starts,
+         * from the start of the line.
+         *
+         * @param start
+         *         The start of the line.
+         * @param end
+         *         The end of the line.
+         *
+         * @return The start of the last piece on the line, from the start of
+         * the line, or {@code 0} if no other piece starts on the line.
+         */
         private int lastPieceStart(final int start, final int end) {
 
             final int piece = pieceAt(end - 1);
@@ -641,16 +687,34 @@ final class TextLayout {
         @Override
         public int split(final int start, final int limit) {
 
-            join((long) limit + ELLIPSIS.length() + 1);
+            long reach = (long) limit + ELLIPSIS.length() + 1;
 
-            // Only the part of the joined text that the line can reach is
-            // searched, since a piece is split only if it is too wide for a
-            // line by itself
-            final int end = Math.min(joined.length(), limit + ELLIPSIS.length() + 1);
-            final String reached = joined.substring(start, end);
-            final int lastBreak = TextBreaks.lastBreak(reached, 0, limit - start);
+            while (true) {
 
-            return start + (lastBreak > 0 ? lastBreak : TextBreaks.cut(reached, 0, limit - start));
+                join(reach);
+
+                // Only the part of the joined text that the line can reach is
+                // searched, since a piece is split only if it is too wide for
+                // a line by itself
+                final int end = (int) Math.min(joined.length(), reach);
+                final String reached = joined.substring(start, end);
+                final int lastBreak = TextBreaks.lastBreak(reached, 0, limit - start);
+
+                if (lastBreak > 0) {
+                    return start + lastBreak;
+                }
+
+                final int cut = TextBreaks.cut(reached, 0, limit - start);
+                final boolean isWhole = end == joined.length() && joinedPieces == pieces.size();
+
+                // A character that is wider than the line is taken whole, so
+                // more text is joined until the cut is known
+                if (cut < reached.length() || isWhole) {
+                    return start + cut;
+                }
+
+                reach *= 2;
+            }
         }
     }
 

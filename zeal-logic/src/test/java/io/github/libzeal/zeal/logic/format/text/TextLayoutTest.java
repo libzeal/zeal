@@ -303,4 +303,15 @@ class TextLayoutTest {
     void givenEscapedText_whenEscape_thenUnchanged() {
         assertEquals("a\\nb", TextLayout.escape("a\\nb"));
     }
+
+    @Test
+    void givenCharacterAtLineEnd_whenWrap_thenCharacterMovedToNextLine() {
+        assertEquals(new Wrapped(List.of("Sam", "\uD83D\uDE00Ga", "mgee"), 0), TextLayout.wrap("Sam\uD83D\uDE00Gamgee", 4, 5));
+        assertEquals(new Wrapped(List.of("Eowyn", "e\u0301Roha", "n"), 0), TextLayout.wrap("Eowyne\u0301Rohan", 6, 5));
+    }
+
+    @Test
+    void givenCharacterAtEllipsis_whenWrap_thenCharacterHidden() {
+        assertEquals(new Wrapped(List.of("S..."), 8), TextLayout.wrap("S\uD83D\uDE00amwise", 5, 1));
+    }
 }

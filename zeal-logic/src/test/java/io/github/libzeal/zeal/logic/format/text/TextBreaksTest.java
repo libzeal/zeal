@@ -47,7 +47,17 @@ class TextBreaksTest {
     }
 
     @Test
-    void givenOneCharacter_whenCut_thenCharacterKept() {
-        assertEquals(1, TextBreaks.cut("\\n", 0, 1));
+    void givenEscapeWiderThanLine_whenCut_thenWholeEscapeKept() {
+        assertEquals(2, TextBreaks.cut("\\nx", 0, 1));
+    }
+
+    @Test
+    void givenCharacterWiderThanLine_whenCut_thenWholeCharacterKept() {
+        assertEquals(2, TextBreaks.cut("\uD83D\uDE00x", 0, 1));
+    }
+
+    @Test
+    void givenCombiningAccentAtLimit_whenCut_thenNotSplit() {
+        assertEquals(5, TextBreaks.cut("Eowyne\u0301", 0, 6));
     }
 }
