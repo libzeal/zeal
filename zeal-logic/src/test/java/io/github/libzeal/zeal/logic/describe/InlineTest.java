@@ -55,21 +55,70 @@ class InlineTest {
     }
 
     @Test
-    void givenCollection_whenAbbreviate_thenOwnStringUsedWithoutIterating() {
+    void givenLargeCollection_whenAbbreviate_thenFirstElementsAndRemainderCounted() {
+        assertEquals(
+                IntStream.rangeClosed(1, 25).boxed().toList().toString().replace("]", ", ...] (+25 more)"),
+                Inline.inline(IntStream.rangeClosed(1, 50).boxed().toList())
+        );
+    }
+
+    @Test
+    void givenCollection_whenAbbreviate_thenOnlyFirstElementsRead() {
 
         final List<Integer> list = new ArrayList<>(IntStream.rangeClosed(1, 50).boxed().toList()) {
             @Override
-            public Iterator<Integer> iterator() {
-                throw new UnsupportedOperationException("Collection should not be iterated");
+            public String toString() {
+                throw new UnsupportedOperationException("The whole collection should not be described");
             }
 
             @Override
-            public String toString() {
-                return "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]";
+            public Iterator<Integer> iterator() {
+
+                final Iterator<Integer> elements = super.iterator();
+
+                return new Iterator<>() {
+
+                    private int read = 0;
+
+                    @Override
+                    public boolean hasNext() {
+                        return elements.hasNext();
+                    }
+
+                    @Override
+                    public Integer next() {
+                        assertTrue(++read <= 25, "Only the first elements should be read");
+                        return elements.next();
+                    }
+                };
             }
         };
 
-        assertEquals("[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]", Inline.inline(list));
+        assertTrue(Inline.inline(list).endsWith("(+25 more)"));
+    }
+
+    @Test
+    void givenMap_whenAbbreviate_thenEntriesDescribed() {
+
+        final java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+
+        map.put("Frodo", "Shire");
+        map.put("Sam", new int[]{1, 2});
+
+        assertEquals("{Frodo=Shire, Sam=[1, 2]}", Inline.inline(map));
+    }
+
+    @Test
+    void givenLargeMap_whenAbbreviate_thenFirstEntriesAndRemainderCounted() {
+
+        final java.util.Map<Integer, Integer> map = new java.util.LinkedHashMap<>();
+
+        for (int i = 0; i < 30; i++) {
+            map.put(i, i);
+        }
+
+        assertTrue(Inline.inline(map).startsWith("{0=0, 1=1, "));
+        assertTrue(Inline.inline(map).endsWith("24=24, ...} (+5 more)"));
     }
 
     @Test

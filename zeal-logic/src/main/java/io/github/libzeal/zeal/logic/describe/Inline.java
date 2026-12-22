@@ -7,17 +7,19 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.StringJoiner;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 /**
  * A utility class containing methods that describe values as short strings, for
  * including inline in the names of expressions and in sentences, such as hints.
- * Arrays (and collections passed to {@link #inlineElements(Collection)}) are
- * described element by element, showing their first elements followed by a
- * count of the rest, while every other value is described using its own string
- * representation. To describe a value in a rationale, such as an expected or
- * actual value, use {@link Description#of(Object)}.
+ * Arrays, collections, and maps are described element by element, showing their
+ * first elements followed by a count of the rest, so that describing them takes
+ * the same small amount of time and memory however large they are. Every other
+ * value is described using its own string representation. To describe a value
+ * in a rationale, such as an expected or actual value, use
+ * {@link Description#of(Object)}.
  * <p>
  * Describing only bounds abnormally large values (see {@link CaptureLimits}),
  * so typical values are described in full. Fitting a value into the available
@@ -28,17 +30,17 @@ import java.util.stream.IntStream;
  * may only show the first 120 since additional characters would go beyond the
  * configured line width.
  * <p>
- * Arrays can be nested within arrays, so describing an array can recurse. Each
- * recursion tracks its depth: how many levels the current value is nested
- * within the value being described. The value passed to an entry point has a
- * depth of {@code 0}, and each element is one level deeper. For example, in
- * {@code [[1, 2], [3]]}, the outer array has a depth of {@code 0} and the inner
- * arrays have a depth of {@code 1}. Arrays nested beyond a fixed depth are
- * described using their own string representations, rather than element by
- * element, for two reasons:
+ * Arrays, collections, and maps can be nested within each other, so describing
+ * one can recurse. Each recursion tracks its depth: how many levels the current
+ * value is nested within the value being described. The value passed to an
+ * entry point has a depth of {@code 0}, and each element is one level deeper.
+ * For example, in {@code [[1, 2], [3]]}, the outer array has a depth of
+ * {@code 0} and the inner arrays have a depth of {@code 1}. Values nested
+ * beyond a fixed depth are described using their own string representations,
+ * rather than element by element, for two reasons:
  * <ol>
- *     <li>An array that contains itself cannot recurse indefinitely.</li>
- *     <li>Nested arrays do not multiply the work of describing, since each
+ *     <li>A value that contains itself cannot recurse indefinitely.</li>
+ *     <li>Nested values do not multiply the work of describing, since each
  *     level reads up to a fixed number of elements.</li>
  * </ol>
  * The depth is handled entirely within this class, so the public methods
@@ -55,16 +57,17 @@ public final class Inline {
 
     /**
      * Describes an object as a string, suitable for including inline in a name
-     * or a sentence, such as a hint. Arrays are described element by element,
-     * showing their first elements followed by a count of the remaining
-     * elements, which keeps large arrays from overwhelming a name:
+     * or a sentence, such as a hint. Arrays, {@link Collection}s, and
+     * {@link java.util.Map}s are described element by element, showing their
+     * first elements (or entries) followed by a count of the rest, which keeps
+     * large values from overwhelming a name or taking long to describe:
      * <pre>{@code
      * [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, ...] (+90 more)
+     * {Frodo=Shire, Sam=Shire, Gollum=Misty Mountains}
      * }</pre>
-     * Any other object is described using its own string representation.
-     * {@link Collection}s are not iterated, since iterating may be expensive or
-     * have side effects. To describe each element of a collection, use
-     * {@link #inlineElements(Collection)}.
+     * Only the first elements of a collection or map are read, through its
+     * iterator, so the size of the collection or map must be cheap to find. Any
+     * other object is described using its own string representation.
      *
      * @param o
      *         The object to describe.
@@ -83,9 +86,8 @@ public final class Inline {
      * [OPEN, PENDING]
      * [1, 2, 3, 4, ...] (+40 more)
      * }</pre>
-     * Unlike {@link #inline(Object)}, this method iterates the supplied
-     * collection, so it should only be used for collections that are safe to
-     * iterate (avoid use with single-use iterators and collections).
+     * The supplied collection is described the same way as by
+     * {@link #inline(Object)}.
      *
      * @param elements
      *         The elements to describe.
@@ -96,7 +98,7 @@ public final class Inline {
      *         The supplied collection is {@code null}.
      */
     public static String inlineElements(final Collection<?> elements) {
-        return join(elements.iterator(), elements.size(), 0);
+        return value(elements, 0);
     }
 
     /**
@@ -139,10 +141,10 @@ public final class Inline {
     }
 
     /**
-     * Describes a value at the supplied depth. Arrays within the maximum depth
-     * are abbreviated element by element, while any other value (or an array
-     * beyond the maximum depth) is described using its own string
-     * representation.
+     * Describes a value at the supplied depth. Arrays, collections, and maps
+     * within the maximum depth are abbreviated element by element, while any
+     * other value (or one beyond the maximum depth) is described using its own
+     * string representation.
      *
      * @param o
      *         The value to abbreviate.
@@ -161,6 +163,8 @@ public final class Inline {
         return switch (o) {
             case Object[] a ->
                     join(Arrays.asList(a).iterator(), a.length, depth);
+            case Collection<?> c -> join(c.iterator(), c.size(), depth);
+            case java.util.Map<?, ?> m -> entries(m, depth);
             case int[] a -> array(a.length, i -> a[i], depth);
             case long[] a -> array(a.length, i -> a[i], depth);
             case double[] a -> array(a.length, i -> a[i], depth);
@@ -198,6 +202,32 @@ public final class Inline {
     }
 
     /**
+     * Describes the first entries of a map, followed by a count of the entries
+     * that are not included:
+     * <pre>{@code
+     * {Frodo=Shire, Sam=Shire, ...} (+7 more)
+     * }</pre>
+     * Each key and value is abbreviated one level deeper.
+     *
+     * @param map
+     *         The map to describe.
+     * @param depth
+     *         How many levels the map is nested within the value being
+     *         abbreviated.
+     *
+     * @return The abbreviated entries (as a string).
+     */
+    private static String entries(final java.util.Map<?, ?> map, final int depth) {
+
+        final Iterator<String> entries = map.entrySet()
+                .stream()
+                .map(entry -> value(entry.getKey(), depth + 1) + "=" + value(entry.getValue(), depth + 1))
+                .iterator();
+
+        return join(entries, map.size(), "{", "}", Function.identity());
+    }
+
+    /**
      * Joins the first elements of a sequence into a list, followed by a count
      * of the elements that are not included:
      * <pre>{@code
@@ -228,12 +258,22 @@ public final class Inline {
             final int size,
             final int depth
     ) {
-        final StringJoiner joiner = new StringJoiner(SEPARATOR, "[", "]");
+        return join(elements, size, "[", "]", element -> value(element, depth + 1));
+    }
+
+    private static <T extends @Nullable Object> String join(
+            final Iterator<T> elements,
+            final int size,
+            final String open,
+            final String close,
+            final Function<? super T, String> describe
+    ) {
+        final StringJoiner joiner = new StringJoiner(SEPARATOR, open, close);
 
         int included = 0;
 
         while (included < CaptureLimits.MAX_ELEMENTS && elements.hasNext()) {
-            joiner.add(value(elements.next(), depth + 1));
+            joiner.add(describe.apply(elements.next()));
             included++;
         }
 

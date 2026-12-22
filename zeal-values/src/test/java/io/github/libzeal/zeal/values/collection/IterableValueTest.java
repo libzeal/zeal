@@ -10,8 +10,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 class IterableValueTest extends BaseValueTest<Iterable<String>, IterableValue<String>>
@@ -88,27 +90,37 @@ class IterableValueTest extends BaseValueTest<Iterable<String>, IterableValue<St
         }
 
         @Test
-        void givenNonIterableCollection_whenHasSizeOf_thenSizeUsedWithoutIterating() {
+        void givenCountingCollection_whenHasSizeOf_thenSizeUsedWithoutIterating() {
+
+            final CountingCollection collection = new CountingCollection(100);
+
             newTestCase()
-                .subject(nonIterableCollectionOf("a", "b"))
-                .expression(value -> value.hasSizeOf(2))
+                .subject(collection)
+                .expression(value -> value.hasSizeOf(100))
                 .result(true)
-                .name("hasSizeOf[2]")
-                .expected("size = 2")
-                .actual("size = 2")
+                .name("hasSizeOf[100]")
+                .expected("size = 100")
+                .actual("size = 100")
                 .run();
+
+            assertTrue(collection.read() <= NAMED_ELEMENTS, "Read " + collection.read() + " elements");
         }
 
         @Test
-        void givenNonIterableCollection_whenIncludes_thenContainsUsedWithoutIterating() {
+        void givenCountingCollection_whenIncludes_thenContainsUsedWithoutIterating() {
+
+            final CountingCollection collection = new CountingCollection(100);
+
             newTestCase()
-                .subject(nonIterableCollectionOf("a", "b"))
-                .expression(value -> value.includes("b"))
+                .subject(collection)
+                .expression(value -> value.includes("e99"))
                 .result(true)
-                .name("includes[b]")
-                .expected("includes[b]")
-                .actual("includes[b]")
+                .name("includes[e99]")
+                .expected("includes[e99]")
+                .actual("includes[e99]")
                 .run();
+
+            assertTrue(collection.read() <= NAMED_ELEMENTS, "Read " + collection.read() + " elements");
         }
 
         @Test
@@ -155,33 +167,54 @@ class IterableValueTest extends BaseValueTest<Iterable<String>, IterableValue<St
             };
         }
 
-        // A collection that fails if iterated, which ensures that the collection's own size and contains are used
-        private static Collection<String> nonIterableCollectionOf(final String... elements) {
+        // The number of elements read to name a value of a collection
+        private static final int NAMED_ELEMENTS = 25;
 
-            final List<String> list = Arrays.asList(elements);
+        // A collection that counts the elements read through its iterator, which ensures that the collection's own size
+        // and contains are used: naming the value reads only its first elements, while iterating to find the size or
+        // the last element would read all of them
+        private static final class CountingCollection extends AbstractCollection<String> {
 
-            return new AbstractCollection<>() {
+            private final List<String> elements;
+            private int read = 0;
 
-                @Override
-                public Iterator<String> iterator() {
-                    throw new UnsupportedOperationException("Collection should not be iterated");
-                }
+            private CountingCollection(final int size) {
+                this.elements = IntStream.range(0, size).mapToObj(i -> "e" + i).toList();
+            }
 
-                @Override
-                public int size() {
-                    return list.size();
-                }
+            @Override
+            public Iterator<String> iterator() {
 
-                @Override
-                public boolean contains(final Object o) {
-                    return list.contains(o);
-                }
+                final Iterator<String> iterator = elements.iterator();
 
-                @Override
-                public String toString() {
-                    return list.toString();
-                }
-            };
+                return new Iterator<>() {
+
+                    @Override
+                    public boolean hasNext() {
+                        return iterator.hasNext();
+                    }
+
+                    @Override
+                    public String next() {
+                        read++;
+                        return iterator.next();
+                    }
+                };
+            }
+
+            @Override
+            public int size() {
+                return elements.size();
+            }
+
+            @Override
+            public boolean contains(final Object o) {
+                return elements.contains(o);
+            }
+
+            private int read() {
+                return read;
+            }
         }
     }
 }
