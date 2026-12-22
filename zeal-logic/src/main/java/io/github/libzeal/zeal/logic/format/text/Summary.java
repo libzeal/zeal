@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.jspecify.annotations.Nullable;
 
@@ -8,12 +9,11 @@ import java.util.List;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A section that summarizes an evaluation on a single line. A passing
- * evaluation is summarized as passed, while a failing evaluation is summarized
- * by its first root cause, preceded by the number of root causes if there is
- * more than one. The expected and actual values of the root cause are included
- * only if the whole line fits within the maximum line width, so that they are
- * never cut short.
+ * A block that summarizes an evaluation on a single line. A passing evaluation
+ * is summarized as passed, while a failing evaluation is summarized by its
+ * first root cause, preceded by the number of root causes if there is more than
+ * one. The expected and actual values of the root cause are included only if
+ * the whole line fits within the width, so that they are never cut short.
  * <p>
  * For example:
  * <pre>{@code
@@ -23,32 +23,19 @@ import static java.util.Objects.requireNonNull;
  * <pre>{@code
  * isEqualTo[Order[id=2, status=OPEN, customer=Customer[name=Carol White]]] failed
  * }</pre>
- * A name that does not fit within the maximum line width is cut at the end.
- *
- * @param name
- *         The name of the evaluation.
- * @param passed
- *         Flag denoting if the evaluation passed.
- * @param firstRootCause
- *         The first root cause of a failing evaluation, or {@code null} if the
- *         evaluation passed or has no root causes.
- * @param rootCauseCount
- *         The total number of root causes of the evaluation.
- * @param maxLineWidth
- *         The maximum width of the summary line.
+ * A name that does not fit within the width is cut at the end.
  *
  * @author Justin Albano
  */
-record Summary(
-        String name,
-        boolean passed,
-        RootCauses.@Nullable RootCause firstRootCause,
-        int rootCauseCount,
-        int maxLineWidth
-) implements TextSection {
+public final class Summary implements Block {
 
     private static final String EXPECTED = ": expected ";
     private static final String ACTUAL = ", actual ";
+
+    private final String name;
+    private final boolean passed;
+    private final RootCauses.@Nullable RootCause firstRootCause;
+    private final int rootCauseCount;
 
     /**
      * Creates a summary.
@@ -62,80 +49,67 @@ record Summary(
      *         the evaluation passed or has no root causes.
      * @param rootCauseCount
      *         The total number of root causes of the evaluation.
-     * @param maxLineWidth
-     *         The maximum width of the summary line.
      *
      * @throws NullPointerException
      *         The supplied name is {@code null}.
      */
-    Summary {
-        requireNonNull(name);
-    }
-
-    /**
-     * Creates a summary of a passing evaluation.
-     *
-     * @param evaluation
-     *         The passing evaluation.
-     * @param configuration
-     *         The configuration of the output.
-     *
-     * @return A summary stating that the supplied evaluation passed.
-     */
-    static Summary passed(final Evaluation evaluation, final TextConfiguration configuration) {
-        return new Summary(evaluation.name(), true, null, 0, configuration.maximumLineWidth());
-    }
-
-    /**
-     * Creates a summary of a failing evaluation, based on its root causes. The
-     * root causes are supplied, rather than computed from the evaluation, so
-     * that the same root causes can be shared with the root causes section.
-     *
-     * @param evaluation
-     *         The failing evaluation.
-     * @param rootCauses
-     *         The root causes of the failing evaluation.
-     * @param configuration
-     *         The configuration of the output.
-     *
-     * @return A summary of the failing evaluation, naming its first root cause
-     * if it has any.
-     */
-    static Summary failed(
-            final Evaluation evaluation,
-            final RootCauses rootCauses,
-            final TextConfiguration configuration
+    Summary(
+            final String name,
+            final boolean passed,
+            final RootCauses.@Nullable RootCause firstRootCause,
+            final int rootCauseCount
     ) {
+        this.name = requireNonNull(name);
+        this.passed = passed;
+        this.firstRootCause = firstRootCause;
+        this.rootCauseCount = rootCauseCount;
+    }
 
-        final int maxLineWidth = configuration.maximumLineWidth();
+    /**
+     * Creates a summary of the supplied evaluation.
+     *
+     * @param evaluation
+     *         The evaluation.
+     *
+     * @return A summary of the supplied evaluation, naming its first root cause
+     * if it failed and has any.
+     *
+     * @throws NullPointerException
+     *         The supplied evaluation is {@code null}.
+     */
+    public static Summary of(final Evaluation evaluation) {
 
-        if (rootCauses.listed().isEmpty()) {
-            return new Summary(evaluation.name(), false, null, 0, maxLineWidth);
+        if (evaluation.isTrue()) {
+            return new Summary(evaluation.name(), true, null, 0);
         }
 
-        return new Summary(
-                evaluation.name(), false, rootCauses.listed().getFirst(), rootCauses.total(), maxLineWidth
-        );
+        final List<Cause.Trace> traces = evaluation.cause().traces();
+
+        if (traces.isEmpty()) {
+            return new Summary(evaluation.name(), false, null, 0);
+        }
+
+        return new Summary(evaluation.name(), false, RootCauses.RootCause.of(traces.getFirst()), traces.size());
     }
 
     /**
      * {@inheritDoc}
      * <p>
-     * The summary is always a single line, which fits within the maximum line
+     * The summary is always a single line, which fits within the supplied
      * width.
      */
     @Override
-    public List<String> lines() {
-        return List.of(line());
+    public Lines render(final int width) {
+        return Lines.of(line(width));
     }
 
-    private String line() {
+    private String line(final int width) {
 
         if (passed) {
-            return TextLayout.fit(name + " passed", maxLineWidth);
+            return TextLayout.fit(name + " passed", width);
         }
         else if (firstRootCause == null) {
-            return TextLayout.fit(name + " failed", maxLineWidth);
+            return TextLayout.fit(name + " failed", width);
         }
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
@@ -146,10 +120,10 @@ record Summary(
 
         // The expected and actual values are only included if they fit whole,
         // since the root causes section shows them in full anyway
-        final String line = TextLayout.escape(withValues).length() <= maxLineWidth ?
+        final String line = TextLayout.escape(withValues).length() <= width ?
                 withValues :
                 failed;
 
-        return TextLayout.fit(line, maxLineWidth);
+        return TextLayout.fit(line, width);
     }
 }

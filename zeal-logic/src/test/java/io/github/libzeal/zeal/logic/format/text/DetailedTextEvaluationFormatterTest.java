@@ -52,11 +52,8 @@ class DetailedTextEvaluationFormatterTest {
     void givenBracketDiffFormatter_whenFormat_thenBracketsShown() {
 
         final TextConfiguration defaults = TextConfiguration.defaults();
-        final TextConfiguration configuration = new TextConfiguration(
-                defaults.maximumLineWidth(),
-                defaults.rootCauses(),
-                defaults.tree(),
-                new BracketDiffFormatter()
+        final TextConfiguration configuration = defaults.withRootCauses(
+                defaults.rootCauses().withDiffFormatter(new BracketDiffFormatter())
         );
 
         final String result = new DetailedTextEvaluationFormatter(configuration).format(diffEvaluation());

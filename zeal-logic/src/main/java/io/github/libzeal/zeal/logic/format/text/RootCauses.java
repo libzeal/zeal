@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import org.jspecify.annotations.Nullable;
@@ -22,7 +23,7 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-final class RootCauses implements Block {
+public final class RootCauses implements Block {
 
     private static final int SINGLE_INDENT = 2;
     private static final int NARROWEST_VALUE = 10;
@@ -30,18 +31,36 @@ final class RootCauses implements Block {
     private final List<RootCause> listed;
     private final int total;
     private final RootCausesConfiguration configuration;
-    private final DiffFormatter diffFormatter;
 
     private RootCauses(
             final List<RootCause> listed,
             final int total,
-            final RootCausesConfiguration configuration,
-            final DiffFormatter diffFormatter
+            final RootCausesConfiguration configuration
     ) {
         this.listed = List.copyOf(listed);
         this.total = total;
         this.configuration = configuration;
-        this.diffFormatter = diffFormatter;
+    }
+
+    /**
+     * Creates a section of the root causes of the supplied evaluation, with one
+     * root cause for each of its cause traces (see {@link Cause#traces()}).
+     *
+     * @param evaluation
+     *         The evaluation whose root causes are desired.
+     * @param configuration
+     *         The configuration of the root causes section.
+     *
+     * @return The root causes section of the supplied evaluation.
+     *
+     * @throws NullPointerException
+     *         The supplied evaluation or configuration is {@code null}.
+     */
+    public static RootCauses of(
+            final Evaluation evaluation,
+            final RootCausesConfiguration configuration
+    ) {
+        return of(evaluation.cause().traces(), configuration);
     }
 
     /**
@@ -54,9 +73,6 @@ final class RootCauses implements Block {
      *         The traces whose root causes are desired.
      * @param configuration
      *         The configuration of the root causes section.
-     * @param diffFormatter
-     *         The formatter of expected and actual values that are a
-     *         difference.
      *
      * @return The root causes section corresponding to the supplied traces.
      *
@@ -66,16 +82,17 @@ final class RootCauses implements Block {
      */
     static RootCauses of(
             final List<Cause.Trace> traces,
-            final RootCausesConfiguration configuration,
-            final DiffFormatter diffFormatter
+            final RootCausesConfiguration configuration
     ) {
+
+        requireNonNull(configuration);
 
         final List<RootCause> listed = traces.stream()
                 .limit(configuration.maximumListed())
                 .map(RootCause::of)
                 .toList();
 
-        return new RootCauses(listed, traces.size(), configuration, diffFormatter);
+        return new RootCauses(listed, traces.size(), configuration);
     }
 
     /**
@@ -111,7 +128,7 @@ final class RootCauses implements Block {
 
     private Block single() {
 
-        final Block rootCause = listed.getFirst().block(configuration, diffFormatter);
+        final Block rootCause = listed.getFirst().block(configuration);
 
         return width -> rootCause.render(width - SINGLE_INDENT).indent(SINGLE_INDENT);
     }
@@ -121,7 +138,7 @@ final class RootCauses implements Block {
         final Table table = Table.dividedBy(Divider.onlyFirstLine(" "));
 
         for (int i = 0; i < listed.size(); i++) {
-            table.row((i + 1) + ".", listed.get(i).block(configuration, diffFormatter));
+            table.row((i + 1) + ".", listed.get(i).block(configuration));
         }
 
         final int hidden = total - listed.size();
@@ -245,15 +262,11 @@ final class RootCauses implements Block {
          *
          * @param configuration
          *         The configuration of the root causes section.
-         * @param diffFormatter
-         *         The formatter of the expected and actual values when they are
-         *         a difference.
          *
          * @return The block.
          */
         Block block(
-                final RootCausesConfiguration configuration,
-                final DiffFormatter diffFormatter
+                final RootCausesConfiguration configuration
         ) {
             return width -> {
 
@@ -262,13 +275,12 @@ final class RootCauses implements Block {
                         Math.min(configuration.maximumValueWidth(), width - LABEL_WIDTH)
                 );
 
-                return table(configuration, diffFormatter, valueWidth).render(LABEL_WIDTH + valueWidth);
+                return table(configuration, valueWidth).render(LABEL_WIDTH + valueWidth);
             };
         }
 
         private Table table(
                 final RootCausesConfiguration configuration,
-                final DiffFormatter diffFormatter,
                 final int valueWidth
         ) {
 
@@ -290,7 +302,7 @@ final class RootCauses implements Block {
                     && Description.Diff.isPair(expectedDiff, actualDiff)
                     && (expectedDiff.hasChanges() || actualDiff.hasChanges())) {
 
-                addDiff(table, diffFormatter.format(expectedDiff, actualDiff, valueWidth, maximumLines));
+                addDiff(table, configuration.diffFormatter().format(expectedDiff, actualDiff, valueWidth, maximumLines));
             }
             else {
                 table.row("Expected", DescribedValue.of(expected).maximumLines(maximumLines));

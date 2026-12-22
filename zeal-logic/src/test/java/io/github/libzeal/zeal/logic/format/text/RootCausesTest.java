@@ -21,7 +21,6 @@ class RootCausesTest {
 
     private static final RootCausesConfiguration CONFIGURATION = TextConfiguration.defaults().rootCauses();
     private static final int MAXIMUM_WIDTH = TextConfiguration.defaults().maximumLineWidth();
-    private static final DiffFormatter DIFF_FORMATTER = TextConfiguration.defaults().diffFormatter();
 
     // ------------------------------------------------------------------------
     // RootCauses#lines
@@ -41,7 +40,7 @@ class RootCausesTest {
                         "  Hint        : someHint",
                         "  Cause trace : parent -> child"
                 ),
-                lines(RootCauses.of(List.of(trace), CONFIGURATION, DIFF_FORMATTER))
+                lines(RootCauses.of(List.of(trace), CONFIGURATION))
         );
     }
 
@@ -50,7 +49,7 @@ class RootCausesTest {
 
         final Cause.Trace trace = traceOf("OPEN", "CLOSED", null, "child");
 
-        assertFalse(String.join("\n", lines(RootCauses.of(List.of(trace), CONFIGURATION, DIFF_FORMATTER))).contains("Hint"));
+        assertFalse(String.join("\n", lines(RootCauses.of(List.of(trace), CONFIGURATION))).contains("Hint"));
     }
 
     @Test
@@ -124,7 +123,7 @@ class RootCausesTest {
                         "  Difference  : w[a->o]nder",
                         "  Cause trace : e"
                 ),
-                lines(RootCauses.of(evaluation.cause().traces(), CONFIGURATION, combining))
+                lines(RootCauses.of(evaluation, CONFIGURATION.withDiffFormatter(combining)))
         );
     }
 
@@ -268,9 +267,9 @@ class RootCausesTest {
     void givenConfiguredMaxListed_whenOf_thenOnlyConfiguredMaxListed() {
 
         final Evaluation evaluation = failingParentWithRootCauses(5);
-        final RootCausesConfiguration configuration = new RootCausesConfiguration(2, 100, 5, 10, 2);
+        final RootCausesConfiguration configuration = CONFIGURATION.withMaximumListed(2);
 
-        final RootCauses rootCauses = RootCauses.of(evaluation.cause().traces(), configuration, DIFF_FORMATTER);
+        final RootCauses rootCauses = RootCauses.of(evaluation, configuration);
 
         assertEquals(2, rootCauses.listed().size());
         assertTrue(lines(rootCauses).getLast().contains("3 more root causes"), lines(rootCauses).getLast());
@@ -446,7 +445,7 @@ class RootCausesTest {
     }
 
     private static RootCauses rootCausesOf(final Evaluation evaluation) {
-        return RootCauses.of(evaluation.cause().traces(), CONFIGURATION, DIFF_FORMATTER);
+        return RootCauses.of(evaluation.cause().traces(), CONFIGURATION);
     }
 
     private static String formatted(final Evaluation evaluation) {
@@ -465,6 +464,6 @@ class RootCausesTest {
 
     // The lines of a single root cause, as indented when it is the only one
     private static List<String> lines(final RootCauses.RootCause rootCause) {
-        return rootCause.block(CONFIGURATION, DIFF_FORMATTER).render(MAXIMUM_WIDTH).indent(2).toString().lines().toList();
+        return rootCause.block(CONFIGURATION).render(MAXIMUM_WIDTH).indent(2).toString().lines().toList();
     }
 }

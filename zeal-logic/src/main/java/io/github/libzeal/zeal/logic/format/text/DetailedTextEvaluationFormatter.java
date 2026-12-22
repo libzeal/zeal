@@ -1,10 +1,8 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 
-import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -34,7 +32,7 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
      * @throws NullPointerException
      *         The supplied configuration is {@code null}.
      */
-    DetailedTextEvaluationFormatter(final TextConfiguration configuration) {
+    public DetailedTextEvaluationFormatter(final TextConfiguration configuration) {
         this.configuration = requireNonNull(configuration);
     }
 
@@ -43,28 +41,11 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
 
         requireNonNull(evaluation);
 
-        final List<Cause.Trace> traces = evaluation.cause().traces();
-        final Blocks.Stacked blocks = Blocks.stacked();
-
-        if (evaluation.isTrue()) {
-            blocks.add(blockOf(Summary.passed(evaluation, configuration)));
-        }
-        else {
-
-            // The root causes are built once and shared, since the summary
-            // names the first of them
-            final RootCauses rootCauses = RootCauses.of(traces, configuration.rootCauses(), configuration.diffFormatter());
-
-            blocks.add(blockOf(Summary.failed(evaluation, rootCauses, configuration)));
-            blocks.add(rootCauses);
-        }
-
-        return blocks.add(Section.of(blockOf(Tree.of(evaluation, traces, configuration))).spaceAbove(1))
+        return Blocks.stacked()
+                .add(Summary.of(evaluation))
+                .addIf(!evaluation.isTrue(), () -> RootCauses.of(evaluation, configuration.rootCauses()))
+                .add(Section.of(Tree.of(evaluation, configuration.tree())).heading("Evaluation:").spaceAbove(1))
                 .render(configuration.maximumLineWidth())
                 .toString();
-    }
-
-    private static Block blockOf(final TextSection section) {
-        return width -> Lines.of(section.lines());
     }
 }

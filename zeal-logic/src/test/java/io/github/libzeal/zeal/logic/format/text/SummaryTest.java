@@ -11,8 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SummaryTest {
 
-    private static final TextConfiguration CONFIGURATION = TextConfiguration.defaults();
-    private static final int WIDTH = CONFIGURATION.maximumLineWidth();
+    private static final int WIDTH = TextConfiguration.defaults().maximumLineWidth();
 
     // ------------------------------------------------------------------------
     // Summary#of
@@ -23,28 +22,23 @@ class SummaryTest {
 
         final Evaluation evaluation = or("OR", f("a"), t("b")).evaluate();
 
-        assertEquals(new Summary("OR", true, null, 0, WIDTH), summaryOf(evaluation));
+        assertEquals("OR passed", lineOf(evaluation));
     }
 
     @Test
     void givenFailingNestedEvaluation_whenOf_thenFirstRootCauseIsNestedEvaluation() {
 
-        final Summary summary = summaryOf(and("AND", t("a"), f("b")).evaluate());
+        final String line = lineOf(and("AND", t("a"), f("b")).evaluate());
 
-        assertFalse(summary.passed());
-        assertEquals(1, summary.rootCauseCount());
-        assertNotNull(summary.firstRootCause());
-        assertEquals("b", summary.firstRootCause().expression());
+        assertTrue(line.startsWith("b failed"), line);
     }
 
     @Test
     void givenMultipleRootCauses_whenOf_thenCountIncludesEveryRootCause() {
 
-        final Summary summary = summaryOf(FormatFixtures.failingParentWithRootCauses(3));
+        final String line = lineOf(FormatFixtures.failingParentWithRootCauses(3));
 
-        assertEquals(3, summary.rootCauseCount());
-        assertNotNull(summary.firstRootCause());
-        assertEquals("e1", summary.firstRootCause().expression());
+        assertTrue(line.startsWith("3 root causes; first: e1 failed"), line);
     }
 
     // ------------------------------------------------------------------------
@@ -53,12 +47,12 @@ class SummaryTest {
 
     @Test
     void givenPassed_whenLines_thenPassed() {
-        assertEquals(List.of("foo passed"), new Summary("foo", true, null, 0, WIDTH).lines());
+        assertEquals("foo passed", lineOf(new Summary("foo", true, null, 0)));
     }
 
     @Test
     void givenFailedWithoutRootCause_whenLines_thenFailed() {
-        assertEquals(List.of("foo failed"), new Summary("foo", false, null, 0, WIDTH).lines());
+        assertEquals("foo failed", lineOf(new Summary("foo", false, null, 0)));
     }
 
     @Test
@@ -67,8 +61,7 @@ class SummaryTest {
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
 
         assertEquals(
-                List.of("bar failed: expected OPEN, actual CLOSED"),
-                new Summary("foo", false, rootCause, 1, WIDTH).lines()
+                "bar failed: expected OPEN, actual CLOSED", lineOf(new Summary("foo", false, rootCause, 1))
         );
     }
 
@@ -79,7 +72,7 @@ class SummaryTest {
 
         assertEquals(
                 List.of("3 root causes; first: bar failed: expected OPEN, actual CLOSED"),
-                new Summary("foo", false, rootCause, 3, WIDTH).lines()
+                List.of(lineOf(new Summary("foo", false, rootCause, 3)))
         );
     }
 
@@ -89,8 +82,7 @@ class SummaryTest {
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("a\nb", "c\nd", null, "bar"));
 
         assertEquals(
-                List.of("bar failed: expected a\\nb, actual c\\nd"),
-                new Summary("foo", false, rootCause, 1, WIDTH).lines()
+                "bar failed: expected a\\nb, actual c\\nd", lineOf(new Summary("foo", false, rootCause, 1))
         );
     }
 
@@ -104,7 +96,7 @@ class SummaryTest {
                 "isEqualTo[Order[id=2]]"
         ));
 
-        assertEquals(List.of("isEqualTo[Order[id=2]] failed"), new Summary("foo", false, rootCause, 1, WIDTH).lines());
+        assertEquals("isEqualTo[Order[id=2]] failed", lineOf(new Summary("foo", false, rootCause, 1)));
     }
 
     @Test
@@ -115,7 +107,7 @@ class SummaryTest {
         final String expected = "x".repeat(WIDTH - start.length() - end.length());
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf(expected, "a", null, "e"));
 
-        assertEquals(List.of(start + expected + end), new Summary("foo", false, rootCause, 1, WIDTH).lines());
+        assertEquals(start + expected + end, lineOf(new Summary("foo", false, rootCause, 1)));
     }
 
     @Test
@@ -123,7 +115,7 @@ class SummaryTest {
 
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("v".repeat(300), "w".repeat(300), null, "n".repeat(300)));
 
-        final String line = new Summary("foo", false, rootCause, 12, WIDTH).lines().getFirst();
+        final String line = lineOf(new Summary("foo", false, rootCause, 12));
 
         assertTrue(line.length() <= 120, line);
         assertTrue(line.startsWith("12 root causes; first: nnn"), line);
@@ -132,7 +124,7 @@ class SummaryTest {
     @Test
     void givenVeryLongPassingName_whenLines_thenWithinMaxWidth() {
 
-        final String line = new Summary("n".repeat(300), true, null, 0, WIDTH).lines().getFirst();
+        final String line = lineOf(new Summary("n".repeat(300), true, null, 0));
 
         assertEquals("n".repeat(117) + "...", line);
     }
@@ -169,13 +161,16 @@ class SummaryTest {
         assertEquals("a #2 failed: expected true, actual false", lineOf(and("AND", t("a"), f("a")).evaluate()));
     }
 
-    private static Summary summaryOf(final Evaluation evaluation) {
-        return evaluation.isTrue() ?
-                Summary.passed(evaluation, CONFIGURATION) :
-                Summary.failed(evaluation, RootCauses.of(evaluation.cause().traces(), CONFIGURATION.rootCauses(), CONFIGURATION.diffFormatter()), CONFIGURATION);
+    private static String lineOf(final Evaluation evaluation) {
+        return lineOf(Summary.of(evaluation));
     }
 
-    private static String lineOf(final Evaluation evaluation) {
-        return summaryOf(evaluation).lines().getFirst();
+    private static String lineOf(final Summary summary) {
+
+        final Lines lines = summary.render(WIDTH);
+
+        assertEquals(1, lines.height());
+
+        return lines.toString();
     }
 }
