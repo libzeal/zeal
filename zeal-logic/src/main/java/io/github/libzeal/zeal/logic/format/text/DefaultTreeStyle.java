@@ -211,6 +211,6 @@ public class DefaultTreeStyle implements TreeStyle {
     }
 
     private static Block underName(final String text) {
-        return width -> Lines.of(UNDER_NAME + text);
+        return width -> Lines.of(Escaped.of(UNDER_NAME + text));
     }
 }

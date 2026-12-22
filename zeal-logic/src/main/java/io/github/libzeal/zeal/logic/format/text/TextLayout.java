@@ -1,7 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -75,10 +77,8 @@ final class TextLayout {
          *
          * @return The lines and caption.
          */
-        List<String> linesWithCaption() {
-            return isTruncated() ?
-                    withCaption(lines, caption(hiddenCharacters, "character", "characters")) :
-                    lines;
+        Lines linesWithCaption() {
+            return withCaption(lines, isTruncated() ? caption(hiddenCharacters, "character", "characters") : null);
         }
     }
 
@@ -118,18 +118,26 @@ final class TextLayout {
          *
          * @return The lines and caption.
          */
-        List<String> linesWithCaption() {
-            return hiddenItems > 0 ? withCaption(lines, caption(hiddenItems, "more")) : lines;
+        Lines linesWithCaption() {
+            return withCaption(lines, hiddenItems > 0 ? caption(hiddenItems, "more") : null);
         }
     }
 
-    private static List<String> withCaption(final List<String> lines, final String caption) {
+    // The lines were escaped when they were wrapped, and the caption only
+    // holds a count and a label
+    private static Lines withCaption(final List<String> lines, final @Nullable String caption) {
 
-        final List<String> captioned = new ArrayList<>(lines);
+        final EscapedLinedBuilder builder = Lines.builder(lines.size() + 1);
 
-        captioned.add(caption);
+        for (final String line : lines) {
+            builder.add(Escaped.trusted(line));
+        }
 
-        return captioned;
+        if (caption != null) {
+            builder.add(Escaped.trusted(caption));
+        }
+
+        return builder.build();
     }
 
     /**
@@ -172,15 +180,15 @@ final class TextLayout {
      *
      * @return The escaped text, cut to fit within the supplied width.
      */
-    static String fit(final String text, final int width) {
+    static Escaped fit(final String text, final int width) {
 
         final String escaped = escape(text);
 
         if (escaped.length() <= width) {
-            return escaped;
+            return Escaped.trusted(escaped);
         }
 
-        return cut(escaped, width - ELLIPSIS.length()).stripTrailing() + ELLIPSIS;
+        return Escaped.trusted(cut(escaped, width - ELLIPSIS.length()).stripTrailing() + ELLIPSIS);
     }
 
     /**
@@ -513,7 +521,7 @@ final class TextLayout {
             final int namesPerEnd
     ) {
         final List<String> fitted = names.stream()
-                .map(name -> fit(name, nameWidth))
+                .map(name -> fit(name, nameWidth).toString())
                 .toList();
         final List<String> kept = fitted.size() > maximumNames ? withoutMiddle(fitted, namesPerEnd) : fitted;
 

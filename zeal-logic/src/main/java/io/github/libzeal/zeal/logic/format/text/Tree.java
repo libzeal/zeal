@@ -2,9 +2,9 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
+import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -77,13 +77,13 @@ public final class Tree implements Block {
     @Override
     public Lines render(final int width) {
 
-        final List<Lines> lines = new ArrayList<>(entries.size());
+        final EscapedLinedBuilder lines = Lines.builder(entries.size());
 
         for (final Entry entry : entries) {
-            lines.add(render(entry, style, width));
+            addLines(lines, entry, style, width);
         }
 
-        return Lines.stack(lines);
+        return lines.build();
     }
 
     /**
@@ -101,9 +101,42 @@ public final class Tree implements Block {
      */
     static Lines render(final Entry entry, final TreeStyle style, final int width) {
 
-        final String indent = style.indent(entry.depth());
+        final EscapedLinedBuilder lines = Lines.builder(1);
 
-        return Lines.of(indent).beside(entry.content(style).render(width - indent.length()));
+        addLines(lines, entry, style, width);
+
+        return lines.build();
+    }
+
+    // The first line of the content follows the indentation, and the lines
+    // after it are aligned with the first, as with Lines#beside. The
+    // indentation is escaped and the content is made of escaped lines, so the
+    // joined lines are escaped as well.
+    private static void addLines(
+            final EscapedLinedBuilder lines,
+            final Entry entry,
+            final TreeStyle style,
+            final int width
+    ) {
+
+        final String indent = TextLayout.escape(style.indent(entry.depth()));
+        final List<String> content = entry.content(style).render(width - indent.length()).asList();
+
+        if (content.isEmpty()) {
+            lines.add(Escaped.trusted(indent));
+            return;
+        }
+
+        lines.add(Escaped.trusted(indent + content.getFirst()));
+
+        if (content.size() > 1) {
+
+            final String alignment = " ".repeat(indent.length());
+
+            for (final String line : content.subList(1, content.size())) {
+                lines.add(Escaped.trusted(alignment + line));
+            }
+        }
     }
 
     /**

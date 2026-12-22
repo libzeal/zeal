@@ -27,8 +27,8 @@ public final class Line implements Block {
     private static final int NARROWEST = TextLayout.ELLIPSIS.length() + 1;
 
     private final String text;
-    private String prefix = "";
-    private String suffix = "";
+    private Escaped prefix = Escaped.empty();
+    private Escaped suffix = Escaped.empty();
     private int minimumWidth = NARROWEST;
 
     private Line(final String text) {
@@ -63,7 +63,7 @@ public final class Line implements Block {
      */
     public Line prefix(final String prefix) {
 
-        this.prefix = TextLayout.escape(prefix);
+        this.prefix = Escaped.of(prefix);
 
         return this;
     }
@@ -81,7 +81,7 @@ public final class Line implements Block {
      */
     public Line suffix(final String suffix) {
 
-        this.suffix = TextLayout.escape(suffix);
+        this.suffix = Escaped.of(suffix);
 
         return this;
     }
@@ -110,6 +110,6 @@ public final class Line implements Block {
 
         final int textWidth = Math.max(minimumWidth, width - prefix.length() - suffix.length());
 
-        return Lines.of(prefix + TextLayout.fit(text, textWidth) + suffix);
+        return Lines.of(Escaped.join(prefix, TextLayout.fit(text, textWidth), suffix));
     }
 }

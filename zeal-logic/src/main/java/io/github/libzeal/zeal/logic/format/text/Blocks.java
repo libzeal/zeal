@@ -114,7 +114,13 @@ public final class Blocks {
 
         @Override
         public Lines render(final int width) {
-            return Lines.stack(blocks.stream().map(block -> block.render(width)).toList());
+            final List<Lines> rendered = new ArrayList<>(blocks.size());
+
+            for (final Block block : blocks) {
+                rendered.add(block.render(width));
+            }
+
+            return Lines.stack(rendered);
         }
     }
 }

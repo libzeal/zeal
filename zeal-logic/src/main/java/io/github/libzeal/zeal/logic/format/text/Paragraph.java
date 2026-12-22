@@ -81,8 +81,6 @@ public final class Paragraph implements Block {
                 maximumLines
         );
         
-        final List<String> lines = wrapped.linesWithCaption();
-
-        return Lines.of(lines);
+        return wrapped.linesWithCaption();
     }
 }

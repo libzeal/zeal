@@ -82,7 +82,7 @@ public final class DescribedValue implements Block {
 
         final int available = Math.max(NARROWEST, width);
 
-        return Lines.of(switch (description) {
+        return switch (description) {
             case final Description.Text text -> {
 
                 final TextLayout.Wrapped wrapped = TextLayout.wrap(text.text(), available, maximumLines);
@@ -108,10 +108,10 @@ public final class DescribedValue implements Block {
             );
             case final Description.Diff diff ->
                     TextLayout.wrap(diff.text(), available, maximumLines).linesWithCaption();
-        });
+        };
     }
 
-    private List<String> items(
+    private Lines items(
             final List<String> items,
             final String open,
             final String close,

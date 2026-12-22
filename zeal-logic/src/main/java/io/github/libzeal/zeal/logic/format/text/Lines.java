@@ -68,7 +68,56 @@ public final class Lines {
      *         line.
      */
     public static Lines of(final List<String> lines) {
-        return new Lines(lines.stream().map(TextLayout::escape).toList());
+
+        final List<String> escaped = new ArrayList<>(lines.size());
+
+        for (final String line : lines) {
+            escaped.add(TextLayout.escape(line));
+        }
+
+        return new Lines(Collections.unmodifiableList(escaped));
+    }
+
+    /**
+     * Creates a single line from text that is already escaped, without escaping
+     * it again. This is intended as a performance enhancement so multiple
+     * escaping passes aren't taken over the same string (especially lengthy
+     * strings).
+     *
+     * @param line
+     *         The escaped line.
+     *
+     * @return The lines.
+     *
+     * @throws NullPointerException
+     *         The supplied line is {@code null}.
+     */
+    static Lines of(final Escaped line) {
+        return new Lines(List.of(line.toString()));
+    }
+
+    /**
+     * Creates a builder of lines that are already escaped, so that lines can be
+     * added one at a time without escaping them again.
+     *
+     * @param expectedHeight
+     *         The number of lines expected, which is only used to size the
+     *         builder.
+     *
+     * @return The builder.
+     */
+    static EscapedLinedBuilder builder(final int expectedHeight) {
+        return new EscapedLinedBuilder(expectedHeight);
+    }
+
+    /**
+     * Obtains these lines, for the blocks in this package that combine lines
+     * directly.
+     *
+     * @return An unmodifiable view of these lines.
+     */
+    List<String> asList() {
+        return Collections.unmodifiableList(lines);
     }
 
     /**
@@ -101,7 +150,13 @@ public final class Lines {
      */
     public static Lines stack(final List<Lines> stack) {
 
-        final List<String> stacked = new ArrayList<>();
+        int height = 0;
+
+        for (final Lines lines : stack) {
+            height += lines.lines.size();
+        }
+
+        final List<String> stacked = new ArrayList<>(height);
 
         for (final Lines lines : stack) {
             stacked.addAll(lines.lines);
@@ -245,5 +300,46 @@ public final class Lines {
     @Override
     public String toString() {
         return String.join("\n", lines);
+    }
+
+    /**
+     * A builder of lines that are already escaped (see
+     * {@link Lines#builder(int)}).
+     */
+    static final class EscapedLinedBuilder {
+
+        private final List<String> lines;
+
+        private EscapedLinedBuilder(final int expectedHeight) {
+            this.lines = new ArrayList<>(Math.max(0, expectedHeight));
+        }
+
+        /**
+         * Adds a line below the lines added so far.
+         *
+         * @param line
+         *         The escaped line.
+         *
+         * @return This builder.
+         *
+         * @throws NullPointerException
+         *         The supplied line is {@code null}.
+         */
+        EscapedLinedBuilder add(final Escaped line) {
+
+            lines.add(line.toString());
+
+            return this;
+        }
+
+        /**
+         * Creates the lines that were added. The builder must not be used
+         * afterward.
+         *
+         * @return The lines.
+         */
+        Lines build() {
+            return new Lines(Collections.unmodifiableList(lines));
+        }
     }
 }

@@ -18,30 +18,30 @@ class TextLayoutTest {
 
     @Test
     void givenShortText_whenFit_thenUnchanged() {
-        assertEquals("abc", TextLayout.fit("abc", 10));
+        assertEquals("abc", TextLayout.fit("abc", 10).toString());
     }
 
     @Test
     void givenNewline_whenFit_thenEscaped() {
-        assertEquals("a\\nb", TextLayout.fit("a\nb", 10));
+        assertEquals("a\\nb", TextLayout.fit("a\nb", 10).toString());
     }
 
     @Test
     void givenLongText_whenFit_thenShortenedToWidth() {
-        assertEquals("a".repeat(7) + "...", TextLayout.fit("a".repeat(20), 10));
+        assertEquals("a".repeat(7) + "...", TextLayout.fit("a".repeat(20), 10).toString());
     }
 
     @Test
     void givenLongName_whenFit_thenCutAtEndWithoutClosingBrackets() {
         assertEquals(
                 "Object value: Order[id=1, st...",
-                TextLayout.fit("Object value: Order[id=1, status=CLOSED, ...]", 31)
+                TextLayout.fit("Object value: Order[id=1, status=CLOSED, ...]", 31).toString()
         );
     }
 
     @Test
     void givenCutAfterSpace_whenFit_thenSpaceRemovedBeforeEllipsis() {
-        assertEquals("abc...", TextLayout.fit("abc def ghi", 7));
+        assertEquals("abc...", TextLayout.fit("abc def ghi", 7).toString());
     }
 
     // ------------------------------------------------------------------------
@@ -110,13 +110,13 @@ class TextLayoutTest {
 
     @Test
     void givenNotTruncated_whenLinesWithCaption_thenOnlyLines() {
-        assertEquals(List.of("abc", "def"), new Wrapped(List.of("abc", "def"), 0).linesWithCaption());
+        assertEquals(Lines.of("abc", "def"), new Wrapped(List.of("abc", "def"), 0).linesWithCaption());
     }
 
     @Test
     void givenTruncated_whenLinesWithCaption_thenHiddenCharactersCounted() {
-        assertEquals(List.of("abc...", "(+12 characters)"), new Wrapped(List.of("abc..."), 12).linesWithCaption());
-        assertEquals(List.of("abc...", "(+1 character)"), new Wrapped(List.of("abc..."), 1).linesWithCaption());
+        assertEquals(Lines.of("abc...", "(+12 characters)"), new Wrapped(List.of("abc..."), 12).linesWithCaption());
+        assertEquals(Lines.of("abc...", "(+1 character)"), new Wrapped(List.of("abc..."), 1).linesWithCaption());
     }
 
     // ------------------------------------------------------------------------
@@ -190,12 +190,12 @@ class TextLayoutTest {
 
     @Test
     void givenHiddenItems_whenLinesWithCaption_thenHiddenItemsCounted() {
-        assertEquals(List.of("[a, ...]", "(+3 more)"), new WrappedItems(List.of("[a, ...]"), 3).linesWithCaption());
+        assertEquals(Lines.of("[a, ...]", "(+3 more)"), new WrappedItems(List.of("[a, ...]"), 3).linesWithCaption());
     }
 
     @Test
     void givenNoHiddenItems_whenLinesWithCaption_thenOnlyLines() {
-        assertEquals(List.of("[a]"), new WrappedItems(List.of("[a]"), 0).linesWithCaption());
+        assertEquals(Lines.of("[a]"), new WrappedItems(List.of("[a]"), 0).linesWithCaption());
     }
 
     // ------------------------------------------------------------------------

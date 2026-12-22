@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -136,9 +138,11 @@ public final class Section implements Block {
 
         final Lines top = heading == null ? Lines.empty() : heading.render(width);
 
-        return Lines.blank(spaceAbove)
-                .above(top)
-                .above(content.render(width))
-                .above(Lines.blank(spaceBelow));
+        return Lines.stack(List.of(
+                Lines.blank(spaceAbove),
+                top,
+                content.render(width),
+                Lines.blank(spaceBelow)
+        ));
     }
 }

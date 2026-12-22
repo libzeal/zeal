@@ -1,10 +1,12 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
@@ -201,21 +203,69 @@ public final class Table implements Block {
             height = Math.max(height, cell.height());
         }
 
-        final Lines dividers = dividerOf(row).lines(height);
-        Lines rendered = Lines.empty();
+        final List<String> dividers = dividerOf(row).lines(height).asList();
+        final StringBuilder[] lines = new StringBuilder[height];
+
+        for (int i = 0; i < height; i++) {
+            lines[i] = new StringBuilder(Math.max(0, width));
+        }
+
+        // Each part starts in the same column on every line, just after the
+        // widest line so far, and every cell is as high as the row, so that
+        // the cells to its right line up even if it has no lines
+        int start = 0;
 
         for (int column = 0; column < leading.size(); column++) {
 
-            final Lines cell = leading.get(column);
+            final List<String> cell = leading.get(column).asList();
 
-            // Every cell is made as high as the row, so that the cells to its
-            // right line up even if it has no lines
-            rendered = rendered
-                    .beside(cell.above(Lines.blank(height - cell.height())).padTo(columnWidths[column]))
-                    .beside(dividers.padTo(dividerWidths[column]));
+            start = append(lines, start, i -> i < cell.size() ? cell.get(i) : "", columnWidths[column], height);
+            start = append(lines, start, dividers::get, dividerWidths[column], height);
         }
 
-        return rendered.beside(last);
+        final List<String> lastLines = last.asList();
+
+        // Lines without anything to their right are not padded
+        for (int i = 0; i < lastLines.size(); i++) {
+            pad(lines[i], start).append(lastLines.get(i));
+        }
+
+        // The cells, dividers, and padding are escaped, so their lines joined
+        // side by side are escaped as well
+        final EscapedLinedBuilder rendered = Lines.builder(height);
+
+        for (final StringBuilder line : lines) {
+            rendered.add(Escaped.trusted(line.toString()));
+        }
+
+        return rendered.build();
+    }
+
+    private static int append(
+            final StringBuilder[] lines,
+            final int start,
+            final IntFunction<String> part,
+            final int width,
+            final int height
+    ) {
+
+        int end = 0;
+
+        for (int i = 0; i < height; i++) {
+            pad(pad(lines[i], start).append(part.apply(i)), start + width);
+            end = Math.max(end, lines[i].length());
+        }
+
+        return end;
+    }
+
+    private static StringBuilder pad(final StringBuilder line, final int width) {
+
+        while (line.length() < width) {
+            line.append(' ');
+        }
+
+        return line;
     }
 
     /**

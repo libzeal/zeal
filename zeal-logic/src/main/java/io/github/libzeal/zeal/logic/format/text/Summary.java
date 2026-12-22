@@ -103,7 +103,7 @@ public final class Summary implements Block {
         return Lines.of(line(width));
     }
 
-    private String line(final int width) {
+    private Escaped line(final int width) {
 
         if (passed) {
             return TextLayout.fit(name + " passed", width);

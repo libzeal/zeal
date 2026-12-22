@@ -23,8 +23,37 @@ public final class Escaper {
      * @return The escaped text.
      */
     public static String escape(final String text) {
-        return text.replace("\r", "\\r")
-                .replace("\n", "\\n")
-                .replace("\t", "\\t");
+
+        final int length = text.length();
+        int first = 0;
+
+        while (first < length && !isEscaped(text.charAt(first))) {
+            first++;
+        }
+
+        // Most text has nothing to escape, so it is returned as is
+        if (first == length) {
+            return text;
+        }
+
+        final StringBuilder escaped = new StringBuilder(length + 8).append(text, 0, first);
+
+        for (int i = first; i < length; i++) {
+
+            final char character = text.charAt(i);
+
+            switch (character) {
+                case '\r' -> escaped.append("\\r");
+                case '\n' -> escaped.append("\\n");
+                case '\t' -> escaped.append("\\t");
+                default -> escaped.append(character);
+            }
+        }
+
+        return escaped.toString();
+    }
+
+    private static boolean isEscaped(final char character) {
+        return character == '\r' || character == '\n' || character == '\t';
     }
 }
