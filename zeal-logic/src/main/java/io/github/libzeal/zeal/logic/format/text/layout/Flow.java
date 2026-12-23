@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
 import io.github.libzeal.zeal.logic.format.text.layout.Lines.EscapedLinedBuilder;
+import io.github.libzeal.zeal.logic.util.Cuts;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.ArrayList;
@@ -175,7 +176,7 @@ final class Flow {
 
             // Runs that cannot break are split, still holding at least one
             // character
-            final int position = lastBreak > start ? lastBreak : Math.max(start + 1, split(start, limit));
+            final int position = lastBreak > start ? lastBreak : Math.max(start + 1, beforeOpening(split(start, limit), start));
             final int gapEnd = gapEnd(position);
             int end = gapStart(position, start);
 
@@ -309,6 +310,10 @@ final class Flow {
 
     private int lastBreakOf(final int run, final int floor, final int limit) {
 
+        if (runs.end(run) > floor && runs.end(run) <= limit && isBreakAfter(run)) {
+            return runs.end(run);
+        }
+
         // A space at the start of the run is found by searching from just
         // before it, but a semicolon there belongs to the run before it
         final int runStart = runs.start(run);
@@ -325,7 +330,36 @@ final class Flow {
             return high > runStart ? TextBreaks.lastBreak(text, runStart, high) : -1;
         }
 
+        // A decoration that opens the run is kept with it, even if the run
+        // starts with a space
+        if (lastBreak == runStart && isOpening(runs.runAt(runStart - 1))) {
+            return -1;
+        }
+
         return lastBreak;
+    }
+
+    private boolean isBreakAfter(final int run) {
+
+        // A line breaks after a semicolon that ends a run as it does after any
+        // other, unless what follows is kept with the text before it
+        final int end = runs.end(run);
+
+        if (text.charAt(end - 1) != ';') {
+            return false;
+        }
+
+        final int next = runs.runAt(end);
+
+        return next > run && !isClosing(next) && Cuts.atOrBefore(text, end - 1, end) == end;
+    }
+
+    private boolean isOpening(final int run) {
+        return runs.run(run) instanceof final FixedRun fixed && fixed.isOpening();
+    }
+
+    private boolean isClosing(final int run) {
+        return runs.run(run) instanceof final FixedRun fixed && !fixed.isOpening();
     }
 
     private int gapStart(final int position, final int lineStart) {
@@ -376,11 +410,10 @@ final class Flow {
         final int run = runs.runAt(limit - 1);
 
         if (runs.run(run) instanceof FixedRun) {
-            return runs.end(run);
+            return keptWithClosing(run, start);
         }
 
-        final int lineStart = Math.max(start, runs.start(run));
-        final int end = TextBreaks.lineEnd(text, lineStart, limit);
+        final int end = TextBreaks.lineEnd(text, Math.max(start, runs.start(run)), limit);
 
         require(end);
 
@@ -390,23 +423,33 @@ final class Flow {
             return runs.start(run);
         }
 
-        if (end >= runs.end(run)) {
-            return keptWithDecorations(run, lineStart);
-        }
-
-        return end;
+        return end >= runs.end(run) ? keptWithClosing(run, start) : end;
     }
 
-    private int keptWithDecorations(final int run, final int lineStart) {
+    private int beforeOpening(final int position, final int lineStart) {
 
-        // A line split at the end of a run is moved back so that the
-        // decorations right after the run, such as a closing quote, are kept
-        // with its text rather than starting the next line by themselves
-        long decorations = 0;
+        // The decorations that open the text after the line start the next
+        // line with it, unless the line holds nothing else but spaces
+        final int floor = TextBreaks.spacesEnd(text, lineStart, position);
+        int end = position;
+
+        while (end > floor && isOpening(runs.runAt(end - 1))) {
+            end = runs.start(runs.runAt(end - 1));
+        }
+
+        return end > floor ? end : position;
+    }
+
+    private int keptWithClosing(final int run, final int lineStart) {
+
+        // A line split at the end of a run is moved back if a decoration that
+        // closes the run follows, such as a closing quote, so that the
+        // decoration is kept with the end of the text before it, rather than
+        // starting the next line by itself
+        final int position = runs.end(run);
         int next = run + 1;
 
-        while (next < runs.runCount() && runs.run(next) instanceof final FixedRun fixed) {
-            decorations += fixed.text().length();
+        while (next < runs.runCount() && isClosing(next)) {
             next++;
         }
 
@@ -414,15 +457,24 @@ final class Flow {
             require(text.length());
         }
 
-        final int end = runs.end(run);
+        int closed = run;
 
-        if (decorations == 0 || end - decorations <= lineStart) {
-            return end;
+        while (closed > 0 && isClosing(closed)) {
+            closed--;
         }
 
-        final int keptEnd = TextBreaks.cutEnd(text, lineStart, (int) (end - decorations));
+        if (next == run + 1 || runs.run(closed) instanceof FixedRun) {
+            return position;
+        }
 
-        return keptEnd > lineStart ? keptEnd : end;
+        final int textStart = Math.max(lineStart, runs.start(closed));
+        final int closingWidth = runs.end(next - 1) - runs.end(closed);
+        final int target = Math.max(textStart, runs.end(closed) - closingWidth);
+        final int keptEnd = TextBreaks.cutEnd(text, textStart, target);
+
+        // Text that is too short to split is moved whole, unless the line
+        // holds nothing else
+        return keptEnd > lineStart ? keptEnd : position;
     }
 
     private int cutEnd(final int lineStart, final int lineEnd, final int width) {

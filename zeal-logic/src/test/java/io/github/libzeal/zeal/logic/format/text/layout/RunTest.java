@@ -34,18 +34,19 @@ class RunTest {
     }
 
     @Test
-    void givenText_whenDecoration_thenFixedRunCountingNothing() {
-        assertEquals(new FixedRun("{+", 0, false), Run.decoration("{+"));
+    void givenText_whenOpeningOrClosing_thenFixedRunCountingNothing() {
+        assertEquals(new FixedRun("{+", 0, false, true), Run.opening("{+"));
+        assertEquals(new FixedRun("+}", 0, false, false), Run.closing("+}"));
     }
 
     @Test
     void givenCount_whenOmitted_thenEllipsisAlwaysCounted() {
-        assertEquals(new FixedRun("...", 240, true), Run.omitted(240));
+        assertEquals(new FixedRun("...", 240, true, false), Run.omitted(240));
     }
 
     @Test
     void givenCount_whenElided_thenEllipsisCountedOnlyIfHidden() {
-        assertEquals(new FixedRun("...", 240, false), Run.elided(240));
+        assertEquals(new FixedRun("...", 240, false, false), Run.elided(240));
     }
 
     @Test
@@ -80,22 +81,22 @@ class RunTest {
     }
 
     @Test
-    void givenCharacterThatIsEscaped_whenDecoration_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> Run.decoration("a\nb"));
-        assertThrows(IllegalArgumentException.class, () -> Run.decoration("\u001B[31m"));
-        assertThrows(IllegalArgumentException.class, () -> Run.decoration("\\"));
+    void givenCharacterThatIsEscaped_whenOpeningOrClosing_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> Run.opening("a\nb"));
+        assertThrows(IllegalArgumentException.class, () -> Run.closing("\u001B[31m"));
+        assertThrows(IllegalArgumentException.class, () -> Run.closing("\\"));
     }
 
     @Test
-    void givenEscapeSequence_whenDecoration_thenShownAsGiven() {
-        assertEquals("\\n", Paragraph.of(Run.decoration("\\n")).render(10).toString());
+    void givenEscapeSequence_whenOpeningOrClosing_thenShownAsGiven() {
+        assertEquals("\\n", Paragraph.of(Run.closing("\\n")).render(10).toString());
     }
 
     @Test
     void givenNullText_whenCreated_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new FlowingRun(null, false, 0));
         assertThrows(NullPointerException.class, () -> new WholeRun(null, false, 0));
-        assertThrows(NullPointerException.class, () -> new FixedRun(null, 0, false));
+        assertThrows(NullPointerException.class, () -> new FixedRun(null, 0, false, false));
     }
 
     // ------------------------------------------------------------------------
@@ -131,9 +132,9 @@ class RunTest {
         assertEquals(
                 Lines.of("[Frodo, ...]", "(+3 more)"),
                 Paragraph.builder()
-                        .add(Run.decoration("["))
+                        .add(Run.opening("["))
                         .addAll(List.of("Frodo", "Sam", "Merry", "Pippin"), Run::item, Run.separator(", "))
-                        .closing(Run.decoration("]"))
+                        .closing(Run.closing("]"))
                         .counting("more")
                         .build()
                         .maximumLines(1)
@@ -153,7 +154,7 @@ class RunTest {
     void givenDecorationExamples_whenRender_thenShownAsGiven() {
         assertEquals(
                 Lines.of("{+Samwise+}"),
-                Paragraph.of(Run.decoration("{+"), Run.whole("Samwise"), Run.decoration("+}")).render(20)
+                Paragraph.of(Run.opening("{+"), Run.whole("Samwise"), Run.closing("+}")).render(20)
         );
     }
 

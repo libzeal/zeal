@@ -8,17 +8,22 @@ import io.github.libzeal.zeal.logic.util.Truncation;
  * joining runs:
  * <pre>{@code
  * Paragraph.of(
- *         Run.decoration("\""),
+ *         Run.opening("\""),
  *         Run.exact("Frodo "),
- *         Run.decoration("{+"), Run.whole("Baggins"), Run.decoration("+}"),
+ *         Run.opening("{+"), Run.whole("Baggins"), Run.closing("+}"),
  *         Run.exact(" of the Shire"),
- *         Run.decoration("\"")
+ *         Run.closing("\"")
  * );
  * }</pre>
  * A line breaks only at a space (or after a semicolon) in a run made by
  * {@link #text(String)}, {@link #exact(String)}, or {@link #separator(String)}.
  * Runs with no such space between them are kept on one line if they fit, and
  * broken only if they are wider than a line.
+ * <p>
+ * A decoration, such as a quote or a marker, is kept with the text that it
+ * belongs to: the text after it, if it is made by {@link #opening(String)}, or
+ * the text before it, if it is made by {@link #closing(String)}. A line
+ * therefore never breaks between a semicolon and a closing decoration.
  * <p>
  * If a paragraph cannot show all of its runs, a caption counts what is hidden,
  * such as {@code (+240 characters)}. Each run adds to that count as follows:
@@ -28,8 +33,8 @@ import io.github.libzeal.zeal.logic.util.Truncation;
  *     nothing if any of it is shown.</li>
  *     <li>A decoration or a separator never counts.</li>
  *     <li>An ellipsis counts what it stands for: always, if it is made by
- *     {@link #omitted(int)}, or only if the ellipsis itself is hidden, if it is
- *     made by {@link #elided(int)}.</li>
+ *     {@link #omitted(long)}, or only if the ellipsis itself is hidden, if it is
+ *     made by {@link #elided(long)}.</li>
  * </ul>
  *
  * @author Justin Albano
@@ -181,13 +186,13 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * which are dropped. For example:
      * <pre>{@code
      * Paragraph.builder()
-     *         .add(Run.decoration("["))
+     *         .add(Run.opening("["))
      *         .addAll(
      *                 List.of("Frodo", "Sam", "Merry", "Pippin"),
      *                 Run::item,
      *                 Run.separator(", ")
      *         )
-     *         .closing(Run.decoration("]"))
+     *         .closing(Run.closing("]"))
      *         .counting("more")
      *         .build()
      *         .maximumLines(1)
@@ -223,7 +228,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         Run.item("Sam")
      * ).render(20);
      * }</pre>
-     * results in: results in:
+     * results in:
      * <pre>{@code
      * Frodo, Sam
      * }</pre>
@@ -241,14 +246,16 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
     }
 
     /**
-     * Creates a decoration, such as a quote or a marker around a change. It is
-     * shown exactly as given, never escaped or broken, and it counts nothing.
-     * For example:
+     * Creates a decoration that comes before the text it belongs to, such as an
+     * opening quote or the marker before a change. It is kept with the text
+     * after it, so it does not end a line unless not even the start of that
+     * text fits after it. It is shown exactly as given, never escaped or
+     * broken, and it counts nothing. For example:
      * <pre>{@code
      * Paragraph.of(
-     *         Run.decoration("{+"),
+     *         Run.opening("{+"),
      *         Run.whole("Samwise"),
-     *         Run.decoration("+}")
+     *         Run.closing("+}")
      * ).render(20);
      * }</pre>
      * results in:
@@ -268,8 +275,42 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * @throws IllegalArgumentException
      *         The supplied text holds a character that is escaped.
      */
-    static Run decoration(final String text) {
-        return new FixedRun(text, 0, false);
+    static Run opening(final String text) {
+        return new FixedRun(text, 0, false, true);
+    }
+
+    /**
+     * Creates a decoration that comes after the text it belongs to, such as a
+     * closing quote or the marker after a change. It is kept with the text
+     * before it, so it does not start a line unless it does not fit with even
+     * the end of that text. It is shown exactly as given, never escaped or
+     * broken, and it counts nothing. For example:
+     * <pre>{@code
+     * Paragraph.of(
+     *         Run.opening("{+"),
+     *         Run.whole("Samwise"),
+     *         Run.closing("+}")
+     * ).render(20);
+     * }</pre>
+     * results in:
+     * <pre>{@code
+     * {+Samwise+}
+     * }</pre>
+     *
+     * @param text
+     *         The text of the decoration, which must be shown as it is, so it
+     *         must not hold a character that is escaped (see
+     *         {@link Run#text(String)}).
+     *
+     * @return The run.
+     *
+     * @throws NullPointerException
+     *         The supplied text is {@code null}.
+     * @throws IllegalArgumentException
+     *         The supplied text holds a character that is escaped.
+     */
+    static Run closing(final String text) {
+        return new FixedRun(text, 0, false, false);
     }
 
     /**
@@ -299,7 +340,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied count is negative.
      */
     static Run omitted(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, true);
+        return new FixedRun(Truncation.ELLIPSIS, count, true, false);
     }
 
     /**
@@ -327,6 +368,6 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied count is negative.
      */
     static Run elided(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, false);
+        return new FixedRun(Truncation.ELLIPSIS, count, false, false);
     }
 }

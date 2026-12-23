@@ -57,7 +57,7 @@ class ParagraphTest {
     void givenRunList_whenOf_thenRunsShownInOrder() {
         assertEquals(
                 Lines.of("\"Frodo\""),
-                Paragraph.of(List.of(Run.decoration("\""), Run.text("Frodo"), Run.decoration("\""))).render(10)
+                Paragraph.of(List.of(Run.opening("\""), Run.text("Frodo"), Run.closing("\""))).render(10)
         );
     }
 
@@ -65,7 +65,7 @@ class ParagraphTest {
     void givenWholeRunThatFits_whenRender_thenLineBreaksBeforeIt() {
         assertEquals(
                 Lines.of("Frodo of", "{+the Shire+}"),
-                Paragraph.of(Run.text("Frodo of "), Run.decoration("{+"), Run.whole("the Shire"), Run.decoration("+}"))
+                Paragraph.of(Run.text("Frodo of "), Run.opening("{+"), Run.whole("the Shire"), Run.closing("+}"))
                         .render(14)
         );
     }
@@ -74,7 +74,7 @@ class ParagraphTest {
     void givenWholeRunWiderThanLine_whenRender_thenBrokenAtItsSpacesWhichAreKept() {
         assertEquals(
                 Lines.of("{+Frodo", " Baggins+}"),
-                Paragraph.of(Run.decoration("{+"), Run.whole("Frodo Baggins"), Run.decoration("+}")).render(10)
+                Paragraph.of(Run.opening("{+"), Run.whole("Frodo Baggins"), Run.closing("+}")).render(10)
         );
     }
 
@@ -87,7 +87,7 @@ class ParagraphTest {
     void givenTextWithoutSpacesBeforeDecoration_whenSplit_thenDecorationKeptWithText() {
         assertEquals(
                 Lines.of("\"aaaaaaa", "aaa\""),
-                Paragraph.of(Run.decoration("\""), Run.exact("a".repeat(10)), Run.decoration("\"")).render(8)
+                Paragraph.of(Run.opening("\""), Run.exact("a".repeat(10)), Run.closing("\"")).render(8)
         );
     }
 
@@ -95,7 +95,7 @@ class ParagraphTest {
     void givenDecorationWiderThanLine_whenRender_thenDecorationKeptWhole() {
         assertEquals(
                 Lines.of("<<<<<<", "Sam"),
-                Paragraph.of(Run.decoration("<<<<<<"), Run.text(" Sam")).render(4)
+                Paragraph.of(Run.opening("<<<<<<"), Run.text(" Sam")).render(4)
         );
     }
 
@@ -103,7 +103,7 @@ class ParagraphTest {
     void givenDecorationThatDoesNotFit_whenCutShort_thenDecorationLeftOut() {
         assertEquals(
                 Lines.of("ab...", "(+1 character)"),
-                Paragraph.of(Run.text("ab"), Run.decoration("{+"), Run.whole("c"), Run.decoration("+}"))
+                Paragraph.of(Run.text("ab"), Run.opening("{+"), Run.whole("c"), Run.closing("+}"))
                         .maximumLines(1)
                         .render(5)
         );
@@ -113,7 +113,7 @@ class ParagraphTest {
     void givenDecorationsWhenCutShort_whenRender_thenDecorationsShownBeforeCut() {
         assertEquals(
                 Lines.of("<<Frodo...", "(+8 characters)"),
-                Paragraph.of(Run.decoration("<<"), Run.text("Frodo Baggins"), Run.decoration(">>"))
+                Paragraph.of(Run.opening("<<"), Run.text("Frodo Baggins"), Run.closing(">>"))
                         .maximumLines(1)
                         .render(10)
         );
@@ -208,9 +208,9 @@ class ParagraphTest {
         assertEquals(
                 Lines.of("[]"),
                 Paragraph.builder()
-                        .add(Run.decoration("["))
+                        .add(Run.opening("["))
                         .addAll(List.of(), Run::item, Run.separator(", "))
-                        .closing(Run.decoration("]"))
+                        .closing(Run.closing("]"))
                         .build()
                         .render(10)
         );
@@ -219,7 +219,7 @@ class ParagraphTest {
     @Test
     void givenRunAfterClosingRun_whenAdd_thenExceptionThrown() {
 
-        final Paragraph.Builder builder = Paragraph.builder().closing(Run.decoration("]"));
+        final Paragraph.Builder builder = Paragraph.builder().closing(Run.closing("]"));
 
         assertThrows(IllegalStateException.class, () -> builder.add(Run.text("Frodo")));
         assertThrows(IllegalStateException.class, () -> builder.addAll(List.of(), Run::item, Run.separator(", ")));
@@ -235,9 +235,9 @@ class ParagraphTest {
 
     private static Paragraph fellowship() {
         return Paragraph.builder()
-                .add(Run.decoration("["))
+                .add(Run.opening("["))
                 .addAll(List.of("Frodo", "Sam", "Merry", "Pippin"), Run::item, Run.separator(", "))
-                .closing(Run.decoration("]"))
+                .closing(Run.closing("]"))
                 .counting("more")
                 .build();
     }
@@ -313,7 +313,7 @@ class ParagraphTest {
 
     @Test
     void givenDecorationWiderThanLineFollowedByText_whenRender_thenTextStartsNextLine() {
-        assertEquals(Lines.of("<<<<<<", "Sam"), Paragraph.of(Run.decoration("<<<<<<"), Run.text("Sam")).render(4));
+        assertEquals(Lines.of("<<<<<<", "Sam"), Paragraph.of(Run.opening("<<<<<<"), Run.text("Sam")).render(4));
     }
 
     @Test
@@ -323,15 +323,84 @@ class ParagraphTest {
 
         assertEquals(
                 List.of(accented, "\""),
-                Paragraph.of(Run.exact(accented), Run.decoration("\"")).render(4).asList()
+                Paragraph.of(Run.exact(accented), Run.closing("\"")).render(4).asList()
         );
     }
 
     @Test
-    void givenSemicolonAtEndOfWholeRun_whenRender_thenNoBreakBetweenRuns() {
+    void givenSemicolonAtEndOfWholeRun_whenTooWideForLine_thenBrokenAfterSemicolon() {
         assertEquals(
-                Lines.of("Frodo;Sa", "m Gamgee"),
+                Lines.of("Frodo;", "Sam", "Gamgee"),
                 Paragraph.of(Run.whole("Frodo;"), Run.text("Sam Gamgee")).render(8)
+        );
+    }
+
+    @Test
+    void givenSemicolonAtEndOfRun_whenRender_thenBrokenAfterItUnlessClosingFollows() {
+        assertEquals(Lines.of("a=1;b=2;", "c=3"), Paragraph.of(Run.text("a=1;b=2;"), Run.text("c=3")).render(8));
+        assertEquals(
+                Lines.of("a=1;b=2;", "{+c=3+}"),
+                Paragraph.of(Run.exact("a=1;b=2;"), Run.opening("{+"), Run.whole("c=3"), Run.closing("+}")).render(10)
+        );
+        assertEquals(Lines.of("a=1;", "b=2;\""), Paragraph.of(Run.text("a=1;b=2;"), Run.closing("\"")).render(8));
+        assertEquals(Lines.of("a=1;", "b=2;..."), Paragraph.of(Run.text("a=1;b=2;"), Run.elided(5)).render(8));
+    }
+
+    @Test
+    void givenAccentAfterSemicolonAtEndOfRun_whenRender_thenNotBrokenBetweenThem() {
+        assertEquals(
+                Lines.of("a=1;", "b=2;\u0301c"),
+                Paragraph.of(Run.text("a=1;b=2;"), Run.text("\u0301c")).render(8)
+        );
+    }
+
+    @Test
+    void givenOpeningBeforeTextStartingWithSpace_whenRender_thenNotBrokenBetweenThem() {
+        assertEquals(
+                Lines.of("Frodo", "{+ of+}"),
+                Paragraph.of(Run.whole("Frodo"), Run.opening("{+"), Run.whole(" of"), Run.closing("+}")).render(7)
+        );
+    }
+
+    @Test
+    void givenOnlySpaceBeforeOpening_whenSplit_thenLineOfOnlySpacesNotLeft() {
+        assertEquals(
+                Lines.of(" {+Bag", "gins+}"),
+                Paragraph.of(Run.exact(" "), Run.opening("{+"), Run.whole("Baggins"), Run.closing("+}")).render(6)
+        );
+    }
+
+    @Test
+    void givenClosingAfterClosingThatEndsLine_whenSplit_thenEndOfTextMovedWithThem() {
+        assertEquals(
+                Lines.of("{+Bagg", "ins+}\""),
+                Paragraph.of(Run.opening("{+"), Run.whole("Baggins"), Run.closing("+}"), Run.closing("\"")).render(11)
+        );
+    }
+
+    @Test
+    void givenShortTextBeforeClosing_whenSplit_thenTextMovedWhole() {
+        assertEquals(
+                Lines.of("Frodo", "{+of+}\""),
+                Paragraph.of(Run.whole("Frodo"), Run.opening("{+"), Run.whole("of"), Run.closing("+}"), Run.closing("\""))
+                        .render(11)
+        );
+    }
+
+    @Test
+    void givenOnlyDecorationsOnLine_whenSplit_thenBrokenBetweenThem() {
+        assertEquals(
+                Lines.of("{++}", "\""),
+                Paragraph.of(Run.opening("{+"), Run.closing("+}"), Run.closing("\"")).render(4)
+        );
+    }
+
+    @Test
+    void givenOpeningAtEndOfLine_whenSplit_thenOpeningStartsNextLineWithText() {
+        assertEquals(
+                Lines.of("Frodo", "\"{+Baggi", "ns+}"),
+                Paragraph.of(Run.whole("Frodo"), Run.opening("\""), Run.opening("{+"), Run.whole("Baggins"), Run.closing("+}"))
+                        .render(8)
         );
     }
 
@@ -349,7 +418,7 @@ class ParagraphTest {
     void givenDecorationEndingWithSpaceBeforeCut_whenCutShort_thenSpaceKeptAndTextCounted() {
         assertEquals(
                 Lines.of("> ...", "(+13 characters)"),
-                Paragraph.of(Run.decoration("> "), Run.text("Frodo Baggins")).maximumLines(1).render(5)
+                Paragraph.of(Run.opening("> "), Run.text("Frodo Baggins")).maximumLines(1).render(5)
         );
     }
 

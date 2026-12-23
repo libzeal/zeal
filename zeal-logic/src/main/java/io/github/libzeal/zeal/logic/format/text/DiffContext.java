@@ -472,7 +472,7 @@ final class DiffContext {
         private final Markers markers;
         private final Run open;
         private final Run close;
-        private final Run quote;
+        private final Run closingQuote;
         private final int reach;
         private final List<Run> runs = new ArrayList<>(32);
         private int length = 0;
@@ -482,11 +482,11 @@ final class DiffContext {
 
         private RunsOutput(final Markers markers, final String quote, final int reach) {
             this.markers = markers;
-            this.open = Run.decoration(markers.open());
-            this.close = Run.decoration(markers.close());
-            this.quote = Run.decoration(quote);
+            this.open = Run.opening(markers.open());
+            this.close = Run.closing(markers.close());
+            this.closingQuote = Run.closing(quote);
             this.reach = reach;
-            add(this.quote, quote.length());
+            add(Run.opening(quote), quote.length());
         }
 
         @Override
@@ -555,7 +555,7 @@ final class DiffContext {
         }
 
         private List<Run> runs() {
-            runs.add(isCut ? Run.elided(charactersCut) : quote);
+            runs.add(isCut ? Run.elided(charactersCut) : closingQuote);
             return runs;
         }
     }

@@ -14,13 +14,17 @@ import static java.util.Objects.requireNonNull;
  * @param isAlwaysCounted
  *         True if the run counts all of its count even if it is shown; false if
  *         it counts only if it is not shown.
+ * @param isOpening
+ *         True if the run is kept with the text after it; false if it is kept
+ *         with the text before it.
  *
  * @author Justin Albano
  */
 record FixedRun(
         String text,
         long count,
-        boolean isAlwaysCounted
+        boolean isAlwaysCounted,
+        boolean isOpening
 ) implements Run {
 
     FixedRun {

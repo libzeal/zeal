@@ -409,7 +409,7 @@ class TextLayoutTest {
 
         final Run separator = Run.separator(", ");
         final Paragraph.Builder paragraph = Paragraph.builder()
-                .add(Run.decoration(open))
+                .add(Run.opening(open))
                 .addAll(items, Run::item, separator)
                 .counting("more");
 
@@ -422,7 +422,7 @@ class TextLayoutTest {
             paragraph.add(Run.omitted(omitted));
         }
 
-        return paragraph.closing(Run.decoration(close)).build();
+        return paragraph.closing(Run.closing(close)).build();
     }
 
     // Removes the caption from the end of the supplied lines, if there is one,

@@ -155,7 +155,7 @@ public final class DescribedValue implements Block {
         final List<Run> runs = new ArrayList<>(4);
 
         if (!open.isEmpty()) {
-            runs.add(Run.decoration(open));
+            runs.add(Run.opening(open));
         }
 
         runs.add(Run.text(captured));
@@ -165,7 +165,7 @@ public final class DescribedValue implements Block {
         }
 
         if (!close.isEmpty()) {
-            runs.add(Run.decoration(close));
+            runs.add(Run.closing(close));
         }
 
         return Paragraph.of(runs);
@@ -202,7 +202,7 @@ public final class DescribedValue implements Block {
     ) {
 
         final Paragraph.Builder paragraph = Paragraph.builder()
-                .add(Run.decoration(open))
+                .add(Run.opening(open))
                 .addAll(items, item -> Run.item(text.apply(item)), SEPARATOR)
                 .counting(MORE);
 
@@ -215,6 +215,6 @@ public final class DescribedValue implements Block {
             paragraph.add(Run.omitted(omitted));
         }
 
-        return paragraph.closing(Run.decoration(close)).build();
+        return paragraph.closing(Run.closing(close)).build();
     }
 }

@@ -233,13 +233,13 @@ public final class Paragraph implements Block {
          * made into:
          * <pre>{@code
          * Paragraph.builder()
-         *         .add(Run.decoration("["))
+         *         .add(Run.opening("["))
          *         .addAll(
          *                 List.of("Frodo", "Sam", "Merry", "Pippin"),
          *                 Run::item,
          *                 Run.separator(", ")
          *          )
-         *         .closing(Run.decoration("]"))
+         *         .closing(Run.closing("]"))
          *         .counting("more")
          *         .build()
          *         .maximumLines(1)

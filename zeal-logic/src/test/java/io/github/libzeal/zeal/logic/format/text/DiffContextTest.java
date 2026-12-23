@@ -187,15 +187,15 @@ class DiffContextTest {
 
         assertEquals(
                 List.of(
-                        Run.decoration("'"),
+                        Run.opening("'"),
                         Run.exact("Frodo "),
-                        Run.decoration("<"),
+                        Run.opening("<"),
                         Run.whole("of"),
-                        Run.decoration(">"),
+                        Run.closing(">"),
                         Run.exact(" the Shire"),
-                        Run.decoration("<"),
-                        Run.decoration(">"),
-                        Run.decoration("'")
+                        Run.opening("<"),
+                        Run.closing(">"),
+                        Run.closing("'")
                 ),
                 runs.expected()
         );
@@ -226,9 +226,9 @@ class DiffContextTest {
 
         assertEquals(
                 List.of(
-                        Run.decoration("'"),
+                        Run.opening("'"),
                         Run.exact("Frodo "),
-                        Run.decoration("<"),
+                        Run.opening("<"),
                         Run.whole("B"),
                         Run.elided(20)
                 ),
