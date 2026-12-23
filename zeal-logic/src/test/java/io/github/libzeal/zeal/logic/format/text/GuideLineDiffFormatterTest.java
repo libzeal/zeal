@@ -227,4 +227,23 @@ class GuideLineDiffFormatterTest {
     void givenNegativeContext_whenCreate_thenIllegalArgumentExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> new GuideLineDiffFormatter(-1));
     }
+
+    @Test
+    void givenChangeCutWhenCapturedAcrossRows_whenFormat_thenGuideEndsAtChange() {
+
+        final Diff.Pair pair = Diff.between("x".repeat(15_000), "y".repeat(15_000));
+        final List<DiffPart> parts = FORMATTER.format(pair.expected(), pair.actual(), 5_002, 5);
+        final List<String> last = parts.get(parts.size() - 2).content().render(5_002).asList();
+
+        assertEquals(List.of("xxxxxx...\"", "^^^^^^"), last);
+    }
+
+    @Test
+    void givenChangeEndingRowWithOnlyClosingQuoteAfter_whenFormat_thenClosingRowHasNoGuide() {
+
+        final Diff.Pair pair = Diff.between("x".repeat(15_000), "y".repeat(15_000));
+        final List<DiffPart> parts = FORMATTER.format(pair.expected(), pair.actual(), 5_004, 5);
+
+        assertEquals(List.of("\""), parts.get(parts.size() - 2).content().render(5_004).asList());
+    }
 }

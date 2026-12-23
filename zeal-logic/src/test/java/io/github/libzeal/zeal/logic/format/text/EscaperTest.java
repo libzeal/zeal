@@ -239,4 +239,51 @@ class EscaperTest {
             assertEquals(Escaper.isEscapedCharacter(character), isEscaped, () -> Integer.toHexString(codePoint));
         }
     }
+
+    @Test
+    void givenPairInPlaneWithoutEscapedCharacters_whenEscapedLengthAt_thenEachHalfOneCharacter() {
+
+        final String emoji = "\uD83D\uDE00";
+
+        assertEquals(1, Escaper.escapedLengthAt(emoji, 0));
+        assertEquals(1, Escaper.escapedLengthAt(emoji, 1));
+    }
+
+    @Test
+    void givenPairOfEscapedCharacterInPlaneOfEscapedCharacters_whenEscapedLengthAt_thenEachHalfEscaped() {
+
+        final String formatControl = "\uDB40\uDC01";
+
+        assertEquals(6, Escaper.escapedLengthAt(formatControl, 0));
+        assertEquals(6, Escaper.escapedLengthAt(formatControl, 1));
+    }
+
+    @Test
+    void givenPairOfVisibleCharacterInPlaneOfEscapedCharacters_whenEscapedLengthAt_thenEachHalfOneCharacter() {
+
+        // A musical symbol, in the plane of the musical format controls
+        final String symbol = "\uD834\uDD1E";
+
+        assertEquals(1, Escaper.escapedLengthAt(symbol, 0));
+        assertEquals(1, Escaper.escapedLengthAt(symbol, 1));
+        assertSame(symbol, Escaper.escape(symbol));
+    }
+
+    @Test
+    void givenUnicodeEscapeCutShort_whenIsEscaped_thenFalse() {
+        assertFalse(Escaper.isEscaped("\\u12"));
+    }
+
+    @Test
+    void givenLoneLowSurrogateAtStart_whenEscapedLengthAt_thenEscaped() {
+        assertEquals(6, Escaper.escapedLengthAt("\uDE00Frodo", 0));
+    }
+
+    @Test
+    void givenFormatControlsInEveryPlaneOfEscapedCharacters_whenEscape_thenEscaped() {
+        assertEquals(12, Escaper.escapedLengthAt("\uD80D\uDC30", 0) + Escaper.escapedLengthAt("\uD80D\uDC30", 1));
+        assertEquals(12, Escaper.escapedLengthAt("\uD82F\uDCA0", 0) + Escaper.escapedLengthAt("\uD82F\uDCA0", 1));
+        assertEquals(12, Escaper.escapedLengthAt("\uD834\uDD73", 0) + Escaper.escapedLengthAt("\uD834\uDD73", 1));
+        assertEquals(12, Escaper.escapedLengthAt("\uDB43\uDC00", 0) + Escaper.escapedLengthAt("\uDB43\uDC00", 1));
+    }
 }

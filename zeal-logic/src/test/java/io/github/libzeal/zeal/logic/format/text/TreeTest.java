@@ -495,4 +495,80 @@ class TreeTest {
         assertEquals(Block.MAXIMUM_WIDTH, style.indent(Block.MAXIMUM_WIDTH / 4).length());
         assertTrue(style.indent(Block.MAXIMUM_WIDTH / 4 + 3).endsWith("+3 "));
     }
+
+    @Test
+    void givenContentWithoutLines_whenRender_thenOnlyIndentationShown() {
+
+        final TreeStyle style = new DefaultTreeStyle() {
+
+            @Override
+            public Block skipped(final String name, final SkippableEvaluation.Skipped skipped) {
+                return width -> Lines.empty();
+            }
+        };
+
+        assertEquals(Lines.of("    "), Tree.render(new Skipped(1, "b", skipped()), style, WIDTH));
+    }
+
+    @Test
+    void givenNegativeMaximumIndentDepth_whenDefaultTreeStyle_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new DefaultTreeStyle(4, -1, 10));
+    }
+
+    @Test
+    void givenRootCausesInSeparateBranchesBelowMaximumDepth_whenRender_thenEachUnderItsOwnBranch() {
+
+        final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
+        final Evaluation evaluation = majority(
+                "MAJORITY",
+                and("A1", and("A2", f("x"))),
+                and("B1", and("B2", f("y"))),
+                t("z")
+        ).evaluate();
+
+        assertEquals(
+                "[F] MAJORITY\n" +
+                        "    [F] A1\n" +
+                        "            (+1 level)\n" +
+                        "            [F] x  <-- Root cause 1\n" +
+                        "    [F] B1\n" +
+                        "            (+1 level)\n" +
+                        "            [F] y  <-- Root cause 2\n" +
+                        "    [-] z (skipped)",
+                withoutDurations(Tree.of(evaluation, configuration).render(WIDTH).toString())
+        );
+    }
+
+    @Test
+    void givenCompoundAtMaximumDepthThatIsItsOwnRootCause_whenRender_thenShownAsRootCause() {
+
+        final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
+        final Evaluation evaluation = and("AND", or("OR")).evaluate();
+
+        assertEquals(
+                "[F] AND\n" +
+                        "    [F] OR  <-- Root cause",
+                withoutDurations(Tree.of(evaluation, configuration).render(WIDTH).toString())
+        );
+    }
+
+    @Test
+    void givenSkippedCompoundAtMaximumDepth_whenRender_thenChildrenCollapsed() {
+
+        final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
+        final Evaluation evaluation = and("AND", f("x"), and("B", or("C", t("y")), t("z"))).evaluate();
+
+        assertEquals(
+                "[F] AND\n" +
+                        "    [F] x  <-- Root cause\n" +
+                        "    [-] B (skipped)\n" +
+                        "            (+2 more: 2 skipped)",
+                withoutDurations(Tree.of(evaluation, configuration).render(WIDTH).toString())
+        );
+    }
+
+    @Test
+    void givenNegativeMinimumNameWidth_whenDefaultTreeStyle_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new DefaultTreeStyle(4, 10, -1));
+    }
 }

@@ -110,14 +110,25 @@ public final class Tree implements Block {
         return lines.build();
     }
 
-    // The first line of the content follows the indentation, and the lines
-    // after it are aligned with the first, as with Lines#beside. The
-    // indentation is escaped and the content is made of escaped lines, so the
-    // joined lines are escaped as well.
-    // The escaped indent of each depth is obtained from the style once, and
-    // kept in the supplied list for the other entries at the same depth
-    private static String indent(final TreeStyle style, final int depth, final List<String> indents) {
-
+    /**
+     * Obtains the escaped indentation of the supplied depth. The indentation of
+     * each depth is obtained from the style once, and kept in the supplied list
+     * for the other entries at the same depth.
+     *
+     * @param style
+     *         The style that creates the indentation.
+     * @param depth
+     *         The depth.
+     * @param indents
+     *         The escaped indentation of each depth obtained so far.
+     *
+     * @return The escaped indentation of the depth.
+     */
+    private static String indent(
+            final TreeStyle style,
+            final int depth,
+            final List<String> indents
+    ) {
         while (indents.size() <= depth) {
             indents.add(null);
         }
@@ -139,6 +150,11 @@ public final class Tree implements Block {
             final int width,
             final List<String> indents
     ) {
+
+        // The first line of the content follows the indentation, and the lines
+        // after it are aligned with the first, as with Lines#beside. The
+        // indentation is escaped and the content is made of escaped lines, so
+        // the joined lines are escaped as well.
 
         final String indent = indent(style, entry.depth(), indents);
         final List<String> content = entry.content(style).render(width - indent.length()).asList();

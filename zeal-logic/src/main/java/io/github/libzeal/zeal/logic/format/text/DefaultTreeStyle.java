@@ -66,6 +66,21 @@ public class DefaultTreeStyle implements TreeStyle {
      * {@link Block#MAXIMUM_WIDTH}, and a maximum indent depth that would make
      * the indentation wider is treated as the deepest depth whose indentation
      * fits within {@link Block#MAXIMUM_WIDTH}.
+     * <p>
+     * For example, a style that indents each level by 2 spaces and stops
+     * indenting at a depth of 2 tags the deeper root cause with how many levels
+     * it is below that depth ({@code +1}):
+     * <pre>{@code
+     * final TreeStyle style = new DefaultTreeStyle(2, 2, 10);
+     * }</pre>
+     * This creates:
+     * <pre>{@code
+     * [F] AND1 (5ms)
+     *   [T] isAlive[Bilbo] (1ms)
+     *   [F] AND2 (4ms)
+     *     [F] AND3 (3ms)
+     *     +1 [F] isAlive[Boromir] (2ms)  <-- Root cause
+     * }</pre>
      *
      * @param indentWidth
      *         The number of spaces that each level is indented by.
@@ -76,14 +91,18 @@ public class DefaultTreeStyle implements TreeStyle {
      *         The minimum width of a name, even when the line has less room.
      *
      * @throws IllegalArgumentException
-     *         The supplied indent width or maximum indent depth is negative.
+     *         The supplied indent width, maximum indent depth, or minimum name
+     *         width is negative.
      */
-    public DefaultTreeStyle(final int indentWidth, final int maximumIndentDepth, final int minimumNameWidth) {
-
-        if (indentWidth < 0 || maximumIndentDepth < 0) {
+    public DefaultTreeStyle(
+            final int indentWidth,
+            final int maximumIndentDepth,
+            final int minimumNameWidth
+    ) {
+        if (indentWidth < 0 || maximumIndentDepth < 0 || minimumNameWidth < 0) {
             throw new IllegalArgumentException(
-                    "The indent width and maximum indent depth must not be negative, but were "
-                            + indentWidth + " and " + maximumIndentDepth);
+                    "The indent width, maximum indent depth, and minimum name width must not be negative, but were "
+                            + indentWidth + ", " + maximumIndentDepth + ", and " + minimumNameWidth);
         }
 
         final int width = Math.min(indentWidth, Block.MAXIMUM_WIDTH);

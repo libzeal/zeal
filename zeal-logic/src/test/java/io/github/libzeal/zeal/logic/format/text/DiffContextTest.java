@@ -113,4 +113,38 @@ class DiffContextTest {
 
         assertEquals("...s over the lazy dog far", DiffContext.text(pair.expected()));
     }
+
+    @Test
+    void givenDiffsOfDifferentPairs_whenTexts_thenEachTextAlone() {
+
+        final Diff expected = Diff.between(START + "far", START).expected();
+        final Diff actual = Diff.between(START, START + "near").actual();
+
+        assertEquals(
+                new DiffContext.Texts(DiffContext.text(expected), DiffContext.text(actual)),
+                DiffContext.texts(expected, actual)
+        );
+    }
+
+    @Test
+    void givenNegatedActualOfPair_whenTexts_thenBothCutFromPair() {
+
+        final Diff.Pair pair = Diff.between(START, START + "far");
+
+        assertEquals(
+                new DiffContext.Texts("...s over the lazy dog ", "not[...s over the lazy dog far]"),
+                DiffContext.texts(pair.expected(), new Description.Negated(pair.actual()))
+        );
+    }
+
+    @Test
+    void givenDiffAndOtherDescription_whenTexts_thenEachTextAlone() {
+
+        final Diff expected = Diff.between(START, START + "far").expected();
+
+        assertEquals(
+                new DiffContext.Texts(DiffContext.text(expected), "Sam"),
+                DiffContext.texts(expected, Description.of("Sam"))
+        );
+    }
 }

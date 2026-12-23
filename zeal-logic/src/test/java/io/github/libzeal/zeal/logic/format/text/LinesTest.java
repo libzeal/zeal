@@ -100,4 +100,22 @@ class LinesTest {
     void givenVeryLargeWidth_whenPadTo_thenPaddedToAtMostMaximumWidth() {
         assertEquals(Block.MAXIMUM_WIDTH, Lines.of("a").padTo(Integer.MAX_VALUE).width());
     }
+
+    @Test
+    void givenSameInstance_whenEquals_thenEqual() {
+
+        final Lines lines = Lines.of("Frodo");
+
+        assertEquals(lines, lines);
+    }
+
+    @Test
+    void givenOtherType_whenEquals_thenNotEqual() {
+        assertNotEquals(Lines.of("Frodo"), (Object) "Frodo");
+    }
+
+    @Test
+    void givenDifferentLines_whenEquals_thenNotEqual() {
+        assertNotEquals(Lines.of("Frodo"), Lines.of("Sam"));
+    }
 }

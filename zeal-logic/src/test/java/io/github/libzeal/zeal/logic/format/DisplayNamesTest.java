@@ -126,4 +126,42 @@ class DisplayNamesTest {
     private static Cause.Trace firstTraceOf(final Evaluation evaluation) {
         return evaluation.cause().traces().getFirst();
     }
+
+    @Test
+    void givenTraceThroughCompoundWithoutTheNextEvaluation_whenOfTrace_thenIllegalArgumentExceptionThrown() {
+
+        final Evaluation compound = and("AND", f("a")).evaluate();
+        final Cause.Trace trace = new Cause.Trace(List.of(compound, f("b").evaluate()));
+
+        assertThrows(IllegalArgumentException.class, () -> DisplayNames.ofTrace(trace));
+    }
+
+    @Test
+    void givenManyUniqueSiblings_whenOfChildrenOfEvaluation_thenNamesUnchanged() {
+
+        final Expression[] children = new Expression[20];
+
+        for (int i = 0; i < children.length; i++) {
+            children[i] = f("hobbit " + i);
+        }
+
+        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", children).evaluate();
+
+        assertEquals("hobbit 19", DisplayNames.ofChildren(evaluation).getLast());
+    }
+
+    @Test
+    void givenManySiblingsWithRepeatedName_whenOfChildrenOfEvaluation_thenRepeatsNumbered() {
+
+        final Expression[] children = new Expression[20];
+
+        for (int i = 0; i < children.length; i++) {
+            children[i] = f(i == 19 ? "hobbit 0" : "hobbit " + i);
+        }
+
+        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", children).evaluate();
+
+        assertEquals("hobbit 0 #1", DisplayNames.ofChildren(evaluation).getFirst());
+        assertEquals("hobbit 0 #2", DisplayNames.ofChildren(evaluation).getLast());
+    }
 }

@@ -466,4 +466,51 @@ class RootCausesTest {
     private static List<String> lines(final RootCauses.RootCause rootCause) {
         return rootCause.block(CONFIGURATION).render(MAXIMUM_WIDTH).indent(2).toString().lines().toList();
     }
+
+    @Test
+    void givenFailedWithUnchangedDiff_whenRender_thenValuesShownWithoutDifference() {
+
+        final Description.Diff.Pair pair = Description.Diff.between("Frodo", "Frodo");
+        final Evaluation evaluation = new TerminalEvaluation(
+                false,
+                "isRingBearer",
+                new SimpleRationale(pair.expected(), null, pair.actual(), null, null),
+                Duration.ZERO
+        );
+
+        assertEquals(
+                "Root Cause:\n" +
+                        "  Expression  : isRingBearer\n" +
+                        "  Expected    : Frodo\n" +
+                        "  Actual      : Frodo\n" +
+                        "  Cause trace : isRingBearer",
+                formatted(evaluation)
+        );
+    }
+
+    @Test
+    void givenFailedWithDiffsOfDifferentPairs_whenRender_thenValuesShownWithoutDifference() {
+
+        final Evaluation evaluation = new TerminalEvaluation(
+                false,
+                "isRingBearer",
+                new SimpleRationale(
+                        Description.Diff.between("Frodo", "Sam").expected(),
+                        null,
+                        Description.Diff.between("Bilbo", "Gollum").actual(),
+                        null,
+                        null
+                ),
+                Duration.ZERO
+        );
+
+        assertEquals(
+                "Root Cause:\n" +
+                        "  Expression  : isRingBearer\n" +
+                        "  Expected    : Frodo\n" +
+                        "  Actual      : Gollum\n" +
+                        "  Cause trace : isRingBearer",
+                formatted(evaluation)
+        );
+    }
 }

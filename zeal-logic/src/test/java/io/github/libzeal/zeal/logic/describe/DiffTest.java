@@ -543,6 +543,32 @@ class DiffTest {
     }
 
     @Test
+    void givenKeptTextEndingInsideCharacter_whenBetween_thenWholeCharacterLeftOut() {
+
+        // The text kept after the change would end between the letter and its
+        // accent, so the letter is left out along with its accent
+        final String end = "b".repeat(CaptureLimits.MAX_LENGTH - 1) + "e\u0301" + "a".repeat(30);
+        final Diff.Pair pair = Diff.between("X" + end, "Y" + end);
+
+        assertEquals(
+                List.of(new Updated("X"), new Same("b".repeat(CaptureLimits.MAX_LENGTH - 1)), new Omitted(32)),
+                pair.expected().segments()
+        );
+    }
+
+    @Test
+    void givenChangeEndingInsideCharacterAtMaximumLength_whenBetween_thenWholeCharacterLeftOut() {
+
+        final String expected = "b".repeat(CaptureLimits.MAX_LENGTH - 1) + "e\u0301" + "b".repeat(30);
+        final Diff.Pair pair = Diff.between(expected, "Gandalf the Grey");
+
+        assertEquals(
+                List.of(new Updated("b".repeat(CaptureLimits.MAX_LENGTH - 1)), new Omitted(32)),
+                pair.expected().segments()
+        );
+    }
+
+    @Test
     void givenRandomCharactersThatJoin_whenBetween_thenSegmentsNeverSplitCharacter() {
 
         final String[] characters = {"e", "\u0301", "\uD83C\uDDEB", "\uD83C\uDDF7", "\uD83D\uDE00", "\u200D", "a", " "};

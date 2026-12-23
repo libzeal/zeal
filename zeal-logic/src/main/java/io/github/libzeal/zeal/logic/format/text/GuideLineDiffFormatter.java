@@ -145,8 +145,19 @@ public final class GuideLineDiffFormatter implements DiffFormatter {
         }
     }
 
-    // Appends the marks of the part of a change that a token shows, which
-    // starts at the supplied offset into the change
+    /**
+     * Appends the marks of the part of a change that a token shows, which
+     * starts at the supplied offset into the change.
+     *
+     * @param guide
+     *         The guideline to append to.
+     * @param segments
+     *         The segments of the change.
+     * @param offset
+     *         The offset into the change at which the token starts.
+     * @param length
+     *         The length of the token.
+     */
     private static void appendMarks(
             final StringBuilder guide,
             final List<Segment> segments,

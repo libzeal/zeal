@@ -83,11 +83,8 @@ public final class Summary implements Block {
             return new Summary(evaluation.name(), true, null, 0);
         }
 
+        // A failed evaluation always has at least one trace
         final List<Cause.Trace> traces = evaluation.cause().traces();
-
-        if (traces.isEmpty()) {
-            return new Summary(evaluation.name(), false, null, 0);
-        }
 
         return new Summary(evaluation.name(), false, RootCauses.RootCause.of(traces.getFirst()), traces.size());
     }

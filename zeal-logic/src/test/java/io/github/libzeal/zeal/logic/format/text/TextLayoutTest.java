@@ -329,4 +329,136 @@ class TextLayoutTest {
                 TextLayout.wrapItems(List.of("Frodo  \u0301Baggins", "Sam"), "[", "]", 0, 10, 5).lines()
         );
     }
+
+    @Test
+    void givenTextNeedingManyLines_whenWrap_thenEveryLineKept() {
+
+        final Wrapped wrapped = TextLayout.wrap("Frodo ".repeat(50).strip(), 6, 100);
+
+        assertEquals(50, wrapped.lines().size());
+        assertEquals(0, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenLastLineCutShort_whenWrap_thenLineShortenedBeforeEllipsis() {
+
+        final Wrapped wrapped = TextLayout.wrap("abc def ghi", 4, 2);
+
+        assertEquals(List.of("abc", "d..."), wrapped.lines());
+        assertEquals(6, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenLastLineCharacterWiderThanEllipsisRoom_whenWrap_thenWholeLineHidden() {
+
+        final String accented = "e" + "\u0301".repeat(5);
+        final Wrapped wrapped = TextLayout.wrap("abc " + accented + " x", 4, 2);
+
+        assertEquals(List.of("abc", "..."), wrapped.lines());
+        assertEquals(1 + accented.length() + 2, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenOnlyLineCharacterWiderThanEllipsisRoom_whenWrap_thenEverythingHidden() {
+
+        final String text = "e" + "\u0301".repeat(5) + " x";
+        final Wrapped wrapped = TextLayout.wrap(text, 4, 1);
+
+        assertEquals(List.of("..."), wrapped.lines());
+        assertEquals(text.length(), wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenCharacterLongerThanLinesReach_whenWrap_thenCharacterKeptWhole() {
+
+        final String accented = "e" + "\u0301".repeat(20);
+        final Wrapped wrapped = TextLayout.wrap(accented + " Frodo", 1, 3);
+
+        assertEquals(List.of(accented, "Frod", "o"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenRunOfSpacesLongerThanLinesReach_whenWrap_thenWholeRunDroppedAtBreak() {
+
+        final Wrapped wrapped = TextLayout.wrap("a" + " ".repeat(100) + "b", 5, 2);
+
+        assertEquals(List.of("a", "b"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenRunOfSpacesLongerThanLinesReachOnLastLine_whenWrap_thenSpacesHidden() {
+
+        final Wrapped wrapped = TextLayout.wrap("a" + " ".repeat(100) + "b", 5, 1);
+
+        assertEquals(List.of("a..."), wrapped.lines());
+        assertEquals(101, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenOnlyItemOnLastLineWithoutRoomForEnding_whenWrapItems_thenItemShortenedBeforeEnding() {
+
+        final WrappedItems wrapped = TextLayout.wrapItems(List.of("abcdefgh", "x"), "[", "]", 0, 10, 1);
+
+        assertEquals(List.of("[abcde...]"), wrapped.lines());
+        assertEquals(1, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenLastItemOnLastLineWithoutRoomForEnding_whenWrapItems_thenItemHidden() {
+
+        final WrappedItems wrapped = TextLayout.wrapItems(List.of("Frodo", "Sam", "Merry", "Pippin"), "[", "]", 0, 12, 1);
+
+        assertEquals(List.of("[Frodo, ...]"), wrapped.lines());
+        assertEquals(3, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemWiderThanLines_whenWrapItems_thenItemSplitAndCutWithEllipsis() {
+
+        final WrappedItems wrapped = TextLayout.wrapItems(List.of("a".repeat(40), "x"), "[", "]", 0, 5, 3);
+
+        assertEquals(List.of("[aaaa", "aaaaa", "aa..."), wrapped.lines());
+        assertEquals(1, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemCharacterLongerThanLinesReach_whenWrapItems_thenCharacterKeptWhole() {
+
+        final String accented = "e" + "\u0301".repeat(40);
+        final WrappedItems wrapped = TextLayout.wrapItems(List.of(accented, "x"), "[", "]", 0, 4, 3);
+
+        assertEquals(List.of("[", accented, ", x]"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemCharacterLongerThanLinesReachOnLastLine_whenWrapItems_thenItemHidden() {
+
+        final String accented = "e" + "\u0301".repeat(40);
+        final WrappedItems wrapped = TextLayout.wrapItems(List.of(accented, "x"), "[", "]", 0, 4, 2);
+
+        assertEquals(List.of("[", "..."), wrapped.lines());
+        assertEquals(1, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemWithRunOfSpaces_whenWrapItems_thenRunDroppedAtBreak() {
+
+        final WrappedItems wrapped = TextLayout.wrapItems(List.of("Frodo   Baggins", "x"), "[", "]", 0, 8, 3);
+
+        assertEquals(List.of("[Frodo", "Baggins,", "x]"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenManyShortItems_whenWrapItems_thenEveryItemOnItsOwnLine() {
+
+        final List<String> items = List.of("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k");
+        final WrappedItems wrapped = TextLayout.wrapItems(items, "[", "]", 0, 4, 20);
+
+        assertEquals(List.of("[a,", "b,", "c,", "d,", "e,", "f,", "g,", "h,", "i,", "j,", "k]"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenItems());
+    }
 }

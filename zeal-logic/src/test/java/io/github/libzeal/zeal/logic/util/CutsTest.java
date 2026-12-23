@@ -159,4 +159,84 @@ class CutsTest {
         assertFalse(cuts.isAllowed(clusterStart + 2));
         assertFalse(cuts.isAllowed(clusterStart - 1));
     }
+
+    @Test
+    void givenLongTextOfCharactersThatJoin_whenIsAllowedForward_thenSameAsGraphemeClusters() {
+
+        final String text = joiningText(new java.util.Random(11), 3_000);
+        final Cuts.Cursor cuts = Cuts.cursor(text, 0);
+
+        for (int position = 0; position <= text.length(); position++) {
+            assertEquals(isBoundary(text, position), cuts.isAllowed(position), "Position " + position);
+        }
+    }
+
+    @Test
+    void givenLongTextOfCharactersThatJoin_whenIsAllowedBackward_thenSameAsGraphemeClusters() {
+
+        final String text = joiningText(new java.util.Random(12), 3_000);
+        final Cuts.Cursor cuts = Cuts.cursor(text, 0);
+
+        for (int position = text.length(); position >= 0; position--) {
+            assertEquals(isBoundary(text, position), cuts.isAllowed(position), "Position " + position);
+        }
+    }
+
+    @Test
+    void givenLongTextOfCharactersThatJoin_whenIsAllowedInRandomOrder_thenSameAsGraphemeClusters() {
+
+        final java.util.Random random = new java.util.Random(13);
+        final String text = joiningText(random, 3_000);
+        final Cuts.Cursor cuts = Cuts.cursor(text, 0);
+
+        for (int i = 0; i < 5_000; i++) {
+
+            final int position = random.nextInt(text.length() + 1);
+
+            assertEquals(isBoundary(text, position), cuts.isAllowed(position), "Position " + position);
+        }
+    }
+
+    @Test
+    void givenCursorStartingInsideText_whenIsAllowed_thenClustersFoundFromStart() {
+
+        // The text is known to be cut at the start, so the regional indicators
+        // pair from there, rather than from the start of the whole text
+        final String text = "\uDDEB" + FLAG.repeat(3);
+        final Cuts.Cursor cuts = Cuts.cursor(text, 1);
+
+        assertTrue(cuts.isAllowed(1 + FLAG.length()));
+        assertFalse(cuts.isAllowed(1 + FLAG.length() + 2));
+    }
+
+    @Test
+    void givenRunOfJoiningCharactersLongerThanContext_whenIsAllowed_thenNoFailure() {
+
+        final String text = "e" + "\u0301".repeat(5_000);
+        final Cuts.Cursor cuts = Cuts.cursor(text, 0);
+
+        assertFalse(cuts.isAllowed(4_000));
+        assertTrue(cuts.isAllowed(text.length()));
+    }
+
+    private static String joiningText(final java.util.Random random, final int length) {
+
+        final String[] characters = {"e", "\u0301", "\uD83C\uDDEB", "\uD83C\uDDF7", EMOJI, "\u200D", "\u0E33", "a", " "};
+        final StringBuilder text = new StringBuilder();
+
+        while (text.length() < length) {
+            text.append(characters[random.nextInt(characters.length)]);
+        }
+
+        return text.toString();
+    }
+
+    private static boolean isBoundary(final String text, final int position) {
+
+        final BreakIterator characters = BreakIterator.getCharacterInstance();
+
+        characters.setText(text);
+
+        return characters.isBoundary(position);
+    }
 }

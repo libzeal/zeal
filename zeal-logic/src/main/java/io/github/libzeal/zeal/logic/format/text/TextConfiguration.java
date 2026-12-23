@@ -54,9 +54,9 @@ public final class TextConfiguration {
     }
 
     /**
-     * Obtains the maximum width of every line.
+     * Obtains the maximum line width (see {@link #withMaximumLineWidth(int)}).
      *
-     * @return The maximum width of every line.
+     * @return The maximum line width.
      */
     public int maximumLineWidth() {
         return maximumLineWidth;
@@ -64,10 +64,13 @@ public final class TextConfiguration {
 
     /**
      * Creates a copy of this configuration with the supplied maximum line
-     * width.
+     * width. Text, such as names and values, is wrapped or cut to fit within
+     * the width. The fixed parts of a line, such as labels, markers, counts,
+     * and indentation, are never cut, so a line can be wider than a width that
+     * is too narrow for them.
      *
      * @param maximumLineWidth
-     *         The maximum width of every line. A width greater than
+     *         The maximum line width. A width greater than
      *         {@link Block#MAXIMUM_WIDTH} is treated as
      *         {@link Block#MAXIMUM_WIDTH}.
      *

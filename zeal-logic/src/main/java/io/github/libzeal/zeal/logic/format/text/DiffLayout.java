@@ -389,7 +389,11 @@ final class DiffLayout {
          * @return The number of characters left out of the actual string.
          */
         int actualOmitted() {
-            return actual.stream()
+            return omitted(actual);
+        }
+
+        private static int omitted(final List<Segment> segments) {
+            return segments.stream()
                     .mapToInt(segment -> segment instanceof Omitted(
                             final int count
                     ) ? count : 0)
@@ -871,17 +875,11 @@ final class DiffLayout {
             final int context
     ) {
 
-        // Texts that differ in length (which a character matcher does not
-        // produce) cannot be cut at the same positions, so they are kept
+        // The unchanged texts of both strings have the same length, since a
+        // character matcher only matches characters of the same length
         final String expected = unchanged.expected();
         final String actual = unchanged.actual();
         final int length = expected.length();
-
-        if (actual.length() != length) {
-            add(cut, unchanged);
-            return;
-        }
-
         final Cuts.Cursor expectedCuts = Cuts.cursor(expected, 0);
         final Cuts.Cursor actualCuts = Cuts.cursor(actual, 0);
         final Optional<DiffContext.Cut> found = DiffContext.cut(
@@ -927,8 +925,8 @@ final class DiffLayout {
                 && !previous.hasChanges()) {
             groups.set(
                     groups.size() - 1, new Change(
-                            joined(previous.expected(), change.expected()),
-                            joined(previous.actual(), change.actual())
+                            omitted(previous.expected(), change.expected()),
+                            omitted(previous.actual(), change.actual())
                     )
             );
         }
@@ -937,24 +935,13 @@ final class DiffLayout {
         }
     }
 
-    private static List<Segment> joined(final List<Segment> first, final List<Segment> second) {
+    private static List<Segment> omitted(final List<Segment> first, final List<Segment> second) {
 
-        final List<Segment> joined = new ArrayList<>(first);
+        // Both changes only leave text out, so the text left out of each
+        // string is counted together
+        final int count = Counts.sum(Change.omitted(first), Change.omitted(second));
 
-        for (final Segment segment : second) {
-            if (segment instanceof Omitted(final int count)
-                    && !joined.isEmpty()
-                    && joined.getLast() instanceof Omitted(
-                    final int previous
-            )) {
-                joined.set(joined.size() - 1, new Omitted(Counts.sum(previous, count)));
-            }
-            else {
-                joined.add(segment);
-            }
-        }
-
-        return joined;
+        return count > 0 ? List.of(new Omitted(count)) : List.of();
     }
 
     /**
@@ -973,7 +960,7 @@ final class DiffLayout {
      */
     private static List<Piece> unchanged(final String expected, final String actual) {
 
-        if (expected.equals(actual) || expected.length() != actual.length()) {
+        if (expected.equals(actual)) {
             return words(expected, actual);
         }
 
@@ -1002,8 +989,8 @@ final class DiffLayout {
     /**
      * Breaks the supplied unchanged text into words and the spaces that both
      * strings share, other than a space that joins with the character after it
-     * (such as a combining accent). The characters of the texts line up, unless
-     * the texts differ in length, in which case they are kept as one piece.
+     * (such as a combining accent). The texts have the same length, so their
+     * characters line up.
      *
      * @param expected
      *         The unchanged text of the expected string.
@@ -1017,11 +1004,6 @@ final class DiffLayout {
 
         // A space that joins with the character after it, such as a combining
         // accent, is part of that character, so rows do not break there
-
-        if (expected.length() != actual.length()) {
-            return List.of(Piece.unchanged(expected, actual));
-        }
-
         final Cuts.Cursor expectedCharacters = Cuts.cursor(expected, 0);
         final Cuts.Cursor actualCharacters = Cuts.cursor(actual, 0);
         final List<Piece> words = new ArrayList<>();

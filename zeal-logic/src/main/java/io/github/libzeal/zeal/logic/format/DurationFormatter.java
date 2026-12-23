@@ -80,8 +80,15 @@ public final class DurationFormatter {
         }
     }
 
-    // Rounds half up, keeping three significant figures, such as 12,345 to
-    // 12,300 and 99,950 to 100,000
+    /**
+     * Rounds half up, keeping three significant figures, such as 12,345 to
+     * 12,300 and 99,950 to 100,000.
+     *
+     * @param nanos
+     *         The nanoseconds to round.
+     *
+     * @return The rounded nanoseconds.
+     */
     private static long roundedToThreeSignificantFigures(final long nanos) {
 
         long scale = 1;
@@ -93,9 +100,23 @@ public final class DurationFormatter {
         return scale == 1 ? nanos : (nanos + scale / 2) / scale * scale;
     }
 
-    // Formats the supplied nanoseconds in a unit of the supplied size (a power
-    // of ten with the supplied number of digits), without trailing zeros, such
-    // as 12,300 nanoseconds as 12.3us
+    /**
+     * Formats the supplied nanoseconds in a unit of the supplied size (the
+     * supplied power of ten), without trailing zeros, such as 12,300
+     * nanoseconds as 12.3us.
+     *
+     * @param nanos
+     *         The nanoseconds to format.
+     * @param nanosPerUnit
+     *         The number of nanoseconds in the unit.
+     * @param digits
+     *         The power of ten of the number of nanoseconds in the unit, which
+     *         is the most digits that the fraction can have.
+     * @param unit
+     *         The symbol of the unit.
+     *
+     * @return The formatted duration.
+     */
     private static String inUnit(final long nanos, final long nanosPerUnit, final int digits, final String unit) {
 
         final long whole = nanos / nanosPerUnit;

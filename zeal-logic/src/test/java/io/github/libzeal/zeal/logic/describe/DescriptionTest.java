@@ -416,4 +416,37 @@ class DescriptionTest {
             throw new AssertionError("The string representation was used");
         }
     }
+
+    @Test
+    void givenPrimitiveArraysOfEveryType_whenTextOf_thenEachDescribedAsArray() {
+        assertEquals("[1, 2]", Text.of(new long[]{1, 2}).text());
+        assertEquals("[1.5]", Text.of(new double[]{1.5}).text());
+        assertEquals("[2.5]", Text.of(new float[]{2.5f}).text());
+        assertEquals("[3]", Text.of(new short[]{3}).text());
+        assertEquals("[4]", Text.of(new byte[]{4}).text());
+        assertEquals("[5]", Text.of(new int[]{5}).text());
+        assertEquals("[a]", Text.of(new char[]{'a'}).text());
+        assertEquals("[true]", Text.of(new boolean[]{true}).text());
+        assertEquals("[Frodo]", Text.of(new Object[]{"Frodo"}).text());
+    }
+
+    @Test
+    void givenWholeText_whenIsTruncated_thenFalse() {
+        assertFalse(Text.of("Frodo").isTruncated());
+    }
+
+    @Test
+    void givenCutText_whenIsTruncated_thenTrue() {
+        assertTrue(new Text("Frodo", 1).isTruncated());
+    }
+
+    @Test
+    void givenWholeMap_whenIsTruncated_thenFalse() {
+        assertFalse(((Description.Map) Description.of(Map.of("Frodo", 1))).isTruncated());
+    }
+
+    @Test
+    void givenCutMap_whenIsTruncated_thenTrue() {
+        assertTrue(new Description.Map(List.of(), 1).isTruncated());
+    }
 }

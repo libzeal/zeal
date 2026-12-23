@@ -7,11 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static java.util.Objects.requireNonNull;
 
@@ -128,7 +124,9 @@ public final class DisplayNames {
     ) {
 
         for (int i = 0; i < children.size(); i++) {
-            if (children.get(i) instanceof Evaluated(final Evaluation evaluation) && evaluation == child) {
+            if (children.get(i) instanceof Evaluated(
+                    final Evaluation evaluation
+            ) && evaluation == child) {
                 return i;
             }
         }
@@ -136,8 +134,18 @@ public final class DisplayNames {
         throw notAChild(parent, child);
     }
 
-    // The display name of a single sibling, numbered as numberedNames numbers
-    // the names of all siblings, without numbering the others
+    /**
+     * Obtains the display name of a single sibling, numbered as
+     * {@code numberedNames} numbers the names of all siblings, without
+     * numbering the others.
+     *
+     * @param siblings
+     *         The siblings.
+     * @param index
+     *         The index of the sibling.
+     *
+     * @return The display name of the sibling.
+     */
     private static String numberedName(final List<SkippableEvaluation> siblings, final int index) {
 
         final String name = siblings.get(index).name();

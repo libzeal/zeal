@@ -7,6 +7,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.renderDiff;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -245,5 +246,18 @@ class BracketDiffFormatterTest {
     @Test
     void givenNegativeContext_whenCreate_thenIllegalArgumentExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> new BracketDiffFormatter(-1));
+    }
+
+    @Test
+    void givenRunsOfSpacesAtRowBreaks_whenFormat_thenRowsBreakBeforeRunsWithoutLeadingSpaces() {
+
+        final Diff.Pair pair = Diff.between("Frodo  Baggins   of  the    Shire X", "Frodo  Baggins   of  the    Shire Y");
+
+        for (final DiffPart part : new BracketDiffFormatter().format(pair.expected(), pair.actual(), 10, 10)) {
+            for (final String line : part.content().render(10).asList()) {
+                assertFalse(line.startsWith(" "), line);
+                assertTrue(line.length() <= 10, line);
+            }
+        }
     }
 }

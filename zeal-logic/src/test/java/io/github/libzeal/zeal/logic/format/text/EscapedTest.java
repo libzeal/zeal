@@ -38,4 +38,24 @@ class EscapedTest {
     void givenEscapedLine_whenLinesOf_thenNotEscapedAgain() {
         assertEquals(Lines.of("a\nb"), Lines.of(Escaped.trusted("a\\nb")));
     }
+
+    @Test
+    void givenSameText_whenEquals_thenEqualWithSameHashCode() {
+
+        final Escaped first = Escaped.of("Frodo\n");
+        final Escaped second = Escaped.of("Frodo\n");
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    @Test
+    void givenDifferentText_whenEquals_thenNotEqual() {
+        assertNotEquals(Escaped.of("Frodo"), Escaped.of("Sam"));
+    }
+
+    @Test
+    void givenOtherType_whenEquals_thenNotEqual() {
+        assertNotEquals(Escaped.of("Frodo"), (Object) "Frodo");
+    }
 }
