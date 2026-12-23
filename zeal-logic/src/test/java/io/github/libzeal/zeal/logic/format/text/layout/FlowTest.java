@@ -88,6 +88,21 @@ class FlowTest {
     }
 
     @Test
+    void givenTextNeverCollectedInFull_whenLines_thenCollectingStops() {
+
+        final Lines lines = Flow.lines(
+                reach -> {
+                    final RunText.Builder text = RunText.builder(reach, 1);
+                    text.add(Run.text("Frodo"));
+                    text.skip(3);
+                    return text.build();
+                }, List.of(), 5, 2, "character", "characters"
+        );
+
+        assertEquals(Lines.of("Frodo", "(+3 characters)"), lines);
+    }
+
+    @Test
     void givenRunsPastReach_whenLines_thenCountedWithoutBeingShown() {
         assertEquals(
                 List.of("Frodo...", "(+33 characters)"),

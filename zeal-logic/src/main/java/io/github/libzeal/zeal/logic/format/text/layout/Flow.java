@@ -310,7 +310,7 @@ final class Flow {
 
     private int lastBreakOf(final int run, final int floor, final int limit) {
 
-        if (runs.end(run) > floor && runs.end(run) <= limit && isBreakAfter(run)) {
+        if (runs.end(run) <= limit && isBreakAfter(run)) {
             return runs.end(run);
         }
 
@@ -349,9 +349,8 @@ final class Flow {
             return false;
         }
 
-        final int next = runs.runAt(end);
-
-        return next > run && !isClosing(next) && Cuts.atOrBefore(text, end - 1, end) == end;
+        // Text remains after the line, so another run always follows
+        return !isClosing(runs.runAt(end)) && Cuts.atOrBefore(text, end - 1, end) == end;
     }
 
     private boolean isOpening(final int run) {
