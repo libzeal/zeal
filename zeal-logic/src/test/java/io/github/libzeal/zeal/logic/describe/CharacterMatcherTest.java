@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.logic.describe;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Removed;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Updated;
@@ -62,7 +61,7 @@ class CharacterMatcherTest {
     }
 
     @Test
-    void givenLongStrings_whenIgnoringCase_thenContextOfEachSideKeepsItsText() {
+    void givenLongStrings_whenIgnoringCase_thenUnchangedTextOfEachSideKeepsItsText() {
 
         final String text = "abcdefghij".repeat(10);
         final Diff.Pair pair = Diff.between(
@@ -73,11 +72,9 @@ class CharacterMatcherTest {
 
         assertEquals(
                 List.of(
-                        new Omitted(80),
-                        new Same("ABCDEFGHIJABCDEFGHIJ"),
+                        new Same(text.toUpperCase(Locale.ROOT)),
                         new Updated("++"),
-                        new Same("abcdefghijabcdefghij"),
-                        new Omitted(80)
+                        new Same(text)
                 ),
                 pair.actual().segments()
         );

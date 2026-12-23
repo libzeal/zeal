@@ -114,8 +114,9 @@ public final class Summary implements Block {
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
         final String failed = prefix + firstRootCause.expression() + " failed";
-        final String expected = firstRootCause.expected().text();
-        final String actual = firstRootCause.actual().text();
+        final DiffContext.Texts texts = DiffContext.texts(firstRootCause.expected(), firstRootCause.actual());
+        final String expected = texts.expected();
+        final String actual = texts.actual();
 
         // The expected and actual values are only included if they fit whole,
         // since the root causes section shows them in full anyway. The length

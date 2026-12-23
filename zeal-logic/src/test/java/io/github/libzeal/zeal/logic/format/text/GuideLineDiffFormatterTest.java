@@ -202,4 +202,29 @@ class GuideLineDiffFormatterTest {
                 () -> FORMATTER.format(first.expected(), second.actual(), 100, 5)
         );
     }
+
+    @Test
+    void givenCustomContext_whenFormat_thenThatManyUnchangedCharactersShown() {
+
+        final Diff.Pair pair = Diff.between(
+                "The quick brown fox jumps over the lazy dog far",
+                "The quick brown fox jumps over the lazy dog low"
+        );
+
+        assertEquals(
+                Lines.of(
+                        "Expected : \"... dog far\"",
+                        "                    ^^^",
+                        "Actual   : \"... dog low\"",
+                        "                    ^^^",
+                        "           (+39 characters)"
+                ),
+                renderDiff(new GuideLineDiffFormatter(5).format(pair.expected(), pair.actual(), 100, 5))
+        );
+    }
+
+    @Test
+    void givenNegativeContext_whenCreate_thenIllegalArgumentExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new GuideLineDiffFormatter(-1));
+    }
 }

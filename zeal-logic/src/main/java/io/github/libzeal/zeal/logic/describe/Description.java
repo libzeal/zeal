@@ -668,9 +668,11 @@ public sealed interface Description
          * Computes the difference between the supplied strings.
          * <p>
          * The text of each segment is the text of the strings as it is, so a
-         * newline is a newline; how it is shown is left to the formatter. Long
-         * unchanged stretches are replaced by {@link Omitted} segments, keeping
-         * only the text around each change.
+         * newline is a newline; how it is shown is left to the formatter. Only
+         * the {@value CaptureLimits#MAX_LENGTH} unchanged characters on each
+         * side of a change are kept, and the rest of a longer unchanged stretch
+         * is replaced by an {@link Omitted} segment. How much of the unchanged
+         * text to show around each change is also left to the formatter.
          *
          * @param expected
          *         The expected string.

@@ -199,51 +199,62 @@ class DiffTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenLongCommonPrefix_whenBetween_thenOnlyContextBeforeChangeKept() {
+    void givenLongUnchangedTextAroundChange_whenBetween_thenUnchangedTextKeptWhole() {
 
-        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.Diff.CONTEXT);
+        final String start = "The quick brown fox jumps over the lazy dog ";
 
         assertEquals(
-                List.of(
-                        new Omitted(100),
-                        new Same("-".repeat(CaptureLimits.Diff.CONTEXT)),
-                        new Updated("X"),
-                        new Same(" end of the value")
-                ),
-                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().segments()
+                List.of(new Same(start), new Updated("far"), new Same(" and away")),
+                Diff.between(start + "far and away", start + "low and away").expected().segments()
         );
     }
 
     @Test
-    void givenLongCommonSuffix_whenBetween_thenOnlyContextAfterChangeKept() {
+    void givenUnchangedStartLongerThanMaximumLength_whenBetween_thenOnlyMaximumLengthBeforeChangeKept() {
 
-        final String suffix = "-".repeat(CaptureLimits.Diff.CONTEXT) + "a".repeat(100);
+        final String start = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
+
+        assertEquals(
+                List.of(
+                        new Omitted(100),
+                        new Same("-".repeat(CaptureLimits.MAX_LENGTH)),
+                        new Updated("X"),
+                        new Same(" end of the value")
+                ),
+                Diff.between(start + "X end of the value", start + "Y end of the value").expected().segments()
+        );
+    }
+
+    @Test
+    void givenUnchangedEndLongerThanMaximumLength_whenBetween_thenOnlyMaximumLengthAfterChangeKept() {
+
+        final String end = "-".repeat(CaptureLimits.MAX_LENGTH) + "a".repeat(100);
 
         assertEquals(
                 List.of(
                         new Same("start of the value "),
                         new Updated("Y"),
-                        new Same("-".repeat(CaptureLimits.Diff.CONTEXT)),
+                        new Same("-".repeat(CaptureLimits.MAX_LENGTH)),
                         new Omitted(100)
                 ),
-                Diff.between("start of the value X" + suffix, "start of the value Y" + suffix).actual().segments()
+                Diff.between("start of the value X" + end, "start of the value Y" + end).actual().segments()
         );
     }
 
     @Test
-    void givenLongStretchBetweenChanges_whenBetween_thenContextAroundEachChangeKept() {
+    void givenUnchangedTextBetweenChangesLongerThanTwiceMaximumLength_whenBetween_thenMaximumLengthAroundEachChangeKept() {
 
-        final String context = "-".repeat(CaptureLimits.Diff.CONTEXT);
-        final String between = context + "a".repeat(100) + context;
+        final String kept = "-".repeat(CaptureLimits.MAX_LENGTH);
+        final String between = kept + "a".repeat(100) + kept;
         final String padding = " and so on";
 
         assertEquals(
                 List.of(
                         new Same(padding),
                         new Updated("X"),
-                        new Same(context),
+                        new Same(kept),
                         new Omitted(100),
-                        new Same(context),
+                        new Same(kept),
                         new Updated("X"),
                         new Same(padding)
                 ),
@@ -254,37 +265,14 @@ class DiffTest {
     }
 
     @Test
-    void givenUnchangedStretchJustOverContext_whenBetween_thenKeptWhole() {
+    void givenUnchangedTextBetweenChangesJustOverTwiceMaximumLength_whenBetween_thenSingleCharacterLeftOut() {
 
-        final String prefix = "b".repeat(CaptureLimits.Diff.CONTEXT + CaptureLimits.Diff.MIN_OMITTED - 1);
-
-        assertEquals(
-                new Same(prefix),
-                Diff.between(prefix + "X and then more", prefix + "Y and then more").expected().segments().getFirst()
-        );
-    }
-
-    @Test
-    void givenUnchangedStartLeavingOutTooLittle_whenBetween_thenKeptWhole() {
-        assertEquals(
-                "The quick brown fox jumps far",
-                Diff.between("The quick brown fox jumps far", "The quick brown fox jumps low").expected().text()
-        );
-    }
-
-    @Test
-    void givenUnchangedStartLeavingOutEnough_whenBetween_thenOnlyContextKept() {
-
-        final Diff.Pair pair = Diff.between(
-                "The quick brown fox jumps over the lazy dog far",
-                "The quick brown fox jumps over the lazy dog low"
-        );
+        final String kept = "-".repeat(CaptureLimits.MAX_LENGTH);
 
         assertEquals(
-                List.of(new Omitted(24), new Same("s over the lazy dog "), new Updated("far")),
-                pair.expected().segments()
+                List.of(new Updated("X"), new Same(kept), new Omitted(1), new Same(kept), new Updated("X")),
+                Diff.between("X" + kept + "a" + kept + "X", "Y" + kept + "a" + kept + "Y").expected().segments()
         );
-        assertEquals("...s over the lazy dog low", pair.actual().text());
     }
 
     @Test
@@ -322,7 +310,7 @@ class DiffTest {
         final Diff.Pair pair = Diff.between(base, changed);
         final int stored = pair.expected().text().length() + pair.actual().text().length();
 
-        assertTrue(stored < 200, pair.toString());
+        assertTrue(stored <= 4 * CaptureLimits.MAX_LENGTH + 20, () -> "Stored: " + stored);
     }
 
     @Test
@@ -371,10 +359,10 @@ class DiffTest {
     @Test
     void givenOmittedSegments_whenText_thenEllipsisInPlaceOfOmittedText() {
 
-        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.Diff.CONTEXT);
+        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
 
         assertEquals(
-                "..." + "-".repeat(CaptureLimits.Diff.CONTEXT) + "X end of the value",
+                "..." + "-".repeat(CaptureLimits.MAX_LENGTH) + "X end of the value",
                 Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().text()
         );
     }
@@ -541,14 +529,17 @@ class DiffTest {
     }
 
     @Test
-    void givenContextStartingInsideCharacter_whenBetween_thenWholeCharacterLeftOut() {
+    void givenKeptTextStartingInsideCharacter_whenBetween_thenWholeCharacterLeftOut() {
 
-        // The context before the change would start with the accent, so the
+        // The text kept before the change would start with the accent, so the
         // accent is left out along with its letter
-        final String start = "a".repeat(30) + "e\u0301" + "b".repeat(19);
+        final String start = "a".repeat(30) + "e\u0301" + "b".repeat(CaptureLimits.MAX_LENGTH - 1);
         final Diff.Pair pair = Diff.between(start + "X", start + "Y");
 
-        assertEquals(List.of(new Omitted(32), new Same("b".repeat(19)), new Updated("X")), pair.expected().segments());
+        assertEquals(
+                List.of(new Omitted(32), new Same("b".repeat(CaptureLimits.MAX_LENGTH - 1)), new Updated("X")),
+                pair.expected().segments()
+        );
     }
 
     @Test

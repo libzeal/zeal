@@ -29,8 +29,8 @@ import static java.util.Objects.requireNonNull;
  */
 public final class DescribedValue implements Block {
 
-    private static final String NOT_OPEN = "not[";
-    private static final String NOT_CLOSE = "]";
+    static final String NOT_OPEN = "not[";
+    static final String NOT_CLOSE = "]";
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -121,7 +121,7 @@ public final class DescribedValue implements Block {
                     width
             );
             case final Description.Diff diff ->
-                    text(diff.text(), 0, open, close, width);
+                    text(DiffContext.text(diff), 0, open, close, width);
             case final Description.Negated negated ->
                     render(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close, width);
         };

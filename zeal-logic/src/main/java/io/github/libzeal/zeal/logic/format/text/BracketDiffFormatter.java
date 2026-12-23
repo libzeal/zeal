@@ -23,10 +23,37 @@ public final class BracketDiffFormatter implements DiffFormatter {
     private static final String OPEN = "[";
     private static final String CLOSE = "]";
 
+    private final int context;
+
     /**
-     * Creates a new bracket diff formatter.
+     * Creates a new bracket diff formatter that shows
+     * {@value DiffContext#DEFAULT_CONTEXT} unchanged characters on each side of
+     * a change.
      */
     public BracketDiffFormatter() {
+        this(DiffContext.DEFAULT_CONTEXT);
+    }
+
+    /**
+     * Creates a new bracket diff formatter that shows the supplied number of
+     * unchanged characters on each side of a change. Longer unchanged text is
+     * left out and replaced by an ellipsis, unless only a few characters would
+     * be left out.
+     *
+     * @param context
+     *         The number of unchanged characters shown on each side of a
+     *         change. A context of 0 shows only the changes.
+     *
+     * @throws IllegalArgumentException
+     *         The supplied context is negative.
+     */
+    public BracketDiffFormatter(final int context) {
+
+        if (context < 0) {
+            throw new IllegalArgumentException("Context must not be negative. Was: " + context);
+        }
+
+        this.context = context;
     }
 
     @Override
@@ -37,7 +64,7 @@ public final class BracketDiffFormatter implements DiffFormatter {
             final int maximumLines
     ) {
 
-        final Layout layout = DiffLayout.layout(expected, actual, BracketDiffFormatter::token, maximumWidth, maximumLines);
+        final Layout layout = DiffLayout.layout(expected, actual, BracketDiffFormatter::token, maximumWidth, maximumLines, context);
 
         return layout.parts(
                 row -> DiffLayout.escapedLine(row.expected()),

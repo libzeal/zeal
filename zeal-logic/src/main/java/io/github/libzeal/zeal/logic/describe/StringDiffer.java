@@ -30,10 +30,11 @@ import java.util.List;
  *     <li>If more than half of either value is marked, the whole value is
  *     marked as a single change, since piecemeal marks would be harder to read
  *     than the two values themselves.</li>
- *     <li>Unchanged stretches are cut to the context around the changes (see
- *     {@link CaptureLimits.Diff#CONTEXT}), recording how many characters were
- *     left out, so that the descriptions stay small regardless of the length
- *     of the values.</li>
+ *     <li>Unchanged stretches are cut to the {@link CaptureLimits#MAX_LENGTH}
+ *     characters next to each change, recording how many characters were left
+ *     out, so that the descriptions stay bounded regardless of the length of
+ *     the values. How much of the unchanged text to show around a change is
+ *     left to the formatter.</li>
  *     <li>The result is split into the segments of each value, which hold the
  *     text as it is, leaving how to show it (such as escaping a newline) to
  *     the formatter.</li>
@@ -679,9 +680,9 @@ final class StringDiffer {
     }
 
     /**
-     * Cuts unchanged text to the context at its start (if it follows a change)
-     * and at its end (if it precedes a change), unless that would leave out too
-     * little to be worthwhile.
+     * Cuts unchanged text to the {@link CaptureLimits#MAX_LENGTH} characters at
+     * its start (if it follows a change) and at its end (if it precedes a
+     * change).
      */
     private void boundContext(
             final List<Piece> bounded,
@@ -692,13 +693,13 @@ final class StringDiffer {
 
         final int length = common.length();
         final int headEnd = followsChange
-                ? headLength(common, CaptureLimits.Diff.CONTEXT)
+                ? headLength(common, CaptureLimits.MAX_LENGTH)
                 : 0;
         final int tailStart = precedesChange
-                ? length - tailLength(common.slice(headEnd, length))
+                ? length - tailLength(common.slice(headEnd, length), CaptureLimits.MAX_LENGTH)
                 : length;
 
-        if (tailStart - headEnd < CaptureLimits.Diff.MIN_OMITTED) {
+        if (tailStart == headEnd) {
             bounded.add(common);
             return;
         }
@@ -757,16 +758,16 @@ final class StringDiffer {
 
     /**
      * Obtains the length of the end of the supplied unchanged text that fits
-     * within the context (see {@link CaptureLimits.Diff#CONTEXT}), starting
-     * where both strings can be cut (see {@link Cuts}).
+     * within the supplied maximum, starting where both strings can be cut (see
+     * {@link Cuts}).
      */
-    private int tailLength(final Common common) {
+    private int tailLength(final Common common, final int maximum) {
 
-        if (common.length() <= CaptureLimits.Diff.CONTEXT) {
+        if (common.length() <= maximum) {
             return common.length();
         }
 
-        int kept = CaptureLimits.Diff.CONTEXT;
+        int kept = maximum;
 
         while (kept > 0 && !isCut(common.expected().end() - kept, common.actual().end() - kept)) {
             kept--;

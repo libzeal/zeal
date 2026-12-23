@@ -330,7 +330,9 @@ final class DiffLayout {
      * @param actual
      *         The segments of the actual string.
      */
-    record Change(List<Segment> expected, List<Segment> actual) {
+    record Change(
+            List<Segment> expected, List<Segment> actual
+    ) implements Group {
 
         Change {
             expected = List.copyOf(expected);
@@ -547,6 +549,9 @@ final class DiffLayout {
      *         The maximum width of each row.
      * @param maxLines
      *         The maximum number of rows.
+     * @param context
+     *         The number of unchanged characters shown on each side of a change
+     *         (see {@link DiffContext}).
      *
      * @return The layout of the supplied pair.
      *
@@ -560,13 +565,14 @@ final class DiffLayout {
             final Diff actual,
             final ChangeTokenizer tokenizer,
             final int width,
-            final int maxLines
+            final int maxLines,
+            final int context
     ) {
 
         requireNonNull(tokenizer);
 
         final int pieceWidth = Math.max(1, width - RESERVED_WIDTH);
-        final List<Piece> pieces = quoted(fitted(pieces(expected, actual, tokenizer), pieceWidth, width, maxLines));
+        final List<Piece> pieces = quoted(fitted(pieces(expected, actual, tokenizer, context), pieceWidth, width, maxLines));
         final PieceSource source = new PieceSource(pieces);
         Flow.Result flowed = Flow.lines(source, width, maxLines);
         final boolean isTruncated = !source.isEnd(flowed.remaining());
@@ -715,15 +721,19 @@ final class DiffLayout {
 
     /**
      * Breaks the supplied pair of descriptions into pieces. The unchanged text
-     * is broken into words and spaces, and each change between two unchanged
-     * segments becomes a single piece, using the token supplied by the
-     * tokenizer.
+     * is cut to the supplied context around the changes and broken into words
+     * and spaces, and each change between two unchanged segments becomes a
+     * single piece, using the token supplied by the tokenizer.
      */
     private static List<Piece> pieces(
             final Diff expected,
             final Diff actual,
-            final ChangeTokenizer tokenizer
+            final ChangeTokenizer tokenizer,
+            final int context
     ) {
+
+        // A change is shown escaped, but its characters are counted as they
+        // are in the strings
         requireNonNull(expected);
         requireNonNull(actual);
 
@@ -731,9 +741,53 @@ final class DiffLayout {
             throw new IllegalArgumentException("The supplied descriptions are not a pair");
         }
 
-        final List<Segment> expectedSegments = expected.segments();
-        final List<Segment> actualSegments = actual.segments();
         final List<Piece> pieces = new ArrayList<>();
+
+        for (final Group group : withContext(groups(expected.segments(), actual.segments()), context)) {
+            switch (group) {
+                case Unchanged(
+                        final String expectedText, final String actualText
+                ) -> pieces.addAll(unchanged(expectedText, actualText));
+                case Change change -> pieces.add(new Piece(
+                        tokenizer.tokenize(change.escaped()),
+                        change.actualCharacters(),
+                        change.actualOmitted(),
+                        change.hasChanges()
+                ));
+            }
+        }
+
+        return pieces;
+    }
+
+    /**
+     * A stretch of a pair of strings: either unchanged text, which both strings
+     * share, or a change, which holds the segments of each string between two
+     * unchanged stretches.
+     */
+    private sealed interface Group permits Unchanged, Change {
+    }
+
+    /**
+     * Unchanged text of a pair of strings.
+     *
+     * @param expected
+     *         The unchanged text of the expected string.
+     * @param actual
+     *         The unchanged text of the actual string, which may not be
+     *         identical (such as when case is ignored and expected and actual
+     *         differ in case).
+     */
+    private record Unchanged(String expected, String actual) implements Group {
+    }
+
+    /**
+     * Groups the supplied segments of a pair into unchanged stretches and the
+     * changes between them.
+     */
+    private static List<Group> groups(final List<Segment> expectedSegments, final List<Segment> actualSegments) {
+
+        final List<Group> groups = new ArrayList<>();
         int i = 0;
         int j = 0;
 
@@ -747,7 +801,7 @@ final class DiffLayout {
                     final String actualText
             )) {
 
-                pieces.addAll(unchanged(expectedText, actualText));
+                groups.add(new Unchanged(expectedText, actualText));
                 i++;
                 j++;
             }
@@ -764,20 +818,143 @@ final class DiffLayout {
                     actualGroup.add(actualSegments.get(j++));
                 }
 
-                // The change is shown escaped, but its characters are counted
-                // as they are in the strings
-                final Change change = new Change(expectedGroup, actualGroup);
-
-                pieces.add(new Piece(
-                        tokenizer.tokenize(change.escaped()),
-                        change.actualCharacters(),
-                        change.actualOmitted(),
-                        change.hasChanges()
-                ));
+                groups.add(new Change(expectedGroup, actualGroup));
             }
         }
 
-        return pieces;
+        return groups;
+    }
+
+    /**
+     * Cuts each unchanged stretch to the supplied context at its start (if it
+     * follows a change) and at its end (if it precedes a change), unless that
+     * would leave out too few characters (see {@link DiffContext}). Unchanged
+     * text is only cut if the pair has changes, since otherwise there is no
+     * change to show the context of.
+     */
+    private static List<Group> withContext(final List<Group> groups, final int context) {
+
+        if (groups.stream().noneMatch(DiffLayout::isMarkedChange)) {
+            return groups;
+        }
+
+        final List<Group> cut = new ArrayList<>(groups.size());
+
+        for (int i = 0; i < groups.size(); i++) {
+
+            final Group group = groups.get(i);
+
+            if (group instanceof Unchanged unchanged) {
+
+                final boolean followsChange = i > 0 && isMarkedChange(groups.get(i - 1));
+                final boolean precedesChange = i + 1 < groups.size() && isMarkedChange(groups.get(i + 1));
+
+                addWithContext(cut, unchanged, followsChange, precedesChange, context);
+            }
+            else {
+                add(cut, group);
+            }
+        }
+
+        return cut;
+    }
+
+    private static boolean isMarkedChange(final Group group) {
+        return group instanceof Change change && change.hasChanges();
+    }
+
+    private static void addWithContext(
+            final List<Group> cut,
+            final Unchanged unchanged,
+            final boolean followsChange,
+            final boolean precedesChange,
+            final int context
+    ) {
+
+        // Texts that differ in length (which a character matcher does not
+        // produce) cannot be cut at the same positions, so they are kept
+        final String expected = unchanged.expected();
+        final String actual = unchanged.actual();
+        final int length = expected.length();
+
+        if (actual.length() != length) {
+            add(cut, unchanged);
+            return;
+        }
+
+        final Cuts.Cursor expectedCuts = Cuts.cursor(expected, 0);
+        final Cuts.Cursor actualCuts = Cuts.cursor(actual, 0);
+        final Optional<DiffContext.Cut> found = DiffContext.cut(
+                length,
+                position -> expectedCuts.isAllowed(position) && actualCuts.isAllowed(position),
+                followsChange,
+                precedesChange,
+                context
+        );
+
+        if (found.isEmpty()) {
+            add(cut, unchanged);
+            return;
+        }
+
+        final int headEnd = found.get().headEnd();
+        final int tailStart = found.get().tailStart();
+        final int omitted = found.get().omitted();
+
+        if (headEnd > 0) {
+            add(cut, new Unchanged(expected.substring(0, headEnd), actual.substring(0, headEnd)));
+        }
+
+        add(cut, new Change(List.of(new Omitted(omitted)), List.of(new Omitted(omitted))));
+
+        if (tailStart < length) {
+            add(cut, new Unchanged(expected.substring(tailStart), actual.substring(tailStart)));
+        }
+    }
+
+    /**
+     * Adds the supplied group, joining text left out with text left out just
+     * before it, so that it is counted and shown together. Unchanged text left
+     * out next to a change is kept apart from the change, so that it is not
+     * shown as part of the change (such as within its brackets).
+     */
+    private static void add(final List<Group> groups, final Group group) {
+
+        if (group instanceof Change change
+                && !change.hasChanges()
+                && !groups.isEmpty()
+                && groups.getLast() instanceof Change previous
+                && !previous.hasChanges()) {
+            groups.set(
+                    groups.size() - 1, new Change(
+                            joined(previous.expected(), change.expected()),
+                            joined(previous.actual(), change.actual())
+                    )
+            );
+        }
+        else {
+            groups.add(group);
+        }
+    }
+
+    private static List<Segment> joined(final List<Segment> first, final List<Segment> second) {
+
+        final List<Segment> joined = new ArrayList<>(first);
+
+        for (final Segment segment : second) {
+            if (segment instanceof Omitted(final int count)
+                    && !joined.isEmpty()
+                    && joined.getLast() instanceof Omitted(
+                    final int previous
+            )) {
+                joined.set(joined.size() - 1, new Omitted(Counts.sum(previous, count)));
+            }
+            else {
+                joined.add(segment);
+            }
+        }
+
+        return joined;
     }
 
     /**
