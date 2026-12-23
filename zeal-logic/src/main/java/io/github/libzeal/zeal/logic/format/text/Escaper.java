@@ -4,21 +4,39 @@ package io.github.libzeal.zeal.logic.format.text;
  * Escapes text the way a Java string literal does, so that the text stays on a
  * single line when it is shown, and so that text that looks the same is the
  * same. For example, the text {@code C:\new}, followed by a newline, is shown
- * as {@code C:\\new\n}. The following are escaped:
+ * as {@code C:\\new\n}. Every character that is not visible as itself is
+ * escaped, along with the backslash:
  * <ul>
  *     <li>A backslash, as {@code \\}, so that a backslash in the text is never
  *     mistaken for the start of an escape sequence.</li>
  *     <li>A newline, carriage return, tab, backspace, and form feed, as
  *     {@code \n}, {@code \r}, {@code \t}, {@code \b}, and {@code \f}.</li>
  *     <li>Every other control character, as {@code \}{@code uXXXX}.</li>
- *     <li>Characters that are invisible or look like a space, as
- *     {@code \}{@code uXXXX}: the no-break space, the zero-width space, the
- *     byte order mark, the line and paragraph separators, and the
+ *     <li>Every character that is shown as nothing: the format characters
+ *     (such as the zero-width space, the byte order mark, and the
  *     bidirectional controls, which can make text read in an order other than
- *     the order of its characters.</li>
+ *     the order of its characters) and the characters that Unicode defines as
+ *     default ignorable (such as the soft hyphen and the Hangul fillers), as
+ *     {@code \}{@code uXXXX}.</li>
+ *     <li>Every space other than the plain space, such as the no-break space,
+ *     and the line and paragraph separators, as {@code \}{@code uXXXX}. The
+ *     ideographic space is not escaped, since it is the space of Chinese,
+ *     Japanese, and Korean text.</li>
+ *     <li>Half of a surrogate pair without its other half, as
+ *     {@code \}{@code uXXXX}, since it is not a character by itself and is
+ *     shown as a placeholder (such as {@code ?}), whichever half it is.</li>
  * </ul>
- * The zero-width joiner is not escaped, since it joins emoji into a single
- * emoji, such as a family. Double quotes are not escaped either.
+ * A character outside the Basic Multilingual Plane is escaped as both halves
+ * of its surrogate pair, as a Java string literal does.
+ * <p>
+ * Characters that join visible characters into one, or change how the
+ * character before them is shown, are not escaped, even though they are not
+ * visible by themselves: the zero-width joiner (which joins emoji, such as a
+ * family) and non-joiner (which Persian and Indic text need), the variation
+ * selectors, the emoji tags (which form flags, such as that of England), and
+ * the marks shown along with the digits after them (such as the Arabic number
+ * sign). Private-use and unassigned characters are not escaped either, and
+ * neither are double quotes.
  * <p>
  * Escaped text is unambiguous: each backslash starts an escape sequence, which
  * is either two characters long or, for {@code \}{@code uXXXX}, six.
@@ -29,8 +47,10 @@ final class Escaper {
 
     private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
     private static final int UNICODE_ESCAPE_LENGTH = 6;
-    private static final char LAST_INVISIBLE = 0x2069;
-    private static final boolean[] IS_ESCAPED = escapedUpToLastInvisible();
+    private static final char LAST_IN_TABLE = 0x3164;
+    private static final char FIRST_IN_HIGH_TABLE = 0xFE00;
+    private static final boolean[] IS_ESCAPED = escaped(0, LAST_IN_TABLE);
+    private static final boolean[] IS_ESCAPED_HIGH = escaped(FIRST_IN_HIGH_TABLE, Character.MAX_VALUE);
 
     private Escaper() {
     }
@@ -45,22 +65,28 @@ final class Escaper {
      */
     static String escape(final String text) {
 
-        final int length = text.length();
-        int first = 0;
-
-        while (first < length && !isEscaped(text.charAt(first))) {
-            first++;
-        }
-
         // Most text has nothing to escape, so it is returned as is
+        final int length = text.length();
+        final int first = unescapedEnd(text, 0, length);
+
         if (first == length) {
             return text;
         }
 
         final StringBuilder escaped = new StringBuilder(length + 8).append(text, 0, first);
+        int position = first;
 
-        for (int i = first; i < length; i++) {
-            append(escaped, text.charAt(i));
+        while (position < length) {
+
+            appendEscaped(escaped, text.charAt(position));
+
+            final int end = unescapedEnd(text, position + 1, length);
+
+            for (int i = position + 1; i < end; i++) {
+                escaped.append(text.charAt(i));
+            }
+
+            position = end;
         }
 
         return escaped.toString();
@@ -80,13 +106,44 @@ final class Escaper {
      */
     static int escapedLength(final String text, final int limit) {
 
-        int length = 0;
+        // Only as many characters as are still needed are searched, but a
+        // surrogate pair at the end of the search is still taken whole
+        long length = 0;
+        int position = 0;
 
-        for (int i = 0; i < text.length() && length <= limit; i++) {
-            length += escapedLength(text.charAt(i));
+        while (position < text.length() && length <= limit) {
+
+            final int searchEnd = (int) Math.min(text.length(), position + (limit - length) + 1);
+            final int end = unescapedEnd(text, position, searchEnd);
+
+            length += end - position;
+            position = end;
+
+            if (position < searchEnd) {
+                length += escapedLengthOf(text.charAt(position));
+                position++;
+            }
         }
 
-        return length;
+        return (int) Math.min(length, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Counts the characters that the character at the supplied index of the
+     * supplied text escapes to. The text around the character is needed, since
+     * half of a surrogate pair is only escaped if its other half is missing.
+     *
+     * @param text
+     *         The text.
+     * @param index
+     *         The index of the character.
+     *
+     * @return The number of characters that the character escapes to, which is
+     * 1 if it is not escaped.
+     */
+    static int escapedLengthAt(final String text, final int index) {
+
+        return isEscapedAt(text, index) ? escapedLengthOf(text.charAt(index)) : 1;
     }
 
     /**
@@ -98,7 +155,8 @@ final class Escaper {
      * <p>
      * The start is escaped one whole character at a time, so an escape sequence
      * is never split: if the character at the supplied length escapes to
-     * several characters, all of them are included. For example:
+     * several characters, all of them are included, and a surrogate pair is
+     * kept whole. For example:
      * <pre>{@code
      * String start = Escaper.escapeStart("Frodo\nSam\nMerry", 8);
      *
@@ -125,18 +183,14 @@ final class Escaper {
     static String escapeStart(final String text, final int length) {
 
         // Each character escapes to at most six, so short text is escaped whole
-        // without counting first
+        // without counting first. A surrogate pair is read whole, so that its
+        // first half is not escaped as if its second half were missing.
+
         if (text.length() <= length / UNICODE_ESCAPE_LENGTH) {
             return escape(text);
         }
 
-        int escapedLength = 0;
-        int end = 0;
-
-        while (end < text.length() && escapedLength <= length) {
-            escapedLength += escapedLength(text.charAt(end));
-            end++;
-        }
+        final int end = escapedEnd(text, length);
 
         return escape(end == text.length() ? text : text.substring(0, end));
     }
@@ -234,7 +288,7 @@ final class Escaper {
 
                 position += sequenceLength(text, position);
             }
-            else if (isEscaped(character)) {
+            else if (isEscapedAt(text, position)) {
                 return false;
             }
             else {
@@ -285,7 +339,125 @@ final class Escaper {
         return backslash + 1 < escaped.length() && escaped.charAt(backslash + 1) == 'u' ? UNICODE_ESCAPE_LENGTH : 2;
     }
 
-    private static void append(final StringBuilder escaped, final char character) {
+    /**
+     * Finds where the start of the supplied text holds more than the supplied
+     * number of escaped characters, counting whole characters, so that an
+     * escape sequence or a surrogate pair is never split. This counts as
+     * {@link #escapedLength(String, int)} does, but returns where counting
+     * stopped.
+     */
+    private static int escapedEnd(final String text, final int limit) {
+
+        // Only as many characters as are still needed are searched, but a
+        // surrogate pair at the end of the search is still taken whole
+        long length = 0;
+        int position = 0;
+
+        while (position < text.length() && length <= limit) {
+
+            final int searchEnd = (int) Math.min(text.length(), position + (limit - length) + 1);
+            final int end = unescapedEnd(text, position, searchEnd);
+
+            length += end - position;
+            position = end;
+
+            if (position < searchEnd) {
+                length += escapedLengthOf(text.charAt(position));
+                position++;
+            }
+        }
+
+        return position;
+    }
+
+    /**
+     * Finds the first character from the supplied start that is escaped,
+     * searching no further than the supplied end, apart from the second half of
+     * a surrogate pair that starts before it. If the character is the first
+     * half of a surrogate pair, its second half is escaped too.
+     * <p>
+     * <strong>Note</strong>: The start must be the start of a character, so a
+     * low surrogate at the start is never the second half of a pair.
+     *
+     * @return The position of the first character that is escaped, or the end
+     * of the search if there is none.
+     */
+    private static int unescapedEnd(final String text, final int start, final int end) {
+
+        // The search stops at a surrogate pair in a plane that holds escaped
+        // characters, which is rare, so it is skipped in a separate method if
+        // it is not escaped, keeping this method small enough to be inlined
+        final int position = candidateEnd(text, start, end);
+
+        if (position < end && Character.isHighSurrogate(text.charAt(position))) {
+            return pastUnescapedPairs(text, position, end);
+        }
+
+        return position;
+    }
+
+    private static int pastUnescapedPairs(final String text, final int start, final int end) {
+
+        int position = start;
+
+        while (position < end && !isEscapedAt(text, position)) {
+            position = candidateEnd(text, position + 2, end);
+        }
+
+        return position;
+    }
+
+    /**
+     * Finds the first character from the supplied start that may be escaped, as
+     * {@link #unescapedEnd(String, int, int)} does, but also stops at a
+     * surrogate pair in a plane that holds escaped characters, whether or not
+     * the pair is escaped.
+     */
+    private static int candidateEnd(final String text, final int start, final int end) {
+
+        // Characters that are never escaped are checked with a single test, so
+        // that most text is searched quickly, and any half of a surrogate pair
+        // that is not read along with its other half is missing it. The planes
+        // that hold escaped characters are checked here rather than through
+        // isInEscapedPlane, since that call keeps this search from being
+        // inlined, which makes formatting slightly slower.
+        int position = start;
+
+        while (position < end) {
+
+            final char character = text.charAt(position);
+
+            if (character <= LAST_IN_TABLE ? !IS_ESCAPED[character] : character < Character.MIN_SURROGATE) {
+                position++;
+            }
+            else if (Character.isHighSurrogate(character)
+                    && position + 1 < text.length()
+                    && Character.isLowSurrogate(text.charAt(position + 1))
+                    && character != 0xD80D
+                    && character != 0xD82F
+                    && character != 0xD834
+                    && (character < 0xDB40 || character > 0xDB43)) {
+                position += 2;
+            }
+            else if (character > Character.MAX_SURROGATE && !isEscaped(character)) {
+                position++;
+            }
+            else {
+                break;
+            }
+        }
+
+        return position;
+    }
+
+    private static int escapedLengthOf(final char character) {
+        return switch (character) {
+            case '\\', '\n', '\r', '\t', '\b', '\f' -> 2;
+            default -> UNICODE_ESCAPE_LENGTH;
+        };
+    }
+
+    private static void appendEscaped(final StringBuilder escaped, final char character) {
         switch (character) {
             case '\\' -> escaped.append("\\\\");
             case '\n' -> escaped.append("\\n");
@@ -293,63 +465,155 @@ final class Escaper {
             case '\t' -> escaped.append("\\t");
             case '\b' -> escaped.append("\\b");
             case '\f' -> escaped.append("\\f");
-            default -> {
-                if (isEscaped(character)) {
-                    escaped.append("\\u")
-                            .append(HEX_DIGITS[character >> 12 & 0xF])
-                            .append(HEX_DIGITS[character >> 8 & 0xF])
-                            .append(HEX_DIGITS[character >> 4 & 0xF])
-                            .append(HEX_DIGITS[character & 0xF]);
-                }
-                else {
-                    escaped.append(character);
-                }
-            }
+            default -> escaped.append("\\u")
+                    .append(HEX_DIGITS[character >> 12 & 0xF])
+                    .append(HEX_DIGITS[character >> 8 & 0xF])
+                    .append(HEX_DIGITS[character >> 4 & 0xF])
+                    .append(HEX_DIGITS[character & 0xF]);
         }
     }
 
-    private static int escapedLength(final char character) {
+    private static boolean isEscapedAt(final String text, final int index) {
 
-        if (!isEscaped(character)) {
-            return 1;
+        // A half of a surrogate pair is escaped if the other half is missing,
+        // or if the character of the pair is escaped
+        final char character = text.charAt(index);
+
+        if (!Character.isSurrogate(character)) {
+            return isEscaped(character);
         }
 
-        return switch (character) {
-            case '\\', '\n', '\r', '\t', '\b', '\f' -> 2;
-            default -> UNICODE_ESCAPE_LENGTH;
-        };
+        if (Character.isHighSurrogate(character)) {
+            return index + 1 >= text.length()
+                    || !Character.isLowSurrogate(text.charAt(index + 1))
+                    || isEscapedPair(character, text.charAt(index + 1));
+        }
+
+        return index == 0
+                || !Character.isHighSurrogate(text.charAt(index - 1))
+                || isEscapedPair(text.charAt(index - 1), character);
     }
 
     private static boolean isEscaped(final char character) {
 
-        // Escaped characters are looked up, apart from the byte order mark,
-        // which is far past the others
-        return character <= LAST_INVISIBLE ? IS_ESCAPED[character] : character == 0xFEFF;
+        // Escaped characters are looked up in two tables, since nothing between
+        // them is escaped (the surrogates are escaped by whether they are
+        // paired, not by this check)
+        if (character <= LAST_IN_TABLE) {
+            return IS_ESCAPED[character];
+        }
+
+        return character >= FIRST_IN_HIGH_TABLE
+                && IS_ESCAPED_HIGH[character - FIRST_IN_HIGH_TABLE];
     }
 
-    private static boolean[] escapedUpToLastInvisible() {
+    /**
+     * Checks if the character that the supplied surrogate pair stands for is
+     * escaped. Only a few first halves start characters that are escaped, so
+     * most pairs (such as emoji) are decided by their first half alone.
+     */
+    private static boolean isEscapedPair(final char high, final char low) {
+        return isInEscapedPlane(high) && isEscapedCharacter(Character.toCodePoint(high, low));
+    }
 
-        final boolean[] escaped = new boolean[LAST_INVISIBLE + 1];
+    private static boolean isInEscapedPlane(final char high) {
+        return high == 0xD80D || high == 0xD82F
+                || high == 0xD834 || (high >= 0xDB40 && high <= 0xDB43);
+    }
 
-        for (char character = 0; character <= LAST_INVISIBLE; character++) {
-            escaped[character] = isEscapedCharacter(character);
+    private static boolean[] escaped(final int first, final int last) {
+
+        final boolean[] escaped = new boolean[last - first + 1];
+
+        for (int character = first; character <= last; character++) {
+            escaped[character - first] = isEscapedCharacter(character);
         }
 
         return escaped;
     }
 
-    private static boolean isEscapedCharacter(final char character) {
+    /**
+     * Checks if the supplied character is escaped: the backslash, and the
+     * characters that are not visible as themselves, apart from those that join
+     * visible characters into one.
+     *
+     * @param character
+     *         The character (code point).
+     *
+     * @return True if the character is escaped; false otherwise.
+     */
+    static boolean isEscapedCharacter(final int character) {
 
-        // The backslash, the controls and the no-break space just after them,
-        // and the invisible characters (zero-width space, direction marks,
-        // line and paragraph separators, and direction embeddings, overrides
-        // and isolates)
-        return character == '\\'
-                || character < 0x20
-                || (character >= 0x7F && character <= 0xA0)
-                || character == 0x200B
-                || character == 0x200E || character == 0x200F
-                || (character >= 0x2028 && character <= 0x202E)
-                || (character >= 0x2066 && character <= LAST_INVISIBLE);
+        if (character == '\\') {
+            return true;
+        }
+
+        // The plain space and the ideographic space (the space of Chinese,
+        // Japanese, and Korean text) are shown as they are
+        if (character == ' ' || character == 0x3000 || isJoining(character)) {
+            return false;
+        }
+
+        return switch (Character.getType(character)) {
+            case Character.CONTROL, Character.FORMAT, Character.SURROGATE,
+                 Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR,
+                 Character.SPACE_SEPARATOR -> true;
+            default -> isDefaultIgnorable(character);
+        };
+    }
+
+    /**
+     * Checks if the supplied character joins visible characters into one, or
+     * changes how the character before it is shown: the zero-width joiner and
+     * non-joiner, the variation selectors (including the Mongolian ones), the
+     * emoji tags (which form flags such as that of England), and the marks that
+     * are shown along with the digits after them (such as the Arabic number
+     * sign).
+     */
+    private static boolean isJoining(final int character) {
+
+        // Note: an isBetween method is not introduced here because the extra
+        // method call may not be inlined or JIT compiled, slowing this path
+        // down. Although not as readable, this path is intended to be
+        // hyper-performant, and an isBetween method is avoided here. The
+        // (character >= lower && character <= upper) can be read as
+        // isBetween(character, lower, upper), despite an isBetween method not
+        // being used.
+
+        return character == 0x200C || character == 0x200D
+                || (character >= 0xFE00 && character <= 0xFE0F)
+                || (character >= 0xE0100 && character <= 0xE01EF)
+                || (character >= 0x180B && character <= 0x180D) || character == 0x180F
+                || (character >= 0xE0020 && character <= 0xE007F)
+                || (character >= 0x0600 && character <= 0x0605)
+                || character == 0x06DD || character == 0x070F
+                || character == 0x0890 || character == 0x0891 || character == 0x08E2
+                || character == 0x110BD || character == 0x110CD;
+    }
+
+    /**
+     * Checks if the supplied character is a default ignorable code point, which
+     * Unicode defines as a character that is shown as nothing unless it is
+     * supported, such as the soft hyphen or the Hangul fillers.
+     */
+    private static boolean isDefaultIgnorable(final int character) {
+
+        // Note: An isBetween(character, lower, upper) is not used here for
+        // performance. See the isJoining explanation.
+
+        return character == 0x00AD || character == 0x034F || character == 0x061C
+                || character == 0x115F || character == 0x1160
+                || character == 0x17B4 || character == 0x17B5
+                || (character >= 0x180B && character <= 0x180F)
+                || (character >= 0x200B && character <= 0x200F)
+                || (character >= 0x202A && character <= 0x202E)
+                || (character >= 0x2060 && character <= 0x206F)
+                || character == 0x3164
+                || (character >= 0xFE00 && character <= 0xFE0F)
+                || character == 0xFEFF || character == 0xFFA0
+                || (character >= 0xFFF0 && character <= 0xFFF8)
+                || (character >= 0x1BCA0 && character <= 0x1BCA3)
+                || (character >= 0x1D173 && character <= 0x1D17A)
+                || (character >= 0xE0000 && character <= 0xE0FFF);
     }
 }

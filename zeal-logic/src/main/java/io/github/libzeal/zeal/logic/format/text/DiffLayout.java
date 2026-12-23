@@ -808,8 +808,7 @@ final class DiffLayout {
             final char expectedCharacter = expected.charAt(i);
             final char actualCharacter = actual.charAt(i);
             final boolean isEscapedUnevenly = expectedCharacter != actualCharacter
-                    && Escaper.escapedLength(String.valueOf(expectedCharacter), Integer.MAX_VALUE - 1)
-                    != Escaper.escapedLength(String.valueOf(actualCharacter), Integer.MAX_VALUE - 1);
+                    && Escaper.escapedLengthAt(expected, i) != Escaper.escapedLengthAt(actual, i);
 
             if (isEscapedUnevenly) {
                 pieces.addAll(words(expected.substring(start, i), actual.substring(start, i)));
