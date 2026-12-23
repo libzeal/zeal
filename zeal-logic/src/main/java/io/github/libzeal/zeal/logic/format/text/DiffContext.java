@@ -8,10 +8,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import io.github.libzeal.zeal.logic.util.Cuts;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.IntPredicate;
 
 /**
  * Chooses how much of the unchanged text of a {@link Diff} is shown around its
@@ -43,61 +40,16 @@ final class DiffContext {
      */
     static final int DEFAULT_CONTEXT = 20;
     private static final int MIN_OMITTED = 10;
-    private static final String ELLIPSIS = TextLayout.ELLIPSIS;
 
     private DiffContext() {
-    }
-
-    /**
-     * Finds where to cut unchanged text to the supplied context at its start
-     * (if it follows a change) and at its end (if it precedes a change).
-     *
-     * @param length
-     *         The length of the unchanged text.
-     * @param isAllowed
-     *         Checks if the unchanged text can be cut at a position (see
-     *         {@link Cuts}).
-     * @param followsChange
-     *         True if the unchanged text follows a change; false otherwise.
-     * @param precedesChange
-     *         True if the unchanged text precedes a change; false otherwise.
-     * @param context
-     *         The number of unchanged characters shown on each side of a
-     *         change.
-     *
-     * @return The cut, or an empty optional if the unchanged text is shown in
-     * full, since it is not next to a change or too few characters would be
-     * left out.
-     */
-    static Optional<Cut> cut(
-            final int length,
-            final IntPredicate isAllowed,
-            final boolean followsChange,
-            final boolean precedesChange,
-            final int context
-    ) {
-
-        // Text that is not next to a change has no context to keep, and is
-        // only left out next to a change
-        if (!followsChange && !precedesChange) {
-            return Optional.empty();
-        }
-
-        final int headEnd = followsChange ? headLength(length, isAllowed, context) : 0;
-        final int tailStart = precedesChange ? length - tailLength(headEnd, length, isAllowed, context) : length;
-
-        if (tailStart - headEnd < MIN_OMITTED) {
-            return Optional.empty();
-        }
-
-        return Optional.of(new Cut(headEnd, tailStart));
     }
 
     /**
      * Obtains the text of the supplied description as it is shown by itself,
      * rather than next to the other description of its pair, with the unchanged
      * text of a diff cut to the {@value #DEFAULT_CONTEXT} characters next to
-     * each change.
+     * each change. A diff inside a negated description (such as
+     * {@code not[...]}) is cut in the same way.
      *
      * @param description
      *         The description.
@@ -105,12 +57,9 @@ final class DiffContext {
      * @return The text of the description.
      */
     static String text(final Description description) {
-        return switch (description) {
-            case final Diff diff -> text(diff, nextToChanges(diff));
-            case final Description.Negated negated ->
-                    DescribedValue.NOT_OPEN + text(negated.negated()) + DescribedValue.NOT_CLOSE;
-            default -> description.text();
-        };
+        return diffOf(description) instanceof final Diff diff ?
+                text(description, changedStretches(diff)) :
+                description.text();
     }
 
     /**
@@ -134,12 +83,48 @@ final class DiffContext {
                 && diffOf(actual) instanceof final Diff actualDiff
                 && Diff.isPair(expectedDiff, actualDiff)) {
 
-            final NextToChanges nextToChanges = nextToChanges(expectedDiff, actualDiff);
+            final boolean[] changed = changedStretches(expectedDiff, actualDiff);
 
-            return new Texts(text(expected, nextToChanges), text(actual, nextToChanges));
+            return new Texts(text(expected, changed), text(actual, changed));
         }
 
         return new Texts(text(expected), text(actual));
+    }
+
+    /**
+     * Obtains the marked texts of the supplied pair of diffs, cut as
+     * {@link #texts(Description, Description)} cuts them, but with the supplied
+     * context, and with each stretch that holds a change enclosed in the
+     * markers of the supplied builder of each string.
+     *
+     * @param expected
+     *         The expected diff.
+     * @param actual
+     *         The actual diff, which must be paired with the expected diff.
+     * @param context
+     *         The number of unchanged characters shown on each side of a
+     *         change.
+     * @param expectedText
+     *         The builder of the marked text of the expected diff.
+     * @param actualText
+     *         The builder of the marked text of the actual diff.
+     *
+     * @return The marked texts of the expected and actual diffs.
+     */
+    static MarkedTexts marked(
+            final Diff expected,
+            final Diff actual,
+            final int context,
+            final MarkedText.Builder expectedText,
+            final MarkedText.Builder actualText
+    ) {
+
+        final boolean[] changed = changedStretches(expected, actual);
+
+        write(expected, changed, context, expectedText);
+        write(actual, changed, context, actualText);
+
+        return new MarkedTexts(expectedText.build(), actualText.build());
     }
 
     private static @Nullable Diff diffOf(final Description description) {
@@ -150,11 +135,18 @@ final class DiffContext {
         };
     }
 
-    private static String text(final Description description, final NextToChanges nextToChanges) {
+    private static String text(final Description description, final boolean[] changed) {
         return switch (description) {
-            case final Diff diff -> text(diff, nextToChanges);
+            case final Diff diff -> {
+
+                final PlainText text = new PlainText();
+
+                write(diff, changed, DEFAULT_CONTEXT, text);
+
+                yield text.toString();
+            }
             case final Description.Negated negated ->
-                    DescribedValue.NOT_OPEN + text(negated.negated(), nextToChanges) + DescribedValue.NOT_CLOSE;
+                    DescribedValue.NOT_OPEN + text(negated.negated(), changed) + DescribedValue.NOT_CLOSE;
             default -> description.text();
         };
     }
@@ -171,224 +163,289 @@ final class DiffContext {
     }
 
     /**
-     * Which unchanged segments of a diff follow and precede a change, by the
-     * order of the unchanged segment among the unchanged segments, which is the
-     * same in both diffs of a pair.
+     * The marked texts of a pair of diffs.
      *
-     * @param follows
-     *         Whether each unchanged segment follows a change.
-     * @param precedes
-     *         Whether each unchanged segment precedes a change.
+     * @param expected
+     *         The marked text of the expected diff.
+     * @param actual
+     *         The marked text of the actual diff.
      */
-    private record NextToChanges(boolean[] follows, boolean[] precedes) {
+    record MarkedTexts(MarkedText expected, MarkedText actual) {
     }
 
     /**
-     * Finds which unchanged segments of the supplied diff are next to a change.
-     * Without the other diff of its pair, unchanged text is next to a change if
-     * a removed, added, or updated segment is next to it, or if another
-     * unchanged segment is, since the other diff has a change between them.
+     * The markers that enclose a change, such as {@code [-} and {@code -]}.
+     *
+     * @param open
+     *         The marker before a change.
+     * @param close
+     *         The marker after a change.
      */
-    private static NextToChanges nextToChanges(final Diff diff) {
+    record Markers(String open, String close) {
+    }
+
+    /**
+     * Finds which stretches of the supplied diff hold a change. A stretch is
+     * the text before, between, or after the unchanged segments, so a diff with
+     * {@code n} unchanged segments has {@code n + 1} stretches. Without the
+     * other diff of its pair, a stretch holds a change if it holds a removed,
+     * added, or updated segment, or if it is empty and between two unchanged
+     * segments, since the other diff then has a change there.
+     */
+    private static boolean[] changedStretches(final Diff diff) {
 
         final List<Segment> segments = diff.segments();
-        final int count = (int) segments.stream().filter(Same.class::isInstance).count();
-        final boolean[] follows = new boolean[count];
-        final boolean[] precedes = new boolean[count];
-        int same = 0;
+        final boolean[] changed = new boolean[sameCount(segments) + 1];
+        int stretch = 0;
+        boolean isEmpty = true;
 
-        for (int i = 0; i < segments.size(); i++) {
-            if (segments.get(i) instanceof Same) {
-                follows[same] = isNextToChange(segments, i, -1);
-                precedes[same] = isNextToChange(segments, i, 1);
-                same++;
+        for (final Segment segment : segments) {
+            if (segment instanceof Same) {
+                changed[stretch] |= isEmpty && stretch > 0;
+                stretch++;
+                isEmpty = true;
+            }
+            else {
+                changed[stretch] |= !(segment instanceof Omitted);
+                isEmpty = false;
             }
         }
 
-        return new NextToChanges(follows, precedes);
+        return changed;
     }
 
     /**
-     * Finds which unchanged segments of the supplied pair are next to a change,
-     * which is a stretch between two unchanged segments in which either diff
-     * has a removed, added, or updated segment.
+     * Finds which stretches of the supplied pair hold a change (see
+     * {@link #changedStretches(Diff)}), which is a stretch in which either diff
+     * has a removed, added, or updated segment. Both diffs of a pair hold the
+     * same number of unchanged segments, so their stretches line up.
      */
-    private static NextToChanges nextToChanges(final Diff expected, final Diff actual) {
+    private static boolean[] changedStretches(final Diff expected, final Diff actual) {
 
-        final List<Boolean> isChangeBefore = new ArrayList<>();
         final List<Segment> expectedSegments = expected.segments();
         final List<Segment> actualSegments = actual.segments();
+        final boolean[] changed = new boolean[sameCount(expectedSegments) + 1];
         int i = 0;
         int j = 0;
 
-        // Each unchanged segment is recorded with whether a change comes just
-        // before it, and the stretch after the last one is recorded last
-        boolean isMarked = false;
-
-        while (i < expectedSegments.size() || j < actualSegments.size()) {
-
-            if (i < expectedSegments.size() && j < actualSegments.size()
-                    && expectedSegments.get(i) instanceof Same
-                    && actualSegments.get(j) instanceof Same) {
-
-                isChangeBefore.add(isMarked);
-                isMarked = false;
-                i++;
-                j++;
-                continue;
-            }
+        for (int stretch = 0; stretch < changed.length; stretch++) {
 
             while (i < expectedSegments.size() && !(expectedSegments.get(i) instanceof Same)) {
-                isMarked |= !(expectedSegments.get(i++) instanceof Omitted);
+                changed[stretch] |= !(expectedSegments.get(i++) instanceof Omitted);
             }
 
             while (j < actualSegments.size() && !(actualSegments.get(j) instanceof Same)) {
-                isMarked |= !(actualSegments.get(j++) instanceof Omitted);
+                changed[stretch] |= !(actualSegments.get(j++) instanceof Omitted);
+            }
+
+            i++;
+            j++;
+        }
+
+        return changed;
+    }
+
+    private static int sameCount(final List<Segment> segments) {
+
+        int count = 0;
+
+        for (final Segment segment : segments) {
+            if (segment instanceof Same) {
+                count++;
             }
         }
 
-        final int count = isChangeBefore.size();
-        final boolean[] follows = new boolean[count];
-        final boolean[] precedes = new boolean[count];
-
-        for (int same = 0; same < count; same++) {
-            follows[same] = isChangeBefore.get(same);
-            precedes[same] = same + 1 < count ? isChangeBefore.get(same + 1) : isMarked;
-        }
-
-        return new NextToChanges(follows, precedes);
+        return count;
     }
 
     /**
-     * Obtains the text of the supplied diff, with its unchanged text cut to the
-     * {@value #DEFAULT_CONTEXT} characters next to each change.
+     * Writes the supplied diff to the supplied output, cutting its unchanged
+     * text to the supplied context next to each changed stretch, and enclosing
+     * each changed stretch in markers if the output marks changes. A changed
+     * stretch that holds nothing in this diff is marked by empty markers.
+     * Consecutive text left out, such as unchanged text cut next to text left
+     * out when it was captured, is shown as a single ellipsis.
      */
-    private static String text(final Diff diff, final NextToChanges nextToChanges) {
+    private static void write(final Diff diff, final boolean[] changed, final int context, final Output output) {
 
-        // Consecutive text left out is shown as a single ellipsis
-        final StringBuilder text = new StringBuilder();
         boolean endsWithOmitted = false;
-        int same = 0;
+        boolean isOpen = false;
+        int stretch = 0;
 
         for (final Segment segment : diff.segments()) {
 
             if (segment instanceof Same(final String unchanged)) {
 
-                final Cuts.Cursor cuts = Cuts.cursor(unchanged, 0);
-                final Optional<Cut> cut = cut(
-                        unchanged.length(),
-                        cuts::isAllowed,
-                        nextToChanges.follows()[same],
-                        nextToChanges.precedes()[same],
-                        DEFAULT_CONTEXT
-                );
-
-                same++;
-
-                if (cut.isEmpty()) {
-                    text.append(unchanged);
+                if (closeChanged(output, changed[stretch], isOpen)) {
                     endsWithOmitted = false;
-                    continue;
                 }
 
-                text.append(unchanged, 0, cut.get().headEnd());
-
-                if (cut.get().headEnd() > 0 || !endsWithOmitted) {
-                    text.append(ELLIPSIS);
-                }
-
-                text.append(unchanged, cut.get().tailStart(), unchanged.length());
-                endsWithOmitted = cut.get().tailStart() == unchanged.length();
+                isOpen = false;
+                endsWithOmitted = writeUnchanged(
+                        output,
+                        unchanged,
+                        changed[stretch],
+                        changed[stretch + 1],
+                        context,
+                        endsWithOmitted
+                );
+                stretch++;
+                continue;
             }
-            else if (segment instanceof Omitted) {
 
-                if (!endsWithOmitted) {
-                    text.append(ELLIPSIS);
-                }
+            if (changed[stretch] && !isOpen && output.open()) {
+                isOpen = true;
+                endsWithOmitted = false;
+            }
 
+            if (segment instanceof Omitted(final int count)) {
+                output.omitted(count, !endsWithOmitted);
                 endsWithOmitted = true;
             }
             else {
-                text.append(segment.text());
+
+                final String text = segment.text();
+
+                output.text(text, 0, text.length());
                 endsWithOmitted = false;
             }
         }
 
-        return text.toString();
+        closeChanged(output, changed[stretch], isOpen);
     }
 
     /**
-     * Checks if the unchanged segment at the supplied index is next to a change
-     * in the supplied direction (-1 for before it, 1 for after it). Text left
-     * out between them is skipped, but unchanged text left out between two
-     * unchanged segments is not a change.
+     * Closes the markers of a changed stretch, opening them first if the
+     * stretch holds nothing in this diff.
+     *
+     * @return True if markers were written; false otherwise.
      */
-    private static boolean isNextToChange(final List<Segment> segments, final int index, final int direction) {
+    private static boolean closeChanged(final Output output, final boolean isChanged, final boolean isOpen) {
 
-        int i = index + direction;
-        boolean isAcrossOmitted = false;
-
-        while (i >= 0 && i < segments.size() && segments.get(i) instanceof Omitted) {
-            i += direction;
-            isAcrossOmitted = true;
-        }
-
-        if (i < 0 || i >= segments.size()) {
+        if (!isChanged || !isOpen && !output.open()) {
             return false;
         }
 
-        return !(segments.get(i) instanceof Same) || !isAcrossOmitted;
-    }
+        output.close();
 
-    private static int headLength(final int length, final IntPredicate isAllowed, final int context) {
-
-        if (length <= context) {
-            return length;
-        }
-
-        int kept = context;
-
-        while (kept > 0 && !isAllowed.test(kept)) {
-            kept--;
-        }
-
-        return kept;
-    }
-
-    private static int tailLength(final int start, final int length, final IntPredicate isAllowed, final int context) {
-
-        if (length - start <= context) {
-            return length - start;
-        }
-
-        int kept = context;
-
-        while (kept > 0 && !isAllowed.test(length - kept)) {
-            kept--;
-        }
-
-        return kept;
+        return true;
     }
 
     /**
-     * Where unchanged text is cut: the start of the text is kept up to the head
-     * end, and the end of the text from the tail start, leaving out the
-     * characters between them.
+     * Writes the supplied unchanged text, keeping the supplied context at its
+     * start (if it follows a change) and at its end (if it precedes a change),
+     * and leaving out the rest, unless too few characters would be left out.
+     * Text that is not next to a change has no context to keep, and is written
+     * whole.
      *
-     * @param headEnd
-     *         The end of the start of the text that is kept.
-     * @param tailStart
-     *         The start of the end of the text that is kept.
+     * @return True if the written text ends with an ellipsis; false otherwise.
      */
-    record Cut(int headEnd, int tailStart) {
+    private static boolean writeUnchanged(
+            final Output output,
+            final String unchanged,
+            final boolean followsChange,
+            final boolean precedesChange,
+            final int context,
+            final boolean endsWithOmitted
+    ) {
+
+        final int length = unchanged.length();
+
+        if (!followsChange && !precedesChange) {
+            output.text(unchanged, 0, length);
+            return false;
+        }
+
+        final Cuts.Cursor cuts = Cuts.cursor(unchanged, 0);
+        final int headEnd = followsChange ? Cuts.keptLength(length, context, cuts::isAllowed) : 0;
+        final int tailStart = precedesChange ?
+                length - Cuts.keptLength(length - headEnd, context, kept -> cuts.isAllowed(length - kept)) :
+                length;
+
+        if (tailStart - headEnd < MIN_OMITTED) {
+            output.text(unchanged, 0, length);
+            return false;
+        }
+
+        output.text(unchanged, 0, headEnd);
+        output.omitted(tailStart - headEnd, headEnd > 0 || !endsWithOmitted);
+        output.text(unchanged, tailStart, length);
+
+        return tailStart == length;
+    }
+
+    /**
+     * Where the text of a diff is written to.
+     */
+    interface Output {
 
         /**
-         * Obtains the number of characters left out.
+         * Writes part of the supplied text.
          *
-         * @return The number of characters left out.
+         * @param text
+         *         The text.
+         * @param start
+         *         The start of the part, inclusive.
+         * @param end
+         *         The end of the part, exclusive.
          */
-        int omitted() {
-            return tailStart - headEnd;
+        void text(String text, int start, int end);
+
+        /**
+         * Writes text that was left out, shown as an ellipsis.
+         *
+         * @param count
+         *         The number of characters left out.
+         * @param isShown
+         *         True if an ellipsis is written; false if the characters are
+         *         left out next to an ellipsis that was already written.
+         */
+        void omitted(int count, boolean isShown);
+
+        /**
+         * Writes the marker before a change, if changes are marked.
+         *
+         * @return True if the marker was written; false if changes are not
+         * marked.
+         */
+        boolean open();
+
+        /**
+         * Writes the marker after a change, which is only called after
+         * {@link #open()} wrote the marker before it.
+         */
+        void close();
+    }
+
+    private static final class PlainText implements Output {
+
+        private final StringBuilder text = new StringBuilder();
+
+        @Override
+        public void text(final String text, final int start, final int end) {
+            this.text.append(text, start, end);
+        }
+
+        @Override
+        public void omitted(final int count, final boolean isShown) {
+            if (isShown) {
+                text.append(TextLayout.ELLIPSIS);
+            }
+        }
+
+        @Override
+        public boolean open() {
+            return false;
+        }
+
+        @Override
+        public void close() {
+            // Never called, since no marker is opened
+        }
+
+        @Override
+        public String toString() {
+            return text.toString();
         }
     }
 }

@@ -59,28 +59,6 @@ public final class Cuts {
     }
 
     /**
-     * Finds the end of a line of the supplied text, which is the furthest
-     * position after the supplied start, and no further than the supplied
-     * limit, at which the text can be cut. If the first character of the line
-     * is wider than the line by itself, the line holds that whole character,
-     * which makes it end past the limit.
-     *
-     * @param text
-     *         The text, which holds at least one {@code char} past the limit,
-     *         or the whole text.
-     * @param start
-     *         The start of the line, which must be a position at which the text
-     *         can be cut.
-     * @param limit
-     *         The furthest end of the line.
-     *
-     * @return The end of the line.
-     */
-    public static int lineEnd(final String text, final int start, final int limit) {
-        return lineEnd(cursor(text, start)::isAllowed, start, limit, text.length());
-    }
-
-    /**
      * Finds the end of a line, which is the furthest position after the
      * supplied start, and no further than the supplied limit, at which the
      * supplied check allows a cut. If the check allows no such position, the
@@ -145,6 +123,28 @@ public final class Cuts {
         }
 
         return Math.max(start, position);
+    }
+
+    /**
+     * Finds how many characters of a stretch of text to keep, which is the
+     * whole stretch if it is no longer than the supplied maximum, or otherwise
+     * the most characters, up to the maximum, after which the supplied check
+     * allows a cut. For example, the start of unchanged text kept next to a
+     * change is kept up to a position at which the text can be cut.
+     *
+     * @param length
+     *         The length of the stretch.
+     * @param maximum
+     *         The most characters to keep.
+     * @param isAllowed
+     *         The check of whether the stretch can be cut after keeping a
+     *         number of characters.
+     *
+     * @return The number of characters to keep, which is 0 if the check allows
+     * no cut after keeping between 1 and the maximum characters.
+     */
+    public static int keptLength(final int length, final int maximum, final IntPredicate isAllowed) {
+        return length <= maximum ? length : atOrBefore(isAllowed, 0, maximum);
     }
 
     /**

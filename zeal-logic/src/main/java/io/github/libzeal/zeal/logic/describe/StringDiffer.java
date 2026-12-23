@@ -66,18 +66,14 @@ final class StringDiffer {
      * characters long, the changes are merged into one change, {@code 1.2.3} to
      * {@code 4.5.6}:
      * <pre>
-     * Expected: version 1.2.3
-     *                   ^^^^^
-     * Actual:   version 4.5.6
-     *                   ^^^^^
+     * Expected: version [-1.2.3-]
+     * Actual:   version {+4.5.6+}
      * </pre>
      * Comparing {@code a....b} with {@code c....d}, however, finds two changes
      * separated by four unchanged characters, so they are kept separate:
      * <pre>
-     * Expected: a....b
-     *           ^    ^
-     * Actual:   c....d
-     *           ^    ^
+     * Expected: [-a-]....[-b-]
+     * Actual:   {+c+}....{+d+}
      * </pre>
      */
     static final int MERGE_GAP = 4;
@@ -742,18 +738,11 @@ final class StringDiffer {
      * {@link Cuts}).
      */
     private int headLength(final Common common, final int maximum) {
-
-        if (common.length() <= maximum) {
-            return common.length();
-        }
-
-        int kept = maximum;
-
-        while (kept > 0 && !isCut(common.expected().start() + kept, common.actual().start() + kept)) {
-            kept--;
-        }
-
-        return kept;
+        return Cuts.keptLength(
+                common.length(),
+                maximum,
+                kept -> isCut(common.expected().start() + kept, common.actual().start() + kept)
+        );
     }
 
     /**
@@ -762,18 +751,11 @@ final class StringDiffer {
      * {@link Cuts}).
      */
     private int tailLength(final Common common, final int maximum) {
-
-        if (common.length() <= maximum) {
-            return common.length();
-        }
-
-        int kept = maximum;
-
-        while (kept > 0 && !isCut(common.expected().end() - kept, common.actual().end() - kept)) {
-            kept--;
-        }
-
-        return kept;
+        return Cuts.keptLength(
+                common.length(),
+                maximum,
+                kept -> isCut(common.expected().end() - kept, common.actual().end() - kept)
+        );
     }
 
     /**
@@ -782,18 +764,7 @@ final class StringDiffer {
      * {@link Cuts}).
      */
     private static int headLength(final Cuts.Cursor cuts, final Range range, final int maximum) {
-
-        if (range.length() <= maximum) {
-            return range.length();
-        }
-
-        int kept = maximum;
-
-        while (kept > 0 && !cuts.isAllowed(range.start() + kept)) {
-            kept--;
-        }
-
-        return kept;
+        return Cuts.keptLength(range.length(), maximum, kept -> cuts.isAllowed(range.start() + kept));
     }
 
     // ---- Splitting ----------------------------------------------------------

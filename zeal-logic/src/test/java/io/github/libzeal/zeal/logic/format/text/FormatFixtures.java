@@ -94,6 +94,7 @@ final class FormatFixtures {
                 case DiffPart.Expected ignored -> "Expected";
                 case DiffPart.Actual ignored -> "Actual";
                 case DiffPart.Combined ignored -> "Difference";
+                case DiffPart.Changes ignored -> "Changes";
             };
 
             table.row(labeled.add(label) ?

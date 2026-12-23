@@ -640,4 +640,74 @@ class DiffTest {
 
         return text.toString();
     }
+
+    @Test
+    void givenChangeOfSameLength_whenChanges_thenCharactersCountedAsChanged() {
+        assertEquals(new Diff.Changes(0, 0, 1), Diff.between("the cat sat", "the cat sit").changes());
+    }
+
+    @Test
+    void givenChangeLongerInActual_whenChanges_thenExtraCharactersCountedAsAdded() {
+        assertEquals(new Diff.Changes(1, 0, 4), Diff.between("down from the door where", "down from the hills where").changes());
+    }
+
+    @Test
+    void givenChangeLongerInExpected_whenChanges_thenExtraCharactersCountedAsRemoved() {
+        assertEquals(new Diff.Changes(0, 1, 4), Diff.between("down from the hills where", "down from the door where").changes());
+    }
+
+    @Test
+    void givenInsertionOnly_whenChanges_thenCountedAsAdded() {
+        assertEquals(new Diff.Changes(5, 0, 0), Diff.between("", "Frodo").changes());
+    }
+
+    @Test
+    void givenRemovalOnly_whenChanges_thenCountedAsRemoved() {
+        assertEquals(new Diff.Changes(0, 5, 0), Diff.between("Frodo", "").changes());
+    }
+
+    @Test
+    void givenSeveralChanges_whenChanges_thenEachCountedAndAdded() {
+        assertEquals(
+                new Diff.Changes(3, 1, 3),
+                Diff.between(
+                        "{\"fellowship\":[\"Frodo\",\"Sam\"],\"ring\":[1]}",
+                        "{\"fellowship\":[\"Frodo\",\"Gollum\"],\"ring\":[]}"
+                ).changes()
+        );
+    }
+
+    @Test
+    void givenEqualStrings_whenChanges_thenNothingCounted() {
+        assertEquals(new Diff.Changes(0, 0, 0), Diff.between("Frodo", "Frodo").changes());
+    }
+
+    @Test
+    void givenUnchangedTextLeftOut_whenChanges_thenLeftOutTextNotCounted() {
+
+        final String start = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
+
+        assertEquals(new Diff.Changes(0, 0, 1), Diff.between(start + "X", start + "Y").changes());
+    }
+
+    @Test
+    void givenChangeCutWhenCaptured_whenChanges_thenWholeChangeCounted() {
+        assertEquals(new Diff.Changes(0, 0, 15_000), Diff.between("x".repeat(15_000), "y".repeat(15_000)).changes());
+    }
+
+    @Test
+    void givenDescriptionsOfDifferentPairs_whenChanges_thenExceptionThrown() {
+
+        final Diff expected = Diff.between("Frodo", "Sam").expected();
+        final Diff actual = Diff.between("Bilbo", "Gollum").actual();
+
+        assertThrows(IllegalArgumentException.class, () -> Diff.changes(expected, actual));
+    }
+
+    @Test
+    void givenNegativeCount_whenCreateChanges_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(-1, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(0, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(0, 0, -1));
+    }
 }

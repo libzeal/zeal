@@ -22,7 +22,7 @@ class TextConfigurationTest {
         assertEquals(5, rootCauses.maximumValueLines());
         assertEquals(10, rootCauses.maximumTraceNames());
         assertEquals(2, rootCauses.traceNamesPerEnd());
-        assertInstanceOf(GuideLineDiffFormatter.class, rootCauses.diffFormatter());
+        assertInstanceOf(GitBracketDiffFormatter.class, rootCauses.diffFormatter());
         assertEquals(10, tree.maximumChildren());
         assertEquals(200, tree.maximumLines());
         assertEquals(50, tree.maximumDepth());
@@ -44,7 +44,7 @@ class TextConfigurationTest {
     @Test
     void givenRootCausesWithers_whenAccessed_thenOnlyThoseSettingsChanged() {
 
-        final DiffFormatter brackets = new BracketDiffFormatter();
+        final DiffFormatter brackets = new GitBracketDiffFormatter(5);
         final RootCausesConfiguration configuration = DEFAULTS.rootCauses()
                 .withMaximumListed(3)
                 .withMaximumValueWidth(40)

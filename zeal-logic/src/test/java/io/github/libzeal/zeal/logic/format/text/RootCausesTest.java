@@ -98,12 +98,11 @@ class RootCausesTest {
 
         assertEquals(
                 List.of(
-                        "  Expected    : \"the cat sat\"",
-                        "                          ^",
-                        "  Actual      : \"the cat sit\"",
-                        "                          ^"
+                        "  Expected    : \"the cat s[-a-]t\"",
+                        "  Actual      : \"the cat s{+i+}t\"",
+                        "  Changes     : ~1"
                 ),
-                lines.subList(1, 5)
+                lines.subList(1, 4)
         );
     }
 
@@ -124,6 +123,33 @@ class RootCausesTest {
                         "  Cause trace : e"
                 ),
                 lines(RootCauses.of(evaluation, CONFIGURATION.withDiffFormatter(combining)))
+        );
+    }
+
+    @Test
+    void givenDiffFormatterThatRepeatsPartTypes_whenLines_thenOnlyFirstPartOfEachTypeLabeled() {
+
+        final Description.Diff.Pair diff = Description.Diff.between("wander", "wonder");
+        final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
+        final Evaluation evaluation = new TerminalEvaluation(false, "e", rationale, Duration.ZERO);
+        final DiffFormatter rows = (expected, actual, width, lines) -> List.of(
+                new DiffPart.Expected(Line.of("wan")),
+                new DiffPart.Actual(Line.of("won")),
+                new DiffPart.Expected(Line.of("der")),
+                new DiffPart.Actual(Line.of("der"))
+        );
+
+        assertEquals(
+                List.of(
+                        "Root Cause:",
+                        "  Expression  : e",
+                        "  Expected    : wan",
+                        "  Actual      : won",
+                        "                der",
+                        "                der",
+                        "  Cause trace : e"
+                ),
+                lines(RootCauses.of(evaluation, CONFIGURATION.withDiffFormatter(rows)))
         );
     }
 

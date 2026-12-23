@@ -117,25 +117,7 @@ final class TextBreaks {
     /**
      * Creates a check of whether the supplied escaped text can be cut at a
      * position, which is neither inside a character (see {@link Cuts}) nor
-     * inside an escape sequence (see {@link Escaper}). Positions are checked
-     * from the supplied start onwards.
-     *
-     * @param escaped
-     *         The escaped text.
-     * @param start
-     *         The position from which positions are checked, which must be a
-     *         position at which the text can be cut, such as the start of a
-     *         line.
-     *
-     * @return The check.
-     */
-    static IntPredicate isAllowed(final String escaped, final int start) {
-        return isAllowed(escaped, start, escaped.length());
-    }
-
-    /**
-     * Creates a check of whether the supplied escaped text can be cut at a
-     * position, as {@link #isAllowed(String, int)} does, for a check that is
+     * inside an escape sequence (see {@link Escaper}), for a check that is
      * mostly made at positions up to the supplied end, such as the end of a
      * line. Positions past the end can still be checked, but more slowly.
      *

@@ -744,6 +744,75 @@ public sealed interface Description
         }
 
         /**
+         * Counts the characters that changed between the strings of the
+         * supplied pair. Each change is counted the way an edit distance counts
+         * it: as many characters as both strings hold in the change are
+         * changed, and the rest of the longer string's characters are added (if
+         * the actual string is longer) or removed (if the expected string is
+         * longer).
+         * <p>
+         * For example, {@code door} changed to {@code hills} is 4 changed
+         * characters and 1 added character. Characters of a change that were
+         * left out when the strings were compared are counted as well.
+         *
+         * @param expected
+         *         The description of the expected string.
+         * @param actual
+         *         The description of the actual string.
+         *
+         * @return The counts of the changed characters.
+         *
+         * @throws NullPointerException
+         *         Either of the supplied descriptions is {@code null}.
+         * @throws IllegalArgumentException
+         *         The supplied descriptions are not a pair (see
+         *         {@link #isPair(Diff, Diff)}).
+         */
+        public static Changes changes(final Diff expected, final Diff actual) {
+
+            if (!isPair(expected, actual)) {
+                throw new IllegalArgumentException("The supplied descriptions are not a pair");
+            }
+
+            final List<Segment> expectedSegments = expected.segments;
+            final List<Segment> actualSegments = actual.segments;
+            int added = 0;
+            int removed = 0;
+            int changed = 0;
+            int i = 0;
+            int j = 0;
+
+            while (true) {
+
+                final Stretch expectedStretch = Stretch.at(expectedSegments, i);
+                final Stretch actualStretch = Stretch.at(actualSegments, j);
+
+                // Text left out between unchanged segments without a change
+                // is unchanged text, rather than part of a change
+                if (expectedStretch.isChanged() || actualStretch.isChanged()) {
+
+                    final int common = Math.min(expectedStretch.length(), actualStretch.length());
+
+                    changed += common;
+                    removed += expectedStretch.length() - common;
+                    added += actualStretch.length() - common;
+                }
+
+                // Both descriptions of a pair hold the same number of
+                // unchanged segments, so both reach their ends together
+                if (expectedStretch.end() >= expectedSegments.size()
+                        || actualStretch.end() >= actualSegments.size()) {
+                    break;
+                }
+
+                i = expectedStretch.end() + 1;
+                j = actualStretch.end() + 1;
+            }
+
+            return new Changes(added, removed, changed);
+        }
+
+        /**
          * Obtains the segments of this description.
          *
          * @return The segments of this description, in order.
@@ -844,6 +913,97 @@ public sealed interface Description
             public Pair {
                 requireNonNull(expected);
                 requireNonNull(actual);
+            }
+
+            /**
+             * Counts the characters that changed between the strings of this
+             * pair (see {@link Diff#changes(Diff, Diff)}).
+             *
+             * @return The counts of the changed characters.
+             *
+             * @throws IllegalArgumentException
+             *         The descriptions of this pair were not created together.
+             */
+            public Changes changes() {
+                return Diff.changes(expected, actual);
+            }
+        }
+
+        /**
+         * The number of characters that changed between the strings of a pair
+         * (see {@link #changes(Diff, Diff)}).
+         *
+         * @param added
+         *         The number of characters added to the actual string.
+         * @param removed
+         *         The number of characters removed from the expected string.
+         * @param changed
+         *         The number of characters changed from the expected string to
+         *         the actual string.
+         */
+        public record Changes(int added, int removed, int changed) {
+
+            /**
+             * Creates the counts of the changed characters.
+             *
+             * @param added
+             *         The number of characters added to the actual string.
+             * @param removed
+             *         The number of characters removed from the expected
+             *         string.
+             * @param changed
+             *         The number of characters changed from the expected string
+             *         to the actual string.
+             *
+             * @throws IllegalArgumentException
+             *         Any of the supplied counts is negative.
+             */
+            public Changes {
+                if (added < 0 || removed < 0 || changed < 0) {
+                    throw new IllegalArgumentException(
+                            "Counts must not be negative, but were " + added + ", " + removed + ", and " + changed);
+                }
+            }
+        }
+
+        /**
+         * The segments of one description between two of its unchanged segments
+         * (or before the first or after the last).
+         *
+         * @param end
+         *         The index of the unchanged segment that ends the stretch, or
+         *         the number of segments if it ends with the description.
+         * @param length
+         *         The number of characters in the stretch, including those left
+         *         out.
+         * @param isChanged
+         *         True if the stretch holds a removed, added, or updated
+         *         segment; false otherwise.
+         */
+        private record Stretch(int end, int length, boolean isChanged) {
+
+            private static Stretch at(final List<Segment> segments, final int start) {
+
+                int end = start;
+                int length = 0;
+                boolean isChanged = false;
+
+                while (end < segments.size() && !(segments.get(end) instanceof Same)) {
+
+                    final Segment segment = segments.get(end);
+
+                    if (segment instanceof Omitted(final int count)) {
+                        length += count;
+                    }
+                    else {
+                        length += segment.text().length();
+                        isChanged = true;
+                    }
+
+                    end++;
+                }
+
+                return new Stretch(end, length, isChanged);
             }
         }
 

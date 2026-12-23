@@ -4,7 +4,11 @@ import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.IntUnaryOperator;
 
 /**
  * A utility class that fits text within a width, by escaping, cutting, and
@@ -17,7 +21,7 @@ import java.util.*;
 final class TextLayout {
 
     static final String ELLIPSIS = Truncation.ELLIPSIS;
-    
+
     private TextLayout() {
     }
 
@@ -259,12 +263,83 @@ final class TextLayout {
      */
     static Wrapped wrap(final String text, final int width, final int maxLines, final int omitted) {
 
-        final int available = Block.width(width);
+        final EscapedText source = new EscapedText(text, reach(width, maxLines));
 
-        // The lines reach at most their widths and the spaces at which they
-        // break, along with an ellipsis and the space before it
-        final long reach = (long) maxLines * (available + 1) + ELLIPSIS.length() + 2;
-        final EscapedText source = new EscapedText(text, (int) Math.min(Integer.MAX_VALUE / 2, reach));
+        return wrap(source, Block.width(width), maxLines, omitted, omitted > 0);
+    }
+
+    /**
+     * Finds how far wrapped lines reach into the escaped text: at most their
+     * widths and the spaces at which they break, along with an ellipsis and the
+     * space before it. Text past the reach is never shown.
+     *
+     * @param width
+     *         The maximum width of each line.
+     * @param maxLines
+     *         The maximum number of lines.
+     *
+     * @return The number of characters of the escaped text that the lines
+     * reach.
+     */
+    static int reach(final int width, final int maxLines) {
+
+        final long reach = (long) maxLines * (Block.width(width) + 1) + ELLIPSIS.length() + 2;
+
+        return (int) Math.min(Integer.MAX_VALUE / 2, reach);
+    }
+
+    /**
+     * Wraps the supplied text, which is already escaped, as
+     * {@link #wrap(String, int, int)} does, but preferring to break lines where
+     * the supplied check allows, and counting hidden characters with the
+     * supplied count rather than as the characters of the text. A line that
+     * cannot break where the check allows breaks where it does not, but the
+     * spaces there are kept at the start of the next line rather than dropped.
+     * For example, the changes of a diff are kept whole if they fit on a line,
+     * and never lose their spaces.
+     *
+     * @param escaped
+     *         The escaped text to wrap, which is either the whole text or at
+     *         least as far as the lines reach (see {@link #reach(int, int)}).
+     * @param isCut
+     *         True if the escaped text is cut short of the whole text, in which
+     *         case the last line ends with an ellipsis, even if all of the
+     *         supplied text is shown; false otherwise.
+     * @param width
+     *         The maximum width of each line.
+     * @param maxLines
+     *         The maximum number of lines.
+     * @param breakAtOrBefore
+     *         The furthest position of the escaped text, at or before a
+     *         position, at which a line can break.
+     * @param charactersAfter
+     *         The count of the characters that are hidden if the escaped text
+     *         is shown up to a position.
+     *
+     * @return The wrapped text.
+     */
+    static Wrapped wrapEscaped(
+            final String escaped,
+            final boolean isCut,
+            final int width,
+            final int maxLines,
+            final IntUnaryOperator breakAtOrBefore,
+            final IntUnaryOperator charactersAfter
+    ) {
+
+        final EscapedText source = new EscapedText(escaped, breakAtOrBefore, charactersAfter);
+
+        return wrap(source, Block.width(width), maxLines, 0, isCut);
+    }
+
+    private static Wrapped wrap(
+            final EscapedText source,
+            final int available,
+            final int maxLines,
+            final int omitted,
+            final boolean isCut
+    ) {
+
         final Flow.Result flowed = Flow.lines(source, available, maxLines);
         final List<String> lines = new ArrayList<>(Math.max(1, flowed.count()));
 
@@ -276,7 +351,7 @@ final class TextLayout {
             lines.add("");
         }
 
-        if (omitted == 0 && source.isEnd(flowed.remaining())) {
+        if (!isCut && source.isEnd(flowed.remaining())) {
             return new Wrapped(lines, 0);
         }
 
@@ -303,6 +378,8 @@ final class TextLayout {
     private static final class EscapedText implements Flow.Source {
 
         private final String text;
+        private final IntUnaryOperator breakAtOrBefore;
+        private final @Nullable IntUnaryOperator charactersAfter;
         private String escaped;
         private boolean isComplete;
 
@@ -318,8 +395,36 @@ final class TextLayout {
         private EscapedText(final String text, final int reach) {
 
             this.text = text;
+            this.breakAtOrBefore = position -> position;
+            this.charactersAfter = null;
             this.escaped = Escaper.escapeStart(text, reach);
             this.isComplete = escaped.length() <= reach;
+        }
+
+        /**
+         * Creates text to wrap that is already escaped, which prefers to break
+         * where the supplied search allows, and whose hidden characters are
+         * counted by the supplied count.
+         *
+         * @param escaped
+         *         The escaped text.
+         * @param breakAtOrBefore
+         *         The furthest position, at or before a position, at which a
+         *         line can break.
+         * @param charactersAfter
+         *         The count of the characters that are hidden if the text is
+         *         shown up to a position.
+         */
+        private EscapedText(
+                final String escaped,
+                final IntUnaryOperator breakAtOrBefore,
+                final IntUnaryOperator charactersAfter
+        ) {
+            this.text = escaped;
+            this.breakAtOrBefore = breakAtOrBefore;
+            this.charactersAfter = charactersAfter;
+            this.escaped = escaped;
+            this.isComplete = true;
         }
 
         /**
@@ -358,7 +463,9 @@ final class TextLayout {
          * @return The number of characters after the position.
          */
         private int charactersAfter(final int position) {
-            return text.length() - Escaper.unescapedLength(escaped(position), position);
+            return charactersAfter != null ?
+                    charactersAfter.applyAsInt(position) :
+                    text.length() - Escaper.unescapedLength(escaped(position), position);
         }
 
         private String substring(final int start, final int end) {
@@ -380,11 +487,29 @@ final class TextLayout {
 
         @Override
         public int lastBreak(final int start, final int limit) {
-            return TextBreaks.lastBreak(escaped(limit + ELLIPSIS.length() + 1), start, limit);
+
+            // A line that cannot break where it is allowed still breaks where
+            // it is not, rather than being split inside a word
+            final String escaped = escaped(limit + ELLIPSIS.length() + 1);
+            final int last = TextBreaks.lastBreak(escaped, start, limit);
+            int end = last;
+
+            while (end > start && breakAtOrBefore.applyAsInt(end) != end) {
+                end = TextBreaks.lastBreak(escaped, start, breakAtOrBefore.applyAsInt(end));
+            }
+
+            return end > start ? end : last;
         }
 
         @Override
         public int gapEnd(final int position) {
+
+            // Spaces at which a line cannot break are part of the text, so
+            // they are kept on the next line rather than dropped
+            if (breakAtOrBefore.applyAsInt(position) != position) {
+                return position;
+            }
+
             int end = position;
 
             // The run of spaces may continue past the part that is escaped
@@ -865,53 +990,5 @@ final class TextLayout {
         final String label = count == 1 ? singular : plural;
 
         return Truncation.caption(count, label);
-    }
-
-    /**
-     * Creates a caption combining several counts of what was left out, such as
-     * {@code (+240 characters, +3 diffs)}. Counts of zero are left out of the
-     * caption.
-     *
-     * @param counts
-     *         The counts, in the order in which they are shown.
-     *
-     * @return An {@link Optional} populated with the caption if any count is
-     * greater than zero; an empty {@link Optional} otherwise.
-     */
-    static Optional<String> caption(final Count... counts) {
-
-        final List<String> shown = Arrays.stream(counts)
-                .filter(count -> count.count() > 0)
-                .map(Count::text)
-                .toList();
-
-        if (shown.isEmpty()) {
-            return Optional.empty();
-        }
-        else {
-            return Optional.of("(" + String.join(", ", shown) + ")");
-        }
-    }
-
-    /**
-     * A count of something that was left out, labeled in the singular or the
-     * plural depending on the count, such as {@code +1 character} or
-     * {@code +240 characters}.
-     *
-     * @param count
-     *         The number left out.
-     * @param singular
-     *         The label used when the count is one.
-     * @param plural
-     *         The label used for any other count.
-     */
-    record Count(int count, String singular, String plural) {
-
-        private String text() {
-
-            final String label = count == 1 ? singular : plural;
-
-            return "+" + count + " " + label;
-        }
     }
 }

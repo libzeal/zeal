@@ -4,45 +4,63 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import org.junit.jupiter.api.Test;
 
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DiffContextTest {
 
     private static final String START = "The quick brown fox jumps over the lazy dog ";
 
+    private static final String UNCHANGED = "a".repeat(50) + "b".repeat(50);
+
     @Test
-    void givenUnchangedTextNotNextToChange_whenCut_thenNotCut() {
-        assertEquals(Optional.empty(), DiffContext.cut(100, position -> true, false, false, 20));
+    void givenNoChanges_whenText_thenWholeTextShown() {
+        assertEquals(UNCHANGED, DiffContext.text(Diff.between(UNCHANGED, UNCHANGED).expected()));
     }
 
     @Test
-    void givenUnchangedTextFollowingChange_whenCut_thenStartKept() {
-        assertEquals(Optional.of(new DiffContext.Cut(20, 100)), DiffContext.cut(100, position -> true, true, false, 20));
-    }
-
-    @Test
-    void givenUnchangedTextPrecedingChange_whenCut_thenEndKept() {
-        assertEquals(Optional.of(new DiffContext.Cut(0, 80)), DiffContext.cut(100, position -> true, false, true, 20));
-    }
-
-    @Test
-    void givenUnchangedTextBetweenChanges_whenCut_thenStartAndEndKept() {
-        assertEquals(Optional.of(new DiffContext.Cut(20, 80)), DiffContext.cut(100, position -> true, true, true, 20));
-    }
-
-    @Test
-    void givenTooFewCharactersLeftOut_whenCut_thenNotCut() {
-        assertEquals(Optional.empty(), DiffContext.cut(29, position -> true, false, true, 20));
-        assertEquals(Optional.of(new DiffContext.Cut(0, 10)), DiffContext.cut(30, position -> true, false, true, 20));
-    }
-
-    @Test
-    void givenCutNotAllowedAtContext_whenCut_thenFewerCharactersKept() {
+    void givenUnchangedTextFollowingChange_whenText_thenStartKept() {
         assertEquals(
-                Optional.of(new DiffContext.Cut(18, 100)),
-                DiffContext.cut(100, position -> position != 19 && position != 20, true, false, 20)
+                "X" + "a".repeat(20) + "...",
+                DiffContext.text(Diff.between("X" + UNCHANGED, "Y" + UNCHANGED).expected())
+        );
+    }
+
+    @Test
+    void givenUnchangedTextPrecedingChange_whenText_thenEndKept() {
+        assertEquals(
+                "..." + "b".repeat(20) + "X",
+                DiffContext.text(Diff.between(UNCHANGED + "X", UNCHANGED + "Y").expected())
+        );
+    }
+
+    @Test
+    void givenUnchangedTextBetweenChanges_whenText_thenStartAndEndKept() {
+        assertEquals(
+                "X" + "a".repeat(20) + "..." + "b".repeat(20) + "X",
+                DiffContext.text(Diff.between("X" + UNCHANGED + "X", "Y" + UNCHANGED + "Y").expected())
+        );
+    }
+
+    @Test
+    void givenTooFewCharactersLeftOut_whenText_thenNotCut() {
+
+        final String shorter = "a".repeat(29);
+        final String longer = "a".repeat(30);
+
+        assertEquals(shorter + "X", DiffContext.text(Diff.between(shorter + "X", shorter + "Y").expected()));
+        assertEquals("..." + "a".repeat(20) + "X", DiffContext.text(Diff.between(longer + "X", longer + "Y").expected()));
+    }
+
+    @Test
+    void givenCutNotAllowedAtContext_whenText_thenFewerCharactersKept() {
+
+        // The accents join the e before them, so the text cannot be cut
+        // between them
+        final String unchanged = "a".repeat(18) + "e\u0301\u0301" + "b".repeat(80);
+
+        assertEquals(
+                "X" + "a".repeat(18) + "...",
+                DiffContext.text(Diff.between("X" + unchanged, "Y" + unchanged).expected())
         );
     }
 
@@ -146,5 +164,51 @@ class DiffContextTest {
                 new DiffContext.Texts(DiffContext.text(expected), "Sam"),
                 DiffContext.texts(expected, Description.of("Sam"))
         );
+    }
+
+    @Test
+    void givenPair_whenMarked_thenChangesEnclosedInMarkersOfEachString() {
+
+        final Diff.Pair pair = Diff.between("Frodo of the Shire", "Frodo Baggins of the Shire!");
+
+        final DiffContext.MarkedTexts texts = DiffContext.marked(
+                pair.expected(),
+                pair.actual(),
+                20,
+                new MarkedText.Builder(new DiffContext.Markers("<", ">"), "'", 1_000),
+                new MarkedText.Builder(new DiffContext.Markers("(", ")"), "'", 1_000)
+        );
+
+        assertEquals("'Frodo <of> the Shire<>'", texts.expected().escaped());
+        assertEquals("'Frodo (Baggins of) the Shire(!)'", texts.actual().escaped());
+    }
+
+    @Test
+    void givenUnchangedTextLeftOutWhenCaptured_whenMarked_thenSingleEllipsisOutsideMarkers() {
+
+        final String start = "a".repeat(100) + "-".repeat(20_000);
+        final Diff.Pair pair = Diff.between(start + "X", start + "Y");
+        final DiffContext.Markers markers = new DiffContext.Markers("<", ">");
+
+        final DiffContext.MarkedTexts texts = DiffContext.marked(
+                pair.expected(),
+                pair.actual(),
+                20,
+                new MarkedText.Builder(markers, "", 1_000),
+                new MarkedText.Builder(markers, "", 1_000)
+        );
+
+        assertEquals("...--------------------<X>", texts.expected().escaped());
+        assertEquals("...--------------------<Y>", texts.actual().escaped());
+    }
+
+    @Test
+    void givenTextMissingBetweenUnchangedText_whenText_thenContextShownOnBothSidesOfMissingText() {
+
+        final String start = "a".repeat(40);
+        final String end = "b".repeat(40);
+        final Diff.Pair pair = Diff.between(start + end, start + "X" + end);
+
+        assertEquals("..." + "a".repeat(20) + "b".repeat(20) + "...", DiffContext.text(pair.expected()));
     }
 }

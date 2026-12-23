@@ -133,13 +133,11 @@ class EscaperTest {
     }
 
     @Test
-    void givenSurrogates_whenEscapedLengthAt_thenOnlyLoneHalvesEscaped() {
+    void givenSurrogates_whenEscape_thenOnlyLoneHalvesEscaped() {
 
         final String text = "\uD83D\uDE00\uD83D";
 
-        assertEquals(1, Escaper.escapedLengthAt(text, 0));
-        assertEquals(1, Escaper.escapedLengthAt(text, 1));
-        assertEquals(6, Escaper.escapedLengthAt(text, 2));
+        assertEquals("\uD83D\uDE00\\uD83D", Escaper.escape(text));
         assertEquals(8, Escaper.escapedLength(text, Integer.MAX_VALUE - 1));
     }
 
@@ -222,8 +220,6 @@ class EscaperTest {
         final String text = "a\uD834\uDD73";
 
         assertEquals(13, Escaper.escapedLength(text, Integer.MAX_VALUE - 1));
-        assertEquals(6, Escaper.escapedLengthAt(text, 1));
-        assertEquals(6, Escaper.escapedLengthAt(text, 2));
         assertTrue(Escaper.isEscaped(Escaper.escape(text)));
         assertFalse(Escaper.isEscaped(text));
     }
@@ -241,31 +237,24 @@ class EscaperTest {
     }
 
     @Test
-    void givenPairInPlaneWithoutEscapedCharacters_whenEscapedLengthAt_thenEachHalfOneCharacter() {
+    void givenPairInPlaneWithoutEscapedCharacters_whenEscape_thenNotEscaped() {
 
         final String emoji = "\uD83D\uDE00";
 
-        assertEquals(1, Escaper.escapedLengthAt(emoji, 0));
-        assertEquals(1, Escaper.escapedLengthAt(emoji, 1));
+        assertSame(emoji, Escaper.escape(emoji));
     }
 
     @Test
-    void givenPairOfEscapedCharacterInPlaneOfEscapedCharacters_whenEscapedLengthAt_thenEachHalfEscaped() {
-
-        final String formatControl = "\uDB40\uDC01";
-
-        assertEquals(6, Escaper.escapedLengthAt(formatControl, 0));
-        assertEquals(6, Escaper.escapedLengthAt(formatControl, 1));
+    void givenPairOfEscapedCharacterInPlaneOfEscapedCharacters_whenEscape_thenEachHalfEscaped() {
+        assertEquals("\\uDB40\\uDC01", Escaper.escape("\uDB40\uDC01"));
     }
 
     @Test
-    void givenPairOfVisibleCharacterInPlaneOfEscapedCharacters_whenEscapedLengthAt_thenEachHalfOneCharacter() {
+    void givenPairOfVisibleCharacterInPlaneOfEscapedCharacters_whenEscape_thenNotEscaped() {
 
         // A musical symbol, in the plane of the musical format controls
         final String symbol = "\uD834\uDD1E";
 
-        assertEquals(1, Escaper.escapedLengthAt(symbol, 0));
-        assertEquals(1, Escaper.escapedLengthAt(symbol, 1));
         assertSame(symbol, Escaper.escape(symbol));
     }
 
@@ -275,15 +264,15 @@ class EscaperTest {
     }
 
     @Test
-    void givenLoneLowSurrogateAtStart_whenEscapedLengthAt_thenEscaped() {
-        assertEquals(6, Escaper.escapedLengthAt("\uDE00Frodo", 0));
+    void givenLoneLowSurrogateAtStart_whenEscape_thenEscaped() {
+        assertEquals("\\uDE00Frodo", Escaper.escape("\uDE00Frodo"));
     }
 
     @Test
     void givenFormatControlsInEveryPlaneOfEscapedCharacters_whenEscape_thenEscaped() {
-        assertEquals(12, Escaper.escapedLengthAt("\uD80D\uDC30", 0) + Escaper.escapedLengthAt("\uD80D\uDC30", 1));
-        assertEquals(12, Escaper.escapedLengthAt("\uD82F\uDCA0", 0) + Escaper.escapedLengthAt("\uD82F\uDCA0", 1));
-        assertEquals(12, Escaper.escapedLengthAt("\uD834\uDD73", 0) + Escaper.escapedLengthAt("\uD834\uDD73", 1));
-        assertEquals(12, Escaper.escapedLengthAt("\uDB43\uDC00", 0) + Escaper.escapedLengthAt("\uDB43\uDC00", 1));
+        assertEquals("\\uD80D\\uDC30", Escaper.escape("\uD80D\uDC30"));
+        assertEquals("\\uD82F\\uDCA0", Escaper.escape("\uD82F\uDCA0"));
+        assertEquals("\\uD834\\uDD73", Escaper.escape("\uD834\uDD73"));
+        assertEquals("\\uDB43\\uDC00", Escaper.escape("\uDB43\uDC00"));
     }
 }

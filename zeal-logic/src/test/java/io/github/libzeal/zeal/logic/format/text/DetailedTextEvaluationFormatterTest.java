@@ -36,31 +36,14 @@ class DetailedTextEvaluationFormatterTest {
     }
 
     @Test
-    void givenDiffValues_whenFormatWithDefaults_thenGuideLinesShown() {
+    void givenDiffValues_whenFormatWithDefaults_thenChangesMarkedInlineAndCounted() {
 
         final String result = formatter.format(diffEvaluation());
 
         assertTrue(result.contains(
-                "  Expected    : \"the cat sat\"\n"
-                        + "                          ^\n"
-                        + "  Actual      : \"the cat sit\"\n"
-                        + "                          ^\n"
-        ), result);
-    }
-
-    @Test
-    void givenBracketDiffFormatter_whenFormat_thenBracketsShown() {
-
-        final TextConfiguration defaults = TextConfiguration.defaults();
-        final TextConfiguration configuration = defaults.withRootCauses(
-                defaults.rootCauses().withDiffFormatter(new BracketDiffFormatter())
-        );
-
-        final String result = new DetailedTextEvaluationFormatter(configuration).format(diffEvaluation());
-
-        assertTrue(result.contains(
-                "  Expected    : \"the cat s[a]t\"\n"
-                        + "  Actual      : \"the cat s[i]t\"\n"
+                "  Expected    : \"the cat s[-a-]t\"\n"
+                        + "  Actual      : \"the cat s{+i+}t\"\n"
+                        + "  Changes     : ~1\n"
         ), result);
     }
 

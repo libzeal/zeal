@@ -4,35 +4,24 @@ import static java.util.Objects.requireNonNull;
 
 /**
  * A part of a formatted diff (see {@link DiffFormatter}). Each part denotes
- * which of the two strings it shows, but not how it is labeled or where it is
- * placed, so that whoever displays the diff can label and arrange the parts.
+ * what it shows, but not how it is labeled or where it is placed, so that
+ * whoever displays the diff can label and arrange the parts.
  * <p>
- * There are three types of parts:
+ * There are four types of parts:
  * <ul>
  *     <li>{@link Expected}: shows the expected string</li>
  *     <li>{@link Actual}: shows the actual string</li>
  *     <li>{@link Combined}: shows both strings at once</li>
+ *     <li>{@link Changes}: summarizes the changes</li>
  * </ul>
  * A diff is made of one or more parts, in the order in which they are
- * displayed. For example, a formatter that marks changes with guidelines
- * returns an {@code Expected} and an {@code Actual} part for each line of the
- * diff. If the strings fit on a single line, the parts are:
- * <pre>{@code
- * Expected:  "Not all those who wander are lost."
- *                                ^
- * Actual:    "Not all those who wonder are lost."
- *                                ^
- * }</pre>
- * If the strings need two lines, a pair of parts is returned for each line, so
- * that the matching text of both strings stays together:
- * <pre>{@code
- * Expected:  "Not all those who wander
- *                                ^
- * Actual:    "Not all those who wonder
- *                                ^
- * Expected:  are lost."
- * Actual:    are lost."
- * }</pre>
+ * displayed. For example, the {@link GitBracketDiffFormatter} returns an
+ * {@code Expected}, an {@code Actual}, and a {@code Changes} part:
+ * <pre>
+ * Expected:  "Not all those who w[-a-]nder are lost."
+ * Actual:    "Not all those who w{+o+}nder are lost."
+ * Changes:   ~1
+ * </pre>
  * A formatter that shows both strings on a single line instead returns a
  * single {@code Combined} part:
  * <pre>{@code
@@ -46,6 +35,7 @@ import static java.util.Objects.requireNonNull;
  *     case DiffPart.Expected ignored -> "Expected";
  *     case DiffPart.Actual ignored -> "Actual";
  *     case DiffPart.Combined ignored -> "Difference";
+ *     case DiffPart.Changes ignored -> "Changes";
  * };
  * }</pre>
  *
@@ -56,22 +46,21 @@ public sealed interface DiffPart {
 
     /**
      * Obtains the content of this part. The content includes anything that
-     * explains the text, such as a guideline beneath it, and the caption that
-     * counts what was left out (if any) at the end of the last part. The
-     * content does not include a label, which is added by whoever displays the
-     * part.
+     * explains the text, such as a caption that counts what was left out (if
+     * any). The content does not include a label, which is added by whoever
+     * displays the part.
      *
      * @return The content of this part.
      */
     Block content();
 
     /**
-     * A part that shows the expected string, or a line of it if the string is
-     * too wide for a single line. For example, with guidelines:
-     * <pre>{@code
-     * "Not all those who wander are lost."
-     *                     ^
-     * }</pre>
+     * A part that shows the expected string, or a line of it if a formatter
+     * splits the string across several parts. For example, with git bracket
+     * markers:
+     * <pre>
+     * "Not all those who w[-a-]nder are lost."
+     * </pre>
      *
      * @param content
      *         The content of this part.
@@ -93,15 +82,12 @@ public sealed interface DiffPart {
     }
 
     /**
-     * A part that shows the actual string, or a line of it if the string is too
-     * wide for a single line. For example, with guidelines:
-     * <pre>{@code
-     * "Not all those who wonder are lost."
-     *                     ^
-     * }</pre>
-     * If the last part of a diff is an actual part, it also contains the
-     * caption that counts what was left out (if any), such as
-     * {@code (+14 characters, +1 diff)}.
+     * A part that shows the actual string, or a line of it if a formatter
+     * splits the string across several parts. For example, with git bracket
+     * markers:
+     * <pre>
+     * "Not all those who w{+o+}nder are lost."
+     * </pre>
      *
      * @param content
      *         The content of this part.
@@ -129,8 +115,8 @@ public sealed interface DiffPart {
      * <pre>{@code
      * "Not all those who w[a->o]nder are lost."
      * }</pre>
-     * Neither of the formatters included with Zeal returns combined parts, but
-     * a custom formatter can.
+     * The formatter included with Zeal does not return combined parts, but a
+     * custom formatter can.
      *
      * @param content
      *         The content of this part.
@@ -147,6 +133,34 @@ public sealed interface DiffPart {
          *         The supplied content is {@code null}.
          */
         public Combined {
+            requireNonNull(content);
+        }
+    }
+
+    /**
+     * A part that summarizes the changes between the strings, such as the
+     * number of changed characters. For example, the
+     * {@link GitBracketDiffFormatter} counts the changed, added, and removed
+     * characters:
+     * <pre>{@code
+     * ~4, +1
+     * }</pre>
+     *
+     * @param content
+     *         The content of this part.
+     */
+    record Changes(Block content) implements DiffPart {
+
+        /**
+         * Creates a part that summarizes the changes.
+         *
+         * @param content
+         *         The content of this part.
+         *
+         * @throws NullPointerException
+         *         The supplied content is {@code null}.
+         */
+        public Changes {
             requireNonNull(content);
         }
     }

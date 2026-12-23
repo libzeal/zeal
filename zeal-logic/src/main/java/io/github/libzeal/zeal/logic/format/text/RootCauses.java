@@ -328,6 +328,7 @@ public final class RootCauses implements Block {
                     case DiffPart.Expected ignored -> "Expected";
                     case DiffPart.Actual ignored -> "Actual";
                     case DiffPart.Combined ignored -> "Difference";
+                    case DiffPart.Changes ignored -> "Changes";
                 };
 
                 // Only the first part of each type is labeled

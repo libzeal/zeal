@@ -92,23 +92,43 @@ class CutsTest {
 
     @Test
     void givenSurrogatePairAtLimit_whenLineEnd_thenNotSplit() {
-        assertEquals(3, Cuts.lineEnd("Sam" + EMOJI, 0, 4));
+        assertEquals(3, lineEnd("Sam" + EMOJI, 0, 4));
     }
 
     @Test
     void givenCombiningAccentAtLimit_whenLineEnd_thenNotSplit() {
-        assertEquals(5, Cuts.lineEnd("Eowyne\u0301", 0, 6));
+        assertEquals(5, lineEnd("Eowyne\u0301", 0, 6));
     }
 
     @Test
     void givenCharacterWiderThanLine_whenLineEnd_thenWholeCharacterKept() {
-        assertEquals(FAMILY.length(), Cuts.lineEnd(FAMILY + "x", 0, 1));
-        assertEquals(1, Cuts.lineEnd("ab", 0, 1));
+        assertEquals(FAMILY.length(), lineEnd(FAMILY + "x", 0, 1));
+        assertEquals(1, lineEnd("ab", 0, 1));
     }
 
     @Test
     void givenLineStartingBetweenFlags_whenLineEnd_thenFlagsPairedFromStart() {
-        assertEquals(2 * FLAG.length(), Cuts.lineEnd(FLAG + FLAG + "x", FLAG.length(), FLAG.length() + 1));
+        assertEquals(2 * FLAG.length(), lineEnd(FLAG + FLAG + "x", FLAG.length(), FLAG.length() + 1));
+    }
+
+    private static int lineEnd(final String text, final int start, final int limit) {
+        return Cuts.lineEnd(Cuts.cursor(text, start)::isAllowed, start, limit, text.length());
+    }
+
+    @Test
+    void givenStretchNoLongerThanMaximum_whenKeptLength_thenWholeStretchKept() {
+        assertEquals(5, Cuts.keptLength(5, 5, kept -> false));
+    }
+
+    @Test
+    void givenStretchLongerThanMaximum_whenKeptLength_thenMostAllowedUpToMaximumKept() {
+        assertEquals(5, Cuts.keptLength(10, 5, kept -> true));
+        assertEquals(3, Cuts.keptLength(10, 5, kept -> kept <= 3));
+    }
+
+    @Test
+    void givenNoCutAllowed_whenKeptLength_thenNothingKept() {
+        assertEquals(0, Cuts.keptLength(10, 5, kept -> false));
     }
 
     @Test

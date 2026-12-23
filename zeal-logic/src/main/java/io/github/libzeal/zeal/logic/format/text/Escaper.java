@@ -129,24 +129,6 @@ final class Escaper {
     }
 
     /**
-     * Counts the characters that the character at the supplied index of the
-     * supplied text escapes to. The text around the character is needed, since
-     * half of a surrogate pair is only escaped if its other half is missing.
-     *
-     * @param text
-     *         The text.
-     * @param index
-     *         The index of the character.
-     *
-     * @return The number of characters that the character escapes to, which is
-     * 1 if it is not escaped.
-     */
-    static int escapedLengthAt(final String text, final int index) {
-
-        return isEscapedAt(text, index) ? escapedLengthOf(text.charAt(index)) : 1;
-    }
-
-    /**
      * Escapes only the start of the supplied text, as far as is needed to hold
      * more than the supplied number of escaped characters (see
      * {@link #escape(String)}). This avoids escaping all of a long text when

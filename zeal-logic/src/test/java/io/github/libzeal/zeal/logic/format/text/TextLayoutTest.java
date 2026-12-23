@@ -267,33 +267,6 @@ class TextLayoutTest {
     }
 
     @Test
-    void givenSeveralCounts_whenCaption_thenCountsCombined() {
-        assertEquals(
-                Optional.of("(+240 characters, +1 diff)"),
-                TextLayout.caption(
-                        new TextLayout.Count(240, "character", "characters"),
-                        new TextLayout.Count(1, "diff", "diffs")
-                )
-        );
-    }
-
-    @Test
-    void givenZeroCount_whenCaption_thenCountLeftOut() {
-        assertEquals(
-                Optional.of("(+3 diffs)"),
-                TextLayout.caption(
-                        new TextLayout.Count(0, "character", "characters"),
-                        new TextLayout.Count(3, "diff", "diffs")
-                )
-        );
-    }
-
-    @Test
-    void givenOnlyZeroCounts_whenCaption_thenEmpty() {
-        assertEquals(Optional.empty(), TextLayout.caption(new TextLayout.Count(0, "diff", "diffs")));
-    }
-
-    @Test
     void givenCharacterAtLineEnd_whenWrap_thenCharacterMovedToNextLine() {
         assertEquals(new Wrapped(List.of("Sam", "\uD83D\uDE00Ga", "mgee"), 0), TextLayout.wrap("Sam\uD83D\uDE00Gamgee", 4, 5));
         assertEquals(new Wrapped(List.of("Eowyn", "e\u0301Roha", "n"), 0), TextLayout.wrap("Eowyne\u0301Rohan", 6, 5));

@@ -270,23 +270,17 @@ class StringEqualityBuilderTest {
     }
 
     @Test
-    void givenDifferentStrings_whenFormat_thenGuideLineShown() {
+    void givenDifferentStrings_whenFormat_thenChangesMarkedInline() {
 
         final String output = new DetailedTextEvaluationFormatter().format(
                 StringEqualityBuilder.equalTo("Hello, world!").build().bind("Hello, wrld!").evaluate()
         );
 
-        final String[] lines = output.lines().toArray(String[]::new);
-        int expected = 0;
-
-        while (!lines[expected].contains("\"Hello, world!\"")) {
-            expected++;
-        }
-
-        // The guide line marks the character that is missing from the actual value
-        assertEquals("-", lines[expected + 1].strip(), output);
-        assertEquals(lines[expected].indexOf("orld"), lines[expected + 1].indexOf('-'), output);
-        assertTrue(lines[expected + 2].contains("\"Hello, wrld!\""), output);
+        // The character that is missing from the actual value is marked in
+        // both values
+        assertTrue(output.contains("\"Hello, w[-o-]rld!\""), output);
+        assertTrue(output.contains("\"Hello, w{++}rld!\""), output);
+        assertTrue(output.contains("Changes     : -1"), output);
         assertTrue(output.contains("(first difference at index 8)"), output);
     }
 

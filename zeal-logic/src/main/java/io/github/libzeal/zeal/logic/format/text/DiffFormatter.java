@@ -15,9 +15,9 @@ public interface DiffFormatter {
 
     /**
      * Formats the supplied pair of diffs as parts, in the order in which they
-     * should be displayed. Each part only denotes which string it shows. The
-     * formatter does not add labels or align the parts, since that depends on
-     * where the diff is displayed.
+     * should be displayed. Each part only denotes what it shows. The formatter
+     * does not add labels or align the parts, since that depends on where the
+     * diff is displayed.
      * <p>
      * The suggested approach for a formatter is to:
      * <ul>
@@ -28,19 +28,13 @@ public interface DiffFormatter {
      *         {@link DiffPart.Combined}.
      *     </li>
      *     <li>
-     *         Return a pair of parts for each line if the strings are too wide
-     *         for a single line, so that the matching text of both strings
-     *         stays together. For example, two lines are returned as expected,
-     *         actual, expected, actual.
+     *         Include anything that explains a string, such as a caption that
+     *         counts what was left out, in the same part as the string.
      *     </li>
      *     <li>
-     *         Include anything that explains a string, such as a guideline, in
-     *         the same part as the string, beneath its text. For example,
-     *         expected, guideline, action, guideline.
-     *     </li>
-     *     <li>
-     *         Include a caption that counts what was left out (if any) at the
-     *         end of the last part.
+     *         Optionally, summarize the changes with a
+     *         {@link DiffPart.Changes} part (see
+     *         {@link Diff#changes(Diff, Diff)}).
      *     </li>
      * </ul>
      * <p>
@@ -56,6 +50,7 @@ public interface DiffFormatter {
      *         case DiffPart.Expected ignored -> "Expected";
      *         case DiffPart.Actual ignored -> "Actual";
      *         case DiffPart.Combined ignored -> "Difference";
+     *         case DiffPart.Changes ignored -> "Changes";
      *     };
      *
      *     table.row(labeled.add(label) ?
@@ -63,15 +58,12 @@ public interface DiffFormatter {
      *             Table.Row.unlabeled(part.content()));
      * }
      * }</pre>
-     * With guidelines, a diff that needs two lines is then displayed as:
-     * <pre>{@code
-     * Expected : "Not all those who wander
-     *                                ^
-     * Actual   : "Not all those who wonder
-     *                                ^
-     *            are lost."
-     *            are lost."
-     * }</pre>
+     * With the {@link GitBracketDiffFormatter}, a diff is then displayed as:
+     * <pre>
+     * Expected : "Not all those who w[-a-]nder are lost."
+     * Actual   : "Not all those who w{+o+}nder are lost."
+     * Changes  : ~1
+     * </pre>
      *
      * @param expected
      *         The diff of the expected string.
@@ -80,8 +72,8 @@ public interface DiffFormatter {
      * @param maximumWidth
      *         The maximum width of each line, excluding any label.
      * @param maximumLines
-     *         The maximum number of lines for each string. Guidelines and
-     *         captions are not counted.
+     *         The maximum number of lines for each string. Captions are not
+     *         counted.
      *
      * @return The parts of the formatted diff, in display order.
      *
