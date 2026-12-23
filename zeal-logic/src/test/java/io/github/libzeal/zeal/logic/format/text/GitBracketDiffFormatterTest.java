@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -194,7 +195,7 @@ class GitBracketDiffFormatterTest {
 
         final Lines lines = format(new GitBracketDiffFormatter(1_000), START + "far" + START, START + "low" + START, 200, 5);
 
-        assertEquals("Expected : \"" + START + "[-far-]" + START + "\"", lines.asList().getFirst());
+        assertEquals("Expected : \"" + START + "[-far-]" + START + "\"", lines.toString().lines().findFirst().orElseThrow());
     }
 
     @Test

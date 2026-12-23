@@ -2,8 +2,9 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
-import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,14 +79,14 @@ public final class Tree implements Block {
     @Override
     public Lines render(final int width) {
 
-        final EscapedLinedBuilder lines = Lines.builder(entries.size());
-        final List<String> indents = new ArrayList<>();
+        final List<Lines> lines = new ArrayList<>(entries.size());
+        final List<Lines> indents = new ArrayList<>();
 
         for (final Entry entry : entries) {
-            addLines(lines, entry, style, width, indents);
+            lines.add(render(entry, style, width, indents));
         }
 
-        return lines.build();
+        return Lines.stack(lines);
     }
 
     /**
@@ -103,77 +104,53 @@ public final class Tree implements Block {
      */
     static Lines render(final Entry entry, final TreeStyle style, final int width) {
 
-        final EscapedLinedBuilder lines = Lines.builder(1);
-
-        addLines(lines, entry, style, width, new ArrayList<>());
-
-        return lines.build();
+        return render(entry, style, width, new ArrayList<>());
     }
 
     /**
-     * Obtains the escaped indentation of the supplied depth. The indentation of
-     * each depth is obtained from the style once, and kept in the supplied list
-     * for the other entries at the same depth.
+     * Obtains the indentation of the supplied depth. The indentation of each
+     * depth is obtained from the style once, and kept in the supplied list for
+     * the other entries at the same depth.
      *
      * @param style
      *         The style that creates the indentation.
      * @param depth
      *         The depth.
      * @param indents
-     *         The escaped indentation of each depth obtained so far.
+     *         The indentation of each depth obtained so far.
      *
-     * @return The escaped indentation of the depth.
+     * @return The indentation of the depth.
      */
-    private static String indent(
+    private static Lines indent(
             final TreeStyle style,
             final int depth,
-            final List<String> indents
+            final List<Lines> indents
     ) {
         while (indents.size() <= depth) {
             indents.add(null);
         }
 
-        String indent = indents.get(depth);
+        Lines indent = indents.get(depth);
 
         if (indent == null) {
-            indent = Escaper.escape(style.indent(depth));
+            indent = Lines.of(style.indent(depth));
             indents.set(depth, indent);
         }
 
         return indent;
     }
 
-    private static void addLines(
-            final EscapedLinedBuilder lines,
+    private static Lines render(
             final Entry entry,
             final TreeStyle style,
             final int width,
-            final List<String> indents
+            final List<Lines> indents
     ) {
 
-        // The first line of the content follows the indentation, and the lines
-        // after it are aligned with the first, as with Lines#beside. The
-        // indentation is escaped and the content is made of escaped lines, so
-        // the joined lines are escaped as well.
+        final Lines indent = indent(style, entry.depth(), indents);
+        final Lines content = entry.content(style).render(width - indent.width());
 
-        final String indent = indent(style, entry.depth(), indents);
-        final List<String> content = entry.content(style).render(width - indent.length()).asList();
-
-        if (content.isEmpty()) {
-            lines.add(Escaped.trusted(indent));
-            return;
-        }
-
-        lines.add(Escaped.trusted(indent + content.getFirst()));
-
-        if (content.size() > 1) {
-
-            final String alignment = " ".repeat(indent.length());
-
-            for (final String line : content.subList(1, content.size())) {
-                lines.add(Escaped.trusted(alignment + line));
-            }
-        }
+        return indent.beside(content);
     }
 
     /**

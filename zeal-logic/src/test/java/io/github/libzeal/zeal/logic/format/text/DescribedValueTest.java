@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -157,23 +158,23 @@ class DescribedValueTest {
     }
 
     @Test
-    void givenMaximumOmittedCharacters_whenRender_thenCountNeverNegative() {
+    void givenMaximumOmittedCharacters_whenRender_thenHiddenCharactersAdded() {
 
         final Lines lines = DescribedValue.of(new Description.Text("Frodo Baggins", Integer.MAX_VALUE))
                 .maximumLines(1)
                 .render(8);
 
-        assertEquals(Lines.of("Frodo...", "(+" + Integer.MAX_VALUE + " characters)"), lines);
+        assertEquals(Lines.of("Frodo...", "(+" + (Integer.MAX_VALUE + 8L) + " characters)"), lines);
     }
 
     @Test
-    void givenMaximumOmittedElements_whenRender_thenCountNeverNegative() {
+    void givenMaximumOmittedElements_whenRender_thenHiddenElementsAdded() {
 
         final Lines lines = DescribedValue.of(new Description.Sequence(List.of(Description.of("Frodo"), Description.of("Sam")), Integer.MAX_VALUE))
                 .maximumLines(1)
                 .render(12);
 
-        assertEquals(Lines.of("[Frodo, ...]", "(+" + Integer.MAX_VALUE + " more)"), lines);
+        assertEquals(Lines.of("[Frodo, ...]", "(+" + (Integer.MAX_VALUE + 1L) + " more)"), lines);
     }
 
     @Test

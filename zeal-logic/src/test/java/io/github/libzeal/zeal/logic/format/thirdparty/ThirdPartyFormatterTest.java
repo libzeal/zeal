@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.*;
+import io.github.libzeal.zeal.logic.format.text.layout.*;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import org.junit.jupiter.api.Test;

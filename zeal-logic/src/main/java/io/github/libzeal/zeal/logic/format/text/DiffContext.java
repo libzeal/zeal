@@ -1,11 +1,13 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
+import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.util.Cuts;
+import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -445,7 +447,7 @@ final class DiffContext {
         @Override
         public void omitted(final int count, final boolean isShown) {
             if (isShown) {
-                text.append(TextLayout.ELLIPSIS);
+                text.append(Truncation.ELLIPSIS);
             }
         }
 
@@ -476,7 +478,7 @@ final class DiffContext {
         private int length = 0;
         private boolean isOpen = false;
         private boolean isCut = false;
-        private int charactersCut = 0;
+        private long charactersCut = 0;
 
         private RunsOutput(final Markers markers, final String quote, final int reach) {
             this.markers = markers;
@@ -491,7 +493,7 @@ final class DiffContext {
         public void text(final String text, final int start, final int end) {
 
             if (isCut) {
-                charactersCut = Counts.sum(charactersCut, end - start);
+                charactersCut += end - start;
                 return;
             }
 
@@ -507,7 +509,7 @@ final class DiffContext {
 
             if (shownEnd < end) {
                 isCut = true;
-                charactersCut = Counts.sum(charactersCut, end - shownEnd);
+                charactersCut += end - shownEnd;
             }
         }
 
@@ -515,15 +517,15 @@ final class DiffContext {
         public void omitted(final int count, final boolean isShown) {
 
             if (isCut) {
-                charactersCut = Counts.sum(charactersCut, count);
+                charactersCut += count;
             }
             else if (isShown) {
-                add(Run.elided(count), TextLayout.ELLIPSIS.length());
+                add(Run.elided(count), Truncation.ELLIPSIS.length());
             }
             else {
                 // The characters are left out next to the last ellipsis, which
                 // stands for them as well
-                runs.set(runs.size() - 1, Run.elided(Counts.sum(runs.getLast().count(), count)));
+                runs.set(runs.size() - 1, Run.elided(runs.getLast().count() + count));
             }
         }
 
@@ -549,7 +551,7 @@ final class DiffContext {
 
         private void add(final Run run, final int textLength) {
             runs.add(run);
-            length = Counts.sum(length, textLength);
+            length += textLength;
         }
 
         private List<Run> runs() {

@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
+import io.github.libzeal.zeal.logic.format.text.layout.Section;
 
 
 import static java.util.Objects.requireNonNull;

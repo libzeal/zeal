@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -63,6 +64,17 @@ class SummaryTest {
         assertEquals(
                 "bar failed: expected OPEN, actual CLOSED", lineOf(new Summary("foo", false, rootCause, 1))
         );
+    }
+
+    @Test
+    void givenValuesTooLongOnlyOnceEscaped_whenLines_thenValuesLeftOut() {
+
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("Frodo\nSam", "Merry", null, "bar"));
+        final Summary summary = new Summary("bar", false, rootCause, 1);
+        final String whole = "bar failed: expected Frodo\\nSam, actual Merry";
+
+        assertEquals(Lines.of("bar failed: expected Frodo\nSam, actual Merry"), summary.render(whole.length()));
+        assertEquals(Lines.of("bar failed"), summary.render(whole.length() - 1));
     }
 
     @Test

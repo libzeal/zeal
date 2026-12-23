@@ -5,6 +5,9 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.logic.format.text.Tree.*;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Line;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

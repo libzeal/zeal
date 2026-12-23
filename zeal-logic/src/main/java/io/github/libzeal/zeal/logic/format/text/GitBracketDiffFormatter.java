@@ -2,6 +2,10 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.format.text.DiffContext.Markers;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
+import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +91,7 @@ public final class GitBracketDiffFormatter implements DiffFormatter {
         // followed by at most an ellipsis and a character that shows that more
         // text follows, so no text past that is shown.
         final long lines = Math.max(1, maximumLines);
-        final long reach = lines * (Block.width(maximumWidth) + 1) + TextLayout.ELLIPSIS.length() + 2;
+        final long reach = lines * (Block.width(maximumWidth) + 1) + Truncation.ELLIPSIS.length() + 2;
         final DiffContext.MarkedRuns runs = DiffContext.marked(
                 expected,
                 actual,

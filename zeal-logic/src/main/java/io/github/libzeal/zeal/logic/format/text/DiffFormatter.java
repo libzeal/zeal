@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.logic.format.text.layout.Table;
 
 import java.util.List;
 

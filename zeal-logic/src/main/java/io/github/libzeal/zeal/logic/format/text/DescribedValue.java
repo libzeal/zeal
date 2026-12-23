@@ -1,6 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,9 +1,12 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.format.DurationFormatter;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Line;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.ArrayList;
@@ -214,7 +217,7 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block elided(final List<Evaluation> evaluations) {
-        return underName(TextLayout.caption(evaluations.size(), "level", "levels"));
+        return underName(Truncation.caption(evaluations.size(), "level", "levels"));
     }
 
     /**
@@ -242,6 +245,6 @@ public class DefaultTreeStyle implements TreeStyle {
     }
 
     private static Block underName(final String text) {
-        return width -> Lines.of(Escaped.of(UNDER_NAME + text));
+        return width -> Lines.of(UNDER_NAME + text);
     }
 }

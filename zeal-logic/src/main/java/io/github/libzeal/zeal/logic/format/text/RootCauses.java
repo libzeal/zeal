@@ -1,13 +1,24 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
+import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
+import io.github.libzeal.zeal.logic.format.text.layout.Divider;
+import io.github.libzeal.zeal.logic.format.text.layout.Line;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
+import io.github.libzeal.zeal.logic.format.text.layout.Section;
+import io.github.libzeal.zeal.logic.format.text.layout.Table;
+import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -145,7 +156,7 @@ public final class RootCauses implements Block {
 
         return Blocks.stacked()
                 .add(table)
-                .addIf(hidden > 0, () -> Line.of(TextLayout.caption(hidden, "more root cause", "more root causes")));
+                .addIf(hidden > 0, () -> Line.of(Truncation.caption(hidden, "more root cause", "more root causes")));
     }
 
     /**
@@ -159,14 +170,15 @@ public final class RootCauses implements Block {
      */
     static final class RootCause {
 
-        private static final Divider DIVIDER = Divider.onlyFirstLine(" : ");
+        private static final String DIVIDER_TEXT = " : ";
+        private static final Divider DIVIDER = Divider.onlyFirstLine(DIVIDER_TEXT);
         private static final String TRACE_LABEL = "Cause trace";
 
         /**
          * The width of everything but the values. The label of the cause trace
          * is the widest label and is always shown.
          */
-        private static final int LABEL_WIDTH = TRACE_LABEL.length() + DIVIDER.width();
+        private static final int LABEL_WIDTH = TRACE_LABEL.length() + DIVIDER_TEXT.length();
         private static final String TRACE_SEPARATOR = " -> ";
 
         private final String expression;
@@ -285,13 +297,6 @@ public final class RootCauses implements Block {
         ) {
 
             final int maximumLines = configuration.maximumValueLines();
-            final String joinedTrace = TextLayout.joinTrace(
-                    trace,
-                    TRACE_SEPARATOR,
-                    valueWidth,
-                    configuration.maximumTraceNames(),
-                    configuration.traceNamesPerEnd()
-            );
             final Table table = Table.dividedBy(DIVIDER)
                     .row("Expression", Paragraph.of(expression).maximumLines(maximumLines));
 
@@ -315,7 +320,45 @@ public final class RootCauses implements Block {
 
             // The trace is never cut short, since its names are already fitted
             // and its middle is left out if it is long
-            return table.row(TRACE_LABEL, Paragraph.of(joinedTrace));
+            return table.row(TRACE_LABEL, trace(configuration, valueWidth));
+        }
+
+        private Paragraph trace(final RootCausesConfiguration configuration, final int nameWidth) {
+
+            // The names are joined into a single text, rather than a run each,
+            // so that spaces at the start or end of a name are dropped along
+            // with those of the separator if a line breaks there
+            final List<String> names = new ArrayList<>();
+
+            // Only abnormally long names are cut
+            for (final String name : shownTrace(configuration)) {
+                names.add(Run.truncated(name, nameWidth).text());
+            }
+
+            // The start of a long trace (where the evaluation began) and its
+            // end (the root cause) are kept, and the names between them are
+            // counted
+            final int hidden = trace.size() - names.size();
+
+            if (hidden > 0) {
+                names.add(names.size() / 2, Truncation.ELLIPSIS + " " + Truncation.caption(hidden));
+            }
+
+            return Paragraph.of(String.join(TRACE_SEPARATOR, names));
+        }
+
+        private List<String> shownTrace(final RootCausesConfiguration configuration) {
+
+            if (trace.size() <= configuration.maximumTraceNames()) {
+                return trace;
+            }
+
+            final int perEnd = configuration.traceNamesPerEnd();
+            final List<String> shown = new ArrayList<>(trace.subList(0, perEnd));
+
+            shown.addAll(trace.subList(trace.size() - perEnd, trace.size()));
+
+            return shown;
         }
 
         private static void addDiff(final Table table, final List<DiffPart> parts) {

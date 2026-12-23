@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
+import io.github.libzeal.zeal.logic.format.text.layout.Line;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import org.junit.jupiter.api.Test;
@@ -244,6 +245,16 @@ class RootCausesTest {
                 "  Cause trace : step-0 -> step-1 -> ... (+26) -> step-28 -> step-29",
                 lines(rootCause).getLast()
         );
+    }
+
+    @Test
+    void givenCauseTraceWithMaximumNames_whenLines_thenAllNamesShown() {
+
+        final int maximum = CONFIGURATION.maximumTraceNames();
+        final String[] names = IntStream.range(0, maximum).mapToObj(i -> "s" + i).toArray(String[]::new);
+        final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("a", "b", null, names));
+
+        assertEquals("  Cause trace : " + String.join(" -> ", names), lines(rootCause).getLast());
     }
 
     @Test

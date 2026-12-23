@@ -2,6 +2,9 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Line;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -97,16 +100,16 @@ public final class Summary implements Block {
      */
     @Override
     public Lines render(final int width) {
-        return Lines.of(line(Block.width(width)));
+        return Line.of(text(Block.width(width))).render(width);
     }
 
-    private Escaped line(final int width) {
+    private String text(final int width) {
 
         if (passed) {
-            return TextLayout.fit(name + " passed", width);
+            return name + " passed";
         }
         else if (firstRootCause == null) {
-            return TextLayout.fit(name + " failed", width);
+            return name + " failed";
         }
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
@@ -116,17 +119,17 @@ public final class Summary implements Block {
         final String actual = texts.actual();
 
         // The expected and actual values are only included if they fit whole,
-        // since the root causes section shows them in full anyway. The length
-        // is counted without escaping the values, which can be long.
-        int length = Escaper.escapedLength(failed, width) + EXPECTED.length() + ACTUAL.length();
+        // since the root causes section shows them in full anyway. Escaping
+        // never shortens text, so values that are too long, which can be very
+        // long, are left out without escaping them.
+        final long shortest = (long) failed.length() + EXPECTED.length() + expected.length() + ACTUAL.length() + actual.length();
 
-        length += Escaper.escapedLength(expected, width);
-        length += Escaper.escapedLength(actual, width);
-
-        if (length <= width) {
-            return TextLayout.fit(failed + EXPECTED + expected + ACTUAL + actual, width);
+        if (shortest > width) {
+            return failed;
         }
 
-        return TextLayout.fit(failed, width);
+        final String whole = failed + EXPECTED + expected + ACTUAL + actual;
+
+        return Lines.of(whole).width() <= width ? whole : failed;
     }
 }
