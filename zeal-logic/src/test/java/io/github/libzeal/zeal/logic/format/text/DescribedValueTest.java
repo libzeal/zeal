@@ -55,6 +55,73 @@ class DescribedValueTest {
     }
 
     @Test
+    void givenNull_whenRender_thenNullPlaceholderShown() {
+        assertEquals(Lines.of("(null)"), DescribedValue.of(new Description.Null()).render(20));
+    }
+
+    @Test
+    void givenNegatedText_whenRender_thenWrappedInNot() {
+        assertEquals(
+                Lines.of("not[Mordor]"),
+                DescribedValue.of(new Description.Negated(Description.Text.of("Mordor"))).render(20)
+        );
+    }
+
+    @Test
+    void givenNegatedSequence_whenRender_thenWrappedBetweenElementsInNot() {
+        assertEquals(
+                Lines.of("not[[Frodo, Sam,", "Merry, Pippin]]"),
+                DescribedValue.of(new Description.Negated(HOBBITS)).render(17)
+        );
+    }
+
+    @Test
+    void givenNegatedSequenceWithMaximumLines_whenRender_thenRestCounted() {
+        assertEquals(
+                Lines.of("not[[Frodo, Sam, ...]]", "(+2 more)"),
+                DescribedValue.of(new Description.Negated(HOBBITS)).maximumLines(1).render(25)
+        );
+    }
+
+    @Test
+    void givenNegatedMap_whenRender_thenShownInBracesInNot() {
+        assertEquals(
+                Lines.of("not[{Frodo=1}]"),
+                DescribedValue.of(new Description.Negated(Description.of(Map.of("Frodo", 1)))).render(20)
+        );
+    }
+
+    @Test
+    void givenNegatedTextWithOmittedCharacters_whenRender_thenEllipsisInsideNot() {
+        assertEquals(
+                Lines.of("not[Not all...]", "(+7 characters)"),
+                DescribedValue.of(new Description.Negated(new Description.Text("Not all", 7))).render(20)
+        );
+    }
+
+    @Test
+    void givenNegatedTextTooLong_whenRender_thenOnlyHiddenTextCounted() {
+
+        // "Not all" is shown, so " those who wander" (17 characters) is
+        // counted as hidden, but the closing bracket is not
+        assertEquals(
+                Lines.of("not[Not all...", "(+17 characters)"),
+                DescribedValue.of(new Description.Negated(Description.Text.of("Not all those who wander")))
+                        .maximumLines(1)
+                        .render(15)
+        );
+    }
+
+    @Test
+    void givenDoublyNegatedText_whenRender_thenWrappedInNotTwice() {
+        assertEquals(
+                Lines.of("not[not[Mordor]]"),
+                DescribedValue.of(new Description.Negated(new Description.Negated(Description.Text.of("Mordor"))))
+                        .render(20)
+        );
+    }
+
+    @Test
     void givenAnyWidth_whenRender_thenNeverFails() {
         for (int width = -5; width < 5; width++) {
 

@@ -1,10 +1,12 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -296,6 +298,66 @@ class ConditionBuilderTest {
     @Test
     void givenNullNegatedHintString_whenNegatedHint_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> ConditionBuilder.of(s -> true).negatedHint((String) null));
+    }
+
+    @Test
+    void givenExpectedDescription_whenEvaluate_thenExpectedUsed() {
+
+        final Description expected = Description.of(List.of("Frodo", "Sam"));
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .expected(expected)
+                .build()
+                .bind("Frodo")
+                .evaluate();
+
+        assertEquals(expected, evaluation.rationale().expected());
+        assertEquals(new Description.Negated(expected), evaluation.rationale().negatedExpected());
+    }
+
+    @Test
+    void givenNegatedExpectedDescription_whenEvaluate_thenNegatedExpectedUsed() {
+
+        final Description negatedExpected = Description.of(List.of("Merry", "Pippin"));
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .expected("Frodo")
+                .negatedExpected(negatedExpected)
+                .build()
+                .bind("Frodo")
+                .evaluate();
+
+        assertEquals(negatedExpected, evaluation.rationale().negatedExpected());
+    }
+
+    @Test
+    void givenActualDescription_whenEvaluate_thenActualComputedFromContext() {
+
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .actualDescription(context -> Description.of(List.of(context.subject(), "Sam")))
+                .build()
+                .bind("Frodo")
+                .evaluate();
+
+        assertEquals(Description.of(List.of("Frodo", "Sam")), evaluation.rationale().actual());
+    }
+
+    @Test
+    void givenNullDescriptions_whenSet_thenExceptionThrown() {
+
+        final ConditionBuilder<Object, Object> builder = ConditionBuilder.of(s -> true);
+
+        assertThrows(NullPointerException.class, () -> builder.expected((Description) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Description) null));
+        assertThrows(NullPointerException.class, () -> builder.actualDescription(null));
+    }
+
+    @Test
+    void givenActualDescriptionReturningNull_whenEvaluate_thenExceptionThrown() {
+
+        final Condition<String> condition = ConditionBuilder.<String>of(s -> false)
+                .actualDescription(context -> null)
+                .build();
+
+        assertThrows(NullPointerException.class, () -> condition.bind("Frodo").evaluate().rationale().actual());
     }
 
     @Test

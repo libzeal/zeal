@@ -160,6 +160,25 @@ public final class ConditionBuilder<S, O> {
     }
 
     /**
+     * Sets the expected value as a description, such as a {@link Description}
+     * of a sequence whose elements should be laid out individually.
+     *
+     * @param expected
+     *         The description of the expected value.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public ConditionBuilder<S, O> expected(final Description expected) {
+
+        this.expected = requireNonNull(expected);
+
+        return this;
+    }
+
+    /**
      * Sets the expected value to a captured value, which is described using
      * {@link Description#of(Object)}.
      *
@@ -190,6 +209,26 @@ public final class ConditionBuilder<S, O> {
     public ConditionBuilder<S, O> negatedExpected(final String negatedExpected) {
 
         this.negatedExpected = Text.of(requireNonNull(negatedExpected));
+
+        return this;
+    }
+
+    /**
+     * Sets the expected value of the negation of the condition as a
+     * description. If not set, the default of
+     * {@link Rationale#negatedExpected()} is used.
+     *
+     * @param negatedExpected
+     *         The description of the negated expected value.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public ConditionBuilder<S, O> negatedExpected(final Description negatedExpected) {
+
+        this.negatedExpected = requireNonNull(negatedExpected);
 
         return this;
     }
@@ -233,10 +272,34 @@ public final class ConditionBuilder<S, O> {
         return this;
     }
 
+
+    /**
+     * Sets the actual value as a description computed from the evaluation, such
+     * as a {@link Description.Sequence} of only the elements that matter.
+     *
+     * @param actual
+     *         The function that computes the description of the actual value
+     *         from the context of the evaluation. It must not return
+     *         {@code null}.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied function is {@code null}.
+     */
+    public ConditionBuilder<S, O> actualDescription(final Function<Context<S, O>, Description> actual) {
+
+        requireNonNull(actual);
+
+        this.actual = context -> requireNonNull(actual.apply(context));
+
+        return this;
+    }
+
     /**
      * Sets the actual value to a value captured from the evaluation, which is
-     * described using {@link Description#of(Object)}. If no actual
-     * value is set, the observed value is used.
+     * described using {@link Description#of(Object)}. If no actual value is
+     * set, the observed value is used.
      *
      * @param actual
      *         The value that computes the actual value from the context of the

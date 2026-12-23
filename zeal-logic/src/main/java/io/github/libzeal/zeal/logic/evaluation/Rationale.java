@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Negated;
 
 import java.util.Optional;
 
@@ -46,22 +47,15 @@ public interface Rationale {
      * evaluation is negated, such as when it is wrapped by a NOT, NOR, or NAND
      * expression.
      * <p>
-     * By default, the text of the expected value is wrapped as
-     * {@code not[expected]}, keeping the number of characters left out of the
-     * expected value (if any). A sequence, map, or diff is wrapped using its
-     * plain-text form.
+     * By default, the expected value is described as {@link Negated}, which
+     * keeps the description of the expected value as it is and leaves how to
+     * show the negation (such as {@code not[expected]}) to the formatter.
      *
      * @return A description of the expected value for the evaluation when the
      * evaluation is negated.
      */
     default Description negatedExpected() {
-        return switch (expected()) {
-            case Description.Text(final String captured, final int omitted) ->
-                    new Description.Text("not[" + captured + "]", omitted);
-            case Description.Sequence sequence -> Description.Text.of("not[" + sequence.text() + "]");
-            case Description.Map map -> Description.Text.of("not[" + map.text() + "]");
-            case Description.Diff diff -> Description.Text.of("not[" + diff.text() + "]");
-        };
+        return new Negated(expected());
     }
 
     /**

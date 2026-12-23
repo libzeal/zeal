@@ -11,8 +11,9 @@ import static java.util.Objects.requireNonNull;
 /**
  * A block that shows a described value, such as the expected or actual value of
  * a root cause. Text is wrapped between words, while sequences and maps are
- * wrapped between their items. Anything that does not fit, or that was left out
- * when the value was described, is counted in a caption. For example:
+ * wrapped between their items, and a negated value is shown as
+ * {@code not[value]}. Anything that does not fit, or that was left out when the
+ * value was described, is counted in a caption. For example:
  * <pre>{@code
  * DescribedValue.of(Description.of(List.of("Frodo", "Sam", "Merry", "Pippin")))
  *         .maximumLines(1)
@@ -25,9 +26,11 @@ import static java.util.Objects.requireNonNull;
  * }</pre>
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public final class DescribedValue implements Block {
+
+    private static final String NOT_OPEN = "not[";
+    private static final String NOT_CLOSE = "]";
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -79,34 +82,100 @@ public final class DescribedValue implements Block {
 
     @Override
     public Lines render(final int width) {
+        return render(description, "", "", Block.width(width));
+    }
 
-        final int available = Block.width(width);
-
+    /**
+     * Renders the supplied description between the supplied markers, which
+     * enclose a negated description (such as {@code not[} and {@code ]}).
+     *
+     * @param description
+     *         The description to render.
+     * @param open
+     *         What is shown before the description.
+     * @param close
+     *         What is shown after the description.
+     * @param width
+     *         The width available.
+     *
+     * @return The lines of the description.
+     */
+    private Lines render(final Description description, final String open, final String close, final int width) {
         return switch (description) {
+            case final Description.Null ignored ->
+                    text(description.text(), 0, open, close, width);
             case final Description.Text text ->
-                    TextLayout.wrap(text.captured(), available, maximumLines, text.omitted()).linesWithCaption();
+                    text(text.captured(), text.omitted(), open, close, width);
             case final Description.Sequence sequence -> items(
                     texts(sequence.elements(), Description::text),
-                    "[",
-                    "]",
+                    open + "[",
+                    "]" + close,
                     sequence.omitted(),
-                    available
+                    width
             );
             case final Description.Map map -> items(
                     texts(map.entries(), Description.Map.Entry::text),
-                    "{",
-                    "}",
+                    open + "{",
+                    "}" + close,
                     map.omitted(),
-                    available
+                    width
             );
             case final Description.Diff diff ->
-                    TextLayout.wrap(diff.text(), available, maximumLines).linesWithCaption();
+                    text(diff.text(), 0, open, close, width);
+            case final Description.Negated negated ->
+                    render(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close, width);
         };
     }
 
-    // The text of each item is obtained only when the lines need it, since most
-    // items of a long sequence or map are not shown
+    /**
+     * Renders the supplied text between the supplied markers, counting only the
+     * hidden characters of the text, not those of the markers.
+     *
+     * @param captured
+     *         The text.
+     * @param omitted
+     *         The number of characters left out of the text when it was
+     *         captured.
+     * @param open
+     *         What is shown before the text.
+     * @param close
+     *         What is shown after the text.
+     * @param width
+     *         The width available.
+     *
+     * @return The lines of the text.
+     */
+    private Lines text(
+            final String captured,
+            final int omitted,
+            final String open,
+            final String close,
+            final int width
+    ) {
+
+        // Text left out when it was captured ends with an ellipsis inside the
+        // markers, such as not[abc...]. Characters are hidden from the end of
+        // the enclosed text, so only those of the text itself are counted.
+
+        if (open.isEmpty() && close.isEmpty()) {
+            return TextLayout.wrap(captured, width, maximumLines, omitted).linesWithCaption();
+        }
+
+        final String ending = omitted > 0 ? TextLayout.ELLIPSIS + close : close;
+        final String enclosed = open + captured + ending;
+        final TextLayout.Wrapped wrapped = TextLayout.wrap(enclosed, width, maximumLines);
+        final int shownEnd = enclosed.length() - wrapped.hiddenCharacters();
+        final int shownOfCaptured = Math.clamp(shownEnd - open.length(), 0, captured.length());
+        final int hidden = Counts.sum(captured.length() - shownOfCaptured, omitted);
+
+        return new TextLayout.Wrapped(wrapped.lines(), hidden).linesWithCaption();
+    }
+
+
     private static <T> List<String> texts(final List<T> items, final Function<? super T, String> text) {
+        // The text of each item is obtained only when the lines need it, since
+        // most items of a long sequence or map are not shown
+
         return new AbstractList<>() {
 
             @Override

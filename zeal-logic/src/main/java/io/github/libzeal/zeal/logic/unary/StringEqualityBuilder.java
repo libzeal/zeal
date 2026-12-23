@@ -53,7 +53,7 @@ public final class StringEqualityBuilder<S> {
     private boolean nullable = false;
     private boolean ignoringCase = false;
     private @Nullable String name = null;
-    private @Nullable String negatedExpected = null;
+    private @Nullable Description negatedExpected = null;
     private @Nullable String hint = null;
     private @Nullable String explanation = null;
 
@@ -102,7 +102,9 @@ public final class StringEqualityBuilder<S> {
      * @return The builder (fluent interface).
      */
     public StringEqualityBuilder<S> nullable() {
+
         this.nullable = true;
+
         return this;
     }
 
@@ -119,7 +121,9 @@ public final class StringEqualityBuilder<S> {
      *         The supplied name is {@code null}.
      */
     public StringEqualityBuilder<S> name(final String name) {
+
         this.name = requireNonNull(name);
+
         return this;
     }
 
@@ -136,7 +140,29 @@ public final class StringEqualityBuilder<S> {
      *         The supplied expected value is {@code null}.
      */
     public StringEqualityBuilder<S> negatedExpected(final String negatedExpected) {
+
+        this.negatedExpected = Text.of(requireNonNull(negatedExpected));
+
+        return this;
+    }
+
+    /**
+     * Sets the expected value of the negation of the condition as a
+     * description. This value defaults to "anything except" the expected
+     * string.
+     *
+     * @param negatedExpected
+     *         The description of the desired expected value of the negation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public StringEqualityBuilder<S> negatedExpected(final Description negatedExpected) {
+
         this.negatedExpected = requireNonNull(negatedExpected);
+
         return this;
     }
 
@@ -154,7 +180,9 @@ public final class StringEqualityBuilder<S> {
      *         The supplied hint is {@code null}.
      */
     public StringEqualityBuilder<S> hint(final String hint) {
+
         this.hint = requireNonNull(hint);
+
         return this;
     }
 
@@ -170,7 +198,9 @@ public final class StringEqualityBuilder<S> {
      *         The supplied explanation is {@code null}.
      */
     public StringEqualityBuilder<S> explanation(final String explanation) {
+
         this.explanation = requireNonNull(explanation);
+
         return this;
     }
 
@@ -183,7 +213,9 @@ public final class StringEqualityBuilder<S> {
      * @return The builder (fluent interface).
      */
     public StringEqualityBuilder<S> ignoringCase() {
+
         this.ignoringCase = true;
+
         return this;
     }
 
@@ -203,9 +235,9 @@ public final class StringEqualityBuilder<S> {
         final String name = this.name != null ? this.name : defaultName();
         final String hint = this.hint != null ? this.hint : DEFAULT_HINT + suffix;
         final String explanation = this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix;
-        final String negatedExpected = this.negatedExpected != null
+        final Description negatedExpected = this.negatedExpected != null
                 ? this.negatedExpected
-                : Conditions.anythingExcept(expected) + suffix;
+                : Text.of(Conditions.anythingExcept(expected) + suffix);
 
         final Observation<S, Compared> observation = new Observation<>(nullable, compare, Compared::isEqual);
         final Hints<S, Compared> hints = new Hints<>(
@@ -216,7 +248,7 @@ public final class StringEqualityBuilder<S> {
         );
         final RationaleTemplate<S, Compared> rationale = new RationaleTemplate<>(
                 Description.of(expected),
-                Text.of(negatedExpected),
+                negatedExpected,
                 context -> context.observed().values(),
                 hints
         );

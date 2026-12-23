@@ -1,12 +1,14 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
@@ -28,7 +30,8 @@ class StringEqualityBuilderTest {
         final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
 
         assertThrows(NullPointerException.class, () -> builder.name(null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExpected(null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((String) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Description) null));
         assertThrows(NullPointerException.class, () -> builder.hint(null));
         assertThrows(NullPointerException.class, () -> builder.explanation(null));
     }
@@ -156,6 +159,20 @@ class StringEqualityBuilderTest {
         assertEquals("isNot", evaluation.name());
         assertPlain("anything except foo", "foo", evaluation.rationale());
         assertHint("Subject is equal to expected", evaluation);
+    }
+
+    @Test
+    void givenNegatedExpectedDescription_whenNegated_thenNegatedExpectedUsed() {
+
+        final Description negatedExpected = Description.of(List.of("Sam", "Merry"));
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("Frodo")
+                .negatedExpected(negatedExpected)
+                .build()
+                .negated("isNot")
+                .bind("Frodo")
+                .evaluate();
+
+        assertEquals(negatedExpected, evaluation.rationale().expected());
     }
 
     @Test

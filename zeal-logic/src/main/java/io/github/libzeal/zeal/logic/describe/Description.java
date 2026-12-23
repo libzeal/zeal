@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.describe;
 
+import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
@@ -23,7 +24,8 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public sealed interface Description
-        permits Description.Text, Description.Sequence, Description.Map, Description.Diff {
+        permits Description.Null, Description.Text, Description.Sequence, Description.Map, Description.Diff,
+        Description.Negated {
 
     /**
      * Obtains the plain-text form of the description.
@@ -36,6 +38,7 @@ public sealed interface Description
      * Describes a value, such as the expected or actual value of an
      * evaluation:
      * <ul>
+     *     <li>{@code null} is described as {@link Null}</li>
      *     <li>Collections and arrays are described element by element, as a
      *     {@link Sequence}</li>
      *     <li>Maps are described entry by entry, as a {@link Map}</li>
@@ -95,6 +98,7 @@ public sealed interface Description
         }
 
         return switch (value) {
+            case null -> new Null();
             case Collection<?> c ->
                     Sequence.of(c.iterator(), c.size(), depth, maxElements);
             case java.util.Map<?, ?> m -> Map.of(m, depth, maxElements);
@@ -108,7 +112,7 @@ public sealed interface Description
             case byte[] a -> array(a.length, i -> a[i], depth, maxElements);
             case char[] a -> array(a.length, i -> a[i], depth, maxElements);
             case boolean[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case null, default -> Text.of(value);
+            default -> Text.of(value);
         };
     }
 
@@ -126,11 +130,12 @@ public sealed interface Description
      */
     private static Description counted(final @Nullable Object value) {
         return switch (value) {
+            case null -> new Null();
             case Collection<?> c -> new Sequence(List.of(), c.size());
             case java.util.Map<?, ?> m -> new Map(List.of(), m.size());
             case Object a when a.getClass().isArray() ->
                     new Sequence(List.of(), Array.getLength(a));
-            case null, default -> Text.of(value);
+            default -> Text.of(value);
         };
     }
 
@@ -195,6 +200,22 @@ public sealed interface Description
     }
 
     /**
+     * A description of a {@code null} value.
+     */
+    record Null() implements Description {
+
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The plain-text form is {@code (null)}.
+         */
+        @Override
+        public String text() {
+            return "(null)";
+        }
+    }
+
+    /**
      * A textual description of a value, such as the string representation of an
      * object. If the value was abnormally large when it was captured, only the
      * start of its text is captured, and the number of characters left out is
@@ -236,11 +257,12 @@ public sealed interface Description
 
         /**
          * Creates a textual description of the supplied value, using its own
-         * string representation: {@code (null)} for {@code null}, the elements
-         * of an array (including nested arrays), or {@link Object#toString()}
-         * for any other value. {@link Collection}s and {@link Map}s are
-         * described using their own string representations, rather than element
-         * by element (see {@link of(Object)}).
+         * string representation: the elements of an array (including nested
+         * arrays), or {@link Object#toString()} for any other value. A
+         * {@code null} value is described by {@link Null} instead.
+         * {@link Collection}s and {@link Map}s are described using their own
+         * string representations, rather than element by element (see
+         * {@link of(Object)}).
          * <p>
          * If the string representation is longer than the limits defined in
          * {@link CaptureLimits}, only its start is captured, and the number of
@@ -250,10 +272,13 @@ public sealed interface Description
          *         The value to describe.
          *
          * @return A textual description of the supplied value.
+         *
+         * @throws NullPointerException
+         *         The supplied value is {@code null}.
          */
-        public static Text of(final @Nullable Object value) {
+        public static Text of(final Object value) {
 
-            final String text = stringOf(value);
+            final String text = stringOf(requireNonNull(value));
 
             if (text.length() <= CaptureLimits.MAX_LENGTH) {
                 return new Text(text, 0);
@@ -275,9 +300,8 @@ public sealed interface Description
             return omitted == 0 ? captured : captured + Truncation.ELLIPSIS;
         }
 
-        private static String stringOf(final @Nullable Object value) {
+        private static String stringOf(final Object value) {
             return switch (value) {
-                case null -> "(null)";
                 case Object[] a -> Arrays.deepToString(a);
                 case int[] a -> Arrays.toString(a);
                 case long[] a -> Arrays.toString(a);
@@ -971,6 +995,43 @@ public sealed interface Description
             public String text() {
                 return Truncation.ELLIPSIS;
             }
+        }
+    }
+
+    /**
+     * A description of the opposite of a value, such as the expected value of
+     * an evaluation that is negated (see {@link Rationale#negatedExpected()}).
+     * The negated description is kept as it is, so that formatters can lay it
+     * out like any other description and mark it as negated.
+     *
+     * @param negated
+     *         The description of the value that is negated.
+     */
+    record Negated(Description negated) implements Description {
+
+        /**
+         * Creates a description of the opposite of a value.
+         *
+         * @param negated
+         *         The description of the value that is negated.
+         *
+         * @throws NullPointerException
+         *         The supplied description is {@code null}.
+         */
+        public Negated {
+            requireNonNull(negated);
+        }
+
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The plain-text form is the plain-text form of the negated
+         * description, wrapped as {@code not[...]}, such as
+         * {@code not[Mordor]}.
+         */
+        @Override
+        public String text() {
+            return "not[" + negated.text() + "]";
         }
     }
 }

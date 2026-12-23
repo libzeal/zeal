@@ -196,23 +196,23 @@ class SimpleRationaleTest {
     }
 
     @Test
-    void givenSequenceExpectedWithoutNegatedExpected_whenNegatedExpected_thenTextWrappedInNot() {
+    void givenSequenceExpectedWithoutNegatedExpected_whenNegatedExpected_thenSequenceNegated() {
 
-        final Rationale rationale = new SimpleRationale(
-                Description.Sequence.of(List.of(1, 2)), null, Text.of("bar"), null, null
-        );
+        final Description.Sequence expected = Description.Sequence.of(List.of(1, 2));
+        final Rationale rationale = new SimpleRationale(expected, null, Text.of("bar"), null, null);
 
-        assertEquals(Text.of("not[[1, 2]]"), rationale.negatedExpected());
+        assertEquals(new Description.Negated(expected), rationale.negatedExpected());
+        assertEquals("not[[1, 2]]", rationale.negatedExpected().text());
     }
 
     @Test
-    void givenDiffExpectedWithoutNegatedExpected_whenNegatedExpected_thenTextWrappedInNot() {
+    void givenDiffExpectedWithoutNegatedExpected_whenNegatedExpected_thenDiffNegated() {
 
-        final Rationale rationale = new SimpleRationale(
-                Description.Diff.between("foo", "fob").expected(), null, Text.of("bar"), null, null
-        );
+        final Description.Diff expected = Description.Diff.between("foo", "fob").expected();
+        final Rationale rationale = new SimpleRationale(expected, null, Text.of("bar"), null, null);
 
-        assertEquals(Text.of("not[foo]"), rationale.negatedExpected());
+        assertEquals(new Description.Negated(expected), rationale.negatedExpected());
+        assertEquals("not[foo]", rationale.negatedExpected().text());
     }
 
     @Test

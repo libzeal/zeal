@@ -163,8 +163,74 @@ class DescriptionTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenNull_whenTextOf_thenNullPlaceholderReturned() {
-        assertEquals("(null)", Text.of(null).text());
+    void givenNull_whenTextOf_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Text.of(null));
+    }
+
+    // ------------------------------------------------------------------------
+    // Description.Null
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNull_whenOf_thenNullReturned() {
+        assertEquals(new Description.Null(), Description.of(null));
+    }
+
+    @Test
+    void givenNull_whenText_thenNullPlaceholderReturned() {
+        assertEquals("(null)", new Description.Null().text());
+    }
+
+    @Test
+    void givenNullElement_whenOf_thenElementIsNull() {
+        assertEquals(
+                new Sequence(List.of(Text.of("Frodo"), new Description.Null()), 0),
+                Description.of(Arrays.asList("Frodo", null))
+        );
+    }
+
+    @Test
+    void givenNullKeyAndValue_whenOf_thenKeyAndValueAreNull() {
+
+        final Map<String, String> map = new LinkedHashMap<>();
+        map.put(null, null);
+
+        assertEquals(
+                new Description.Map(List.of(new Description.Map.Entry(new Description.Null(), new Description.Null())), 0),
+                Description.of(map)
+        );
+    }
+
+    @Test
+    void givenNullAtMaximumDepth_whenOf_thenNullReturned() {
+
+        final List<List<List<Object>>> nested = List.of(List.of(Arrays.asList((Object) null)));
+
+        assertEquals("[[[(null)]]]", Description.of(nested).text());
+    }
+
+    // ------------------------------------------------------------------------
+    // Description.Negated
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNegatedText_whenText_thenWrappedInNot() {
+        assertEquals("not[Mordor]", new Description.Negated(Text.of("Mordor")).text());
+    }
+
+    @Test
+    void givenNegatedTextWithOmittedCharacters_whenText_thenEllipsisInsideNot() {
+        assertEquals("not[Mor...]", new Description.Negated(new Text("Mor", 3)).text());
+    }
+
+    @Test
+    void givenNegatedSequence_whenText_thenSequenceWrappedInNot() {
+        assertEquals("not[[Frodo, Sam]]", new Description.Negated(Description.of(List.of("Frodo", "Sam"))).text());
+    }
+
+    @Test
+    void givenNullNegatedDescription_whenNegated_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Description.Negated(null));
     }
 
     @Test
