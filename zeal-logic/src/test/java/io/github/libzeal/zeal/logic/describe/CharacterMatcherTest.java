@@ -104,13 +104,13 @@ class CharacterMatcherTest {
     }
 
     @Test
-    void givenMatchingCharactersEscapedUnevenly_whenBetween_thenGivenTheirOwnSegments() {
+    void givenMatchingCharactersEscapedUnevenly_whenBetween_thenTextKeptAsItIs() {
 
         final CharacterMatcher whitespace = (e, a) -> Character.isWhitespace(e) && Character.isWhitespace(a);
         final Diff.Pair pair = Diff.between("one two", "one\ttwo", whitespace);
 
-        assertEquals(List.of(new Same("one"), new Same(" "), new Same("two")), pair.expected().segments());
-        assertEquals(List.of(new Same("one"), new Same("\\t"), new Same("two")), pair.actual().segments());
+        assertEquals(List.of(new Same("one two")), pair.expected().segments());
+        assertEquals(List.of(new Same("one\ttwo")), pair.actual().segments());
     }
 
     @Test

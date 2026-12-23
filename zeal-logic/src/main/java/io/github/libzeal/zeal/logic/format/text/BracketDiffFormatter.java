@@ -40,8 +40,8 @@ public final class BracketDiffFormatter implements DiffFormatter {
         final Layout layout = DiffLayout.layout(expected, actual, BracketDiffFormatter::token, maximumWidth, maximumLines);
 
         return layout.parts(
-                row -> Line.of(row.expected()),
-                row -> Line.of(row.actual())
+                row -> DiffLayout.escapedLine(row.expected()),
+                row -> DiffLayout.escapedLine(row.actual())
         );
     }
 
@@ -52,7 +52,8 @@ public final class BracketDiffFormatter implements DiffFormatter {
         return Token.of(
                 change,
                 enclose(change.expectedText(), hasChanges),
-                enclose(change.actualText(), hasChanges)
+                enclose(change.actualText(), hasChanges),
+                hasChanges ? OPEN.length() : 0
         );
     }
 

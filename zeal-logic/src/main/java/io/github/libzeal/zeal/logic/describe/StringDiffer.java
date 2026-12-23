@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.logic.describe;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.*;
-import io.github.libzeal.zeal.logic.util.Escaper;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -34,13 +33,11 @@ import java.util.List;
  *     {@link CaptureLimits.Diff#CONTEXT}), recording how many characters were
  *     left out, so that the descriptions stay small regardless of the length
  *     of the values.</li>
- *     <li>The result is split into the segments of each value, escaping the
- *     text that is kept (see {@link Escaper}), so that the segments match the
- *     text that is shown.</li>
+ *     <li>The result is split into the segments of each value, which hold the
+ *     text as it is, leaving how to show it (such as escaping a newline) to
+ *     the formatter.</li>
  * </ol>
- * The strings are compared before they are escaped, so that a control character
- * (such as a newline) is compared as a single character, and only the text that
- * is kept is escaped. Changes never split a surrogate pair.
+ * Changes never split a surrogate pair.
  * <p>
  * Characters are unchanged if they are identical or if they match according to
  * a {@link CharacterMatcher}. Each step tracks ranges of both strings, so each
@@ -313,9 +310,9 @@ final class StringDiffer {
      *
      * @return The pieces of the comparison, or {@code null} if the ranges
      * differ by more than {@link CaptureLimits.Diff#MAX_EDITS} edits, by so
-     * many edits that the whole value would be marked anyway, or if finding
-     * the differences takes more than
-     * {@link CaptureLimits.Diff#MAX_COMPARISONS} comparisons.
+     * many edits that the whole value would be marked anyway, or if finding the
+     * differences takes more than {@link CaptureLimits.Diff#MAX_COMPARISONS}
+     * comparisons.
      */
     private @Nullable List<Piece> myers(final Range expectedRange, final Range actualRange) {
 
@@ -661,11 +658,11 @@ final class StringDiffer {
     // ---- Splitting ----------------------------------------------------------
 
     /**
-     * Splits the supplied pieces into the segments of each string, escaping the
-     * text of each segment. Both strings receive an unchanged segment for the
-     * same stretch of text, in the same order, even where only one string has a
-     * change between them (such as text missing from the actual string), so
-     * that the strings can be aligned by their unchanged segments.
+     * Splits the supplied pieces into the segments of each string. Both strings
+     * receive an unchanged segment for the same stretch of text, in the same
+     * order, even where only one string has a change between them (such as text
+     * missing from the actual string), so that the strings can be aligned by
+     * their unchanged segments.
      */
     private Diff.Pair split(final List<Piece> pieces, final int firstDiffIndex) {
 
@@ -708,48 +705,15 @@ final class StringDiffer {
         }
     }
 
-    /**
-     * Adds unchanged text to the segments of each value. Matching characters
-     * may be escaped to different lengths (such as a space and a tab), in which
-     * case they are given their own segments, so that the characters of every
-     * other pair of unchanged segments line up.
-     */
     private static void addUnchanged(
             final List<Segment> expected,
             final List<Segment> actual,
             final String expectedText,
             final String actualText
     ) {
-
-        int start = 0;
-
-        if (!expectedText.equals(actualText)) {
-            for (int i = 0; i < expectedText.length(); i++) {
-                if (isEscapedUnevenly(expectedText.charAt(i), actualText.charAt(i))) {
-                    addSame(expected, actual, expectedText.substring(start, i), actualText.substring(start, i));
-                    addSame(expected, actual, expectedText.substring(i, i + 1), actualText.substring(i, i + 1));
-                    start = i + 1;
-                }
-            }
-        }
-
-        addSame(expected, actual, expectedText.substring(start), actualText.substring(start));
-    }
-
-    private static boolean isEscapedUnevenly(final char expected, final char actual) {
-        return expected != actual
-                && Escaper.escape(String.valueOf(expected)).length() != Escaper.escape(String.valueOf(actual)).length();
-    }
-
-    private static void addSame(
-            final List<Segment> expected,
-            final List<Segment> actual,
-            final String expectedText,
-            final String actualText
-    ) {
         if (!expectedText.isEmpty()) {
-            expected.add(new Same(Escaper.escape(expectedText)));
-            actual.add(new Same(Escaper.escape(actualText)));
+            expected.add(new Same(expectedText));
+            actual.add(new Same(actualText));
         }
     }
 
@@ -760,14 +724,14 @@ final class StringDiffer {
             final String actualText
     ) {
         if (expectedText.isEmpty()) {
-            actual.add(new Added(Escaper.escape(actualText)));
+            actual.add(new Added(actualText));
         }
         else if (actualText.isEmpty()) {
-            expected.add(new Removed(Escaper.escape(expectedText)));
+            expected.add(new Removed(expectedText));
         }
         else {
-            expected.add(new Updated(Escaper.escape(expectedText)));
-            actual.add(new Updated(Escaper.escape(actualText)));
+            expected.add(new Updated(expectedText));
+            actual.add(new Updated(actualText));
         }
     }
 }

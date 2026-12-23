@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 /**
@@ -144,7 +143,7 @@ public interface Rule {
                     "A rule requires at least one character");
         }
 
-        return Escaper.escape(text);
+        return text;
     }
 
     private static String repeatTo(final String pattern, final int width) {

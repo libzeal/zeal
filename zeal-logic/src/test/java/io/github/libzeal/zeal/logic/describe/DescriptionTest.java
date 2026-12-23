@@ -39,9 +39,9 @@ class DescriptionTest {
 
         final Text description = Text.of("a".repeat(20_000));
 
-        assertEquals(CaptureLimits.MAX_LENGTH, description.text().length());
+        assertEquals(CaptureLimits.MAX_LENGTH + 3, description.text().length());
         assertTrue(description.text().endsWith("a..."));
-        assertEquals(20_000 - 9_997, description.omitted());
+        assertEquals(20_000 - CaptureLimits.MAX_LENGTH, description.omitted());
         assertTrue(description.isTruncated());
     }
 
@@ -200,7 +200,7 @@ class DescriptionTest {
 
         final String result = Text.of("a".repeat(20_000)).text();
 
-        assertEquals(10_000, result.length());
+        assertEquals(10_003, result.length());
         assertTrue(result.endsWith("a..."));
     }
 
@@ -288,7 +288,7 @@ class DescriptionTest {
         final String text = Description.of(List.of("x".repeat(9_000), "y".repeat(9_000), "z")).text();
 
         assertTrue(text.endsWith("... (+1 more)"));
-        assertEquals(CaptureLimits.MAX_LENGTH + " (+1 more)".length(), text.length());
+        assertEquals(CaptureLimits.MAX_LENGTH + "... (+1 more)".length(), text.length());
     }
 
     @Test
@@ -301,9 +301,9 @@ class DescriptionTest {
 
         final Text description = (Text) Description.of("a".repeat(20_000));
 
-        assertEquals(10_000, description.text().length());
+        assertEquals(10_003, description.text().length());
         assertTrue(description.text().endsWith("a..."));
-        assertEquals(20_000 - 9_997, description.omitted());
+        assertEquals(20_000 - 10_000, description.omitted());
     }
 
     @Test
@@ -311,8 +311,8 @@ class DescriptionTest {
 
         final Text description = Text.of("a".repeat(20_000));
 
-        assertEquals("a".repeat(CaptureLimits.MAX_LENGTH - 3), description.captured());
-        assertEquals(20_000 - CaptureLimits.MAX_LENGTH + 3, description.omitted());
+        assertEquals("a".repeat(CaptureLimits.MAX_LENGTH), description.captured());
+        assertEquals(20_000 - CaptureLimits.MAX_LENGTH, description.omitted());
         assertEquals(description.captured() + "...", description.text());
     }
 

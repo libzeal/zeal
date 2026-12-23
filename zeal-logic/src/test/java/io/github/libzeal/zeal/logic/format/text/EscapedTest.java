@@ -12,11 +12,16 @@ class EscapedTest {
     }
 
     @Test
-    void givenEscapedText_whenOf_thenUnchanged() {
+    void givenTextWithNothingToEscape_whenOf_thenUnchanged() {
 
-        final String text = "Not all\\nthose who wander";
+        final String text = "Not all those who wander";
 
         assertSame(text, Escaped.of(text).toString());
+    }
+
+    @Test
+    void givenBackslash_whenOf_thenBackslashEscaped() {
+        assertEquals("Not all\\\\nthose who wander", Escaped.of("Not all\\nthose who wander").toString());
     }
 
     @Test
@@ -31,6 +36,6 @@ class EscapedTest {
 
     @Test
     void givenEscapedLine_whenLinesOf_thenNotEscapedAgain() {
-        assertEquals(Lines.of("a\\nb"), Lines.of(Escaped.trusted("a\\nb")));
+        assertEquals(Lines.of("a\nb"), Lines.of(Escaped.trusted("a\\nb")));
     }
 }

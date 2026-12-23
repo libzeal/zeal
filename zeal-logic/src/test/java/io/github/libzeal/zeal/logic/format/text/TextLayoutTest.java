@@ -235,8 +235,16 @@ class TextLayoutTest {
     }
 
     @Test
-    void givenNameWithNewline_whenJoinTrace_thenEscaped() {
-        assertEquals("a\\nb -> c", TextLayout.joinTrace(List.of("a\nb", "c"), " -> ", 50, 10, 2));
+    void givenNameWithNewline_whenJoinTrace_thenNotEscaped() {
+
+        // The trace is escaped when it is wrapped, so its names are not
+        // escaped beforehand
+        assertEquals("a\nb -> c", TextLayout.joinTrace(List.of("a\nb", "c"), " -> ", 50, 10, 2));
+    }
+
+    @Test
+    void givenLongNameWithNewline_whenJoinTrace_thenCutByEscapedWidth() {
+        assertEquals("a\n" + "b".repeat(44) + "... -> c", TextLayout.joinTrace(List.of("a\n" + "b".repeat(60), "c"), " -> ", 50, 10, 2));
     }
 
     // ------------------------------------------------------------------------
@@ -294,5 +302,10 @@ class TextLayoutTest {
     @Test
     void givenCharacterAtEllipsis_whenWrap_thenCharacterHidden() {
         assertEquals(new Wrapped(List.of("S..."), 8), TextLayout.wrap("S\uD83D\uDE00amwise", 5, 1));
+    }
+
+    @Test
+    void givenHiddenEscapedCharacters_whenWrap_thenHiddenCountedAsOriginalCharacters() {
+        assertEquals(new Wrapped(List.of("\\n..."), 9), TextLayout.wrap("\n".repeat(10), 5, 1));
     }
 }

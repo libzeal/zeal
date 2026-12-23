@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.util.Cuts;
 
+import java.util.function.IntPredicate;
+
 /**
  * The rules for where escaped text can break across lines, which are shared by
  * everything that wraps text, such as plain text and the items of a list that
@@ -10,8 +12,8 @@ import io.github.libzeal.zeal.logic.util.Cuts;
  * Text can break at a run of spaces, which is dropped at the break, unless the
  * space is followed by an ellipsis, so that the ellipsis stays with the text it
  * follows. Text can also break just after a semicolon. Text that cannot break
- * within a line is cut, without splitting a character or an escape sequence
- * (see {@link Cuts#lineEnd(String, int, int)}).
+ * within a line is cut, without splitting a character (see {@link Cuts}) or an
+ * escape sequence (see {@link Escaper}).
  *
  * @author Justin Albano
  */
@@ -58,6 +60,102 @@ final class TextBreaks {
         }
 
         return lastBreak;
+    }
+
+    /**
+     * Finds where to end a line of the supplied escaped text that cannot break
+     * within the line, without splitting a character or an escape sequence. If
+     * the first character of the line is wider than the line by itself, such as
+     * an escape sequence on a very narrow line, the line holds that whole
+     * character, which makes it end past the limit.
+     *
+     * @param escaped
+     *         The escaped text, which holds at least one {@code char} past the
+     *         limit, or the whole text.
+     * @param start
+     *         The start of the line.
+     * @param limit
+     *         The furthest end of the line.
+     *
+     * @return The end of the line.
+     */
+    static int lineEnd(final String escaped, final int start, final int limit) {
+        return Cuts.lineEnd(isAllowed(escaped, start, limit), start, limit, escaped.length());
+    }
+
+    /**
+     * Cuts the supplied escaped text to at most its first {@code end}
+     * {@code char}s, without splitting a character or an escape sequence. For
+     * example, cutting {@code Sam\nGamgee} at {@code 4} gives {@code Sam}
+     * rather than {@code Sam\}.
+     *
+     * @param escaped
+     *         The escaped text.
+     * @param end
+     *         The most {@code char}s to keep.
+     *
+     * @return The start of the escaped text, which is empty if its first
+     * character is longer than {@code end}.
+     */
+    static String cut(final String escaped, final int end) {
+
+        final int last = Math.clamp(end, 0, escaped.length());
+        final int cutEnd = Cuts.atOrBefore(isAllowed(escaped, 0, last), 0, last);
+
+        return escaped.substring(0, cutEnd);
+    }
+
+    /**
+     * Creates a check of whether the supplied escaped text can be cut at a
+     * position, which is neither inside a character (see {@link Cuts}) nor
+     * inside an escape sequence (see {@link Escaper}). Positions are checked
+     * from the supplied start onwards.
+     *
+     * @param escaped
+     *         The escaped text.
+     * @param start
+     *         The position from which positions are checked, which must be a
+     *         position at which the text can be cut, such as the start of a
+     *         line.
+     *
+     * @return The check.
+     */
+    static IntPredicate isAllowed(final String escaped, final int start) {
+        return isAllowed(escaped, start, escaped.length());
+    }
+
+    /**
+     * Creates a check of whether the supplied escaped text can be cut at a
+     * position, as {@link #isAllowed(String, int)} does, for a check that is
+     * mostly made at positions up to the supplied end, such as the end of a
+     * line. Positions past the end can still be checked, but more slowly.
+     *
+     * @param escaped
+     *         The escaped text.
+     * @param start
+     *         The position from which positions are checked, which must be a
+     *         position at which the text can be cut, such as the start of a
+     *         line.
+     * @param end
+     *         The last position that is mostly checked.
+     *
+     * @return The check.
+     */
+    private static IntPredicate isAllowed(final String escaped, final int start, final int end) {
+
+        // Every escape sequence starts with a backslash, so a position cannot
+        // be inside one if there is no backslash before it. Only the text up
+        // to the end is searched, so that the rest of the text is not
+        // searched again for every line.
+        final Cuts.Cursor characters = Cuts.cursor(escaped, start);
+        final int searchEnd = Math.clamp(end, start, escaped.length());
+
+        if (escaped.indexOf('\\', start, searchEnd) < 0) {
+            return position -> (position <= searchEnd || !Escaper.isWithinEscape(escaped, start, position))
+                    && characters.isAllowed(position);
+        }
+
+        return position -> !Escaper.isWithinEscape(escaped, start, position) && characters.isAllowed(position);
     }
 
     /**

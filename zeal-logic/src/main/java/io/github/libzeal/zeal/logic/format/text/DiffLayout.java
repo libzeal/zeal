@@ -1,10 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
-import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
-import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
-import io.github.libzeal.zeal.logic.util.Counts;
+import io.github.libzeal.zeal.logic.describe.Description.Diff.*;
 import io.github.libzeal.zeal.logic.util.Cuts;
 import org.jspecify.annotations.Nullable;
 
@@ -52,6 +49,23 @@ final class DiffLayout {
     }
 
     /**
+     * Creates a block that shows the supplied row text, which is already
+     * escaped and laid out to fit, so that it is neither escaped again nor
+     * cut.
+     *
+     * @param text
+     *         The escaped text of a row.
+     *
+     * @return The block.
+     */
+    static Block escapedLine(final String text) {
+
+        final Lines line = Lines.of(Escaped.trusted(text));
+
+        return width -> line;
+    }
+
+    /**
      * Adds a line beneath the supplied content.
      *
      * @param content
@@ -79,6 +93,7 @@ final class DiffLayout {
         private final String actual;
         private final @Nullable Change change;
         private final int offset;
+        private final int textStart;
 
         /**
          * Creates a token.
@@ -94,17 +109,23 @@ final class DiffLayout {
          *         The index in the text of the change at which this token
          *         starts. This index is only greater than zero when a change is
          *         too wide for a line and is split into several tokens.
+         * @param textStart
+         *         The index in the texts of this token at which the text of the
+         *         strings starts, after any marker before it (such as an
+         *         opening bracket), which is not part of the strings.
          */
         private Token(
                 final String expected,
                 final String actual,
                 final @Nullable Change change,
-                final int offset
+                final int offset,
+                final int textStart
         ) {
             this.expected = requireNonNull(expected);
             this.actual = requireNonNull(actual);
             this.change = change;
             this.offset = offset;
+            this.textStart = textStart;
         }
 
         /**
@@ -121,11 +142,32 @@ final class DiffLayout {
          * @return A token that shows the supplied change.
          */
         static Token of(final Change change, final String expected, final String actual) {
-            return new Token(expected, actual, requireNonNull(change), 0);
+            return of(change, expected, actual, 0);
+        }
+
+        /**
+         * Creates a token that shows the supplied change using the supplied
+         * text, which starts with a marker that is not part of the strings,
+         * such as an opening bracket.
+         *
+         * @param change
+         *         The change.
+         * @param expected
+         *         The text that shows the change in the expected string.
+         * @param actual
+         *         The text that shows the change in the actual string.
+         * @param textStart
+         *         The length of the marker that the texts start with, which is
+         *         the index at which the text of the strings starts.
+         *
+         * @return A token that shows the supplied change.
+         */
+        static Token of(final Change change, final String expected, final String actual, final int textStart) {
+            return new Token(expected, actual, requireNonNull(change), 0, textStart);
         }
 
         private static Token unchanged(final String expected, final String actual) {
-            return new Token(expected, actual, null, 0);
+            return new Token(expected, actual, null, 0, 0);
         }
 
         /**
@@ -352,6 +394,32 @@ final class DiffLayout {
                     .sum();
         }
 
+        /**
+         * Obtains this change with the text of each of its segments escaped, as
+         * it is shown.
+         *
+         * @return The escaped change.
+         */
+        Change escaped() {
+            return new Change(escaped(expected), escaped(actual));
+        }
+
+        private static List<Segment> escaped(final List<Segment> segments) {
+            return segments.stream().map(Change::escaped).toList();
+        }
+
+        private static Segment escaped(final Segment segment) {
+            return switch (segment) {
+                case Same same -> new Same(Escaper.escape(same.text()));
+                case Removed removed ->
+                        new Removed(Escaper.escape(removed.text()));
+                case Added added -> new Added(Escaper.escape(added.text()));
+                case Updated updated ->
+                        new Updated(Escaper.escape(updated.text()));
+                case Omitted omitted -> omitted;
+            };
+        }
+
         private static String text(final List<Segment> segments) {
 
             final StringBuilder text = new StringBuilder();
@@ -412,7 +480,8 @@ final class DiffLayout {
     ) {
 
         /**
-         * Creates a piece of unchanged text, such as a word or a space.
+         * Creates a piece of unchanged text, such as a word or a space, which
+         * is escaped for its token.
          *
          * @param expected
          *         The unchanged text of the expected string.
@@ -423,7 +492,12 @@ final class DiffLayout {
          * @return A piece of the supplied unchanged text.
          */
         private static Piece unchanged(final String expected, final String actual) {
-            return new Piece(Token.unchanged(expected, actual), actual.length(), 0, false);
+            return new Piece(
+                    Token.unchanged(Escaper.escape(expected), Escaper.escape(actual)),
+                    actual.length(),
+                    0,
+                    false
+            );
         }
 
         /**
@@ -673,7 +747,7 @@ final class DiffLayout {
                     final String actualText
             )) {
 
-                pieces.addAll(words(expectedText, actualText));
+                pieces.addAll(unchanged(expectedText, actualText));
                 i++;
                 j++;
             }
@@ -690,10 +764,12 @@ final class DiffLayout {
                     actualGroup.add(actualSegments.get(j++));
                 }
 
+                // The change is shown escaped, but its characters are counted
+                // as they are in the strings
                 final Change change = new Change(expectedGroup, actualGroup);
 
                 pieces.add(new Piece(
-                        tokenizer.tokenize(change),
+                        tokenizer.tokenize(change.escaped()),
                         change.actualCharacters(),
                         change.actualOmitted(),
                         change.hasChanges()
@@ -705,10 +781,60 @@ final class DiffLayout {
     }
 
     /**
+     * Breaks the supplied unchanged text into pieces. Matching characters that
+     * are escaped to different lengths (such as a space and a tab, which is
+     * escaped as {@code \t}) are each given their own piece, so that the
+     * characters of every other piece line up.
+     *
+     * @param expected
+     *         The unchanged text of the expected string.
+     * @param actual
+     *         The unchanged text of the actual string, which may not be
+     *         identical (such as in a different case).
+     *
+     * @return The pieces of the unchanged text.
+     */
+    private static List<Piece> unchanged(final String expected, final String actual) {
+
+        if (expected.equals(actual) || expected.length() != actual.length()) {
+            return words(expected, actual);
+        }
+
+        final List<Piece> pieces = new ArrayList<>();
+        int start = 0;
+
+        for (int i = 0; i < expected.length(); i++) {
+
+            final char expectedCharacter = expected.charAt(i);
+            final char actualCharacter = actual.charAt(i);
+            final boolean isEscapedUnevenly = expectedCharacter != actualCharacter
+                    && Escaper.escapedLength(String.valueOf(expectedCharacter), Integer.MAX_VALUE - 1)
+                    != Escaper.escapedLength(String.valueOf(actualCharacter), Integer.MAX_VALUE - 1);
+
+            if (isEscapedUnevenly) {
+                pieces.addAll(words(expected.substring(start, i), actual.substring(start, i)));
+                pieces.add(Piece.unchanged(expected.substring(i, i + 1), actual.substring(i, i + 1)));
+                start = i + 1;
+            }
+        }
+
+        pieces.addAll(words(expected.substring(start), actual.substring(start)));
+
+        return pieces;
+    }
+
+    /**
      * Breaks the supplied unchanged text into words and the spaces that both
-     * strings share. The characters of the texts line up, unless the text is a
-     * single character that is shown differently in each string (such as a
-     * space and an escaped tab), which is kept as one piece.
+     * strings share. The characters of the texts line up, unless the texts
+     * differ in length, in which case they are kept as one piece.
+     *
+     * @param expected
+     *         The unchanged text of the expected string.
+     * @param actual
+     *         The unchanged text of the actual string.
+     *
+     * @return The words and spaces of the unchanged text, which is empty if the
+     * text is empty.
      */
     private static List<Piece> words(final String expected, final String actual) {
 
@@ -720,6 +846,7 @@ final class DiffLayout {
         int start = 0;
 
         for (int i = 0; i < expected.length(); i++) {
+
             if (expected.charAt(i) == ' ' && actual.charAt(i) == ' ') {
 
                 if (i > start) {
@@ -727,12 +854,19 @@ final class DiffLayout {
                 }
 
                 words.add(Piece.unchanged(" ", " "));
+
                 start = i + 1;
             }
         }
 
         if (start < expected.length()) {
-            words.add(Piece.unchanged(expected.substring(start), actual.substring(start)));
+
+            final Piece unchanged = Piece.unchanged(
+                    expected.substring(start),
+                    actual.substring(start)
+            );
+
+            words.add(unchanged);
         }
 
         return words;
@@ -792,9 +926,9 @@ final class DiffLayout {
     private static long split(final Piece piece, final int width, final long reach, final List<Piece> parts) {
 
         final Token token = piece.token();
-        final Cuts.Cursor expected = Cuts.cursor(token.expected(), 0);
-        final Cuts.Cursor actual = Cuts.cursor(token.actual(), 0);
-        final IntPredicate isAllowedInBoth = position -> expected.isAllowed(position) && actual.isAllowed(position);
+        final IntPredicate isAllowedInExpected = TextBreaks.isAllowed(token.expected(), 0);
+        final IntPredicate isAllowedInActual = TextBreaks.isAllowed(token.actual(), 0);
+        final IntPredicate isAllowedInBoth = isAllowedInExpected.and(isAllowedInActual);
         final int length = piece.width();
         int remainingCharacters = piece.actualCharacters();
         long remainingReach = reach;
@@ -816,12 +950,18 @@ final class DiffLayout {
             final boolean isLast = end >= length;
 
             // The first part counts as the change, and the last part carries
-            // whatever characters the earlier parts do not account for
-            final int characters = isLast ? remainingCharacters : actualPart.length();
+            // whatever characters the earlier parts do not account for. The
+            // characters are counted as they are in the string, before they
+            // were escaped, and without the marker that the first part may
+            // start with.
+            final int marker = start == 0 ? Math.min(token.textStart, actualPart.length()) : 0;
+            final int characters = isLast ?
+                    remainingCharacters :
+                    Escaper.unescapedLength(actualPart, actualPart.length()) - marker;
 
             remainingCharacters -= characters;
             parts.add(new Piece(
-                    new Token(part(token.expected(), start, end), actualPart, token.change, token.offset + start),
+                    new Token(part(token.expected(), start, end), actualPart, token.change, token.offset + start, marker),
                     characters,
                     isLast ? piece.actualOmitted() : 0,
                     piece.isChange() && start == 0

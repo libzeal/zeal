@@ -1,9 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
-import io.github.libzeal.zeal.logic.util.Counts;
-import io.github.libzeal.zeal.logic.util.Cuts;
-import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
@@ -20,8 +17,7 @@ import java.util.*;
 final class TextLayout {
 
     static final String ELLIPSIS = Truncation.ELLIPSIS;
-
-
+    
     private TextLayout() {
     }
 
@@ -33,7 +29,8 @@ final class TextLayout {
      *         with an ellipsis.
      * @param hiddenCharacters
      *         The number of characters that were left out because the text did
-     *         not fit within the maximum number of lines.
+     *         not fit within the maximum number of lines, counted as they were
+     *         before the text was escaped.
      */
     record Wrapped(List<String> lines, int hiddenCharacters) {
 
@@ -45,7 +42,8 @@ final class TextLayout {
          *         ends with an ellipsis.
          * @param hiddenCharacters
          *         The number of characters that were left out because the text
-         *         did not fit within the maximum number of lines.
+         *         did not fit within the maximum number of lines, counted as
+         *         they were before the text was escaped.
          *
          * @throws NullPointerException
          *         The supplied lines are {@code null} or contain a {@code null}
@@ -211,7 +209,7 @@ final class TextLayout {
      * character of the line does not fit.
      */
     private static String beforeEnding(final String line, final int width, final String ending) {
-        return Truncation.cut(line, width - ending.length()).stripTrailing();
+        return TextBreaks.cut(line, width - ending.length()).stripTrailing();
     }
 
     // ---- Multiple lines -----------------------------------------------------
@@ -294,7 +292,7 @@ final class TextLayout {
 
         lines.set(last, shortened + ELLIPSIS);
 
-        return new Wrapped(lines, Counts.sum(source.length() - shownEnd, omitted));
+        return new Wrapped(lines, Counts.sum(source.charactersAfter(shownEnd), omitted));
     }
 
     /**
@@ -348,8 +346,19 @@ final class TextLayout {
             return escaped;
         }
 
-        private int length() {
-            return isComplete ? escaped.length() : Escaper.escapedLength(text, Integer.MAX_VALUE - 1);
+        /**
+         * Counts the characters of the text, before it was escaped, that come
+         * after the supplied position of the escaped text. Each escape sequence
+         * counts as the single character that it stands for.
+         *
+         * @param position
+         *         The position of the escaped text, which must not be inside an
+         *         escape sequence.
+         *
+         * @return The number of characters after the position.
+         */
+        private int charactersAfter(final int position) {
+            return text.length() - Escaper.unescapedLength(escaped(position), position);
         }
 
         private String substring(final int start, final int end) {
@@ -395,11 +404,11 @@ final class TextLayout {
             // after it, and a character that is wider than the line is taken
             // whole, so the text is escaped further until the cut is known
             String escaped = escaped(limit + 1);
-            int end = Cuts.lineEnd(escaped, start, limit);
+            int end = TextBreaks.lineEnd(escaped, start, limit);
 
             while (end >= escaped.length() && !isComplete) {
                 escaped = escaped(2 * escaped.length());
-                end = Cuts.lineEnd(escaped, start, limit);
+                end = TextBreaks.lineEnd(escaped, start, limit);
             }
 
             return end;
@@ -686,7 +695,7 @@ final class TextLayout {
                     return start + lastBreak;
                 }
 
-                final int cut = Cuts.lineEnd(reached, 0, limit - start);
+                final int cut = TextBreaks.lineEnd(reached, 0, limit - start);
                 final boolean isWhole = end == joined.length() && joinedPieces == pieces.size();
 
                 // A character that is wider than the line is taken whole, so
@@ -769,11 +778,40 @@ final class TextLayout {
             final int namesPerEnd
     ) {
         final List<String> fitted = names.stream()
-                .map(name -> fit(name, nameWidth).toString())
+                .map(name -> fitUnescaped(name, nameWidth))
                 .toList();
         final List<String> kept = fitted.size() > maximumNames ? withoutMiddle(fitted, namesPerEnd) : fitted;
 
         return String.join(separator, kept);
+    }
+
+    /**
+     * Fits the supplied text within the supplied width once it is escaped, as
+     * {@link #fit(String, int)} does, but without escaping it, for text that is
+     * escaped later, such as a name along a cause trace, which is escaped when
+     * the trace is wrapped.
+     *
+     * @param text
+     *         The text to fit.
+     * @param width
+     *         The maximum width of the text once it is escaped.
+     *
+     * @return The text, cut to fit within the supplied width once it is
+     * escaped, ending with an ellipsis if it was cut.
+     */
+    private static String fitUnescaped(final String text, final int width) {
+
+        final int available = Block.width(width);
+
+        if (Escaper.escapedLength(text, available) <= available) {
+            return text;
+        }
+
+        // The text is cut where its escaped form is cut, so that it is shown
+        // the same way once it is escaped
+        final String kept = beforeEnding(Escaper.escapeStart(text, available), available, ELLIPSIS);
+
+        return text.substring(0, Escaper.unescapedLength(kept, kept.length())) + ELLIPSIS;
     }
 
     /**

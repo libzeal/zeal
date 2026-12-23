@@ -29,7 +29,7 @@ class LineTest {
 
     @Test
     void givenLineBreaks_whenRender_thenEscaped() {
-        assertEquals(Lines.of("\\na\\nb\\n"), Line.of("a\nb").prefix("\n").suffix("\n").render(20));
+        assertEquals(Lines.of("\na\nb\n"), Line.of("a\nb").prefix("\n").suffix("\n").render(20));
     }
 
     @Test

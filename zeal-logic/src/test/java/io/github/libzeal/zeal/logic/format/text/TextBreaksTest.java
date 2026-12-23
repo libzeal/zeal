@@ -35,4 +35,27 @@ class TextBreaksTest {
     void givenRunOfSpaces_whenSpacesEnd_thenEndOfRun() {
         assertEquals(6, TextBreaks.spacesEnd("Sam   Rosie", 3, 11));
     }
+
+    @Test
+    void givenEscapeSequenceAtLimit_whenLineEnd_thenNotSplit() {
+        assertEquals(3, TextBreaks.lineEnd("Sam\\n", 0, 4));
+        assertEquals(3, TextBreaks.lineEnd("Sam\\u00A0", 0, 7));
+    }
+
+    @Test
+    void givenEscapeWiderThanLine_whenLineEnd_thenWholeEscapeKept() {
+        assertEquals(2, TextBreaks.lineEnd("\\nx", 0, 1));
+        assertEquals(6, TextBreaks.lineEnd("\\u00A0x", 0, 1));
+    }
+
+    @Test
+    void givenEscapedBackslashBeforeLetter_whenLineEnd_thenCutAfterBackslash() {
+        assertEquals(2, TextBreaks.lineEnd("\\\\nx", 0, 2));
+    }
+
+    @Test
+    void givenEscapeAtEnd_whenCut_thenWholeEscapeLeftOut() {
+        assertEquals("Sam", TextBreaks.cut("Sam\\nGamgee", 4));
+        assertEquals("", TextBreaks.cut("\\u00A0", 5));
+    }
 }

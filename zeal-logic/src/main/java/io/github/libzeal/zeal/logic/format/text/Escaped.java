@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.util.Escaper;
-
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -75,7 +73,7 @@ final class Escaped {
      */
     static Escaped trusted(final String text) {
 
-        assert Escaper.escape(text).equals(text) : "Text is not escaped: " + text;
+        assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
 
         return new Escaped(requireNonNull(text));
     }

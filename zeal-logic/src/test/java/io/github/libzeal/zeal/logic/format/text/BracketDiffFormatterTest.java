@@ -66,7 +66,7 @@ class BracketDiffFormatterTest {
                         "           ]",
                         "           \uD83D\uDE00seXX",
                         "           \"",
-                        "           \\nYYYYYYYY]\""
+                        "           \nYYYYYYYY]\""
                 ),
                 format("Frodo", "Samwi\uD83D\uDE00seXX\nYYYYYYYY", 12, 10)
         );
@@ -77,7 +77,7 @@ class BracketDiffFormatterTest {
         assertEquals(
                 Lines.of(
                         "Expected : \"[Frodo",
-                        "Actual   : \"[Sam\\n",
+                        "Actual   : \"[Sam\n",
                         "           ]\"",
                         "           Gamgee]\""
                 ),
@@ -91,5 +91,33 @@ class BracketDiffFormatterTest {
         final Lines lines = format("a\uD83D\uDE00b", "a\uD83D\uDE01b", 1, 10);
 
         assertTrue(lines.toString().contains("\n           \uD83D\uDE00\n           \uD83D\uDE01\n"));
+    }
+
+    @Test
+    void givenHiddenEscapedCharactersInSplitChange_whenFormat_thenHiddenCountedAsOriginalCharacters() {
+
+        // "Sam" and 8 of the 10 newlines are shown, leaving 2 newlines and
+        // "wise" hidden, without counting the opening bracket
+        assertEquals(
+                Lines.of(
+                        "Expected : \"[Frodo]",
+                        "Actual   : \"[Sam\n\n\n",
+                        "           ...",
+                        "           \n\n\n\n\n...",
+                        "           (+6 characters)"
+                ),
+                format("Frodo", "Sam" + "\n".repeat(10) + "wise", 16, 2)
+        );
+    }
+
+    @Test
+    void givenBackslash_whenFormat_thenBackslashEscapedOnce() {
+        assertEquals(
+                Lines.of(
+                        "Expected : \"C:\\[new]\"",
+                        "Actual   : \"C:\\[old]\""
+                ),
+                format("C:\\new", "C:\\old", 60, 5)
+        );
     }
 }

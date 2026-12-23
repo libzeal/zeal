@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.util;
+package io.github.libzeal.zeal.logic.format.text;
 
 /**
  * Adds counts, such as the number of characters or elements left out of a
@@ -8,7 +8,7 @@ package io.github.libzeal.zeal.logic.util;
  *
  * @author Justin Albano
  */
-public final class Counts {
+final class Counts {
 
     private Counts() {
     }
@@ -24,7 +24,7 @@ public final class Counts {
      * @return The sum of the counts, or {@link Integer#MAX_VALUE} if the sum is
      * greater.
      */
-    public static int sum(final int first, final int second) {
+    static int sum(final int first, final int second) {
         return (int) Math.min(Integer.MAX_VALUE, (long) first + second);
     }
 }

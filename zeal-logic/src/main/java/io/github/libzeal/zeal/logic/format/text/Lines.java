@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.util.Escaper;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

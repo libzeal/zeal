@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.util.Escaper;
-import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
@@ -113,6 +111,6 @@ public final class Heading implements Block {
         // rule may be just as wide
         final int maximum = Math.max(titleWidth, available);
 
-        return Lines.of(text.length() <= maximum ? text : Truncation.cut(text, maximum));
+        return Lines.of(Escaped.trusted(text.length() <= maximum ? text : TextBreaks.cut(text, maximum)));
     }
 }

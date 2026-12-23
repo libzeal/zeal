@@ -30,13 +30,8 @@ class CutsTest {
     }
 
     @Test
-    void givenBackslash_whenIsAllowed_thenNotAllowedJustAfterIt() {
-
-        final Cuts.Cursor cuts = Cuts.cursor("Sam\\nGamgee", 0);
-
-        assertTrue(cuts.isAllowed(3));
-        assertFalse(cuts.isAllowed(4));
-        assertTrue(cuts.isAllowed(5));
+    void givenBackslash_whenIsAllowed_thenAllowedJustAfterIt() {
+        assertTrue(Cuts.cursor("C:\\new", 0).isAllowed(3));
     }
 
     @Test
@@ -96,11 +91,6 @@ class CutsTest {
     }
 
     @Test
-    void givenEscapeSequenceAtLimit_whenLineEnd_thenNotSplit() {
-        assertEquals(3, Cuts.lineEnd("Sam\\n", 0, 4));
-    }
-
-    @Test
     void givenSurrogatePairAtLimit_whenLineEnd_thenNotSplit() {
         assertEquals(3, Cuts.lineEnd("Sam" + EMOJI, 0, 4));
     }
@@ -108,11 +98,6 @@ class CutsTest {
     @Test
     void givenCombiningAccentAtLimit_whenLineEnd_thenNotSplit() {
         assertEquals(5, Cuts.lineEnd("Eowyne\u0301", 0, 6));
-    }
-
-    @Test
-    void givenEscapeWiderThanLine_whenLineEnd_thenWholeEscapeKept() {
-        assertEquals(2, Cuts.lineEnd("\\nx", 0, 1));
     }
 
     @Test
@@ -142,7 +127,7 @@ class CutsTest {
 
         for (char character = 0; character < Character.MAX_VALUE; character++) {
 
-            if (Character.isSurrogate(character) || character == '\\') {
+            if (Character.isSurrogate(character)) {
                 continue;
             }
 

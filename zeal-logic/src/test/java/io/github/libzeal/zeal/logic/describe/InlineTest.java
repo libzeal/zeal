@@ -52,7 +52,7 @@ class InlineTest {
 
         final String result = Inline.inline("y".repeat(20_000));
 
-        assertEquals(10_000, result.length());
+        assertEquals(10_003, result.length());
         assertTrue(result.endsWith("y..."));
     }
 
@@ -152,7 +152,7 @@ class InlineTest {
 
         // Elements are only described until the text reaches the maximum
         // length, which takes 10 of them
-        assertEquals(10_000 + " (+15 more)".length(), result.length());
+        assertEquals(10_000 + "... (+15 more)".length(), result.length());
         assertTrue(result.endsWith("x... (+15 more)"));
     }
 
@@ -269,7 +269,7 @@ class InlineTest {
 
         // Each level describes a single element, which is as long as the text
         // can be, rather than all 25
-        assertEquals("[[[" + "z".repeat(CaptureLimits.MAX_LENGTH - 6) + "...", Inline.inline(outer).substring(0, CaptureLimits.MAX_LENGTH));
+        assertEquals("[[[" + "z".repeat(CaptureLimits.MAX_LENGTH - 3) + "...", Inline.inline(outer).substring(0, CaptureLimits.MAX_LENGTH + 3));
         assertTrue(Inline.inline(outer).endsWith(" (+24 more)"));
     }
 }

@@ -51,11 +51,11 @@ public final class GuideLineDiffFormatter implements DiffFormatter {
 
         return layout.parts(
                 row -> DiffLayout.withLine(
-                        Line.of(row.expected()),
+                        DiffLayout.escapedLine(row.expected()),
                         guide(row, Token::expected, Change::expected).orElse(null)
                 ),
                 row -> DiffLayout.withLine(
-                        Line.of(row.actual()),
+                        DiffLayout.escapedLine(row.actual()),
                         guide(row, Token::actual, Change::actual).orElse(null)
                 )
         );

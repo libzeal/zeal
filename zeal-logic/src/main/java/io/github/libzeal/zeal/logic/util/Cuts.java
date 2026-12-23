@@ -9,23 +9,17 @@ import static java.util.Objects.requireNonNull;
 
 /**
  * The positions at which a text can be cut without splitting a character as a
- * reader sees it. A cut never falls:
- * <ul>
- *     <li>Inside a grapheme cluster: the {@code char}s that are shown as a
- *     single character, such as a surrogate pair (an emoji), a letter followed
- *     by a combining accent, or an emoji made of several emoji joined
- *     together.</li>
- *     <li>Just after a backslash, which starts an escape sequence such as
- *     {@code \n} in escaped text.</li>
- * </ul>
- * For example, the text {@code "Frodo"} followed by a flag (four {@code char}s)
- * can be cut after the {@code o}, or after the whole flag, but not inside the
- * flag.
+ * reader sees it. A cut never falls inside a grapheme cluster: the
+ * {@code char}s that are shown as a single character, such as a surrogate pair
+ * (an emoji), a letter followed by a combining accent, or an emoji made of
+ * several emoji joined together. For example, the text {@code "Frodo"} followed
+ * by a flag (four {@code char}s) can be cut after the {@code o}, or after the
+ * whole flag, but not inside the flag.
  * <p>
- * Whether a position can be cut depends on the {@code char} after it, so a
- * text that is the start of a longer text must hold at least one {@code char}
- * past the positions that are checked. Otherwise, its end is treated as the end
- * of the text.
+ * Whether a position can be cut depends on the {@code char} after it, so a text
+ * that is the start of a longer text must hold at least one {@code char} past
+ * the positions that are checked. Otherwise, its end is treated as the end of
+ * the text.
  * <p>
  * Most positions are between two characters that never join with others, such
  * as letters, digits, punctuation, and spaces, and are checked directly. Other
@@ -123,8 +117,27 @@ public final class Cuts {
         return Math.min(position, length);
     }
 
-    private static int atOrBefore(final IntPredicate isAllowed, final int start, final int end) {
-
+    /**
+     * Finds the furthest position after the supplied start, and no further than
+     * the supplied end, at which the supplied check allows a cut.
+     *
+     * @param isAllowed
+     *         The check of whether a position can be cut.
+     * @param start
+     *         The position after which to cut, which must be a position at
+     *         which the text can be cut.
+     * @param end
+     *         The furthest position at which to cut, which must not be past the
+     *         end of the text.
+     *
+     * @return The furthest position at which the check allows a cut, or the
+     * supplied start if it allows none after the start and before the end.
+     */
+    public static int atOrBefore(
+            final IntPredicate isAllowed,
+            final int start,
+            final int end
+    ) {
         int position = end;
 
         while (position > start && !isAllowed.test(position)) {
@@ -251,10 +264,6 @@ public final class Cuts {
 
             final char before = text.charAt(position - 1);
             final char after = text.charAt(position);
-
-            if (before == '\\') {
-                return false;
-            }
 
             // Two ASCII characters are always separate characters, except for a
             // carriage return followed by a line feed, so most text is checked

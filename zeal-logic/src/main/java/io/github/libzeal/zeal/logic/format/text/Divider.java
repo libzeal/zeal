@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.util.Escaper;
-
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses

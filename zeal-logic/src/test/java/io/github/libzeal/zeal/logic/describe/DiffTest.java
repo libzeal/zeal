@@ -160,16 +160,16 @@ class DiffTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenControlCharacters_whenBetween_thenSegmentTextEscaped() {
+    void givenControlCharacters_whenBetween_thenSegmentTextKeptAsItIs() {
 
         final Diff.Pair pair = Diff.between("line one \nline two", "line one \tline two");
 
         assertEquals(
-                List.of(new Same("line one "), new Updated("\\n"), new Same("line two")),
+                List.of(new Same("line one "), new Updated("\n"), new Same("line two")),
                 pair.expected().segments()
         );
         assertEquals(
-                List.of(new Same("line one "), new Updated("\\t"), new Same("line two")),
+                List.of(new Same("line one "), new Updated("\t"), new Same("line two")),
                 pair.actual().segments()
         );
     }
@@ -179,7 +179,7 @@ class DiffTest {
 
         final Diff.Pair pair = Diff.between("a\nb", "a\\nb");
 
-        assertEquals(List.of(new Same("a"), new Updated("\\n"), new Same("b")), pair.expected().segments());
+        assertEquals(List.of(new Same("a"), new Updated("\n"), new Same("b")), pair.expected().segments());
         assertEquals(List.of(new Same("a"), new Updated("\\n"), new Same("b")), pair.actual().segments());
         assertTrue(pair.expected().hasChanges());
     }

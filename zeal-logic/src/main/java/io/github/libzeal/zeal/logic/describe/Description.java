@@ -259,10 +259,7 @@ public sealed interface Description
                 return new Text(text, 0);
             }
 
-            // The captured text is cut short enough to be followed by an
-            // ellipsis in its plain-text form
-            final int end = CaptureLimits.MAX_LENGTH - Truncation.ELLIPSIS.length();
-            final String kept = Truncation.cut(text, end);
+            final String kept = Truncation.cut(text, CaptureLimits.MAX_LENGTH);
 
             return new Text(kept, text.length() - kept.length());
         }
@@ -646,10 +643,10 @@ public sealed interface Description
         /**
          * Computes the difference between the supplied strings.
          * <p>
-         * The text of each segment is escaped (such as {@code \n} for a
-         * newline), matching the text that is shown. Long unchanged stretches
-         * are replaced by {@link Omitted} segments, keeping only the text
-         * around each change.
+         * The text of each segment is the text of the strings as it is, so a
+         * newline is a newline; how it is shown is left to the formatter. Long
+         * unchanged stretches are replaced by {@link Omitted} segments, keeping
+         * only the text around each change.
          *
          * @param expected
          *         The expected string.
@@ -759,8 +756,7 @@ public sealed interface Description
         /**
          * Obtains the index of the first character at which the expected and
          * actual strings differ. The index refers to the strings as they were
-         * supplied (before escaping), and is the same for both descriptions of
-         * a pair.
+         * supplied, and is the same for both descriptions of a pair.
          *
          * @return An {@link OptionalInt} populated with the index of the first
          * difference if the strings differ; an empty {@link OptionalInt}
@@ -832,7 +828,7 @@ public sealed interface Description
                 permits Same, Removed, Added, Updated, Omitted {
 
             /**
-             * Obtains the text of this segment, as it is shown.
+             * Obtains the text of this segment, as it is in the string.
              *
              * @return The text of this segment.
              */

@@ -58,7 +58,7 @@ class GuideLineDiffFormatterTest {
                 Lines.of(
                         "Expected : \"one two three\"",
                         "                       ^",
-                        "Actual   : \"one\\ttwo thrxe\"",
+                        "Actual   : \"one\ttwo thrxe\"",
                         "                        ^"
                 ),
                 renderDiff(FORMATTER.format(pair.expected(), pair.actual(), 100, 5))
