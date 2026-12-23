@@ -119,7 +119,7 @@ final class TextLayout {
          * @return The lines and caption.
          */
         Lines linesWithCaption() {
-            return withCaption(lines, hiddenItems > 0 ? caption(hiddenItems, "more") : null);
+            return withCaption(lines, hiddenItems > 0 ? Truncation.caption(hiddenItems, "more") : null);
         }
     }
 
@@ -149,20 +149,6 @@ final class TextLayout {
         }
 
         return builder.build();
-    }
-
-    /**
-     * Escapes the carriage returns, newlines, and tabs in the supplied text
-     * (e.g., a newline becomes {@code \n}), so that the text stays on a single
-     * line.
-     *
-     * @param text
-     *         The text to escape.
-     *
-     * @return The escaped text.
-     */
-    static String escape(final String text) {
-        return Escaper.escape(text);
     }
 
     // ---- Single lines -------------------------------------------------------
@@ -203,26 +189,29 @@ final class TextLayout {
             return Escaped.trusted(escaped);
         }
 
-        return Escaped.trusted(cut(escaped, available - ELLIPSIS.length()).stripTrailing() + ELLIPSIS);
+        return Escaped.trusted(beforeEnding(escaped, available, ELLIPSIS) + ELLIPSIS);
     }
 
     /**
-     * Cuts the supplied escaped text to at most its first {@code end}
-     * {@code char}s, without splitting a character or an escape sequence (see
-     * {@link Cuts}). For example, cutting {@code "a\nb"} at {@code 2} gives
-     * {@code "a"} rather than {@code "a\"}.
+     * Cuts the supplied escaped line short enough to be followed by the
+     * supplied ending within the supplied width, without splitting a character
+     * or an escape sequence, and drops the spaces that the cut line ends with.
+     * For example, cutting {@code "Sam\nGamgee"} to be followed by
+     * {@code "..."} within a width of {@code 7} gives {@code "Sam"} rather than
+     * {@code "Sam\"}.
      *
-     * @param text
-     *         The text to cut.
-     * @param end
-     *         The most {@code char}s to keep.
+     * @param line
+     *         The escaped line.
+     * @param width
+     *         The width that the cut line and the ending must fit within.
+     * @param ending
+     *         The ending that follows the cut line, such as an ellipsis.
      *
-     * @return The start of the supplied text, with at most {@code end}
-     * {@code char}s, which is empty if the first character is longer than
-     * {@code end}.
+     * @return The cut line, without the ending, which is empty if the first
+     * character of the line does not fit.
      */
-    static String cut(final String text, final int end) {
-        return Truncation.cut(text, end);
+    private static String beforeEnding(final String line, final int width, final String ending) {
+        return Truncation.cut(line, width - ending.length()).stripTrailing();
     }
 
     // ---- Multiple lines -----------------------------------------------------
@@ -298,10 +287,7 @@ final class TextLayout {
         // including a space dropped before a line that is left with only the
         // ellipsis.
         final int last = lines.size() - 1;
-        final String lastLine = lines.getLast();
-        final int beforeEllipsis = available - ELLIPSIS.length();
-        final int kept = Math.min(lastLine.length(), beforeEllipsis);
-        final String shortened = cut(lastLine, kept).stripTrailing();
+        final String shortened = beforeEnding(lines.getLast(), available, ELLIPSIS);
         final int shownEnd = !shortened.isEmpty() ? flowed.start(last) + shortened.length() :
                 last > 0 ? flowed.end(last - 1) :
                         0;
@@ -409,11 +395,11 @@ final class TextLayout {
             // after it, and a character that is wider than the line is taken
             // whole, so the text is escaped further until the cut is known
             String escaped = escaped(limit + 1);
-            int end = TextBreaks.cut(escaped, start, limit);
+            int end = Cuts.lineEnd(escaped, start, limit);
 
             while (end >= escaped.length() && !isComplete) {
                 escaped = escaped(2 * escaped.length());
-                end = TextBreaks.cut(escaped, start, limit);
+                end = Cuts.lineEnd(escaped, start, limit);
             }
 
             return end;
@@ -481,11 +467,7 @@ final class TextLayout {
         // with an ellipsis, as text does
         if (source.isWithinPiece(remaining)) {
 
-            final int beforeEllipsis = available - ELLIPSIS.length();
-            final int kept = Math.min(line.length(), beforeEllipsis);
-            final String shortened = cut(line, kept).stripTrailing();
-
-            lines.add(shortened + ELLIPSIS);
+            lines.add(beforeEnding(line, available, ELLIPSIS) + ELLIPSIS);
 
             return new WrappedItems(lines, Counts.sum(items.size() - shownItems, omitted));
         }
@@ -506,7 +488,7 @@ final class TextLayout {
 
             line = line.length() + ending.length() <= available ?
                     line + ending :
-                    cut(line, available - ELLIPSIS.length() - close.length()).stripTrailing() + ELLIPSIS + close;
+                    beforeEnding(line, available, ELLIPSIS + close) + ELLIPSIS + close;
 
             lines.add(line);
 
@@ -704,7 +686,7 @@ final class TextLayout {
                     return start + lastBreak;
                 }
 
-                final int cut = TextBreaks.cut(reached, 0, limit - start);
+                final int cut = Cuts.lineEnd(reached, 0, limit - start);
                 final boolean isWhole = end == joined.length() && joinedPieces == pieces.size();
 
                 // A character that is wider than the line is taken whole, so
@@ -738,7 +720,7 @@ final class TextLayout {
             @Override
             public String get(final int index) {
 
-                final String item = index < items.size() ? escape(items.get(index)) : ELLIPSIS;
+                final String item = index < items.size() ? Escaper.escape(items.get(index)) : ELLIPSIS;
                 final String prefix = index == 0 ? open : "";
                 final String suffix = index == count - 1 ? close : ",";
 
@@ -833,21 +815,6 @@ final class TextLayout {
     }
 
     /**
-     * Creates a caption counting what was left out, with the supplied label,
-     * such as {@code (+40 more)}.
-     *
-     * @param count
-     *         The number of items left out.
-     * @param label
-     *         The label that follows the count.
-     *
-     * @return The caption.
-     */
-    static String caption(final int count, final String label) {
-        return Truncation.caption(count, label);
-    }
-
-    /**
      * Creates a caption counting what was left out, with a singular or plural
      * label depending on the count, such as {@code (+1 character)} or
      * {@code (+240 characters)}.
@@ -865,7 +832,7 @@ final class TextLayout {
 
         final String label = count == 1 ? singular : plural;
 
-        return caption(count, label);
+        return Truncation.caption(count, label);
     }
 
     /**

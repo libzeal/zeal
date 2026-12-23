@@ -249,11 +249,6 @@ class TextLayoutTest {
     }
 
     @Test
-    void givenCountAndLabel_whenCaption_thenCountAndLabelInParentheses() {
-        assertEquals("(+40 more)", TextLayout.caption(40, "more"));
-    }
-
-    @Test
     void givenOne_whenCaptionWithPlural_thenSingular() {
         assertEquals("(+1 character)", TextLayout.caption(1, "character", "characters"));
     }
@@ -288,20 +283,6 @@ class TextLayoutTest {
     @Test
     void givenOnlyZeroCounts_whenCaption_thenEmpty() {
         assertEquals(Optional.empty(), TextLayout.caption(new TextLayout.Count(0, "diff", "diffs")));
-    }
-
-    // ------------------------------------------------------------------------
-    // TextLayout#escape
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenControlCharacters_whenEscape_thenEscaped() {
-        assertEquals("a\\nb\\r\\nc\\td", TextLayout.escape("a\nb\r\nc\td"));
-    }
-
-    @Test
-    void givenEscapedText_whenEscape_thenUnchanged() {
-        assertEquals("a\\nb", TextLayout.escape("a\\nb"));
     }
 
     @Test

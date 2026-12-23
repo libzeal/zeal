@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.util;
 import org.jspecify.annotations.Nullable;
 
 import java.text.BreakIterator;
+import java.util.function.IntPredicate;
 
 import static java.util.Objects.requireNonNull;
 
@@ -30,7 +31,8 @@ import static java.util.Objects.requireNonNull;
  * as letters, digits, punctuation, and spaces, and are checked directly. Other
  * positions are checked from the nearest earlier position that is known to be
  * between two characters, looking at most {@value #MAXIMUM_CONTEXT}
- * {@code char}s back, so that long text is never searched in full.
+ * {@code char}s back, and never before the start of the line being cut, so that
+ * long text is never searched in full.
  *
  * @author Justin Albano
  */
@@ -39,64 +41,114 @@ public final class Cuts {
     private static final int MAXIMUM_CONTEXT = 1_024;
     private static final int WINDOW_AHEAD = 256;
 
-    private final String text;
-    private @Nullable BreakIterator characters;
-    private int windowStart;
-    private int windowEnd;
-    private int knownCut;
-
-    private Cuts(final String text) {
-        this.text = text;
+    private Cuts() {
     }
 
     /**
-     * Obtains the positions at which the supplied text can be cut.
+     * Finds the furthest position after the supplied start, and no further than
+     * the supplied end, at which the supplied text can be cut.
      *
      * @param text
      *         The text.
+     * @param start
+     *         The position after which to cut, which must be a position at
+     *         which the text can be cut, such as the start of a line.
+     * @param end
+     *         The furthest position at which to cut.
      *
-     * @return The positions at which the supplied text can be cut.
+     * @return The furthest position at which the text can be cut, or the
+     * supplied start if the text cannot be cut after the start and before the
+     * end.
      */
-    public static Cuts of(final String text) {
-        return new Cuts(text);
+    public static int atOrBefore(final String text, final int start, final int end) {
+        return atOrBefore(cursor(text, start)::isAllowed, start, Math.min(end, text.length()));
     }
 
     /**
-     * Checks if the text can be cut at the supplied position. The start and the
-     * end of the text can always be cut.
+     * Finds the end of a line of the supplied text, which is the furthest
+     * position after the supplied start, and no further than the supplied
+     * limit, at which the text can be cut. If the first character of the line
+     * is wider than the line by itself, the line holds that whole character,
+     * which makes it end past the limit.
      *
-     * @param position
-     *         The position, which is the number of {@code char}s before the
-     *         cut.
+     * @param text
+     *         The text, which holds at least one {@code char} past the limit,
+     *         or the whole text.
+     * @param start
+     *         The start of the line, which must be a position at which the text
+     *         can be cut.
+     * @param limit
+     *         The furthest end of the line.
      *
-     * @return True if the text can be cut at the supplied position; false
-     * otherwise.
+     * @return The end of the line.
      */
-    public boolean isAllowed(final int position) {
+    public static int lineEnd(final String text, final int start, final int limit) {
+        return lineEnd(cursor(text, start)::isAllowed, start, limit, text.length());
+    }
 
-        if (position <= 0 || position >= text.length()) {
-            return true;
+    /**
+     * Finds the end of a line, which is the furthest position after the
+     * supplied start, and no further than the supplied limit, at which the
+     * supplied check allows a cut. If the check allows no such position, the
+     * line ends at the nearest position past the limit that it allows, or at
+     * the supplied length. For example, a line that is cut at the same place in
+     * two texts allows only the positions that both texts allow.
+     *
+     * @param isAllowed
+     *         The check of whether a position can be cut.
+     * @param start
+     *         The start of the line, which must be a position at which the text
+     *         can be cut.
+     * @param limit
+     *         The furthest end of the line.
+     * @param length
+     *         The length of the text.
+     *
+     * @return The end of the line.
+     */
+    public static int lineEnd(final IntPredicate isAllowed, final int start, final int limit, final int length) {
+
+        final int end = atOrBefore(isAllowed, start, Math.min(limit, length));
+
+        if (end > start) {
+            return end;
         }
 
-        final char before = text.charAt(position - 1);
-        final char after = text.charAt(position);
+        int position = start + 1;
 
-        if (before == '\\') {
-            return false;
+        while (position < length && !isAllowed.test(position)) {
+            position++;
         }
 
-        // Two ASCII characters are always separate characters, except for a
-        // carriage return followed by a line feed, so most text is checked
-        // without finding the grapheme clusters
-        if (before < 0x80 && after < 0x80) {
-            return before != '\r' || after != '\n';
+        return Math.min(position, length);
+    }
+
+    private static int atOrBefore(final IntPredicate isAllowed, final int start, final int end) {
+
+        int position = end;
+
+        while (position > start && !isAllowed.test(position)) {
+            position--;
         }
 
-        if (isSeparate(before) && isSeparate(after)) {
-            return true;
-        }
+        return Math.max(start, position);
+    }
 
-        return isBoundary(position);
+    /**
+     * Creates a cursor that checks the positions at which the supplied text can
+     * be cut, from the supplied start onwards.
+     *
+     * @param text
+     *         The text.
+     * @param start
+     *         The position from which positions are checked, which must be a
+     *         position at which the text can be cut, such as the start of a
+     *         line.
+     *
+     * @return The cursor.
+     */
+    public static Cursor cursor(final String text, final int start) {
+        return new Cursor(text, start);
     }
 
     /**
@@ -160,128 +212,140 @@ public final class Cuts {
     }
 
     /**
-     * Checks if the supplied position is between two grapheme clusters.
-     *
-     * @param position
-     *         The position.
-     *
-     * @return True if the position is between two grapheme clusters; false
-     * otherwise.
+     * Checks the positions at which a text can be cut, keeping the grapheme
+     * clusters that it found for the next check, since positions are usually
+     * checked near each other, or in order through the text.
+     * <p>
+     * <strong>Note</strong>: A cursor is meant for a single pass over a single
+     * text, on a single thread.
      */
-    private boolean isBoundary(final int position) {
+    public static final class Cursor {
 
-        // The grapheme clusters are found only in a window around the position,
-        // which starts where two characters are known to be separate, since
-        // finding them in the whole text takes time in proportion to its length
-        if (characters == null || position <= windowStart || position >= windowEnd) {
+        private final String text;
+        private final int start;
+        private @Nullable BreakIterator characters;
+        private int windowStart;
+        private int windowEnd;
 
-            windowStart = continuesWindow(position) ? lastBoundaryInWindow() : knownSeparationBefore(position);
-            windowEnd = Math.min(text.length(), position + WINDOW_AHEAD);
-            characters = BreakIterator.getCharacterInstance();
-            characters.setText(text.substring(windowStart, windowEnd));
+        private Cursor(final String text, final int start) {
+            this.text = text;
+            this.start = start;
         }
 
-        return characters.isBoundary(position - windowStart);
-    }
+        /**
+         * Checks if the text can be cut at the supplied position. The start and
+         * the end of the text can always be cut.
+         *
+         * @param position
+         *         The position, which is the number of {@code char}s before the
+         *         cut.
+         *
+         * @return True if the text can be cut at the supplied position; false
+         * otherwise.
+         */
+        public boolean isAllowed(final int position) {
 
-    /**
-     * Checks if the supplied position is just after the window. Positions are
-     * often checked in order through the text, so such a position starts the
-     * next window where the last one left off.
-     *
-     * @param position
-     *         The position.
-     *
-     * @return True if the position is just after the window; false otherwise.
-     */
-    private boolean continuesWindow(final int position) {
-        return characters != null && position >= windowEnd && position - windowEnd < WINDOW_AHEAD;
-    }
-
-    /**
-     * Finds the last boundary in the window that is known, which is any
-     * boundary before its last {@code char}, since a boundary depends on the
-     * {@code char} after it.
-     *
-     * @return The last known boundary in the window.
-     */
-    private int lastBoundaryInWindow() {
-
-        final int boundary = requireNonNull(characters).preceding(windowEnd - windowStart);
-
-        return boundary == BreakIterator.DONE ? windowStart : windowStart + boundary;
-    }
-
-    private int knownSeparationBefore(final int position) {
-
-        // The text is known to be cut at the start of the search, so the window
-        // never needs to start before it
-        final int floor = knownCut < position ? knownCut : 0;
-        final int earliest = Math.max(floor, position - MAXIMUM_CONTEXT);
-
-        for (int candidate = position - 1; candidate > earliest; candidate--) {
-
-            final char before = text.charAt(candidate - 1);
-            final char after = text.charAt(candidate);
-            final boolean isAscii = before < 0x80 && after < 0x80 && (before != '\r' || after != '\n');
-
-            if (isAscii || (isSeparate(before) && isSeparate(after))) {
-                return candidate;
+            if (position <= 0 || position >= text.length()) {
+                return true;
             }
+
+            final char before = text.charAt(position - 1);
+            final char after = text.charAt(position);
+
+            if (before == '\\') {
+                return false;
+            }
+
+            // Two ASCII characters are always separate characters, except for a
+            // carriage return followed by a line feed, so most text is checked
+            // without finding the grapheme clusters
+            if (before < 0x80 && after < 0x80) {
+                return before != '\r' || after != '\n';
+            }
+
+            if (isSeparate(before) && isSeparate(after)) {
+                return true;
+            }
+
+            return isBoundary(position);
         }
 
-        return earliest;
-    }
+        /**
+         * Checks if the supplied position is between two grapheme clusters.
+         *
+         * @param position
+         *         The position.
+         *
+         * @return True if the position is between two grapheme clusters; false
+         * otherwise.
+         */
+        private boolean isBoundary(final int position) {
 
-    /**
-     * Finds the furthest position after the supplied start, and no further than
-     * the supplied end, at which the text can be cut.
-     *
-     * @param start
-     *         The position after which to cut, which must be a position at
-     *         which the text can be cut, such as the start of a line.
-     * @param end
-     *         The furthest position at which to cut.
-     *
-     * @return The furthest position at which the text can be cut, or the
-     * supplied start if the text cannot be cut after the start and before the
-     * end.
-     */
-    public int atOrBefore(final int start, final int end) {
+            // The grapheme clusters are found only in a window around the
+            // position, which starts where two characters are known to be
+            // separate, since finding them in the whole text takes time in
+            // proportion to its length
+            if (characters == null || position <= windowStart || position >= windowEnd) {
 
-        knownCut = start;
+                windowStart = continuesWindow(position) ? lastBoundaryInWindow() : knownSeparationBefore(position);
+                windowEnd = Math.min(text.length(), position + WINDOW_AHEAD);
+                characters = BreakIterator.getCharacterInstance();
+                characters.setText(text.substring(windowStart, windowEnd));
+            }
 
-        int position = Math.min(end, text.length());
-
-        while (position > start && !isAllowed(position)) {
-            position--;
+            return characters.isBoundary(position - windowStart);
         }
 
-        return Math.max(start, position);
-    }
-
-    /**
-     * Finds the nearest position after the supplied start at which the text can
-     * be cut, which is the end of the character that follows the start.
-     *
-     * @param start
-     *         The position after which to cut, which must be a position at
-     *         which the text can be cut, such as the start of a line.
-     *
-     * @return The nearest position after the supplied start at which the text
-     * can be cut.
-     */
-    public int after(final int start) {
-
-        knownCut = start;
-
-        int position = start + 1;
-
-        while (position < text.length() && !isAllowed(position)) {
-            position++;
+        /**
+         * Checks if the supplied position is just after the window. Positions
+         * are often checked in order through the text, so such a position
+         * starts the next window where the last one left off.
+         *
+         * @param position
+         *         The position.
+         *
+         * @return True if the position is just after the window; false
+         * otherwise.
+         */
+        private boolean continuesWindow(final int position) {
+            return characters != null && position >= windowEnd && position - windowEnd < WINDOW_AHEAD;
         }
 
-        return Math.min(position, text.length());
+        /**
+         * Finds the last boundary in the window that is known, which is any
+         * boundary before its last {@code char}, since a boundary depends on
+         * the {@code char} after it.
+         *
+         * @return The last known boundary in the window.
+         */
+        private int lastBoundaryInWindow() {
+
+            final int boundary = requireNonNull(characters).preceding(windowEnd - windowStart);
+
+            return boundary == BreakIterator.DONE ? windowStart : windowStart + boundary;
+        }
+
+        private int knownSeparationBefore(final int position) {
+
+            // The text is known to be cut at the start, so the window never
+            // needs to start before it
+            final int floor = start < position ? start : 0;
+            final int earliest = Math.max(floor, position - MAXIMUM_CONTEXT);
+
+            for (int candidate = position - 1; candidate > earliest; candidate--) {
+
+                final char before = text.charAt(candidate - 1);
+                final char after = text.charAt(candidate);
+                final boolean isAscii = before < 0x80 && after < 0x80 && (before != '\r' || after != '\n');
+
+                if (isAscii || (isSeparate(before) && isSeparate(after))) {
+                    return candidate;
+                }
+            }
+
+            return earliest;
+        }
+
     }
 
 }

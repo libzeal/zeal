@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.DurationFormatter;
+import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -182,7 +183,7 @@ public class DefaultTreeStyle implements TreeStyle {
             results.add(skipped + " skipped");
         }
 
-        return underName(TextLayout.caption(evaluations.size(), "more: " + String.join(", ", results)));
+        return underName(Truncation.caption(evaluations.size(), "more: " + String.join(", ", results)));
     }
 
     /**

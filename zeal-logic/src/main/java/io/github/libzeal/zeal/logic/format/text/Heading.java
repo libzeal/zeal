@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
@@ -106,7 +107,7 @@ public final class Heading implements Block {
         }
 
         final int available = Block.width(width);
-        final String text = TextLayout.escape(rule.render(titleWidth, available));
+        final String text = Escaper.escape(rule.render(titleWidth, available));
 
         // The title may be wider than a very narrow width, in which case the
         // rule may be just as wide

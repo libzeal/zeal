@@ -10,7 +10,8 @@ import io.github.libzeal.zeal.logic.util.Cuts;
  * Text can break at a run of spaces, which is dropped at the break, unless the
  * space is followed by an ellipsis, so that the ellipsis stays with the text it
  * follows. Text can also break just after a semicolon. Text that cannot break
- * within a line is cut, without splitting a character or an escape sequence.
+ * within a line is cut, without splitting a character or an escape sequence
+ * (see {@link Cuts#lineEnd(String, int, int)}).
  *
  * @author Justin Albano
  */
@@ -84,30 +85,6 @@ final class TextBreaks {
     }
 
     /**
-     * Finds where to cut text that cannot break within a line, without
-     * splitting a character or an escape sequence (see {@link Cuts}). If the
-     * first character of the line is wider than the line by itself, the line
-     * holds that whole character, which makes it wider than the limit.
-     *
-     * @param text
-     *         The escaped text, which holds at least one {@code char} past the
-     *         limit, or the whole text.
-     * @param start
-     *         The start of the line.
-     * @param limit
-     *         The furthest end of the line.
-     *
-     * @return The end of the line.
-     */
-    static int cut(final String text, final int start, final int limit) {
-
-        final Cuts cuts = Cuts.of(text);
-        final int end = cuts.atOrBefore(start, limit);
-
-        return end > start ? end : cuts.after(start);
-    }
-
-    /**
      * Finds the last position of the supplied character at or before the
      * supplied position and after the supplied floor.
      *
@@ -127,7 +104,7 @@ final class TextBreaks {
 
         // Only the line is searched, rather than all of the text before it, so
         // that text without breaks is not searched again for every line
-        
+
         final int startingPosition = Math.min(from, text.length() - 1);
 
         for (int position = startingPosition; position > floor; position--) {

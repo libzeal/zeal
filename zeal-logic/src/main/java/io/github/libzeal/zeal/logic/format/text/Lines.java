@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -79,7 +81,7 @@ public final class Lines {
         final List<String> escaped = new ArrayList<>(lines.size());
 
         for (final String line : lines) {
-            escaped.add(TextLayout.escape(line));
+            escaped.add(Escaper.escape(line));
         }
 
         return new Lines(Collections.unmodifiableList(escaped));

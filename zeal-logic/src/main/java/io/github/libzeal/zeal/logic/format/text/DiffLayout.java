@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 import static java.util.Objects.requireNonNull;
 
@@ -791,8 +792,9 @@ final class DiffLayout {
     private static long split(final Piece piece, final int width, final long reach, final List<Piece> parts) {
 
         final Token token = piece.token();
-        final Cuts expectedCuts = Cuts.of(token.expected());
-        final Cuts actualCuts = Cuts.of(token.actual());
+        final Cuts.Cursor expected = Cuts.cursor(token.expected(), 0);
+        final Cuts.Cursor actual = Cuts.cursor(token.actual(), 0);
+        final IntPredicate isAllowedInBoth = position -> expected.isAllowed(position) && actual.isAllowed(position);
         final int length = piece.width();
         int remainingCharacters = piece.actualCharacters();
         long remainingReach = reach;
@@ -801,7 +803,7 @@ final class DiffLayout {
         while (start < length) {
 
             final boolean isReachable = start < remainingReach;
-            final int end = isReachable ? partEnd(expectedCuts, actualCuts, start, width, length) : length;
+            final int end = isReachable ? Cuts.lineEnd(isAllowedInBoth, start, start + width, length) : length;
             final int partWidth = end - start;
 
             // A part that holds a single character wider than the width takes
@@ -810,16 +812,16 @@ final class DiffLayout {
                 remainingReach += partWidth - width;
             }
 
-            final String actual = part(token.actual(), start, end);
+            final String actualPart = part(token.actual(), start, end);
             final boolean isLast = end >= length;
 
             // The first part counts as the change, and the last part carries
             // whatever characters the earlier parts do not account for
-            final int characters = isLast ? remainingCharacters : actual.length();
+            final int characters = isLast ? remainingCharacters : actualPart.length();
 
             remainingCharacters -= characters;
             parts.add(new Piece(
-                    new Token(part(token.expected(), start, end), actual, token.change, token.offset + start),
+                    new Token(part(token.expected(), start, end), actualPart, token.change, token.offset + start),
                     characters,
                     isLast ? piece.actualOmitted() : 0,
                     piece.isChange() && start == 0
@@ -829,49 +831,6 @@ final class DiffLayout {
         }
 
         return remainingReach - length;
-    }
-
-    /**
-     * Finds the furthest end of a part, within the supplied width, at which
-     * both texts of a piece can be cut. If no such end fits, the part holds the
-     * first character, which is wider than the width by itself.
-     *
-     * @param expected
-     *         The positions at which the expected text can be cut.
-     * @param actual
-     *         The positions at which the actual text can be cut.
-     * @param start
-     *         The start of the part.
-     * @param width
-     *         The maximum width of the part.
-     * @param length
-     *         The length of the longer text.
-     *
-     * @return The end of the part.
-     */
-    private static int partEnd(
-            final Cuts expected,
-            final Cuts actual,
-            final int start,
-            final int width,
-            final int length
-    ) {
-
-        final int limit = Math.min(length, start + width);
-
-        for (int end = limit; end > start; end--) {
-            if (expected.isAllowed(end) && actual.isAllowed(end)) {
-                return end;
-            }
-        }
-
-        int end = limit + 1;
-
-        while (end < length && !(expected.isAllowed(end) && actual.isAllowed(end))) {
-            end++;
-        }
-
-        return end;
     }
 
     /**

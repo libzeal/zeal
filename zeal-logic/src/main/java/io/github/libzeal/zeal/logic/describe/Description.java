@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Array;
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
@@ -51,7 +52,24 @@ public sealed interface Description
      * @return The description of the value.
      */
     static Description of(final @Nullable Object value) {
-        return of(value, 0);
+        return of(value, CaptureLimits.MAX_SEQUENCE_ELEMENTS);
+    }
+
+    /**
+     * Describes the supplied value (see {@link #of(Object)}), describing at
+     * most the supplied number of elements of each collection, map, or array.
+     * For example, a value shown within a sentence describes only its first few
+     * elements.
+     *
+     * @param value
+     *         The value to describe.
+     * @param maxElements
+     *         The most elements to describe of each collection, map, or array.
+     *
+     * @return The description of the value.
+     */
+    static Description of(final @Nullable Object value, final int maxElements) {
+        return of(value, 0, maxElements);
     }
 
     /**
@@ -65,28 +83,31 @@ public sealed interface Description
      *         The value to describe.
      * @param depth
      *         The depth of the value within the described value.
+     * @param maxElements
+     *         The most elements to describe of each collection, map, or array.
      *
      * @return The description of the value.
      */
-    private static Description of(final @Nullable Object value, final int depth) {
+    private static Description of(final @Nullable Object value, final int depth, final int maxElements) {
 
         if (depth >= CaptureLimits.MAX_DEPTH) {
             return counted(value);
         }
 
         return switch (value) {
-            case Collection<?> c -> Sequence.of(c.iterator(), c.size(), depth);
-            case java.util.Map<?, ?> m -> Map.of(m, depth);
+            case Collection<?> c ->
+                    Sequence.of(c.iterator(), c.size(), depth, maxElements);
+            case java.util.Map<?, ?> m -> Map.of(m, depth, maxElements);
             case Object[] a ->
-                    Sequence.of(Arrays.asList(a).iterator(), a.length, depth);
-            case int[] a -> array(a.length, i -> a[i], depth);
-            case long[] a -> array(a.length, i -> a[i], depth);
-            case double[] a -> array(a.length, i -> a[i], depth);
-            case float[] a -> array(a.length, i -> a[i], depth);
-            case short[] a -> array(a.length, i -> a[i], depth);
-            case byte[] a -> array(a.length, i -> a[i], depth);
-            case char[] a -> array(a.length, i -> a[i], depth);
-            case boolean[] a -> array(a.length, i -> a[i], depth);
+                    Sequence.of(Arrays.asList(a).iterator(), a.length, depth, maxElements);
+            case int[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case long[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case double[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case float[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case short[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case byte[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case char[] a -> array(a.length, i -> a[i], depth, maxElements);
+            case boolean[] a -> array(a.length, i -> a[i], depth, maxElements);
             case null, default -> Text.of(value);
         };
     }
@@ -113,25 +134,34 @@ public sealed interface Description
         };
     }
 
-    private static Sequence array(final int length, final IntFunction<?> elementAt, final int depth) {
+    private static Sequence array(
+            final int length,
+            final IntFunction<?> elementAt,
+            final int depth,
+            final int maxElements
+    ) {
 
         final Iterator<?> elements = IntStream.range(0, length)
                 .mapToObj(elementAt)
                 .iterator();
 
-        return Sequence.of(elements, length, depth);
+        return Sequence.of(elements, length, depth, maxElements);
     }
 
-    private static boolean isWithinCaptureLimits(final int count, final int length) {
-        return count < CaptureLimits.MAX_SEQUENCE_ELEMENTS && length < CaptureLimits.MAX_LENGTH;
+    private static boolean isWithinCaptureLimits(final int count, final int length, final int maxElements) {
+        return count < maxElements && length < CaptureLimits.MAX_LENGTH;
     }
 
     /**
      * Joins the supplied items into the plain-text form of a sequence or map,
-     * such as {@code [1, 2, 3, ...] (+97 more)}.
+     * such as {@code [1, 2, 3, ...] (+97 more)}. The items are cut short like
+     * any other text (see {@link Text#of(Object)}), but the count of the items
+     * left out is always shown.
      *
      * @param items
-     *         The plain-text forms of the items.
+     *         The items.
+     * @param text
+     *         The function that obtains the plain-text form of an item.
      * @param open
      *         The opening bracket.
      * @param close
@@ -141,8 +171,9 @@ public sealed interface Description
      *
      * @return The joined items.
      */
-    private static String join(
-            final List<String> items,
+    private static <T> String join(
+            final List<T> items,
+            final Function<? super T, String> text,
             final String open,
             final String close,
             final int omitted
@@ -150,15 +181,17 @@ public sealed interface Description
 
         final StringJoiner joiner = new StringJoiner(", ", open, close);
 
-        items.forEach(joiner::add);
-
-        if (omitted == 0) {
-            return joiner.toString();
+        for (final T item : items) {
+            joiner.add(text.apply(item));
         }
 
-        joiner.add(Truncation.ELLIPSIS);
+        if (omitted > 0) {
+            joiner.add(Truncation.ELLIPSIS);
+        }
 
-        return joiner + " " + Truncation.caption(omitted, "more");
+        final String joined = Text.of(joiner.toString()).text();
+
+        return omitted == 0 ? joined : joined + " " + Truncation.caption(omitted, "more");
     }
 
     /**
@@ -334,16 +367,16 @@ public sealed interface Description
          *         The supplied collection is {@code null}.
          */
         public static Sequence of(final Collection<?> elements) {
-            return of(elements.iterator(), elements.size(), 0);
+            return of(elements.iterator(), elements.size(), 0, CaptureLimits.MAX_SEQUENCE_ELEMENTS);
         }
 
         /**
          * Creates a description of the supplied elements at the supplied depth
          * within a described value. Elements are described until their text
-         * reaches the maximum length, or the maximum number of elements is
-         * reached (see {@link CaptureLimits}), and the remaining elements are
-         * counted without being iterated. At least one element is always
-         * described, if there is one.
+         * reaches the maximum length (see {@link CaptureLimits}), or the
+         * supplied maximum number of elements is reached, and the remaining
+         * elements are counted without being iterated. At least one element is
+         * always described, if there is one.
          *
          * @param elements
          *         The elements to describe.
@@ -351,17 +384,19 @@ public sealed interface Description
          *         The total number of elements.
          * @param depth
          *         The depth of the sequence within the described value.
+         * @param maxElements
+         *         The most elements to describe.
          *
          * @return A description of the supplied elements.
          */
-        static Sequence of(final Iterator<?> elements, final int size, final int depth) {
+        static Sequence of(final Iterator<?> elements, final int size, final int depth, final int maxElements) {
 
             final List<Description> described = new ArrayList<>();
             int length = 0;
 
-            while (elements.hasNext() && isWithinCaptureLimits(described.size(), length)) {
+            while (elements.hasNext() && isWithinCaptureLimits(described.size(), length, maxElements)) {
 
-                final Description element = Description.of(elements.next(), depth + 1);
+                final Description element = Description.of(elements.next(), depth + 1, maxElements);
 
                 described.add(element);
                 length += element.text().length();
@@ -380,7 +415,8 @@ public sealed interface Description
         @Override
         public String text() {
             return join(
-                    elements.stream().map(Description::text).toList(),
+                    elements,
+                    Description::text,
                     "[",
                     "]",
                     omitted
@@ -456,33 +492,35 @@ public sealed interface Description
          *         The supplied map is {@code null}.
          */
         public static Map of(final java.util.Map<?, ?> map) {
-            return of(map, 0);
+            return of(map, 0, CaptureLimits.MAX_SEQUENCE_ELEMENTS);
         }
 
         /**
          * Creates a description of the supplied map at the supplied depth
          * within a described value, following the same limits as
-         * {@link Sequence#of(Iterator, int, int)}.
+         * {@link Sequence#of(Iterator, int, int, int)}.
          *
          * @param map
          *         The map to describe.
          * @param depth
          *         The depth of the map within the described value.
+         * @param maxElements
+         *         The most entries to describe.
          *
          * @return A description of the supplied map.
          */
-        static Map of(final java.util.Map<?, ?> map, final int depth) {
+        static Map of(final java.util.Map<?, ?> map, final int depth, final int maxElements) {
 
             final List<Entry> described = new ArrayList<>();
             final Iterator<? extends java.util.Map.Entry<?, ?>> entries = map.entrySet().iterator();
             int length = 0;
 
-            while (entries.hasNext() && isWithinCaptureLimits(described.size(), length)) {
+            while (entries.hasNext() && isWithinCaptureLimits(described.size(), length, maxElements)) {
 
                 final java.util.Map.Entry<?, ?> entry = entries.next();
                 final Entry element = new Entry(
-                        Description.of(entry.getKey(), depth + 1),
-                        Description.of(entry.getValue(), depth + 1)
+                        Description.of(entry.getKey(), depth + 1, maxElements),
+                        Description.of(entry.getValue(), depth + 1, maxElements)
                 );
 
                 described.add(element);
@@ -501,7 +539,8 @@ public sealed interface Description
         @Override
         public String text() {
             return join(
-                    entries.stream().map(Entry::text).toList(),
+                    entries,
+                    Entry::text,
                     "{",
                     "}",
                     omitted

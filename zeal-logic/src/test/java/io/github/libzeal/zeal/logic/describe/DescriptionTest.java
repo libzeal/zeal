@@ -283,6 +283,15 @@ class DescriptionTest {
     }
 
     @Test
+    void givenElementsOverMaximumLength_whenText_thenElementsCutAndCountShown() {
+
+        final String text = Description.of(List.of("x".repeat(9_000), "y".repeat(9_000), "z")).text();
+
+        assertTrue(text.endsWith("... (+1 more)"));
+        assertEquals(CaptureLimits.MAX_LENGTH + " (+1 more)".length(), text.length());
+    }
+
+    @Test
     void givenCollection_whenTextOf_thenOwnStringRepresentationUsed() {
         assertEquals("[a, null]", Text.of(java.util.Arrays.asList("a", null)).text());
     }

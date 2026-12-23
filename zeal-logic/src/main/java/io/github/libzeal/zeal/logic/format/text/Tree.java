@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
+import io.github.libzeal.zeal.logic.util.Escaper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,7 +126,7 @@ public final class Tree implements Block {
         String indent = indents.get(depth);
 
         if (indent == null) {
-            indent = TextLayout.escape(style.indent(depth));
+            indent = Escaper.escape(style.indent(depth));
             indents.set(depth, indent);
         }
 

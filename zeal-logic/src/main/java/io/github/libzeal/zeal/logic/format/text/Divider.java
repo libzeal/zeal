@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
+
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses
@@ -40,8 +42,8 @@ public record Divider(String firstLine, String remainingLines) {
      */
     public Divider {
 
-        final String first = TextLayout.escape(firstLine);
-        final String remaining = TextLayout.escape(remainingLines);
+        final String first = Escaper.escape(firstLine);
+        final String remaining = Escaper.escape(remainingLines);
         final int width = Math.max(first.length(), remaining.length());
 
         firstLine = first + " ".repeat(width - first.length());

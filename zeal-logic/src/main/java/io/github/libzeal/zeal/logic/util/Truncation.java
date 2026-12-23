@@ -37,9 +37,7 @@ public final class Truncation {
      */
     public static String cut(final String text, final int end) {
 
-        final int safeEnd = Cuts.of(text).atOrBefore(0, end);
-
-        return text.substring(0, safeEnd);
+        return text.substring(0, Cuts.atOrBefore(text, 0, end));
     }
 
     /**

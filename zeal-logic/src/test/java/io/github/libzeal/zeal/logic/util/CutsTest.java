@@ -17,7 +17,7 @@ class CutsTest {
     @Test
     void givenAsciiText_whenIsAllowed_thenEveryPositionAllowed() {
 
-        final Cuts cuts = Cuts.of("Frodo");
+        final Cuts.Cursor cuts = Cuts.cursor("Frodo", 0);
 
         for (int position = 0; position <= 5; position++) {
             assertTrue(cuts.isAllowed(position));
@@ -26,13 +26,13 @@ class CutsTest {
 
     @Test
     void givenCarriageReturnAndLineFeed_whenIsAllowed_thenNotAllowedBetweenThem() {
-        assertFalse(Cuts.of("Sam\r\nGamgee").isAllowed(4));
+        assertFalse(Cuts.cursor("Sam\r\nGamgee", 0).isAllowed(4));
     }
 
     @Test
     void givenBackslash_whenIsAllowed_thenNotAllowedJustAfterIt() {
 
-        final Cuts cuts = Cuts.of("Sam\\nGamgee");
+        final Cuts.Cursor cuts = Cuts.cursor("Sam\\nGamgee", 0);
 
         assertTrue(cuts.isAllowed(3));
         assertFalse(cuts.isAllowed(4));
@@ -42,7 +42,7 @@ class CutsTest {
     @Test
     void givenSurrogatePair_whenIsAllowed_thenNotAllowedInside() {
 
-        final Cuts cuts = Cuts.of("Sam" + EMOJI + "wise");
+        final Cuts.Cursor cuts = Cuts.cursor("Sam" + EMOJI + "wise", 0);
 
         assertTrue(cuts.isAllowed(3));
         assertFalse(cuts.isAllowed(4));
@@ -52,7 +52,7 @@ class CutsTest {
     @Test
     void givenCombiningAccent_whenIsAllowed_thenNotAllowedBeforeAccent() {
 
-        final Cuts cuts = Cuts.of("Eowyne\u0301");
+        final Cuts.Cursor cuts = Cuts.cursor("Eowyne\u0301", 0);
 
         assertTrue(cuts.isAllowed(5));
         assertFalse(cuts.isAllowed(6));
@@ -61,8 +61,8 @@ class CutsTest {
     @Test
     void givenCharactersMadeOfSeveralCodePoints_whenIsAllowed_thenNotAllowedInside() {
 
-        final Cuts flag = Cuts.of(FLAG + "x");
-        final Cuts family = Cuts.of(FAMILY + "x");
+        final Cuts.Cursor flag = Cuts.cursor(FLAG + "x", 0);
+        final Cuts.Cursor family = Cuts.cursor(FAMILY + "x", 0);
 
         for (int position = 1; position < FLAG.length(); position++) {
             assertFalse(flag.isAllowed(position));
@@ -79,7 +79,7 @@ class CutsTest {
     @Test
     void givenStartAndEnd_whenIsAllowed_thenAllowed() {
 
-        final Cuts cuts = Cuts.of(EMOJI);
+        final Cuts.Cursor cuts = Cuts.cursor(EMOJI, 0);
 
         assertTrue(cuts.isAllowed(0));
         assertTrue(cuts.isAllowed(2));
@@ -87,24 +87,52 @@ class CutsTest {
 
     @Test
     void givenEndInsideCharacter_whenAtOrBefore_thenBeforeCharacter() {
-        assertEquals(3, Cuts.of("Sam" + EMOJI).atOrBefore(0, 4));
+        assertEquals(3, Cuts.atOrBefore("Sam" + EMOJI, 0, 4));
     }
 
     @Test
     void givenNoPositionAllowedBeforeEnd_whenAtOrBefore_thenStart() {
-        assertEquals(0, Cuts.of(FAMILY).atOrBefore(0, 4));
+        assertEquals(0, Cuts.atOrBefore(FAMILY, 0, 4));
     }
 
     @Test
-    void givenCharacterAfterStart_whenAfter_thenEndOfCharacter() {
-        assertEquals(FAMILY.length(), Cuts.of(FAMILY + "x").after(0));
-        assertEquals(1, Cuts.of("ab").after(0));
+    void givenEscapeSequenceAtLimit_whenLineEnd_thenNotSplit() {
+        assertEquals(3, Cuts.lineEnd("Sam\\n", 0, 4));
     }
 
     @Test
-    void givenCharacterAtEnd_whenTruncationCut_thenWholeCharacterLeftOut() {
-        assertEquals("Sam", Truncation.cut("Sam" + EMOJI, 4));
-        assertEquals("", Truncation.cut(FLAG, 2));
+    void givenSurrogatePairAtLimit_whenLineEnd_thenNotSplit() {
+        assertEquals(3, Cuts.lineEnd("Sam" + EMOJI, 0, 4));
+    }
+
+    @Test
+    void givenCombiningAccentAtLimit_whenLineEnd_thenNotSplit() {
+        assertEquals(5, Cuts.lineEnd("Eowyne\u0301", 0, 6));
+    }
+
+    @Test
+    void givenEscapeWiderThanLine_whenLineEnd_thenWholeEscapeKept() {
+        assertEquals(2, Cuts.lineEnd("\\nx", 0, 1));
+    }
+
+    @Test
+    void givenCharacterWiderThanLine_whenLineEnd_thenWholeCharacterKept() {
+        assertEquals(FAMILY.length(), Cuts.lineEnd(FAMILY + "x", 0, 1));
+        assertEquals(1, Cuts.lineEnd("ab", 0, 1));
+    }
+
+    @Test
+    void givenLineStartingBetweenFlags_whenLineEnd_thenFlagsPairedFromStart() {
+        assertEquals(2 * FLAG.length(), Cuts.lineEnd(FLAG + FLAG + "x", FLAG.length(), FLAG.length() + 1));
+    }
+
+    @Test
+    void givenTwoTexts_whenLineEnd_thenEndAllowedInBoth() {
+
+        final Cuts.Cursor expected = Cuts.cursor("Sam" + EMOJI, 0);
+        final Cuts.Cursor actual = Cuts.cursor("Samwi", 0);
+
+        assertEquals(3, Cuts.lineEnd(position -> expected.isAllowed(position) && actual.isAllowed(position), 0, 4, 5));
     }
 
     @Test
@@ -125,7 +153,7 @@ class CutsTest {
 
                     characters.setText(pair);
 
-                    if (Cuts.of(pair).isAllowed(1) != characters.isBoundary(1)) {
+                    if (Cuts.cursor(pair, 0).isAllowed(1) != characters.isBoundary(1)) {
                         mismatches.add(String.format("U+%04X", (int) character));
                     }
                 }
@@ -139,7 +167,7 @@ class CutsTest {
     void givenLongTextOfCharactersThatJoin_whenIsAllowed_thenClustersFoundNearPosition() {
 
         final String text = ("e\u0301" + FLAG).repeat(5_000);
-        final Cuts cuts = Cuts.of(text);
+        final Cuts.Cursor cuts = Cuts.cursor(text, 0);
         final int clusterStart = text.length() - FLAG.length();
 
         assertTrue(cuts.isAllowed(clusterStart));
