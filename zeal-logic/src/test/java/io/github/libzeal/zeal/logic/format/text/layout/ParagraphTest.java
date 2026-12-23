@@ -252,6 +252,53 @@ class ParagraphTest {
     }
 
     @Test
+    void givenSpacesOnBothSidesOfRunBoundary_whenRender_thenAllDroppedAtBreak() {
+        assertEquals(Lines.of("Frodo", "Sam"), Paragraph.of(Run.text("Frodo "), Run.text(" Sam")).render(6));
+        assertEquals(Lines.of("Frodo", "Sam"), Paragraph.of(Run.text("Frodo "), Run.text("  "), Run.text(" Sam")).render(6));
+    }
+
+    @Test
+    void givenItemStartingWithSpace_whenRender_thenSpaceDroppedAtBreak() {
+        assertEquals(
+                Lines.of("Frodo,", "Sam"),
+                Paragraph.builder().addAll(List.of("Frodo", " Sam"), Run::item, Run.separator(", ")).build().render(7)
+        );
+    }
+
+    @Test
+    void givenSpacesKeptAfterRunBoundary_whenRender_thenOnlySpacesBeforeItDropped() {
+        assertEquals(Lines.of("Frodo", " Sam"), Paragraph.of(Run.text("Frodo "), Run.exact(" Sam")).render(6));
+    }
+
+    @Test
+    void givenSpacesKeptBeforeRunBoundary_whenRender_thenOnlySpacesAfterItDropped() {
+        assertEquals(Lines.of("Frodo ", "Sam"), Paragraph.of(Run.exact("Frodo "), Run.text(" Sam")).render(6));
+    }
+
+    @Test
+    void givenSpacesOnBothSidesOfRunBoundaryAfterLastLine_whenRender_thenSpacesCounted() {
+        assertEquals(
+                Lines.of("Frodo...", "(+5 characters)"),
+                Paragraph.of(Run.text("Frodo "), Run.text(" Sam")).maximumLines(1).render(8)
+        );
+    }
+
+    @Test
+    void givenTextSplitIntoRuns_whenRender_thenSameAsWholeText() {
+
+        final String text = "Not all  those who   wander are lost";
+
+        for (int split = 1; split < text.length(); split++) {
+
+            final Paragraph runs = Paragraph.of(Run.text(text.substring(0, split)), Run.text(text.substring(split)));
+
+            for (int width = 4; width < text.length(); width++) {
+                assertEquals(Paragraph.of(text).render(width), runs.render(width), "Split " + split + ", width " + width);
+            }
+        }
+    }
+
+    @Test
     void givenLongRunOfSpaces_whenRender_thenSpacesDroppedAtBreak() {
         assertEquals(Lines.of("a", "b"), Paragraph.of("a" + " ".repeat(3_000) + "b").render(10));
     }

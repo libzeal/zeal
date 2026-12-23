@@ -18,11 +18,11 @@ import io.github.libzeal.zeal.logic.format.text.layout.Table;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;
 
@@ -179,7 +179,7 @@ public final class RootCauses implements Block {
          * is the widest label and is always shown.
          */
         private static final int LABEL_WIDTH = TRACE_LABEL.length() + DIVIDER_TEXT.length();
-        private static final String TRACE_SEPARATOR = " -> ";
+        private static final Run TRACE_SEPARATOR = Run.separator(" -> ");
 
         private final String expression;
         private final Description expected;
@@ -325,40 +325,27 @@ public final class RootCauses implements Block {
 
         private Paragraph trace(final RootCausesConfiguration configuration, final int nameWidth) {
 
-            // The names are joined into a single text, rather than a run each,
-            // so that spaces at the start or end of a name are dropped along
-            // with those of the separator if a line breaks there
-            final List<String> names = new ArrayList<>();
-
             // Only abnormally long names are cut
-            for (final String name : shownTrace(configuration)) {
-                names.add(Run.truncated(name, nameWidth).text());
+            final Function<String, Run> toRun = name -> Run.truncated(name, nameWidth);
+
+            if (trace.size() <= configuration.maximumTraceNames()) {
+                return Paragraph.builder().addAll(trace, toRun, TRACE_SEPARATOR).build();
             }
 
             // The start of a long trace (where the evaluation began) and its
             // end (the root cause) are kept, and the names between them are
             // counted
-            final int hidden = trace.size() - names.size();
-
-            if (hidden > 0) {
-                names.add(names.size() / 2, Truncation.ELLIPSIS + " " + Truncation.caption(hidden));
-            }
-
-            return Paragraph.of(String.join(TRACE_SEPARATOR, names));
-        }
-
-        private List<String> shownTrace(final RootCausesConfiguration configuration) {
-
-            if (trace.size() <= configuration.maximumTraceNames()) {
-                return trace;
-            }
-
             final int perEnd = configuration.traceNamesPerEnd();
-            final List<String> shown = new ArrayList<>(trace.subList(0, perEnd));
+            final int endStart = trace.size() - perEnd;
+            final int hidden = endStart - perEnd;
 
-            shown.addAll(trace.subList(trace.size() - perEnd, trace.size()));
-
-            return shown;
+            return Paragraph.builder()
+                    .addAll(trace.subList(0, perEnd), toRun, TRACE_SEPARATOR)
+                    .add(TRACE_SEPARATOR)
+                    .add(Run.text(Truncation.ELLIPSIS + " " + Truncation.caption(hidden)))
+                    .add(TRACE_SEPARATOR)
+                    .addAll(trace.subList(endStart, trace.size()), toRun, TRACE_SEPARATOR)
+                    .build();
         }
 
         private static void addDiff(final Table table, final List<DiffPart> parts) {

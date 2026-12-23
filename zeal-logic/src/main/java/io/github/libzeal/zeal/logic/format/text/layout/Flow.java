@@ -175,9 +175,9 @@ final class Flow {
 
             // Runs that cannot break are split, still holding at least one
             // character
-            int end = lastBreak > start ? lastBreak : Math.max(start + 1, split(start, limit));
-
-            final int gapEnd = gapEnd(end);
+            final int position = lastBreak > start ? lastBreak : Math.max(start + 1, split(start, limit));
+            final int gapEnd = gapEnd(position);
+            int end = gapStart(position, start);
 
             if (isEnd(gapEnd)) {
 
@@ -328,15 +328,35 @@ final class Flow {
         return lastBreak;
     }
 
-    private int gapEnd(final int position) {
+    private int gapStart(final int position, final int lineStart) {
 
-        final int run = runs.runAt(position);
+        // The spaces before the break may belong to earlier runs. The line
+        // still holds at least one character.
+        int start = position;
 
-        if (!dropsSpaces(runs.run(run))) {
-            return position;
+        while (start - 1 > lineStart && text.charAt(start - 1) == ' ' && dropsSpaces(runs.run(runs.runAt(start - 1)))) {
+            start--;
         }
 
-        final int end = TextBreaks.spacesEnd(text, position, runs.end(run));
+        return start;
+    }
+
+    private int gapEnd(final int position) {
+
+        // The spaces after the break may continue into later runs
+        int end = position;
+        int run = runs.runAt(position);
+
+        while (run < runs.runCount() && dropsSpaces(runs.run(run))) {
+
+            end = TextBreaks.spacesEnd(text, end, runs.end(run));
+
+            if (end < runs.end(run)) {
+                break;
+            }
+
+            run++;
+        }
 
         require(end);
 
