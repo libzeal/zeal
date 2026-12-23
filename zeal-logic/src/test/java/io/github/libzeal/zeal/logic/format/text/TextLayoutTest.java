@@ -308,4 +308,25 @@ class TextLayoutTest {
     void givenHiddenEscapedCharacters_whenWrap_thenHiddenCountedAsOriginalCharacters() {
         assertEquals(new Wrapped(List.of("\\n..."), 9), TextLayout.wrap("\n".repeat(10), 5, 1));
     }
+
+    @Test
+    void givenSpaceBeforeAccent_whenWrap_thenSpaceKeptWithAccent() {
+        assertEquals(new Wrapped(List.of("abc", " \u0301def"), 0), TextLayout.wrap("abc  \u0301def", 5, 3));
+    }
+
+    @Test
+    void givenCharacterWiderThanLineFollowedBySpace_whenWrap_thenCharacterTakesWholeLine() {
+        assertEquals(
+                new Wrapped(List.of("e\u0301\u0301\u0301\u0301", " "), 0),
+                TextLayout.wrap("e\u0301\u0301\u0301\u0301 ", 4, 3)
+        );
+    }
+
+    @Test
+    void givenItemWithSpaceBeforeAccent_whenWrapItems_thenSpaceKeptWithAccent() {
+        assertEquals(
+                List.of("[Frodo", " \u0301Baggins,", "Sam]"),
+                TextLayout.wrapItems(List.of("Frodo  \u0301Baggins", "Sam"), "[", "]", 0, 10, 5).lines()
+        );
+    }
 }

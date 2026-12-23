@@ -120,4 +120,19 @@ class BracketDiffFormatterTest {
                 format("C:\\new", "C:\\old", 60, 5)
         );
     }
+
+    @Test
+    void givenSpaceBeforeAccent_whenFormat_thenRowsNotBrokenThere() {
+        assertEquals(
+                Lines.of(
+                        "Expected : \"Frodo",
+                        "Actual   : \"Frodo",
+                        "           and \u0301Sam",
+                        "           and \u0301Sam",
+                        "           [w]alk\"",
+                        "           [t]alk\""
+                ),
+                format("Frodo and \u0301Sam walk", "Frodo and \u0301Sam talk", 12, 5)
+        );
+    }
 }

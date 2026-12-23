@@ -160,7 +160,7 @@ public final class Cuts {
      *
      * @return The cursor.
      */
-    public static Cursor cursor(final String text, final int start) {
+    public static Cursor cursor(final CharSequence text, final int start) {
         return new Cursor(text, start);
     }
 
@@ -234,13 +234,13 @@ public final class Cuts {
      */
     public static final class Cursor {
 
-        private final String text;
+        private final CharSequence text;
         private final int start;
         private @Nullable BreakIterator characters;
         private int windowStart;
         private int windowEnd;
 
-        private Cursor(final String text, final int start) {
+        private Cursor(final CharSequence text, final int start) {
             this.text = text;
             this.start = start;
         }
@@ -299,7 +299,7 @@ public final class Cuts {
                 windowStart = continuesWindow(position) ? lastBoundaryInWindow() : knownSeparationBefore(position);
                 windowEnd = Math.min(text.length(), position + WINDOW_AHEAD);
                 characters = BreakIterator.getCharacterInstance();
-                characters.setText(text.substring(windowStart, windowEnd));
+                characters.setText(text.subSequence(windowStart, windowEnd).toString());
             }
 
             return characters.isBoundary(position - windowStart);

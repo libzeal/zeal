@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.describe;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.*;
+import io.github.libzeal.zeal.logic.util.Cuts;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -37,7 +38,9 @@ import java.util.List;
  *     text as it is, leaving how to show it (such as escaping a newline) to
  *     the formatter.</li>
  * </ol>
- * Changes never split a surrogate pair.
+ * Changes and the unchanged text left out around them never split a
+ * character as a reader sees it, such as a letter and its accent (see
+ * {@link Cuts}).
  * <p>
  * Characters are unchanged if they are identical or if they match according to
  * a {@link CharacterMatcher}. Each step tracks ranges of both strings, so each
@@ -81,11 +84,15 @@ final class StringDiffer {
     private final String expected;
     private final String actual;
     private final CharacterMatcher matcher;
+    private final Cuts.Cursor expectedCuts;
+    private final Cuts.Cursor actualCuts;
 
     private StringDiffer(final String expected, final String actual, final CharacterMatcher matcher) {
         this.expected = expected;
         this.actual = actual;
         this.matcher = matcher;
+        this.expectedCuts = Cuts.cursor(expected, 0);
+        this.actualCuts = Cuts.cursor(actual, 0);
     }
 
     /**
@@ -122,8 +129,10 @@ final class StringDiffer {
 
         List<Piece> pieces = compare(wholeExpected, wholeActual, prefix);
 
+        pieces = alignToCharacters(pieces);
         pieces = mergeCloseChanges(pieces);
         pieces = expandToWords(pieces);
+        pieces = alignToCharacters(pieces);
         pieces = mergeCloseChanges(pieces);
 
         if (isMostlyChanged(pieces)) {
@@ -416,6 +425,86 @@ final class StringDiffer {
 
     // ---- Readability rules --------------------------------------------------
 
+    /**
+     * Widens each change that starts or ends inside a character as a reader
+     * sees it (see {@link Cuts}), such as between a letter and its accent, to
+     * the whole character in both strings, taking the characters from the
+     * unchanged text next to it. Changes that come to touch are merged later
+     * (see {@link #mergeCloseChanges(List)}).
+     */
+    private List<Piece> alignToCharacters(final List<Piece> pieces) {
+
+        final List<Piece> aligned = new ArrayList<>(pieces);
+
+        for (int i = 0; i < aligned.size(); i++) {
+            if (aligned.get(i) instanceof Change change) {
+
+                final Common before = i > 0 && aligned.get(i - 1) instanceof Common common ? common : null;
+                final Common after = i + 1 < aligned.size() && aligned.get(i + 1) instanceof Common common
+                        ? common
+                        : null;
+                final int left = before == null ? 0 : charactersToCutBefore(before);
+                final int right = after == null ? 0 : charactersToCutAfter(after);
+
+                if (left > 0 || right > 0) {
+
+                    if (before != null) {
+                        aligned.set(i - 1, before.slice(0, before.length() - left));
+                    }
+
+                    if (after != null) {
+                        aligned.set(i + 1, after.slice(right, after.length()));
+                    }
+
+                    aligned.set(
+                            i,
+                            new Change(
+                                    change.expected().slice(-left, change.expected().length() + right),
+                                    change.actual().slice(-left, change.actual().length() + right)
+                            )
+                    );
+                }
+            }
+        }
+
+        return withoutEmptyPieces(aligned);
+    }
+
+    /**
+     * Obtains the number of characters at the end of the supplied unchanged
+     * text that must be left out for it to end where both strings can be cut.
+     */
+    private int charactersToCutBefore(final Common before) {
+
+        int count = 0;
+
+        while (count < before.length() && !isCut(before.expected().end() - count, before.actual().end() - count)) {
+            count++;
+        }
+
+        return count;
+    }
+
+    /**
+     * Obtains the number of characters at the start of the supplied unchanged
+     * text that must be left out for it to start where both strings can be
+     * cut.
+     */
+    private int charactersToCutAfter(final Common after) {
+
+        int count = 0;
+
+        while (count < after.length() && !isCut(after.expected().start() + count, after.actual().start() + count)) {
+            count++;
+        }
+
+        return count;
+    }
+
+    private boolean isCut(final int expectedPosition, final int actualPosition) {
+        return expectedCuts.isAllowed(expectedPosition) && actualCuts.isAllowed(actualPosition);
+    }
+
     private static List<Piece> mergeCloseChanges(final List<Piece> pieces) {
 
         final List<Piece> merged = new ArrayList<>();
@@ -424,7 +513,16 @@ final class StringDiffer {
 
             final int size = merged.size();
 
-            if (piece instanceof Change next && size >= 2
+            if (piece instanceof Change next && size >= 1 && merged.get(size - 1) instanceof Change previous) {
+                merged.set(
+                        size - 1,
+                        new Change(
+                                previous.expected().through(next.expected()),
+                                previous.actual().through(next.actual())
+                        )
+                );
+            }
+            else if (piece instanceof Change next && size >= 2
                     && merged.get(size - 1) instanceof Common gap
                     && gap.length() < MERGE_GAP
                     && merged.get(size - 2) instanceof Change previous) {
@@ -516,7 +614,17 @@ final class StringDiffer {
     }
 
     private static boolean isWordCharacter(final char character) {
-        return Character.isLetterOrDigit(character) || character == '_';
+
+        // Marks, such as accents, are part of the letters that they follow
+        return Character.isLetterOrDigit(character) || character == '_' || isMark(character);
+    }
+
+    private static boolean isMark(final char character) {
+        return switch (Character.getType(character)) {
+            case Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK,
+                 Character.ENCLOSING_MARK -> true;
+            default -> false;
+        };
     }
 
     private boolean isMostlyChanged(final List<Piece> pieces) {
@@ -561,7 +669,7 @@ final class StringDiffer {
 
     private void boundUnchanged(final List<Piece> bounded, final Common common) {
 
-        final int kept = headLength(expected, common.expected(), CaptureLimits.MAX_LENGTH);
+        final int kept = headLength(common, CaptureLimits.MAX_LENGTH);
 
         bounded.add(common.slice(0, kept));
 
@@ -584,10 +692,10 @@ final class StringDiffer {
 
         final int length = common.length();
         final int headEnd = followsChange
-                ? headLength(expected, common.expected(), CaptureLimits.Diff.CONTEXT)
+                ? headLength(common, CaptureLimits.Diff.CONTEXT)
                 : 0;
         final int tailStart = precedesChange
-                ? length - tailLength(expected, common.expected().slice(headEnd, length))
+                ? length - tailLength(common.slice(headEnd, length))
                 : length;
 
         if (tailStart - headEnd < CaptureLimits.Diff.MIN_OMITTED) {
@@ -610,8 +718,8 @@ final class StringDiffer {
 
         final Range expectedRange = change.expected();
         final Range actualRange = change.actual();
-        final int expectedKept = headLength(expected, expectedRange, CaptureLimits.MAX_LENGTH);
-        final int actualKept = headLength(actual, actualRange, CaptureLimits.MAX_LENGTH);
+        final int expectedKept = headLength(expectedCuts, expectedRange, CaptureLimits.MAX_LENGTH);
+        final int actualKept = headLength(actualCuts, actualRange, CaptureLimits.MAX_LENGTH);
 
         bounded.add(new Change(expectedRange.slice(0, expectedKept), actualRange.slice(0, actualKept)));
 
@@ -628,31 +736,63 @@ final class StringDiffer {
     }
 
     /**
-     * Obtains the length of the start of the supplied range that fits within
-     * the supplied maximum, without ending between the halves of a surrogate
-     * pair.
+     * Obtains the length of the start of the supplied unchanged text that fits
+     * within the supplied maximum, ending where both strings can be cut (see
+     * {@link Cuts}).
      */
-    private static int headLength(final String text, final Range range, final int maximum) {
+    private int headLength(final Common common, final int maximum) {
+
+        if (common.length() <= maximum) {
+            return common.length();
+        }
+
+        int kept = maximum;
+
+        while (kept > 0 && !isCut(common.expected().start() + kept, common.actual().start() + kept)) {
+            kept--;
+        }
+
+        return kept;
+    }
+
+    /**
+     * Obtains the length of the end of the supplied unchanged text that fits
+     * within the context (see {@link CaptureLimits.Diff#CONTEXT}), starting
+     * where both strings can be cut (see {@link Cuts}).
+     */
+    private int tailLength(final Common common) {
+
+        if (common.length() <= CaptureLimits.Diff.CONTEXT) {
+            return common.length();
+        }
+
+        int kept = CaptureLimits.Diff.CONTEXT;
+
+        while (kept > 0 && !isCut(common.expected().end() - kept, common.actual().end() - kept)) {
+            kept--;
+        }
+
+        return kept;
+    }
+
+    /**
+     * Obtains the length of the start of the supplied range of a string that
+     * fits within the supplied maximum, ending where the string can be cut (see
+     * {@link Cuts}).
+     */
+    private static int headLength(final Cuts.Cursor cuts, final Range range, final int maximum) {
 
         if (range.length() <= maximum) {
             return range.length();
         }
 
-        return Character.isHighSurrogate(text.charAt(range.start() + maximum - 1)) ? maximum - 1 : maximum;
-    }
+        int kept = maximum;
 
-    /**
-     * Obtains the length of the end of the supplied range that fits within the
-     * supplied maximum, without starting between the halves of a surrogate
-     * pair.
-     */
-    private static int tailLength(final String text, final Range range) {
-
-        if (range.length() <= CaptureLimits.Diff.CONTEXT) {
-            return range.length();
+        while (kept > 0 && !cuts.isAllowed(range.start() + kept)) {
+            kept--;
         }
 
-        return Character.isLowSurrogate(text.charAt(range.end() - CaptureLimits.Diff.CONTEXT)) ? CaptureLimits.Diff.CONTEXT - 1 : CaptureLimits.Diff.CONTEXT;
+        return kept;
     }
 
     // ---- Splitting ----------------------------------------------------------

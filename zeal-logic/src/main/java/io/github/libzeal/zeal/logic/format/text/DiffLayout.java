@@ -825,8 +825,9 @@ final class DiffLayout {
 
     /**
      * Breaks the supplied unchanged text into words and the spaces that both
-     * strings share. The characters of the texts line up, unless the texts
-     * differ in length, in which case they are kept as one piece.
+     * strings share, other than a space that joins with the character after it
+     * (such as a combining accent). The characters of the texts line up, unless
+     * the texts differ in length, in which case they are kept as one piece.
      *
      * @param expected
      *         The unchanged text of the expected string.
@@ -838,16 +839,22 @@ final class DiffLayout {
      */
     private static List<Piece> words(final String expected, final String actual) {
 
+        // A space that joins with the character after it, such as a combining
+        // accent, is part of that character, so rows do not break there
+
         if (expected.length() != actual.length()) {
             return List.of(Piece.unchanged(expected, actual));
         }
 
+        final Cuts.Cursor expectedCharacters = Cuts.cursor(expected, 0);
+        final Cuts.Cursor actualCharacters = Cuts.cursor(actual, 0);
         final List<Piece> words = new ArrayList<>();
         int start = 0;
 
         for (int i = 0; i < expected.length(); i++) {
 
-            if (expected.charAt(i) == ' ' && actual.charAt(i) == ' ') {
+            if (expected.charAt(i) == ' ' && actual.charAt(i) == ' '
+                    && expectedCharacters.isAllowed(i + 1) && actualCharacters.isAllowed(i + 1)) {
 
                 if (i > start) {
                     words.add(Piece.unchanged(expected.substring(start, i), actual.substring(start, i)));

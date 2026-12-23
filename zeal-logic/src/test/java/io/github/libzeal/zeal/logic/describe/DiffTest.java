@@ -9,6 +9,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Updated;
 import org.junit.jupiter.api.Test;
 
+import java.text.BreakIterator;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Random;
@@ -504,6 +505,83 @@ class DiffTest {
             assertEquals(actual, pair.actual().text());
             assertPairsWhole(pair.expected());
             assertPairsWhole(pair.actual());
+        }
+    }
+
+    @Test
+    void givenAccentAdded_whenBetween_thenWholeLetterMarked() {
+
+        final Diff.Pair pair = Diff.between("go cafe now", "go cafe\u0301 now");
+
+        assertEquals(List.of(new Same("go caf"), new Updated("e"), new Same(" now")), pair.expected().segments());
+        assertEquals(List.of(new Same("go caf"), new Updated("e\u0301"), new Same(" now")), pair.actual().segments());
+    }
+
+    @Test
+    void givenDifferentFlags_whenBetween_thenWholeFlagMarked() {
+
+        final String france = "\uD83C\uDDEB\uD83C\uDDF7";
+        final String finland = "\uD83C\uDDEB\uD83C\uDDEE";
+        final Diff.Pair pair = Diff.between("go " + france + " now", "go " + finland + " now");
+
+        assertEquals(List.of(new Same("go "), new Updated(france), new Same(" now")), pair.expected().segments());
+        assertEquals(List.of(new Same("go "), new Updated(finland), new Same(" now")), pair.actual().segments());
+    }
+
+    @Test
+    void givenMostOfWordWithAccentsChanged_whenBetween_thenWholeWordMarked() {
+
+        final Diff.Pair pair = Diff.between("the Eowyn rides", "the E\u0301owi\u0301n rides");
+
+        assertEquals(List.of(new Same("the "), new Updated("Eowyn"), new Same(" rides")), pair.expected().segments());
+        assertEquals(
+                List.of(new Same("the "), new Updated("E\u0301owi\u0301n"), new Same(" rides")),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenContextStartingInsideCharacter_whenBetween_thenWholeCharacterLeftOut() {
+
+        // The context before the change would start with the accent, so the
+        // accent is left out along with its letter
+        final String start = "a".repeat(30) + "e\u0301" + "b".repeat(19);
+        final Diff.Pair pair = Diff.between(start + "X", start + "Y");
+
+        assertEquals(List.of(new Omitted(32), new Same("b".repeat(19)), new Updated("X")), pair.expected().segments());
+    }
+
+    @Test
+    void givenRandomCharactersThatJoin_whenBetween_thenSegmentsNeverSplitCharacter() {
+
+        final String[] characters = {"e", "\u0301", "\uD83C\uDDEB", "\uD83C\uDDF7", "\uD83D\uDE00", "\u200D", "a", " "};
+        final Random random = new Random(7);
+
+        for (int i = 0; i < 20_000; i++) {
+
+            final String expected = randomText(random, characters);
+            final String actual = randomText(random, characters);
+            final Diff.Pair pair = Diff.between(expected, actual);
+
+            assertEquals(expected, pair.expected().text());
+            assertEquals(actual, pair.actual().text());
+            assertSegmentsOnCharacters(expected, pair.expected());
+            assertSegmentsOnCharacters(actual, pair.actual());
+        }
+    }
+
+    private static void assertSegmentsOnCharacters(final String text, final Diff diff) {
+
+        final BreakIterator characters = BreakIterator.getCharacterInstance();
+        int position = 0;
+
+        characters.setText(text);
+
+        for (final Segment segment : diff.segments()) {
+
+            position += segment instanceof Omitted omitted ? omitted.count() : segment.text().length();
+
+            assertTrue(characters.isBoundary(position), () -> text + " -> " + diff);
         }
     }
 

@@ -58,4 +58,24 @@ class TextBreaksTest {
         assertEquals("Sam", TextBreaks.cut("Sam\\nGamgee", 4));
         assertEquals("", TextBreaks.cut("\\u00A0", 5));
     }
+
+    @Test
+    void givenSpaceBeforeAccent_whenLastBreak_thenNotBrokenThere() {
+        assertEquals(-1, TextBreaks.lastBreak("ab \u0301cd", 0, 4));
+    }
+
+    @Test
+    void givenSemicolonBeforeAccent_whenLastBreak_thenNotBrokenThere() {
+        assertEquals(-1, TextBreaks.lastBreak("ab;\u0301cd", 0, 4));
+    }
+
+    @Test
+    void givenSpaceBeforeAccentAfterEarlierSpace_whenLastBreak_thenBrokenAtEarlierSpace() {
+        assertEquals(2, TextBreaks.lastBreak("ab cd \u0301ef", 0, 7));
+    }
+
+    @Test
+    void givenRunOfSpacesEndingBeforeAccent_whenSpacesEnd_thenSpaceBeforeAccentKept() {
+        assertEquals(1, TextBreaks.spacesEnd("  \u0301x", 0, 4));
+    }
 }

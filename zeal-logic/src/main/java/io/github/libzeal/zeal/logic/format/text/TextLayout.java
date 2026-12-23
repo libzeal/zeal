@@ -666,13 +666,7 @@ final class TextLayout {
             final int piece = pieceAt(position);
             final int pieceEnd = piece + 1 < joinedPieces ? pieceStarts[piece + 1] - 1 : joined.length();
 
-            int end = position;
-
-            while (end < pieceEnd && joined.charAt(end) == ' ') {
-                end++;
-            }
-
-            return end;
+            return TextBreaks.spacesEnd(joined, position, pieceEnd);
         }
 
         @Override

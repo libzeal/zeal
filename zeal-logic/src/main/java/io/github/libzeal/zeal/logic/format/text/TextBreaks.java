@@ -41,13 +41,22 @@ final class TextBreaks {
      */
     static int lastBreak(final String text, final int start, final int limit) {
 
+        // A space or semicolon that joins with the character after it, such as
+        // a combining accent, is part of that character, so the line does not
+        // break there
+        final Cuts.Cursor characters = Cuts.cursor(text, start);
         int space = lastIndexOf(text, ' ', limit, start);
 
-        while (space > start && isEllipsisAt(text, space + 1)) {
+        while (space > start && (isEllipsisAt(text, space + 1) || !characters.isAllowed(space + 1))) {
             space = lastIndexOf(text, ' ', space - 1, start);
         }
 
-        final int semicolon = lastIndexOf(text, ';', limit - 1, start - 1);
+        int semicolon = lastIndexOf(text, ';', limit - 1, start - 1);
+
+        while (semicolon >= start && !characters.isAllowed(semicolon + 1)) {
+            semicolon = lastIndexOf(text, ';', semicolon - 1, start - 1);
+        }
+
         int lastBreak = Math.max(space > start ? space : -1, semicolon >= start ? semicolon + 1 : -1);
 
         if (lastBreak <= start) {
@@ -171,11 +180,14 @@ final class TextBreaks {
      * @return The end of the run, which is the supplied position if there is no
      * space there.
      */
-    static int spacesEnd(final String text, final int position, final int end) {
+    static int spacesEnd(final CharSequence text, final int position, final int end) {
 
+        // A space that joins with the character after it, such as a combining
+        // accent, is part of that character, so it is kept
+        final Cuts.Cursor characters = Cuts.cursor(text, position);
         int spacesEnd = position;
 
-        while (spacesEnd < end && text.charAt(spacesEnd) == ' ') {
+        while (spacesEnd < end && text.charAt(spacesEnd) == ' ' && characters.isAllowed(spacesEnd + 1)) {
             spacesEnd++;
         }
 

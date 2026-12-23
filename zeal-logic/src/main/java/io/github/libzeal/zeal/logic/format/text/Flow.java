@@ -100,7 +100,12 @@ final class Flow {
             final int gapEnd = source.gapEnd(end);
 
             if (source.isEnd(gapEnd)) {
-                end = Math.clamp(gapEnd, end, limit);
+
+                // A unit that is wider than the line ends past the limit, in
+                // which case none of the gap after it fits
+                final int furthestEnd = Math.max(end, limit);
+
+                end = Math.clamp(gapEnd, end, furthestEnd);
                 result.add(start, end);
                 start = end;
             }
