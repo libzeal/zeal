@@ -73,8 +73,34 @@ final class Escaper {
             return text;
         }
 
-        final StringBuilder escaped = new StringBuilder(length + 8).append(text, 0, first);
+        final StringBuilder escaped = new StringBuilder(length + 8);
+
+        append(escaped, text, first);
+
+        return escaped.toString();
+    }
+
+    /**
+     * Escapes the supplied text, appending the escaped text to the supplied
+     * builder, rather than creating a string of it.
+     *
+     * @param escaped
+     *         The builder that the escaped text is appended to.
+     * @param text
+     *         The text to escape.
+     */
+    static void escape(final StringBuilder escaped, final String text) {
+        append(escaped, text, unescapedEnd(text, 0, text.length()));
+    }
+
+    private static void append(final StringBuilder escaped, final String text, final int first) {
+
+        // The text between the characters that are escaped is appended at
+        // once, rather than a character at a time
+        final int length = text.length();
         int position = first;
+
+        escaped.append(text, 0, first);
 
         while (position < length) {
 
@@ -82,14 +108,9 @@ final class Escaper {
 
             final int end = unescapedEnd(text, position + 1, length);
 
-            for (int i = position + 1; i < end; i++) {
-                escaped.append(text.charAt(i));
-            }
-
+            escaped.append(text, position + 1, end);
             position = end;
         }
-
-        return escaped.toString();
     }
 
     /**
@@ -178,23 +199,32 @@ final class Escaper {
     }
 
     /**
-     * Counts the characters of the supplied escaped text, up to the supplied
-     * end, as they were before the text was escaped. Each escape sequence
-     * counts as the single character that it stands for. For example, the
-     * escaped text {@code Sam\nGamgee} counts as 10 characters.
+     * Counts the characters of the supplied escaped text, between the supplied
+     * start and end, as they were before the text was escaped. Each escape
+     * sequence counts as the single character that it stands for. For example,
+     * the escaped text {@code Sam\nGamgee} counts as 10 characters (3 for
+     * {@code "Sam"}, 1 for {@code "\n"}, and 6 for {@code "Gamgee"}).
      *
      * @param escaped
      *         The escaped text.
+     * @param start
+     *         The position in the escaped text at which counting starts, which
+     *         must not be inside an escape sequence.
      * @param end
      *         The position in the escaped text at which counting stops, which
      *         must not be inside an escape sequence.
      *
      * @return The number of characters before the text was escaped.
      */
-    static int unescapedLength(final String escaped, final int end) {
+    static int unescapedLength(final String escaped, final int start, final int end) {
+
+        // Most text holds no escape sequence, which is found at once
+        if (escaped.indexOf('\\', start, end) < 0) {
+            return end - start;
+        }
 
         int count = 0;
-        int position = 0;
+        int position = start;
 
         while (position < end) {
             position += escaped.charAt(position) == '\\' ? sequenceLength(escaped, position) : 1;
@@ -328,7 +358,7 @@ final class Escaper {
      * {@link #escapedLength(String, int)} does, but returns where counting
      * stopped.
      */
-    private static int escapedEnd(final String text, final int limit) {
+    static int escapedEnd(final String text, final int limit) {
 
         // Only as many characters as are still needed are searched, but a
         // surrogate pair at the end of the search is still taken whole

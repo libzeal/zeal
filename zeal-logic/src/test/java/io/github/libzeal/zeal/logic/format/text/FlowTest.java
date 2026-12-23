@@ -5,140 +5,114 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlowTest {
 
     @Test
     void givenContentThatFits_whenLines_thenSingleLine() {
-        assertEquals(List.of("Not all"), lines("Not all", 10, 5));
+        assertEquals(List.of("Not all"), lines(10, 5, Run.text("Not all")));
     }
 
     @Test
     void givenContentWiderThanLine_whenLines_thenBrokenAtLastBreakThatFits() {
-        assertEquals(List.of("Not all", "those who", "wander"), lines("Not all those who wander", 9, 5));
+        assertEquals(List.of("Not all", "those who", "wander"), lines(9, 5, Run.text("Not all those who wander")));
     }
 
     @Test
     void givenGapAtBreak_whenLines_thenWholeGapDropped() {
-        assertEquals(List.of("Not", "all"), lines("Not   all", 5, 5));
+        assertEquals(List.of("Not", "all"), lines(5, 5, Run.text("Not   all")));
     }
 
     @Test
     void givenContentTooWideForLine_whenLines_thenSplit() {
-        assertEquals(List.of("Ring", "bear", "er"), lines("Ringbearer", 4, 5));
+        assertEquals(List.of("Ring", "bear", "er"), lines(4, 5, Run.text("Ringbearer")));
     }
 
     @Test
     void givenGapAtStartOfLine_whenLines_thenLineNotBrokenThere() {
-        assertEquals(List.of(" Sam"), lines(" Sam", 4, 5));
+        assertEquals(List.of(" Sam", "Gamg", "ee"), lines(4, 5, Run.text(" Sam Gamgee")));
     }
 
     @Test
     void givenGapAtEndThatDoesNotFit_whenLines_thenNextLineStartsWithRest() {
-        assertEquals(List.of("Sam ", " "), lines("Sam  ", 4, 5));
+        assertEquals(List.of("Sam ", " "), lines(4, 5, Run.text("Sam  ")));
     }
 
     @Test
-    void givenMoreLinesThanMaximum_whenLines_thenRemainingStartsAtGapBeforeIt() {
-
-        final Flow.Result result = Flow.lines(new Words("Frodo Sam Merry"), 5, 2);
-
-        assertEquals(List.of("Frodo", "Sam"), lines("Frodo Sam Merry", result));
-        assertEquals(9, result.remaining());
-    }
-
-    @Test
-    void givenWidthOfEachLine_whenLines_thenEachLineFitsItsWidth() {
-
-        final String text = "Not all those who wander";
-
-        assertEquals(
-                List.of("Not all", "those", "who", "wander"),
-                lines(text, Flow.lines(new Words(text), line -> line == 0 ? 9 : 6, 5))
-        );
+    void givenMoreLinesThanMaximum_whenLines_thenGapBeforeHiddenTextCounted() {
+        assertEquals(List.of("Frodo", "Sa...", "(+7 characters)"), lines(5, 2, Run.text("Frodo Sam Merry")));
     }
 
     @Test
     void givenNoWidth_whenLines_thenEveryLineShowsSomething() {
-        assertEquals(List.of("a", "b"), lines("ab", 0, 5));
+        assertEquals(List.of("a", "b"), lines(0, 5, Run.text("ab")));
     }
 
     @Test
-    void givenSplitThatPlacesNothing_whenLines_thenLineHoldsOnePosition() {
-
-        final Words source = new Words("Sam") {
-            @Override
-            public int split(final int start, final int limit) {
-                return start;
-            }
-        };
-
-        assertEquals(List.of("S", "a", "m"), lines("Sam", Flow.lines(source, 1, 5)));
+    void givenNoRuns_whenLines_thenSingleEmptyLine() {
+        assertEquals(List.of(""), lines(5, 5));
     }
 
     @Test
-    void givenContentWiderThanEveryLine_whenLines_thenEachLineHoldsOnePosition() {
+    void givenOrdinaryText_whenLines_thenRunsCollectedOnce() {
 
-        // Nothing fits within the width, such as a character that is wider than
-        // the line and cannot be split
-        final Words source = new Words("Sam ") {
-            @Override
-            public int fitEnd(final int start, final int width) {
-                return start;
-            }
-        };
+        final List<Long> reaches = new ArrayList<>();
+        final Run[] runs = {Run.text("Not all those who wander are lost ".repeat(100))};
 
-        assertEquals(List.of("S", "a", "m", " "), lines("Sam ", Flow.lines(source, 1, 5)));
+        Flow.lines(
+                reach -> {
+                    reaches.add(reach);
+                    return collect(reach, runs);
+                }, List.of(), 20, 3, "character", "characters"
+        );
+
+        assertEquals(1, reaches.size());
     }
 
-    private static List<String> lines(final String text, final int width, final int maximumLines) {
-        return lines(text, Flow.lines(new Words(text), width, maximumLines));
+    @Test
+    void givenGapLongerThanWhatIsCollected_whenLines_thenMoreCollected() {
+
+        final List<Long> reaches = new ArrayList<>();
+        final Run[] runs = {Run.text("Frodo" + " ".repeat(100) + "Sam")};
+        final Lines lines = Flow.lines(
+                reach -> {
+                    reaches.add(reach);
+                    return collect(reach, runs);
+                }, List.of(), 5, 2, "character", "characters"
+        );
+
+        assertEquals(Lines.of("Frodo", "Sam"), lines);
+        assertTrue(reaches.size() > 1, "Collected " + reaches.size() + " times");
     }
 
-    private static List<String> lines(final String text, final Flow.Result result) {
-
-        final List<String> lines = new ArrayList<>();
-
-        for (int i = 0; i < result.count(); i++) {
-            lines.add(text.substring(result.start(i), result.end(i)));
-        }
-
-        return lines;
+    @Test
+    void givenRunsPastReach_whenLines_thenCountedWithoutBeingShown() {
+        assertEquals(
+                List.of("Frodo...", "(+33 characters)"),
+                lines(8, 1, Run.text("Frodo Baggins"), Run.text(" of the Shire"), Run.text(" and"), Run.text(" Bag End"))
+        );
     }
 
-    // Characters that break at runs of spaces and are split at the width
-    private static class Words implements Flow.Source {
+    private static List<String> lines(final int width, final int maximumLines, final Run... runs) {
+        return Flow.lines(reach -> collect(reach, runs), List.of(), width, maximumLines, "character", "characters")
+                .asList();
+    }
 
-        private final String text;
+    private static RunText collect(final long reach, final Run... runs) {
 
-        private Words(final String text) {
-            this.text = text;
+        final RunText.Builder text = RunText.builder(reach, runs.length);
+        int index = 0;
+
+        while (index < runs.length && !text.isFull()) {
+            text.add(runs[index++]);
         }
 
-        @Override
-        public boolean isEnd(final int position) {
-            return position >= text.length();
+        for (; index < runs.length; index++) {
+            text.skip(runs[index].count());
         }
 
-        @Override
-        public int fitEnd(final int start, final int width) {
-            return Math.min(text.length(), start + width);
-        }
-
-        @Override
-        public int lastBreak(final int start, final int limit) {
-            return TextBreaks.lastBreak(text, start, limit);
-        }
-
-        @Override
-        public int gapEnd(final int position) {
-            return TextBreaks.spacesEnd(text, position, text.length());
-        }
-
-        @Override
-        public int split(final int start, final int limit) {
-            return limit;
-        }
+        return text.build();
     }
 }

@@ -1,0 +1,151 @@
+package io.github.libzeal.zeal.logic.format.text;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class RunTest {
+
+    @Test
+    void givenText_whenText_thenFlowingRunDroppingSpacesCountingCharacters() {
+        assertEquals(new FlowingRun("Frodo", false, 5), Run.text("Frodo"));
+    }
+
+    @Test
+    void givenText_whenExact_thenFlowingRunKeepingSpacesCountingCharacters() {
+        assertEquals(new FlowingRun("Frodo", true, 5), Run.exact("Frodo"));
+    }
+
+    @Test
+    void givenText_whenWhole_thenWholeRunKeepingSpacesCountingCharacters() {
+        assertEquals(new WholeRun("Frodo", true, 5), Run.whole("Frodo"));
+    }
+
+    @Test
+    void givenText_whenItem_thenWholeRunDroppingSpacesCountingOne() {
+        assertEquals(new WholeRun("Frodo", false, 1), Run.item("Frodo"));
+    }
+
+    @Test
+    void givenText_whenSeparator_thenFlowingRunCountingNothing() {
+        assertEquals(new FlowingRun(", ", false, 0), Run.separator(", "));
+    }
+
+    @Test
+    void givenText_whenDecoration_thenFixedRunCountingNothing() {
+        assertEquals(new FixedRun("{+", 0, false), Run.decoration("{+"));
+    }
+
+    @Test
+    void givenCount_whenOmitted_thenEllipsisAlwaysCounted() {
+        assertEquals(new FixedRun("...", 240, true), Run.omitted(240));
+    }
+
+    @Test
+    void givenCount_whenElided_thenEllipsisCountedOnlyIfHidden() {
+        assertEquals(new FixedRun("...", 240, false), Run.elided(240));
+    }
+
+    @Test
+    void givenNegativeCount_whenCreated_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new FlowingRun("a", false, -1));
+        assertThrows(IllegalArgumentException.class, () -> new WholeRun("a", false, -1));
+        assertThrows(IllegalArgumentException.class, () -> Run.omitted(-1));
+    }
+
+    @Test
+    void givenCharacterThatIsEscaped_whenDecoration_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> Run.decoration("a\nb"));
+        assertThrows(IllegalArgumentException.class, () -> Run.decoration("\u001B[31m"));
+        assertThrows(IllegalArgumentException.class, () -> Run.decoration("\\"));
+    }
+
+    @Test
+    void givenEscapeSequence_whenDecoration_thenShownAsGiven() {
+        assertEquals("\\n", Paragraph.of(Run.decoration("\\n")).render(10).toString());
+    }
+
+    @Test
+    void givenNullText_whenCreated_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new FlowingRun(null, false, 0));
+        assertThrows(NullPointerException.class, () -> new WholeRun(null, false, 0));
+        assertThrows(NullPointerException.class, () -> new FixedRun(null, 0, false));
+    }
+
+    // ------------------------------------------------------------------------
+    // Documented examples
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenTextExample_whenRender_thenSpacesDroppedAtBreak() {
+        assertEquals(
+                Lines.of("Not all those who", "wander are lost"),
+                Paragraph.of(Run.text("Not all those who wander are lost")).render(20)
+        );
+    }
+
+    @Test
+    void givenExactExample_whenRender_thenSpacesStartNextLine() {
+        assertEquals(
+                Lines.of("Not all those who", "  wander"),
+                Paragraph.of(Run.exact("Not all those who  wander")).render(20)
+        );
+    }
+
+    @Test
+    void givenWholeExample_whenRender_thenMovedToNextLineWhole() {
+        assertEquals(
+                Lines.of("Bilbo met", "Gollum under the"),
+                Paragraph.of(Run.text("Bilbo met "), Run.whole("Gollum under the")).render(20)
+        );
+    }
+
+    @Test
+    void givenItemExample_whenRender_thenHiddenItemsCounted() {
+        assertEquals(
+                Lines.of("[Frodo, ...]", "(+3 more)"),
+                Paragraph.builder()
+                        .add(Run.decoration("["))
+                        .addAll(List.of("Frodo", "Sam", "Merry", "Pippin"), Run::item, Run.separator(", "))
+                        .closing(Run.decoration("]"))
+                        .counting("more")
+                        .build()
+                        .maximumLines(1)
+                        .render(12)
+        );
+    }
+
+    @Test
+    void givenSeparatorExample_whenRender_thenItemsSeparated() {
+        assertEquals(
+                Lines.of("Frodo, Sam"),
+                Paragraph.of(Run.item("Frodo"), Run.separator(", "), Run.item("Sam")).render(20)
+        );
+    }
+
+    @Test
+    void givenDecorationExamples_whenRender_thenShownAsGiven() {
+        assertEquals(
+                Lines.of("{+Samwise+}"),
+                Paragraph.of(Run.decoration("{+"), Run.whole("Samwise"), Run.decoration("+}")).render(20)
+        );
+    }
+
+    @Test
+    void givenOmittedExample_whenRender_thenOmittedCounted() {
+        assertEquals(
+                Lines.of("Not all those who...", "(+240 characters)"),
+                Paragraph.of(Run.text("Not all those who"), Run.omitted(240)).render(40)
+        );
+    }
+
+    @Test
+    void givenElidedExample_whenRender_thenElidedNotCounted() {
+        assertEquals(
+                Lines.of("...the old that is strong"),
+                Paragraph.of(Run.elided(240), Run.exact("the old that is strong")).render(40)
+        );
+    }
+}

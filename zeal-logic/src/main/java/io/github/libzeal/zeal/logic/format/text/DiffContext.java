@@ -8,6 +8,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import io.github.libzeal.zeal.logic.util.Cuts;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -92,10 +93,16 @@ final class DiffContext {
     }
 
     /**
-     * Obtains the marked texts of the supplied pair of diffs, cut as
+     * Obtains the runs of the supplied pair of diffs, cut as
      * {@link #texts(Description, Description)} cuts them, but with the supplied
-     * context, and with each stretch that holds a change enclosed in the
-     * markers of the supplied builder of each string.
+     * context, with each stretch that holds a change enclosed in the supplied
+     * markers, and with each string enclosed in the supplied quote.
+     * <p>
+     * Unchanged text is exact (see {@link Run#exact(String)}), changes are kept
+     * whole (see {@link Run#whole(String)}), and unchanged text that is left
+     * out is an ellipsis (see {@link Run#elided(int)}). Runs are made only up
+     * to the supplied reach, since text past it is never shown, so the text
+     * past it is counted by a single ellipsis that is never shown.
      *
      * @param expected
      *         The expected diff.
@@ -104,27 +111,36 @@ final class DiffContext {
      * @param context
      *         The number of unchanged characters shown on each side of a
      *         change.
-     * @param expectedText
-     *         The builder of the marked text of the expected diff.
-     * @param actualText
-     *         The builder of the marked text of the actual diff.
+     * @param removed
+     *         The markers of a change in the expected diff.
+     * @param added
+     *         The markers of a change in the actual diff.
+     * @param quote
+     *         The quote before and after each string.
+     * @param reach
+     *         The number of characters of each string, including its markers,
+     *         past which no text is shown.
      *
-     * @return The marked texts of the expected and actual diffs.
+     * @return The runs of the expected and actual diffs.
      */
-    static MarkedTexts marked(
+    static MarkedRuns marked(
             final Diff expected,
             final Diff actual,
             final int context,
-            final MarkedText.Builder expectedText,
-            final MarkedText.Builder actualText
+            final Markers removed,
+            final Markers added,
+            final String quote,
+            final int reach
     ) {
 
         final boolean[] changed = changedStretches(expected, actual);
+        final RunsOutput expectedRuns = new RunsOutput(removed, quote, reach);
+        final RunsOutput actualRuns = new RunsOutput(added, quote, reach);
 
-        write(expected, changed, context, expectedText);
-        write(actual, changed, context, actualText);
+        write(expected, changed, context, expectedRuns);
+        write(actual, changed, context, actualRuns);
 
-        return new MarkedTexts(expectedText.build(), actualText.build());
+        return new MarkedRuns(expectedRuns.runs(), actualRuns.runs());
     }
 
     private static @Nullable Diff diffOf(final Description description) {
@@ -163,14 +179,14 @@ final class DiffContext {
     }
 
     /**
-     * The marked texts of a pair of diffs.
+     * The runs of a pair of diffs, with their changes marked.
      *
      * @param expected
-     *         The marked text of the expected diff.
+     *         The runs of the expected diff.
      * @param actual
-     *         The marked text of the actual diff.
+     *         The runs of the actual diff.
      */
-    record MarkedTexts(MarkedText expected, MarkedText actual) {
+    record MarkedRuns(List<Run> expected, List<Run> actual) {
     }
 
     /**
@@ -377,7 +393,7 @@ final class DiffContext {
     /**
      * Where the text of a diff is written to.
      */
-    interface Output {
+    private interface Output {
 
         /**
          * Writes part of the supplied text.
@@ -446,6 +462,99 @@ final class DiffContext {
         @Override
         public String toString() {
             return text.toString();
+        }
+    }
+
+    private static final class RunsOutput implements Output {
+
+        private final Markers markers;
+        private final Run open;
+        private final Run close;
+        private final Run quote;
+        private final int reach;
+        private final List<Run> runs = new ArrayList<>(32);
+        private int length = 0;
+        private boolean isOpen = false;
+        private boolean isCut = false;
+        private int charactersCut = 0;
+
+        private RunsOutput(final Markers markers, final String quote, final int reach) {
+            this.markers = markers;
+            this.open = Run.decoration(markers.open());
+            this.close = Run.decoration(markers.close());
+            this.quote = Run.decoration(quote);
+            this.reach = reach;
+            add(this.quote, quote.length());
+        }
+
+        @Override
+        public void text(final String text, final int start, final int end) {
+
+            if (isCut) {
+                charactersCut = Counts.sum(charactersCut, end - start);
+                return;
+            }
+
+            // Each character is shown as at least one character, so no more
+            // characters than the room left are needed to reach the reach
+            final int room = Math.max(0, reach - length);
+            final int shownEnd = end - start <= room ? end : Cuts.atOrBefore(text, start, start + room);
+
+            if (shownEnd > start) {
+                final String part = start == 0 && shownEnd == text.length() ? text : text.substring(start, shownEnd);
+                add(isOpen ? Run.whole(part) : Run.exact(part), part.length());
+            }
+
+            if (shownEnd < end) {
+                isCut = true;
+                charactersCut = Counts.sum(charactersCut, end - shownEnd);
+            }
+        }
+
+        @Override
+        public void omitted(final int count, final boolean isShown) {
+
+            if (isCut) {
+                charactersCut = Counts.sum(charactersCut, count);
+            }
+            else if (isShown) {
+                add(Run.elided(count), TextLayout.ELLIPSIS.length());
+            }
+            else {
+                // The characters are left out next to the last ellipsis, which
+                // stands for them as well
+                runs.set(runs.size() - 1, Run.elided(Counts.sum(runs.getLast().count(), count)));
+            }
+        }
+
+        @Override
+        public boolean open() {
+
+            if (!isCut) {
+                add(open, markers.open().length());
+                isOpen = true;
+            }
+
+            return true;
+        }
+
+        @Override
+        public void close() {
+
+            if (!isCut) {
+                add(close, markers.close().length());
+                isOpen = false;
+            }
+        }
+
+        private void add(final Run run, final int textLength) {
+            runs.add(run);
+            length = Counts.sum(length, textLength);
+        }
+
+        private List<Run> runs() {
+            runs.add(isCut ? Run.elided(charactersCut) : quote);
+            return runs;
         }
     }
 }

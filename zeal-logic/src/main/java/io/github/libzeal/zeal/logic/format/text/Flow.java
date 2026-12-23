@@ -1,245 +1,491 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.Lines.EscapedLinedBuilder;
+
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.function.IntUnaryOperator;
+import java.util.List;
+import java.util.function.LongFunction;
 
 /**
- * Places content onto lines of a maximum width, filling each line before
- * starting the next. The content is described by a {@link Source}, by positions
- * within it, so that the flow creates no objects for the pieces of the
- * content.
+ * Places the text of runs onto lines of a maximum width, filling each line
+ * before starting the next (see {@link Run}). If the text needs more than the
+ * maximum number of lines, the last line ends with an ellipsis, followed by the
+ * closing runs, and a caption counts what was not shown.
  * <p>
  * A line breaks at the last place where it can break that still fits within the
- * width. At a break, the gap there (such as a run of spaces) is dropped, since
- * the end of the line stands in for it. Content that cannot break and is too
- * wide for a line by itself is split by the source.
+ * width. Runs that cannot break and are too wide for a line by themselves are
+ * split.
  * <p>
- * Every position of the content is either on a line, in a gap dropped between
- * two lines, or hidden after the last line:
+ * A <em>gap</em> is the spaces at a break, which are dropped, since the end of
+ * the line stands in for them. There is no gap if the break has no spaces, or
+ * if its run keeps them (see {@link Run#exact(String)}), in which case they
+ * start the next line.
+ * <p>
+ * Every position of the text is either on a line, in a gap dropped between two
+ * lines, or hidden after the last line:
  * <ul>
- *     <li>The gap after the last allowed line is hidden, like the content that
+ *     <li>The gap after the last allowed line is hidden, like the text that
  *     follows it.</li>
- *     <li>A gap that ends the content is kept, since no line follows it: the
- *     part that fits stays on the line, and the rest starts the next
- *     line.</li>
+ *     <li>A gap that ends the text is kept, since no line follows it: the part
+ *     that fits stays on the line, and the rest starts the next line.</li>
  * </ul>
  *
  * @author Justin Albano
  */
 final class Flow {
 
-    private Flow() {
+    private static final String ELLIPSIS = TextLayout.ELLIPSIS;
+    private static final long MOST_REACHED = Integer.MAX_VALUE / 2;
+
+    private final RunText runs;
+    private final String text;
+    private final int width;
+    private int[] starts;
+    private int[] ends;
+    private int lineCount = 0;
+    private int remaining = 0;
+    private boolean isCut = false;
+    private boolean isOverrun = false;
+
+    private Flow(final RunText runs, final int width, final int maximumLines) {
+
+        this.runs = runs;
+        this.text = runs.text();
+        this.width = width;
+        this.starts = new int[Math.clamp(maximumLines, 1, 8)];
+        this.ends = new int[starts.length];
+
+        flow(maximumLines);
     }
 
     /**
-     * Places the content of the supplied source onto lines.
+     * Places the text of runs onto lines.
      *
-     * @param source
-     *         The source of the content.
+     * @param collect
+     *         The function that collects the text of the runs, given the
+     *         position past which no more text is needed.
+     * @param closing
+     *         The runs at the end of the runs that are shown even if the text
+     *         is cut short.
      * @param width
      *         The maximum width of each line. A width less than 1 is treated as
      *         1.
      * @param maximumLines
-     *         The maximum number of lines.
+     *         The maximum number of lines, not counting the caption. A maximum
+     *         less than 1 is treated as 1.
+     * @param unit
+     *         The unit that the caption counts, if it counts one.
+     * @param units
+     *         The unit that the caption counts, if it counts more than one.
      *
-     * @return The lines.
+     * @return The lines. Runs without text are placed onto a single, empty
+     * line.
      */
-    static Result lines(final Source source, final int width, final int maximumLines) {
-        return lines(source, line -> width, maximumLines);
+    static Lines lines(
+            final LongFunction<RunText> collect,
+            final List<Run> closing,
+            final int width,
+            final int maximumLines,
+            final String unit,
+            final String units
+    ) {
+
+        final int lineWidth = Math.max(1, width);
+        final int lines = Math.max(1, maximumLines);
+
+        // A line holds at most a character more than its width, before the
+        // gap after it, and is searched up to an ellipsis and a character past
+        // its end, so the text up to a line past the last is enough, unless
+        // the gaps or characters are very long
+        long reach = Math.min(MOST_REACHED, (lines + 1L) * (lineWidth + 1L) + ELLIPSIS.length() + 2);
+
+        while (true) {
+
+            final RunText runs = collect.apply(reach);
+
+            // Text that fits on a single line is shown as it is
+            if (runs.isComplete() && runs.length() <= lineWidth) {
+                return withCaption(List.of(runs.text()), runs.hiddenFrom(runs.length()), unit, units);
+            }
+
+            final Flow flow = new Flow(runs, lineWidth, lines);
+
+            if (!flow.isOverrun || reach == MOST_REACHED) {
+                return flow.render(closing, unit, units);
+            }
+
+            reach = Math.min(MOST_REACHED, 2 * reach);
+        }
     }
 
-    /**
-     * Places the content of the supplied source onto lines, each with its own
-     * maximum width, such as a last line that leaves room for an ellipsis.
-     *
-     * @param source
-     *         The source of the content.
-     * @param widthOfLine
-     *         The maximum width of each line, given the index of the line. A
-     *         width less than 1 is treated as 1.
-     * @param maximumLines
-     *         The maximum number of lines.
-     *
-     * @return The lines.
-     */
-    static Result lines(final Source source, final IntUnaryOperator widthOfLine, final int maximumLines) {
+    private static Lines withCaption(
+            final List<String> lines,
+            final int hidden,
+            final String unit,
+            final String units
+    ) {
 
-        final Result result = new Result(Math.clamp(maximumLines, 0, 8));
+        // The lines were escaped when the runs were collected, and the caption
+        // only holds a count and a label, so both are trusted as escaped
+        final EscapedLinedBuilder builder = Lines.builder(lines.size() + 1);
+
+        for (final String line : lines) {
+            builder.add(Escaped.trusted(line));
+        }
+
+        if (hidden > 0) {
+            builder.add(Escaped.trusted(TextLayout.caption(hidden, unit, units)));
+        }
+
+        return builder.build();
+    }
+
+    private static boolean isSeparator(final Run run) {
+        return run instanceof final FlowingRun flowing && flowing.count() == 0;
+    }
+
+    private static boolean dropsSpaces(final Run run) {
+        return switch (run) {
+            case final FlowingRun flowing -> !flowing.keepsSpaces();
+            case final WholeRun whole -> !whole.keepsSpaces();
+            case final FixedRun ignored -> false;
+        };
+    }
+
+    private void flow(final int maximumLines) {
+
         int start = 0;
 
-        while (!source.isEnd(start) && result.count < maximumLines) {
+        while (!isEnd(start) && lineCount < maximumLines) {
 
-            // Every line holds at least one unit of the content, even if that
-            // unit is wider than the line
-            final int width = Math.max(1, widthOfLine.applyAsInt(result.count));
-            final int fitEnd = source.fitEnd(start, width);
-            final int limit = Math.max(start + 1, fitEnd);
+            // Every line holds at least one character, even if that character
+            // is wider than the line
+            final int limit = Math.max(start + 1, fitEnd(start));
 
-            // The rest of the content fits on the line
-            if (source.isEnd(limit)) {
-                result.add(start, limit);
+            // The rest of the text fits on the line
+            if (isEnd(limit)) {
+                add(start, limit);
                 start = limit;
                 break;
             }
 
-            final int lastBreak = source.lastBreak(start, limit);
-            int end;
+            final int lastBreak = lastBreak(start, limit, FlowingRun.class);
 
-            if (lastBreak > start) {
-                end = lastBreak;
-            }
-            else {
+            // Runs that cannot break are split, still holding at least one
+            // character
+            int end = lastBreak > start ? lastBreak : Math.max(start + 1, split(start, limit));
 
-                // Content that cannot break is split, still holding at least
-                // one unit
-                final int splitEnd = source.split(start, limit);
+            final int gapEnd = gapEnd(end);
 
-                end = Math.max(start + 1, splitEnd);
-            }
+            if (isEnd(gapEnd)) {
 
-            final int gapEnd = source.gapEnd(end);
-
-            if (source.isEnd(gapEnd)) {
-
-                // A unit that is wider than the line ends past the limit, in
-                // which case none of the gap after it fits
+                // A character that is wider than the line ends past the limit,
+                // in which case none of the gap after it fits
                 final int furthestEnd = Math.max(end, limit);
 
                 end = Math.clamp(gapEnd, end, furthestEnd);
-                result.add(start, end);
+                add(start, end);
                 start = end;
             }
             else {
-                result.add(start, end);
-                start = result.count < maximumLines ? gapEnd : end;
+                add(start, end);
+                start = lineCount < maximumLines ? gapEnd : end;
             }
         }
 
-        result.remaining = start;
-
-        return result;
+        remaining = start;
+        isCut = !isEnd(start);
     }
 
-    /**
-     * Content to place onto lines, described by positions within it, from 0 to
-     * the end of the content. Each source decides what a position is, such as a
-     * character of text or a piece of a diff, and what fits within a width.
-     */
-    interface Source {
+    private void add(final int start, final int end) {
 
-        /**
-         * Checks if the supplied position is the end of the content.
-         *
-         * @param position
-         *         The position, which is never past the end.
-         *
-         * @return True if the position is the end of the content; false
-         * otherwise.
-         */
-        boolean isEnd(int position);
-
-        /**
-         * Finds the furthest position at which a line that starts at the
-         * supplied position can end within the supplied width.
-         *
-         * @param start
-         *         The start of the line.
-         * @param width
-         *         The maximum width of the line.
-         *
-         * @return The furthest end of the line, which is the end of the content
-         * if the rest of the content fits.
-         */
-        int fitEnd(int start, int width);
-
-        /**
-         * Finds the last position, after the supplied start and no later than
-         * the supplied limit, at which a line can break. A line breaks before
-         * the gap at the position, if there is one.
-         *
-         * @param start
-         *         The start of the line.
-         * @param limit
-         *         The furthest end of the line (see
-         *         {@link #fitEnd(int, int)}).
-         *
-         * @return The position of the break, or -1 if the line cannot break
-         * between the supplied positions.
-         */
-        int lastBreak(int start, int limit);
-
-        /**
-         * Finds the end of the gap at the supplied position, which is dropped
-         * if a line breaks there, such as a run of spaces.
-         *
-         * @param position
-         *         The position of a break or a split.
-         *
-         * @return The end of the gap, which is the supplied position if there
-         * is no gap.
-         */
-        int gapEnd(int position);
-
-        /**
-         * Splits content that cannot break and is too wide for a line by
-         * itself.
-         *
-         * @param start
-         *         The start of the line.
-         * @param limit
-         *         The furthest end of the line (see
-         *         {@link #fitEnd(int, int)}).
-         *
-         * @return The end of the line, which should be after the supplied start
-         * and no later than the supplied limit, unless nothing fits.
-         */
-        int split(int start, int limit);
-    }
-
-    /**
-     * The lines that content was placed onto, by their start and end positions,
-     * along with the position at which the hidden content starts.
-     */
-    static final class Result {
-
-        private int[] starts;
-        private int[] ends;
-        private int count = 0;
-        private int remaining = 0;
-
-        private Result(final int capacity) {
-            this.starts = new int[Math.max(1, capacity)];
-            this.ends = new int[Math.max(1, capacity)];
+        if (lineCount == starts.length) {
+            starts = Arrays.copyOf(starts, 2 * lineCount);
+            ends = Arrays.copyOf(ends, 2 * lineCount);
         }
 
-        private void add(final int start, final int end) {
+        starts[lineCount] = start;
+        ends[lineCount] = end;
+        lineCount++;
+    }
 
-            if (count == starts.length) {
-                starts = Arrays.copyOf(starts, 2 * count);
-                ends = Arrays.copyOf(ends, 2 * count);
+    private Lines render(final List<Run> closing, final String unit, final String units) {
+
+        final List<String> lines = new ArrayList<>(Math.max(1, lineCount));
+
+        for (int i = 0; i < lineCount; i++) {
+            lines.add(text.substring(starts[i], ends[i]));
+        }
+
+        if (!isCut) {
+            return withCaption(lines, runs.hiddenFrom(remaining), unit, units);
+        }
+
+        // Text remains, so the maximum number of lines was reached, which is
+        // at least one
+        final int last = lineCount - 1;
+        final int lineStart = starts[last];
+        final Ending ending = Ending.of(closing);
+        final int cutEnd = cutEnd(lineStart, ends[last], width - ending.width());
+        final int shownEnd = beforeClosing(cutEnd, closing.size());
+
+        lines.set(last, text.substring(lineStart, shownEnd) + ending.text());
+
+        // Nothing of the last line is shown if not even a character fits
+        // before the ending, in which case the gap before it is not shown
+        // either. The closing runs are shown in the ending, so they are not
+        // counted.
+        final int countedFrom = shownEnd == lineStart && last > 0 ? ends[last - 1] : shownEnd;
+        final int hidden = Math.max(0, runs.hiddenFrom(countedFrom) - ending.uncounted());
+
+        return withCaption(lines, hidden, unit, units);
+    }
+
+    private boolean isEnd(final int position) {
+
+        if (position < text.length()) {
+            return false;
+        }
+
+        require(position);
+
+        return true;
+    }
+
+    private void require(final long position) {
+
+        // The text past the collected runs is not known, so a line that
+        // depends on it is placed again once more of the runs are collected
+        if (position >= text.length() && !runs.isComplete()) {
+            isOverrun = true;
+        }
+    }
+
+    private int fitEnd(final int start) {
+
+        final long target = (long) start + width;
+
+        if (target >= text.length()) {
+            return text.length();
+        }
+
+        final int run = runs.runAt((int) target);
+
+        if (!(runs.run(run) instanceof FixedRun)) {
+            return (int) target;
+        }
+
+        // A decoration is never split, so the line ends before it, unless it
+        // is the first thing on the line
+        final int runStart = runs.start(run);
+
+        return runStart > start ? runStart : runs.end(run);
+    }
+
+    private int lastBreak(final int start, final int limit, final Class<? extends Run> kind) {
+
+        require(limit + ELLIPSIS.length() + 1L);
+
+        // Spaces kept at the start of a line are not a break, since breaking
+        // there would leave a line of only spaces
+        final int floor = TextBreaks.spacesEnd(text, start, Math.min(limit, text.length()));
+
+        for (int run = runs.runAt(Math.min(limit, text.length() - 1)); run >= 0 && runs.end(run) > floor; run--) {
+
+            if (kind.isInstance(runs.run(run))) {
+
+                final int lastBreak = lastBreakOf(run, floor, limit);
+
+                if (lastBreak > floor) {
+                    return lastBreak;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    private int lastBreakOf(final int run, final int floor, final int limit) {
+
+        // A space at the start of the run is found by searching from just
+        // before it, but a semicolon there belongs to the run before it
+        final int runStart = runs.start(run);
+        final int low = Math.max(floor, runStart - 1);
+        final int high = Math.min(limit, runs.end(run) - 1);
+
+        if (high <= low) {
+            return -1;
+        }
+
+        final int lastBreak = TextBreaks.lastBreak(text, low, high);
+
+        if (lastBreak == runStart && text.charAt(runStart) != ' ') {
+            return high > runStart ? TextBreaks.lastBreak(text, runStart, high) : -1;
+        }
+
+        return lastBreak;
+    }
+
+    private int gapEnd(final int position) {
+
+        final int run = runs.runAt(position);
+
+        if (!dropsSpaces(runs.run(run))) {
+            return position;
+        }
+
+        final int end = TextBreaks.spacesEnd(text, position, runs.end(run));
+
+        require(end);
+
+        return end;
+    }
+
+    private int split(final int start, final int limit) {
+
+        // Runs that do not fit on a line by themselves break at the spaces of
+        // their whole runs, if they have any
+        final int lastBreak = lastBreak(start, limit, WholeRun.class);
+
+        if (lastBreak > start) {
+            return lastBreak;
+        }
+
+        final int run = runs.runAt(limit - 1);
+
+        if (runs.run(run) instanceof FixedRun) {
+            return runs.end(run);
+        }
+
+        final int lineStart = Math.max(start, runs.start(run));
+        final int end = TextBreaks.lineEnd(text, lineStart, limit);
+
+        require(end);
+
+        // A character that is wider than the rest of the line starts the next
+        // line, if anything comes before it on the line
+        if (end > limit && runs.start(run) > start) {
+            return runs.start(run);
+        }
+
+        if (end >= runs.end(run)) {
+            return keptWithDecorations(run, lineStart);
+        }
+
+        return end;
+    }
+
+    private int keptWithDecorations(final int run, final int lineStart) {
+
+        // A line split at the end of a run is moved back so that the
+        // decorations right after the run, such as a closing quote, are kept
+        // with its text rather than starting the next line by themselves
+        long decorations = 0;
+        int next = run + 1;
+
+        while (next < runs.runCount() && runs.run(next) instanceof final FixedRun fixed) {
+            decorations += fixed.text().length();
+            next++;
+        }
+
+        if (next == runs.runCount()) {
+            require(text.length());
+        }
+
+        final int end = runs.end(run);
+
+        if (decorations == 0 || end - decorations <= lineStart) {
+            return end;
+        }
+
+        final int keptEnd = TextBreaks.cutEnd(text, lineStart, (int) (end - decorations));
+
+        return keptEnd > lineStart ? keptEnd : end;
+    }
+
+    private int cutEnd(final int lineStart, final int lineEnd, final int width) {
+
+        // A line cut short at a separator shows the separator whole, or the
+        // last separator before it that fits
+        final long target = (long) lineStart + width;
+
+        for (int run = runs.runAt(lineEnd); run >= 0 && runs.end(run) > lineStart; run--) {
+            if (isSeparator(runs.run(run)) && runs.end(run) <= target) {
+                return runs.end(run);
+            }
+        }
+
+        // Otherwise, the line is cut at the last character that fits. Text
+        // remains after the line, so the last run ends past what fits, and
+        // the search stops at it.
+        int end = lineStart;
+
+        for (int run = runs.runAt(lineStart); runs.start(run) < lineEnd; run++) {
+
+            if (runs.end(run) <= target) {
+                end = Math.min(runs.end(run), lineEnd);
+                continue;
             }
 
-            starts[count] = start;
-            ends[count] = end;
-            count++;
+            if (!(runs.run(run) instanceof FixedRun)) {
+                final int cut = (int) Math.min(lineEnd, target);
+                end = TextBreaks.cutEnd(text, Math.max(lineStart, runs.start(run)), cut);
+            }
+
+            break;
         }
 
-        int count() {
-            return count;
+        while (end > lineStart && text.charAt(end - 1) == ' ' && !(runs.run(runs.runAt(end - 1)) instanceof FixedRun)) {
+            end--;
         }
 
-        int start(final int line) {
-            return starts[line];
+        return end;
+    }
+
+    private int beforeClosing(final int position, final int closing) {
+
+        // The closing runs are shown in the ending, so the text before them
+        // ends the last line if they are reached
+        if (closing == 0 || !runs.isComplete()) {
+            return position;
         }
 
-        int end(final int line) {
-            return ends[line];
-        }
+        return Math.min(position, runs.start(runs.runCount() - closing));
+    }
 
-        // The position at which the content that is not on any line starts,
-        // which is the end of the content if all of it is shown
-        int remaining() {
-            return remaining;
+    /**
+     * The text that ends a line that is cut short: an ellipsis, followed by the
+     * closing runs.
+     *
+     * @param text
+     *         The text of the ending.
+     * @param width
+     *         The number of columns that the ending takes up.
+     * @param uncounted
+     *         The count of the closing runs that is not counted, since they are
+     *         shown in the ending.
+     */
+    private record Ending(String text, int width, int uncounted) {
+
+        private static Ending of(final List<Run> closing) {
+
+            final StringBuilder text = new StringBuilder(ELLIPSIS);
+            int uncounted = 0;
+
+            for (final Run run : closing) {
+
+                if (run instanceof final FixedRun fixed) {
+                    text.append(fixed.text());
+                    uncounted = Counts.sum(uncounted, fixed.isAlwaysCounted() ? 0 : fixed.count());
+                }
+                else {
+                    text.append(Escaper.escape(run.text()));
+                    uncounted = Counts.sum(uncounted, run.count());
+                }
+            }
+
+            return new Ending(text.toString(), text.length(), uncounted);
         }
     }
 }

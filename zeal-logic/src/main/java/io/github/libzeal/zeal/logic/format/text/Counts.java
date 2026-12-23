@@ -27,4 +27,10 @@ final class Counts {
     static int sum(final int first, final int second) {
         return (int) Math.min(Integer.MAX_VALUE, (long) first + second);
     }
+
+    static void requireNotNegative(final int count) {
+        if (count < 0) {
+            throw new IllegalArgumentException("Count must not be negative. Was: " + count);
+        }
+    }
 }

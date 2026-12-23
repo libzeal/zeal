@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 
-import java.util.AbstractList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -31,6 +31,9 @@ public final class DescribedValue implements Block {
 
     static final String NOT_OPEN = "not[";
     static final String NOT_CLOSE = "]";
+
+    private static final Run SEPARATOR = Run.separator(", ");
+    private static final String MORE = "more";
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -82,54 +85,49 @@ public final class DescribedValue implements Block {
 
     @Override
     public Lines render(final int width) {
-        return render(description, "", "", Block.width(width));
+        return paragraph(description, "", "").maximumLines(maximumLines).render(width);
     }
 
     /**
-     * Renders the supplied description between the supplied markers, which
-     * enclose a negated description (such as {@code not[} and {@code ]}).
+     * Makes the paragraph of the supplied description between the supplied
+     * markers, which enclose a negated description (such as {@code not[} and
+     * {@code ]}).
      *
      * @param description
-     *         The description to render.
+     *         The description.
      * @param open
      *         What is shown before the description.
      * @param close
      *         What is shown after the description.
-     * @param width
-     *         The width available.
      *
-     * @return The lines of the description.
+     * @return The paragraph.
      */
-    private Lines render(final Description description, final String open, final String close, final int width) {
+    private static Paragraph paragraph(
+            final Description description,
+            final String open,
+            final String close
+    ) {
         return switch (description) {
             case final Description.Null ignored ->
-                    text(description.text(), 0, open, close, width);
+                    text(description.text(), 0, open, close);
             case final Description.Text text ->
-                    text(text.captured(), text.omitted(), open, close, width);
-            case final Description.Sequence sequence -> items(
-                    texts(sequence.elements(), Description::text),
-                    open + "[",
-                    "]" + close,
-                    sequence.omitted(),
-                    width
-            );
-            case final Description.Map map -> items(
-                    texts(map.entries(), Description.Map.Entry::text),
-                    open + "{",
-                    "}" + close,
-                    map.omitted(),
-                    width
-            );
+                    text(text.captured(), text.omitted(), open, close);
+            case final Description.Sequence sequence ->
+                    items(sequence.elements(), Description::text, open + "[", "]" + close, sequence.omitted());
+            case final Description.Map map ->
+                    items(map.entries(), Description.Map.Entry::text, open + "{", "}" + close, map.omitted());
             case final Description.Diff diff ->
-                    text(DiffContext.text(diff), 0, open, close, width);
+                    text(DiffContext.text(diff), 0, open, close);
             case final Description.Negated negated ->
-                    render(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close, width);
+                    paragraph(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close);
         };
     }
 
     /**
-     * Renders the supplied text between the supplied markers, counting only the
-     * hidden characters of the text, not those of the markers.
+     * Makes the paragraph of the supplied text between the supplied markers.
+     * Text left out when it was captured ends with an ellipsis inside the
+     * markers, such as {@code not[abc...]}, and only the characters of the text
+     * are counted, not those of the markers.
      *
      * @param captured
      *         The text.
@@ -140,63 +138,79 @@ public final class DescribedValue implements Block {
      *         What is shown before the text.
      * @param close
      *         What is shown after the text.
-     * @param width
-     *         The width available.
      *
-     * @return The lines of the text.
+     * @return The paragraph.
      */
-    private Lines text(
+    private static Paragraph text(
             final String captured,
             final int omitted,
             final String open,
-            final String close,
-            final int width
+            final String close
     ) {
 
-        // Text left out when it was captured ends with an ellipsis inside the
-        // markers, such as not[abc...]. Characters are hidden from the end of
-        // the enclosed text, so only those of the text itself are counted.
+        final List<Run> runs = new ArrayList<>(4);
 
-        if (open.isEmpty() && close.isEmpty()) {
-            return TextLayout.wrap(captured, width, maximumLines, omitted).linesWithCaption();
+        if (!open.isEmpty()) {
+            runs.add(Run.decoration(open));
         }
 
-        final String ending = omitted > 0 ? TextLayout.ELLIPSIS + close : close;
-        final String enclosed = open + captured + ending;
-        final TextLayout.Wrapped wrapped = TextLayout.wrap(enclosed, width, maximumLines);
-        final int shownEnd = enclosed.length() - wrapped.hiddenCharacters();
-        final int shownOfCaptured = Math.clamp(shownEnd - open.length(), 0, captured.length());
-        final int hidden = Counts.sum(captured.length() - shownOfCaptured, omitted);
+        runs.add(Run.text(captured));
 
-        return new TextLayout.Wrapped(wrapped.lines(), hidden).linesWithCaption();
+        if (omitted > 0) {
+            runs.add(Run.omitted(omitted));
+        }
+
+        if (!close.isEmpty()) {
+            runs.add(Run.decoration(close));
+        }
+
+        return Paragraph.of(runs);
     }
 
-
-    private static <T> List<String> texts(final List<T> items, final Function<? super T, String> text) {
-        // The text of each item is obtained only when the lines need it, since
-        // most items of a long sequence or map are not shown
-
-        return new AbstractList<>() {
-
-            @Override
-            public String get(final int index) {
-                return text.apply(items.get(index));
-            }
-
-            @Override
-            public int size() {
-                return items.size();
-            }
-        };
-    }
-
-    private Lines items(
-            final List<String> items,
+    /**
+     * Makes the paragraph of the supplied items between the supplied brackets,
+     * which are shown even if the paragraph is cut short, as in
+     * {@code [Frodo, ...]}. The text of an item is obtained only if the
+     * paragraph reaches it, since most items of a long sequence or map are not
+     * shown.
+     *
+     * @param items
+     *         The items.
+     * @param text
+     *         The function that obtains the text of an item.
+     * @param open
+     *         What is shown before the items.
+     * @param close
+     *         What is shown after the items.
+     * @param omitted
+     *         The number of items left out when they were captured.
+     * @param <T>
+     *         The type of the items.
+     *
+     * @return The paragraph.
+     */
+    private static <T> Paragraph items(
+            final List<T> items,
+            final Function<? super T, String> text,
             final String open,
             final String close,
-            final int omitted,
-            final int width
+            final int omitted
     ) {
-        return TextLayout.wrapItems(items, open, close, omitted, width, maximumLines).linesWithCaption();
+
+        final Paragraph.Builder paragraph = Paragraph.builder()
+                .add(Run.decoration(open))
+                .addAll(items, item -> Run.item(text.apply(item)), SEPARATOR)
+                .counting(MORE);
+
+        if (omitted > 0) {
+
+            if (!items.isEmpty()) {
+                paragraph.add(SEPARATOR);
+            }
+
+            paragraph.add(Run.omitted(omitted));
+        }
+
+        return paragraph.closing(Run.decoration(close)).build();
     }
 }

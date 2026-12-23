@@ -82,19 +82,25 @@ public final class GitBracketDiffFormatter implements DiffFormatter {
             throw new IllegalArgumentException("The supplied descriptions are not a pair");
         }
 
-        // Each string is wrapped by itself
-        final int reach = TextLayout.reach(maximumWidth, Math.max(1, maximumLines));
-        final DiffContext.MarkedTexts texts = DiffContext.marked(
+        // Each string is wrapped by itself. A line holds at most a character
+        // more than its width, before the gap after it, and the last line is
+        // followed by at most an ellipsis and a character that shows that more
+        // text follows, so no text past that is shown.
+        final long lines = Math.max(1, maximumLines);
+        final long reach = lines * (Block.width(maximumWidth) + 1) + TextLayout.ELLIPSIS.length() + 2;
+        final DiffContext.MarkedRuns runs = DiffContext.marked(
                 expected,
                 actual,
                 context,
-                new MarkedText.Builder(REMOVED, QUOTE, reach),
-                new MarkedText.Builder(ADDED, QUOTE, reach)
+                REMOVED,
+                ADDED,
+                QUOTE,
+                (int) Math.min(Integer.MAX_VALUE / 2, reach)
         );
         final List<DiffPart> parts = new ArrayList<>(3);
 
-        parts.add(new DiffPart.Expected(wrapped(texts.expected(), maximumWidth, maximumLines)));
-        parts.add(new DiffPart.Actual(wrapped(texts.actual(), maximumWidth, maximumLines)));
+        parts.add(new DiffPart.Expected(wrapped(runs.expected(), maximumWidth, maximumLines)));
+        parts.add(new DiffPart.Actual(wrapped(runs.actual(), maximumWidth, maximumLines)));
 
         final String summary = summary(Diff.changes(expected, actual));
 
@@ -106,20 +112,18 @@ public final class GitBracketDiffFormatter implements DiffFormatter {
     }
 
     /**
-     * Wraps the supplied marked text, without breaking a line inside a change,
-     * so that the spaces of a change are never dropped at the end of a line.
-     * The caption counts the characters of the string that are not shown,
-     * rather than those of the marked text.
+     * Wraps the supplied runs of a string, without breaking a line inside a
+     * change unless it is wider than a line. The caption counts the characters
+     * of the string that are not shown, rather than those of the markers.
      */
-    private static Block wrapped(final MarkedText text, final int maximumWidth, final int maximumLines) {
-        return width -> TextLayout.wrapEscaped(
-                text.escaped(),
-                text.isCut(),
-                Math.min(width, maximumWidth),
-                Math.max(1, maximumLines),
-                text::breakAtOrBefore,
-                text::charactersAfter
-        ).linesWithCaption();
+    private static Block wrapped(
+            final List<Run> runs,
+            final int maximumWidth,
+            final int maximumLines
+    ) {
+        final Paragraph paragraph = Paragraph.of(runs).maximumLines(Math.max(1, maximumLines));
+
+        return width -> paragraph.render(Math.min(width, maximumWidth));
     }
 
     private static String summary(final Diff.Changes changes) {

@@ -213,15 +213,15 @@ class GitBracketDiffFormatterTest {
         assertEquals(
                 Lines.of(
                         "Expected : \"Not all those who",
-                        "           w[-a-]nder are lost,",
-                        "           the old that is",
-                        "           strong does not",
-                        "           w[--]ither\"",
+                        "            w[-a-]nder are",
+                        "            lost, the old that",
+                        "            is strong does not",
+                        "            w[--]ither\"",
                         "Actual   : \"Not all those who",
-                        "           w{+o+}nder are lost,",
-                        "           the old that is",
-                        "           strong does not",
-                        "           w{+h+}ither\"",
+                        "            w{+o+}nder are",
+                        "            lost, the old that",
+                        "            is strong does not",
+                        "            w{+h+}ither\"",
                         "Changes  : ~1, +1"
                 ),
                 format(
@@ -239,11 +239,11 @@ class GitBracketDiffFormatterTest {
         assertEquals(
                 Lines.of(
                         "Expected : \"Not all those who",
-                        "           w[-a-]nder are lo...",
-                        "           (+42 characters)",
+                        "            w[-a-]nder are...",
+                        "           (+45 characters)",
                         "Actual   : \"Not all those who",
-                        "           w{+o+}nder are lo...",
-                        "           (+43 characters)",
+                        "            w{+o+}nder are...",
+                        "           (+46 characters)",
                         "Changes  : ~1, +1"
                 ),
                 format(
@@ -261,9 +261,9 @@ class GitBracketDiffFormatterTest {
         assertEquals(
                 Lines.of(
                         "Expected : \"aaaaaaaaaaaaaa",
-                        "           [--]bbbb\"",
+                        "            [--]bbbb\"",
                         "Actual   : \"aaaaaaaaaaaaaa",
-                        "           {+   +}bbbb\"",
+                        "            {+   +}bbbb\"",
                         "Changes  : +3"
                 ),
                 format(FORMATTER, "aaaaaaaaaaaaaa bbbb", "aaaaaaaaaaaaaa    bbbb", 18, 5)
@@ -275,10 +275,10 @@ class GitBracketDiffFormatterTest {
         assertEquals(
                 Lines.of(
                         "Expected : \"Frodo [-of-] the",
-                        "           Shire went\"",
+                        "            Shire went\"",
                         "Actual   : \"Frodo",
-                        "           {+ Baggins of+}",
-                        "           the Shire went\"",
+                        "            {+ Baggins of+}",
+                        "            the Shire went\"",
                         "Changes  : ~2, +9"
                 ),
                 format(FORMATTER, "Frodo of the Shire went", "Frodo  Baggins of the Shire went", 17, 5)
@@ -324,9 +324,9 @@ class GitBracketDiffFormatterTest {
     void givenEscapedCharactersNotShown_whenFormat_thenCaptionCountsOriginalCharacters() {
         assertEquals(
                 Lines.of(
-                        "Expected : \"a[...",
+                        "Expected : \"a...",
                         "           (+30 characters)",
-                        "Actual   : \"a{...",
+                        "Actual   : \"a...",
                         "           (+30 characters)",
                         "Changes  : ~1"
                 ),

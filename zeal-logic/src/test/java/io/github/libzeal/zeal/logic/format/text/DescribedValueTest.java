@@ -149,11 +149,11 @@ class DescribedValueTest {
     }
 
     @Test
-    void givenLongCapturedTextShownWhole_whenRender_thenEndsWithEllipsis() {
+    void givenLongCapturedTextShownWhole_whenRender_thenEllipsisKeptWithText() {
 
         final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).render(Integer.MAX_VALUE);
 
-        assertEquals(Lines.of("a".repeat(9_997) + "...", "(+10003 characters)"), lines);
+        assertEquals(Lines.of("a".repeat(9_997), "aaa...", "(+10000 characters)"), lines);
     }
 
     @Test
@@ -174,5 +174,10 @@ class DescribedValueTest {
                 .render(12);
 
         assertEquals(Lines.of("[Frodo, ...]", "(+" + Integer.MAX_VALUE + " more)"), lines);
+    }
+
+    @Test
+    void givenOnlyOmittedElements_whenRender_thenEllipsisInBrackets() {
+        assertEquals(Lines.of("[...]", "(+5 more)"), DescribedValue.of(new Description.Sequence(List.of(), 5)).render(20));
     }
 }

@@ -53,8 +53,28 @@ class EscaperTest {
 
         final String escaped = "Sam\\nGam\\\\gee\\u00A0";
 
-        assertEquals(12, Escaper.unescapedLength(escaped, escaped.length()));
-        assertEquals(4, Escaper.unescapedLength(escaped, 5));
+        assertEquals(12, Escaper.unescapedLength(escaped, 0, escaped.length()));
+        assertEquals(4, Escaper.unescapedLength(escaped, 0, 5));
+    }
+
+    @Test
+    void givenStartOfEscapedText_whenUnescapedLength_thenCountedFromStart() {
+
+        final String escaped = "Sam\\nGamgee";
+
+        assertEquals(7, Escaper.unescapedLength(escaped, 3, escaped.length()));
+        assertEquals(6, Escaper.unescapedLength(escaped, 5, escaped.length()));
+    }
+
+    @Test
+    void givenBuilder_whenEscape_thenEscapedTextAppended() {
+
+        final StringBuilder escaped = new StringBuilder("Frodo ");
+
+        Escaper.escape(escaped, "Sam\tGamgee\n");
+        Escaper.escape(escaped, " of the Shire");
+
+        assertEquals("Frodo Sam\\tGamgee\\n of the Shire", escaped.toString());
     }
 
     @Test

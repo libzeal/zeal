@@ -34,7 +34,9 @@ public final class Line implements Block {
      * Creates a line with the supplied text.
      *
      * @param text
-     *         The text of the line. Line breaks and tabs are escaped.
+     *         The text of the line, which should not be escaped already. The
+     *         line escapes backslashes and invisible characters, such as line
+     *         breaks and tabs, when it is rendered.
      *
      * @return This line (fluent interface).
      *

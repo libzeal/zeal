@@ -4,6 +4,9 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DiffContextTest {
@@ -171,16 +174,31 @@ class DiffContextTest {
 
         final Diff.Pair pair = Diff.between("Frodo of the Shire", "Frodo Baggins of the Shire!");
 
-        final DiffContext.MarkedTexts texts = DiffContext.marked(
+        final DiffContext.MarkedRuns runs = DiffContext.marked(
                 pair.expected(),
                 pair.actual(),
                 20,
-                new MarkedText.Builder(new DiffContext.Markers("<", ">"), "'", 1_000),
-                new MarkedText.Builder(new DiffContext.Markers("(", ")"), "'", 1_000)
+                new DiffContext.Markers("<", ">"),
+                new DiffContext.Markers("(", ")"),
+                "'",
+                1_000
         );
 
-        assertEquals("'Frodo <of> the Shire<>'", texts.expected().escaped());
-        assertEquals("'Frodo (Baggins of) the Shire(!)'", texts.actual().escaped());
+        assertEquals(
+                List.of(
+                        Run.decoration("'"),
+                        Run.exact("Frodo "),
+                        Run.decoration("<"),
+                        Run.whole("of"),
+                        Run.decoration(">"),
+                        Run.exact(" the Shire"),
+                        Run.decoration("<"),
+                        Run.decoration(">"),
+                        Run.decoration("'")
+                ),
+                runs.expected()
+        );
+        assertEquals("'Frodo (Baggins of) the Shire(!)'", textOf(runs.actual()));
     }
 
     @Test
@@ -190,16 +208,31 @@ class DiffContextTest {
         final Diff.Pair pair = Diff.between(start + "X", start + "Y");
         final DiffContext.Markers markers = new DiffContext.Markers("<", ">");
 
-        final DiffContext.MarkedTexts texts = DiffContext.marked(
-                pair.expected(),
-                pair.actual(),
-                20,
-                new MarkedText.Builder(markers, "", 1_000),
-                new MarkedText.Builder(markers, "", 1_000)
-        );
+        final DiffContext.MarkedRuns runs = DiffContext.marked(pair.expected(), pair.actual(), 20, markers, markers, "", 1_000);
 
-        assertEquals("...--------------------<X>", texts.expected().escaped());
-        assertEquals("...--------------------<Y>", texts.actual().escaped());
+        assertEquals("...--------------------<X>", textOf(runs.expected()));
+        assertEquals("...--------------------<Y>", textOf(runs.actual()));
+        assertEquals(1, runs.expected().stream().filter(run -> run.text().equals("...")).count());
+    }
+
+    @Test
+    void givenTextPastReach_whenMarked_thenCountedByEllipsisInsteadOfRuns() {
+
+        final Diff.Pair pair = Diff.between("Frodo of the Shire", "Frodo Baggins of the Shire!");
+        final DiffContext.Markers markers = new DiffContext.Markers("<", ">");
+
+        final DiffContext.MarkedRuns runs = DiffContext.marked(pair.expected(), pair.actual(), 20, markers, markers, "'", 9);
+
+        assertEquals(
+                List.of(
+                        Run.decoration("'"),
+                        Run.exact("Frodo "),
+                        Run.decoration("<"),
+                        Run.whole("B"),
+                        Run.elided(20)
+                ),
+                runs.actual()
+        );
     }
 
     @Test
@@ -210,5 +243,9 @@ class DiffContextTest {
         final Diff.Pair pair = Diff.between(start + end, start + "X" + end);
 
         assertEquals("..." + "a".repeat(20) + "b".repeat(20) + "...", DiffContext.text(pair.expected()));
+    }
+
+    private static String textOf(final List<Run> runs) {
+        return runs.stream().map(Run::text).collect(Collectors.joining());
     }
 }

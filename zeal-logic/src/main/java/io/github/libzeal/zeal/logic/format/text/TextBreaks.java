@@ -51,10 +51,13 @@ final class TextBreaks {
             space = lastIndexOf(text, ' ', space - 1, start);
         }
 
-        int semicolon = lastIndexOf(text, ';', limit - 1, start - 1);
+        // A semicolon before the space breaks no later than the space, so only
+        // the semicolons after it are searched
+        final int semicolonFloor = space > start ? space - 1 : start - 1;
+        int semicolon = lastIndexOf(text, ';', limit - 1, semicolonFloor);
 
-        while (semicolon >= start && !characters.isAllowed(semicolon + 1)) {
-            semicolon = lastIndexOf(text, ';', semicolon - 1, start - 1);
+        while (semicolon > semicolonFloor && !characters.isAllowed(semicolon + 1)) {
+            semicolon = lastIndexOf(text, ';', semicolon - 1, semicolonFloor);
         }
 
         int lastBreak = Math.max(space > start ? space : -1, semicolon >= start ? semicolon + 1 : -1);
@@ -107,11 +110,30 @@ final class TextBreaks {
      * character is longer than {@code end}.
      */
     static String cut(final String escaped, final int end) {
+        return escaped.substring(0, cutEnd(escaped, 0, end));
+    }
 
-        final int last = Math.clamp(end, 0, escaped.length());
-        final int cutEnd = Cuts.atOrBefore(isAllowed(escaped, 0, last), 0, last);
+    /**
+     * Finds the furthest position of the supplied escaped text after the
+     * supplied start, and no further than the supplied end, at which the text
+     * can be cut without splitting a character or an escape sequence.
+     *
+     * @param escaped
+     *         The escaped text.
+     * @param start
+     *         The position after which to cut, which must not be inside a
+     *         character or an escape sequence.
+     * @param end
+     *         The furthest position at which to cut.
+     *
+     * @return The position at which to cut, which is the supplied start if the
+     * first character after it ends past the supplied end.
+     */
+    static int cutEnd(final String escaped, final int start, final int end) {
 
-        return escaped.substring(0, cutEnd);
+        final int last = Math.clamp(end, start, escaped.length());
+
+        return Cuts.atOrBefore(isAllowed(escaped, start, last), start, last);
     }
 
     /**

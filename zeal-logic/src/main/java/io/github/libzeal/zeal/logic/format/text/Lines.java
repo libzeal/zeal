@@ -47,9 +47,11 @@ public final class Lines {
      * Creates lines from the supplied text, with one line for each argument.
      *
      * @param lines
-     *         The text of each line. Carriage returns, newlines, and tabs are
-     *         escaped (e.g., a newline becomes {@code \n}), so that each
-     *         argument stays on a single line.
+     *         The text of each line, which should not be escaped already.
+     *         Backslashes and invisible characters, such as line breaks and
+     *         tabs, are escaped when the lines are created (e.g., a newline
+     *         becomes {@code \n}), so that each argument stays on a single
+     *         line.
      *
      * @return The lines.
      *
@@ -64,9 +66,11 @@ public final class Lines {
      * Creates lines from the supplied text, with one line for each element.
      *
      * @param lines
-     *         The text of each line. Carriage returns, newlines, and tabs are
-     *         escaped (e.g., a newline becomes {@code \n}), so that each
-     *         element stays on a single line.
+     *         The text of each line, which should not be escaped already.
+     *         Backslashes and invisible characters, such as line breaks and
+     *         tabs, are escaped when the lines are created (e.g., a newline
+     *         becomes {@code \n}), so that each element stays on a single
+     *         line.
      *
      * @return The lines.
      *
