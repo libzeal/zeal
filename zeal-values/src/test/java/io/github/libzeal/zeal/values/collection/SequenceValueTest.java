@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
-import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
+import io.github.libzeal.zeal.values.sequence.SequenceValue;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

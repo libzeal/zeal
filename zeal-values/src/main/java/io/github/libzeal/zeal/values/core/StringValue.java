@@ -7,10 +7,10 @@ import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
-import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
-import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
-import io.github.libzeal.zeal.values.sdk.sequence.SequenceConditions;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
+import io.github.libzeal.zeal.values.sdk.SequenceConditions;
+import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;

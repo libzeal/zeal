@@ -1,6 +1,7 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sequence;
 
 import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;

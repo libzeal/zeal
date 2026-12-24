@@ -2,8 +2,8 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.ObjectValue;
 import io.github.libzeal.zeal.values.collection.MapConditions.Noun;
-import io.github.libzeal.zeal.values.sdk.sequence.SizeConditions;
-import io.github.libzeal.zeal.values.sdk.sequence.SizedValue;
+import io.github.libzeal.zeal.values.sdk.SizeConditions;
+import io.github.libzeal.zeal.values.sequence.SizedValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;

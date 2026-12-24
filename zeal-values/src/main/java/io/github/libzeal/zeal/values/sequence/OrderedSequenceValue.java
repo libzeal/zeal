@@ -1,5 +1,7 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sequence;
 
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;

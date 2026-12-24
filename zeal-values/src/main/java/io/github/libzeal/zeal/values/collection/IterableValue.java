@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
-import io.github.libzeal.zeal.values.sdk.sequence.SequenceOperations;
+import io.github.libzeal.zeal.values.sdk.SequenceOperations;
+import io.github.libzeal.zeal.values.sequence.SequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;

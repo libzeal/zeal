@@ -1,6 +1,9 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sequence;
 
 import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.sdk.SequenceConditions;
+import io.github.libzeal.zeal.values.sdk.SequenceOperations;
+import io.github.libzeal.zeal.values.sdk.SizeConditions;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;

@@ -1,6 +1,6 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.values.sequence.SequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
