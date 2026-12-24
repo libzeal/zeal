@@ -316,7 +316,7 @@ final class MapConditions {
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
                 .name(Names.of("hasKeysExactly"))
-                .expected(Statement.of("keys = ").value(distinct))
+                .expected(Statement.of("keys = ").value(new ArrayList<>(distinct)))
                 .actual(context -> Statement.of("keys = ").value(context.observed().actual()))
                 .hint(context -> Statement.of("Desired keys not found: ")
                         .value(context.observed().notFound())

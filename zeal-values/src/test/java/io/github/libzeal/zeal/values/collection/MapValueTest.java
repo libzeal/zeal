@@ -455,6 +455,19 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
     }
 
     @Test
+    void givenKeysThatOnlyDifferInType_whenHasKeysExactly_thenTypesOfKeysShown() {
+
+        final Rationale rationale = new MapValue<>(Map.<Object, String>of(1, "a"))
+                .hasKeysExactly(List.of(1L))
+                .evaluate()
+                .cause().rootCauses().getFirst()
+                .rationale();
+
+        assertEquals("keys = [1 (Long)]", rationale.expected().text());
+        assertEquals("keys = [1 (Integer)]", rationale.actual().text());
+    }
+
+    @Test
     void givenMissingKey_whenHasKeysExactly_thenFalse() {
         newTestCase()
             .subject(mapOf("a", 1))

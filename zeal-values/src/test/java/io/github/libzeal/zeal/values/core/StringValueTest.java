@@ -939,8 +939,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(value -> value.isEqualTo(1))
             .result(false)
             .name("isEqualTo[1]")
-            .expected("1")
-            .actual("1")
+            .expected("1 (Integer)")
+            .actual("1 (String)")
             .hint("Subject is not equal to expected (using equals)")
             .run();
     }

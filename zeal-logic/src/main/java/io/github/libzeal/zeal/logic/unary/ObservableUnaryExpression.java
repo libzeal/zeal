@@ -317,6 +317,15 @@ record ObservableUnaryExpression<S, O>(
             requireNonNull(expected);
             requireNonNull(actual);
         }
+
+        /**
+         * Checks if both values have the same plain-text form.
+         *
+         * @return True if the values look the same; false otherwise.
+         */
+        boolean looksTheSame() {
+            return expected.text().equals(actual.text());
+        }
     }
 
     /**

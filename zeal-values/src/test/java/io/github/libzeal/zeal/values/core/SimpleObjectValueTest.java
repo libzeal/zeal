@@ -59,8 +59,8 @@ class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Obje
             .expression(value -> value.isEqualTo(new long[]{1, 2}))
             .result(false)
             .name("isEqualTo[[1, 2]]")
-            .expected("[1, 2]")
-            .actual("[1, 2]")
+            .expected("[1, 2] (long[])")
+            .actual("[1, 2] (int[])")
             .run();
     }
 

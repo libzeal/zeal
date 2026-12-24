@@ -39,6 +39,10 @@ import static java.util.Objects.requireNonNull;
  * is supplied as a {@link Message}, while a value that depends on the evaluation
  * is supplied as a {@link Value}.
  * <p>
+ * If the check fails, but the expected and actual values look the same, the
+ * types that differ are added to the values, such as {@code 1 (Long)} and
+ * {@code 1 (Integer)}.
+ * <p>
  * Hints should state facts (such as {@code "3 is not one of [1, 2]"}) rather
  * than what should happen (such as {@code "3 should be one of [1, 2]"}). The
  * negated hint then defaults to the explanation, and the negated explanation
@@ -637,12 +641,30 @@ public final class ConditionBuilder<S, O> {
         return new RationaleTemplate<>(
                 expected::describe,
                 negatedExpected,
-                (context, capture) -> new Comparison(
-                        expected.describe(capture),
-                        actual.compute(context).describe(capture)
-                ),
+                (context, capture) -> compare(expected, actual.compute(context), context, capture),
                 hints
         );
+    }
+
+    private static Comparison compare(
+            final Statement expected,
+            final Statement actual,
+            final Context<?, ?> context,
+            final Capture capture
+    ) {
+
+        final Comparison comparison = new Comparison(expected.describe(capture), actual.describe(capture));
+
+        // A reported mismatch is confusing if both values look the same, such
+        // as 1 and 1L, so the types that differ are included
+        if (!context.passed() && capture == Capture.FULL && comparison.looksTheSame()) {
+            return new Comparison(
+                    expected.withTypesUnlike(actual).describe(capture),
+                    actual.withTypesUnlike(expected).describe(capture)
+            );
+        }
+
+        return comparison;
     }
 
     private static <S, O> Message<S, O> constant(final String text) {
