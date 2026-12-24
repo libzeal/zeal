@@ -1309,28 +1309,31 @@ class ConditionsTest {
     }
 
     @Test
-    void givenFail_whenNegated_thenStillFailsWithNewName() {
+    void givenFail_whenNegated_thenPassesWithNewNameAndSameReason() {
 
         final Evaluation evaluation = Conditions.fail("isType[(null)]", "reason")
                 .negated("isNotType[(null)]")
                 .bind("foo")
                 .evaluate();
 
-        assertFalse(evaluation.isTrue());
+        assertTrue(evaluation.isTrue());
         assertEquals("isNotType[(null)]", evaluation.name().text());
+        assertEquals("(always passes)", evaluation.rationale().expected().text());
+        assertEquals("reason", evaluation.rationale().hint().orElseThrow().text());
     }
 
     @Test
-    void givenPass_whenNegated_thenStillPasses() {
+    void givenPass_whenNegated_thenFailsWithNewNameAndSameReason() {
 
         final Evaluation evaluation = Conditions.pass("includesAll", "reason")
                 .negated("excludesAny")
                 .bind("foo")
                 .evaluate();
 
-        assertTrue(evaluation.isTrue());
+        assertFalse(evaluation.isTrue());
         assertEquals("excludesAny", evaluation.name().text());
-        assertEquals("(always passes)", evaluation.rationale().expected().text());
+        assertEquals("(always fails)", evaluation.rationale().expected().text());
+        assertEquals("reason", evaluation.rationale().hint().orElseThrow().text());
     }
 
     @Test

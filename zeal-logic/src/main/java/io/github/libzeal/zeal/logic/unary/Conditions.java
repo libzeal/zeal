@@ -203,8 +203,16 @@ public final class Conditions {
     /**
      * Creates a condition that always fails, such as a condition that cannot be
      * checked because one of its arguments is invalid. Negating the condition
-     * (see {@link Condition#negated(String)}) only renames it, so the negation
-     * also fails.
+     * (see {@link Condition#negated(String)}) creates a condition that always
+     * passes, so if an invalid argument should also fail the negation, check
+     * the argument before negating:
+     * <pre>{@code
+     * static Condition<Hobbit> isNotFriendOf(final @Nullable Hobbit other) {
+     *     return other == null ?
+     *             Conditions.fail("isNotFriendOf", "Cannot check a (null) hobbit") :
+     *             isFriendOf(other).negated("isNotFriendOf");
+     * }
+     * }</pre>
      *
      * @param name
      *         The name of the condition.
@@ -227,8 +235,16 @@ public final class Conditions {
     /**
      * Creates a condition that always fails, such as a condition that cannot be
      * checked because one of its arguments is invalid. Negating the condition
-     * (see {@link Condition#negated(String)}) only renames it, so the negation
-     * also fails.
+     * (see {@link Condition#negated(String)}) creates a condition that always
+     * passes, so if an invalid argument should also fail the negation, check
+     * the argument before negating:
+     * <pre>{@code
+     * static Condition<Hobbit> isNotFriendOf(final @Nullable Hobbit other) {
+     *     return other == null ?
+     *             Conditions.fail("isNotFriendOf", "Cannot check a (null) hobbit") :
+     *             isFriendOf(other).negated("isNotFriendOf");
+     * }
+     * }</pre>
      * <p>
      * The name is a description, such as a {@link Phrase} created by
      * {@link Names}, whose values are laid out by the formatter.
@@ -254,8 +270,10 @@ public final class Conditions {
     /**
      * Creates a condition that always passes, such as a condition that has
      * nothing to check (for example, finding an empty set of elements).
-     * Negating the condition (see {@link Condition#negated(String)}) only
-     * renames it, so the negation also passes.
+     * Negating the condition (see {@link Condition#negated(String)}) creates a
+     * condition that always fails, so if the negation should also pass, check
+     * for this case before negating (see {@link #fail(String, String)} for an
+     * example).
      *
      * @param name
      *         The name of the condition.
@@ -277,8 +295,10 @@ public final class Conditions {
     /**
      * Creates a condition that always passes, such as a condition that has
      * nothing to check (for example, finding an empty set of elements).
-     * Negating the condition (see {@link Condition#negated(String)}) only
-     * renames it, so the negation also passes.
+     * Negating the condition (see {@link Condition#negated(String)}) creates a
+     * condition that always fails, so if the negation should also pass, check
+     * for this case before negating (see {@link #fail(String, String)} for an
+     * example).
      * <p>
      * The name is a description, such as a {@link Phrase} created by
      * {@link Names}, whose values are laid out by the formatter.

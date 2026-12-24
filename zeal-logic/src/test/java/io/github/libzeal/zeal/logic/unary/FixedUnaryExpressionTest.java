@@ -33,6 +33,7 @@ class FixedUnaryExpressionTest {
         assertTrue(evaluation.isTrue());
         assertEquals(NAME, evaluation.name().text());
         assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.expected().text());
+        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, rationale.negatedExpected().text());
         assertEquals("foo", rationale.actual().text());
         assertEquals(REASON, rationale.hint().orElseThrow().text());
         assertEquals(REASON, rationale.negatedHint().orElseThrow().text());
@@ -46,6 +47,7 @@ class FixedUnaryExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(FixedUnaryExpression.ALWAYS_FAILS, rationale.expected().text());
+        assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.negatedExpected().text());
         assertEquals("foo", rationale.actual().text());
         assertEquals(REASON, rationale.hint().orElseThrow().text());
         assertEquals(REASON, rationale.negatedHint().orElseThrow().text());
@@ -68,28 +70,36 @@ class FixedUnaryExpressionTest {
     }
 
     @Test
-    void givenPassing_whenNegated_thenStillPassesWithNewName() {
+    void givenPassing_whenNegated_thenFailsWithNewName() {
 
         final FixedUnaryExpression<String> negated = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON)
                 .negated(Names.of("negated"));
 
         final Evaluation evaluation = negated.evaluate();
 
-        assertEquals(new FixedUnaryExpression<>(Names.of("negated"), "foo", true, REASON), negated);
-        assertTrue(evaluation.isTrue());
+        assertEquals(new FixedUnaryExpression<>(Names.of("negated"), "foo", false, REASON), negated);
+        assertFalse(evaluation.isTrue());
         assertEquals("negated", evaluation.name().text());
-        assertEquals(FixedUnaryExpression.ALWAYS_PASSES, evaluation.rationale().expected().text());
+        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, evaluation.rationale().expected().text());
     }
 
     @Test
-    void givenFailing_whenNegated_thenStillFails() {
+    void givenFailing_whenNegated_thenPassesWithSameReason() {
 
         final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON)
                 .negated(Names.of("negated"))
                 .evaluate();
 
-        assertFalse(evaluation.isTrue());
+        assertTrue(evaluation.isTrue());
         assertEquals(REASON, evaluation.rationale().hint().orElseThrow().text());
+    }
+
+    @Test
+    void givenExpression_whenNegatedTwice_thenOriginalResult() {
+
+        final FixedUnaryExpression<String> expression = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON);
+
+        assertEquals(expression, expression.negated(Names.of("negated")).negated(Names.of(NAME)));
     }
 
     @Test

@@ -172,7 +172,12 @@ public final class SequenceConditions {
      * elements.
      */
     public static <T extends @Nullable Object, S> Condition<S> excludesAll(final @Nullable Collection<? extends @Nullable T> undesired, final SequenceOperations<T, S> ops) {
-        return includesAny(undesired, ops).negated(Names.of("excludesAll"));
+
+        final Phrase name = Names.of("excludesAll");
+
+        return undesired == null ?
+                Conditions.pass(name, NULL_DESIRED_HINT) :
+                includesAny(undesired, ops).negated(name);
     }
 
     /**
@@ -195,7 +200,12 @@ public final class SequenceConditions {
             final @Nullable Collection<? extends @Nullable T> undesired,
             final SequenceOperations<T, S> ops
     ) {
-        return includesAll(undesired, ops).negated(Names.of("excludesAny"));
+
+        final Phrase name = Names.of("excludesAny");
+
+        return undesired == null ?
+                Conditions.pass(name, NULL_DESIRED_HINT) :
+                includesAll(undesired, ops).negated(name);
     }
 
     /**

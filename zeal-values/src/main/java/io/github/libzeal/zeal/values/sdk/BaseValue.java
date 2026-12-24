@@ -57,6 +57,7 @@ import java.util.function.Predicate;
 public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectValue<T, E> {
 
     private static final String NULL_TYPE = "Cannot compare to a (null) type";
+    private static final String NULL_COMPARATOR = "Cannot compare using a (null) comparator";
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
@@ -322,7 +323,14 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
 
     @Override
     public E isNotEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
-        return append(comparatorEqualTo(other, comparator).negated(Names.of("isNotEqualTo", other, comparator)));
+
+        final Description name = Names.of("isNotEqualTo", other, comparator);
+
+        return append(
+                comparator == null ?
+                        Conditions.fail(name, NULL_COMPARATOR) :
+                        comparatorEqualTo(other, comparator).negated(name)
+        );
     }
 
     private Condition<T> comparatorEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
@@ -330,7 +338,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
         final Description name = Names.of("isEqualTo", other, comparator);
 
         if (comparator == null) {
-            return Conditions.fail(name, "Cannot compare using a (null) comparator");
+            return Conditions.fail(name, NULL_COMPARATOR);
         }
 
         return nullableExpression(s -> comparator.compare(s, other) == 0)

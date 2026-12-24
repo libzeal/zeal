@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import org.jspecify.annotations.Nullable;
@@ -14,9 +14,8 @@ import static java.util.Objects.requireNonNull;
  * An expression whose result is fixed, regardless of its subject, such as a
  * condition that cannot be checked because one of its arguments is invalid (see
  * {@link Conditions#fail(String, String)} and
- * {@link Conditions#pass(String, String)}). Negating the expression only
- * renames it, since the reason for the fixed result applies to the negation as
- * well.
+ * {@link Conditions#pass(String, String)}). Negating the expression flips its
+ * result and keeps its reason.
  *
  * @param name
  *         The name of the expression.
@@ -46,7 +45,7 @@ record FixedUnaryExpression<S>(
 
     @Override
     public FixedUnaryExpression<S> negated(final Description name) {
-        return new FixedUnaryExpression<>(name, subject, result, reason);
+        return new FixedUnaryExpression<>(name, subject, !result, reason);
     }
 
     @Override
@@ -54,13 +53,17 @@ record FixedUnaryExpression<S>(
 
         final Phrase hint = Phrase.of(reason);
         final SimpleRationale rationale = new SimpleRationale(
-                Phrase.of(result ? ALWAYS_PASSES : ALWAYS_FAILS),
-                null,
+                expected(result),
+                expected(!result),
                 Description.of(subject),
                 hint,
                 hint
         );
 
         return new TerminalEvaluation(result, name, rationale, Duration.ZERO);
+    }
+
+    private static Phrase expected(final boolean result) {
+        return Phrase.of(result ? ALWAYS_PASSES : ALWAYS_FAILS);
     }
 }

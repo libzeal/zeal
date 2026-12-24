@@ -178,8 +178,12 @@ final class MapConditions {
             final @Nullable Collection<? extends X> undesired,
             final BiPredicate<M, X> contains
     ) {
-        return includesAny(noun, undesired, contains)
-                .negated(Names.of("excludesAll" + capitalize(noun.plural())));
+
+        final Phrase name = Names.of("excludesAll" + capitalize(noun.plural()));
+
+        return undesired == null ?
+                Conditions.pass(name, nullDesired(noun)) :
+                includesAny(noun, undesired, contains).negated(name);
     }
 
     static <M, X extends @Nullable Object> Condition<M> excludesAny(
@@ -187,8 +191,12 @@ final class MapConditions {
             final @Nullable Collection<? extends X> undesired,
             final BiPredicate<M, X> contains
     ) {
-        return includesAll(noun, undesired, contains)
-                .negated(Names.of("excludesAny" + capitalize(noun.plural())));
+
+        final Phrase name = Names.of("excludesAny" + capitalize(noun.plural()));
+
+        return undesired == null ?
+                Conditions.pass(name, nullDesired(noun)) :
+                includesAll(noun, undesired, contains).negated(name);
     }
 
     private static String nullDesired(final Noun noun) {

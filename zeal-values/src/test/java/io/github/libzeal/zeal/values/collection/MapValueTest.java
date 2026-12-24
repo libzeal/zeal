@@ -1018,6 +1018,84 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
     }
 
     @Test
+    void givenNullUndesired_whenExcludesAllKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAllKeys(null))
+            .result(true)
+            .name("excludesAllKeys")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_KEYS_HINT)
+            .run();
+    }
+
+    @Test
+    void givenNullUndesired_whenExcludesAnyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAnyKeys(null))
+            .result(true)
+            .name("excludesAnyKeys")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_KEYS_HINT)
+            .run();
+    }
+
+    @Test
+    void givenNullUndesired_whenExcludesAllValues_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAllValues(null))
+            .result(true)
+            .name("excludesAllValues")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_VALUES_HINT)
+            .run();
+    }
+
+    @Test
+    void givenNullUndesired_whenExcludesAnyValues_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAnyValues(null))
+            .result(true)
+            .name("excludesAnyValues")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_VALUES_HINT)
+            .run();
+    }
+
+    @Test
+    void givenNullUndesired_whenExcludesAllEntries_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAllEntries(null))
+            .result(true)
+            .name("excludesAllEntries")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_ENTRIES_HINT)
+            .run();
+    }
+
+    @Test
+    void givenNullUndesired_whenExcludesAnyEntries_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAnyEntries(null))
+            .result(true)
+            .name("excludesAnyEntries")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_ENTRIES_HINT)
+            .run();
+    }
+
+    @Test
     void givenNullEntry_whenIncludesAllEntriesOf_thenExceptionThrown() {
 
         final MapValue<String, Integer> value = expression(mapOf("a", 1));
