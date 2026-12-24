@@ -58,4 +58,10 @@ record UnaryCompoundAdapter<T>(
                 evaluation.children()
         );
     }
+
+    @Override
+    public String toString() {
+        // The generated method would include the subject, which may be secret
+        return "UnaryCompoundAdapter[delegate=" + delegate + "]";
+    }
 }

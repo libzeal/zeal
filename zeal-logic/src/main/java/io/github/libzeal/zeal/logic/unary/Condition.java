@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
@@ -84,6 +85,17 @@ public interface Condition<T> {
         requireNonNull(name);
 
         return subject -> bind(subject).negated(name);
+    }
+
+    default Condition<T> masked() {
+        return subject -> {
+            try {
+                return Masking.mask(bind(subject), subject);
+            }
+            catch (final Throwable thrown) {
+                throw Masking.replace(thrown, Expression.DEFAULT_NAME);
+            }
+        };
     }
 
     /**
