@@ -10,6 +10,7 @@ import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.values.core.StringValue;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
 
@@ -150,5 +151,35 @@ class SecretsTest {
                         + "(its message is hidden because the value is secret)",
                 assertThrows(SecretEvaluationException.class, () -> secret(value(keys)).sumIs(7.25, -7.25)).getMessage()
         );
+    }
+
+    // ------------------------------------------------------------------------
+    // Wrapped values
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenWrappedValue_whenCompare_thenFailsWithHint() {
+
+        final List<StringValue> values = List.of(
+                value(PASSWORD).isEqualTo(value(PASSWORD)),
+                value(PASSWORD).isNotEqualTo(value("friend")),
+                value(PASSWORD).isExactly(value(PASSWORD)),
+                value(PASSWORD).isNotExactly(value("friend")),
+                secret(value(PASSWORD)).isNotEqualTo(secret(value("friend")))
+        );
+
+        for (final StringValue value : values) {
+
+            final Evaluation evaluation = value.evaluate().evaluated().getFirst();
+
+            assertTrue(evaluation.isFalse());
+            assertEquals(
+                    "Cannot compare to a wrapped value. Pass the value itself, such as "
+                            + "value(name).isEqualTo(\"Frodo\"), instead of value(name).isEqualTo(value(\"Frodo\")). "
+                            + "If either one is secret, mark the value being checked, such as "
+                            + "secret(value(password)).isNotEqualTo(username).",
+                    evaluation.rationale().hint().orElseThrow().text()
+            );
+        }
     }
 }

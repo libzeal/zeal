@@ -60,6 +60,9 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
 
     private static final String NULL_TYPE = "Cannot compare to a (null) type";
     private static final String NULL_COMPARATOR = "Cannot compare using a (null) comparator";
+    private static final String WRAPPED_VALUE = "Cannot compare to a wrapped value. Pass the value itself, such as "
+            + "value(name).isEqualTo(\"Frodo\"), instead of value(name).isEqualTo(value(\"Frodo\")). If either one is "
+            + "secret, mark the value being checked, such as secret(value(password)).isNotEqualTo(username).";
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
@@ -410,7 +413,11 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * @return This value (fluent interface).
      */
     public E isExactly(final @Nullable Object other) {
-        return append(Conditions.exactly(other));
+        return append(
+                other instanceof ObjectValue<?, ?> ?
+                        Conditions.fail(Names.of("isExactly", other), WRAPPED_VALUE) :
+                        Conditions.exactly(other)
+        );
     }
 
     /**
@@ -432,7 +439,14 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * @return This value (fluent interface).
      */
     public E isNotExactly(final @Nullable Object other) {
-        return append(Conditions.<T>exactly(other).negated(Names.of("isNotExactly", other)));
+
+        final Description name = Names.of("isNotExactly", other);
+
+        return append(
+                other instanceof ObjectValue<?, ?> ?
+                        Conditions.fail(name, WRAPPED_VALUE) :
+                        Conditions.<T>exactly(other).negated(name)
+        );
     }
 
     /**
@@ -473,7 +487,11 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * @see Objects#deepEquals(Object, Object)
      */
     public E isEqualTo(final @Nullable Object other) {
-        return append(Conditions.equalTo(other));
+        return append(
+                other instanceof ObjectValue<?, ?> ?
+                        Conditions.fail(Names.of("isEqualTo", other), WRAPPED_VALUE) :
+                        Conditions.equalTo(other)
+        );
     }
 
     /**
@@ -520,7 +538,14 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * @see Objects#deepEquals(Object, Object)
      */
     public E isNotEqualTo(final @Nullable Object other) {
-        return append(Conditions.<T>equalTo(other).negated(Names.of("isNotEqualTo", other)));
+
+        final Description name = Names.of("isNotEqualTo", other);
+
+        return append(
+                other instanceof ObjectValue<?, ?> ?
+                        Conditions.fail(name, WRAPPED_VALUE) :
+                        Conditions.<T>equalTo(other).negated(name)
+        );
     }
 
     /**
