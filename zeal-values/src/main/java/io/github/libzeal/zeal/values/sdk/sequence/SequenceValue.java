@@ -1,24 +1,105 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.Predicate;
 
+import static java.util.Objects.requireNonNull;
+
 /**
- * A value that represents a sequence of elements. This is not limited to
- * collection-based values; string-based values and third-party values may also
- * implement this interface.
+ * A base class used by sequences to include common conditions.
  *
+ * @param <S>
+ *         The type of the sequence.
  * @param <T>
- *         The type of the elements.
+ *         The type of the elements of the sequence.
  * @param <V>
- *         The type of the implementing value (used for fluent interfaces).
+ *         The value of the implementing value (used for fluent interfaces).
  *
  * @author Justin Albano
  */
-public interface SequenceValue<T extends @Nullable Object, V extends SequenceValue<T, V>>
-        extends SizedValue<V> {
+public abstract class SequenceValue<S, T extends @Nullable Object, V extends SequenceValue<S, T, V>>
+        extends ObjectValue<S, V>
+        implements SizedValue<V> {
+
+    private final SequenceOperations<T, S> operations;
+
+    /**
+     * Creates a base sequence value.
+     *
+     * @param subject
+     *         The subject of the value.
+     * @param name
+     *         The name of the value.
+     * @param operations
+     *         The operations to use in the value.
+     *
+     * @throws NullPointerException
+     *         The name or operations are {@code null}.
+     */
+    protected SequenceValue(final @Nullable S subject, final String name, final SequenceOperations<T, S> operations) {
+        super(subject, name);
+        this.operations = requireNonNull(operations);
+    }
+
+    @Override
+    public V isEmpty() {
+        return append(
+                SizeConditions.isEmpty(operations::size)
+        );
+    }
+
+    @Override
+    public V isNotEmpty() {
+        return append(
+                SizeConditions.isNotEmpty(operations::size)
+        );
+    }
+
+    @Override
+    public V hasSizeOf(final int size) {
+        return append(
+                SizeConditions.hasSizeOf(size, operations::size)
+        );
+    }
+
+    @Override
+    public V doesNotHaveSizeOf(final int size) {
+        return append(
+                SizeConditions.doesNotHaveSizeOf(size, operations::size)
+        );
+    }
+
+    @Override
+    public V isLongerThan(final int size) {
+        return append(
+                SizeConditions.isLongerThan(size, operations::size)
+        );
+    }
+
+    @Override
+    public V isLongerThanOrEqualTo(final int size) {
+        return append(
+                SizeConditions.isLongerThanOrEqualTo(size, operations::size)
+        );
+    }
+
+    @Override
+    public V isShorterThan(final int size) {
+        return append(
+                SizeConditions.isShorterThan(size, operations::size)
+        );
+    }
+
+    @Override
+    public V isShorterThanOrEqualTo(final int size) {
+        return append(
+                SizeConditions.isShorterThanOrEqualTo(size, operations::size)
+        );
+    }
 
     /**
      * Checks that the value includes the supplied element.
@@ -28,7 +109,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includes(@Nullable T desired);
+    public V includes(final @Nullable T desired) {
+        return append(
+                SequenceConditions.includes(desired, operations)
+        );
+    }
 
     /**
      * Checks that the value includes the supplied elements.
@@ -38,7 +123,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesAll(@Nullable Collection<? extends @Nullable T> desired);
+    public V includesAll(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.includesAll(desired, operations)
+        );
+    }
 
     /**
      * Checks that the value includes the supplied elements.
@@ -48,8 +137,10 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    @SuppressWarnings("unchecked")
-    V includesAllOf(@Nullable T... desired);
+    @SafeVarargs
+    public final V includesAllOf(final @Nullable T... desired) {
+        return includesAll(Arrays.asList(desired));
+    }
 
     /**
      * Checks that the value includes any of the supplied elements.
@@ -59,7 +150,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesAny(@Nullable Collection<? extends @Nullable T> desired);
+    public V includesAny(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.includesAny(desired, operations)
+        );
+    }
 
     /**
      * Checks that the value includes any of the supplied elements.
@@ -69,8 +164,10 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    @SuppressWarnings("unchecked")
-    V includesAnyOf(@Nullable T... desired);
+    @SafeVarargs
+    public final V includesAnyOf(final @Nullable T... desired) {
+        return includesAny(Arrays.asList(desired));
+    }
 
     /**
      * Checks that the value excludes the supplied element.
@@ -80,7 +177,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V excludes(@Nullable T desired);
+    public V excludes(final @Nullable T desired) {
+        return append(
+                SequenceConditions.excludes(desired, operations)
+        );
+    }
 
     /**
      * Checks that the value excludes the supplied elements.
@@ -90,7 +191,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V excludesAll(@Nullable Collection<? extends @Nullable T> desired);
+    public V excludesAll(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.excludesAll(desired, operations)
+        );
+    }
 
     /**
      * Checks that the value excludes the supplied elements.
@@ -100,8 +205,10 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    @SuppressWarnings("unchecked")
-    V excludesAllOf(@Nullable T... desired);
+    @SafeVarargs
+    public final V excludesAllOf(final @Nullable T... desired) {
+        return excludesAll(Arrays.asList(desired));
+    }
 
     /**
      * Checks that the value excludes any of the supplied elements.
@@ -111,7 +218,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V excludesAny(@Nullable Collection<? extends @Nullable T> desired);
+    public V excludesAny(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.excludesAny(desired, operations)
+        );
+    }
 
     /**
      * Checks that the value excludes any of the supplied elements.
@@ -121,8 +232,10 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    @SuppressWarnings("unchecked")
-    V excludesAnyOf(@Nullable T... desired);
+    @SafeVarargs
+    public final V excludesAnyOf(final @Nullable T... desired) {
+        return excludesAny(Arrays.asList(desired));
+    }
 
     /**
      * Checks that the desired element occurs the desired number of times.
@@ -134,7 +247,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesExactly(@Nullable T desired, long times);
+    public V includesExactly(final @Nullable T desired, final long times) {
+        return append(
+                SequenceConditions.includesExactly(desired, times, operations)
+        );
+    }
 
     /**
      * Checks that the desired element occurs exactly once.
@@ -144,7 +261,7 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    default V includesOnce(@Nullable T desired) {
+    public V includesOnce(final @Nullable T desired) {
         return includesExactly(desired, 1);
     }
 
@@ -160,7 +277,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesMoreThan(@Nullable T desired, long times);
+    public V includesMoreThan(final @Nullable T desired, final long times) {
+        return append(
+                SequenceConditions.includesMoreThan(desired, times, operations)
+        );
+    }
 
     /**
      * Checks that the desired element occurs more than or equal the desired
@@ -174,7 +295,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesMoreThanOrEqualTo(@Nullable T desired, long times);
+    public V includesMoreThanOrEqualTo(final @Nullable T desired, final long times) {
+        return append(
+                SequenceConditions.includesMoreThanOrEqualTo(desired, times, operations)
+        );
+    }
 
     /**
      * Checks that the desired element occurs less than the desired number of
@@ -188,7 +313,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesLessThan(@Nullable T desired, long times);
+    public V includesLessThan(final @Nullable T desired, final long times) {
+        return append(
+                SequenceConditions.includesLessThan(desired, times, operations)
+        );
+    }
 
     /**
      * Checks that the desired element occurs less than or equal the desired
@@ -202,7 +331,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      *
      * @return This value (fluent interface).
      */
-    V includesLessThanOrEqualTo(@Nullable T desired, long times);
+    public V includesLessThanOrEqualTo(final @Nullable T desired, final long times) {
+        return append(
+                SequenceConditions.includesLessThanOrEqualTo(desired, times, operations)
+        );
+    }
 
     /**
      * Checks that all elements of the value satisfy the supplied predicate. If
@@ -216,7 +349,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      * @throws NullPointerException
      *         The supplied predicate is {@code null}.
      */
-    V allSatisfy(Predicate<? super T> predicate);
+    public V allSatisfy(final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.allSatisfy(predicate, operations)
+        );
+    }
 
     /**
      * Checks that at least one element of the value satisfies the supplied
@@ -230,7 +367,11 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      * @throws NullPointerException
      *         The supplied predicate is {@code null}.
      */
-    V anySatisfies(Predicate<? super T> predicate);
+    public V anySatisfies(final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.anySatisfies(predicate, operations)
+        );
+    }
 
     /**
      * Checks that no element of the value satisfies the supplied predicate. If
@@ -244,5 +385,9 @@ public interface SequenceValue<T extends @Nullable Object, V extends SequenceVal
      * @throws NullPointerException
      *         The supplied predicate is {@code null}.
      */
-    V noneSatisfies(Predicate<? super T> predicate);
+    public V noneSatisfies(final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.noneSatisfies(predicate, operations)
+        );
+    }
 }

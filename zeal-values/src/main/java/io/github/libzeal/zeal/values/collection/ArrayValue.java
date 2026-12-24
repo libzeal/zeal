@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
 import org.jspecify.annotations.Nullable;
 
@@ -16,7 +16,7 @@ import java.util.function.Predicate;
  *
  * @author Justin Albano
  */
-public final class ArrayValue<T extends @Nullable Object> extends BaseOrderedSequenceValue<T[], T, ArrayValue<T>> {
+public final class ArrayValue<T extends @Nullable Object> extends OrderedSequenceValue<T[], T, ArrayValue<T>> {
 
     /**
      * Creates a new array value using the supplied subject.

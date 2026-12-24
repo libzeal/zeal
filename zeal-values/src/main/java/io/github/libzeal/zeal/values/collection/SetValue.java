@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.sequence.BaseSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -16,7 +16,7 @@ import java.util.SortedSet;
  *
  * @author Justin Albano
  */
-public final class SetValue<T extends @Nullable Object> extends BaseSequenceValue<Set<T>, T, SetValue<T>> {
+public final class SetValue<T extends @Nullable Object> extends SequenceValue<Set<T>, T, SetValue<T>> {
 
     /**
      * Creates a set value from the supplied subject.

@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.primitive;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -29,7 +29,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericArrayValue<A, T, V>>
-        extends BaseOrderedSequenceValue<A, T, V> {
+        extends OrderedSequenceValue<A, T, V> {
 
     private final PrimitiveArrayOperations<T, A> operations;
     private final Comparator<? super T> order;

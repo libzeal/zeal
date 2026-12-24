@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class CharArrayValue extends BaseOrderedSequenceValue<char[], Character, CharArrayValue> {
+public final class CharArrayValue extends OrderedSequenceValue<char[], Character, CharArrayValue> {
 
     private static final PrimitiveArrayOperations<Character, char[]> OPERATIONS =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);

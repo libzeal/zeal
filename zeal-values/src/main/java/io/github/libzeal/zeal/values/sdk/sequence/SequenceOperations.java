@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 
 /**
  * A common set of operations for all sequences. These operations are used by
- * {@link BaseSequenceValue} or third party implementations to perform common
+ * {@link SequenceValue} or third party implementations to perform common
  * operations.
  *
  * @param <T>

@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.sequence.BaseSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -13,7 +13,7 @@ import java.util.Collection;
  *
  * @author Justin Albano
  */
-public final class SimpleCollectionValue<T extends @Nullable Object> extends BaseSequenceValue<Collection<T>, T, SimpleCollectionValue<T>> {
+public final class SimpleCollectionValue<T extends @Nullable Object> extends SequenceValue<Collection<T>, T, SimpleCollectionValue<T>> {
 
     /**
      * Creates a collection value from the supplied subject.

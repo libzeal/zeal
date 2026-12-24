@@ -1,11 +1,10 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.ObjectValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
 import org.junit.jupiter.api.Test;
 
 
-interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSequenceValue<String, E>>
+interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, E>>
     extends SequenceValueTest<S, E> {
 
     // ---- includes (with the index of the desired element as the hint) ----

@@ -7,7 +7,7 @@ import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceConditions;
@@ -20,7 +20,7 @@ import java.util.function.Predicate;
  *
  * @author Justin Albano
  */
-public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue> {
+public final class StringValue extends OrderedSequenceValue<String, Character, StringValue> {
 
     private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private final StringOnStringOperations stringOperations = new StringOnStringOperations();

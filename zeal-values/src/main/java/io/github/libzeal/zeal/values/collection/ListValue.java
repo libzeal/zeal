@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
+import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -13,7 +13,7 @@ import java.util.List;
  *
  * @author Justin Albano
  */
-public final class ListValue<T extends @Nullable Object> extends BaseOrderedSequenceValue<List<T>, T, ListValue<T>> {
+public final class ListValue<T extends @Nullable Object> extends OrderedSequenceValue<List<T>, T, ListValue<T>> {
 
     /**
      * Creates a new list value with the supplied subject.
