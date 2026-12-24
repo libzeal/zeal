@@ -1,15 +1,15 @@
 package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import io.github.libzeal.zeal.values.Values;
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("java:S2187")
-class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Object>> {
+class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Object>> {
 
     @Override
     protected SimpleObjectValue<Object> expression(Object value) {

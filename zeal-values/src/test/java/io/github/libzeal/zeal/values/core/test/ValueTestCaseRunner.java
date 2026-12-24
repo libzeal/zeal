@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values.core.test;
 
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.values.core.ObjectValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

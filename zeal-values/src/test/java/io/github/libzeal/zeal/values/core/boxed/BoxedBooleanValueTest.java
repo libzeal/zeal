@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 
-public class BoxedBooleanValueTest extends BaseValueTest<Boolean, BoxedBooleanValue> {
+public class BoxedBooleanValueTest extends ObjectValueTest<Boolean, BoxedBooleanValue> {
 
     @Override
     protected BoxedBooleanValue expression(final Boolean value) {

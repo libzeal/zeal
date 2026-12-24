@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 
-class SimpleCollectionValueTest extends BaseValueTest<Collection<String>, SimpleCollectionValue<String>>
+class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, SimpleCollectionValue<String>>
     implements SequenceValueTest<Collection<String>, SimpleCollectionValue<String>> {
 
     // ArrayDeque uses identity for equals and hashCode, so the same instances must be returned each time

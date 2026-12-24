@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.values.sdk.BaseValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharacterValue> {
+public final class BoxedCharacterValue extends ObjectValue<Character, BoxedCharacterValue> {
 
     private static final String IS_LOWER_CASE = "isLowerCase";
     private static final String LOWER_CASE_DESCRIPTION = "lower case";

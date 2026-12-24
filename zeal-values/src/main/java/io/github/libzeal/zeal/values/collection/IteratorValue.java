@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.collection;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.sdk.BaseValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
@@ -16,7 +16,7 @@ import java.util.Iterator;
  *
  * @author Justin Albano
  */
-public final class IteratorValue<T extends @Nullable Object> extends BaseValue<Iterator<T>, IteratorValue<T>> {
+public final class IteratorValue<T extends @Nullable Object> extends ObjectValue<Iterator<T>, IteratorValue<T>> {
 
     private static final String HAS_NEXT = "hasNext";
     private static final String NOT_HAS_NEXT = "not[hasNext]";

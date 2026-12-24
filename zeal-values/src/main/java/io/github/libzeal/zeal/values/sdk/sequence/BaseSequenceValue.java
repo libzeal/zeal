@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.values.sdk.BaseValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -22,7 +22,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends BaseSequenceValue<S, T, V>>
-        extends BaseValue<S, V>
+        extends ObjectValue<S, V>
         implements SequenceValue<T, V> {
 
     private final SequenceOperations<T, S> operations;

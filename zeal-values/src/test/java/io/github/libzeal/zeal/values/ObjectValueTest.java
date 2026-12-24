@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.sdk;
+package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.values.core.ObjectValue;
 import io.github.libzeal.zeal.values.core.test.ValueAssertion;
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import org.junit.jupiter.api.Test;
@@ -21,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
+public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
 
     protected abstract E expression(T value);
 

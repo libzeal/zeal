@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.values.ObjectValue;
 import io.github.libzeal.zeal.values.collection.MapConditions.Noun;
-import io.github.libzeal.zeal.values.sdk.BaseValue;
 import io.github.libzeal.zeal.values.sdk.sequence.SizeConditions;
 import io.github.libzeal.zeal.values.sdk.sequence.SizedValue;
 import org.jspecify.annotations.Nullable;
@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  * @author Justin Albano
  */
 public final class MapValue<K extends @Nullable Object, V extends @Nullable Object>
-        extends BaseValue<Map<K, V>, MapValue<K, V>>
+        extends ObjectValue<Map<K, V>, MapValue<K, V>>
         implements SizedValue<MapValue<K, V>> {
 
     private final BiPredicate<Map<K, V>, K> containsKey = MapConditions::containsKey;

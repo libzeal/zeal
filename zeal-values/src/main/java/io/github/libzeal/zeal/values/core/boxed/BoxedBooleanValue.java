@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.values.sdk.BaseValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValue> {
+public final class BoxedBooleanValue extends ObjectValue<Boolean, BoxedBooleanValue> {
 
     /**
      * Creates a new Boolean expression.

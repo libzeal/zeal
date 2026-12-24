@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.AbstractSet;
@@ -14,7 +14,7 @@ import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class SetValueTest extends BaseValueTest<Set<String>, SetValue<String>>
+class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
     implements SequenceValueTest<Set<String>, SetValue<String>> {
 
     @Override

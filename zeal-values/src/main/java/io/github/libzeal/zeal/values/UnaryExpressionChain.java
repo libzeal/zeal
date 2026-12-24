@@ -1,8 +1,7 @@
-package io.github.libzeal.zeal.values.sdk;
+package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.values.core.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

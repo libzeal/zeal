@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.sdk.BaseValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
@@ -21,7 +21,7 @@ import java.util.function.BiPredicate;
  * @author Justin Albano
  */
 public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedNumberValue<N, V>>
-        extends BaseValue<N, V>
+        extends ObjectValue<N, V>
         permits BoxedWholeNumberValue, BaseBoxedFloatingPointValue {
 
     private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";

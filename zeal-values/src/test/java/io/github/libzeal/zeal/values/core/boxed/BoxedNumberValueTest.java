@@ -1,12 +1,12 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 
 public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumberValue<T, E>>
-        extends BaseValueTest<T, E> {
+        extends ObjectValueTest<T, E> {
 
     private static final String CANNOT_COMPARE_TO_NULL = "(always fails)";
 

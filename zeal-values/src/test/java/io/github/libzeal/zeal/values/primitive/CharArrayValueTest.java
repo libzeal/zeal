@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
-class CharArrayValueTest extends BaseValueTest<char[], CharArrayValue> {
+class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final char[] VALUE_A = {'a'};
