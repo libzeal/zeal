@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
  * @author Justin Albano
  */
 public final class BoxedIntegerValue
-        extends BaseBoxedWholeNumberValue<Integer, BoxedIntegerValue> {
+        extends BoxedWholeNumberValue<Integer, BoxedIntegerValue> {
 
     /**
      * Creates a new Integer value.

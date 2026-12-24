@@ -1,20 +1,37 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.values.core.ObjectValue;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
+import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.BiPredicate;
 
 /**
  * A value representing a boxed {@link Number}.
  *
- * @param <T>
+ * @param <N>
  *         The {@link Number} type.
  * @param <V>
  *         The value type (the implementation type of this interface).
  *
  * @author Justin Albano
  */
-public interface BoxedNumberValue<T extends Number, V extends BoxedNumberValue<T, V>>
-        extends ObjectValue<T, V> {
+public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedNumberValue<N, V>>
+        extends BaseValue<N, V>
+        permits BoxedWholeNumberValue, BaseBoxedFloatingPointValue {
+
+    private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
+
+    private final BoxedNumberOperations<N> operations;
+
+    BoxedNumberValue(final @Nullable N subject, final String name, final BoxedNumberOperations<N> operations) {
+        super(subject, name);
+        this.operations = operations;
+    }
 
     /**
      * Checks if the subject is less than the supplied value.
@@ -25,7 +42,154 @@ public interface BoxedNumberValue<T extends Number, V extends BoxedNumberValue<T
      *
      * @return This value (fluent interface).
      */
-    V isLessThan(@Nullable T value);
+    public V isLessThan(final @Nullable N value) {
+        return append(comparison(Names.of("isLessThan", value), "<", value, operations::lt));
+    }
+
+    /**
+     * Checks if the subject is greater than the supplied value.
+     *
+     * @param value
+     *         The value to compare. This predicate will fail if the supplied
+     *         value is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isGreaterThan(final @Nullable N value) {
+        return append(comparison(Names.of("isGreaterThan", value), ">", value, operations::gt));
+    }
+
+    /**
+     * Checks if the subject is less than or equal to the supplied value.
+     *
+     * @param value
+     *         The value to compare. This predicate will fail if the supplied
+     *         value is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isLessThanOrEqualTo(final @Nullable N value) {
+        return append(comparison(Names.of("isLessThanOrEqualTo", value), "<=", value, operations::lte));
+    }
+
+    /**
+     * Checks if the subject is greater than or equal to the supplied value.
+     *
+     * @param value
+     *         The value to compare. This predicate will fail if the supplied
+     *         value is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isGreaterThanOrEqualTo(final @Nullable N value) {
+        return append(comparison(Names.of("isGreaterThanOrEqualTo", value), ">=", value, operations::gte));
+    }
+
+    private Condition<N> comparison(
+            final Description name,
+            final String operator,
+            final @Nullable N value,
+            final BiPredicate<N, N> test
+    ) {
+
+        if (value == null) {
+            return Conditions.fail(name, CANNOT_COMPARE_TO_NULL);
+        }
+
+        return expression(n -> test.test(n, value))
+                .name(name)
+                .expected(Statement.of(operator + " ").value(value))
+                .build();
+    }
+
+    /**
+     * Checks if the subject is equal to the maximum {@link N} value.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isMaxValue() {
+        return append(
+                expression(n -> operations.eq(n, operations.max()))
+                        .name(Names.of("isMaxValue"))
+                        .expectedValue(operations.max())
+                        .build()
+        );
+    }
+
+    /**
+     * Checks if the subject is equal to the minimum {@link N} value.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isMinValue() {
+        return append(
+                expression(n -> operations.eq(n, operations.min()))
+                        .name(Names.of("isMinValue"))
+                        .expectedValue(operations.min())
+                        .build()
+        );
+    }
+
+    /**
+     * Checks if the subject is equal to 0.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isZero() {
+        return append(zeroCondition());
+    }
+
+    /**
+     * Checks if the subject is not equal to 0.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isNotZero() {
+        return append(zeroCondition().negated(Names.of("isNotZero")));
+    }
+
+    private Condition<N> zeroCondition() {
+        return expression(n -> operations.eq(n, operations.zero()))
+                .name(Names.of("isZero"))
+                .expectedValue(operations.zero())
+                .build();
+    }
+
+    /**
+     * Checks if the subject is positive (greater than 0).
+     *
+     * @return This value (fluent interface).
+     */
+    public V isPositive() {
+        return append(comparison(Names.of("isPositive"), ">", operations.zero(), operations::gt));
+    }
+
+    /**
+     * Checks if the subject is not positive (less than or equal to 0).
+     *
+     * @return This value (fluent interface).
+     */
+    public V isNotPositive() {
+        return append(comparison(Names.of("isNotPositive"), "<=", operations.zero(), operations::lte));
+    }
+
+    /**
+     * Checks if the subject is negative (less than 0).
+     *
+     * @return This value (fluent interface).
+     */
+    public V isNegative() {
+        return append(comparison(Names.of("isNegative"), "<", operations.zero(), operations::lt));
+    }
+
+    /**
+     * Checks if the subject is not negative (greater than or equal to 0).
+     *
+     * @return This value (fluent interface).
+     */
+    public V isNotNegative() {
+        return append(comparison(Names.of("isNotNegative"), ">=", operations.zero(), operations::gte));
+    }
 
     /**
      * Alias for {@link #isLessThan}
@@ -38,20 +202,9 @@ public interface BoxedNumberValue<T extends Number, V extends BoxedNumberValue<T
      *
      * @see #isLessThan
      */
-    default V lt(final @Nullable T value) {
+    public V lt(final @Nullable N value) {
         return isLessThan(value);
     }
-
-    /**
-     * Checks if the subject is greater than the supplied value.
-     *
-     * @param value
-     *         The value to compare. This predicate will fail if the supplied
-     *         value is {@code null}.
-     *
-     * @return This value (fluent interface).
-     */
-    V isGreaterThan(@Nullable T value);
 
     /**
      * Alias for {@link #isGreaterThan}
@@ -64,20 +217,9 @@ public interface BoxedNumberValue<T extends Number, V extends BoxedNumberValue<T
      *
      * @see #isGreaterThan
      */
-    default V gt(final @Nullable T value) {
+    public V gt(final @Nullable N value) {
         return isGreaterThan(value);
     }
-
-    /**
-     * Checks if the subject is less than or equal to the supplied value.
-     *
-     * @param value
-     *         The value to compare. This predicate will fail if the supplied
-     *         value is {@code null}.
-     *
-     * @return This value (fluent interface).
-     */
-    V isLessThanOrEqualTo(@Nullable T value);
 
     /**
      * Alias for {@link #isLessThanOrEqualTo}
@@ -90,20 +232,9 @@ public interface BoxedNumberValue<T extends Number, V extends BoxedNumberValue<T
      *
      * @see #isLessThanOrEqualTo
      */
-    default V lte(final @Nullable T value) {
+    public V lte(final @Nullable N value) {
         return isLessThanOrEqualTo(value);
     }
-
-    /**
-     * Checks if the subject is greater than or equal to the supplied value.
-     *
-     * @param value
-     *         The value to compare. This predicate will fail if the supplied
-     *         value is {@code null}.
-     *
-     * @return This value (fluent interface).
-     */
-    V isGreaterThanOrEqualTo(@Nullable T value);
 
     /**
      * Alias for {@link #isGreaterThanOrEqualTo}
@@ -116,63 +247,107 @@ public interface BoxedNumberValue<T extends Number, V extends BoxedNumberValue<T
      *
      * @see #isGreaterThanOrEqualTo
      */
-    default V gte(final @Nullable T value) {
+    public V gte(final @Nullable N value) {
         return isGreaterThanOrEqualTo(value);
     }
 
     /**
-     * Checks if the subject is equal to the maximum {@link T} value.
+     * A set of operations common to all boxed numbers.
      *
-     * @return This value (fluent interface).
+     * @param <N>
+     *         The boxed number type.
+     *
+     * @author Justin Albano
      */
-    V isMaxValue();
+    interface BoxedNumberOperations<N extends Number> {
 
-    /**
-     * Checks if the subject is equal to the minimum {@link T} value.
-     *
-     * @return This value (fluent interface).
-     */
-    V isMinValue();
+        /**
+         * Obtains the zero value for the numeric subtype.
+         *
+         * @return The zero value for the numeric subtype.
+         */
+        N zero();
 
-    /**
-     * Checks if the subject is equal to 0.
-     *
-     * @return This value (fluent interface).
-     */
-    V isZero();
+        /**
+         * Obtains the minimum value for the numeric subtype.
+         *
+         * @return The minimum value for the numeric subtype.
+         */
+        N min();
 
-    /**
-     * Checks if the subject is not equal to 0.
-     *
-     * @return This value (fluent interface).
-     */
-    V isNotZero();
+        /**
+         * Obtains the maximum value for the numeric subtype.
+         *
+         * @return The maximum value for the numeric subtype.
+         */
+        N max();
 
-    /**
-     * Checks if the subject is positive (greater than 0).
-     *
-     * @return This value (fluent interface).
-     */
-    V isPositive();
+        /**
+         * Checks if the supplied values are equal.
+         *
+         * @param a
+         *         The first value.
+         * @param b
+         *         The second value.
+         *
+         * @return True if the supplied values are equal; false otherwise.
+         */
+        boolean eq(N a, N b);
 
-    /**
-     * Checks if the subject is not positive (less than or equal to 0).
-     *
-     * @return This value (fluent interface).
-     */
-    V isNotPositive();
+        /**
+         * Checks if the first supplied value is less than the second supplied
+         * value.
+         *
+         * @param a
+         *         The first value.
+         * @param b
+         *         The second value.
+         *
+         * @return True if the first supplied value is less than the second
+         * supplied value; false otherwise.
+         */
+        boolean lt(N a, N b);
 
-    /**
-     * Checks if the subject is negative (less than 0).
-     *
-     * @return This value (fluent interface).
-     */
-    V isNegative();
+        /**
+         * Checks if the first supplied value is greater than the second
+         * supplied value.
+         *
+         * @param a
+         *         The first value.
+         * @param b
+         *         The second value.
+         *
+         * @return True if the first supplied value is greater than the second
+         * supplied value; false otherwise.
+         */
+        boolean gt(N a, N b);
 
-    /**
-     * Checks if the subject is not negative (greater than or equal to 0).
-     *
-     * @return This value (fluent interface).
-     */
-    V isNotNegative();
+        /**
+         * Checks if the first supplied value is greater than or equal to the
+         * second supplied value.
+         *
+         * @param a
+         *         The first value.
+         * @param b
+         *         The second value.
+         *
+         * @return True if the first supplied value is greater than or equal to
+         * the second supplied value; false otherwise.
+         */
+        boolean lte(N a, N b);
+
+        /**
+         * Checks if the first supplied value is less than or equal to the
+         * second supplied value.
+         *
+         * @param a
+         *         The first value.
+         * @param b
+         *         The second value.
+         *
+         * @return True if the first supplied value is less than or equal to the
+         * second supplied value; false otherwise.
+         */
+        boolean gte(N a, N b);
+    }
 }

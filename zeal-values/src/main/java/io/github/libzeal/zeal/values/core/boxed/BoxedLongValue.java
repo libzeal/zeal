@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedLongValue extends BaseBoxedWholeNumberValue<Long, BoxedLongValue> {
+public final class BoxedLongValue extends BoxedWholeNumberValue<Long, BoxedLongValue> {
 
     /**
      * Creates a new Long value.

@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
  * @author Justin Albano
  */
 public final class BoxedByteValue
-        extends BaseBoxedWholeNumberValue<Byte, BoxedByteValue> {
+        extends BoxedWholeNumberValue<Byte, BoxedByteValue> {
 
     /**
      * Creates a new Byte value.
