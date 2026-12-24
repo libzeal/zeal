@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -48,7 +49,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public EquivalenceExpression(
+    EquivalenceExpression(
             final Description name,
             final Expression left,
             final Expression right
@@ -69,7 +70,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
      * @throws NullPointerException
      *         The supplied left or right expression is {@code null}.
      */
-    public static EquivalenceExpression unnamed(
+    static EquivalenceExpression unnamed(
             final Expression left,
             final Expression right
     ) {
@@ -97,6 +98,32 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
             final Expression right
     ) {
         return new EquivalenceExpression(Phrase.of(name), left, right);
+    }
+
+    /**
+     * Creates an equivalence expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param left
+     *         The first expression.
+     * @param right
+     *         The second expression.
+     *
+     * @return An equivalence expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name, left, or right expression is {@code null}.
+     */
+    public static EquivalenceExpression named(
+            final Description name,
+            final Expression left,
+            final Expression right
+    ) {
+        return new EquivalenceExpression(name, left, right);
     }
 
     /**

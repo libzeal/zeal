@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -17,9 +17,9 @@ import static org.mockito.Mockito.verify;
 
 class IfThenElseExpressionTest {
 
-    private static final Expression C = new Tautology();
-    private static final Expression T = new Contradiction();
-    private static final Expression E = new Tautology();
+    private static final Expression C = Expressions.tautology();
+    private static final Expression T = Expressions.contradiction();
+    private static final Expression E = Expressions.tautology();
 
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
@@ -53,7 +53,8 @@ class IfThenElseExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> IfThenElseExpression.named(null, C, T, E));
+        assertThrows(NullPointerException.class, () -> IfThenElseExpression.named((String) null, C, T, E));
+        assertThrows(NullPointerException.class, () -> IfThenElseExpression.named((Description) null, C, T, E));
     }
 
     @Test

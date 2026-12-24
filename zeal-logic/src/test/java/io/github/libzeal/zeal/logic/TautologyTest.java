@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.operator.AndExpression;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -62,8 +62,8 @@ class TautologyTest {
     @Test
     void givenCompoundsOfTautologies_whenEquals_thenEqual() {
         assertEquals(
-                AndExpression.unnamed(new Tautology()),
-                AndExpression.unnamed(new Tautology())
+                Operators.and(new Tautology()),
+                Operators.and(new Tautology())
         );
     }
 }

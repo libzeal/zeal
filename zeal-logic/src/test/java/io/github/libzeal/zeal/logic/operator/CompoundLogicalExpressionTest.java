@@ -1,11 +1,9 @@
 package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.InvalidEvaluationException;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
@@ -21,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CompoundLogicalExpressionTest {
 
-    private static final Expression LEAF = new Contradiction();
+    private static final Expression LEAF = Expressions.contradiction();
 
     // ------------------------------------------------------------------------
     // Depth
@@ -29,7 +27,7 @@ class CompoundLogicalExpressionTest {
 
     @Test
     void givenTerminalChildren_whenDepth_thenOne() {
-        assertEquals(1, Operators.and(new Tautology(), new Contradiction()).depth());
+        assertEquals(1, Operators.and(Expressions.tautology(), Expressions.contradiction()).depth());
     }
 
     @Test
@@ -46,7 +44,7 @@ class CompoundLogicalExpressionTest {
     void givenManyChildren_whenDepth_thenOne() {
 
         final List<Expression> children = IntStream.range(0, 10_000)
-                .mapToObj(i -> (Expression) new Tautology())
+                .mapToObj(i -> (Expression) Expressions.tautology())
                 .toList();
 
         assertEquals(1, Operators.and(children).depth());

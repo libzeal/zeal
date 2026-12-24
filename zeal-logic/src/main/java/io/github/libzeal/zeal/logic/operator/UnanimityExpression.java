@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -53,7 +54,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public UnanimityExpression(final Description name, final List<? extends Expression> children) {
+    UnanimityExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -69,7 +70,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      *         The supplied children list is {@code null} or the list contains
      *         any {@code null}s.
      */
-    public static UnanimityExpression unnamed(final List<? extends Expression> children) {
+    static UnanimityExpression unnamed(final List<? extends Expression> children) {
         return new UnanimityExpression(Phrase.of(DEFAULT_NAME), children);
     }
 
@@ -85,7 +86,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      *         The supplied children array is {@code null} or the array contains
      *         any {@code null}s.
      */
-    public static UnanimityExpression unnamed(final Expression... children) {
+    static UnanimityExpression unnamed(final Expression... children) {
         return new UnanimityExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
@@ -123,6 +124,27 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      */
     public static UnanimityExpression named(final String name, final Expression... children) {
         return new UnanimityExpression(Phrase.of(name), List.of(children));
+    }
+
+    /**
+     * Creates a unanimity expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param children
+     *         The sub-expressions of the expression.
+     *
+     * @return A unanimity expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or children list is {@code null} or the list
+     *         contains any {@code null}s.
+     */
+    public static UnanimityExpression named(final Description name, final List<? extends Expression> children) {
+        return new UnanimityExpression(name, children);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.BooleanExpression;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -123,9 +125,9 @@ class OperatorsTest {
     @Test
     void givenListOfExpressionSubtype_whenAnd_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final AndExpression expression = Operators.and(children);
 
@@ -141,9 +143,9 @@ class OperatorsTest {
     @Test
     void givenListOfExpressionSubtype_whenOr_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final OrExpression expression = Operators.or(children);
 
@@ -159,9 +161,9 @@ class OperatorsTest {
     @Test
     void givenListOfExpressionSubtype_whenNand_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final NandExpression expression = Operators.nand(children);
 
@@ -177,9 +179,9 @@ class OperatorsTest {
     @Test
     void givenListOfExpressionSubtype_whenNor_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final NorExpression expression = Operators.nor(children);
 
@@ -195,9 +197,9 @@ class OperatorsTest {
     @Test
     void givenListOfExpressionSubtype_whenXor_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final XorExpression expression = Operators.xor(children);
 
@@ -231,9 +233,9 @@ class OperatorsTest {
     @Test
     void givenListOfExpressionSubtype_whenXnor_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final XnorExpression expression = Operators.xnor(children);
 
@@ -249,8 +251,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenMajority_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final MajorityExpression expression = Operators.majority(first, second);
 
@@ -261,9 +263,9 @@ class OperatorsTest {
     @Test
     void givenList_whenMajority_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final MajorityExpression expression = Operators.majority(children);
 
@@ -279,8 +281,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenMinority_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final MinorityExpression expression = Operators.minority(first, second);
 
@@ -291,9 +293,9 @@ class OperatorsTest {
     @Test
     void givenList_whenMinority_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final MinorityExpression expression = Operators.minority(children);
 
@@ -309,8 +311,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenExactly_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final ExactlyExpression expression = Operators.exactly(2, first, second);
 
@@ -322,9 +324,9 @@ class OperatorsTest {
     @Test
     void givenList_whenExactly_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final ExactlyExpression expression = Operators.exactly(2, children);
 
@@ -341,8 +343,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenExactlyOne_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final ExactlyExpression expression = Operators.exactlyOne(first, second);
 
@@ -354,9 +356,9 @@ class OperatorsTest {
     @Test
     void givenList_whenExactlyOne_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final ExactlyExpression expression = Operators.exactlyOne(children);
 
@@ -373,8 +375,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenUnanimous_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final UnanimityExpression expression = Operators.unanimous(first, second);
 
@@ -385,9 +387,9 @@ class OperatorsTest {
     @Test
     void givenList_whenUnanimous_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final UnanimityExpression expression = Operators.unanimous(children);
 
@@ -409,8 +411,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final ThresholdExpression expression = Operators.threshold(2, first, second);
 
@@ -422,9 +424,9 @@ class OperatorsTest {
     @Test
     void givenList_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final ThresholdExpression expression = Operators.threshold(2, children);
 
@@ -441,8 +443,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final LimitExpression expression = Operators.limit(2, first, second);
 
@@ -454,9 +456,9 @@ class OperatorsTest {
     @Test
     void givenList_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final LimitExpression expression = Operators.limit(2, children);
 
@@ -473,8 +475,8 @@ class OperatorsTest {
     @Test
     void givenVarargs_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final BetweenExpression expression = Operators.between(1, 2, first, second);
 
@@ -487,9 +489,9 @@ class OperatorsTest {
     @Test
     void givenList_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
-        final List<BooleanExpression> children = List.of(first, second);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
 
         final BetweenExpression expression = Operators.between(1, 2, children);
 
@@ -511,8 +513,8 @@ class OperatorsTest {
     @Test
     void givenOperands_whenImplies_thenUnnamedExpressionWithOperandsReturned() {
 
-        final BooleanExpression antecedent = new BooleanExpression(() -> true);
-        final BooleanExpression consequent = new BooleanExpression(() -> false);
+        final Expression antecedent = Expressions.of(() -> true);
+        final Expression consequent = Expressions.of(() -> false);
 
         final ImplicationExpression expression = Operators.implies(antecedent, consequent);
 
@@ -524,8 +526,8 @@ class OperatorsTest {
     @Test
     void givenOperands_whenIff_thenUnnamedExpressionWithOperandsReturned() {
 
-        final BooleanExpression left = new BooleanExpression(() -> true);
-        final BooleanExpression right = new BooleanExpression(() -> false);
+        final Expression left = Expressions.of(() -> true);
+        final Expression right = Expressions.of(() -> false);
 
         final EquivalenceExpression expression = Operators.iff(left, right);
 
@@ -537,9 +539,9 @@ class OperatorsTest {
     @Test
     void givenOperands_whenIfThenElse_thenUnnamedExpressionWithOperandsReturned() {
 
-        final BooleanExpression condition = new BooleanExpression(() -> true);
-        final BooleanExpression then = new BooleanExpression(() -> false);
-        final BooleanExpression otherwise = new BooleanExpression(() -> true);
+        final Expression condition = Expressions.of(() -> true);
+        final Expression then = Expressions.of(() -> false);
+        final Expression otherwise = Expressions.of(() -> true);
 
         final IfThenElseExpression expression = Operators.ifThenElse(condition, then, otherwise);
 
@@ -552,10 +554,36 @@ class OperatorsTest {
     @Test
     void givenNullOperand_whenPositionalOperator_thenExceptionThrown() {
 
-        final Expression operand = new BooleanExpression(() -> true);
+        final Expression operand = Expressions.of(() -> true);
 
         assertThrows(NullPointerException.class, () -> Operators.implies(null, operand));
         assertThrows(NullPointerException.class, () -> Operators.iff(operand, null));
         assertThrows(NullPointerException.class, () -> Operators.ifThenElse(operand, operand, null));
+    }
+
+    @Test
+    void givenDescriptionName_whenNamed_thenValuesInNameKept() {
+
+        final Description name = Names.of("isMemberOf", List.of("Frodo", "Sam"));
+        final Expression child = Expressions.tautology();
+        final List<Expression> children = List.of(child);
+
+        assertEquals(name, AndExpression.named(name, children).evaluate().name());
+        assertEquals(name, OrExpression.named(name, children).evaluate().name());
+        assertEquals(name, NorExpression.named(name, children).evaluate().name());
+        assertEquals(name, NotExpression.named(name, child).evaluate().name());
+        assertEquals(name, NandExpression.named(name, children).evaluate().name());
+        assertEquals(name, XorExpression.named(name, children).evaluate().name());
+        assertEquals(name, XnorExpression.named(name, children).evaluate().name());
+        assertEquals(name, MajorityExpression.named(name, children).evaluate().name());
+        assertEquals(name, MinorityExpression.named(name, children).evaluate().name());
+        assertEquals(name, UnanimityExpression.named(name, children).evaluate().name());
+        assertEquals(name, ThresholdExpression.named(name, 1, children).evaluate().name());
+        assertEquals(name, LimitExpression.named(name, 1, children).evaluate().name());
+        assertEquals(name, ExactlyExpression.named(name, 1, children).evaluate().name());
+        assertEquals(name, BetweenExpression.named(name, 0, 1, children).evaluate().name());
+        assertEquals(name, ImplicationExpression.named(name, child, child).evaluate().name());
+        assertEquals(name, EquivalenceExpression.named(name, child, child).evaluate().name());
+        assertEquals(name, IfThenElseExpression.named(name, child, child, child).evaluate().name());
     }
 }

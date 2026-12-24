@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -17,8 +17,8 @@ import static org.mockito.Mockito.verify;
 
 class ImplicationExpressionTest {
 
-    private static final Expression A = new Tautology();
-    private static final Expression B = new Contradiction();
+    private static final Expression A = Expressions.tautology();
+    private static final Expression B = Expressions.contradiction();
 
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
@@ -49,7 +49,8 @@ class ImplicationExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ImplicationExpression.named(null, A, B));
+        assertThrows(NullPointerException.class, () -> ImplicationExpression.named((String) null, A, B));
+        assertThrows(NullPointerException.class, () -> ImplicationExpression.named((Description) null, A, B));
     }
 
     @Test

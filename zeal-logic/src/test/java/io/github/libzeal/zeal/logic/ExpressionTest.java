@@ -23,7 +23,7 @@ class ExpressionTest {
 
             @Override
             public TerminalEvaluation evaluate() {
-                return new TerminalEvaluation(true, Expression.DEFAULT_NAME, SimpleRationale.empty(), Duration.ZERO);
+                return new TerminalEvaluation(true, Expression.DEFAULT_NAME, new SimpleRationale("", ""), Duration.ZERO);
             }
         };
 

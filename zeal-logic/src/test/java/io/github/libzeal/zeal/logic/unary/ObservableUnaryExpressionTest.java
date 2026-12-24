@@ -7,7 +7,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Context;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;

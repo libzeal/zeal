@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -22,10 +22,10 @@ class CompoundEvaluationTest {
     private static final String NAME = "foo";
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
     private static final Duration ELAPSED_TIME = Duration.ofMillis(7);
-    private static final Expression CHILD_EXPRESSION = new BooleanExpression("child", () -> false);
-    private static final Expression SIBLING_EXPRESSION = new BooleanExpression("sibling", () -> true);
-    private static final CompoundExpression EXPRESSION = new AndExpression(Names.of(NAME), List.of(CHILD_EXPRESSION));
-    private static final CompoundExpression TWO_CHILD_EXPRESSION = new AndExpression(
+    private static final Expression CHILD_EXPRESSION = Expressions.of("child", () -> false);
+    private static final Expression SIBLING_EXPRESSION = Expressions.of("sibling", () -> true);
+    private static final CompoundExpression EXPRESSION = AndExpression.named(Names.of(NAME), List.of(CHILD_EXPRESSION));
+    private static final CompoundExpression TWO_CHILD_EXPRESSION = AndExpression.named(
             Names.of(NAME),
             List.of(CHILD_EXPRESSION, SIBLING_EXPRESSION)
     );
@@ -565,7 +565,7 @@ class CompoundEvaluationTest {
     void givenSkippedCompoundChild_whenDepth_thenSkippedChildNotCounted() {
 
         final Evaluation decider = new TerminalEvaluation(false, Names.of("decider"), RATIONALE, ELAPSED_TIME);
-        final Expression skipped = new AndExpression(Names.of("skipped"), List.of(new AndExpression(Names.of("nested"), List.of())));
+        final Expression skipped = AndExpression.named(Names.of("skipped"), List.of(AndExpression.named(Names.of("nested"), List.of())));
 
         final CompoundEvaluation evaluation = new CompoundEvaluation(
                 false, Names.of(NAME), RATIONALE, ELAPSED_TIME, DirectCause.of(decider),
@@ -639,7 +639,7 @@ class CompoundEvaluationTest {
     void givenSkippedChildren_whenSize_thenSkippedChildrenNotCounted() {
 
         final Evaluation decider = new TerminalEvaluation(false, Names.of("decider"), RATIONALE, ELAPSED_TIME);
-        final Expression skipped = new AndExpression(Names.of("skipped"), List.of(new AndExpression(Names.of("nested"), List.of())));
+        final Expression skipped = AndExpression.named(Names.of("skipped"), List.of(AndExpression.named(Names.of("nested"), List.of())));
 
         final CompoundEvaluation evaluation = new CompoundEvaluation(
                 false, Names.of(NAME), RATIONALE, ELAPSED_TIME, DirectCause.of(decider),

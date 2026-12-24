@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EquivalenceExpressionTest {
 
-    private static final Expression A = new Tautology();
-    private static final Expression B = new Contradiction();
+    private static final Expression A = Expressions.tautology();
+    private static final Expression B = Expressions.contradiction();
 
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
@@ -45,7 +45,8 @@ class EquivalenceExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> EquivalenceExpression.named(null, A, B));
+        assertThrows(NullPointerException.class, () -> EquivalenceExpression.named((String) null, A, B));
+        assertThrows(NullPointerException.class, () -> EquivalenceExpression.named((Description) null, A, B));
     }
 
     @Test

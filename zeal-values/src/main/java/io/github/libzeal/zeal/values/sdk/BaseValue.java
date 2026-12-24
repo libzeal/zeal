@@ -145,7 +145,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
 
     @Override
     public final CompoundEvaluation evaluate() {
-        return new AndExpression(name, children()).evaluate();
+        return AndExpression.named(name, children()).evaluate();
     }
 
     /**

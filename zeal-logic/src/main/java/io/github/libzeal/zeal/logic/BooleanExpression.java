@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
@@ -19,7 +18,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  * @since 0.5.0
  */
-public final class BooleanExpression implements TerminalExpression {
+final class BooleanExpression implements TerminalExpression {
 
     private final Description name;
     private final BooleanSupplier supplier;
@@ -35,8 +34,9 @@ public final class BooleanExpression implements TerminalExpression {
      * @throws NullPointerException
      *         The supplied name or supplier is {@code null}.
      */
-    public BooleanExpression(final String name, final BooleanSupplier supplier) {
-        this(Phrase.of(name), supplier);
+    BooleanExpression(final Description name, final BooleanSupplier supplier) {
+        this.name = requireNonNull(name);
+        this.supplier = requireNonNull(supplier);
     }
 
     /**
@@ -48,13 +48,8 @@ public final class BooleanExpression implements TerminalExpression {
      * @throws NullPointerException
      *         The supplied supplier is {@code null}.
      */
-    public BooleanExpression(final BooleanSupplier supplier) {
+    BooleanExpression(final BooleanSupplier supplier) {
         this(DEFAULT_NAME, supplier);
-    }
-
-    private BooleanExpression(final Description name, final BooleanSupplier supplier) {
-        this.name = requireNonNull(name);
-        this.supplier = requireNonNull(supplier);
     }
 
     @Override

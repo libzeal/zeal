@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -86,7 +87,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public ImplicationExpression(final Description name, final Expression antecedent, final Expression consequent) {
+    ImplicationExpression(final Description name, final Expression antecedent, final Expression consequent) {
         super(name, List.of(antecedent, consequent));
     }
 
@@ -103,7 +104,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
      * @throws NullPointerException
      *         The supplied antecedent or consequent is {@code null}.
      */
-    public static ImplicationExpression unnamed(final Expression antecedent, final Expression consequent) {
+    static ImplicationExpression unnamed(final Expression antecedent, final Expression consequent) {
         return new ImplicationExpression(Phrase.of(DEFAULT_NAME), antecedent, consequent);
     }
 
@@ -128,6 +129,32 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
             final Expression consequent
     ) {
         return new ImplicationExpression(Phrase.of(name), antecedent, consequent);
+    }
+
+    /**
+     * Creates an implication expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param antecedent
+     *         The antecedent expression.
+     * @param consequent
+     *         The consequent expression.
+     *
+     * @return An implication expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name, antecedent, or consequent is {@code null}.
+     */
+    public static ImplicationExpression named(
+            final Description name,
+            final Expression antecedent,
+            final Expression consequent
+    ) {
+        return new ImplicationExpression(name, antecedent, consequent);
     }
 
     /**

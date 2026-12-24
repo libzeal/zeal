@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 import org.jspecify.annotations.Nullable;
 
@@ -59,7 +61,7 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public record ObservableUnaryExpression<S, O>(
+record ObservableUnaryExpression<S, O>(
         Description name,
         @Nullable S subject,
         Observation<S, O> observation,
@@ -85,7 +87,7 @@ public record ObservableUnaryExpression<S, O>(
      *         The supplied name, observation, or rationale template are
      *         {@code null}.
      */
-    public ObservableUnaryExpression {
+    ObservableUnaryExpression {
         requireNonNull(name);
         requireNonNull(observation);
         requireNonNull(rationale);
@@ -164,7 +166,7 @@ public record ObservableUnaryExpression<S, O>(
      * @param <O>
      *         The type of the observed value.
      */
-    public record Observation<S, O>(
+    record Observation<S, O>(
             boolean nullable,
             Function<? super S, ? extends O> observe,
             Predicate<? super O> condition
@@ -188,7 +190,7 @@ public record ObservableUnaryExpression<S, O>(
          *         The supplied observation function or condition are
          *         {@code null}.
          */
-        public Observation {
+        Observation {
             requireNonNull(observe);
             requireNonNull(condition);
         }
@@ -222,7 +224,7 @@ public record ObservableUnaryExpression<S, O>(
      * @param <O>
      *         The type of the observed value.
      */
-    public record RationaleTemplate<S, O>(
+    record RationaleTemplate<S, O>(
             Description expected,
             @Nullable Description negatedExpected,
             Function<Context<S, O>, Comparison> values,
@@ -249,7 +251,7 @@ public record ObservableUnaryExpression<S, O>(
          *         The supplied expected value, values function, or hints are
          *         {@code null}.
          */
-        public RationaleTemplate {
+        RationaleTemplate {
             requireNonNull(expected);
             requireNonNull(values);
             requireNonNull(hints);
@@ -284,7 +286,7 @@ public record ObservableUnaryExpression<S, O>(
      * @param actual
      *         The description of the actual value.
      */
-    public record Comparison(Description expected, Description actual) {
+    record Comparison(Description expected, Description actual) {
 
         /**
          * Creates a new comparison.
@@ -297,162 +299,15 @@ public record ObservableUnaryExpression<S, O>(
          * @throws NullPointerException
          *         Either of the supplied descriptions is {@code null}.
          */
-        public Comparison {
+        Comparison {
             requireNonNull(expected);
             requireNonNull(actual);
         }
     }
 
     /**
-     * The context used when computing messages, such as hints.
-     *
-     * @param subject
-     *         The subject.
-     * @param observed
-     *         The observed value.
-     * @param passed
-     *         A flag denoting if the check of the expression passed. This is
-     *         the outcome of the check itself, which is unaffected by negating
-     *         the expression.
-     * @param <S>
-     *         The type of the subject.
-     * @param <O>
-     *         The type of the observed value.
-     */
-    public record Context<S, O>(
-            @Nullable S subject, O observed, boolean passed
-    ) {
-    }
-
-    /**
-     * A description, such as a hint, that is computed from the context of an
-     * evaluation, which contains the subject, the observed value, and whether
-     * the check passed. It is commonly a {@link Description.Phrase}.
-     *
-     * @param <S>
-     *         The type of the subject.
-     * @param <O>
-     *         The type of the observed value.
-     */
-    @FunctionalInterface
-    public interface Message<S, O> {
-
-        /**
-         * Computes the message based on the supplied context.
-         *
-         * @param context
-         *         The context to use when computing the message.
-         *
-         * @return The computed message.
-         */
-        Description compute(Context<S, O> context);
-    }
-
-    /**
-     * A value, such as the actual value of a rationale, that is computed from
-     * the context of an evaluation. Unlike a {@link Message}, which computes a
-     * description, a value is described automatically using
-     * {@link Description#of(Object)}.
-     *
-     * @param <S>
-     *         The type of the subject.
-     * @param <O>
-     *         The type of the observed value.
-     */
-    @FunctionalInterface
-    public interface Value<S, O> {
-
-        /**
-         * Computes the value based on the supplied context.
-         *
-         * @param context
-         *         The context to use when computing the value.
-         *
-         * @return The computed value (which may be {@code null}).
-         */
-        @Nullable Object compute(Context<S, O> context);
-    }
-
-    /**
-     * The hints of an expression, which explain the result of an evaluation.
-     *
-     * <h2>Checks, negations, and outcomes</h2>
-     * An expression performs a <em>check</em> on its subject, such as whether a
-     * list includes all the desired elements. The expression can also be
-     * <em>negated</em> (see
-     * {@link ObservableUnaryExpression#negated(Description)}), in which case it
-     * is true when the check fails. For example, the negation of
-     * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is
-     * missing at least one desired element exactly when it does not include all
-     * of them.
-     * <p>
-     * The <em>outcome</em> of an evaluation is whether the check itself passed
-     * (see {@link Context#passed()}). The outcome is not affected by negation:
-     * the check is performed the same way, on the same subject, whether or not
-     * the expression is negated. Negation only changes how the outcome is
-     * interpreted:
-     * <pre>
-     * Outcome of check   Expression (not negated)   Expression (negated)
-     * passed             true                       false
-     * failed             false                      true
-     * </pre>
-     *
-     * <h2>The four hints</h2>
-     * Each hint explains one combination of an outcome and whether the
-     * expression is negated:
-     * <pre>
-     * Outcome of check   Expression (not negated)   Expression (negated)
-     * passed             explanation                negatedHint
-     * failed             hint                       negatedExplanation
-     * </pre>
-     * <ul>
-     *     <li>{@code hint}: why the check failed</li>
-     *     <li>{@code explanation}: why the check passed</li>
-     *     <li>{@code negatedHint}: why the negation failed (the check passed)</li>
-     *     <li>{@code negatedExplanation}: why the negation passed (the check
-     *     failed)</li>
-     * </ul>
-     * Since an evaluation has a single outcome, only one row applies to it. The
-     * rationale of the evaluation contains both hints of that row: the hint of
-     * the expression and the hint of its negation (see {@link Rationale#hint()}
-     * and {@link Rationale#negatedHint()}). The formatter then shows the hint
-     * that matches whether the expression was negated where it was used.
-     *
-     * <h2>The logical relationship</h2>
-     * Both hints in a row explain the same outcome of the same check on the same
-     * subject. The only difference is whether that outcome made the expression
-     * true or false. Therefore, the fact that explains one also explains the
-     * other:
-     * <ul>
-     *     <li>If the check passed, the fact that explains why it passed also
-     *     explains why its negation failed: {@code explanation} and
-     *     {@code negatedHint} explain the same fact.</li>
-     *     <li>If the check failed, the fact that explains why it failed also
-     *     explains why its negation passed: {@code hint} and
-     *     {@code negatedExplanation} explain the same fact.</li>
-     * </ul>
-     * For example, if the list {@code [a, c]} is checked for {@code [a, b]}, the
-     * check fails, and both hints of the row state the same fact:
-     * <pre>
-     * includesAll[a, b]   false   hint:               The following desired elements were not found: [b]
-     * excludesAny[a, b]   true    negatedExplanation: The following desired elements were not found: [b]
-     * </pre>
-     *
-     * <h2>Stating facts</h2>
-     * The relationship only holds if hints state facts about the outcome (what
-     * was observed), rather than what should have happened (what was desired).
-     * A fact is true regardless of what was desired, but what was desired is
-     * reversed by negation:
-     * <pre>
-     * Fact:       CLOSED is not one of [OPEN, PENDING]      (explains both oneOf and notOneOf)
-     * Desire:     CLOSED should be one of [OPEN, PENDING]   (only explains oneOf)
-     * </pre>
-     * When hints state facts, the hints of the negation are the same as the
-     * hints of the check, so {@code negatedHint} defaults to {@code explanation},
-     * and {@code negatedExplanation} defaults to {@code hint} (see
-     * {@link ConditionBuilder}). The negated hints only need to be set when the
-     * negation should be worded differently, such as to describe the fact from
-     * the point of view of the negation.
+     * The hints of an expression, which explain the result of an evaluation
+     * (see {@link ConditionBuilder} for how the four hints are related).
      *
      * @param hint
      *         Explains why the check failed.
@@ -469,7 +324,7 @@ public record ObservableUnaryExpression<S, O>(
      * @param <O>
      *         The type of the observed value.
      */
-    public record Hints<S, O>(
+    record Hints<S, O>(
             @Nullable Message<S, O> hint,
             @Nullable Message<S, O> explanation,
             @Nullable Message<S, O> negatedHint,
@@ -486,7 +341,7 @@ public record ObservableUnaryExpression<S, O>(
          *
          * @return Hints where no hint is set.
          */
-        public static <S, O> Hints<S, O> none() {
+        static <S, O> Hints<S, O> none() {
             return new Hints<>(null, null, null, null);
         }
 
@@ -500,7 +355,7 @@ public record ObservableUnaryExpression<S, O>(
          * @return The computed hint, or {@code null} if no hint is set for the
          * outcome.
          */
-        public @Nullable Description forOutcome(final Context<S, O> context) {
+        @Nullable Description forOutcome(final Context<S, O> context) {
             return compute(context.passed() ? explanation : hint, context);
         }
 
@@ -516,7 +371,7 @@ public record ObservableUnaryExpression<S, O>(
          * @return The computed hint, or {@code null} if no hint is set for the
          * outcome.
          */
-        public @Nullable Description negatedForOutcome(final Context<S, O> context) {
+        @Nullable Description negatedForOutcome(final Context<S, O> context) {
             return compute(context.passed() ? negatedHint : negatedExplanation, context);
         }
 
@@ -563,7 +418,7 @@ public record ObservableUnaryExpression<S, O>(
          *
          * @return The hints of the negation.
          */
-        public Hints<S, O> negated() {
+        Hints<S, O> negated() {
             return new Hints<>(negatedHint, negatedExplanation, hint, explanation);
         }
 

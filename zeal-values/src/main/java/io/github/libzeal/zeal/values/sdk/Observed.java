@@ -1,5 +1,6 @@
-package io.github.libzeal.zeal.logic.unary;
+package io.github.libzeal.zeal.values.sdk;
 
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

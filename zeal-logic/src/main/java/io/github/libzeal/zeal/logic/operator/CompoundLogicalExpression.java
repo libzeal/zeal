@@ -55,7 +55,7 @@ public abstract sealed class CompoundLogicalExpression
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    protected CompoundLogicalExpression(
+    CompoundLogicalExpression(
             final Description name,
             final List<? extends Expression> children
     ) {

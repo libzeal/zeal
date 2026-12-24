@@ -1,8 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -92,7 +91,7 @@ class ExactlyExpressionTest {
     @Test
     void givenNameAndList_whenNamed_thenNameAndCountAndChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
+        final Expression child = Expressions.of(() -> true);
 
         final ExactlyExpression expression = ExactlyExpression.named("foo", 1, List.of(child));
 
@@ -104,8 +103,8 @@ class ExactlyExpressionTest {
     @Test
     void givenNameAndVarargs_whenNamed_thenNameAndCountAndChildrenUsed() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final ExactlyExpression expression = ExactlyExpression.named("foo", 1, first, second);
 
@@ -116,13 +115,13 @@ class ExactlyExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ExactlyExpression.named(null, 1, new BooleanExpression(() -> true)));
+        assertThrows(NullPointerException.class, () -> ExactlyExpression.named(null, 1, Expressions.of(() -> true)));
     }
 
     @Test
     void givenSameNameAndCountAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
         final ExactlyExpression a = new ExactlyExpression(Names.of("foo"), 1, List.of(child));
         final ExactlyExpression b = new ExactlyExpression(Names.of("foo"), 1, List.of(child));
 
@@ -133,7 +132,7 @@ class ExactlyExpressionTest {
     @Test
     void givenDifferentCount_whenEquals_thenNotEqual() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
 
         assertNotEquals(new ExactlyExpression(Names.of("foo"), 1, List.of(child)), new ExactlyExpression(Names.of("foo"), 2, List.of(child)));
     }
@@ -141,7 +140,7 @@ class ExactlyExpressionTest {
     @Test
     void whenToString_thenNameAndCountAndChildrenIncluded() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
 
         assertEquals(
                 "ExactlyExpression[name=foo, count=1, children=[" + child + "]]",

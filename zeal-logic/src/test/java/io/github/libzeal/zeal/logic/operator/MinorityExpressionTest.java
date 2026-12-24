@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -67,7 +67,7 @@ class MinorityExpressionTest {
     @Test
     void givenNameAndList_whenNamed_thenNameAndChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
+        final Expression child = Expressions.of(() -> true);
 
         final MinorityExpression expression = MinorityExpression.named("foo", List.of(child));
 
@@ -78,8 +78,8 @@ class MinorityExpressionTest {
     @Test
     void givenNameAndVarargs_whenNamed_thenNameAndChildrenUsed() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final MinorityExpression expression = MinorityExpression.named("foo", first, second);
 
@@ -89,7 +89,7 @@ class MinorityExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> MinorityExpression.named(null, new BooleanExpression(() -> true)));
+        assertThrows(NullPointerException.class, () -> MinorityExpression.named(null, Expressions.of(() -> true)));
     }
 
     @Test

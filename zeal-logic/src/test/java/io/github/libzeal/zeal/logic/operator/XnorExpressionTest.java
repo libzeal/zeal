@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -176,8 +176,8 @@ class XnorExpressionTest {
     @Test
     void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
-        final List<BooleanExpression> children = List.of(child);
+        final Expression child = Expressions.of(() -> true);
+        final List<Expression> children = List.of(child);
 
         final XnorExpression expression = XnorExpression.unnamed(children);
 
@@ -187,8 +187,8 @@ class XnorExpressionTest {
     @Test
     void givenNameAndListOfExpressionSubtype_whenNamed_thenNameAndChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
-        final List<BooleanExpression> children = List.of(child);
+        final Expression child = Expressions.of(() -> true);
+        final List<Expression> children = List.of(child);
 
         final XnorExpression expression = XnorExpression.named("foo", children);
 
@@ -199,8 +199,8 @@ class XnorExpressionTest {
     @Test
     void givenNameAndVarargs_whenNamed_thenNameAndChildrenUsed() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final XnorExpression expression = XnorExpression.named("foo", first, second);
 
@@ -210,7 +210,7 @@ class XnorExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> XnorExpression.named(null, new BooleanExpression(() -> true)));
+        assertThrows(NullPointerException.class, () -> XnorExpression.named(null, Expressions.of(() -> true)));
     }
 
     private static Expression child(final String name, final int combination, final int bit) {

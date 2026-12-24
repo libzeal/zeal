@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -49,7 +50,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
      *         The supplied limit is negative, or the expression would exceed
      *         {@link Expression#MAXIMUM_DEPTH}.
      */
-    public LimitExpression(
+    LimitExpression(
             final Description name,
             final int limit,
             final List<? extends Expression> children
@@ -75,7 +76,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The supplied limit is negative.
      */
-    public static LimitExpression unnamed(
+    static LimitExpression unnamed(
             final int limit,
             final List<? extends Expression> children
     ) {
@@ -99,7 +100,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The supplied limit is negative.
      */
-    public static LimitExpression unnamed(final int limit, final Expression... children) {
+    static LimitExpression unnamed(final int limit, final Expression... children) {
         return new LimitExpression(defaultName(limit), limit, List.of(children));
     }
 
@@ -155,6 +156,36 @@ public final class LimitExpression extends CompoundLogicalExpression {
             final Expression... children
     ) {
         return new LimitExpression(Phrase.of(name), limit, List.of(children));
+    }
+
+    /**
+     * Creates a limit expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param limit
+     *         The maximum number of children that may evaluate to true. Must
+     *         not be negative.
+     * @param children
+     *         The sub-expressions of the expression.
+     *
+     * @return A limit expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or children list is {@code null} or the list
+     *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The supplied limit is negative.
+     */
+    public static LimitExpression named(
+            final Description name,
+            final int limit,
+            final List<? extends Expression> children
+    ) {
+        return new LimitExpression(name, limit, children);
     }
 
     private static Phrase defaultName(final int limit) {

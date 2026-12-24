@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -49,7 +50,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      *         The supplied threshold is negative, or the expression would
      *         exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public ThresholdExpression(final Description name, final int threshold, final List<? extends Expression> children) {
+    ThresholdExpression(final Description name, final int threshold, final List<? extends Expression> children) {
         super(name, children);
         this.threshold = requireNonNegative(name, threshold);
     }
@@ -71,7 +72,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The supplied threshold is negative.
      */
-    public static ThresholdExpression unnamed(final int threshold, final List<? extends Expression> children) {
+    static ThresholdExpression unnamed(final int threshold, final List<? extends Expression> children) {
         return new ThresholdExpression(defaultName(threshold), threshold, children);
     }
 
@@ -92,7 +93,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The supplied threshold is negative.
      */
-    public static ThresholdExpression unnamed(final int threshold, final Expression... children) {
+    static ThresholdExpression unnamed(final int threshold, final Expression... children) {
         return new ThresholdExpression(defaultName(threshold), threshold, List.of(children));
     }
 
@@ -140,6 +141,32 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      */
     public static ThresholdExpression named(final String name, final int threshold, final Expression... children) {
         return new ThresholdExpression(Phrase.of(name), threshold, List.of(children));
+    }
+
+    /**
+     * Creates a threshold expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param threshold
+     *         The minimum number of children that must evaluate to true. Must
+     *         not be negative.
+     * @param children
+     *         The sub-expressions of the expression.
+     *
+     * @return A threshold expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or children list is {@code null} or the list
+     *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The supplied threshold is negative.
+     */
+    public static ThresholdExpression named(final Description name, final int threshold, final List<? extends Expression> children) {
+        return new ThresholdExpression(name, threshold, children);
     }
 
     private static Phrase defaultName(final int threshold) {

@@ -1,8 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -92,7 +91,7 @@ class LimitExpressionTest {
     @Test
     void givenNameAndList_whenNamed_thenNameAndLimitAndChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
+        final Expression child = Expressions.of(() -> true);
 
         final LimitExpression expression = LimitExpression.named("foo", 1, List.of(child));
 
@@ -104,8 +103,8 @@ class LimitExpressionTest {
     @Test
     void givenNameAndVarargs_whenNamed_thenNameAndLimitAndChildrenUsed() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final LimitExpression expression = LimitExpression.named("foo", 1, first, second);
 
@@ -116,13 +115,13 @@ class LimitExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> LimitExpression.named(null, 1, new BooleanExpression(() -> true)));
+        assertThrows(NullPointerException.class, () -> LimitExpression.named(null, 1, Expressions.of(() -> true)));
     }
 
     @Test
     void givenSameNameAndLimitAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
         final LimitExpression a = new LimitExpression(Names.of("foo"), 1, List.of(child));
         final LimitExpression b = new LimitExpression(Names.of("foo"), 1, List.of(child));
 
@@ -133,7 +132,7 @@ class LimitExpressionTest {
     @Test
     void givenDifferentLimit_whenEquals_thenNotEqual() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
 
         assertNotEquals(new LimitExpression(Names.of("foo"), 1, List.of(child)), new LimitExpression(Names.of("foo"), 2, List.of(child)));
     }
@@ -141,7 +140,7 @@ class LimitExpressionTest {
     @Test
     void whenToString_thenNameAndLimitAndChildrenIncluded() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
 
         assertEquals(
                 "LimitExpression[name=foo, limit=1, children=[" + child + "]]",

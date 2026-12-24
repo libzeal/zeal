@@ -295,7 +295,7 @@ class ConditionBuilderTest {
     void givenNullNegatedHintField_whenNegatedHint_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> ConditionBuilder.of(s -> true).negatedHint((ObservableUnaryExpression.Message<Object, Object>) null)
+                () -> ConditionBuilder.of(s -> true).negatedHint((ConditionBuilder.Message<Object, Object>) null)
         );
     }
 
@@ -392,7 +392,7 @@ class ConditionBuilderTest {
         assertThrows(NullPointerException.class, () -> builder.explanation((Description) null));
         assertThrows(NullPointerException.class, () -> builder.negatedHint((Description) null));
         assertThrows(NullPointerException.class, () -> builder.negatedExplanation((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.actual((ObservableUnaryExpression.Message<Object, Object>) null));
+        assertThrows(NullPointerException.class, () -> builder.actual((ConditionBuilder.Message<Object, Object>) null));
     }
 
     @Test

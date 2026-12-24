@@ -40,16 +40,6 @@ class SimpleRationaleTest {
     }
 
     @Test
-    void whenEmpty_thenFieldsAreAllBlank() {
-
-        final Rationale rationale = SimpleRationale.empty();
-
-        assertEquals("", rationale.expected().text());
-        assertEquals("", rationale.actual().text());
-        assertFalse(rationale.hint().isPresent());
-    }
-
-    @Test
     void givenSameExpectedActualAndHint_whenEquals_thenEquals() {
 
         final String expected = "foo";

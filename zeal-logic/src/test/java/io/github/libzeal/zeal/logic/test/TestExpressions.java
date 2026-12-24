@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.test;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -64,11 +64,11 @@ public class TestExpressions {
     ) {
 
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> (Expression) new BooleanExpression(child.name().text(), () -> true))
+                .map(child -> (Expression) Expressions.of(child.name().text(), () -> true))
                 .toList();
 
         return CompoundEvaluation.of(
-                new AndExpression(Names.of(name), expressions), result,
+                AndExpression.named(Names.of(name), expressions), result,
                 new SimpleRationale("expected", "actual"), Duration.ZERO, cause, List.of(children)
         );
     }

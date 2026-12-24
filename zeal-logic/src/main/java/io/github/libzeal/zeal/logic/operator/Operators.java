@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -45,7 +44,7 @@ public final class Operators {
      *         Any of the supplied expressions is {@code null}.
      */
     public static AndExpression and(final Expression... expressions) {
-        return AndExpression.unnamed(Arrays.asList(expressions));
+        return AndExpression.unnamed(expressions);
     }
 
     /**
@@ -78,7 +77,7 @@ public final class Operators {
      *         Any of the supplied expressions is {@code null}.
      */
     public static OrExpression or(final Expression... expressions) {
-        return OrExpression.unnamed(Arrays.asList(expressions));
+        return OrExpression.unnamed(expressions);
     }
 
     /**

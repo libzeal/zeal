@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.unary;
+package io.github.libzeal.zeal.values.sdk;
 
 import org.junit.jupiter.api.Test;
 

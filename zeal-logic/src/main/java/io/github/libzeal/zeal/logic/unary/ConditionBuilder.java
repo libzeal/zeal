@@ -5,7 +5,10 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
@@ -33,27 +36,91 @@ import static java.util.Objects.requireNonNull;
  * depends on the evaluation, it is supplied as a {@link Message}, while a value
  * that depends on the evaluation is supplied as a {@link Value}.
  * <p>
- * Each hint applies to a single outcome, so a hint never needs to check
- * whether the condition passed:
- * <ul>
- *     <li>{@link #hint(String)}: why the condition failed</li>
- *     <li>{@link #explanation(String)}: why the condition passed</li>
- *     <li>{@link #negatedHint(String)}: why the negation of the condition
- *     failed</li>
- *     <li>{@link #negatedExplanation(String)}: why the negation of the condition
- *     passed</li>
- * </ul>
  * Hints should state facts (such as {@code "3 is not one of [1, 2]"}) rather
  * than what should happen (such as {@code "3 should be one of [1, 2]"}). The
  * negated hint then defaults to the explanation, and the negated explanation
- * defaults to the hint, so only the hint and explanation are commonly needed
- * (see {@link Hints} for why).
+ * defaults to the hint, so only the hint and explanation are commonly needed.
+ * The following sections explain why.
+ *
+ * <h2>Checks, Negations, and Outcomes</h2>
+ * A condition performs a <em>check</em> on its subject, such as whether a list
+ * includes all the desired elements. The expression can also be
+ * <em>negated</em> (see {@link Condition#negated(Description)}), in which case
+ * it is true when the check fails. For example, the negation of
+ * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is missing
+ * at least one desired element exactly when it does not include all of them.
+ * <p>
+ * The <em>outcome</em> of an evaluation is whether the check itself passed (see
+ * {@link Context#passed()}). The outcome is not affected by negation: the check
+ * is performed the same way, on the same subject, whether or not the expression
+ * is negated. Negation only changes how the outcome is interpreted:
+ * <pre>
+ * Outcome of check   Expression (not negated)   Expression (negated)
+ * passed             true                       false
+ * failed             false                      true
+ * </pre>
+ *
+ * <h2>The Four Hints</h2>
+ * Each hint explains one combination of an outcome and whether the expression
+ * is negated:
+ * <pre>
+ * Outcome of check   Expression (not negated)   Expression (negated)
+ * passed             explanation                negatedHint
+ * failed             hint                       negatedExplanation
+ * </pre>
+ * <ul>
+ *     <li>{@code hint}: why the check failed</li>
+ *     <li>{@code explanation}: why the check passed</li>
+ *     <li>{@code negatedHint}: why the negation failed (the check passed)</li>
+ *     <li>{@code negatedExplanation}: why the negation passed (the check
+ *     failed)</li>
+ * </ul>
+ * Since an evaluation has a single outcome, only one row applies to it. The
+ * rationale of the evaluation contains both hints of that row: the hint of the
+ * expression and the hint of its negation (see {@link Rationale#hint()} and
+ * {@link Rationale#negatedHint()}). The formatter then shows the hint that
+ * matches whether the expression was negated where it was used.
+ *
+ * <h2>The Logical Relationship</h2>
+ * Both hints in a row explain the same outcome of the same check on the same
+ * subject. The only difference is whether that outcome made the expression true
+ * or false. Therefore, the fact that explains one also explains the other:
+ * <ul>
+ *     <li>If the check passed, the fact that explains why it passed also
+ *     explains why its negation failed: {@code explanation} and
+ *     {@code negatedHint} explain the same fact.</li>
+ *     <li>If the check failed, the fact that explains why it failed also
+ *     explains why its negation passed: {@code hint} and
+ *     {@code negatedExplanation} explain the same fact.</li>
+ * </ul>
+ * For example, if the list {@code [a, c]} is checked for {@code [a, b]}, the
+ * check fails, and both hints of the row state the same fact:
+ * <pre>
+ * includesAll[a, b]   false   hint:               The following desired elements were not found: [b]
+ * excludesAny[a, b]   true    negatedExplanation: The following desired elements were not found: [b]
+ * </pre>
+ *
+ * <h2>Standard Wording</h2>
+ * The relationship only holds if hints state facts about the outcome (what was
+ * observed), rather than what should have happened (what was desired). A fact
+ * is true regardless of what was desired, but what was desired is reversed by
+ * negation:
+ * <pre>
+ * Fact:       CLOSED is not one of [OPEN, PENDING]      (explains both oneOf and notOneOf)
+ * Desire:     CLOSED should be one of [OPEN, PENDING]   (only explains oneOf)
+ * </pre>
+ * When hints state facts, the hints of the negation are the same as the hints
+ * of the check, so {@code negatedHint} defaults to {@code explanation}, and
+ * {@code negatedExplanation} defaults to {@code hint}. The negated hints only
+ * need to be set when the negation should be worded differently, such as to
+ * describe the fact from the point of view of the negation.
  *
  * @param <S>
  *         The type of the subject.
  * @param <O>
- *         The type of the observed value. See
- *         {@link ObservableUnaryExpression}.
+ *         The type of the observed value, which is computed once and shared by
+ *         the check, the actual value, and the hints (see
+ *         {@link #observing(Function)}).
  */
 public final class ConditionBuilder<S, O> {
 
@@ -436,7 +503,7 @@ public final class ConditionBuilder<S, O> {
     /**
      * Sets the hint that explains why the negation of the condition failed (the
      * condition passed while negated, such as when it is wrapped by a NOT
-     * expression). If not set, the explanation is used (see {@link Hints}).
+     * expression). If not set, the explanation is used.
      *
      * @param negatedHint
      *         The negated hint.
@@ -453,7 +520,7 @@ public final class ConditionBuilder<S, O> {
     /**
      * Sets the hint that explains why the negation of the condition failed as a
      * description, such as a {@link Phrase} that contains values known before
-     * the evaluation. If not set, the explanation is used (see {@link Hints}).
+     * the evaluation. If not set, the explanation is used.
      *
      * @param negatedHint
      *         The description of the negated hint.
@@ -472,8 +539,7 @@ public final class ConditionBuilder<S, O> {
 
     /**
      * Sets the hint that explains why the negation of the condition failed,
-     * computed from the evaluation. If not set, the explanation is used (see
-     * {@link Hints}).
+     * computed from the evaluation. If not set, the explanation is used.
      *
      * @param negatedHint
      *         The message that computes the negated hint.
@@ -490,8 +556,7 @@ public final class ConditionBuilder<S, O> {
 
     /**
      * Sets the explanation of why the negation of the condition passed (the
-     * condition failed while negated). If not set, the hint is used (see
-     * {@link Hints}).
+     * condition failed while negated). If not set, the hint is used.
      *
      * @param negatedExplanation
      *         The negated explanation.
@@ -508,7 +573,7 @@ public final class ConditionBuilder<S, O> {
     /**
      * Sets the explanation of why the negation of the condition passed as a
      * description, such as a {@link Phrase} that contains values known before
-     * the evaluation. If not set, the hint is used (see {@link Hints}).
+     * the evaluation. If not set, the hint is used.
      *
      * @param negatedExplanation
      *         The description of the negated explanation.
@@ -527,8 +592,7 @@ public final class ConditionBuilder<S, O> {
 
     /**
      * Sets the explanation of why the negation of the condition passed,
-     * computed from the evaluation. If not set, the hint is used (see
-     * {@link Hints}).
+     * computed from the evaluation. If not set, the hint is used.
      *
      * @param negatedExplanation
      *         The message that computes the negated explanation.
@@ -618,5 +682,75 @@ public final class ConditionBuilder<S, O> {
         public ConditionBuilder<S, O> passesIf(final Predicate<? super O> condition) {
             return new ConditionBuilder<>(observe, condition);
         }
+    }
+
+    /**
+     * The context used when computing messages, such as hints.
+     *
+     * @param subject
+     *         The subject.
+     * @param observed
+     *         The observed value.
+     * @param passed
+     *         A flag denoting if the check of the expression passed. This is
+     *         the outcome of the check itself, which is unaffected by negating
+     *         the expression.
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    public record Context<S, O>(
+            @Nullable S subject, O observed, boolean passed
+    ) {
+    }
+
+    /**
+     * A description, such as a hint, that is computed from the context of an
+     * evaluation, which contains the subject, the observed value, and whether
+     * the check passed. It is commonly a {@link Description.Phrase}.
+     *
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    @FunctionalInterface
+    public interface Message<S, O> {
+
+        /**
+         * Computes the message based on the supplied context.
+         *
+         * @param context
+         *         The context to use when computing the message.
+         *
+         * @return The computed message.
+         */
+        Description compute(Context<S, O> context);
+    }
+
+    /**
+     * A value, such as the actual value of a rationale, that is computed from
+     * the context of an evaluation. Unlike a {@link Message}, which computes a
+     * description, a value is described automatically using
+     * {@link Description#of(Object)}.
+     *
+     * @param <S>
+     *         The type of the subject.
+     * @param <O>
+     *         The type of the observed value.
+     */
+    @FunctionalInterface
+    public interface Value<S, O> {
+
+        /**
+         * Computes the value based on the supplied context.
+         *
+         * @param context
+         *         The context to use when computing the value.
+         *
+         * @return The computed value (which may be {@code null}).
+         */
+        @Nullable Object compute(Context<S, O> context);
     }
 }

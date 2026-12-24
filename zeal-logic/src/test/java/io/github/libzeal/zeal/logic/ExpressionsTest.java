@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 import static io.github.libzeal.zeal.logic.test.Assertions.assertDepthFirstTraversalIsTerminal;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
@@ -65,10 +65,38 @@ class ExpressionsTest {
     @Test
     void givenValidSupplier_whenOf_thenCorrectExpressionReturned() {
 
-        final BooleanExpression expression = Expressions.of(() -> true);
+        final TerminalExpression expression = Expressions.of(() -> true);
         final Evaluation evaluation = expression.evaluate();
 
         assertEquals(Expression.DEFAULT_NAME, expression.name());
         assertTrue(evaluation.isTrue());
+    }
+
+    @Test
+    void givenNullName_whenOfName_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.of((String) null, () -> true));
+        assertThrows(NullPointerException.class, () -> Expressions.of((Description) null, () -> true));
+    }
+
+    @Test
+    void givenNullSupplier_whenOfName_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Expressions.of("ringIsDestroyed", null));
+    }
+
+    @Test
+    void givenNameAndSupplier_whenOfName_thenNamedExpressionReturned() {
+
+        final Evaluation evaluation = Expressions.of("ringIsDestroyed", () -> false).evaluate();
+
+        assertEquals("ringIsDestroyed", evaluation.name().text());
+        assertFalse(evaluation.isTrue());
+    }
+
+    @Test
+    void givenDescriptionNameAndSupplier_whenOfName_thenValuesInNameKept() {
+
+        final Description name = Names.of("isCarriedBy", "Frodo");
+
+        assertEquals(name, Expressions.of(name, () -> true).evaluate().name());
     }
 }

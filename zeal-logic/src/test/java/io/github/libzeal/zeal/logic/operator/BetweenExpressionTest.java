@@ -1,8 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -110,7 +109,7 @@ class BetweenExpressionTest {
     @Test
     void givenNameAndList_whenNamed_thenNameAndRangeAndChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
+        final Expression child = Expressions.of(() -> true);
 
         final BetweenExpression expression = BetweenExpression.named("foo", 1, 2, List.of(child));
 
@@ -123,8 +122,8 @@ class BetweenExpressionTest {
     @Test
     void givenNameAndVarargs_whenNamed_thenNameAndRangeAndChildrenUsed() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final BetweenExpression expression = BetweenExpression.named("foo", 1, 2, first, second);
 
@@ -135,13 +134,13 @@ class BetweenExpressionTest {
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> BetweenExpression.named(null, 1, 2,
-                new BooleanExpression(() -> true)));
+                Expressions.of(() -> true)));
     }
 
     @Test
     void givenSameNameRangeAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
         final BetweenExpression a = new BetweenExpression(Names.of("foo"), 1, 2, List.of(child));
         final BetweenExpression b = new BetweenExpression(Names.of("foo"), 1, 2, List.of(child));
 
@@ -152,7 +151,7 @@ class BetweenExpressionTest {
     @Test
     void givenDifferentRange_whenEquals_thenNotEqual() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
 
         assertNotEquals(new BetweenExpression(Names.of("foo"), 1, 2, List.of(child)), new BetweenExpression(Names.of("foo"), 0, 2,
                 List.of(child)));
@@ -163,7 +162,7 @@ class BetweenExpressionTest {
     @Test
     void whenToString_thenNameAndRangeAndChildrenIncluded() {
 
-        final Expression child = new Contradiction();
+        final Expression child = Expressions.contradiction();
 
         assertEquals(
                 "BetweenExpression[name=foo, minimum=1, maximum=2, children=[" + child + "]]",

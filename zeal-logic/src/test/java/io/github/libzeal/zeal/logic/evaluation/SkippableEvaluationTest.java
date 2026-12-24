@@ -1,7 +1,8 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -18,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SkippableEvaluationTest {
 
     private static final Evaluation DECIDER = TestExpressions.evaluation("decider", false);
-    private static final BooleanExpression EXPRESSION = new BooleanExpression("skipped", () -> true);
+    private static final TerminalExpression EXPRESSION = Expressions.of("skipped", () -> true);
 
     @Test
     void givenNullEvaluation_whenEvaluated_thenExceptionThrown() {
@@ -76,7 +77,7 @@ class SkippableEvaluationTest {
     @Test
     void givenCompoundExpression_whenSkipped_thenSkippedCompound() {
 
-        final AndExpression compound = new AndExpression(Names.of("compound"), List.of(EXPRESSION));
+        final AndExpression compound = AndExpression.named(Names.of("compound"), List.of(EXPRESSION));
         final SkipCause cause = SkipCause.of(DECIDER);
 
         assertEquals(new SkippedCompound(compound, cause), Skipped.of(compound, cause));
@@ -85,8 +86,8 @@ class SkippableEvaluationTest {
     @Test
     void givenNestedExpressions_whenChildren_thenEachCausedByItsParentAndDecidedByDecider() {
 
-        final Expression inner = new AndExpression(Names.of("inner"), List.of(EXPRESSION));
-        final AndExpression outer = new AndExpression(Names.of("outer"), List.of(EXPRESSION, inner));
+        final Expression inner = AndExpression.named(Names.of("inner"), List.of(EXPRESSION));
+        final AndExpression outer = AndExpression.named(Names.of("outer"), List.of(EXPRESSION, inner));
         final SkippedCompound skipped = new SkippedCompound(outer, SkipCause.of(DECIDER));
 
         final List<Skipped> children = skipped.children();

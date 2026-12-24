@@ -13,7 +13,7 @@ import java.time.Duration;
  * @author Justin Albano
  * @since 0.5.0
  */
-public record Contradiction() implements TerminalExpression {
+record Contradiction() implements TerminalExpression {
 
     static final Description NAME = Phrase.of("Contradiction");
     private static final String FALSE = "false";

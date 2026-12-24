@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.util.StopWatch;
@@ -39,7 +40,7 @@ public final class NotExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public NotExpression(final Description name, final Expression wrapped) {
+    NotExpression(final Description name, final Expression wrapped) {
         super(name, List.of(wrapped));
     }
 
@@ -55,7 +56,7 @@ public final class NotExpression extends CompoundLogicalExpression {
      * @throws NullPointerException
      *         The supplied wrapped expression is {@code null}.
      */
-    public static NotExpression unnamed(final Expression wrapped) {
+    static NotExpression unnamed(final Expression wrapped) {
         return new NotExpression(Phrase.of(DEFAULT_NAME), wrapped);
     }
 
@@ -78,6 +79,26 @@ public final class NotExpression extends CompoundLogicalExpression {
             final Expression wrapped
     ) {
         return new NotExpression(Phrase.of(name), wrapped);
+    }
+
+    /**
+     * Creates a NOT expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param wrapped
+     *         The expression to negate.
+     *
+     * @return A NOT expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or expression is {@code null}.
+     */
+    public static NotExpression named(final Description name, final Expression wrapped) {
+        return new NotExpression(name, wrapped);
     }
 
     /**

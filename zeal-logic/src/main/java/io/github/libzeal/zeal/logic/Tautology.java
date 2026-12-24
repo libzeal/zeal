@@ -13,7 +13,7 @@ import java.time.Duration;
  * @author Justin Albano
  * @since 0.5.0
  */
-public record Tautology() implements TerminalExpression {
+record Tautology() implements TerminalExpression {
 
     static final Description NAME = Phrase.of("Tautology");
     private static final String TRUE = "true";

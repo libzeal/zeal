@@ -44,6 +44,6 @@ public sealed interface UnaryExpression<S> extends Expression
      *         The supplied name is {@code null}.
      */
     default UnaryExpression<S> negated(final Description name) {
-        return new UnaryCompoundAdapter<>(subject(), new NotExpression(name, this));
+        return new UnaryCompoundAdapter<>(subject(), NotExpression.named(name, this));
     }
 }

@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.BooleanExpression;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
@@ -131,7 +132,7 @@ class NotExpressionTest {
     @Test
     void givenNameAndWrapped_whenNamed_thenNameAndWrappedUsed() {
 
-        final BooleanExpression wrapped = new BooleanExpression(() -> true);
+        final Expression wrapped = Expressions.of(() -> true);
 
         final NotExpression expression = NotExpression.named("foo", wrapped);
 
@@ -141,6 +142,7 @@ class NotExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> NotExpression.named(null, new BooleanExpression(() -> true)));
+        assertThrows(NullPointerException.class, () -> NotExpression.named((String) null, Expressions.of(() -> true)));
+        assertThrows(NullPointerException.class, () -> NotExpression.named((Description) null, Expressions.of(() -> true)));
     }
 }

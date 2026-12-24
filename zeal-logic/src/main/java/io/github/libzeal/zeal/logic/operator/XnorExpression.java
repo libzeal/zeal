@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -45,7 +46,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public XnorExpression(final Description name, final List<? extends Expression> children) {
+    XnorExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -61,7 +62,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      *         The supplied children list is {@code null} or the list contains
      *         any {@code null}s.
      */
-    public static XnorExpression unnamed(final List<? extends Expression> children) {
+    static XnorExpression unnamed(final List<? extends Expression> children) {
         return new XnorExpression(Phrase.of(DEFAULT_NAME), List.copyOf(children));
     }
 
@@ -77,7 +78,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      *         The supplied children list is {@code null} or the list contains
      *         any {@code null}s.
      */
-    public static XnorExpression unnamed(final Expression... children) {
+    static XnorExpression unnamed(final Expression... children) {
         return new XnorExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
@@ -115,6 +116,27 @@ public final class XnorExpression extends CompoundLogicalExpression {
      */
     public static XnorExpression named(final String name, final Expression... children) {
         return new XnorExpression(Phrase.of(name), List.of(children));
+    }
+
+    /**
+     * Creates an XNOR expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param children
+     *         The sub-expressions to be XNORed together.
+     *
+     * @return An XNOR expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or children list is {@code null} or the list
+     *         contains any {@code null}s.
+     */
+    public static XnorExpression named(final Description name, final List<? extends Expression> children) {
+        return new XnorExpression(name, children);
     }
 
     @Override

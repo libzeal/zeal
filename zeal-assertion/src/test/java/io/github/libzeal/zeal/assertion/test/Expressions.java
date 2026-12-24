@@ -1,14 +1,12 @@
 package io.github.libzeal.zeal.assertion.test;
 
+import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.Tautology;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
-import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -35,11 +33,11 @@ public class Expressions {
     }
 
     public static Expression terminalExpression(final boolean result) {
-        return result ? new Tautology() : new Contradiction();
+        return result ? io.github.libzeal.zeal.logic.Expressions.tautology() : io.github.libzeal.zeal.logic.Expressions.contradiction();
     }
 
     public static Expression compoundExpression(final boolean result) {
-        return compoundExpression(result ? new Tautology() : new Contradiction());
+        return compoundExpression(result ? io.github.libzeal.zeal.logic.Expressions.tautology() : io.github.libzeal.zeal.logic.Expressions.contradiction());
     }
 
     // A real compound evaluation records its elapsed time, which appears in the formatted message. The evaluation is
@@ -49,7 +47,7 @@ public class Expressions {
 
         final CompoundUnaryExpression<Object> expression = mock(CompoundUnaryExpression.class);
 
-        doReturn(AndExpression.unnamed(children).evaluate()).when(expression).evaluate();
+        doReturn(Operators.and(children).evaluate()).when(expression).evaluate();
         doReturn(new Object()).when(expression).subject();
 
         return expression;
@@ -59,9 +57,9 @@ public class Expressions {
     public static UnaryExpression<Object> compoundUnaryExpression(final boolean result, final Object subject) {
 
         final UnaryExpression<Object> expression = mock(CompoundUnaryExpression.class);
-        final Expression child = result ? new Tautology() : new Contradiction();
+        final Expression child = result ? io.github.libzeal.zeal.logic.Expressions.tautology() : io.github.libzeal.zeal.logic.Expressions.contradiction();
 
-        doReturn(AndExpression.unnamed(child).evaluate()).when(expression).evaluate();
+        doReturn(Operators.and(child).evaluate()).when(expression).evaluate();
         doReturn(subject).when(expression).subject();
 
         return expression;

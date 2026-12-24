@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.unary.Observed;
+import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceOperations;
 import org.jspecify.annotations.Nullable;

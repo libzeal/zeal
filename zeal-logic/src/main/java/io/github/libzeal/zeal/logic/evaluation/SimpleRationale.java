@@ -19,22 +19,11 @@ import static java.util.Objects.requireNonNull;
  */
 public final class SimpleRationale implements Rationale {
 
-    private static final SimpleRationale EMPTY = new SimpleRationale("", "");
     private final Description expected;
     private final Description actual;
     private final @Nullable Description hint;
     private final @Nullable Description negatedExpected;
     private final @Nullable Description negatedHint;
-
-    /**
-     * Creates an empty rationale, where the expected value, actual value, and
-     * hint are all blank strings.
-     *
-     * @return An empty rationale.
-     */
-    public static SimpleRationale empty() {
-        return EMPTY;
-    }
 
     /**
      * Creates a new rationale without a hint.

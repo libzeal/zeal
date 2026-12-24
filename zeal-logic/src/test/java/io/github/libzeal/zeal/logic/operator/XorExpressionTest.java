@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -160,8 +160,8 @@ class XorExpressionTest {
     @Test
     void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
-        final List<BooleanExpression> children = List.of(child);
+        final Expression child = Expressions.of(() -> true);
+        final List<Expression> children = List.of(child);
 
         final XorExpression expression = XorExpression.unnamed(children);
 
@@ -171,8 +171,8 @@ class XorExpressionTest {
     @Test
     void givenNameAndListOfExpressionSubtype_whenNamed_thenNameAndChildrenUsed() {
 
-        final BooleanExpression child = new BooleanExpression(() -> true);
-        final List<BooleanExpression> children = List.of(child);
+        final Expression child = Expressions.of(() -> true);
+        final List<Expression> children = List.of(child);
 
         final XorExpression expression = XorExpression.named("foo", children);
 
@@ -183,8 +183,8 @@ class XorExpressionTest {
     @Test
     void givenNameAndVarargs_whenNamed_thenNameAndChildrenUsed() {
 
-        final BooleanExpression first = new BooleanExpression(() -> true);
-        final BooleanExpression second = new BooleanExpression(() -> false);
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
 
         final XorExpression expression = XorExpression.named("foo", first, second);
 
@@ -194,6 +194,6 @@ class XorExpressionTest {
 
     @Test
     void givenNullName_whenNamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> XorExpression.named(null, new BooleanExpression(() -> true)));
+        assertThrows(NullPointerException.class, () -> XorExpression.named(null, Expressions.of(() -> true)));
     }
 }

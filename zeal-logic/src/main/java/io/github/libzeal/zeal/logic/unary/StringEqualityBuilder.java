@@ -5,7 +5,11 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

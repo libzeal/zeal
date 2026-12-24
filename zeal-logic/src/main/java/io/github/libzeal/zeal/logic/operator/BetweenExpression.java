@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -61,7 +62,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
      *         than the minimum, or the expression would exceed
      *         {@link Expression#MAXIMUM_DEPTH}.
      */
-    public BetweenExpression(
+    BetweenExpression(
             final Description name,
             final int minimum,
             final int maximum,
@@ -93,7 +94,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
      *         The supplied minimum is negative or the supplied maximum is less
      *         than the minimum.
      */
-    public static BetweenExpression unnamed(
+    static BetweenExpression unnamed(
             final int minimum,
             final int maximum,
             final List<? extends Expression> children
@@ -127,7 +128,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
      *         The supplied minimum is negative or the supplied maximum is less
      *         than the minimum.
      */
-    public static BetweenExpression unnamed(
+    static BetweenExpression unnamed(
             final int minimum,
             final int maximum,
             final Expression... children
@@ -202,6 +203,41 @@ public final class BetweenExpression extends CompoundLogicalExpression {
             final Expression... children
     ) {
         return new BetweenExpression(Phrase.of(name), minimum, maximum, List.of(children));
+    }
+
+    /**
+     * Creates a between expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param minimum
+     *         The minimum number of children that must evaluate to true
+     *         (inclusive). Must not be negative.
+     * @param maximum
+     *         The maximum number of children that may evaluate to true
+     *         (inclusive). Must not be less than the minimum.
+     * @param children
+     *         The sub-expressions of the expression.
+     *
+     * @return A between expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or children list is {@code null} or the list
+     *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The supplied minimum is negative or the supplied maximum is less
+     *         than the minimum.
+     */
+    public static BetweenExpression named(
+            final Description name,
+            final int minimum,
+            final int maximum,
+            final List<? extends Expression> children
+    ) {
+        return new BetweenExpression(name, minimum, maximum, children);
     }
 
     private static Phrase defaultName(final int minimum, final int maximum) {

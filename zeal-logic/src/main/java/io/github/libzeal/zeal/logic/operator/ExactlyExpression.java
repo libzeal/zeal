@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -52,7 +53,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      *         The supplied count is negative, or the expression would exceed
      *         {@link Expression#MAXIMUM_DEPTH}.
      */
-    public ExactlyExpression(final Description name, final int count, final List<? extends Expression> children) {
+    ExactlyExpression(final Description name, final int count, final List<? extends Expression> children) {
         super(name, children);
         this.count = requireNonNegative(name, count);
     }
@@ -74,7 +75,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The supplied count is negative.
      */
-    public static ExactlyExpression unnamed(
+    static ExactlyExpression unnamed(
             final int count,
             final List<? extends Expression> children
     ) {
@@ -98,7 +99,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The supplied count is negative.
      */
-    public static ExactlyExpression unnamed(final int count, final Expression... children) {
+    static ExactlyExpression unnamed(final int count, final Expression... children) {
         return new ExactlyExpression(defaultName(count), count, List.of(children));
     }
 
@@ -150,6 +151,36 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      */
     public static ExactlyExpression named(final String name, final int count, final Expression... children) {
         return new ExactlyExpression(Phrase.of(name), count, List.of(children));
+    }
+
+    /**
+     * Creates an exact count expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param count
+     *         The exact number of children that must evaluate to true. Must not
+     *         be negative.
+     * @param children
+     *         The sub-expressions of the expression.
+     *
+     * @return An exact count expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name or children list is {@code null} or the list
+     *         contains any {@code null}s.
+     * @throws InvalidExpressionException
+     *         The supplied count is negative.
+     */
+    public static ExactlyExpression named(
+            final Description name,
+            final int count,
+            final List<? extends Expression> children
+    ) {
+        return new ExactlyExpression(name, count, children);
     }
 
     private static Phrase defaultName(final int count) {

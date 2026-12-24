@@ -45,7 +45,7 @@ final class FormatFixtures {
                 .toList();
 
         return CompoundEvaluation.of(
-                new AndExpression(Names.of("parent"), expressions), false, rationale, elapsedTime,
+                AndExpression.named(Names.of("parent"), expressions), false, rationale, elapsedTime,
                 cause, List.of(children)
         );
     }
@@ -77,7 +77,7 @@ final class FormatFixtures {
 
         for (int i = names.length - 2; i >= 0; i--) {
             evaluation = CompoundEvaluation.of(
-                    new AndExpression(Names.of(names[i]), List.of(t(evaluation.name().text()))),
+                    AndExpression.named(Names.of(names[i]), List.of(t(evaluation.name().text()))),
                     false, parentRationale, Duration.ZERO,
                     DirectCause.of(evaluation), List.of(new Evaluated(evaluation))
             );

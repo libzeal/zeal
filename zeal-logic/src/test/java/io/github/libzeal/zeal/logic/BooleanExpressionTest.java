@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ class BooleanExpressionTest {
     void givenNullSupplier_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new BooleanExpression("foo", null)
+                () -> new BooleanExpression(Names.of("foo"), null)
         );
     }
 
@@ -40,7 +41,7 @@ class BooleanExpressionTest {
 
     @Test
     void givenName_whenName_thenNameIsCorrect() {
-        assertEquals("foo", new BooleanExpression("foo", () -> true).name().text());
+        assertEquals("foo", new BooleanExpression(Names.of("foo"), () -> true).name().text());
     }
 
     @Test

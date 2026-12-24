@@ -8,7 +8,7 @@ import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NorExpression;
 import io.github.libzeal.zeal.logic.operator.OrExpression;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Message;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -581,7 +581,7 @@ public final class Conditions {
     private static <T> Condition<T> equalToAnyOf(final Description name, final List<? extends @Nullable T> values) {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
-                new OrExpression(name, equalToAll(values, subject)),
+                OrExpression.named(name, equalToAll(values, subject)),
                 oneOfHints(subject, values)
         );
     }
@@ -589,7 +589,7 @@ public final class Conditions {
     private static <T> Condition<T> equalToNoneOf(final Description name, final List<? extends @Nullable T> values) {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
-                new NorExpression(name, equalToAll(values, subject)),
+                NorExpression.named(name, equalToAll(values, subject)),
                 Conditions.<T>oneOfHints(subject, values).negated()
         );
     }

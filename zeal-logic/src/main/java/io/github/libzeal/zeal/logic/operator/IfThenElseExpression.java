@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -59,7 +60,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public IfThenElseExpression(
+    IfThenElseExpression(
             final Description name,
             final Expression condition,
             final Expression then,
@@ -85,7 +86,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
      *         The supplied condition, then branch, or else branch is
      *         {@code null}.
      */
-    public static IfThenElseExpression unnamed(
+    static IfThenElseExpression unnamed(
             final Expression condition,
             final Expression then,
             final Expression otherwise
@@ -119,6 +120,37 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
             final Expression otherwise
     ) {
         return new IfThenElseExpression(Phrase.of(name), condition, then, otherwise);
+    }
+
+    /**
+     * Creates an if-then-else expression with the supplied name.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the expression.
+     * @param condition
+     *         The expression that chooses the branch.
+     * @param then
+     *         The branch that is evaluated if the condition evaluates to true.
+     * @param otherwise
+     *         The branch that is evaluated if the condition evaluates to
+     *         false.
+     *
+     * @return An if-then-else expression with the supplied name.
+     *
+     * @throws NullPointerException
+     *         The supplied name, condition, then branch, or else branch is
+     *         {@code null}.
+     */
+    public static IfThenElseExpression named(
+            final Description name,
+            final Expression condition,
+            final Expression then,
+            final Expression otherwise
+    ) {
+        return new IfThenElseExpression(name, condition, then, otherwise);
     }
 
     /**
