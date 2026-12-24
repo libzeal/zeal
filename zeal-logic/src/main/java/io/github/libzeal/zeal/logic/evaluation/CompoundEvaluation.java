@@ -27,7 +27,7 @@ public final class CompoundEvaluation implements Evaluation {
     private final boolean isTrue;
     private final Description name;
     private final Rationale rationale;
-    private final Duration duration;
+    private final @Nullable Duration duration;
     private final Cause cause;
     private final List<SkippableEvaluation> children;
     private final int depth;
@@ -91,18 +91,19 @@ public final class CompoundEvaluation implements Evaluation {
             final boolean isTrue,
             final Description name,
             final Rationale rationale,
-            final Duration duration,
+            final @Nullable Duration duration,
             final DirectCause directCause,
             final List<SkippableEvaluation> children
     ) {
         this.isTrue = isTrue;
         this.name = requireNonNull(name);
         this.rationale = requireNonNull(rationale);
-        this.duration = requireNonNull(duration);
         this.cause = new Cause(this, directCause);
         this.children = List.copyOf(children);
 
         final EvaluatedChildren evaluated = EvaluatedChildren.of(this.children);
+
+        this.duration = durationOf(duration, evaluated.evaluations());
 
         requireCausedByEvaluatedChild(
                 directCause,
@@ -259,7 +260,7 @@ public final class CompoundEvaluation implements Evaluation {
             final CompoundExpression expression,
             final boolean isTrue,
             final Rationale rationale,
-            final Duration duration,
+            final @Nullable Duration duration,
             final DirectCause directCause,
             final List<SkippableEvaluation> children
     ) {
@@ -309,8 +310,8 @@ public final class CompoundEvaluation implements Evaluation {
     }
 
     @Override
-    public Duration duration() {
-        return duration;
+    public Optional<Duration> duration() {
+        return Optional.ofNullable(duration);
     }
 
     /**
@@ -354,6 +355,21 @@ public final class CompoundEvaluation implements Evaluation {
     @Override
     public int size() {
         return size;
+    }
+
+    private static @Nullable Duration durationOf(
+            final @Nullable Duration duration,
+            final Collection<Evaluation> evaluated
+    ) {
+        // A child without a duration withholds it, so the duration of the
+        // compound evaluation, which includes the child, must not reveal it
+        for (final Evaluation child : evaluated) {
+            if (child.duration().isEmpty()) {
+                return null;
+            }
+        }
+
+        return duration;
     }
 
     private static int requireWithinMaximumDepth(final Description name, final int depth) {
@@ -434,7 +450,7 @@ public final class CompoundEvaluation implements Evaluation {
                 && isTrue == other.isTrue
                 && name.equals(other.name)
                 && rationale.equals(other.rationale)
-                && duration.equals(other.duration)
+                && Objects.equals(duration, other.duration)
                 && indexed().equals(other.indexed());
     }
 

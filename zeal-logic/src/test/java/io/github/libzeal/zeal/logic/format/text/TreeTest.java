@@ -63,6 +63,15 @@ class TreeTest {
         assertEquals(List.of("[T] a (1ms)"), lines(tree));
     }
 
+    @Test
+    void givenNoDuration_whenLines_thenDurationLeftOut() {
+
+        final Evaluation child = new TerminalEvaluation(false, Names.of("child"), RATIONALE, null);
+        final Evaluation parent = parentOf(Duration.ofMillis(20), DirectCause.of(child), new Evaluated(child));
+
+        assertEquals(List.of("[F] parent", "    [F] child  <-- Root cause"), lines(treeOf(parent)));
+    }
+
     // ------------------------------------------------------------------------
     // Tree#of
     // ------------------------------------------------------------------------

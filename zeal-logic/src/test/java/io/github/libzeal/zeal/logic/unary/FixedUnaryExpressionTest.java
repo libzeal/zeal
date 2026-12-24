@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,7 +67,7 @@ class FixedUnaryExpressionTest {
 
         final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate();
 
-        assertEquals(Duration.ZERO, evaluation.duration());
+        assertEquals(Optional.of(Duration.ZERO), evaluation.duration());
     }
 
     @Test

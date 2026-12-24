@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.time.Duration;
+import java.util.Optional;
 
 /**
  * An {@link Expression} that has been evaluated. An evaluation contains:
@@ -74,7 +75,7 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      *
      * @since 0.2.1
      */
-    Duration duration();
+    Optional<Duration> duration();
 
     /**
      * Obtains the cause of the evaluation.

@@ -53,7 +53,7 @@ record UnaryCompoundAdapter<T>(
                         context,
                         Capture.forResult(evaluation.isTrue())
                 ),
-                evaluation.duration(),
+                evaluation.duration().orElse(null),
                 evaluation.directCause(),
                 evaluation.children()
         );
