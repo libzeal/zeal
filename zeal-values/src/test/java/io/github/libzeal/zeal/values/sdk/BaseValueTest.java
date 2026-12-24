@@ -18,6 +18,7 @@ import java.util.List;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
@@ -745,6 +746,69 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .expected("not[" + described(a) + "]")
                 .actual(described(b))
                 .run();
+    }
+
+    // ---- satisfies (named) ----
+
+    @Test
+    void givenNameAndAlwaysTrue_whenSatisfies_thenTrueWithName() {
+        final T v = nonNullValueA();
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.satisfies("a hobbit", o -> true))
+                .result(true)
+                .name("satisfies[a hobbit]")
+                .expected("a hobbit")
+                .actual(described(v))
+                .run();
+    }
+
+    @Test
+    void givenNameAndAlwaysFalse_whenSatisfies_thenFalseWithName() {
+        final T v = nonNullValueA();
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.satisfies("a hobbit", o -> false))
+                .result(false)
+                .name("satisfies[a hobbit]")
+                .expected("a hobbit")
+                .actual(described(v))
+                .run();
+    }
+
+    @Test
+    void givenNameAndAlwaysTrue_whenDoesNotSatisfy_thenFalseWithName() {
+        final T v = nonNullValueA();
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.doesNotSatisfy("a hobbit", o -> true))
+                .result(false)
+                .name("doesNotSatisfy[a hobbit]")
+                .expected("not[a hobbit]")
+                .actual(described(v))
+                .run();
+    }
+
+    @Test
+    void givenNameAndAlwaysFalse_whenDoesNotSatisfy_thenTrueWithName() {
+        final T v = nonNullValueA();
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.doesNotSatisfy("a hobbit", o -> false))
+                .result(true)
+                .name("doesNotSatisfy[a hobbit]")
+                .expected("not[a hobbit]")
+                .actual(described(v))
+                .run();
+    }
+
+    @Test
+    void givenNullName_whenSatisfiesOrDoesNotSatisfy_thenExceptionThrown() {
+
+        final E value = expression(nonNullValueA());
+
+        assertThrows(NullPointerException.class, () -> value.satisfies(null, o -> true));
+        assertThrows(NullPointerException.class, () -> value.doesNotSatisfy(null, o -> true));
     }
 
     // ---- doesNotSatisfy ----

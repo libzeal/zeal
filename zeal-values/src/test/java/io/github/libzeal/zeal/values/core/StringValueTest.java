@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class StringValueTest extends BaseValueTest<String, StringValue> {
@@ -803,7 +806,33 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .run();
     }
 
+    @Test
+    void givenNullRegex_whenMatches_thenFalse() {
+        newTestCase()
+            .subject("ab")
+            .expression(value -> value.matches(null))
+            .result(false)
+            .name("matches[(null)]")
+            .expected("(always fails)")
+            .actual("ab")
+            .hint("Cannot match using a (null) regular expression")
+            .run();
+    }
+
     // ---- doesNotMatch ----
+
+    @Test
+    void givenNullRegex_whenDoesNotMatch_thenFalse() {
+        newTestCase()
+            .subject("ab")
+            .expression(value -> value.doesNotMatch(null))
+            .result(false)
+            .name("doesNotMatch[(null)]")
+            .expected("(always fails)")
+            .actual("ab")
+            .hint("Cannot match using a (null) regular expression")
+            .run();
+    }
 
     @Test
     void givenMatchingString_whenDoesNotMatch_thenFalse() {
@@ -1234,202 +1263,6 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[bc, 1]")
             .expected("not[bc]")
             .actual("bc")
-            .run();
-    }
-
-    // ---- hasAtLastIndex ----
-
-    @Test
-    void givenLetterNotAtIndex_whenHasAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtLastIndex('c', 0))
-            .result(false)
-            .name("lastIndexOfIs[c, 0]")
-            .expected("0")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenHasAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex('c', 0))
-            .result(true)
-            .name("lastIndexOfIs[c, 0]")
-            .expected("0")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenHasAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex('z', 0))
-            .result(false)
-            .name("lastIndexOfIs[z, 0]")
-            .expected("0")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenHasAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.hasAtLastIndex('c', 0))
-            .result(false)
-            .name("lastIndexOfIs[c, 0]")
-            .expected("0")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenHasAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtLastIndex("c", 0))
-            .result(false)
-            .name("lastIndexOfIs[c, 0]")
-            .expected("0")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenHasAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex("c", 0))
-            .result(true)
-            .name("lastIndexOfIs[c, 0]")
-            .expected("0")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenHasAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex("z", 0))
-            .result(false)
-            .name("lastIndexOfIs[z, 0]")
-            .expected("0")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenHasAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.hasAtLastIndex("c", 0))
-            .result(false)
-            .name("lastIndexOfIs[c, 0]")
-            .expected("0")
-            .actual("3")
-            .run();
-    }
-
-    // ---- doesNotHaveAtLastIndex ----
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtLastIndex('c', 0))
-            .result(true)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex('c', 0))
-            .result(false)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex('z', 0))
-            .result(true)
-            .name("lastIndexOfIsNot[z, 0]")
-            .expected("not[0]")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenDoesNotHaveAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.doesNotHaveAtLastIndex('c', 0))
-            .result(true)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtLastIndex("c", 0))
-            .result(true)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex("c", 0))
-            .result(false)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex("z", 0))
-            .result(true)
-            .name("lastIndexOfIsNot[z, 0]")
-            .expected("not[0]")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenDoesNotHaveAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.doesNotHaveAtLastIndex("c", 0))
-            .result(true)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("3")
             .run();
     }
 
@@ -2039,6 +1872,18 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .run();
     }
 
+    // ---- is ----
+
+    @Test
+    void givenConditionOfSupertype_whenIs_thenConditionChecked() {
+
+        final Condition<Object> notNull = Conditions.of("isNotNull", o -> o != null);
+        final Condition<CharSequence> notEmpty = Conditions.of("isNotEmpty", s -> !s.isEmpty());
+
+        assertTrue(new StringValue("Frodo").is(notNull).is(notEmpty).evaluate().isTrue());
+        assertTrue(new StringValue("").is(notNull).is(notEmpty).evaluate().isFalse());
+    }
+
     // ---- null subject ----
 
     @Test
@@ -2066,8 +1911,6 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             value -> value.matches("a"),
             value -> value.doesNotMatch("a"),
             value -> value.isCaseInsensitiveEqualTo("a"),
-            value -> value.hasAtLastIndex("a", 0),
-            value -> value.doesNotHaveAtLastIndex("a", 0),
             value -> value.allSatisfy(c -> true),
             value -> value.anySatisfies(c -> true),
             value -> value.noneSatisfies(c -> false)

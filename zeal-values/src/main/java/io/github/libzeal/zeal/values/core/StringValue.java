@@ -1,10 +1,12 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
+import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
@@ -20,6 +22,7 @@ import java.util.function.Predicate;
  */
 public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue> {
 
+    private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private final StringOnStringOperations stringOperations = new StringOnStringOperations();
 
     /**
@@ -386,32 +389,48 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     }
 
     /**
-     * Checks if the supplied regular expression matches the subject.
+     * Checks if the supplied regular expression matches the subject. If the
+     * regular expression is {@code null}, the check always fails.
      *
      * @param regex
      *         The regular expression to match.
      *
      * @return This value (fluent interface).
      */
-    public StringValue matches(final String regex) {
+    public StringValue matches(final @Nullable String regex) {
         return append(matchesCondition(regex));
     }
 
     /**
-     * Checks if the supplied regular expression does not match the subject.
+     * Checks if the supplied regular expression does not match the subject. If
+     * the regular expression is {@code null}, the check always fails.
      *
      * @param regex
      *         The regular expression to not match.
      *
      * @return This value (fluent interface).
      */
-    public StringValue doesNotMatch(final String regex) {
-        return append(matchesCondition(regex).negated(Names.of("doesNotMatch", regex)));
+    public StringValue doesNotMatch(final @Nullable String regex) {
+
+        final Phrase name = Names.of("doesNotMatch", regex);
+
+        return append(
+                regex == null ?
+                        Conditions.fail(name, NULL_REGEX) :
+                        matchesCondition(regex).negated(name)
+        );
     }
 
-    private Condition<String> matchesCondition(final String regex) {
+    private Condition<String> matchesCondition(final @Nullable String regex) {
+
+        final Phrase name = Names.of("matches", regex);
+
+        if (regex == null) {
+            return Conditions.fail(name, NULL_REGEX);
+        }
+
         return expression(s -> s.matches(regex))
-                .name(Names.of("matches", regex))
+                .name(name)
                 .expected(Statement.of("matches[").value(regex).literal("]"))
                 .hint(Statement.of("Subject does not match '")
                         .value(regex)
@@ -435,66 +454,6 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
                         .name(Names.of("isCaseInsensitiveEqualTo", other))
                         .build()
         );
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject matches
-     * the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The expected last index.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue hasAtLastIndex(final char needle, final int index) {
-        return lastIndexOfIs((Character) needle, index);
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject matches
-     * the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The expected last index.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue hasAtLastIndex(final @Nullable String needle, final int index) {
-        return lastIndexOfIs((CharSequence) needle, index);
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject does not
-     * match the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The index expected not to match.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue doesNotHaveAtLastIndex(final char needle, final int index) {
-        return lastIndexOfIsNot((Character) needle, index);
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject does not
-     * match the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The index expected not to match.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue doesNotHaveAtLastIndex(final @Nullable String needle, final int index) {
-        return lastIndexOfIsNot((CharSequence) needle, index);
     }
 
     private static final class StringOperations implements OrderedSequenceOperations<Character, String> {

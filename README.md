@@ -96,6 +96,12 @@ A custom message can be added to the `AssertionFailedError` thrown when the asse
 confirm(value(name).startsWith(firstName), "First name must be first");
 ```
 
+If the message takes time to create, it can be supplied using a function, which is only called if the assertion fails:
+
+```java
+confirm(value(name).startsWith(firstName), () -> "First name must be first in " + name);
+```
+
 #### Preconditions
 A precondition is created using the `require` method, which:
 * Throws a `NullPointerException` (NPE) if the expression fails and the subject is `null`

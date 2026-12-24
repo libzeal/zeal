@@ -23,9 +23,9 @@ import static java.util.Objects.requireNonNull;
  */
 class UnaryExpressionChain<S> {
 
-    private final List<Condition<S>> conditions;
+    private final List<Condition<? super S>> conditions;
 
-    private UnaryExpressionChain(final List<Condition<S>> conditions) {
+    private UnaryExpressionChain(final List<Condition<? super S>> conditions) {
         this.conditions = requireNonNull(conditions);
     }
 
@@ -33,14 +33,14 @@ class UnaryExpressionChain<S> {
         this(new ArrayList<>());
     }
 
-    public UnaryExpressionChain<S> append(final Condition<S> condition) {
+    public UnaryExpressionChain<S> append(final Condition<? super S> condition) {
 
         conditions.add(condition);
 
         return this;
     }
 
-    public UnaryExpressionChain<S> prepend(final Condition<S> condition) {
+    public UnaryExpressionChain<S> prepend(final Condition<? super S> condition) {
 
         conditions.addFirst(condition);
 

@@ -20,6 +20,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import static java.util.Objects.requireNonNull;
+
 /**
  * The abstract base class for all Object-based (non-primitive) values.
  * <p>
@@ -102,7 +104,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The supplied condition is {@code null}.
      */
     @SuppressWarnings("unchecked")
-    protected final E append(final Condition<T> condition) {
+    protected final E append(final Condition<? super T> condition) {
 
         chain.append(condition);
 
@@ -121,7 +123,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The supplied condition is {@code null}.
      */
     @SuppressWarnings("unchecked")
-    protected final E prepend(final Condition<T> condition) {
+    protected final E prepend(final Condition<? super T> condition) {
 
         chain.prepend(condition);
 
@@ -298,7 +300,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     }
 
     @Override
-    public E is(final @Nullable Condition<T> condition) {
+    public E is(final @Nullable Condition<? super T> condition) {
         return append(
                 condition == null ?
                         Conditions.fail(Names.of("is", null), "Cannot check using a (null) condition") :
@@ -394,6 +396,23 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     @Override
     public E doesNotSatisfy(final Predicate<? super T> predicate) {
         return append(satisfiesCondition(predicate).negated(Names.of("doesNotSatisfy")));
+    }
+
+    @Override
+    public E satisfies(final String name, final Predicate<? super T> predicate) {
+        return append(satisfiesCondition(name, predicate));
+    }
+
+    @Override
+    public E doesNotSatisfy(final String name, final Predicate<? super T> predicate) {
+        return append(satisfiesCondition(name, predicate).negated(Names.of("doesNotSatisfy", name)));
+    }
+
+    private Condition<T> satisfiesCondition(final String name, final Predicate<? super T> predicate) {
+        return expression(predicate)
+                .name(Names.of("satisfies", requireNonNull(name)))
+                .expected(name)
+                .build();
     }
 
     private Condition<T> satisfiesCondition(final Predicate<? super T> predicate) {
