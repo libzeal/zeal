@@ -16,6 +16,8 @@ import static java.util.Objects.requireNonNull;
  *         The secret subject.
  * @param delegate
  *         The expression to evaluate.
+ * @param hint
+ *         The hint to show, or {@code null} if no hint should be shown.
  * @param <S>
  *         The type of the subject.
  *
@@ -23,7 +25,8 @@ import static java.util.Objects.requireNonNull;
  */
 record MaskedTerminalExpression<S>(
         @Nullable S subject,
-        TerminalExpression delegate
+        TerminalExpression delegate,
+        @Nullable Description hint
 ) implements TerminalUnaryExpression<S> {
 
     /**
@@ -33,6 +36,8 @@ record MaskedTerminalExpression<S>(
      *         The subject of the expression.
      * @param delegate
      *         The underlying expression being mapped.
+     * @param hint
+     *         The hint to show, or {@code null} if no hint should be shown.
      *
      * @throws NullPointerException
      *         The supplied delegate is {@code null}.
@@ -56,7 +61,7 @@ record MaskedTerminalExpression<S>(
     public TerminalEvaluation evaluate() {
 
         try {
-            return Masking.mask(delegate.evaluate(), subject, delegate instanceof FixedUnaryExpression<?>);
+            return Masking.mask(delegate.evaluate(), subject, hint);
         }
         catch (final Throwable thrown) {
             throw Masking.replace(thrown, name());

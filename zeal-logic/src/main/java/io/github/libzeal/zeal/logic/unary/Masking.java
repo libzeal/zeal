@@ -4,12 +4,12 @@ import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,8 +52,10 @@ final class Masking {
             final @Nullable S subject
     ) {
         return switch (expression) {
+            case final FixedUnaryExpression<?> fixed ->
+                    new MaskedTerminalExpression<>(subject, fixed, Phrase.of(fixed.reason()));
             case final TerminalExpression terminal ->
-                    new MaskedTerminalExpression<>(subject, terminal);
+                    new MaskedTerminalExpression<>(subject, terminal, null);
             case final CompoundExpression compound ->
                     new MaskedCompoundExpression<>(subject, compound);
         };
@@ -93,35 +95,27 @@ final class Masking {
      *         The evaluation to mask.
      * @param subject
      *         The secret subject.
-     * @param isFixed
-     *         Denotes if the evaluation has the same result for any subject.
-     *         Its hint is then the reason for that result, which does not
-     *         depend on the subject and is kept.
+     * @param hint
+     *         The hint to show instead of the hints of the evaluation, or
+     *         {@code null} if no hint should be shown.
      *
      * @return The masked evaluation.
      */
     static TerminalEvaluation mask(
             final TerminalEvaluation evaluation,
             final @Nullable Object subject,
-            final boolean isFixed
+            final @Nullable Description hint
     ) {
 
         final Rationale rationale = evaluation.rationale();
         final Description actual = subject == null ? new Description.Null() : new Description.Secret();
 
-        final Description maskedHint = isFixed
-                ? rationale.hint().map(Description::masked).orElse(null)
-                : null;
-        final Description maskedNegatedHint = isFixed
-                ? rationale.negatedHint().map(Description::masked).orElse(null)
-                : null;
-
         final SimpleRationale maskedRationale = new SimpleRationale(
                 rationale.expected().masked(),
                 rationale.negatedExpected().masked(),
                 actual,
-                maskedHint,
-                maskedNegatedHint
+                hint,
+                hint
         );
 
         return new TerminalEvaluation(
@@ -146,65 +140,73 @@ final class Masking {
      */
     static CompoundEvaluation mask(final CompoundEvaluation evaluation, final @Nullable Object subject) {
 
-        // Causes refer to the children by identity, so each child must only be
-        // masked once
-        final Map<Evaluation, Evaluation> masked = new IdentityHashMap<>();
-
-        for (final Evaluation child : evaluation.evaluated()) {
-            masked.put(
-                    child, switch (child) {
-                        case final TerminalEvaluation terminal ->
-                                mask(terminal, subject, false);
-                        case final CompoundEvaluation compound ->
-                                mask(compound, subject);
-                    }
-            );
-        }
-
-        final List<SkippableEvaluation> children = new ArrayList<>(evaluation.children().size());
-
-        for (final SkippableEvaluation child : evaluation.children()) {
-            children.add(switch (child) {
-                case Evaluated(final Evaluation evaluated) ->
-                        new Evaluated(maskedOf(evaluated, masked));
-                case final Skipped skipped -> skipped.masked(
-                        SkipCause.of(maskedOf(skipped.directCause().decidedBy(), masked))
-                );
-            });
-        }
-
+        final MaskedChildren children = MaskedChildren.of(evaluation, subject);
         final Rationale rationale = evaluation.rationale();
+        final SimpleRationale maskedRationale = new SimpleRationale(
+                rationale.expected().masked(),
+                rationale.negatedExpected().masked(),
+                rationale.actual().masked(),
+                null,
+                null
+        );
 
         return new CompoundEvaluation(
                 evaluation.isTrue(),
                 evaluation.name().masked(),
-                new SimpleRationale(
-                        rationale.expected().masked(),
-                        rationale.negatedExpected().masked(),
-                        rationale.actual().masked(),
-                        null,
-                        null
-                ),
+                maskedRationale,
                 null,
-                switch (evaluation.directCause()) {
-                    case final DirectCause.Self self -> self;
-                    case DirectCause.Delegated(final List<Evaluation> causes) ->
-                            DirectCause.of(maskedOf(causes, masked));
-                },
-                children
+                children.cause(evaluation.directCause()),
+                evaluation.children().stream().map(children::child).toList()
         );
     }
 
-    private static List<Evaluation> maskedOf(
-            final List<Evaluation> evaluations,
-            final Map<Evaluation, Evaluation> masked
-    ) {
-        return evaluations.stream()
-                .map(evaluation -> maskedOf(evaluation, masked))
-                .toList();
-    }
+    private record MaskedChildren(Map<Evaluation, Evaluation> masked) {
 
-    private static Evaluation maskedOf(final Evaluation evaluation, final Map<Evaluation, Evaluation> masked) {
-        return requireNonNull(masked.get(evaluation));
+        private static MaskedChildren of(final CompoundEvaluation evaluation, final @Nullable Object subject) {
+
+            // Causes refer to the children by identity, so each child must only
+            // be masked once
+            final Map<Evaluation, Evaluation> masked = new IdentityHashMap<>();
+
+            for (final Evaluation child : evaluation.evaluated()) {
+                masked.put(
+                        child, switch (child) {
+                            case final TerminalEvaluation terminal ->
+                                    mask(terminal, subject, null);
+                            case final CompoundEvaluation compound ->
+                                    mask(compound, subject);
+                        }
+                );
+            }
+
+            return new MaskedChildren(masked);
+        }
+
+        private SkippableEvaluation child(final SkippableEvaluation child) {
+            return switch (child) {
+                case Evaluated(final Evaluation evaluated) ->
+                        new Evaluated(maskedOf(evaluated));
+                case final Skipped skipped ->
+                        skipped.masked(SkipCause.of(maskedOf(skipped.directCause().decidedBy())));
+            };
+        }
+
+        private DirectCause cause(final DirectCause cause) {
+            return switch (cause) {
+                case final DirectCause.Self self -> self;
+                case DirectCause.Delegated(final List<Evaluation> causes) ->
+                        DirectCause.of(maskedOf(causes));
+            };
+        }
+
+        private List<Evaluation> maskedOf(final List<Evaluation> evaluations) {
+            return evaluations.stream()
+                    .map(this::maskedOf)
+                    .toList();
+        }
+
+        private Evaluation maskedOf(final Evaluation evaluation) {
+            return requireNonNull(masked.get(evaluation));
+        }
     }
 }
