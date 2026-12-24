@@ -84,7 +84,9 @@ final class TypedDescription {
     }
 
     private static Phrase withType(final Description description, final String type) {
-        return new Phrase(List.of(new Phrase.Value(description), new Phrase.Literal(" (" + type + ")")));
+        // The type is a value, rather than literal text, since it is obtained
+        // from the value it follows and must be masked with it
+        return new Phrase(List.of(new Phrase.Value(description), new Phrase.Value(Description.of(" (" + type + ")"))));
     }
 
     /**

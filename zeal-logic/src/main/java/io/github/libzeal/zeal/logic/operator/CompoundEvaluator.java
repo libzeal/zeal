@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -111,9 +111,9 @@ final class CompoundEvaluator {
         final Duration elapsedTime = stopWatch.stop();
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
-                Text.of(expected),
-                Text.of(negatedExpected),
-                Text.of(formatActual(tally)),
+                Phrase.of(expected),
+                Phrase.of(negatedExpected),
+                Phrase.of(formatActual(tally)),
                 null,
                 null
         );

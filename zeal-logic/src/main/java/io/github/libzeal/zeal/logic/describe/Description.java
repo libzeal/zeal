@@ -24,8 +24,8 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public sealed interface Description
-        permits Description.Null, Description.Text, Description.Sequence, Description.Map, Description.Diff,
-        Description.Phrase, Description.Negated {
+        permits Description.Null, Description.Secret, Description.Text, Description.Sequence, Description.Map,
+        Description.Diff, Description.Phrase, Description.Negated {
 
     /**
      * Obtains the plain-text form of the description.
@@ -33,6 +33,19 @@ public sealed interface Description
      * @return The plain-text form of the description.
      */
     String text();
+
+    default Description masked() {
+        return switch (this) {
+            case Null ignored -> this;
+            case Secret ignored -> this;
+            case Phrase phrase -> phrase.withoutValues();
+            case Negated(final Description negated) -> new Negated(negated.masked());
+            case Text ignored -> new Secret();
+            case Sequence ignored -> new Secret();
+            case Map ignored -> new Secret();
+            case Diff ignored -> new Secret();
+        };
+    }
 
     /**
      * Describes a value, such as the expected or actual value of an
@@ -234,6 +247,14 @@ public sealed interface Description
         @Override
         public String text() {
             return "(null)";
+        }
+    }
+
+    record Secret() implements Description {
+
+        @Override
+        public String text() {
+            return "(secret)";
         }
     }
 
@@ -1357,6 +1378,28 @@ public sealed interface Description
             }
 
             return new Phrase(List.of(joined));
+        }
+
+        private Phrase withoutValues() {
+
+            // Secrets next to each other are combined, so that the number of
+            // values is not revealed
+            final Part secret = new Value(new Secret());
+            final List<Part> masked = new ArrayList<>(parts.size());
+
+            for (final Part part : parts) {
+
+                final Part next = switch (part) {
+                    case Literal literal -> literal;
+                    case Value(final Description description) -> new Value(description.masked());
+                };
+
+                if (!next.equals(secret) || masked.isEmpty() || !masked.getLast().equals(secret)) {
+                    masked.add(next);
+                }
+            }
+
+            return new Phrase(masked);
         }
 
         @Override

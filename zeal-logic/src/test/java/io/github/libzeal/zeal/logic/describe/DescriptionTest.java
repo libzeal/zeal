@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.describe;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Description.Secret;
 import io.github.libzeal.zeal.logic.describe.Description.Sequence;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.junit.jupiter.api.Test;
@@ -534,5 +536,56 @@ class DescriptionTest {
     void givenFewElements_whenSummaryOf_thenSameAsOf() {
         assertEquals(Description.of(List.of(1, 2)), Description.summaryOf(List.of(1, 2)));
         assertEquals(Description.of(null), Description.summaryOf(null));
+    }
+
+    // ------------------------------------------------------------------------
+    // Description#masked
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNull_whenMasked_thenUnchanged() {
+        assertEquals(new Description.Null(), new Description.Null().masked());
+    }
+
+    @Test
+    void givenSecret_whenMasked_thenUnchanged() {
+        assertEquals(new Secret(), new Secret().masked());
+        assertEquals("(secret)", new Secret().text());
+    }
+
+    @Test
+    void givenValue_whenMasked_thenSecret() {
+        assertEquals(new Secret(), Description.of("mellon").masked());
+        assertEquals(new Secret(), new Text("mel", 3).masked());
+        assertEquals(new Secret(), Description.of(List.of("mellon", "friend")).masked());
+        assertEquals(new Secret(), Description.of(Map.of("password", "mellon")).masked());
+        assertEquals(new Secret(), Description.Diff.between("mellon", "melon").expected().masked());
+    }
+
+    @Test
+    void givenPhrase_whenMasked_thenOnlyLiteralsKept() {
+        assertEquals(
+                "'(secret)' is not (secret) or (null)",
+                Phrase.of("'")
+                        .value("mellon")
+                        .literal("' is not ")
+                        .value(List.of("friend"))
+                        .literal(" or ")
+                        .value(null)
+                        .masked()
+                        .text()
+        );
+    }
+
+    @Test
+    void givenPhraseWithAdjacentValues_whenMasked_thenCombined() {
+        assertEquals(Phrase.of("is ").append(new Secret()), Phrase.of("is ").value("mel").value("lon").masked());
+    }
+
+    @Test
+    void givenNegated_whenMasked_thenNegatedDescriptionMasked() {
+        assertEquals("not[(secret)]", new Description.Negated(Text.of("mellon")).masked().text());
+        assertEquals("not[= (secret)]", new Description.Negated(Phrase.of("= ").value("mellon")).masked().text());
+        assertEquals("not[(null)]", new Description.Negated(new Description.Null()).masked().text());
     }
 }

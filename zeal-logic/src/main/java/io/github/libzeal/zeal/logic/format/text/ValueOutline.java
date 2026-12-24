@@ -63,6 +63,7 @@ record ValueOutline(
     static ValueOutline of(final Description description) {
         return switch (description) {
             case final Description.Null ignored -> text(description.text(), 0);
+            case final Description.Secret ignored -> text(description.text(), 0);
             case final Description.Text text ->
                     text(text.captured(), text.omitted());
             case final Description.Diff diff -> text(DiffContext.text(diff), 0);
