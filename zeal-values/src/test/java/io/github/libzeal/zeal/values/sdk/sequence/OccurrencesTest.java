@@ -70,7 +70,7 @@ class OccurrencesTest {
 
         final Evaluation evaluation = evaluate(occurrences().of("a").exactly(2));
 
-        assertEquals("includesExactly[a, 2]", evaluation.name());
+        assertEquals("includesExactly[a, 2]", evaluation.name().text());
         assertEquals("found 'a' 2 times", evaluation.rationale().expected().text());
         assertEquals("found 'a' 3 times", evaluation.rationale().actual().text());
     }
@@ -102,7 +102,7 @@ class OccurrencesTest {
 
         final Evaluation evaluation = evaluate(condition);
 
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(expected, evaluation.rationale().expected().text());
     }
 
@@ -132,7 +132,7 @@ class OccurrencesTest {
         final Evaluation evaluation = occurrences().of(null).exactly(1).bind(subject).evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("includesExactly[(null), 1]", evaluation.name());
+        assertEquals("includesExactly[(null), 1]", evaluation.name().text());
         assertEquals("found '(null)' 1 time", evaluation.rationale().expected().text());
     }
 
@@ -141,7 +141,7 @@ class OccurrencesTest {
 
         final Occurrences<String, List<String>> occurrences = Occurrences.counting("includesValue", Collections::frequency);
 
-        assertEquals("includesValueMoreThan[a, 1]", evaluate(occurrences.of("a").moreThan(1)).name());
+        assertEquals("includesValueMoreThan[a, 1]", evaluate(occurrences.of("a").moreThan(1)).name().text());
     }
 
     @Test
@@ -153,7 +153,7 @@ class OccurrencesTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("notIncludesExactly[a, 3]", evaluation.name());
+        assertEquals("notIncludesExactly[a, 3]", evaluation.name().text());
         assertEquals("not[found 'a' 3 times]", evaluation.rationale().expected().text());
     }
 }

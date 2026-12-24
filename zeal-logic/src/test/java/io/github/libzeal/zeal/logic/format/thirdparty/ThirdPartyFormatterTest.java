@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.thirdparty;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -31,7 +32,7 @@ class ThirdPartyFormatterTest {
 
         return new TerminalEvaluation(
                 false,
-                "isEqualTo",
+                Names.of("isEqualTo"),
                 new SimpleRationale(pair.expected(), null, pair.actual(), null, null),
                 Duration.ofMillis(3)
         );
@@ -96,8 +97,8 @@ class ThirdPartyFormatterTest {
         final TreeStyle style = new DefaultTreeStyle() {
 
             @Override
-            public Block rootCause(final String name, final Evaluation evaluation, final int number, final int total) {
-                return Line.of(name).prefix("[F] ").suffix("  <-- You shall not pass!");
+            public Block rootCause(final Description name, final Evaluation evaluation, final int number, final int total) {
+                return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
             }
         };
         final TextConfiguration configuration = defaults.withTree(defaults.tree().withStyle(style));

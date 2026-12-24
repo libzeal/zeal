@@ -40,7 +40,7 @@ class BooleanExpressionTest {
 
     @Test
     void givenName_whenName_thenNameIsCorrect() {
-        assertEquals("foo", new BooleanExpression("foo", () -> true).name());
+        assertEquals("foo", new BooleanExpression("foo", () -> true).name().text());
     }
 
     @Test

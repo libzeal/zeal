@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.evaluation;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.util.List;
 
@@ -25,7 +26,7 @@ public sealed interface SkippableEvaluation {
      *
      * @return The name of the evaluation.
      */
-    String name();
+    Description name();
 
     /**
      * A skippable evaluation that was evaluated.
@@ -49,7 +50,7 @@ public sealed interface SkippableEvaluation {
         }
 
         @Override
-        public String name() {
+        public Description name() {
             return evaluation.name();
         }
     }
@@ -98,7 +99,7 @@ public sealed interface SkippableEvaluation {
         SkipCause directCause();
 
         @Override
-        default String name() {
+        default Description name() {
             return expression().name();
         }
     }

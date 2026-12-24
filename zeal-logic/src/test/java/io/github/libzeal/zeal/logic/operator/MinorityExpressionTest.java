@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -28,7 +29,7 @@ class MinorityExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new MinorityExpression("foo", null));
+        assertThrows(NullPointerException.class, () -> new MinorityExpression(Names.of("foo"), null));
     }
 
     @Test
@@ -36,7 +37,7 @@ class MinorityExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new MinorityExpression("foo", children));
+        assertThrows(NullPointerException.class, () -> new MinorityExpression(Names.of("foo"), children));
     }
 
     @Test
@@ -46,8 +47,8 @@ class MinorityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name());
-        assertEquals("Minority", MinorityExpression.unnamed().name());
+        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().text());
+        assertEquals("Minority", MinorityExpression.unnamed().name().text());
     }
 
     @Test
@@ -56,7 +57,7 @@ class MinorityExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final MinorityExpression expression = new MinorityExpression("foo", children);
+        final MinorityExpression expression = new MinorityExpression(Names.of("foo"), children);
 
         children.clear();
 
@@ -70,7 +71,7 @@ class MinorityExpressionTest {
 
         final MinorityExpression expression = MinorityExpression.named("foo", List.of(child));
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -82,7 +83,7 @@ class MinorityExpressionTest {
 
         final MinorityExpression expression = MinorityExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -95,7 +96,7 @@ class MinorityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenFewerThanHalfAreTrue() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 2 * trueCount < children.size(),
-                new MinorityExpression("M", children).evaluate().isTrue(),
+                new MinorityExpression(Names.of("M"), children).evaluate().isTrue(),
                 children::toString
         ));
     }

@@ -129,7 +129,7 @@ class OperatorsTest {
 
         final AndExpression expression = Operators.and(children);
 
-        assertEquals(AndExpression.DEFAULT_NAME, expression.name());
+        assertEquals(AndExpression.DEFAULT_NAME, expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -147,7 +147,7 @@ class OperatorsTest {
 
         final OrExpression expression = Operators.or(children);
 
-        assertEquals(OrExpression.DEFAULT_NAME, expression.name());
+        assertEquals(OrExpression.DEFAULT_NAME, expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -165,7 +165,7 @@ class OperatorsTest {
 
         final NandExpression expression = Operators.nand(children);
 
-        assertEquals(NandExpression.DEFAULT_NAME, expression.name());
+        assertEquals(NandExpression.DEFAULT_NAME, expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -183,7 +183,7 @@ class OperatorsTest {
 
         final NorExpression expression = Operators.nor(children);
 
-        assertEquals(NorExpression.DEFAULT_NAME, expression.name());
+        assertEquals(NorExpression.DEFAULT_NAME, expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -201,7 +201,7 @@ class OperatorsTest {
 
         final XorExpression expression = Operators.xor(children);
 
-        assertEquals(XorExpression.DEFAULT_NAME, expression.name());
+        assertEquals(XorExpression.DEFAULT_NAME, expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -237,7 +237,7 @@ class OperatorsTest {
 
         final XnorExpression expression = Operators.xnor(children);
 
-        assertEquals(XnorExpression.DEFAULT_NAME, expression.name());
+        assertEquals(XnorExpression.DEFAULT_NAME, expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -254,7 +254,7 @@ class OperatorsTest {
 
         final MajorityExpression expression = Operators.majority(first, second);
 
-        assertEquals("Majority", expression.name());
+        assertEquals("Majority", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -267,7 +267,7 @@ class OperatorsTest {
 
         final MajorityExpression expression = Operators.majority(children);
 
-        assertEquals("Majority", expression.name());
+        assertEquals("Majority", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -284,7 +284,7 @@ class OperatorsTest {
 
         final MinorityExpression expression = Operators.minority(first, second);
 
-        assertEquals("Minority", expression.name());
+        assertEquals("Minority", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -297,7 +297,7 @@ class OperatorsTest {
 
         final MinorityExpression expression = Operators.minority(children);
 
-        assertEquals("Minority", expression.name());
+        assertEquals("Minority", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -314,7 +314,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactly(2, first, second);
 
-        assertEquals("Exactly 2", expression.name());
+        assertEquals("Exactly 2", expression.name().text());
         assertEquals(2, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -328,7 +328,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactly(2, children);
 
-        assertEquals("Exactly 2", expression.name());
+        assertEquals("Exactly 2", expression.name().text());
         assertEquals(2, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -346,7 +346,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactlyOne(first, second);
 
-        assertEquals("Exactly 1", expression.name());
+        assertEquals("Exactly 1", expression.name().text());
         assertEquals(1, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -360,7 +360,7 @@ class OperatorsTest {
 
         final ExactlyExpression expression = Operators.exactlyOne(children);
 
-        assertEquals("Exactly 1", expression.name());
+        assertEquals("Exactly 1", expression.name().text());
         assertEquals(1, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -378,7 +378,7 @@ class OperatorsTest {
 
         final UnanimityExpression expression = Operators.unanimous(first, second);
 
-        assertEquals("Unanimous", expression.name());
+        assertEquals("Unanimous", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -391,7 +391,7 @@ class OperatorsTest {
 
         final UnanimityExpression expression = Operators.unanimous(children);
 
-        assertEquals("Unanimous", expression.name());
+        assertEquals("Unanimous", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -414,7 +414,7 @@ class OperatorsTest {
 
         final ThresholdExpression expression = Operators.threshold(2, first, second);
 
-        assertEquals("Threshold 2", expression.name());
+        assertEquals("Threshold 2", expression.name().text());
         assertEquals(2, expression.threshold());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -428,7 +428,7 @@ class OperatorsTest {
 
         final ThresholdExpression expression = Operators.threshold(2, children);
 
-        assertEquals("Threshold 2", expression.name());
+        assertEquals("Threshold 2", expression.name().text());
         assertEquals(2, expression.threshold());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -446,7 +446,7 @@ class OperatorsTest {
 
         final LimitExpression expression = Operators.limit(2, first, second);
 
-        assertEquals("Limit 2", expression.name());
+        assertEquals("Limit 2", expression.name().text());
         assertEquals(2, expression.limit());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -460,7 +460,7 @@ class OperatorsTest {
 
         final LimitExpression expression = Operators.limit(2, children);
 
-        assertEquals("Limit 2", expression.name());
+        assertEquals("Limit 2", expression.name().text());
         assertEquals(2, expression.limit());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -478,7 +478,7 @@ class OperatorsTest {
 
         final BetweenExpression expression = Operators.between(1, 2, first, second);
 
-        assertEquals("Between 1 and 2", expression.name());
+        assertEquals("Between 1 and 2", expression.name().text());
         assertEquals(1, expression.minimum());
         assertEquals(2, expression.maximum());
         assertEquals(List.of(first, second), expression.children());
@@ -493,7 +493,7 @@ class OperatorsTest {
 
         final BetweenExpression expression = Operators.between(1, 2, children);
 
-        assertEquals("Between 1 and 2", expression.name());
+        assertEquals("Between 1 and 2", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -516,7 +516,7 @@ class OperatorsTest {
 
         final ImplicationExpression expression = Operators.implies(antecedent, consequent);
 
-        assertEquals("Implies", expression.name());
+        assertEquals("Implies", expression.name().text());
         assertSame(antecedent, expression.antecedent());
         assertSame(consequent, expression.consequent());
     }
@@ -529,7 +529,7 @@ class OperatorsTest {
 
         final EquivalenceExpression expression = Operators.iff(left, right);
 
-        assertEquals("Iff", expression.name());
+        assertEquals("Iff", expression.name().text());
         assertSame(left, expression.left());
         assertSame(right, expression.right());
     }
@@ -543,7 +543,7 @@ class OperatorsTest {
 
         final IfThenElseExpression expression = Operators.ifThenElse(condition, then, otherwise);
 
-        assertEquals("If-Then-Else", expression.name());
+        assertEquals("If-Then-Else", expression.name().text());
         assertSame(condition, expression.condition());
         assertSame(then, expression.then());
         assertSame(otherwise, expression.otherwise());

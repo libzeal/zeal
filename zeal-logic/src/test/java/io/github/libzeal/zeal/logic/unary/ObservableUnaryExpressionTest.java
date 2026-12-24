@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
@@ -38,7 +39,7 @@ class ObservableUnaryExpressionTest {
             final Hints<Object, Object> hints
     ) {
         return new ObservableUnaryExpression<>(
-                NAME,
+                Names.of(NAME),
                 subject,
                 new Observation<>(nullable, Function.identity(), condition),
                 new RationaleTemplate<>(EXPECTED, null, VALUES, hints),
@@ -58,7 +59,7 @@ class ObservableUnaryExpressionTest {
     void givenNullObservation_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new ObservableUnaryExpression<>(NAME, new Object(), null, RATIONALE, false)
+                () -> new ObservableUnaryExpression<>(Names.of(NAME), new Object(), null, RATIONALE, false)
         );
     }
 
@@ -66,7 +67,7 @@ class ObservableUnaryExpressionTest {
     void givenNullRationale_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new ObservableUnaryExpression<>(NAME, new Object(), OBSERVATION, null, false)
+                () -> new ObservableUnaryExpression<>(Names.of(NAME), new Object(), OBSERVATION, null, false)
         );
     }
 
@@ -106,7 +107,7 @@ class ObservableUnaryExpressionTest {
 
     @Test
     void givenExpression_whenName_thenNameIsCorrect() {
-        assertEquals(NAME, expression(new Object(), false, o -> true, HINTS).name());
+        assertEquals(NAME, expression(new Object(), false, o -> true, HINTS).name().text());
     }
 
     @Test
@@ -115,7 +116,7 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS).evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name());
+        assertEquals(NAME, evaluation.name().text());
         assertRationaleIsCorrect(evaluation.rationale());
         assertEquals("explanation", evaluation.rationale().hint().map(Description::text).orElse(null));
     }
@@ -139,7 +140,7 @@ class ObservableUnaryExpressionTest {
     void givenObservation_whenEvaluate_thenConditionAndMessagesSeeObservedValue() {
 
         final ObservableUnaryExpression<String, Integer> expression = new ObservableUnaryExpression<>(
-                NAME,
+                Names.of(NAME),
                 "abc",
                 new Observation<>(false, String::length, length -> length == 3),
                 new RationaleTemplate<>(
@@ -166,7 +167,7 @@ class ObservableUnaryExpressionTest {
 
         final AtomicInteger observations = new AtomicInteger();
         final ObservableUnaryExpression<String, Integer> expression = new ObservableUnaryExpression<>(
-                NAME,
+                Names.of(NAME),
                 "abc",
                 new Observation<>(
                         false,
@@ -195,7 +196,7 @@ class ObservableUnaryExpressionTest {
 
         final AtomicInteger observations = new AtomicInteger();
         final ObservableUnaryExpression<Object, Object> expression = new ObservableUnaryExpression<>(
-                NAME,
+                Names.of(NAME),
                 null,
                 new Observation<>(
                         false,
@@ -221,7 +222,7 @@ class ObservableUnaryExpressionTest {
     void givenNullSubjectAndNotNullable_whenNegatedAndEvaluated_thenStillFails() {
 
         final Evaluation evaluation = expression(null, false, o -> false, HINTS)
-                .negated("negated")
+                .negated(Names.of("negated"))
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
@@ -241,12 +242,12 @@ class ObservableUnaryExpressionTest {
     void givenExpression_whenNegated_thenResultInvertedAndRationaleSwapped() {
 
         final ObservableUnaryExpression<Object, Object> negated = expression(new Object(), false, o -> true, HINTS)
-                .negated("negated");
+                .negated(Names.of("negated"));
 
         final Evaluation evaluation = negated.evaluate();
 
         assertTrue(negated.negated());
-        assertEquals("negated", evaluation.name());
+        assertEquals("negated", evaluation.name().text());
         assertFalse(evaluation.isTrue());
         assertEquals("not[foo]", evaluation.rationale().expected().text());
         assertEquals("foo", evaluation.rationale().negatedExpected().text());
@@ -259,8 +260,8 @@ class ObservableUnaryExpressionTest {
     void givenNegatedExpression_whenNegated_thenOriginalResultRestored() {
 
         final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS)
-                .negated("negated")
-                .negated("original")
+                .negated(Names.of("negated"))
+                .negated(Names.of("original"))
                 .evaluate();
 
         assertTrue(evaluation.isTrue());

@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -60,7 +62,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
      *         {@link Expression#MAXIMUM_DEPTH}.
      */
     public BetweenExpression(
-            final String name,
+            final Description name,
             final int minimum,
             final int maximum,
             final List<? extends Expression> children
@@ -167,7 +169,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
             final int maximum,
             final List<? extends Expression> children
     ) {
-        return new BetweenExpression(name, minimum, maximum, children);
+        return new BetweenExpression(Phrase.of(name), minimum, maximum, children);
     }
 
     /**
@@ -199,17 +201,17 @@ public final class BetweenExpression extends CompoundLogicalExpression {
             final int maximum,
             final Expression... children
     ) {
-        return new BetweenExpression(name, minimum, maximum, List.of(children));
+        return new BetweenExpression(Phrase.of(name), minimum, maximum, List.of(children));
     }
 
-    private static String defaultName(final int minimum, final int maximum) {
-        return DEFAULT_NAME + " " + minimum + " and " + maximum;
+    private static Phrase defaultName(final int minimum, final int maximum) {
+        return Phrase.of(DEFAULT_NAME + " " + minimum + " and " + maximum);
     }
 
-    private static int requireAtLeastMinimum(final String name, final int minimum, final int maximum) {
+    private static int requireAtLeastMinimum(final Description name, final int minimum, final int maximum) {
 
         if (maximum < minimum) {
-            throw new InvalidExpressionException("Maximum of expression '" + name
+            throw new InvalidExpressionException("Maximum of expression '" + name.text()
                     + "' must not be less than its minimum, but was " + maximum + " (minimum " + minimum + ")");
         }
 
@@ -286,7 +288,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "BetweenExpression[name=" + name() + ", minimum=" + minimum
+        return "BetweenExpression[name=" + name().text() + ", minimum=" + minimum
                 + ", maximum=" + maximum + ", children=" + children() + "]";
     }
 }

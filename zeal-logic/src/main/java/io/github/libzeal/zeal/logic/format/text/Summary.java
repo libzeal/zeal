@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
@@ -35,7 +36,7 @@ public final class Summary implements Block {
     private static final String EXPECTED = ": expected ";
     private static final String ACTUAL = ", actual ";
 
-    private final String name;
+    private final Description name;
     private final boolean passed;
     private final RootCauses.@Nullable RootCause firstRootCause;
     private final int rootCauseCount;
@@ -57,7 +58,7 @@ public final class Summary implements Block {
      *         The supplied name is {@code null}.
      */
     Summary(
-            final String name,
+            final Description name,
             final boolean passed,
             final RootCauses.@Nullable RootCause firstRootCause,
             final int rootCauseCount
@@ -106,14 +107,14 @@ public final class Summary implements Block {
     private String text(final int width) {
 
         if (passed) {
-            return name + " passed";
+            return name.text() + " passed";
         }
         else if (firstRootCause == null) {
-            return name + " failed";
+            return name.text() + " failed";
         }
 
         final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
-        final String failed = prefix + firstRootCause.expression() + " failed";
+        final String failed = prefix + firstRootCause.expression().text() + " failed";
         final DiffContext.Texts texts = DiffContext.texts(firstRootCause.expected(), firstRootCause.actual());
         final String expected = texts.expected();
         final String actual = texts.actual();

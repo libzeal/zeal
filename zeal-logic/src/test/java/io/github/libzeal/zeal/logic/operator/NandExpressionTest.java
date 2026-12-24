@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -36,7 +37,7 @@ class NandExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new NandExpression("foo", null)
+                () -> new NandExpression(Names.of("foo"), null)
         );
     }
 
@@ -47,7 +48,7 @@ class NandExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new NandExpression("foo", children)
+                () -> new NandExpression(Names.of("foo"), children)
         );
     }
 
@@ -61,8 +62,8 @@ class NandExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed(List.of()).name());
-        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed().name());
+        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed(List.of()).name().text());
+        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed().name().text());
     }
 
     @Test
@@ -71,7 +72,7 @@ class NandExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final NandExpression expression = new NandExpression("foo", children);
+        final NandExpression expression = new NandExpression(Names.of("foo"), children);
 
         children.clear();
 
@@ -85,7 +86,7 @@ class NandExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("NAND", evaluation.name());
+        assertEquals("NAND", evaluation.name().text());
         assertEquals(NandExpression.EXPECTED, rationale.expected().text());
         assertEquals(NandExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
@@ -120,7 +121,7 @@ class NandExpressionTest {
         assertCause(evaluation, f2);
         assertTraces(evaluation, "NAND -> f2");
 
-        assertEquals("t3", t3.name());
+        assertEquals("t3", t3.name().text());
         assertCause(t3, f2);
         assertTraces(t3, "f2");
     }
@@ -131,7 +132,7 @@ class NandExpressionTest {
         final Expression failing = TestExpressions.expression(false);
         final Expression passing = TestExpressions.expression(true);
 
-        final Evaluation evaluation = new NandExpression("NAND", List.of(failing, passing)).evaluate();
+        final Evaluation evaluation = new NandExpression(Names.of("NAND"), List.of(failing, passing)).evaluate();
 
         assertTrue(evaluation.isTrue());
         verify(failing, times(1)).evaluate();
@@ -153,8 +154,8 @@ class NandExpressionTest {
 
         for (final List<Expression> children : cases) {
             assertEquals(
-                    !new AndExpression("AND", children).evaluate().isTrue(),
-                    new NandExpression("NAND", children).evaluate().isTrue()
+                    !new AndExpression(Names.of("AND"), children).evaluate().isTrue(),
+                    new NandExpression(Names.of("NAND"), children).evaluate().isTrue()
             );
         }
     }
@@ -178,7 +179,7 @@ class NandExpressionTest {
 
         final NandExpression expression = NandExpression.named("foo", children);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -190,7 +191,7 @@ class NandExpressionTest {
 
         final NandExpression expression = NandExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 

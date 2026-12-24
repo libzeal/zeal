@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NorExpression;
@@ -28,10 +29,10 @@ public final class Conditions {
     private static final String ANY_OF = "anyOf";
     private static final String ALL_OF = "allOf";
     private static final String NONE_OF = "noneOf";
-    private static final String ONE_OF = "oneOf";
-    private static final String NOT_ONE_OF = "notOneOf";
-    private static final String IN = "in";
-    private static final String NOT_IN = "notIn";
+    private static final Description ONE_OF = Names.of("oneOf");
+    private static final Description NOT_ONE_OF = Names.of("notOneOf");
+    private static final Description IN = Names.of("in");
+    private static final Description NOT_IN = Names.of("notIn");
     private static final String NOT_NULL = "not (null)";
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
@@ -55,6 +56,28 @@ public final class Conditions {
      *         Any of the supplied arguments are {@code null}.
      */
     public static <T> Condition<T> of(final String name, final Predicate<? super T> predicate) {
+        return of(Phrase.of(name), predicate);
+    }
+
+    /**
+     * Creates a new condition with the supplied name and predicate.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param predicate
+     *         The predicate used to evaluate the subject of the condition.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A new condition.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied arguments are {@code null}.
+     */
+    public static <T> Condition<T> of(final Description name, final Predicate<? super T> predicate) {
         return ConditionBuilder.<T>of(predicate)
                 .nullable()
                 .name(name)
@@ -107,7 +130,7 @@ public final class Conditions {
                 .build();
     }
 
-    static <T> String exactlyName(final @Nullable T desired) {
+    static <T> Phrase exactlyName(final @Nullable T desired) {
         return Names.of("isExactly", desired);
     }
 
@@ -145,7 +168,7 @@ public final class Conditions {
                 .build();
     }
 
-    static <T> String equalToName(final @Nullable T desired) {
+    static <T> Phrase equalToName(final @Nullable T desired) {
         return Names.of("isEqualTo", desired);
     }
 
@@ -198,6 +221,33 @@ public final class Conditions {
      *         The supplied name or reason is {@code null}.
      */
     public static <T> Condition<T> fail(final String name, final String reason) {
+        return fail(Phrase.of(name), reason);
+    }
+
+    /**
+     * Creates a condition that always fails, such as a condition that cannot be
+     * checked because one of its arguments is invalid. Negating the condition
+     * (see {@link Condition#negated(String)}) only renames it, so the negation
+     * also fails.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always fails, such as
+     *         {@code Cannot compare to a (null) type}, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always fails.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> fail(final Description name, final String reason) {
         return fixed(name, false, reason);
     }
 
@@ -221,10 +271,36 @@ public final class Conditions {
      *         The supplied name or reason is {@code null}.
      */
     public static <T> Condition<T> pass(final String name, final String reason) {
+        return pass(Phrase.of(name), reason);
+    }
+
+    /**
+     * Creates a condition that always passes, such as a condition that has
+     * nothing to check (for example, finding an empty set of elements).
+     * Negating the condition (see {@link Condition#negated(String)}) only
+     * renames it, so the negation also passes.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always passes, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always passes.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> pass(final Description name, final String reason) {
         return fixed(name, true, reason);
     }
 
-    private static <T> Condition<T> fixed(final String name, final boolean result, final String reason) {
+    private static <T> Condition<T> fixed(final Description name, final boolean result, final String reason) {
 
         requireNonNull(name);
         requireNonNull(reason);
@@ -482,18 +558,18 @@ public final class Conditions {
         return equalToNoneOf(NOT_IN, values);
     }
 
-    private static <T> Condition<T> equalToAnyOf(final String name, final List<? extends @Nullable T> values) {
+    private static <T> Condition<T> equalToAnyOf(final Description name, final List<? extends @Nullable T> values) {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
-                OrExpression.named(name, equalToAll(values, subject)),
+                new OrExpression(name, equalToAll(values, subject)),
                 oneOfHints(subject, values)
         );
     }
 
-    private static <T> Condition<T> equalToNoneOf(final String name, final List<? extends @Nullable T> values) {
+    private static <T> Condition<T> equalToNoneOf(final Description name, final List<? extends @Nullable T> values) {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
-                NorExpression.named(name, equalToAll(values, subject)),
+                new NorExpression(name, equalToAll(values, subject)),
                 Conditions.<T>oneOfHints(subject, values).negated()
         );
     }

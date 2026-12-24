@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -35,7 +37,7 @@ public final class AndExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public AndExpression(final String name, final List<? extends Expression> children) {
+    public AndExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -52,7 +54,7 @@ public final class AndExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static AndExpression unnamed(final List<? extends Expression> children) {
-        return new AndExpression(DEFAULT_NAME, List.copyOf(children));
+        return new AndExpression(Phrase.of(DEFAULT_NAME), List.copyOf(children));
     }
 
     /**
@@ -68,7 +70,7 @@ public final class AndExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static AndExpression unnamed(final Expression... children) {
-        return new AndExpression(DEFAULT_NAME, List.of(children));
+        return new AndExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -89,7 +91,7 @@ public final class AndExpression extends CompoundLogicalExpression {
             final String name,
             final List<? extends Expression> children
     ) {
-        return new AndExpression(name, List.copyOf(children));
+        return new AndExpression(Phrase.of(name), List.copyOf(children));
     }
 
     /**
@@ -107,7 +109,7 @@ public final class AndExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static AndExpression named(final String name, final Expression... children) {
-        return new AndExpression(name, List.of(children));
+        return new AndExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

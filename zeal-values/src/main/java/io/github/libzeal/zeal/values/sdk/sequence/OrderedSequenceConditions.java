@@ -2,14 +2,13 @@ package io.github.libzeal.zeal.values.sdk.sequence;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.logic.unary.Observed;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
-
 
 /**
  * A set of common conditions for ordered sequences. These condition are used by
@@ -263,7 +262,7 @@ public final class OrderedSequenceConditions {
                 .name(Names.of("includes", desired))
                 .expected(Names.of("includes", desired))
                 .negatedExpected(Names.of("excludes", desired))
-                .actual(context -> Phrase.of(Names.of(context.passed() ? "includes" : "excludes", desired)))
+                .actual(context -> Names.of(context.passed() ? "includes" : "excludes", desired))
                 .hint(context -> Phrase.of("Subject does not include '").value(desired).literal("'"))
                 .explanation(context -> Phrase.of("'").value(desired).literal("' found at index ").value(context.observed()))
                 .build();

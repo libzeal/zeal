@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -34,7 +36,7 @@ public final class NorExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public NorExpression(final String name, final List<? extends Expression> children) {
+    public NorExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -51,7 +53,7 @@ public final class NorExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static NorExpression unnamed(final List<? extends Expression> children) {
-        return new NorExpression(DEFAULT_NAME, List.copyOf(children));
+        return new NorExpression(Phrase.of(DEFAULT_NAME), List.copyOf(children));
     }
 
     /**
@@ -67,7 +69,7 @@ public final class NorExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static NorExpression unnamed(final Expression... children) {
-        return new NorExpression(DEFAULT_NAME, List.of(children));
+        return new NorExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -88,7 +90,7 @@ public final class NorExpression extends CompoundLogicalExpression {
             final String name,
             final List<? extends Expression> children
     ) {
-        return new NorExpression(name, List.copyOf(children));
+        return new NorExpression(Phrase.of(name), List.copyOf(children));
     }
 
     /**
@@ -106,7 +108,7 @@ public final class NorExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static NorExpression named(final String name, final Expression... children) {
-        return new NorExpression(name, List.of(children));
+        return new NorExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

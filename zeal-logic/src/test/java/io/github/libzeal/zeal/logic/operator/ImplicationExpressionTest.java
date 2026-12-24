@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
@@ -22,8 +23,8 @@ class ImplicationExpressionTest {
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new ImplicationExpression(null, A, B));
-        assertThrows(NullPointerException.class, () -> new ImplicationExpression("foo", null, B));
-        assertThrows(NullPointerException.class, () -> new ImplicationExpression("foo", A, null));
+        assertThrows(NullPointerException.class, () -> new ImplicationExpression(Names.of("foo"), null, B));
+        assertThrows(NullPointerException.class, () -> new ImplicationExpression(Names.of("foo"), A, null));
     }
 
     @Test
@@ -31,7 +32,7 @@ class ImplicationExpressionTest {
 
         final ImplicationExpression expression = ImplicationExpression.unnamed(A, B);
 
-        assertEquals("Implies", expression.name());
+        assertEquals("Implies", expression.name().text());
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
@@ -41,7 +42,7 @@ class ImplicationExpressionTest {
 
         final ImplicationExpression expression = ImplicationExpression.named("foo", A, B);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
@@ -55,7 +56,7 @@ class ImplicationExpressionTest {
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
                 "ImplicationExpression[name=foo, antecedent=" + A + ", consequent=" + B + "]",
-                new ImplicationExpression("foo", A, B).toString()
+                new ImplicationExpression(Names.of("foo"), A, B).toString()
         );
     }
 
@@ -92,7 +93,7 @@ class ImplicationExpressionTest {
 
         final Expression consequent = TestExpressions.expression(true);
 
-        new ImplicationExpression("I", f("a"), consequent).evaluate();
+        new ImplicationExpression(Names.of("I"), f("a"), consequent).evaluate();
 
         verify(consequent, never()).evaluate();
     }

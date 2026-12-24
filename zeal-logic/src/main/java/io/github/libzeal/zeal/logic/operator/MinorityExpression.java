@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -42,7 +44,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public MinorityExpression(final String name, final List<? extends Expression> children) {
+    public MinorityExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -60,7 +62,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static MinorityExpression unnamed(final List<? extends Expression> children) {
-        return new MinorityExpression(DEFAULT_NAME, children);
+        return new MinorityExpression(Phrase.of(DEFAULT_NAME), children);
     }
 
     /**
@@ -77,7 +79,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static MinorityExpression unnamed(final Expression... children) {
-        return new MinorityExpression(DEFAULT_NAME, List.of(children));
+        return new MinorityExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -96,7 +98,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static MinorityExpression named(final String name, final List<? extends Expression> children) {
-        return new MinorityExpression(name, children);
+        return new MinorityExpression(Phrase.of(name), children);
     }
 
     /**
@@ -115,7 +117,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static MinorityExpression named(final String name, final Expression... children) {
-        return new MinorityExpression(name, List.of(children));
+        return new MinorityExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

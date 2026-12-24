@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -39,7 +41,7 @@ public final class DisplayNames {
      * @throws NullPointerException
      *         The supplied compound expression is {@code null}.
      */
-    public static List<String> ofChildren(final CompoundEvaluation compound) {
+    public static List<Description> ofChildren(final CompoundEvaluation compound) {
 
         requireNonNull(compound, "Cannot find the display names of the children of a null compound evalation.");
 
@@ -57,12 +59,12 @@ public final class DisplayNames {
      * @return A list of display names corresponding (in order) to the children
      * of the supplied skipped evaluation.
      */
-    public static List<String> ofChildren(final SkippedCompound skipped) {
+    public static List<Description> ofChildren(final SkippedCompound skipped) {
         return numbered(skipped.children());
     }
 
-    private static List<String> numbered(final List<? extends SkippableEvaluation> siblings) {
-        final List<String> names = new ArrayList<>(siblings.size());
+    private static List<Description> numbered(final List<? extends SkippableEvaluation> siblings) {
+        final List<Description> names = new ArrayList<>(siblings.size());
 
         for (final SkippableEvaluation sibling : siblings) {
             names.add(sibling.name());
@@ -88,10 +90,10 @@ public final class DisplayNames {
      *         An evaluation in the trace is not one of the evaluated children
      *         of the evaluation before it.
      */
-    public static List<String> ofTrace(final Cause.Trace trace) {
+    public static List<Description> ofTrace(final Cause.Trace trace) {
 
         final List<Evaluation> evaluations = trace.evaluations();
-        final List<String> names = new ArrayList<>(evaluations.size());
+        final List<Description> names = new ArrayList<>(evaluations.size());
 
         names.add(evaluations.getFirst().name());
 
@@ -146,14 +148,15 @@ public final class DisplayNames {
      *
      * @return The display name of the sibling.
      */
-    private static String numberedName(final List<SkippableEvaluation> siblings, final int index) {
+    private static Description numberedName(final List<SkippableEvaluation> siblings, final int index) {
 
-        final String name = siblings.get(index).name();
+        final Description name = siblings.get(index).name();
+        final String text = name.text();
         int total = 0;
         int number = 0;
 
         for (int i = 0; i < siblings.size(); i++) {
-            if (siblings.get(i).name().equals(name)) {
+            if (siblings.get(i).name().text().equals(text)) {
 
                 total++;
 
@@ -163,12 +166,12 @@ public final class DisplayNames {
             }
         }
 
-        return total > 1 ? name + " #" + number : name;
+        return total > 1 ? numbered(name, number) : name;
     }
 
     private static IllegalArgumentException notAChild(final Evaluation parent, final Evaluation child) {
-        return new IllegalArgumentException("Evaluation '" + child.name() +
-                "' in the trace is not a child of '" + parent.name() + "'");
+        return new IllegalArgumentException("Evaluation '" + child.name().text() +
+                "' in the trace is not a child of '" + parent.name().text() + "'");
     }
 
     /**
@@ -190,36 +193,57 @@ public final class DisplayNames {
      * @return The display names of the siblings, in the same order as the
      * supplied names.
      */
-    private static List<String> numberedNames(final List<String> names) {
+    private static List<Description> numberedNames(final List<Description> names) {
+
+        // Names are compared by their text, since names that look the same must
+        // be numbered, even if they are made up of different parts
+        final List<String> texts = names.stream()
+                .map(Description::text)
+                .toList();
 
         // Most siblings have distinct names, which are used as they are
-        if (areDistinct(names)) {
+        if (areDistinct(texts)) {
             return names;
         }
 
         final Map<String, Integer> totals = new HashMap<>();
         final Map<String, Integer> seen = new HashMap<>();
 
-        for (final String name : names) {
-            totals.merge(name, 1, Integer::sum);
+        for (final String text : texts) {
+            totals.merge(text, 1, Integer::sum);
         }
 
-        final List<String> displayNames = new ArrayList<>();
+        final List<Description> displayNames = new ArrayList<>(names.size());
 
-        for (final String name : names) {
+        for (int i = 0; i < names.size(); i++) {
 
-            if (totals.getOrDefault(name, 0) > 1) {
+            final String text = texts.get(i);
 
-                final Integer seenSoFar = seen.merge(name, 1, Integer::sum);
-
-                displayNames.add(name + " #" + seenSoFar);
+            if (totals.getOrDefault(text, 0) > 1) {
+                displayNames.add(numbered(names.get(i), seen.merge(text, 1, Integer::sum)));
             }
             else {
-                displayNames.add(name);
+                displayNames.add(names.get(i));
             }
         }
 
         return displayNames;
+    }
+
+    /**
+     * Adds a number to the supplied name, such as {@code anyOf #2}.
+     *
+     * @param name
+     *         The name.
+     * @param number
+     *         The number.
+     *
+     * @return The numbered name.
+     */
+    private static Description numbered(final Description name, final int number) {
+        return new Phrase(List.of())
+                .append(name)
+                .literal(" #" + number);
     }
 
     private static boolean areDistinct(final List<String> names) {

@@ -21,10 +21,8 @@ class ConditionsTest {
 
     @Test
     void givenNullName_whenOf_thenExceptionThrown() {
-        assertThrows(
-            NullPointerException.class,
-            () -> Conditions.of(null, t -> true)
-        );
+        assertThrows(NullPointerException.class, () -> Conditions.of((String) null, t -> true));
+        assertThrows(NullPointerException.class, () -> Conditions.of((Description) null, t -> true));
     }
 
     @Test
@@ -43,7 +41,7 @@ class ConditionsTest {
 
         Condition<Object> condition = Conditions.of(name, s -> true);
 
-        assertEquals(name, condition.bind(subject).name());
+        assertEquals(name, condition.bind(subject).name().text());
     }
 
     @Test
@@ -285,7 +283,7 @@ class ConditionsTest {
         final Evaluation evaluation = condition.bind(new int[][]{{1}, {2, 3}}).evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("isEqualTo[[[1], [2, 3]]]", evaluation.name());
+        assertEquals("isEqualTo[[[1], [2, 3]]]", evaluation.name().text());
         assertEquals("[[1], [2, 3]]", evaluation.rationale().expected().text());
         assertEquals("[[1], [2, 3]]", evaluation.rationale().actual().text());
     }
@@ -1015,17 +1013,17 @@ class ConditionsTest {
 
         final Condition<String> isNull = Conditions.of(Objects::isNull);
 
-        assertEquals("anyOf", Conditions.anyOf(isNull).bind("foo").name());
+        assertEquals("anyOf", Conditions.anyOf(isNull).bind("foo").name().text());
     }
 
     @Test
     void givenValues_whenOneOfValues_thenNamedOneOf() {
-        assertEquals("oneOf", Conditions.oneOf("a", "b").bind("foo").name());
+        assertEquals("oneOf", Conditions.oneOf("a", "b").bind("foo").name().text());
     }
 
     @Test
     void givenList_whenIn_thenNamedIn() {
-        assertEquals("in", Conditions.in(asList("a", "b")).bind("foo").name());
+        assertEquals("in", Conditions.in(asList("a", "b")).bind("foo").name().text());
     }
 
     @Test
@@ -1033,7 +1031,7 @@ class ConditionsTest {
 
         final Condition<String> isNull = Conditions.of(Objects::isNull);
 
-        assertEquals("allOf", Conditions.allOf(isNull).bind("foo").name());
+        assertEquals("allOf", Conditions.allOf(isNull).bind("foo").name().text());
     }
 
     @Test
@@ -1041,17 +1039,17 @@ class ConditionsTest {
 
         final Condition<String> isNull = Conditions.of(Objects::isNull);
 
-        assertEquals("noneOf", Conditions.noneOf(isNull).bind("foo").name());
+        assertEquals("noneOf", Conditions.noneOf(isNull).bind("foo").name().text());
     }
 
     @Test
     void givenValues_whenNotOneOfValues_thenNamedNotOneOf() {
-        assertEquals("notOneOf", Conditions.notOneOf("a", "b").bind("foo").name());
+        assertEquals("notOneOf", Conditions.notOneOf("a", "b").bind("foo").name().text());
     }
 
     @Test
     void givenList_whenNotIn_thenNamedNotIn() {
-        assertEquals("notIn", Conditions.notIn(asList("a", "b")).bind("foo").name());
+        assertEquals("notIn", Conditions.notIn(asList("a", "b")).bind("foo").name().text());
     }
 
     @Test
@@ -1193,7 +1191,7 @@ class ConditionsTest {
         final List<Condition<Object>> conditions = List.of(Condition.tautology());
         final Condition<String> condition = Conditions.anyOf(conditions);
 
-        assertEquals("anyOf", condition.bind("foo").name());
+        assertEquals("anyOf", condition.bind("foo").name().text());
     }
 
     @Test
@@ -1234,7 +1232,7 @@ class ConditionsTest {
         final List<Condition<Object>> conditions = List.of(Condition.tautology());
         final Condition<String> condition = Conditions.allOf(conditions);
 
-        assertEquals("allOf", condition.bind("foo").name());
+        assertEquals("allOf", condition.bind("foo").name().text());
     }
 
     @Test
@@ -1275,7 +1273,7 @@ class ConditionsTest {
         final List<Condition<Object>> conditions = List.of(Condition.tautology());
         final Condition<String> condition = Conditions.noneOf(conditions);
 
-        assertEquals("noneOf", condition.bind("foo").name());
+        assertEquals("noneOf", condition.bind("foo").name().text());
     }
 
     @Test
@@ -1304,7 +1302,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.fail("isType[(null)]", "reason").bind("foo").evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("isType[(null)]", evaluation.name());
+        assertEquals("isType[(null)]", evaluation.name().text());
         assertEquals("(always fails)", evaluation.rationale().expected().text());
         assertEquals("foo", evaluation.rationale().actual().text());
         assertEquals("reason", evaluation.rationale().hint().orElseThrow().text());
@@ -1319,7 +1317,7 @@ class ConditionsTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("isNotType[(null)]", evaluation.name());
+        assertEquals("isNotType[(null)]", evaluation.name().text());
     }
 
     @Test
@@ -1331,13 +1329,14 @@ class ConditionsTest {
                 .evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("excludesAny", evaluation.name());
+        assertEquals("excludesAny", evaluation.name().text());
         assertEquals("(always passes)", evaluation.rationale().expected().text());
     }
 
     @Test
     void givenNullName_whenFail_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Conditions.fail(null, "reason"));
+        assertThrows(NullPointerException.class, () -> Conditions.fail((String) null, "reason"));
+        assertThrows(NullPointerException.class, () -> Conditions.fail((Description) null, "reason"));
     }
 
     @Test
@@ -1358,7 +1357,7 @@ class ConditionsTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("isNotEqualTo[CLOSED]", evaluation.name());
+        assertEquals("isNotEqualTo[CLOSED]", evaluation.name().text());
         assertEquals("anything except CLOSED", evaluation.rationale().expected().text());
         assertEquals(Conditions.equalToExplanation("CLOSED"), evaluation.rationale().hint().orElseThrow().text());
     }
@@ -1370,7 +1369,7 @@ class ConditionsTest {
         final Expression expression = condition.bind("foo");
 
         assertInstanceOf(CompoundUnaryExpression.class, expression);
-        assertEquals("notAll", expression.name());
+        assertEquals("notAll", expression.name().text());
         assertFalse(expression.evaluate().isTrue());
     }
 }

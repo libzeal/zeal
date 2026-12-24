@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -36,7 +37,7 @@ class NorExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new NorExpression("foo", null)
+                () -> new NorExpression(Names.of("foo"), null)
         );
     }
 
@@ -47,7 +48,7 @@ class NorExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new NorExpression("foo", children)
+                () -> new NorExpression(Names.of("foo"), children)
         );
     }
 
@@ -61,8 +62,8 @@ class NorExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed(List.of()).name());
-        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed().name());
+        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed(List.of()).name().text());
+        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed().name().text());
     }
 
     @Test
@@ -71,7 +72,7 @@ class NorExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final NorExpression expression = new NorExpression("foo", children);
+        final NorExpression expression = new NorExpression(Names.of("foo"), children);
 
         children.clear();
 
@@ -85,7 +86,7 @@ class NorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("NOR", evaluation.name());
+        assertEquals("NOR", evaluation.name().text());
         assertEquals(NorExpression.EXPECTED, rationale.expected().text());
         assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
@@ -120,7 +121,7 @@ class NorExpressionTest {
         assertCause(evaluation, t2);
         assertTraces(evaluation, "NOR -> t2");
 
-        assertEquals("f3", f3.name());
+        assertEquals("f3", f3.name().text());
         assertCause(f3, t2);
         assertTraces(f3, "t2");
     }
@@ -131,7 +132,7 @@ class NorExpressionTest {
         final Expression passing = TestExpressions.expression(true);
         final Expression failing = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new NorExpression("NOR", List.of(passing, failing)).evaluate();
+        final Evaluation evaluation = new NorExpression(Names.of("NOR"), List.of(passing, failing)).evaluate();
 
         assertFalse(evaluation.isTrue());
         verify(passing, times(1)).evaluate();
@@ -153,8 +154,8 @@ class NorExpressionTest {
 
         for (final List<Expression> children : cases) {
             assertEquals(
-                    !new OrExpression("OR", children).evaluate().isTrue(),
-                    new NorExpression("NOR", children).evaluate().isTrue()
+                    !new OrExpression(Names.of("OR"), children).evaluate().isTrue(),
+                    new NorExpression(Names.of("NOR"), children).evaluate().isTrue()
             );
         }
     }
@@ -178,7 +179,7 @@ class NorExpressionTest {
 
         final NorExpression expression = NorExpression.named("foo", children);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -190,7 +191,7 @@ class NorExpressionTest {
 
         final NorExpression expression = NorExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 

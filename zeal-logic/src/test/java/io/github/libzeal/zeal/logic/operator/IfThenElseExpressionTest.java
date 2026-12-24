@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
@@ -23,9 +24,9 @@ class IfThenElseExpressionTest {
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new IfThenElseExpression(null, C, T, E));
-        assertThrows(NullPointerException.class, () -> new IfThenElseExpression("foo", null, T, E));
-        assertThrows(NullPointerException.class, () -> new IfThenElseExpression("foo", C, null, E));
-        assertThrows(NullPointerException.class, () -> new IfThenElseExpression("foo", C, T, null));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), null, T, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), C, null, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), C, T, null));
     }
 
     @Test
@@ -33,7 +34,7 @@ class IfThenElseExpressionTest {
 
         final IfThenElseExpression expression = IfThenElseExpression.unnamed(C, T, E);
 
-        assertEquals("If-Then-Else", expression.name());
+        assertEquals("If-Then-Else", expression.name().text());
         assertSame(C, expression.condition());
         assertSame(T, expression.then());
         assertSame(E, expression.otherwise());
@@ -44,7 +45,7 @@ class IfThenElseExpressionTest {
 
         final IfThenElseExpression expression = IfThenElseExpression.named("foo", C, T, E);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertSame(C, expression.condition());
         assertSame(T, expression.then());
         assertSame(E, expression.otherwise());
@@ -59,7 +60,7 @@ class IfThenElseExpressionTest {
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
                 "IfThenElseExpression[name=foo, condition=" + C + ", then=" + T + ", otherwise=" + E + "]",
-                new IfThenElseExpression("foo", C, T, E).toString()
+                new IfThenElseExpression(Names.of("foo"), C, T, E).toString()
         );
     }
 
@@ -121,8 +122,8 @@ class IfThenElseExpressionTest {
         final Expression thenWhenFalse = TestExpressions.expression(true);
         final Expression otherwiseWhenTrue = TestExpressions.expression(true);
 
-        new IfThenElseExpression("ITE", f("c"), thenWhenFalse, t("e")).evaluate();
-        new IfThenElseExpression("ITE", t("c"), t("t"), otherwiseWhenTrue).evaluate();
+        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse, t("e")).evaluate();
+        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue).evaluate();
 
         verify(thenWhenFalse, never()).evaluate();
         verify(otherwiseWhenTrue, never()).evaluate();

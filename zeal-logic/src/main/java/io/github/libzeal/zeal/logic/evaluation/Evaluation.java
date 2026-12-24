@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.time.Duration;
 
@@ -56,7 +57,7 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      *
      * @return The name of the evaluation that was performed.
      */
-    String name();
+    Description name();
 
     /**
      * Obtains the rationale for the evaluation.

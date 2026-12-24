@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.util.List;
 import java.util.Objects;
@@ -35,7 +36,7 @@ public abstract sealed class CompoundLogicalExpression
         EquivalenceExpression,
         IfThenElseExpression {
 
-    private final String name;
+    private final Description name;
     private final List<Expression> children;
     private final int depth;
 
@@ -55,7 +56,7 @@ public abstract sealed class CompoundLogicalExpression
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
     protected CompoundLogicalExpression(
-            final String name,
+            final Description name,
             final List<? extends Expression> children
     ) {
         this.name = requireNonNull(name);
@@ -63,7 +64,7 @@ public abstract sealed class CompoundLogicalExpression
         this.depth = CompoundExpression.super.depth();
 
         if (depth > MAXIMUM_DEPTH) {
-            throw new InvalidExpressionException("Expression '" + name
+            throw new InvalidExpressionException("Expression '" + name.text()
                     + "' exceeds the maximum depth of " + MAXIMUM_DEPTH);
         }
     }
@@ -79,10 +80,10 @@ public abstract sealed class CompoundLogicalExpression
      *
      * @return The count if it is non-negative.
      */
-    static int requireNonNegative(final String name, final int count) {
+    static int requireNonNegative(final Description name, final int count) {
 
         if (count < 0) {
-            throw new InvalidExpressionException("Count of expression '" + name
+            throw new InvalidExpressionException("Count of expression '" + name.text()
                     + "' must not be negative, but was " + count);
         }
 
@@ -90,7 +91,7 @@ public abstract sealed class CompoundLogicalExpression
     }
 
     @Override
-    public final String name() {
+    public final Description name() {
         return name;
     }
 
@@ -123,6 +124,6 @@ public abstract sealed class CompoundLogicalExpression
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[name=" + name + ", children=" + children + "]";
+        return getClass().getSimpleName() + "[name=" + name.text() + ", children=" + children + "]";
     }
 }

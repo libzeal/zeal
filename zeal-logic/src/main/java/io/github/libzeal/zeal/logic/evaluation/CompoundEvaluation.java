@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 
@@ -23,7 +24,7 @@ import static java.util.Objects.requireNonNull;
 public final class CompoundEvaluation implements Evaluation {
 
     private final boolean isTrue;
-    private final String name;
+    private final Description name;
     private final Rationale rationale;
     private final Duration duration;
     private final Cause cause;
@@ -87,7 +88,7 @@ public final class CompoundEvaluation implements Evaluation {
      */
     public CompoundEvaluation(
             final boolean isTrue,
-            final String name,
+            final Description name,
             final Rationale rationale,
             final Duration duration,
             final DirectCause directCause,
@@ -105,8 +106,8 @@ public final class CompoundEvaluation implements Evaluation {
         requireCausedByEvaluatedChild(
                 directCause,
                 evaluated,
-                cause -> "Direct cause '" + cause.name() +
-                        "' must be an evaluated child of '" + name + "'"
+                cause -> "Direct cause '" + cause.name().text() +
+                        "' must be an evaluated child of '" + name.text() + "'"
         );
         requireSkippedCausedByEvaluated(this.children, evaluated);
 
@@ -150,16 +151,16 @@ public final class CompoundEvaluation implements Evaluation {
             final Set<Evaluation> evaluated
     ) {
 
-        final String prefix = "Skipped child '" + skipped.name() + "' must be caused by an evaluated sibling, but ";
+        final String prefix = "Skipped child '" + skipped.name().text() + "' must be caused by an evaluated sibling, but ";
 
         switch (skipped.directCause()) {
             case SkipCause.Decided(final List<Evaluation> evaluations) -> requireAllEvaluated(
                     evaluations,
                     evaluated,
-                    cause -> prefix + "was caused by '" + cause.name() + "'"
+                    cause -> prefix + "was caused by '" + cause.name().text() + "'"
             );
             case SkipCause.Inherited(final Skipped parent) -> throw new InvalidEvaluationException(
-                    prefix + "inherited its cause from '" + parent.name() + "'"
+                    prefix + "inherited its cause from '" + parent.name().text() + "'"
             );
         }
     }
@@ -194,7 +195,7 @@ public final class CompoundEvaluation implements Evaluation {
 
         for (final Evaluation child : evaluated) {
             if (!seen.add(child)) {
-                throw new InvalidEvaluationException("Evaluated child '" + child.name() +
+                throw new InvalidEvaluationException("Evaluated child '" + child.name().text() +
                         "' must not appear more than once");
             }
         }
@@ -307,7 +308,7 @@ public final class CompoundEvaluation implements Evaluation {
     }
 
     @Override
-    public String name() {
+    public Description name() {
         return name;
     }
 
@@ -364,20 +365,20 @@ public final class CompoundEvaluation implements Evaluation {
         return size;
     }
 
-    private static int requireWithinMaximumDepth(final String name, final int depth) {
+    private static int requireWithinMaximumDepth(final Description name, final int depth) {
 
         if (depth > MAXIMUM_DEPTH) {
-            throw new InvalidEvaluationException("Evaluation '" + name
+            throw new InvalidEvaluationException("Evaluation '" + name.text()
                     + "' exceeds the maximum depth of " + Evaluation.MAXIMUM_DEPTH);
         }
 
         return depth;
     }
 
-    private static int requireWithinMaximumSize(final String name, final long size) {
+    private static int requireWithinMaximumSize(final Description name, final long size) {
 
         if (size > MAXIMUM_SIZE) {
-            throw new InvalidEvaluationException("Evaluation '" + name
+            throw new InvalidEvaluationException("Evaluation '" + name.text()
                     + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE);
         }
 
@@ -477,7 +478,7 @@ public final class CompoundEvaluation implements Evaluation {
                 .toList();
 
         return "CompoundEvaluation[isTrue=" + isTrue
-                + ", name=" + name
+                + ", name=" + name.text()
                 + ", children=" + childrenString + "]";
     }
 
@@ -485,7 +486,7 @@ public final class CompoundEvaluation implements Evaluation {
         return switch (child) {
             case Evaluated(final Evaluation evaluation) ->
                     evaluation.toString();
-            case Skipped skipped -> "Skipped[name=" + skipped.name() + "]";
+            case Skipped skipped -> "Skipped[name=" + skipped.name().text() + "]";
         };
     }
 

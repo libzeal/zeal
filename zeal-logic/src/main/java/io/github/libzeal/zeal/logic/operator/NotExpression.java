@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -37,7 +39,7 @@ public final class NotExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public NotExpression(final String name, final Expression wrapped) {
+    public NotExpression(final Description name, final Expression wrapped) {
         super(name, List.of(wrapped));
     }
 
@@ -54,7 +56,7 @@ public final class NotExpression extends CompoundLogicalExpression {
      *         The supplied wrapped expression is {@code null}.
      */
     public static NotExpression unnamed(final Expression wrapped) {
-        return new NotExpression(DEFAULT_NAME, wrapped);
+        return new NotExpression(Phrase.of(DEFAULT_NAME), wrapped);
     }
 
     /**
@@ -75,7 +77,7 @@ public final class NotExpression extends CompoundLogicalExpression {
             final String name,
             final Expression wrapped
     ) {
-        return new NotExpression(name, wrapped);
+        return new NotExpression(Phrase.of(name), wrapped);
     }
 
     /**
@@ -89,7 +91,7 @@ public final class NotExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "NotExpression[name=" + name() + ", wrapped=" + wrapped() + "]";
+        return "NotExpression[name=" + name().text() + ", wrapped=" + wrapped() + "]";
     }
 
     @Override

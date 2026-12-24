@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.test;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
@@ -37,13 +38,13 @@ public class TestExpressions {
         final Expression expression = mock(TerminalUnaryExpression.class);
 
         doReturn(evaluation).when(expression).evaluate();
-        doReturn(name).when(expression).name();
+        doReturn(Names.of(name)).when(expression).name();
 
         return expression;
     }
 
     public static Evaluation evaluation(final String name, final boolean result) {
-        return new TerminalEvaluation(result, name, new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(result, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 
     public static CompoundEvaluation compound(
@@ -63,11 +64,11 @@ public class TestExpressions {
     ) {
 
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> (Expression) new BooleanExpression(child.name(), () -> true))
+                .map(child -> (Expression) new BooleanExpression(child.name().text(), () -> true))
                 .toList();
 
         return CompoundEvaluation.of(
-                new AndExpression(name, expressions), result,
+                new AndExpression(Names.of(name), expressions), result,
                 new SimpleRationale("expected", "actual"), Duration.ZERO, cause, List.of(children)
         );
     }

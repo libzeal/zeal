@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -34,7 +36,7 @@ public final class OrExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public OrExpression(final String name, final List<? extends Expression> children) {
+    public OrExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -51,7 +53,7 @@ public final class OrExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static OrExpression unnamed(final List<? extends Expression> children) {
-        return new OrExpression(DEFAULT_NAME, List.copyOf(children));
+        return new OrExpression(Phrase.of(DEFAULT_NAME), List.copyOf(children));
     }
 
     /**
@@ -67,7 +69,7 @@ public final class OrExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static OrExpression unnamed(final Expression... children) {
-        return new OrExpression(DEFAULT_NAME, List.of(children));
+        return new OrExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -88,7 +90,7 @@ public final class OrExpression extends CompoundLogicalExpression {
             final String name,
             final List<? extends Expression> children
     ) {
-        return new OrExpression(name, List.copyOf(children));
+        return new OrExpression(Phrase.of(name), List.copyOf(children));
     }
 
     /**
@@ -106,7 +108,7 @@ public final class OrExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static OrExpression named(final String name, final Expression... children) {
-        return new OrExpression(name, List.of(children));
+        return new OrExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

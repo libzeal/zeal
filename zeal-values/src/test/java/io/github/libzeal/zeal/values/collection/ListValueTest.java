@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-
 class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
     implements OrderedSequenceValueTest<List<String>, ListValue<String>> {
 
@@ -274,9 +273,9 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
 
             final Evaluation evaluation = check.apply(new ListValue<>(null)).evaluate().evaluated().get(0);
 
-            assertFalse(evaluation.isTrue(), evaluation.name());
-            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name());
-            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name());
+            assertFalse(evaluation.isTrue(), evaluation.name().text());
+            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());
+            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().text());
         }
     }
 

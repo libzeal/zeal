@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
 
@@ -49,7 +50,7 @@ public final class StringEqualityBuilder<S> {
     private final @Nullable String expected;
     private boolean nullable = false;
     private boolean ignoringCase = false;
-    private @Nullable String name = null;
+    private @Nullable Description name = null;
     private @Nullable Description negatedExpected = null;
     private @Nullable String hint = null;
     private @Nullable String explanation = null;
@@ -118,6 +119,25 @@ public final class StringEqualityBuilder<S> {
      *         The supplied name is {@code null}.
      */
     public StringEqualityBuilder<S> name(final String name) {
+        return name(Phrase.of(name));
+    }
+
+    /**
+     * Sets the name of the condition. The name defaults to {@code isEqualTo}
+     * with the expected string, such as {@code isEqualTo[foo]}.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The desired name.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied name is {@code null}.
+     */
+    public StringEqualityBuilder<S> name(final Description name) {
 
         this.name = requireNonNull(name);
 
@@ -229,7 +249,7 @@ public final class StringEqualityBuilder<S> {
         final Function<S, Compared> compare = subject -> Compared.of(this.expected, observe.apply(subject), ignoringCase);
 
         final String suffix = ignoringCase ? IGNORING_CASE : "";
-        final String name = this.name != null ? this.name : defaultName();
+        final Description name = this.name != null ? this.name : defaultName();
         final Phrase hint = Phrase.of(this.hint != null ? this.hint : DEFAULT_HINT + suffix);
         final Phrase explanation = Phrase.of(this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix);
         final Description expected = Description.of(this.expected);
@@ -251,7 +271,7 @@ public final class StringEqualityBuilder<S> {
         return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
     }
 
-    private String defaultName() {
+    private Phrase defaultName() {
         return ignoringCase ? Names.of("isEqualToIgnoringCase", expected) : Conditions.equalToName(expected);
     }
 

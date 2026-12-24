@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -38,7 +39,7 @@ class XnorExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new XnorExpression("foo", null)
+                () -> new XnorExpression(Names.of("foo"), null)
         );
     }
 
@@ -49,7 +50,7 @@ class XnorExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new XnorExpression("foo", children)
+                () -> new XnorExpression(Names.of("foo"), children)
         );
     }
 
@@ -63,8 +64,8 @@ class XnorExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed(List.of()).name());
-        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed().name());
+        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed(List.of()).name().text());
+        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed().name().text());
     }
 
     @Test
@@ -73,7 +74,7 @@ class XnorExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final XnorExpression expression = new XnorExpression("foo", children);
+        final XnorExpression expression = new XnorExpression(Names.of("foo"), children);
 
         children.clear();
 
@@ -87,7 +88,7 @@ class XnorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("XNOR", evaluation.name());
+        assertEquals("XNOR", evaluation.name().text());
         assertEquals(XnorExpression.EXPECTED, rationale.expected().text());
         assertEquals(XnorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
@@ -150,7 +151,7 @@ class XnorExpressionTest {
         final Expression second = TestExpressions.expression(true);
         final Expression third = TestExpressions.expression(false);
 
-        final CompoundEvaluation evaluation = new XnorExpression("XNOR", List.of(first, second, third)).evaluate();
+        final CompoundEvaluation evaluation = new XnorExpression(Names.of("XNOR"), List.of(first, second, third)).evaluate();
 
         assertTrue(evaluation.isTrue());
         verify(first, times(1)).evaluate();
@@ -191,7 +192,7 @@ class XnorExpressionTest {
 
         final XnorExpression expression = XnorExpression.named("foo", children);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -203,7 +204,7 @@ class XnorExpressionTest {
 
         final XnorExpression expression = XnorExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 

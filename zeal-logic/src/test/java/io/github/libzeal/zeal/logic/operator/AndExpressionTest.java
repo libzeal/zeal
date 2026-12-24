@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -31,7 +32,7 @@ class AndExpressionTest {
 
         name = "foo";
 
-        expression = new AndExpression(name, List.of());
+        expression = new AndExpression(Names.of(name), List.of());
     }
 
     @Test
@@ -49,7 +50,7 @@ class AndExpressionTest {
     void givenNullExpressionList_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new AndExpression(name, null)
+                () -> new AndExpression(Names.of(name), null)
         );
     }
 
@@ -76,7 +77,7 @@ class AndExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new AndExpression("foo", children)
+                () -> new AndExpression(Names.of("foo"), children)
         );
     }
 
@@ -98,12 +99,12 @@ class AndExpressionTest {
 
         final Expression defaultNameExpression = AndExpression.unnamed(children);
 
-        assertEquals(AndExpression.DEFAULT_NAME, defaultNameExpression.name());
+        assertEquals(AndExpression.DEFAULT_NAME, defaultNameExpression.name().text());
     }
 
     @Test
     void givenValidName_whenName_thenNameIsCorrect() {
-        assertEquals(name, expression.name());
+        assertEquals(name, expression.name().text());
     }
 
     @Test
@@ -113,7 +114,7 @@ class AndExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(AndExpression.EXPECTED, rationale.expected().text());
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
@@ -125,11 +126,11 @@ class AndExpressionTest {
 
         final Expression subExpression = TestExpressions.expression(true);
 
-        final Evaluation evaluation = new AndExpression(name, List.of(subExpression)).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(AndExpression.EXPECTED, rationale.expected().text());
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 0, 0)), rationale.actual().text());
@@ -141,11 +142,11 @@ class AndExpressionTest {
 
         final Expression subExpression = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new AndExpression(name, List.of(subExpression)).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(AndExpression.EXPECTED, rationale.expected().text());
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 1, 0)), rationale.actual().text());
@@ -159,11 +160,11 @@ class AndExpressionTest {
         final Expression failingSubExpression = TestExpressions.expression(false);
 
         final List<Expression> children = List.of(failingSubExpression, passingSubExpression);
-        final Evaluation evaluation = new AndExpression(name, children).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(AndExpression.EXPECTED, rationale.expected().text());
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 1, 1)), rationale.actual().text());
@@ -186,11 +187,11 @@ class AndExpressionTest {
         final Expression failingSubExpression = TestExpressions.expression(false);
 
         final List<Expression> children = List.of(passingSubExpression, failingSubExpression);
-        final Evaluation evaluation = new AndExpression(name, children).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(AndExpression.EXPECTED, rationale.expected().text());
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().text());
@@ -204,7 +205,7 @@ class AndExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final AndExpression copied = new AndExpression(name, children);
+        final AndExpression copied = new AndExpression(Names.of(name), children);
 
         children.clear();
 
@@ -257,7 +258,7 @@ class AndExpressionTest {
         assertTraces(evaluation, "AND -> f2");
         assertRootCauses(evaluation, f2);
 
-        assertEquals("t3", t3.name());
+        assertEquals("t3", t3.name().text());
         assertCause(t3, f2);
         assertTraces(t3, "f2");
         assertRootCauses(t3, f2);
@@ -361,7 +362,7 @@ class AndExpressionTest {
         assertCause(not, or);
         assertTraces(not, "OR");
 
-        assertEquals(List.of("t4", "NOT", "t5"), descendants.stream().map(Skipped::name).toList());
+        assertEquals(List.of("t4", "NOT", "t5"), descendants.stream().map(skipped -> skipped.name().text()).toList());
         assertCause(descendants.get(2), or);
         assertTraces(descendants.get(2), "OR");
     }
@@ -378,7 +379,7 @@ class AndExpressionTest {
         final List<Skipped> descendants = skippedDescendants(evaluation);
 
         assertTraces(evaluation, "AND1 -> f1");
-        assertEquals(List.of("OR", "t2", "AND2", "t3", "t4"), descendants.stream().map(Skipped::name).toList());
+        assertEquals(List.of("OR", "t2", "AND2", "t3", "t4"), descendants.stream().map(skipped -> skipped.name().text()).toList());
 
         for (final Skipped descendant : descendants) {
             assertCause(descendant, f1);
@@ -394,7 +395,7 @@ class AndExpressionTest {
         final Evaluation f1 = child(evaluation, 0);
         final List<Skipped> descendants = skippedDescendants(evaluation);
 
-        assertEquals(List.of("NOT", "t2"), descendants.stream().map(Skipped::name).toList());
+        assertEquals(List.of("NOT", "t2"), descendants.stream().map(skipped -> skipped.name().text()).toList());
         assertCause(descendants.get(0), f1);
         assertCause(descendants.get(1), f1);
     }
@@ -406,8 +407,8 @@ class AndExpressionTest {
         final CompoundEvaluation compound = assertInstanceOf(CompoundEvaluation.class, evaluation);
 
         assertEquals(List.of(child(evaluation, 0), child(evaluation, 1)), compound.evaluated());
-        assertEquals("t3", skipped(evaluation, 2).name());
-        assertEquals("f4", skipped(evaluation, 3).name());
+        assertEquals("t3", skipped(evaluation, 2).name().text());
+        assertEquals("f4", skipped(evaluation, 3).name().text());
     }
 
     @Test
@@ -429,7 +430,7 @@ class AndExpressionTest {
 
         final AndExpression expression = AndExpression.named("foo", children);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -441,7 +442,7 @@ class AndExpressionTest {
 
         final AndExpression expression = AndExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 

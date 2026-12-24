@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -47,7 +49,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
     public EquivalenceExpression(
-            final String name,
+            final Description name,
             final Expression left,
             final Expression right
     ) {
@@ -71,7 +73,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
             final Expression left,
             final Expression right
     ) {
-        return new EquivalenceExpression(DEFAULT_NAME, left, right);
+        return new EquivalenceExpression(Phrase.of(DEFAULT_NAME), left, right);
     }
 
     /**
@@ -94,7 +96,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
             final Expression left,
             final Expression right
     ) {
-        return new EquivalenceExpression(name, left, right);
+        return new EquivalenceExpression(Phrase.of(name), left, right);
     }
 
     /**
@@ -128,7 +130,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "EquivalenceExpression[name=" + name() + ", left=" + left()
+        return "EquivalenceExpression[name=" + name().text() + ", left=" + left()
                 + ", right=" + right() + "]";
     }
 }

@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 
@@ -15,7 +17,7 @@ public sealed interface Expression
     /**
      * The default name for all unnamed expressions.
      */
-    String DEFAULT_NAME = "(unnamed)";
+    Description DEFAULT_NAME = Names.defaultName();
 
     /**
      * The maximum depth of an expression.
@@ -27,7 +29,7 @@ public sealed interface Expression
      *
      * @return The name of the expression.
      */
-    default String name() {
+    default Description name() {
         return DEFAULT_NAME;
     }
 

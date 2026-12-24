@@ -15,7 +15,7 @@ import org.junit.jupiter.api.TestInstance;
 import java.util.Comparator;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
+import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
@@ -74,7 +74,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
 
         firstAssertion.assertStateIs(false);
         firstAssertion.assertNameIs("isNotNull");
-        assertEquals("isNull", second.name());
+        assertEquals("isNull", second.name().text());
         assertEquals(List.of(first.evaluation()), second.directCause().decidedBy());
     }
 
@@ -100,7 +100,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("isNull")
                 .expected("(null)")
-                .actual(inline(nonNullValueA()))
+                .actual(described(nonNullValueA()))
                 .run();
     }
 
@@ -124,7 +124,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(true)
                 .name("isNotNull")
                 .expected("not (null)")
-                .actual(inline(nonNullValueA()))
+                .actual(described(nonNullValueA()))
                 .run();
     }
 
@@ -166,7 +166,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("isType[(null)]")
                 .expected("(always fails)")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -206,7 +206,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("isNotType[(null)]")
                 .expected("(always fails)")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -259,7 +259,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("isInstanceOf[(null)]")
                 .expected("(always fails)")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -312,7 +312,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("isNotInstanceOf[(null)]")
                 .expected("(always fails)")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -325,9 +325,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.isExactly(v))
                 .result(true)
-                .name("isExactly[" + inline(v) + "]")
-                .expected(inline(v))
-                .actual(inline(v))
+                .name("isExactly[" + described(v) + "]")
+                .expected(described(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -339,9 +339,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isExactly(a))
                 .result(false)
-                .name("isExactly[" + inline(a) + "]")
-                .expected(inline(a))
-                .actual(inline(b))
+                .name("isExactly[" + described(a) + "]")
+                .expected(described(a))
+                .actual(described(b))
                 .run();
     }
 
@@ -364,9 +364,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.isNotExactly(v))
                 .result(false)
-                .name("isNotExactly[" + inline(v) + "]")
-                .expected("any instance except " + inline(v))
-                .actual(inline(v))
+                .name("isNotExactly[" + described(v) + "]")
+                .expected("any instance except " + described(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -378,10 +378,10 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isNotExactly(a))
                 .result(true)
-                .name("isNotExactly[" + inline(a) + "]")
-                .expected("any instance except " + inline(a))
-                .actual(inline(b))
-                .hint("Subject is not identical to " + inline(a) + " (using ==)")
+                .name("isNotExactly[" + described(a) + "]")
+                .expected("any instance except " + described(a))
+                .actual(described(b))
+                .hint("Subject is not identical to " + described(a) + " (using ==)")
                 .run();
     }
 
@@ -404,9 +404,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.isEqualTo(v))
                 .result(true)
-                .name("isEqualTo[" + inline(v) + "]")
-                .expected(inline(v))
-                .actual(inline(v))
+                .name("isEqualTo[" + described(v) + "]")
+                .expected(described(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -418,9 +418,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isEqualTo(a))
                 .result(false)
-                .name("isEqualTo[" + inline(a) + "]")
-                .expected(inline(a))
-                .actual(inline(b))
+                .name("isEqualTo[" + described(a) + "]")
+                .expected(described(a))
+                .actual(described(b))
                 .run();
     }
 
@@ -447,7 +447,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("is[(null)]")
                 .expected("(always fails)")
-                .actual(inline(v))
+                .actual(described(v))
                 .hint("Cannot check using a (null) condition")
                 .run();
     }
@@ -460,7 +460,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.is(cond))
                 .result(true)
-                .name(cond.bind(v).name())
+                .name(cond.bind(v).name().text())
                 .expected("true")
                 .actual("true")
                 .run();
@@ -474,7 +474,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.is(cond))
                 .result(false)
-                .name(cond.bind(v).name())
+                .name(cond.bind(v).name().text())
                 .expected("false")
                 .actual("false")
                 .run();
@@ -545,7 +545,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.toStringIs(v.toString()))
                 .result(true)
-                .name("toStringIs[" + inline(v.toString()) + "]")
+                .name("toStringIs[" + described(v.toString()) + "]")
                 .expected(v.toString())
                 .actual(v.toString())
                 .hint("Subject's toString() value equals expected")
@@ -561,7 +561,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.toStringIs(a.toString()))
                 .result(false)
-                .name("toStringIs[" + inline(a.toString()) + "]")
+                .name("toStringIs[" + described(a.toString()) + "]")
                 .expected(diff.expected().text())
                 .actual(diff.actual().text())
                 .hint("Subject's toString() value does not equal expected (first difference at index "
@@ -576,8 +576,8 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.toStringIsNot(v.toString()))
                 .result(false)
-                .name("toStringIsNot[" + inline(v.toString()) + "]")
-                .expected("anything except " + inline(v.toString()))
+                .name("toStringIsNot[" + described(v.toString()) + "]")
+                .expected("anything except " + described(v.toString()))
                 .actual(v.toString())
                 .run();
     }
@@ -591,8 +591,8 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.toStringIsNot(a.toString()))
                 .result(true)
-                .name("toStringIsNot[" + inline(a.toString()) + "]")
-                .expected("anything except " + inline(a.toString()))
+                .name("toStringIsNot[" + described(a.toString()) + "]")
+                .expected("anything except " + described(a.toString()))
                 .actual(diff.actual().text())
                 .hint("Subject's toString() value does not equal expected (first difference at index "
                         + diff.expected().firstDiffIndex().orElseThrow() + ")")
@@ -610,7 +610,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(true)
                 .name("satisfies")
                 .expected("satisfies predicate")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -623,7 +623,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("satisfies")
                 .expected("satisfies predicate")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -637,9 +637,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isEqualTo(a, null))
                 .result(false)
-                .name("isEqualTo[" + inline(a) + ", (null)]")
+                .name("isEqualTo[" + described(a) + ", (null)]")
                 .expected("(always fails)")
-                .actual(inline(b))
+                .actual(described(b))
                 .hint("Cannot compare using a (null) comparator")
                 .run();
     }
@@ -652,9 +652,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isEqualTo(a, equalComparator))
                 .result(true)
-                .name("isEqualTo[" + inline(a) + ", " + inline(equalComparator) + "]")
-                .expected(inline(a))
-                .actual(inline(b))
+                .name("isEqualTo[" + described(a) + ", " + described(equalComparator) + "]")
+                .expected(described(a))
+                .actual(described(b))
                 .run();
     }
 
@@ -667,9 +667,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(v)
                 .expression(value -> value.isNotEqualTo(v))
                 .result(false)
-                .name("isNotEqualTo[" + inline(v) + "]")
-                .expected("anything except " + inline(v))
-                .actual(inline(v))
+                .name("isNotEqualTo[" + described(v) + "]")
+                .expected("anything except " + described(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -681,9 +681,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isNotEqualTo(a))
                 .result(true)
-                .name("isNotEqualTo[" + inline(a) + "]")
-                .expected("anything except " + inline(a))
-                .actual(inline(b))
+                .name("isNotEqualTo[" + described(a) + "]")
+                .expected("anything except " + described(a))
+                .actual(described(b))
                 .hint("Subject is not equal to expected (using equals)")
                 .run();
     }
@@ -698,9 +698,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isNotEqualTo(a, null))
                 .result(false)
-                .name("isNotEqualTo[" + inline(a) + ", (null)]")
+                .name("isNotEqualTo[" + described(a) + ", (null)]")
                 .expected("(always fails)")
-                .actual(inline(b))
+                .actual(described(b))
                 .hint("Cannot compare using a (null) comparator")
                 .run();
     }
@@ -713,9 +713,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isNotEqualTo(a, equalComparator))
                 .result(false)
-                .name("isNotEqualTo[" + inline(a) + ", " + inline(equalComparator) + "]")
-                .expected("not[" + inline(a) + "]")
-                .actual(inline(b))
+                .name("isNotEqualTo[" + described(a) + ", " + described(equalComparator) + "]")
+                .expected("not[" + described(a) + "]")
+                .actual(described(b))
                 .run();
     }
 
@@ -727,9 +727,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isNotEqualTo(a, lessThanComparator))
                 .result(true)
-                .name("isNotEqualTo[" + inline(a) + ", " + inline(lessThanComparator) + "]")
-                .expected("not[" + inline(a) + "]")
-                .actual(inline(b))
+                .name("isNotEqualTo[" + described(a) + ", " + described(lessThanComparator) + "]")
+                .expected("not[" + described(a) + "]")
+                .actual(described(b))
                 .run();
     }
 
@@ -741,9 +741,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isNotEqualTo(a, greaterThanComparator))
                 .result(true)
-                .name("isNotEqualTo[" + inline(a) + ", " + inline(greaterThanComparator) + "]")
-                .expected("not[" + inline(a) + "]")
-                .actual(inline(b))
+                .name("isNotEqualTo[" + described(a) + ", " + described(greaterThanComparator) + "]")
+                .expected("not[" + described(a) + "]")
+                .actual(described(b))
                 .run();
     }
 
@@ -758,7 +758,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(false)
                 .name("doesNotSatisfy")
                 .expected("does not satisfy predicate")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -771,7 +771,7 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .result(true)
                 .name("doesNotSatisfy")
                 .expected("does not satisfy predicate")
-                .actual(inline(v))
+                .actual(described(v))
                 .run();
     }
 
@@ -795,9 +795,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isEqualTo(a, lessThanComparator))
                 .result(false)
-                .name("isEqualTo[" + inline(a) + ", " + inline(lessThanComparator) + "]")
-                .expected(inline(a))
-                .actual(inline(b))
+                .name("isEqualTo[" + described(a) + ", " + described(lessThanComparator) + "]")
+                .expected(described(a))
+                .actual(described(b))
                 .run();
     }
 
@@ -809,9 +809,9 @@ public abstract class BaseValueTest<T, E extends ObjectValue<T, E>> {
                 .subject(b)
                 .expression(value -> value.isEqualTo(a, greaterThanComparator))
                 .result(false)
-                .name("isEqualTo[" + inline(a) + ", " + inline(greaterThanComparator) + "]")
-                .expected(inline(a))
-                .actual(inline(b))
+                .name("isEqualTo[" + described(a) + ", " + described(greaterThanComparator) + "]")
+                .expected(described(a))
+                .actual(described(b))
                 .run();
     }
 }

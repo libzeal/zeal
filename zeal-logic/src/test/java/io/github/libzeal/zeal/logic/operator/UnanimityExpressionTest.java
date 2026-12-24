@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -30,7 +31,7 @@ class UnanimityExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new UnanimityExpression("foo", null));
+        assertThrows(NullPointerException.class, () -> new UnanimityExpression(Names.of("foo"), null));
     }
 
     @Test
@@ -38,7 +39,7 @@ class UnanimityExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new UnanimityExpression("foo", children));
+        assertThrows(NullPointerException.class, () -> new UnanimityExpression(Names.of("foo"), children));
     }
 
     @Test
@@ -48,8 +49,8 @@ class UnanimityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Unanimous", UnanimityExpression.unnamed(List.of()).name());
-        assertEquals("Unanimous", UnanimityExpression.unnamed().name());
+        assertEquals("Unanimous", UnanimityExpression.unnamed(List.of()).name().text());
+        assertEquals("Unanimous", UnanimityExpression.unnamed().name().text());
     }
 
     @Test
@@ -58,7 +59,7 @@ class UnanimityExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final UnanimityExpression expression = new UnanimityExpression("foo", children);
+        final UnanimityExpression expression = new UnanimityExpression(Names.of("foo"), children);
 
         children.clear();
 
@@ -72,7 +73,7 @@ class UnanimityExpressionTest {
 
         final UnanimityExpression expression = UnanimityExpression.named("foo", List.of(child));
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -84,7 +85,7 @@ class UnanimityExpressionTest {
 
         final UnanimityExpression expression = UnanimityExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -97,7 +98,7 @@ class UnanimityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenAllAgree() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 trueCount == 0 || trueCount == children.size(),
-                new UnanimityExpression("U", children).evaluate().isTrue(),
+                new UnanimityExpression(Names.of("U"), children).evaluate().isTrue(),
                 children::toString
         ));
     }

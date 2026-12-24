@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.assertion.test;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
@@ -70,7 +71,7 @@ public class Expressions {
 
         final UnaryExpression<Object> expression = expression();
         final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale(Text.of("foo"), null, Text.of("bar"), Text.of("baz"), null),
+                result, Names.of("foo"), new SimpleRationale(Text.of("foo"), null, Text.of("bar"), Text.of("baz"), null),
                 Duration.ZERO
         );
 

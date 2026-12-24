@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -60,7 +61,7 @@ class SkippableEvaluationTest {
 
         final Skipped skipped = Skipped.of(EXPRESSION, SkipCause.of(DECIDER));
 
-        assertEquals("skipped", skipped.name());
+        assertEquals("skipped", skipped.name().text());
         assertEquals(List.of(DECIDER), skipped.directCause().decidedBy());
     }
 
@@ -75,7 +76,7 @@ class SkippableEvaluationTest {
     @Test
     void givenCompoundExpression_whenSkipped_thenSkippedCompound() {
 
-        final AndExpression compound = new AndExpression("compound", List.of(EXPRESSION));
+        final AndExpression compound = new AndExpression(Names.of("compound"), List.of(EXPRESSION));
         final SkipCause cause = SkipCause.of(DECIDER);
 
         assertEquals(new SkippedCompound(compound, cause), Skipped.of(compound, cause));
@@ -84,8 +85,8 @@ class SkippableEvaluationTest {
     @Test
     void givenNestedExpressions_whenChildren_thenEachCausedByItsParentAndDecidedByDecider() {
 
-        final Expression inner = new AndExpression("inner", List.of(EXPRESSION));
-        final AndExpression outer = new AndExpression("outer", List.of(EXPRESSION, inner));
+        final Expression inner = new AndExpression(Names.of("inner"), List.of(EXPRESSION));
+        final AndExpression outer = new AndExpression(Names.of("outer"), List.of(EXPRESSION, inner));
         final SkippedCompound skipped = new SkippedCompound(outer, SkipCause.of(DECIDER));
 
         final List<Skipped> children = skipped.children();

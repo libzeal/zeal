@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -24,7 +25,7 @@ class TerminalEvaluationTest {
     void givenNullRationale_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new TerminalEvaluation(true, NAME, null, ELAPSED_TIME)
+                () -> new TerminalEvaluation(true, Names.of(NAME), null, ELAPSED_TIME)
         );
     }
 
@@ -32,18 +33,18 @@ class TerminalEvaluationTest {
     void givenNullDuration_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new TerminalEvaluation(true, NAME, RATIONALE, null)
+                () -> new TerminalEvaluation(true, Names.of(NAME), RATIONALE, null)
         );
     }
 
     @Test
     void givenTrueResult_whenConstruct_thenDataIsCorrect() {
 
-        final TerminalEvaluation evaluation = new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME);
+        final TerminalEvaluation evaluation = new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME);
 
         assertTrue(evaluation.isTrue());
         assertFalse(evaluation.isFalse());
-        assertEquals(NAME, evaluation.name());
+        assertEquals(NAME, evaluation.name().text());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(ELAPSED_TIME, evaluation.duration());
         assertEquals(DirectCause.self(), evaluation.cause().direct());
@@ -52,7 +53,7 @@ class TerminalEvaluationTest {
     @Test
     void givenFalseResult_whenConstruct_thenDataIsCorrect() {
 
-        final TerminalEvaluation evaluation = new TerminalEvaluation(false, NAME, RATIONALE, ELAPSED_TIME);
+        final TerminalEvaluation evaluation = new TerminalEvaluation(false, Names.of(NAME), RATIONALE, ELAPSED_TIME);
 
         assertFalse(evaluation.isTrue());
         assertTrue(evaluation.isFalse());
@@ -62,8 +63,8 @@ class TerminalEvaluationTest {
     @Test
     void givenMatchingEvaluations_whenEquals_thenEqual() {
 
-        final TerminalEvaluation evaluation1 = new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME);
-        final TerminalEvaluation evaluation2 = new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME);
+        final TerminalEvaluation evaluation1 = new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME);
+        final TerminalEvaluation evaluation2 = new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME);
 
         assertEquals(evaluation1, evaluation2);
         assertEquals(evaluation1.hashCode(), evaluation2.hashCode());
@@ -72,19 +73,19 @@ class TerminalEvaluationTest {
     @Test
     void givenDifferentResults_whenEquals_thenNotEqual() {
 
-        final TerminalEvaluation evaluation1 = new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME);
-        final TerminalEvaluation evaluation2 = new TerminalEvaluation(false, NAME, RATIONALE, ELAPSED_TIME);
+        final TerminalEvaluation evaluation1 = new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME);
+        final TerminalEvaluation evaluation2 = new TerminalEvaluation(false, Names.of(NAME), RATIONALE, ELAPSED_TIME);
 
         assertNotEquals(evaluation1, evaluation2);
     }
 
     @Test
     void whenDepth_thenZero() {
-        assertEquals(0, new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME).depth());
+        assertEquals(0, new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME).depth());
     }
 
     @Test
     void whenSize_thenOne() {
-        assertEquals(1, new TerminalEvaluation(true, NAME, RATIONALE, ELAPSED_TIME).size());
+        assertEquals(1, new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME).size());
     }
 }

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -30,7 +31,7 @@ class OrExpressionTest {
 
         name = "foo";
 
-        expression = new OrExpression(name, List.of());
+        expression = new OrExpression(Names.of(name), List.of());
     }
 
     @Test
@@ -48,7 +49,7 @@ class OrExpressionTest {
     void givenNullPredicateList_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new OrExpression(name, null)
+                () -> new OrExpression(Names.of(name), null)
         );
     }
 
@@ -75,7 +76,7 @@ class OrExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new OrExpression("foo", children)
+                () -> new OrExpression(Names.of("foo"), children)
         );
     }
 
@@ -97,12 +98,12 @@ class OrExpressionTest {
 
         final Expression defaultNameExpression = OrExpression.unnamed(children);
 
-        assertEquals(OrExpression.DEFAULT_NAME, defaultNameExpression.name());
+        assertEquals(OrExpression.DEFAULT_NAME, defaultNameExpression.name().text());
     }
 
     @Test
     void givenValidName_whenName_thenNameIsCorrect() {
-        assertEquals(name, expression.name());
+        assertEquals(name, expression.name().text());
     }
 
     @Test
@@ -112,7 +113,7 @@ class OrExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(OrExpression.EXPECTED, rationale.expected().text());
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
@@ -124,11 +125,11 @@ class OrExpressionTest {
 
         final Expression subPredicate = TestExpressions.tautology();
 
-        final Evaluation evaluation = new OrExpression(name, List.of(subPredicate)).evaluate();
+        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(OrExpression.EXPECTED, rationale.expected().text());
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 0, 0)), rationale.actual().text());
@@ -140,11 +141,11 @@ class OrExpressionTest {
 
         final Expression subPredicate = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new OrExpression(name, List.of(subPredicate)).evaluate();
+        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(OrExpression.EXPECTED, rationale.expected().text());
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 1, 0)), rationale.actual().text());
@@ -158,11 +159,11 @@ class OrExpressionTest {
         final Expression failingSubPredicate = TestExpressions.expression(false);
 
         final List<Expression> children = List.of(failingSubPredicate, passingSubPredicate);
-        final Evaluation evaluation = new OrExpression(name, children).evaluate();
+        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(OrExpression.EXPECTED, rationale.expected().text());
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().text());
@@ -185,11 +186,11 @@ class OrExpressionTest {
         final Expression failingSubPredicate = TestExpressions.expression(false);
 
         final List<Expression> children = List.of(passingSubPredicate, failingSubPredicate);
-        final Evaluation evaluation = new OrExpression(name, children).evaluate();
+        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name());
+        assertEquals(name, evaluation.name().text());
         assertEquals(OrExpression.EXPECTED, rationale.expected().text());
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 0, 1)), rationale.actual().text());
@@ -203,7 +204,7 @@ class OrExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final OrExpression copied = new OrExpression(name, children);
+        final OrExpression copied = new OrExpression(Names.of(name), children);
 
         children.clear();
 
@@ -265,7 +266,7 @@ class OrExpressionTest {
         assertCause(evaluation, t2);
         assertTraces(evaluation, "OR -> t2");
 
-        assertEquals("f3", f3.name());
+        assertEquals("f3", f3.name().text());
         assertCause(f3, t2);
         assertTraces(f3, "t2");
     }
@@ -325,7 +326,7 @@ class OrExpressionTest {
 
         final OrExpression expression = OrExpression.named("foo", children);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -337,7 +338,7 @@ class OrExpressionTest {
 
         final OrExpression expression = OrExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
@@ -30,7 +31,7 @@ class ExactlyExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new ExactlyExpression("foo", 1, null));
+        assertThrows(NullPointerException.class, () -> new ExactlyExpression(Names.of("foo"), 1, null));
     }
 
     @Test
@@ -38,7 +39,7 @@ class ExactlyExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new ExactlyExpression("foo", 1, children));
+        assertThrows(NullPointerException.class, () -> new ExactlyExpression(Names.of("foo"), 1, children));
     }
 
     @Test
@@ -48,7 +49,7 @@ class ExactlyExpressionTest {
 
         final InvalidExpressionException exception = assertThrows(
                 InvalidExpressionException.class,
-                () -> new ExactlyExpression("foo", -1, children)
+                () -> new ExactlyExpression(Names.of("foo"), -1, children)
         );
 
         assertEquals("Count of expression 'foo' must not be negative, but was -1", exception.getMessage());
@@ -66,13 +67,13 @@ class ExactlyExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesCount() {
-        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name());
-        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name().text());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name().text());
     }
 
     @Test
     void whenConstruct_thenCountRetained() {
-        assertEquals(2, new ExactlyExpression("foo", 2, List.of()).count());
+        assertEquals(2, new ExactlyExpression(Names.of("foo"), 2, List.of()).count());
     }
 
     @Test
@@ -81,7 +82,7 @@ class ExactlyExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final ExactlyExpression expression = new ExactlyExpression("foo", 1, children);
+        final ExactlyExpression expression = new ExactlyExpression(Names.of("foo"), 1, children);
 
         children.clear();
 
@@ -95,7 +96,7 @@ class ExactlyExpressionTest {
 
         final ExactlyExpression expression = ExactlyExpression.named("foo", 1, List.of(child));
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(1, expression.count());
         assertEquals(List.of(child), expression.children());
     }
@@ -108,7 +109,7 @@ class ExactlyExpressionTest {
 
         final ExactlyExpression expression = ExactlyExpression.named("foo", 1, first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(1, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -122,8 +123,8 @@ class ExactlyExpressionTest {
     void givenSameNameAndCountAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
         final Expression child = new Contradiction();
-        final ExactlyExpression a = new ExactlyExpression("foo", 1, List.of(child));
-        final ExactlyExpression b = new ExactlyExpression("foo", 1, List.of(child));
+        final ExactlyExpression a = new ExactlyExpression(Names.of("foo"), 1, List.of(child));
+        final ExactlyExpression b = new ExactlyExpression(Names.of("foo"), 1, List.of(child));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
@@ -134,7 +135,7 @@ class ExactlyExpressionTest {
 
         final Expression child = new Contradiction();
 
-        assertNotEquals(new ExactlyExpression("foo", 1, List.of(child)), new ExactlyExpression("foo", 2, List.of(child)));
+        assertNotEquals(new ExactlyExpression(Names.of("foo"), 1, List.of(child)), new ExactlyExpression(Names.of("foo"), 2, List.of(child)));
     }
 
     @Test
@@ -144,7 +145,7 @@ class ExactlyExpressionTest {
 
         assertEquals(
                 "ExactlyExpression[name=foo, count=1, children=[" + child + "]]",
-                new ExactlyExpression("foo", 1, List.of(child)).toString()
+                new ExactlyExpression(Names.of("foo"), 1, List.of(child)).toString()
         );
     }
 
@@ -156,7 +157,7 @@ class ExactlyExpressionTest {
 
             forEachCombination(6, (children, trueCount) -> assertEquals(
                     trueCount == k,
-                    new ExactlyExpression("E", k, children).evaluate().isTrue(),
+                    new ExactlyExpression(Names.of("E"), k, children).evaluate().isTrue(),
                     () -> "count " + k + ": " + children
             ));
         }

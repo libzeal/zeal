@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -50,7 +52,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      *         The supplied count is negative, or the expression would exceed
      *         {@link Expression#MAXIMUM_DEPTH}.
      */
-    public ExactlyExpression(final String name, final int count, final List<? extends Expression> children) {
+    public ExactlyExpression(final Description name, final int count, final List<? extends Expression> children) {
         super(name, children);
         this.count = requireNonNegative(name, count);
     }
@@ -124,7 +126,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
             final int count,
             final List<? extends Expression> children
     ) {
-        return new ExactlyExpression(name, count, children);
+        return new ExactlyExpression(Phrase.of(name), count, children);
     }
 
     /**
@@ -147,11 +149,11 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      *         The supplied count is negative.
      */
     public static ExactlyExpression named(final String name, final int count, final Expression... children) {
-        return new ExactlyExpression(name, count, List.of(children));
+        return new ExactlyExpression(Phrase.of(name), count, List.of(children));
     }
 
-    private static String defaultName(final int count) {
-        return DEFAULT_NAME + " " + count;
+    private static Phrase defaultName(final int count) {
+        return Phrase.of(DEFAULT_NAME + " " + count);
     }
 
     /**
@@ -197,6 +199,6 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ExactlyExpression[name=" + name() + ", count=" + count + ", children=" + children() + "]";
+        return "ExactlyExpression[name=" + name().text() + ", count=" + count + ", children=" + children() + "]";
     }
 }

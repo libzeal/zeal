@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.unary.Names;
+import io.github.libzeal.zeal.logic.describe.Names;
+
 import org.jspecify.annotations.Nullable;
 
 abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>

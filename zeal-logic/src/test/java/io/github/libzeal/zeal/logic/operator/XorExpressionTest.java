@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -38,7 +39,7 @@ class XorExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new XorExpression("foo", null)
+                () -> new XorExpression(Names.of("foo"), null)
         );
     }
 
@@ -49,7 +50,7 @@ class XorExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new XorExpression("foo", children)
+                () -> new XorExpression(Names.of("foo"), children)
         );
     }
 
@@ -63,8 +64,8 @@ class XorExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed(List.of()).name());
-        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed().name());
+        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed(List.of()).name().text());
+        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed().name().text());
     }
 
     @Test
@@ -73,7 +74,7 @@ class XorExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final XorExpression expression = new XorExpression("foo", children);
+        final XorExpression expression = new XorExpression(Names.of("foo"), children);
 
         children.clear();
 
@@ -87,7 +88,7 @@ class XorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("XOR", evaluation.name());
+        assertEquals("XOR", evaluation.name().text());
         assertEquals(XorExpression.EXPECTED, rationale.expected().text());
         assertEquals(XorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
@@ -134,7 +135,7 @@ class XorExpressionTest {
         final Expression second = TestExpressions.expression(true);
         final Expression third = TestExpressions.expression(false);
 
-        final CompoundEvaluation evaluation = new XorExpression("XOR", List.of(first, second, third)).evaluate();
+        final CompoundEvaluation evaluation = new XorExpression(Names.of("XOR"), List.of(first, second, third)).evaluate();
 
         assertFalse(evaluation.isTrue());
         verify(first, times(1)).evaluate();
@@ -175,7 +176,7 @@ class XorExpressionTest {
 
         final XorExpression expression = XorExpression.named("foo", children);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -187,7 +188,7 @@ class XorExpressionTest {
 
         final XorExpression expression = XorExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(List.of(first, second), expression.children());
     }
 

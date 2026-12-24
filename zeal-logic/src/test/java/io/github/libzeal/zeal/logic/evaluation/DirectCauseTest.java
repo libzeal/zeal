@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -89,6 +90,6 @@ class DirectCauseTest {
     }
 
     private static Evaluation evaluation(final String name) {
-        return new TerminalEvaluation(false, name, new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(false, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 }

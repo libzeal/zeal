@@ -30,7 +30,7 @@ import static java.util.Objects.requireNonNull;
  *         The type of the subject.
  */
 record FixedUnaryExpression<S>(
-        String name,
+        Description name,
         @Nullable S subject,
         boolean result,
         String reason
@@ -45,7 +45,7 @@ record FixedUnaryExpression<S>(
     }
 
     @Override
-    public FixedUnaryExpression<S> negated(final String name) {
+    public FixedUnaryExpression<S> negated(final Description name) {
         return new FixedUnaryExpression<>(name, subject, result, reason);
     }
 

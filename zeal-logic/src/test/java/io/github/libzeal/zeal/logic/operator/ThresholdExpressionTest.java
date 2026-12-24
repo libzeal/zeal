@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.BooleanExpression;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
@@ -32,7 +33,7 @@ class ThresholdExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new ThresholdExpression("foo", 1, null));
+        assertThrows(NullPointerException.class, () -> new ThresholdExpression(Names.of("foo"), 1, null));
     }
 
     @Test
@@ -40,7 +41,7 @@ class ThresholdExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new ThresholdExpression("foo", 1, children));
+        assertThrows(NullPointerException.class, () -> new ThresholdExpression(Names.of("foo"), 1, children));
     }
 
     @Test
@@ -50,7 +51,7 @@ class ThresholdExpressionTest {
 
         final InvalidExpressionException exception = assertThrows(
                 InvalidExpressionException.class,
-                () -> new ThresholdExpression("foo", -1, children)
+                () -> new ThresholdExpression(Names.of("foo"), -1, children)
         );
 
         assertEquals("Count of expression 'foo' must not be negative, but was -1", exception.getMessage());
@@ -68,13 +69,13 @@ class ThresholdExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesThreshold() {
-        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name());
-        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name().text());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name().text());
     }
 
     @Test
     void whenConstruct_thenThresholdRetained() {
-        assertEquals(2, new ThresholdExpression("foo", 2, List.of()).threshold());
+        assertEquals(2, new ThresholdExpression(Names.of("foo"), 2, List.of()).threshold());
     }
 
     @Test
@@ -83,7 +84,7 @@ class ThresholdExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final ThresholdExpression expression = new ThresholdExpression("foo", 1, children);
+        final ThresholdExpression expression = new ThresholdExpression(Names.of("foo"), 1, children);
 
         children.clear();
 
@@ -97,7 +98,7 @@ class ThresholdExpressionTest {
 
         final ThresholdExpression expression = ThresholdExpression.named("foo", 1, List.of(child));
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(1, expression.threshold());
         assertEquals(List.of(child), expression.children());
     }
@@ -110,7 +111,7 @@ class ThresholdExpressionTest {
 
         final ThresholdExpression expression = ThresholdExpression.named("foo", 1, first, second);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertEquals(1, expression.threshold());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -124,8 +125,8 @@ class ThresholdExpressionTest {
     void givenSameNameAndThresholdAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
         final Expression child = new Contradiction();
-        final ThresholdExpression a = new ThresholdExpression("foo", 1, List.of(child));
-        final ThresholdExpression b = new ThresholdExpression("foo", 1, List.of(child));
+        final ThresholdExpression a = new ThresholdExpression(Names.of("foo"), 1, List.of(child));
+        final ThresholdExpression b = new ThresholdExpression(Names.of("foo"), 1, List.of(child));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
@@ -136,7 +137,7 @@ class ThresholdExpressionTest {
 
         final Expression child = new Contradiction();
 
-        assertNotEquals(new ThresholdExpression("foo", 1, List.of(child)), new ThresholdExpression("foo", 2, List.of(child)));
+        assertNotEquals(new ThresholdExpression(Names.of("foo"), 1, List.of(child)), new ThresholdExpression(Names.of("foo"), 2, List.of(child)));
     }
 
     @Test
@@ -146,7 +147,7 @@ class ThresholdExpressionTest {
 
         assertEquals(
                 "ThresholdExpression[name=foo, threshold=1, children=[" + child + "]]",
-                new ThresholdExpression("foo", 1, List.of(child)).toString()
+                new ThresholdExpression(Names.of("foo"), 1, List.of(child)).toString()
         );
     }
 
@@ -158,7 +159,7 @@ class ThresholdExpressionTest {
 
             forEachCombination(6, (children, trueCount) -> assertEquals(
                     trueCount >= k,
-                    new ThresholdExpression("T", k, children).evaluate().isTrue(),
+                    new ThresholdExpression(Names.of("T"), k, children).evaluate().isTrue(),
                     () -> "threshold " + k + ": " + children
             ));
         }

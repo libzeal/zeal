@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -25,7 +27,7 @@ class TreeTest {
     private static final TreeConfiguration CONFIGURATION = TextConfiguration.defaults().tree();
     private static final int WIDTH = TextConfiguration.defaults().maximumLineWidth();
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
-    private static final Evaluation FAILED = new TerminalEvaluation(false, "a", RATIONALE, Duration.ofMillis(1));
+    private static final Evaluation FAILED = new TerminalEvaluation(false, Names.of("a"), RATIONALE, Duration.ofMillis(1));
 
     // ------------------------------------------------------------------------
     // Tree#lines
@@ -34,7 +36,7 @@ class TreeTest {
     @Test
     void givenEntries_whenLines_thenIndentedByDepthUnderHeading() {
 
-        final Evaluation child = new TerminalEvaluation(false, "child", RATIONALE, Duration.ofMillis(10));
+        final Evaluation child = new TerminalEvaluation(false, Names.of("child"), RATIONALE, Duration.ofMillis(10));
         final Evaluation parent = parentOf(
                 Duration.ofMillis(20), DirectCause.of(child),
                 new Evaluated(child),
@@ -56,7 +58,7 @@ class TreeTest {
     @Test
     void givenPassingNode_whenLines_thenMarkedTrue() {
 
-        final Tree tree = treeOf(new TerminalEvaluation(true, "a", RATIONALE, Duration.ofMillis(1)));
+        final Tree tree = treeOf(new TerminalEvaluation(true, Names.of("a"), RATIONALE, Duration.ofMillis(1)));
 
         assertEquals(List.of("[T] a (1ms)"), lines(tree));
     }
@@ -84,7 +86,7 @@ class TreeTest {
         final Skipped skipped = assertInstanceOf(Skipped.class, entries.get(2));
 
         assertEquals(1, skipped.depth());
-        assertEquals("b", skipped.name());
+        assertEquals("b", skipped.name().text());
     }
 
     // ------------------------------------------------------------------------
@@ -190,7 +192,7 @@ class TreeTest {
     @Test
     void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
 
-        final Completed entry = new Completed(12, "a", FAILED);
+        final Completed entry = new Completed(12, Names.of("a"), FAILED);
 
         assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", lineOf(entry));
     }
@@ -198,7 +200,7 @@ class TreeTest {
     @Test
     void givenLongName_whenLines_thenNameShortenedAndTimingAndMarkerKept() {
 
-        final String line = lineOf(new RootCause(1, "n".repeat(300), FAILED, 1, 1));
+        final String line = lineOf(new RootCause(1, Names.of("n".repeat(300)), FAILED, 1, 1));
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (1ms)  <-- Root cause"), line);
@@ -207,7 +209,7 @@ class TreeTest {
     @Test
     void givenLongSkippedName_whenLines_thenNameShortenedAndSkippedKept() {
 
-        final String line = lineOf(new Skipped(1, "n".repeat(300), skipped()));
+        final String line = lineOf(new Skipped(1, Names.of("n".repeat(300)), skipped()));
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (skipped)"), line);
@@ -366,8 +368,8 @@ class TreeTest {
         final TreeStyle style = new DefaultTreeStyle() {
 
             @Override
-            public Block rootCause(final String name, final Evaluation evaluation, final int number, final int total) {
-                return Line.of(name).prefix("[F] ").suffix("  <-- You shall not pass!");
+            public Block rootCause(final Description name, final Evaluation evaluation, final int number, final int total) {
+                return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
             }
 
             @Override
@@ -392,14 +394,14 @@ class TreeTest {
         final TreeStyle style = new DefaultTreeStyle() {
 
             @Override
-            public Block skipped(final String name, final SkippableEvaluation.Skipped skipped) {
-                return width -> Lines.of(name, "(skipped)");
+            public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
+                return width -> Lines.of(name.text(), "(skipped)");
             }
         };
 
         assertEquals(
                 Lines.of("    b", "    (skipped)"),
-                Tree.render(new Skipped(1, "b", skipped()), style, WIDTH)
+                Tree.render(new Skipped(1, Names.of("b"), skipped()), style, WIDTH)
         );
     }
 
@@ -505,12 +507,12 @@ class TreeTest {
         final TreeStyle style = new DefaultTreeStyle() {
 
             @Override
-            public Block skipped(final String name, final SkippableEvaluation.Skipped skipped) {
+            public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
                 return width -> Lines.empty();
             }
         };
 
-        assertEquals(Lines.of("    "), Tree.render(new Skipped(1, "b", skipped()), style, WIDTH));
+        assertEquals(Lines.of("    "), Tree.render(new Skipped(1, Names.of("b"), skipped()), style, WIDTH));
     }
 
     @Test

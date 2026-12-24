@@ -1,9 +1,10 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.jspecify.annotations.Nullable;
 
@@ -43,7 +44,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
     }
 
     private Condition<N> comparison(
-            final String name,
+            final Description name,
             final String operator,
             final @Nullable N value,
             final BiPredicate<N, N> test

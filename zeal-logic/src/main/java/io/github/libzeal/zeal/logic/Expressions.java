@@ -43,6 +43,6 @@ public final class Expressions {
      *         The supplied expression is {@code null}.
      */
     public static BooleanExpression of(final BooleanSupplier expression) {
-        return new BooleanExpression(Expression.DEFAULT_NAME, expression);
+        return new BooleanExpression(expression);
     }
 }

@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -43,7 +45,7 @@ public final class XorExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public XorExpression(final String name, final List<? extends Expression> children) {
+    public XorExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -60,7 +62,7 @@ public final class XorExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static XorExpression unnamed(final List<? extends Expression> children) {
-        return new XorExpression(DEFAULT_NAME, List.copyOf(children));
+        return new XorExpression(Phrase.of(DEFAULT_NAME), List.copyOf(children));
     }
 
     /**
@@ -76,7 +78,7 @@ public final class XorExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static XorExpression unnamed(final Expression... children) {
-        return new XorExpression(DEFAULT_NAME, List.of(children));
+        return new XorExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -94,7 +96,7 @@ public final class XorExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static XorExpression named(final String name, final List<? extends Expression> children) {
-        return new XorExpression(name, List.copyOf(children));
+        return new XorExpression(Phrase.of(name), List.copyOf(children));
     }
 
     /**
@@ -112,7 +114,7 @@ public final class XorExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static XorExpression named(final String name, final Expression... children) {
-        return new XorExpression(name, List.of(children));
+        return new XorExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

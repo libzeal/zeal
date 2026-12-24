@@ -29,10 +29,10 @@ import static java.util.Objects.requireNonNull;
  * the check passes. For example, if the observed value in the previous example
  * contained both of the desired values, then the check passes.
  * <p>
- * An expression can be negated (see {@link #negated(String)}), in which case it
- * evaluates to true when its check fails, and its rationale is swapped with the
- * rationale of its negation (see {@link Rationale#negatedExpected()} and
- * {@link Rationale#negatedHint()}). A {@code null} subject always fails a
+ * An expression can be negated (see {@link #negated(Description)}), in which
+ * case it evaluates to true when its check fails, and its rationale is swapped
+ * with the rationale of its negation (see {@link Rationale#negatedExpected()}
+ * and {@link Rationale#negatedHint()}). A {@code null} subject always fails a
  * non-nullable expression, whether or not it is negated.
  *
  * @param name
@@ -60,7 +60,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public record ObservableUnaryExpression<S, O>(
-        String name,
+        Description name,
         @Nullable S subject,
         Observation<S, O> observation,
         RationaleTemplate<S, O> rationale,
@@ -107,7 +107,7 @@ public record ObservableUnaryExpression<S, O>(
      *         The supplied name is {@code null}.
      */
     @Override
-    public ObservableUnaryExpression<S, O> negated(final String name) {
+    public ObservableUnaryExpression<S, O> negated(final Description name) {
         return new ObservableUnaryExpression<>(name, subject, observation, rationale, !negated);
     }
 
@@ -380,8 +380,8 @@ public record ObservableUnaryExpression<S, O>(
      * An expression performs a <em>check</em> on its subject, such as whether a
      * list includes all the desired elements. The expression can also be
      * <em>negated</em> (see
-     * {@link ObservableUnaryExpression#negated(String)}), in which case it is
-     * true when the check fails. For example, the negation of
+     * {@link ObservableUnaryExpression#negated(Description)}), in which case it
+     * is true when the check fails. For example, the negation of
      * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is
      * missing at least one desired element exactly when it does not include all
      * of them.

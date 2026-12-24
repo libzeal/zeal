@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -86,7 +87,7 @@ final class TreePlanner {
     private static Entry completed(
             final Context context,
             final Evaluation evaluation,
-            final String name,
+            final Description name,
             final int depth
     ) {
 
@@ -106,7 +107,7 @@ final class TreePlanner {
     private static void addEvaluation(
             final Context context,
             final Evaluation evaluation,
-            final String name,
+            final Description name,
             final int depth
     ) {
 
@@ -190,7 +191,7 @@ final class TreePlanner {
     ) {
 
         final List<SkippableEvaluation> children = compound.children();
-        final List<String> childNames = DisplayNames.ofChildren(compound);
+        final List<Description> childNames = DisplayNames.ofChildren(compound);
         final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumExpandedDepth();
         List<SkippableEvaluation> collapsed = new ArrayList<>();
         int shown = 0;
@@ -227,7 +228,7 @@ final class TreePlanner {
     private static void addSkipped(
             final Context context,
             final SkippableEvaluation.Skipped skipped,
-            final String name,
+            final Description name,
             final int depth
     ) {
 
@@ -245,7 +246,7 @@ final class TreePlanner {
     ) {
 
         final List<SkippableEvaluation.Skipped> children = skipped.children();
-        final List<String> childNames = DisplayNames.ofChildren(skipped);
+        final List<Description> childNames = DisplayNames.ofChildren(skipped);
         final boolean expands = depth < context.configuration.maximumExpandedDepth()
                 && depth < context.configuration.maximumDepth();
         List<SkippableEvaluation> collapsed = new ArrayList<>();

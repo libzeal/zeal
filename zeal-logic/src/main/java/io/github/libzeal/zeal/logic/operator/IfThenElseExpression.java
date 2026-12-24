@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -58,7 +60,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
     public IfThenElseExpression(
-            final String name,
+            final Description name,
             final Expression condition,
             final Expression then,
             final Expression otherwise
@@ -88,7 +90,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
             final Expression then,
             final Expression otherwise
     ) {
-        return new IfThenElseExpression(DEFAULT_NAME, condition, then, otherwise);
+        return new IfThenElseExpression(Phrase.of(DEFAULT_NAME), condition, then, otherwise);
     }
 
     /**
@@ -116,7 +118,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
             final Expression then,
             final Expression otherwise
     ) {
-        return new IfThenElseExpression(name, condition, then, otherwise);
+        return new IfThenElseExpression(Phrase.of(name), condition, then, otherwise);
     }
 
     /**
@@ -208,7 +210,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "IfThenElseExpression[name=" + name() + ", condition="
+        return "IfThenElseExpression[name=" + name().text() + ", condition="
                 + condition() + ", then=" + then() + ", otherwise=" + otherwise() + "]";
     }
 }

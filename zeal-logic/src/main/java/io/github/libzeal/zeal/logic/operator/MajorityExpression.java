@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -42,7 +44,7 @@ public final class MajorityExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public MajorityExpression(final String name, final List<? extends Expression> children) {
+    public MajorityExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -60,7 +62,7 @@ public final class MajorityExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static MajorityExpression unnamed(final List<? extends Expression> children) {
-        return new MajorityExpression(DEFAULT_NAME, children);
+        return new MajorityExpression(Phrase.of(DEFAULT_NAME), children);
     }
 
     /**
@@ -77,7 +79,7 @@ public final class MajorityExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static MajorityExpression unnamed(final Expression... children) {
-        return new MajorityExpression(DEFAULT_NAME, List.of(children));
+        return new MajorityExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -99,7 +101,7 @@ public final class MajorityExpression extends CompoundLogicalExpression {
             final String name,
             final List<? extends Expression> children
     ) {
-        return new MajorityExpression(name, children);
+        return new MajorityExpression(Phrase.of(name), children);
     }
 
     /**
@@ -118,7 +120,7 @@ public final class MajorityExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static MajorityExpression named(final String name, final Expression... children) {
-        return new MajorityExpression(name, List.of(children));
+        return new MajorityExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

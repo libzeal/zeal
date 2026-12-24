@@ -1,9 +1,10 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Names;
 
 import java.util.function.IntPredicate;
 import java.util.function.ToIntFunction;
@@ -38,7 +39,7 @@ public final class SizeConditions {
 
     private static <S> Condition<S> size(
             final ToIntFunction<? super S> size,
-            final String name,
+            final Description name,
             final String comparison,
             final int expected,
             final IntPredicate test

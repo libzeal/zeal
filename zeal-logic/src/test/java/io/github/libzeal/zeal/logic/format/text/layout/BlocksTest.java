@@ -51,7 +51,7 @@ class BlocksTest {
         final String detailed = new DetailedTextEvaluationFormatter().format(evaluation);
 
         final Table rootCause = Table.dividedBy(Divider.onlyFirstLine(" : "))
-                .row("Expression", Paragraph.of(trace.rootCause().name()))
+                .row("Expression", Paragraph.of(trace.rootCause().name().text()))
                 .row("Expected", Paragraph.of(trace.expected().text()))
                 .row("Actual", Paragraph.of(trace.actual().text()))
                 .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow().text())))

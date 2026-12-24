@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
@@ -23,8 +24,8 @@ import java.util.List;
  * final TreeStyle style = new DefaultTreeStyle() {
  *
  *     @Override
- *     public Block rootCause(String name, Evaluation evaluation, int number, int total) {
- *         return Line.of(name).prefix("[F] ").suffix("  <-- You shall not pass!");
+ *     public Block rootCause(Description name, Evaluation evaluation, int number, int total) {
+ *         return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
  *     }
  * };
  * }</pre>
@@ -45,7 +46,7 @@ public interface TreeStyle {
      *
      * @return The content of the line.
      */
-    Block evaluation(String name, Evaluation evaluation);
+    Block evaluation(Description name, Evaluation evaluation);
 
     /**
      * Creates the content of an evaluation that decided the result of a passing
@@ -53,13 +54,13 @@ public interface TreeStyle {
      *
      * @param name
      *         The display name of the evaluation (see
-     *         {@link #evaluation(String, Evaluation)}).
+     *         {@link #evaluation(Description, Evaluation)}).
      * @param evaluation
      *         The evaluation.
      *
      * @return The content of the line.
      */
-    Block decidingEvaluation(String name, Evaluation evaluation);
+    Block decidingEvaluation(Description name, Evaluation evaluation);
 
     /**
      * Creates the content of an evaluation that is a root cause of a failing
@@ -67,7 +68,7 @@ public interface TreeStyle {
      *
      * @param name
      *         The display name of the evaluation (see
-     *         {@link #evaluation(String, Evaluation)}).
+     *         {@link #evaluation(Description, Evaluation)}).
      * @param evaluation
      *         The evaluation.
      * @param number
@@ -78,20 +79,20 @@ public interface TreeStyle {
      *
      * @return The content of the line.
      */
-    Block rootCause(String name, Evaluation evaluation, int number, int total);
+    Block rootCause(Description name, Evaluation evaluation, int number, int total);
 
     /**
      * Creates the content of an evaluation that was skipped.
      *
      * @param name
      *         The display name of the skipped evaluation (see
-     *         {@link #evaluation(String, Evaluation)}).
+     *         {@link #evaluation(Description, Evaluation)}).
      * @param skipped
      *         The skipped evaluation, including why it was skipped.
      *
      * @return The content of the line.
      */
-    Block skipped(String name, SkippableEvaluation.Skipped skipped);
+    Block skipped(Description name, SkippableEvaluation.Skipped skipped);
 
     /**
      * Creates the content that stands in for a run of siblings that are not

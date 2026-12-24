@@ -2,13 +2,14 @@ package io.github.libzeal.zeal.values.sdk;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.core.ObjectValue;
 import org.jspecify.annotations.Nullable;
@@ -18,9 +19,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
-
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-import static java.util.Objects.requireNonNull;
 
 /**
  * The abstract base class for all Object-based (non-primitive) values.
@@ -62,7 +60,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
-    private final String name;
+    private final Description name;
     private final @Nullable T subject;
     private final UnaryExpressionChain<T> chain;
 
@@ -86,7 +84,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The name of the value.
      */
     protected BaseValue(final @Nullable T subject, final String name) {
-        this.name = requireNonNull(name) + ": " + inline(subject);
+        this.name = Names.ofValue(name, subject);
         this.subject = subject;
         this.chain = new UnaryExpressionChain<>();
     }
@@ -135,7 +133,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     }
 
     @Override
-    public final String name() {
+    public final Description name() {
         return name;
     }
 
@@ -329,7 +327,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
 
     private Condition<T> comparatorEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
 
-        final String name = Names.of("isEqualTo", other, comparator);
+        final Description name = Names.of("isEqualTo", other, comparator);
 
         if (comparator == null) {
             return Conditions.fail(name, "Cannot compare using a (null) comparator");

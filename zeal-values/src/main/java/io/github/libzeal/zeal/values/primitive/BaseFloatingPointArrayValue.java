@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.primitive;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.unary.Names;
+import io.github.libzeal.zeal.logic.describe.Names;
 
 import org.jspecify.annotations.Nullable;
 

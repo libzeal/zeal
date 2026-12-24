@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -47,7 +49,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      *         The supplied threshold is negative, or the expression would
      *         exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public ThresholdExpression(final String name, final int threshold, final List<? extends Expression> children) {
+    public ThresholdExpression(final Description name, final int threshold, final List<? extends Expression> children) {
         super(name, children);
         this.threshold = requireNonNegative(name, threshold);
     }
@@ -114,7 +116,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      *         The supplied threshold is negative.
      */
     public static ThresholdExpression named(final String name, final int threshold, final List<? extends Expression> children) {
-        return new ThresholdExpression(name, threshold, children);
+        return new ThresholdExpression(Phrase.of(name), threshold, children);
     }
 
     /**
@@ -137,11 +139,11 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
      *         The supplied threshold is negative.
      */
     public static ThresholdExpression named(final String name, final int threshold, final Expression... children) {
-        return new ThresholdExpression(name, threshold, List.of(children));
+        return new ThresholdExpression(Phrase.of(name), threshold, List.of(children));
     }
 
-    private static String defaultName(final int threshold) {
-        return DEFAULT_NAME + " " + threshold;
+    private static Phrase defaultName(final int threshold) {
+        return Phrase.of(DEFAULT_NAME + " " + threshold);
     }
 
     /**
@@ -177,6 +179,6 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ThresholdExpression[name=" + name() + ", threshold=" + threshold + ", children=" + children() + "]";
+        return "ThresholdExpression[name=" + name().text() + ", threshold=" + threshold + ", children=" + children() + "]";
     }
 }

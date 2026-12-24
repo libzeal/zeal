@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Contradiction;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Tautology;
@@ -18,8 +19,8 @@ class EquivalenceExpressionTest {
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new EquivalenceExpression(null, A, B));
-        assertThrows(NullPointerException.class, () -> new EquivalenceExpression("foo", null, B));
-        assertThrows(NullPointerException.class, () -> new EquivalenceExpression("foo", A, null));
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(Names.of("foo"), null, B));
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(Names.of("foo"), A, null));
     }
 
     @Test
@@ -27,7 +28,7 @@ class EquivalenceExpressionTest {
 
         final EquivalenceExpression expression = EquivalenceExpression.unnamed(A, B);
 
-        assertEquals("Iff", expression.name());
+        assertEquals("Iff", expression.name().text());
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
@@ -37,7 +38,7 @@ class EquivalenceExpressionTest {
 
         final EquivalenceExpression expression = EquivalenceExpression.named("foo", A, B);
 
-        assertEquals("foo", expression.name());
+        assertEquals("foo", expression.name().text());
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
@@ -51,7 +52,7 @@ class EquivalenceExpressionTest {
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
                 "EquivalenceExpression[name=foo, left=" + A + ", right=" + B + "]",
-                new EquivalenceExpression("foo", A, B).toString()
+                new EquivalenceExpression(Names.of("foo"), A, B).toString()
         );
     }
 

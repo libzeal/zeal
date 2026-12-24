@@ -181,18 +181,18 @@ public final class RootCauses implements Block {
         private static final int LABEL_WIDTH = TRACE_LABEL.length() + DIVIDER_TEXT.length();
         private static final Run TRACE_SEPARATOR = Run.separator(" -> ");
 
-        private final String expression;
+        private final Description expression;
         private final Description expected;
         private final Description actual;
         private final @Nullable Description hint;
-        private final List<String> trace;
+        private final List<Description> trace;
 
         private RootCause(
-                final String expression,
+                final Description expression,
                 final Description expected,
                 final Description actual,
                 final @Nullable Description hint,
-                final List<String> trace
+                final List<Description> trace
         ) {
             this.expression = requireNonNull(expression);
             this.expected = requireNonNull(expected);
@@ -220,7 +220,7 @@ public final class RootCauses implements Block {
          */
         static RootCause of(final Trace trace) {
 
-            final List<String> traceNames = DisplayNames.ofTrace(trace);
+            final List<Description> traceNames = DisplayNames.ofTrace(trace);
 
             return new RootCause(
                     traceNames.getLast(),
@@ -236,7 +236,7 @@ public final class RootCauses implements Block {
          *
          * @return The display name of the expression that is the root cause.
          */
-        String expression() {
+        Description expression() {
             return expression;
         }
 
@@ -298,7 +298,7 @@ public final class RootCauses implements Block {
 
             final int maximumLines = configuration.maximumValueLines();
             final Table table = Table.dividedBy(DIVIDER)
-                    .row("Expression", Paragraph.of(expression).maximumLines(maximumLines));
+                    .row("Expression", DescribedValue.of(expression).maximumLines(maximumLines));
 
             // A diff is only formatted as such if both of its sides are shown
             // and there is something to point out
@@ -326,7 +326,7 @@ public final class RootCauses implements Block {
         private Paragraph trace(final RootCausesConfiguration configuration, final int nameWidth) {
 
             // Only abnormally long names are cut
-            final Function<String, Run> toRun = name -> Run.truncated(name, nameWidth);
+            final Function<Description, Run> toRun = name -> Run.truncated(name.text(), nameWidth);
 
             if (trace.size() <= configuration.maximumTraceNames()) {
                 return Paragraph.builder().addAll(trace, toRun, TRACE_SEPARATOR).build();

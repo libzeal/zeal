@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -84,7 +86,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public ImplicationExpression(final String name, final Expression antecedent, final Expression consequent) {
+    public ImplicationExpression(final Description name, final Expression antecedent, final Expression consequent) {
         super(name, List.of(antecedent, consequent));
     }
 
@@ -102,7 +104,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
      *         The supplied antecedent or consequent is {@code null}.
      */
     public static ImplicationExpression unnamed(final Expression antecedent, final Expression consequent) {
-        return new ImplicationExpression(DEFAULT_NAME, antecedent, consequent);
+        return new ImplicationExpression(Phrase.of(DEFAULT_NAME), antecedent, consequent);
     }
 
     /**
@@ -125,7 +127,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
             final Expression antecedent,
             final Expression consequent
     ) {
-        return new ImplicationExpression(name, antecedent, consequent);
+        return new ImplicationExpression(Phrase.of(name), antecedent, consequent);
     }
 
     /**
@@ -159,7 +161,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ImplicationExpression[name=" + name() + ", antecedent="
+        return "ImplicationExpression[name=" + name().text() + ", antecedent="
                 + antecedent() + ", consequent=" + consequent() + "]";
     }
 }

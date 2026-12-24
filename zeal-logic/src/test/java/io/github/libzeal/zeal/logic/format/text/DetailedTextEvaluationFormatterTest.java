@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -53,7 +54,7 @@ class DetailedTextEvaluationFormatterTest {
 
         return new TerminalEvaluation(
                 false,
-                "e",
+                Names.of("e"),
                 new SimpleRationale(diff.expected(), null, diff.actual(), null, null),
                 Duration.ZERO
         );
@@ -65,7 +66,7 @@ class DetailedTextEvaluationFormatterTest {
         final String name = "foo";
         final Duration elapsedTime = Duration.ofMillis(10);
         final Rationale rationale = rationale("someExpected", "someActual", "someHint");
-        final Evaluation evaluation = new TerminalEvaluation(true, name, rationale, elapsedTime);
+        final Evaluation evaluation = new TerminalEvaluation(true, Names.of(name), rationale, elapsedTime);
 
         final String expected = name + " passed\n\n" +
                 EVALUATION_HEADING +
@@ -82,7 +83,7 @@ class DetailedTextEvaluationFormatterTest {
         final String name = "foo";
         final Duration elapsedTime = Duration.ofMillis(10);
         final Rationale rationale = rationale("someExpected", "someActual", "someHint");
-        final Evaluation evaluation = new TerminalEvaluation(false, name, rationale, elapsedTime);
+        final Evaluation evaluation = new TerminalEvaluation(false, Names.of(name), rationale, elapsedTime);
 
         final String expected =
                 name + " failed: expected someExpected, actual someActual\n\n" +
@@ -107,7 +108,7 @@ class DetailedTextEvaluationFormatterTest {
         final Duration childElapsedTime = Duration.ofMillis(10);
         final Rationale childRationale = rationale("someExpectedChild", "someActualChild", "someHintChild");
         final Evaluation childEvaluation = new TerminalEvaluation(
-                false, "child", childRationale,
+                false, Names.of("child"), childRationale,
                 childElapsedTime
         );
 
@@ -117,15 +118,15 @@ class DetailedTextEvaluationFormatterTest {
         final String expected =
                 "child failed: expected someExpectedChild, actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
-                        "  Expression  : " + childEvaluation.name() + "\n" +
+                        "  Expression  : " + childEvaluation.name().text() + "\n" +
                         "  Expected    : " + childRationale.expected().text() + "\n" +
                         "  Actual      : " + childRationale.actual().text() + "\n" +
                         "  Hint        : " + childRationale.hint().map(Description::text).orElse("") + "\n" +
-                        "  Cause trace : " + parentEvaluation.name() + " -> " + childEvaluation.name() + "\n" +
+                        "  Cause trace : " + parentEvaluation.name().text() + " -> " + childEvaluation.name().text() + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
-                        "[F] " + parentEvaluation.name() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
-                        "    [F] " + childEvaluation.name() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
+                        "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
+                        "    [F] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
         final String result = formatter.format(parentEvaluation);
 
@@ -140,7 +141,7 @@ class DetailedTextEvaluationFormatterTest {
                 "someExpectedChild", null, "someActualChild", "someHintChild", "someNegatedHintChild"
         );
         final Evaluation childEvaluation = new TerminalEvaluation(
-                true, "child", childRationale,
+                true, Names.of("child"), childRationale,
                 childElapsedTime
         );
 
@@ -150,15 +151,15 @@ class DetailedTextEvaluationFormatterTest {
         final String expected =
                 "child failed: expected not[someExpectedChild], actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
-                        "  Expression  : " + childEvaluation.name() + "\n" +
+                        "  Expression  : " + childEvaluation.name().text() + "\n" +
                         "  Expected    : " + childRationale.negatedExpected().text() + "\n" +
                         "  Actual      : " + childRationale.actual().text() + "\n" +
                         "  Hint        : " + childRationale.negatedHint().map(Description::text).orElse("") + "\n" +
-                        "  Cause trace : " + parentEvaluation.name() + " -> " + childEvaluation.name() + "\n" +
+                        "  Cause trace : " + parentEvaluation.name().text() + " -> " + childEvaluation.name().text() + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
-                        "[F] " + parentEvaluation.name() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
-                        "    [T] " + childEvaluation.name() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
+                        "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
+                        "    [T] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
         final String result = formatter.format(parentEvaluation);
 
@@ -171,8 +172,8 @@ class DetailedTextEvaluationFormatterTest {
         final Duration childElapsedTime = Duration.ofMillis(10);
         final Rationale firstRationale = new SimpleRationale("firstExpected", "firstActual");
         final Rationale secondRationale = rationale("secondExpected", "secondActual", "secondHint");
-        final Evaluation first = new TerminalEvaluation(false, "first", firstRationale, childElapsedTime);
-        final Evaluation second = new TerminalEvaluation(false, "second", secondRationale, childElapsedTime);
+        final Evaluation first = new TerminalEvaluation(false, Names.of("first"), firstRationale, childElapsedTime);
+        final Evaluation second = new TerminalEvaluation(false, Names.of("second"), secondRationale, childElapsedTime);
 
         final Duration parentElapsedTime = Duration.ofMillis(20);
         final Evaluation parentEvaluation = parent(
@@ -208,7 +209,7 @@ class DetailedTextEvaluationFormatterTest {
 
         final Duration childElapsedTime = Duration.ofMillis(10);
         final Rationale rationale = new SimpleRationale("someExpected", "someActual");
-        final Evaluation decider = new TerminalEvaluation(false, "decider", rationale, childElapsedTime);
+        final Evaluation decider = new TerminalEvaluation(false, Names.of("decider"), rationale, childElapsedTime);
         final Skipped skipped = Skipped.of(t("next"), SkipCause.of(decider));
 
         final Duration parentElapsedTime = Duration.ofMillis(20);
@@ -239,7 +240,7 @@ class DetailedTextEvaluationFormatterTest {
     void givenFailingEvaluationWithSkippedCompoundChild_whenFormat_thenSkippedSubtreeIsShown() {
 
         final Rationale rationale = new SimpleRationale("someExpected", "someActual");
-        final Evaluation decider = new TerminalEvaluation(false, "decider", rationale, Duration.ofMillis(10));
+        final Evaluation decider = new TerminalEvaluation(false, Names.of("decider"), rationale, Duration.ofMillis(10));
         final Skipped skipped = Skipped.of(or("OR", t("t1"), not("NOT", t("t2"))), SkipCause.of(decider));
         final Evaluation parentEvaluation = parentOf(
                 Duration.ofMillis(20), DirectCause.of(decider),

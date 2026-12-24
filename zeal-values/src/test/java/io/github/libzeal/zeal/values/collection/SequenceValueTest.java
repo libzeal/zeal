@@ -5,12 +5,11 @@ import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceValue;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<String, E>> {
@@ -366,7 +365,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .result(true)
             .name("includesAll")
             .expected("(always passes)")
-            .actual(inline(subject))
+            .actual(described(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -422,7 +421,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .result(true)
             .name("includesAny")
             .expected("(always passes)")
-            .actual(inline(subject))
+            .actual(described(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -478,7 +477,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .result(true)
             .name("excludesAll")
             .expected("(always passes)")
-            .actual(inline(subject))
+            .actual(described(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }
@@ -534,7 +533,7 @@ interface SequenceValueTest<S, E extends ObjectValue<S, E> & SequenceValue<Strin
             .result(true)
             .name("excludesAny")
             .expected("(always passes)")
-            .actual(inline(subject))
+            .actual(described(subject))
             .hint(NULL_DESIRED_HINT)
             .run();
     }

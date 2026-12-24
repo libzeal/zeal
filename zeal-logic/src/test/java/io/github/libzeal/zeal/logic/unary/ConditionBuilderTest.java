@@ -35,7 +35,8 @@ class ConditionBuilderTest {
 
     @Test
     void givenNullName_whenName_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ConditionBuilder.of(o -> true).name(null));
+        assertThrows(NullPointerException.class, () -> ConditionBuilder.of(o -> true).name((String) null));
+        assertThrows(NullPointerException.class, () -> ConditionBuilder.of(o -> true).name((Description) null));
     }
 
     @Test
@@ -66,7 +67,7 @@ class ConditionBuilderTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("someName", evaluation.name());
+        assertEquals("someName", evaluation.name().text());
         assertEquals("foo", evaluation.rationale().expected().text());
         assertEquals("bar", evaluation.rationale().actual().text());
         assertEquals("baz", evaluation.rationale().hint().map(Description::text).orElse(null));
@@ -157,7 +158,7 @@ class ConditionBuilderTest {
         final Evaluation evaluation = allHints(true).negated("negated").bind("foo").evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("negated", evaluation.name());
+        assertEquals("negated", evaluation.name().text());
         assertEquals("notFoo", evaluation.rationale().expected().text());
         assertEquals("foo", evaluation.rationale().negatedExpected().text());
         assertEquals("negatedHint", evaluation.rationale().hint().orElseThrow().text());
@@ -254,7 +255,7 @@ class ConditionBuilderTest {
 
         builder.name("after");
 
-        assertEquals("before", expression.bind("foo").evaluate().name());
+        assertEquals("before", expression.bind("foo").evaluate().name().text());
     }
 
     @Test

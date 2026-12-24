@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
@@ -193,7 +194,7 @@ public final class Tree implements Block {
      *         The evaluation.
      */
     record Completed(
-            int depth, String name, Evaluation evaluation
+            int depth, Description name, Evaluation evaluation
     ) implements Entry {
 
         /**
@@ -232,7 +233,7 @@ public final class Tree implements Block {
      *         The evaluation.
      */
     record Deciding(
-            int depth, String name, Evaluation evaluation
+            int depth, Description name, Evaluation evaluation
     ) implements Entry {
 
         /**
@@ -275,7 +276,7 @@ public final class Tree implements Block {
      *         The total number of root causes.
      */
     record RootCause(
-            int depth, String name, Evaluation evaluation, int number, int total
+            int depth, Description name, Evaluation evaluation, int number, int total
     ) implements Entry {
 
         /**
@@ -318,7 +319,7 @@ public final class Tree implements Block {
      *         The skipped evaluation.
      */
     record Skipped(
-            int depth, String name, SkippableEvaluation.Skipped skipped
+            int depth, Description name, SkippableEvaluation.Skipped skipped
     ) implements Entry {
 
         /**

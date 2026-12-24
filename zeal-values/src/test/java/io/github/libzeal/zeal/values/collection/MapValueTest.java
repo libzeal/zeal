@@ -4,8 +4,6 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-
 import java.util.AbstractMap.SimpleEntry;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -316,7 +315,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .result(true)
             .name("includesAllKeys")
             .expected("(always passes)")
-            .actual(inline(mapOf("a", 1)))
+            .actual(described(mapOf("a", 1)))
             .hint(NULL_KEYS_HINT)
             .run();
     }
@@ -564,7 +563,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .result(true)
             .name("includesAllValues")
             .expected("(always passes)")
-            .actual(inline(mapOf("a", 1)))
+            .actual(described(mapOf("a", 1)))
             .hint(NULL_VALUES_HINT)
             .run();
     }
@@ -938,7 +937,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .result(true)
             .name("includesAllEntries")
             .expected("(always passes)")
-            .actual(inline(mapOf("a", 1)))
+            .actual(described(mapOf("a", 1)))
             .hint(NULL_ENTRIES_HINT)
             .run();
     }

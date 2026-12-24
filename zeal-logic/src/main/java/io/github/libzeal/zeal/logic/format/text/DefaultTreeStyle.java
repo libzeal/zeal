@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
@@ -125,7 +126,7 @@ public class DefaultTreeStyle implements TreeStyle {
      * For example, {@code [T] isMember[Frodo] (1ms)}.
      */
     @Override
-    public Block evaluation(final String name, final Evaluation evaluation) {
+    public Block evaluation(final Description name, final Evaluation evaluation) {
         return completed(name, evaluation, "");
     }
 
@@ -135,7 +136,7 @@ public class DefaultTreeStyle implements TreeStyle {
      * For example, {@code [T] isMember[Frodo] (1ms)  <-- Decided by}.
      */
     @Override
-    public Block decidingEvaluation(final String name, final Evaluation evaluation) {
+    public Block decidingEvaluation(final Description name, final Evaluation evaluation) {
         return completed(name, evaluation, MARK_ARROW + DECIDED_BY);
     }
 
@@ -147,7 +148,7 @@ public class DefaultTreeStyle implements TreeStyle {
      * {@code Root cause 2}.
      */
     @Override
-    public Block rootCause(final String name, final Evaluation evaluation, final int number, final int total) {
+    public Block rootCause(final Description name, final Evaluation evaluation, final int number, final int total) {
 
         final String mark = total == 1 ? ROOT_CAUSE : ROOT_CAUSE + " " + number;
 
@@ -160,8 +161,8 @@ public class DefaultTreeStyle implements TreeStyle {
      * For example, {@code [-] isMember[Sam] (skipped)}.
      */
     @Override
-    public Block skipped(final String name, final SkippableEvaluation.Skipped skipped) {
-        return Line.of(name)
+    public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
+        return Line.of(name.text())
                 .prefix(SKIPPED)
                 .suffix(SKIPPED_SUFFIX)
                 .minimumWidth(minimumNameWidth);
@@ -237,8 +238,8 @@ public class DefaultTreeStyle implements TreeStyle {
         return indent.repeat(maximumIndentDepth) + "+" + (depth - maximumIndentDepth) + " ";
     }
 
-    private Block completed(final String name, final Evaluation evaluation, final String mark) {
-        return Line.of(name)
+    private Block completed(final Description name, final Evaluation evaluation, final String mark) {
+        return Line.of(name.text())
                 .prefix(evaluation.isTrue() ? PASSED : FAILED)
                 .suffix(" (" + DurationFormatter.format(evaluation.duration()) + ")" + mark)
                 .minimumWidth(minimumNameWidth);

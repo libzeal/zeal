@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
@@ -20,17 +21,17 @@ class FixedUnaryExpressionTest {
 
     @Test
     void givenNullReason_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new FixedUnaryExpression<>(NAME, "foo", true, null));
+        assertThrows(NullPointerException.class, () -> new FixedUnaryExpression<>(Names.of(NAME), "foo", true, null));
     }
 
     @Test
     void givenPassing_whenEvaluate_thenPassesWithReason() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(NAME, "foo", true, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name());
+        assertEquals(NAME, evaluation.name().text());
         assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.expected().text());
         assertEquals("foo", rationale.actual().text());
         assertEquals(REASON, rationale.hint().orElseThrow().text());
@@ -40,7 +41,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenFailing_whenEvaluate_thenFailsWithReason() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(NAME, "foo", false, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON).evaluate();
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -53,7 +54,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenNullSubject_whenEvaluate_thenNullSubjectDescribed() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(NAME, null, false, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), null, false, REASON).evaluate();
 
         assertEquals("(null)", evaluation.rationale().actual().text());
     }
@@ -61,7 +62,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenExpression_whenEvaluate_thenNoTimeElapsed() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(NAME, "foo", true, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate();
 
         assertEquals(Duration.ZERO, evaluation.duration());
     }
@@ -69,22 +70,22 @@ class FixedUnaryExpressionTest {
     @Test
     void givenPassing_whenNegated_thenStillPassesWithNewName() {
 
-        final FixedUnaryExpression<String> negated = new FixedUnaryExpression<>(NAME, "foo", true, REASON)
-                .negated("negated");
+        final FixedUnaryExpression<String> negated = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON)
+                .negated(Names.of("negated"));
 
         final Evaluation evaluation = negated.evaluate();
 
-        assertEquals(new FixedUnaryExpression<>("negated", "foo", true, REASON), negated);
+        assertEquals(new FixedUnaryExpression<>(Names.of("negated"), "foo", true, REASON), negated);
         assertTrue(evaluation.isTrue());
-        assertEquals("negated", evaluation.name());
+        assertEquals("negated", evaluation.name().text());
         assertEquals(FixedUnaryExpression.ALWAYS_PASSES, evaluation.rationale().expected().text());
     }
 
     @Test
     void givenFailing_whenNegated_thenStillFails() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(NAME, "foo", false, REASON)
-                .negated("negated")
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON)
+                .negated(Names.of("negated"))
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
@@ -94,7 +95,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenNullName_whenNegated_thenExceptionThrown() {
 
-        final FixedUnaryExpression<String> expression = new FixedUnaryExpression<>(NAME, "foo", false, REASON);
+        final FixedUnaryExpression<String> expression = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON);
 
         assertThrows(NullPointerException.class, () -> expression.negated(null));
     }

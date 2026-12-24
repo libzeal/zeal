@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -43,7 +45,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public XnorExpression(final String name, final List<? extends Expression> children) {
+    public XnorExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -60,7 +62,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static XnorExpression unnamed(final List<? extends Expression> children) {
-        return new XnorExpression(DEFAULT_NAME, List.copyOf(children));
+        return new XnorExpression(Phrase.of(DEFAULT_NAME), List.copyOf(children));
     }
 
     /**
@@ -76,7 +78,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static XnorExpression unnamed(final Expression... children) {
-        return new XnorExpression(DEFAULT_NAME, List.of(children));
+        return new XnorExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -94,7 +96,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static XnorExpression named(final String name, final List<? extends Expression> children) {
-        return new XnorExpression(name, List.copyOf(children));
+        return new XnorExpression(Phrase.of(name), List.copyOf(children));
     }
 
     /**
@@ -112,7 +114,7 @@ public final class XnorExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static XnorExpression named(final String name, final Expression... children) {
-        return new XnorExpression(name, List.of(children));
+        return new XnorExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

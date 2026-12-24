@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 
 import java.util.List;
@@ -48,7 +50,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
      *         {@link Expression#MAXIMUM_DEPTH}.
      */
     public LimitExpression(
-            final String name,
+            final Description name,
             final int limit,
             final List<? extends Expression> children
     ) {
@@ -125,7 +127,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
             final int limit,
             final List<? extends Expression> children
     ) {
-        return new LimitExpression(name, limit, children);
+        return new LimitExpression(Phrase.of(name), limit, children);
     }
 
     /**
@@ -152,11 +154,11 @@ public final class LimitExpression extends CompoundLogicalExpression {
             final int limit,
             final Expression... children
     ) {
-        return new LimitExpression(name, limit, List.of(children));
+        return new LimitExpression(Phrase.of(name), limit, List.of(children));
     }
 
-    private static String defaultName(final int limit) {
-        return DEFAULT_NAME + " " + limit;
+    private static Phrase defaultName(final int limit) {
+        return Phrase.of(DEFAULT_NAME + " " + limit);
     }
 
     /**
@@ -192,6 +194,6 @@ public final class LimitExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "LimitExpression[name=" + name() + ", limit=" + limit + ", children=" + children() + "]";
+        return "LimitExpression[name=" + name().text() + ", limit=" + limit + ", children=" + children() + "]";
     }
 }

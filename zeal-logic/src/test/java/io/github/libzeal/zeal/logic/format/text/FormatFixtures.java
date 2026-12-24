@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -40,11 +41,11 @@ final class FormatFixtures {
 
         final Rationale rationale = rationale("someExpectedParent", "someActualParent", "someHintParent");
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> t(child.name()))
+                .map(child -> t(child.name().text()))
                 .toList();
 
         return CompoundEvaluation.of(
-                new AndExpression("parent", expressions), false, rationale, elapsedTime,
+                new AndExpression(Names.of("parent"), expressions), false, rationale, elapsedTime,
                 cause, List.of(children)
         );
     }
@@ -53,7 +54,7 @@ final class FormatFixtures {
 
         final Rationale rationale = new SimpleRationale("expected", "actual");
         final List<Evaluation> children = IntStream.rangeClosed(1, count)
-                .mapToObj(i -> (Evaluation) new TerminalEvaluation(false, "e" + i, rationale, Duration.ZERO))
+                .mapToObj(i -> (Evaluation) new TerminalEvaluation(false, Names.of("e" + i), rationale, Duration.ZERO))
                 .toList();
 
         return parent(Duration.ZERO, DirectCause.of(children), children.toArray(Evaluation[]::new));
@@ -72,11 +73,11 @@ final class FormatFixtures {
 
         final Rationale rootCauseRationale = rationale(expected, actual, hint);
         final Rationale parentRationale = new SimpleRationale("someExpectedParent", "someActualParent");
-        Evaluation evaluation = new TerminalEvaluation(false, names[names.length - 1], rootCauseRationale, Duration.ZERO);
+        Evaluation evaluation = new TerminalEvaluation(false, Names.of(names[names.length - 1]), rootCauseRationale, Duration.ZERO);
 
         for (int i = names.length - 2; i >= 0; i--) {
             evaluation = CompoundEvaluation.of(
-                    new AndExpression(names[i], List.of(t(evaluation.name()))),
+                    new AndExpression(Names.of(names[i]), List.of(t(evaluation.name().text()))),
                     false, parentRationale, Duration.ZERO,
                     DirectCause.of(evaluation), List.of(new Evaluated(evaluation))
             );

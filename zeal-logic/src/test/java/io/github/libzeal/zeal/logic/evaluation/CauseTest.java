@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -237,7 +238,7 @@ class CauseTest {
 
         final Rationale rationale = rationale("expected", "negated expected", "actual", hint, negatedHint);
 
-        return new TerminalEvaluation(false, "explained", rationale, Duration.ZERO);
+        return new TerminalEvaluation(false, Names.of("explained"), rationale, Duration.ZERO);
     }
 
     private static Cause.Trace negated(final Evaluation rootCause) {
@@ -257,6 +258,6 @@ class CauseTest {
     }
 
     private static Evaluation evaluation(final String name) {
-        return new TerminalEvaluation(false, name, new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(false, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 }

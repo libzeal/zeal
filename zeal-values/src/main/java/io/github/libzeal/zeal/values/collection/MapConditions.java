@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.values.sdk.sequence.Occurrences;
 import org.jspecify.annotations.Nullable;
@@ -10,7 +11,6 @@ import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
-
 
 final class MapConditions {
 
@@ -91,14 +91,14 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String includes = Names.of("includes" + capitalize(noun.singular()), desired);
-        final String excludes = Names.of("excludes" + capitalize(noun.singular()), desired);
+        final Phrase includes = Names.of("includes" + capitalize(noun.singular()), desired);
+        final Phrase excludes = Names.of("excludes" + capitalize(noun.singular()), desired);
 
         return ConditionBuilder.of((M m) -> contains.test(m, desired))
                 .name(includes)
                 .expected(includes)
                 .negatedExpected(excludes)
-                .actual(context -> Phrase.of(context.passed() ? includes : excludes))
+                .actual(context -> context.passed() ? includes : excludes)
                 .build();
     }
 
@@ -125,7 +125,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String name = Names.of("includesAll" + capitalize(noun.plural()));
+        final Phrase name = Names.of("includesAll" + capitalize(noun.plural()));
 
         if (desired == null) {
             return Conditions.pass(name, nullDesired(noun));
@@ -152,7 +152,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String name = Names.of("includesAny" + capitalize(noun.plural()));
+        final Phrase name = Names.of("includesAny" + capitalize(noun.plural()));
 
         if (desired == null) {
             return Conditions.pass(name, nullDesired(noun));

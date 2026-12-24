@@ -1,9 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import org.junit.jupiter.api.Test;
 
@@ -37,7 +38,7 @@ class ScalingTest {
         return Conditions.<Integer>equalTo(expected).bind(actual);
     }
 
-    private static <T> Expression failing(final String name, final T subject) {
+    private static <T> Expression failing(final Description name, final T subject) {
         return Conditions.<T>of(name, ignored -> false).bind(subject);
     }
 

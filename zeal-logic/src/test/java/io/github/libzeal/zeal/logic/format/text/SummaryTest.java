@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import org.junit.jupiter.api.Test;
@@ -48,12 +49,12 @@ class SummaryTest {
 
     @Test
     void givenPassed_whenLines_thenPassed() {
-        assertEquals("foo passed", lineOf(new Summary("foo", true, null, 0)));
+        assertEquals("foo passed", lineOf(new Summary(Names.of("foo"), true, null, 0)));
     }
 
     @Test
     void givenFailedWithoutRootCause_whenLines_thenFailed() {
-        assertEquals("foo failed", lineOf(new Summary("foo", false, null, 0)));
+        assertEquals("foo failed", lineOf(new Summary(Names.of("foo"), false, null, 0)));
     }
 
     @Test
@@ -62,7 +63,7 @@ class SummaryTest {
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
 
         assertEquals(
-                "bar failed: expected OPEN, actual CLOSED", lineOf(new Summary("foo", false, rootCause, 1))
+                "bar failed: expected OPEN, actual CLOSED", lineOf(new Summary(Names.of("foo"), false, rootCause, 1))
         );
     }
 
@@ -70,7 +71,7 @@ class SummaryTest {
     void givenValuesTooLongOnlyOnceEscaped_whenLines_thenValuesLeftOut() {
 
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("Frodo\nSam", "Merry", null, "bar"));
-        final Summary summary = new Summary("bar", false, rootCause, 1);
+        final Summary summary = new Summary(Names.of("bar"), false, rootCause, 1);
         final String whole = "bar failed: expected Frodo\\nSam, actual Merry";
 
         assertEquals(Lines.of("bar failed: expected Frodo\nSam, actual Merry"), summary.render(whole.length()));
@@ -84,7 +85,7 @@ class SummaryTest {
 
         assertEquals(
                 List.of("3 root causes; first: bar failed: expected OPEN, actual CLOSED"),
-                List.of(lineOf(new Summary("foo", false, rootCause, 3)))
+                List.of(lineOf(new Summary(Names.of("foo"), false, rootCause, 3)))
         );
     }
 
@@ -94,7 +95,7 @@ class SummaryTest {
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("a\nb", "c\nd", null, "bar"));
 
         assertEquals(
-                "bar failed: expected a\\nb, actual c\\nd", lineOf(new Summary("foo", false, rootCause, 1))
+                "bar failed: expected a\\nb, actual c\\nd", lineOf(new Summary(Names.of("foo"), false, rootCause, 1))
         );
     }
 
@@ -108,7 +109,7 @@ class SummaryTest {
                 "isEqualTo[Order[id=2]]"
         ));
 
-        assertEquals("isEqualTo[Order[id=2]] failed", lineOf(new Summary("foo", false, rootCause, 1)));
+        assertEquals("isEqualTo[Order[id=2]] failed", lineOf(new Summary(Names.of("foo"), false, rootCause, 1)));
     }
 
     @Test
@@ -119,7 +120,7 @@ class SummaryTest {
         final String expected = "x".repeat(WIDTH - start.length() - end.length());
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf(expected, "a", null, "e"));
 
-        assertEquals(start + expected + end, lineOf(new Summary("foo", false, rootCause, 1)));
+        assertEquals(start + expected + end, lineOf(new Summary(Names.of("foo"), false, rootCause, 1)));
     }
 
     @Test
@@ -127,7 +128,7 @@ class SummaryTest {
 
         final RootCauses.RootCause rootCause = RootCauses.RootCause.of(traceOf("v".repeat(300), "w".repeat(300), null, "n".repeat(300)));
 
-        final String line = lineOf(new Summary("foo", false, rootCause, 12));
+        final String line = lineOf(new Summary(Names.of("foo"), false, rootCause, 12));
 
         assertTrue(line.length() <= 120, line);
         assertTrue(line.startsWith("12 root causes; first: nnn"), line);
@@ -136,7 +137,7 @@ class SummaryTest {
     @Test
     void givenVeryLongPassingName_whenLines_thenWithinMaxWidth() {
 
-        final String line = lineOf(new Summary("n".repeat(300), true, null, 0));
+        final String line = lineOf(new Summary(Names.of("n".repeat(300)), true, null, 0));
 
         assertEquals("n".repeat(117) + "...", line);
     }

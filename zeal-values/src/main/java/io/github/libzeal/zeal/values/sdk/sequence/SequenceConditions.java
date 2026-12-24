@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.*;
 import org.jspecify.annotations.Nullable;
 
@@ -47,7 +48,7 @@ public final class SequenceConditions {
                 .name(Names.of("includes", desired))
                 .expected(Names.of("includes", desired))
                 .negatedExpected(Names.of("excludes", desired))
-                .actual(context -> Phrase.of(Names.of(context.passed() ? "includes" : "excludes", desired)))
+                .actual(context -> Names.of(context.passed() ? "includes" : "excludes", desired))
                 .build();
     }
 

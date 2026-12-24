@@ -29,7 +29,8 @@ class StringEqualityBuilderTest {
 
         final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
 
-        assertThrows(NullPointerException.class, () -> builder.name(null));
+        assertThrows(NullPointerException.class, () -> builder.name((String) null));
+        assertThrows(NullPointerException.class, () -> builder.name((Description) null));
         assertThrows(NullPointerException.class, () -> builder.negatedExpected((String) null));
         assertThrows(NullPointerException.class, () -> builder.negatedExpected((Description) null));
         assertThrows(NullPointerException.class, () -> builder.hint(null));
@@ -42,7 +43,7 @@ class StringEqualityBuilderTest {
         final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").build().bind("foo").evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("isEqualTo[foo]", evaluation.name());
+        assertEquals("isEqualTo[foo]", evaluation.name().text());
         assertPlain("foo", "foo", evaluation.rationale());
         assertHint("Subject is equal to expected", evaluation);
     }
@@ -79,7 +80,7 @@ class StringEqualityBuilderTest {
         final Evaluation passed = condition.bind(new Person("Ada Lovelace")).evaluate();
 
         assertFalse(failed.isTrue());
-        assertEquals("hasName", failed.name());
+        assertEquals("hasName", failed.name().text());
         assertHint("Person has the wrong name (first difference at index 10)", failed);
 
         assertTrue(passed.isTrue());
@@ -156,7 +157,7 @@ class StringEqualityBuilderTest {
                 .evaluate();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("isNot", evaluation.name());
+        assertEquals("isNot", evaluation.name().text());
         assertPlain("anything except foo", "foo", evaluation.rationale());
         assertHint("Subject is equal to expected", evaluation);
     }
@@ -201,7 +202,7 @@ class StringEqualityBuilderTest {
 
         final Evaluation evaluation = condition.bind("bar").evaluate();
 
-        assertEquals("before", evaluation.name());
+        assertEquals("before", evaluation.name().text());
         assertHint("before (first difference at index 0)", evaluation);
     }
 
@@ -211,7 +212,7 @@ class StringEqualityBuilderTest {
         final Evaluation evaluation = StringEqualityBuilder.equalTo("Foo").ignoringCase().build().bind("foo").evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("isEqualToIgnoringCase[Foo]", evaluation.name());
+        assertEquals("isEqualToIgnoringCase[Foo]", evaluation.name().text());
         assertPlain("Foo", "foo", evaluation.rationale());
         assertHint("Subject is equal to expected, ignoring case", evaluation);
     }

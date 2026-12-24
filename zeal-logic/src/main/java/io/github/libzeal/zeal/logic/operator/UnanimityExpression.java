@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -51,7 +53,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      * @throws InvalidExpressionException
      *         The expression would exceed {@link Expression#MAXIMUM_DEPTH}.
      */
-    public UnanimityExpression(final String name, final List<? extends Expression> children) {
+    public UnanimityExpression(final Description name, final List<? extends Expression> children) {
         super(name, children);
     }
 
@@ -68,7 +70,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static UnanimityExpression unnamed(final List<? extends Expression> children) {
-        return new UnanimityExpression(DEFAULT_NAME, children);
+        return new UnanimityExpression(Phrase.of(DEFAULT_NAME), children);
     }
 
     /**
@@ -84,7 +86,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      *         any {@code null}s.
      */
     public static UnanimityExpression unnamed(final Expression... children) {
-        return new UnanimityExpression(DEFAULT_NAME, List.of(children));
+        return new UnanimityExpression(Phrase.of(DEFAULT_NAME), List.of(children));
     }
 
     /**
@@ -102,7 +104,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static UnanimityExpression named(final String name, final List<? extends Expression> children) {
-        return new UnanimityExpression(name, children);
+        return new UnanimityExpression(Phrase.of(name), children);
     }
 
     /**
@@ -120,7 +122,7 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
      *         contains any {@code null}s.
      */
     public static UnanimityExpression named(final String name, final Expression... children) {
-        return new UnanimityExpression(name, List.of(children));
+        return new UnanimityExpression(Phrase.of(name), List.of(children));
     }
 
     @Override

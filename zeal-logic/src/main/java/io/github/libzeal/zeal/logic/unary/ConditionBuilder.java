@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +62,7 @@ public final class ConditionBuilder<S, O> {
     private final Function<? super S, ? extends O> observe;
     private final Predicate<? super O> condition;
     private boolean nullable = false;
-    private String name = Expression.DEFAULT_NAME;
+    private Description name = Expression.DEFAULT_NAME;
     private Description expected = NOT_SET;
     private @Nullable Description negatedExpected = null;
     private Message<S, O> actual = context -> Description.of(context.observed());
@@ -139,6 +140,24 @@ public final class ConditionBuilder<S, O> {
      *         The supplied name is {@code null}.
      */
     public ConditionBuilder<S, O> name(final String name) {
+        return name(Phrase.of(name));
+    }
+
+    /**
+     * Sets the name of the expression.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The desired name.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied name is {@code null}.
+     */
+    public ConditionBuilder<S, O> name(final Description name) {
         this.name = requireNonNull(name);
         return this;
     }
@@ -531,7 +550,7 @@ public final class ConditionBuilder<S, O> {
      */
     public Condition<S> build() {
 
-        final String name = this.name;
+        final Description name = this.name;
         final Description expected = this.expected;
         final Message<S, O> actual = this.actual;
         final Observation<S, O> observation = new Observation<>(nullable, observe, condition);
