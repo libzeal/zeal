@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -10,6 +9,7 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.core.ObjectValue;
 import org.jspecify.annotations.Nullable;
@@ -251,8 +251,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                 .passesIf(c -> c.equals(type))
                 .name(Names.of("isType", type))
                 .expectedValue(type)
-                .hint(Phrase.of("Subject is not exactly of type ").value(type))
-                .explanation(Phrase.of("Subject is exactly of type ").value(type))
+                .hint(Statement.of("Subject is not exactly of type ").value(type))
+                .explanation(Statement.of("Subject is exactly of type ").value(type))
                 .build();
     }
 
@@ -276,14 +276,14 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
 
     private Condition<T> instanceOfCondition(final Class<?> type) {
 
-        final Phrase subtypes = Phrase.ofValue(type).literal(" or a subtype of type ").value(type);
+        final Statement subtypes = Statement.ofValue(type).literal(" or a subtype of type ").value(type);
 
         return observing(Object::getClass)
                 .passesIf(type::isAssignableFrom)
                 .name(Names.of("isInstanceOf", type))
-                .expected(Phrase.of("instanceof[").value(type).literal("]"))
-                .hint(Phrase.of("Subject is not of type ").append(subtypes))
-                .explanation(Phrase.of("Subject is of type ").append(subtypes))
+                .expected(Statement.of("instanceof[").value(type).literal("]"))
+                .hint(Statement.of("Subject is not of type ").append(subtypes))
+                .explanation(Statement.of("Subject is of type ").append(subtypes))
                 .build();
     }
 

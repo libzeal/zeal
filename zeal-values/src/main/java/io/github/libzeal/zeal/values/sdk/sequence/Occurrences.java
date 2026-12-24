@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.LongPredicate;
@@ -171,7 +171,7 @@ public final class Occurrences<T extends @Nullable Object, S> {
                 final long times,
                 final LongPredicate test
         ) {
-            final Phrase found = Phrase.of("found '").value(desired).literal("' ");
+            final Statement found = Statement.of("found '").value(desired).literal("' ");
 
             return ConditionBuilder.observing((S s) -> occurrences.count.applyAsLong(s, desired))
                     .passesIf(test::test)
@@ -181,8 +181,8 @@ public final class Occurrences<T extends @Nullable Object, S> {
                     .build();
         }
 
-        private static Phrase times(final long times) {
-            return Phrase.ofValue(times).literal(times == 1 ? " time" : " times");
+        private static Statement times(final long times) {
+            return Statement.ofValue(times).literal(times == 1 ? " time" : " times");
         }
     }
 }

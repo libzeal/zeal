@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.jspecify.annotations.Nullable;
 
@@ -56,7 +56,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
 
         return expression(n -> test.test(n, value))
                 .name(name)
-                .expected(Phrase.of(operator + " ").value(value))
+                .expected(Statement.of(operator + " ").value(value))
                 .build();
     }
 

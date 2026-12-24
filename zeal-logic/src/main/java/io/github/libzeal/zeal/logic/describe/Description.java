@@ -1257,7 +1257,7 @@ public sealed interface Description
 
         /**
          * Creates a phrase that starts with the supplied value, which is
-         * described using {@link Description#of(Object)}. For example:
+         * summarized (see {@link #value(Object)}). For example:
          * <pre>{@code
          * Phrase.ofValue("Gollum")
          *         .literal(" is not one of ")
@@ -1274,7 +1274,7 @@ public sealed interface Description
          * @return The phrase.
          */
         public static Phrase ofValue(final @Nullable Object value) {
-            return new Phrase(List.of(new Value(Description.of(value))));
+            return new Phrase(List.of(new Value(Description.summaryOf(value))));
         }
 
         /**
@@ -1293,9 +1293,17 @@ public sealed interface Description
         }
 
         /**
-         * Adds a value to the end of this phrase, which is described using
-         * {@link Description#of(Object)}. A value that is already described is
-         * added using {@link #append(Description)} instead.
+         * Adds a value to the end of this phrase. Only the first few elements
+         * of a collection, map, or array are described (see
+         * {@link Description#summaryOf(Object)}), since a phrase is commonly
+         * used as a name, which is created even if a check passes.
+         * <p>
+         * A value that is already described is added using
+         * {@link #append(Description)} instead, which can also be used to
+         * describe a value in full:
+         * <pre>{@code
+         * Phrase.of("Members: ").append(Description.of(fellowship));
+         * }</pre>
          *
          * @param value
          *         The value.
@@ -1303,7 +1311,7 @@ public sealed interface Description
          * @return A new phrase that ends with the supplied value.
          */
         public Phrase value(final @Nullable Object value) {
-            return with(List.of(new Value(Description.of(value))));
+            return with(List.of(new Value(Description.summaryOf(value))));
         }
 
         /**

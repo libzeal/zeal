@@ -58,14 +58,6 @@ class PhraseTest {
     }
 
     @Test
-    void givenLongList_whenValue_thenCapturedLikeAnyOtherValue() {
-
-        final List<Integer> elements = IntStream.range(0, 100).boxed().toList();
-
-        assertEquals(Description.of(elements).text(), Phrase.ofValue(elements).text());
-    }
-
-    @Test
     void givenPhrase_whenAppend_thenPartsAdded() {
 
         final Phrase entry = Phrase.of("entry[").value("Frodo").literal("]");
@@ -96,5 +88,23 @@ class PhraseTest {
         assertThrows(NullPointerException.class, () -> phrase.literal(null));
         assertThrows(NullPointerException.class, () -> phrase.append(null));
         assertThrows(NullPointerException.class, () -> new Value(null));
+    }
+
+    @Test
+    void givenManyElements_whenValue_thenSummarized() {
+
+        final List<Integer> many = IntStream.range(0, 100).boxed().toList();
+        final Description summary = Description.summaryOf(many);
+
+        assertEquals(Phrase.of("").append(summary), Phrase.of("").value(many));
+        assertEquals(new Phrase(List.of(new Phrase.Value(summary))), Phrase.ofValue(many));
+    }
+
+    @Test
+    void givenManyElementsDescribedInFull_whenAppend_thenAllElementsKept() {
+
+        final Description full = Description.of(IntStream.range(0, 100).boxed().toList());
+
+        assertEquals(new Phrase(List.of(new Phrase.Value(full))), new Phrase(List.of()).append(full));
     }
 }

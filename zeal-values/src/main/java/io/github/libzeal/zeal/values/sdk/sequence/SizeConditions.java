@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Statement;
 
 import java.util.function.IntPredicate;
 import java.util.function.ToIntFunction;
@@ -47,8 +47,8 @@ public final class SizeConditions {
         return ConditionBuilder.observing((S s) -> size.applyAsInt(s))
                 .passesIf(test::test)
                 .name(name)
-                .expected(Phrase.of(SIZE + comparison).value(expected))
-                .actual(context -> Phrase.of(SIZE + "= ").value(context.observed()))
+                .expected(Statement.of(SIZE + comparison).value(expected))
+                .actual(context -> Statement.of(SIZE + "= ").value(context.observed()))
                 .build();
     }
 

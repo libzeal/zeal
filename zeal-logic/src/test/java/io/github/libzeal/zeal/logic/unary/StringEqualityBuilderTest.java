@@ -32,7 +32,7 @@ class StringEqualityBuilderTest {
         assertThrows(NullPointerException.class, () -> builder.name((String) null));
         assertThrows(NullPointerException.class, () -> builder.name((Description) null));
         assertThrows(NullPointerException.class, () -> builder.negatedExpected((String) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Description) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Statement) null));
         assertThrows(NullPointerException.class, () -> builder.hint(null));
         assertThrows(NullPointerException.class, () -> builder.explanation(null));
     }
@@ -167,7 +167,7 @@ class StringEqualityBuilderTest {
 
         final Description negatedExpected = Description.of(List.of("Sam", "Merry"));
         final Evaluation evaluation = StringEqualityBuilder.equalTo("Frodo")
-                .negatedExpected(negatedExpected)
+                .negatedExpected(Statement.of(negatedExpected))
                 .build()
                 .negated("isNot")
                 .bind("Frodo")

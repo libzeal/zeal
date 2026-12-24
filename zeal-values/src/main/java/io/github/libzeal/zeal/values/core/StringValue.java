@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values.core;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
@@ -62,7 +62,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
                 .name(Names.of("isBlank"))
                 .expected("blank")
                 .negatedExpected("not blank")
-                .actual(context -> Phrase.of(context.passed() ? "blank" : "not blank"))
+                .actual(context -> Statement.of(context.passed() ? "blank" : "not blank"))
                 .build();
     }
 
@@ -412,11 +412,11 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     private Condition<String> matchesCondition(final String regex) {
         return expression(s -> s.matches(regex))
                 .name(Names.of("matches", regex))
-                .expected(Phrase.of("matches[").value(regex).literal("]"))
-                .hint(Phrase.of("Subject does not match '")
+                .expected(Statement.of("matches[").value(regex).literal("]"))
+                .hint(Statement.of("Subject does not match '")
                         .value(regex)
                         .literal("' (the regex must match the entire string)"))
-                .explanation(Phrase.of("Subject matches '").value(regex).literal("'"))
+                .explanation(Statement.of("Subject matches '").value(regex).literal("'"))
                 .build();
     }
 

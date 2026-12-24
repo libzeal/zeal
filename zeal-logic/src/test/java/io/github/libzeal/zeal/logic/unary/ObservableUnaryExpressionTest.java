@@ -27,7 +27,7 @@ class ObservableUnaryExpressionTest {
     private static final BiFunction<Context<Object, Object>, Capture, Comparison> VALUES =
             (context, capture) -> new Comparison(EXPECTED, Text.of("bar"));
     private static final Hints<Object, Object> HINTS = new Hints<>(
-            context -> Phrase.of("hint"), context -> Phrase.of("explanation"), null, null
+            context -> Statement.of("hint"), context -> Statement.of("explanation"), null, null
     );
 
     private static final Observation<Object, Object> OBSERVATION = new Observation<>(false, Function.identity(), o -> true);
@@ -151,7 +151,7 @@ class ObservableUnaryExpressionTest {
                                 Text.of("length = 3"),
                                 Text.of("length = " + context.observed() + ", subject = " + context.subject())
                         ),
-                        new Hints<>(null, context -> Phrase.of("passed: ").value(context.passed()), null, null)
+                        new Hints<>(null, context -> Statement.of("passed: ").value(context.passed()), null, null)
                 ),
                 false
         );
@@ -182,7 +182,7 @@ class ObservableUnaryExpressionTest {
                         capture -> Text.of("3"),
                         null,
                         (context, capture) -> new Comparison(Text.of("3"), Text.of(String.valueOf(context.observed()))),
-                        new Hints<>(null, context -> Phrase.ofValue(context.observed()), null, null)
+                        new Hints<>(null, context -> Statement.ofValue(context.observed()), null, null)
                 ),
                 false
         );
@@ -271,7 +271,7 @@ class ObservableUnaryExpressionTest {
     }
 
     private static final Hints<Object, Object> ALL_HINTS = new Hints<>(
-            context -> Phrase.of("hint"), context -> Phrase.of("explanation"), context -> Phrase.of("negatedHint"), context -> Phrase.of("negatedExplanation")
+            context -> Statement.of("hint"), context -> Statement.of("explanation"), context -> Statement.of("negatedHint"), context -> Statement.of("negatedExplanation")
     );
 
     @Test
@@ -279,8 +279,8 @@ class ObservableUnaryExpressionTest {
 
         final Context<Object, Object> context = new Context<>("foo", "foo", false);
 
-        assertEquals(Phrase.of("hint"), ALL_HINTS.forOutcome(context));
-        assertEquals(Phrase.of("negatedExplanation"), ALL_HINTS.negatedForOutcome(context));
+        assertEquals(Phrase.of("hint"), ALL_HINTS.forOutcome(context, Capture.FULL));
+        assertEquals(Phrase.of("negatedExplanation"), ALL_HINTS.negatedForOutcome(context, Capture.FULL));
     }
 
     @Test
@@ -288,8 +288,8 @@ class ObservableUnaryExpressionTest {
 
         final Context<Object, Object> context = new Context<>("foo", "foo", true);
 
-        assertEquals(Phrase.of("explanation"), ALL_HINTS.forOutcome(context));
-        assertEquals(Phrase.of("negatedHint"), ALL_HINTS.negatedForOutcome(context));
+        assertEquals(Phrase.of("explanation"), ALL_HINTS.forOutcome(context, Capture.FULL));
+        assertEquals(Phrase.of("negatedHint"), ALL_HINTS.negatedForOutcome(context, Capture.FULL));
     }
 
     @Test
@@ -297,8 +297,8 @@ class ObservableUnaryExpressionTest {
 
         final Context<Object, Object> context = new Context<>("foo", "foo", true);
 
-        assertNull(Hints.none().forOutcome(context));
-        assertNull(Hints.none().negatedForOutcome(context));
+        assertNull(Hints.none().forOutcome(context, Capture.FULL));
+        assertNull(Hints.none().negatedForOutcome(context, Capture.FULL));
     }
 
     @Test
@@ -308,10 +308,10 @@ class ObservableUnaryExpressionTest {
         final Context<Object, Object> failed = new Context<>("foo", "foo", false);
         final Context<Object, Object> passed = new Context<>("foo", "foo", true);
 
-        assertEquals(Phrase.of("negatedHint"), negated.forOutcome(failed));
-        assertEquals(Phrase.of("negatedExplanation"), negated.forOutcome(passed));
-        assertEquals(Phrase.of("explanation"), negated.negatedForOutcome(failed));
-        assertEquals(Phrase.of("hint"), negated.negatedForOutcome(passed));
+        assertEquals(Phrase.of("negatedHint"), negated.forOutcome(failed, Capture.FULL));
+        assertEquals(Phrase.of("negatedExplanation"), negated.forOutcome(passed, Capture.FULL));
+        assertEquals(Phrase.of("explanation"), negated.negatedForOutcome(failed, Capture.FULL));
+        assertEquals(Phrase.of("hint"), negated.negatedForOutcome(passed, Capture.FULL));
     }
 
     @Test

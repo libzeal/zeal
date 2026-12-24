@@ -92,11 +92,12 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final Phrase includes = Names.of("includes" + capitalize(noun.singular()), desired);
-        final Phrase excludes = Names.of("excludes" + capitalize(noun.singular()), desired);
+        final Phrase name = Names.of("includes" + capitalize(noun.singular()), desired);
+        final Statement includes = Statement.of(name);
+        final Statement excludes = Statement.of(Names.of("excludes" + capitalize(noun.singular()), desired));
 
         return ConditionBuilder.of((M m) -> contains.test(m, desired))
-                .name(includes)
+                .name(name)
                 .expected(includes)
                 .negatedExpected(excludes)
                 .actual(context -> context.passed() ? includes : excludes)
@@ -141,8 +142,8 @@ final class MapConditions {
                 .name(name)
                 .expected(allFound)
                 .negatedExpected(someNotFound)
-                .actual(context -> Phrase.of(context.passed() ? allFound : someNotFound))
-                .hint(context -> Phrase.of(notFound).value(context.observed()))
+                .actual(context -> Statement.of(context.passed() ? allFound : someNotFound))
+                .hint(context -> Statement.of(notFound).value(context.observed()))
                 .explanation(allFound)
                 .build();
     }
@@ -168,9 +169,9 @@ final class MapConditions {
                 .name(name)
                 .expected(someFound)
                 .negatedExpected(noneFound)
-                .actual(context -> Phrase.of(context.passed() ? someFound : noneFound))
+                .actual(context -> Statement.of(context.passed() ? someFound : noneFound))
                 .hint(noneFound)
-                .explanation(context -> Phrase.of(found).value(context.observed()))
+                .explanation(context -> Statement.of(found).value(context.observed()))
                 .build();
     }
 
@@ -229,7 +230,7 @@ final class MapConditions {
             final V value
     ) {
 
-        final Phrase entry = entry(key, value);
+        final Statement entry = entry(key, value);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.matches(value))
@@ -237,7 +238,7 @@ final class MapConditions {
                 .expected(entry)
                 .actual(context -> lookupDisplay(key, context.observed()))
                 .hint(context -> lookupHint(key, context.observed()))
-                .explanation(Phrase.of("Subject includes ").append(entry))
+                .explanation(Statement.of("Subject includes ").append(entry))
                 .build();
     }
 
@@ -255,8 +256,8 @@ final class MapConditions {
 
         Objects.requireNonNull(predicate);
 
-        final Phrase satisfied = Phrase.of("value for key '").value(key).literal("' satisfies " + CONDITION);
-        final Phrase unsatisfied = Phrase.of("value for key '")
+        final Statement satisfied = Statement.of("value for key '").value(key).literal("' satisfies " + CONDITION);
+        final Statement unsatisfied = Statement.of("value for key '")
                 .value(key)
                 .literal("' does not satisfy " + CONDITION);
 
@@ -273,19 +274,19 @@ final class MapConditions {
                 .build();
     }
 
-    private static <V extends @Nullable Object> Phrase lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
+    private static <V extends @Nullable Object> Statement lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
         return observed.ifPresentOrElseGet(v -> entry(key, v), () -> missingKey(key));
     }
 
-    private static <V extends @Nullable Object> Phrase lookupHint(final @Nullable Object key, final Observed<V> observed) {
+    private static <V extends @Nullable Object> Statement lookupHint(final @Nullable Object key, final Observed<V> observed) {
         return observed.ifPresentOrElseGet(
-                v -> Phrase.of("Key '").value(key).literal("' maps to '").value(v).literal("'"),
-                () -> Phrase.of("Key '").value(key).literal("' not found in subject")
+                v -> Statement.of("Key '").value(key).literal("' maps to '").value(v).literal("'"),
+                () -> Statement.of("Key '").value(key).literal("' not found in subject")
         );
     }
 
-    private static Phrase missingKey(final @Nullable Object key) {
-        return Phrase.of("no entry for key '").value(key).literal("'");
+    private static Statement missingKey(final @Nullable Object key) {
+        return Statement.of("no entry for key '").value(key).literal("'");
     }
 
     /**
@@ -298,8 +299,8 @@ final class MapConditions {
      *
      * @return The description of the entry.
      */
-    private static Phrase entry(final @Nullable Object key, final @Nullable Object value) {
-        return Phrase.of("entry[").value(key).literal("=").value(value).literal("]");
+    private static Statement entry(final @Nullable Object key, final @Nullable Object value) {
+        return Statement.of("entry[").value(key).literal("=").value(value).literal("]");
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> hasKeysExactly(
@@ -315,9 +316,9 @@ final class MapConditions {
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
                 .name(Names.of("hasKeysExactly"))
-                .expected(Phrase.of("keys = ").value(distinct))
-                .actual(context -> Phrase.of("keys = ").value(context.observed().actual()))
-                .hint(context -> Phrase.of("Desired keys not found: ")
+                .expected(Statement.of("keys = ").value(distinct))
+                .actual(context -> Statement.of("keys = ").value(context.observed().actual()))
+                .hint(context -> Statement.of("Desired keys not found: ")
                         .value(context.observed().notFound())
                         .literal(", unexpected keys: ")
                         .value(context.observed().unexpected()))
@@ -380,11 +381,11 @@ final class MapConditions {
                 .passesIf(Observed::isMissing)
                 .name(Names.of("all" + capitalize(noun.plural()) + "Satisfy"))
                 .expected(expected)
-                .actual(context -> Phrase.of(context.passed() ?
+                .actual(context -> Statement.of(context.passed() ?
                         expected :
                         "At least one " + noun.singular() + " does not satisfy " + CONDITION
                 ))
-                .hint(context -> Phrase.of("The first " + noun.singular() + " that does not satisfy " + CONDITION + ": ")
+                .hint(context -> Statement.of("The first " + noun.singular() + " that does not satisfy " + CONDITION + ": ")
                         .append(display(context.observed().orElse(null))))
                 .explanation(expected)
                 .build();
@@ -407,9 +408,9 @@ final class MapConditions {
                 .name(Names.of("any" + capitalize(noun.singular()) + "Satisfies"))
                 .expected(someSatisfy)
                 .negatedExpected(noneSatisfy)
-                .actual(context -> Phrase.of(context.passed() ? someSatisfy : noneSatisfy))
+                .actual(context -> Statement.of(context.passed() ? someSatisfy : noneSatisfy))
                 .hint(noneSatisfy)
-                .explanation(context -> Phrase.of(firstSatisfying).append(display(context.observed().orElse(null))))
+                .explanation(context -> Statement.of(firstSatisfying).append(display(context.observed().orElse(null))))
                 .build();
     }
 
@@ -422,13 +423,13 @@ final class MapConditions {
                 .negated(Names.of("no" + capitalize(noun.singular()) + "Satisfies"));
     }
 
-    private static Phrase display(final @Nullable Object element) {
+    private static Statement display(final @Nullable Object element) {
 
         if (element instanceof final Map.Entry<?, ?> entry) {
             return entry(entry.getKey(), entry.getValue());
         }
 
-        return Phrase.ofValue(element);
+        return Statement.ofValue(element);
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Collection<Map.Entry<K, V>> entriesOf(final Map<K, V> map) {

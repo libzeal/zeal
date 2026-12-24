@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
@@ -87,10 +87,10 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
                 .passesIf(Optional::isEmpty)
                 .name(Names.of(method))
                 .expected(order)
-                .actual(context -> Phrase.of(context.passed() ? order : "not " + order))
+                .actual(context -> Statement.of(context.passed() ? order : "not " + order))
                 .hint(context -> context.observed()
                         .map(pair -> pair.describe(comparison))
-                        .orElseGet(() -> Phrase.of(""))
+                        .orElseGet(() -> Statement.of(""))
                 )
                 .explanation("All elements are in " + order + " order")
                 .build();
@@ -127,16 +127,16 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         return observing(find)
                 .passesIf(found -> found.filter(matches).isPresent())
                 .name(Names.of(method, expected))
-                .expected(Phrase.of(label + " = ").value(expected))
+                .expected(Statement.of(label + " = ").value(expected))
                 .actual(context -> context.observed()
-                        .map(found -> Phrase.of(label + " = ").value(found))
-                        .orElseGet(() -> Phrase.of("empty"))
+                        .map(found -> Statement.of(label + " = ").value(found))
+                        .orElseGet(() -> Statement.of("empty"))
                 )
                 .hint(context -> context.observed().isPresent() ?
-                        Phrase.of("The " + extreme + " element is not ").value(expected) :
-                        Phrase.of("An empty array has no " + extreme + " element")
+                        Statement.of("The " + extreme + " element is not ").value(expected) :
+                        Statement.of("An empty array has no " + extreme + " element")
                 )
-                .explanation(Phrase.of("The " + extreme + " element is ").value(expected))
+                .explanation(Statement.of("The " + extreme + " element is ").value(expected))
                 .build();
     }
 
@@ -204,8 +204,8 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     private record OutOfOrder<T>(int index, T current, T next) {
 
-        Phrase describe(final String comparison) {
-            return Phrase.of("Element ")
+        Statement describe(final String comparison) {
+            return Statement.of("Element ")
                     .value(current)
                     .literal(" at index ")
                     .value(index)

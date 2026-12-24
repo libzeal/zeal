@@ -46,7 +46,13 @@ record UnaryCompoundAdapter<T>(
         return new CompoundEvaluation(
                 evaluation.isTrue(),
                 evaluation.name(),
-                hints.rationale(rationale.expected(), rationale.negatedExpected(), rationale.actual(), context),
+                hints.rationale(
+                        rationale.expected(),
+                        rationale.negatedExpected(),
+                        rationale.actual(),
+                        context,
+                        Capture.forResult(evaluation.isTrue())
+                ),
                 evaluation.duration(),
                 evaluation.directCause(),
                 evaluation.children()

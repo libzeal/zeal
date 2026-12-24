@@ -45,11 +45,16 @@ public final class SequenceConditions {
      * element.
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final SequenceOperations<T, S> ops) {
+
+        final Phrase name = Names.of("includes", desired);
+        final Statement includes = Statement.of(name);
+        final Statement excludes = Statement.of(Names.of("excludes", desired));
+
         return ConditionBuilder.of((S s) -> ops.includes(s, desired))
-                .name(Names.of("includes", desired))
-                .expected(Names.of("includes", desired))
-                .negatedExpected(Names.of("excludes", desired))
-                .actual(context -> Names.of(context.passed() ? "includes" : "excludes", desired))
+                .name(name)
+                .expected(includes)
+                .negatedExpected(excludes)
+                .actual(context -> context.passed() ? includes : excludes)
                 .build();
     }
 
@@ -86,8 +91,8 @@ public final class SequenceConditions {
                 .name(Names.of("includesAll"))
                 .expected(allFound)
                 .negatedExpected(someNotFound)
-                .actual(context -> Phrase.of(context.passed() ? allFound : someNotFound))
-                .hint(context -> Phrase.of("The following desired elements were not found: ")
+                .actual(context -> Statement.of(context.passed() ? allFound : someNotFound))
+                .hint(context -> Statement.of("The following desired elements were not found: ")
                         .value(notFound(desired, context.observed())))
                 .explanation(allFound)
                 .build();
@@ -123,9 +128,9 @@ public final class SequenceConditions {
                 .name(Names.of("includesAny"))
                 .expected(someFound)
                 .negatedExpected(noneFound)
-                .actual(context -> Phrase.of(context.passed() ? someFound : noneFound))
+                .actual(context -> Statement.of(context.passed() ? someFound : noneFound))
                 .hint(noneFound)
-                .explanation(context -> Phrase.of(someFound + ": ").value(context.observed()))
+                .explanation(context -> Statement.of(someFound + ": ").value(context.observed()))
                 .build();
     }
 
@@ -377,8 +382,8 @@ public final class SequenceConditions {
                 .passesIf(Observed::isMissing)
                 .name(Names.of("allSatisfy"))
                 .expected(expected)
-                .actual(context -> Phrase.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
-                .hint(context -> Phrase.of("The first element that does not satisfy " + CONDITION + ": ")
+                .actual(context -> Statement.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
+                .hint(context -> Statement.of("The first element that does not satisfy " + CONDITION + ": ")
                         .value(context.observed().orElse(null)))
                 .explanation(expected)
                 .build();
@@ -419,9 +424,9 @@ public final class SequenceConditions {
                 .name(Names.of("anySatisfies"))
                 .expected(someSatisfy)
                 .negatedExpected(noneSatisfy)
-                .actual(context -> Phrase.of(context.passed() ? someSatisfy : noneSatisfy))
+                .actual(context -> Statement.of(context.passed() ? someSatisfy : noneSatisfy))
                 .hint(noneSatisfy)
-                .explanation(context -> Phrase.of("The first element that satisfies " + CONDITION + ": ")
+                .explanation(context -> Statement.of("The first element that satisfies " + CONDITION + ": ")
                         .value(context.observed().orElse(null)))
                 .build();
     }

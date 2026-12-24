@@ -13,7 +13,6 @@ import java.time.Duration;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
@@ -232,7 +231,7 @@ record ObservableUnaryExpression<S, O>(
      */
     record RationaleTemplate<S, O>(
             Function<Capture, Description> expected,
-            @Nullable UnaryOperator<Description> negatedExpected,
+            @Nullable BiFunction<Description, Capture, Description> negatedExpected,
             BiFunction<Context<S, O>, Capture, Comparison> values,
             Hints<S, O> hints
     ) {
@@ -269,7 +268,7 @@ record ObservableUnaryExpression<S, O>(
             final Comparison comparison = values.apply(context, capture);
             final Description expected = comparison.expected();
 
-            return hints.rationale(expected, negate(expected), comparison.actual(), context);
+            return hints.rationale(expected, negate(expected, capture), comparison.actual(), context, capture);
         }
 
         private Rationale unobserved() {
@@ -280,15 +279,15 @@ record ObservableUnaryExpression<S, O>(
 
             return new SimpleRationale(
                     expected,
-                    negate(expected),
+                    negate(expected, Capture.FULL),
                     Description.of(null),
                     null,
                     null
             );
         }
 
-        private @Nullable Description negate(final Description expected) {
-            return negatedExpected == null ? null : negatedExpected.apply(expected);
+        private @Nullable Description negate(final Description expected, final Capture capture) {
+            return negatedExpected == null ? null : negatedExpected.apply(expected, capture);
         }
     }
 
@@ -366,12 +365,14 @@ record ObservableUnaryExpression<S, O>(
          *
          * @param context
          *         The context of the evaluation.
+         * @param capture
+         *         How much of the values in the hint to capture.
          *
          * @return The computed hint, or {@code null} if no hint is set for the
          * outcome.
          */
-        @Nullable Description forOutcome(final Context<S, O> context) {
-            return compute(context.passed() ? explanation : hint, context);
+        @Nullable Description forOutcome(final Context<S, O> context, final Capture capture) {
+            return describe(context.passed() ? explanation : hint, context, capture);
         }
 
         /**
@@ -382,12 +383,14 @@ record ObservableUnaryExpression<S, O>(
          *
          * @param context
          *         The context of the evaluation.
+         * @param capture
+         *         How much of the values in the hint to capture.
          *
          * @return The computed hint, or {@code null} if no hint is set for the
          * outcome.
          */
-        @Nullable Description negatedForOutcome(final Context<S, O> context) {
-            return compute(context.passed() ? negatedHint : negatedExplanation, context);
+        @Nullable Description negatedForOutcome(final Context<S, O> context, final Capture capture) {
+            return describe(context.passed() ? negatedHint : negatedExplanation, context, capture);
         }
 
         /**
@@ -403,6 +406,8 @@ record ObservableUnaryExpression<S, O>(
          *         The actual value.
          * @param context
          *         The context of the evaluation.
+         * @param capture
+         *         How much of the values in the hints to capture.
          *
          * @return The rationale.
          */
@@ -410,12 +415,13 @@ record ObservableUnaryExpression<S, O>(
                 final Description expected,
                 final @Nullable Description negatedExpected,
                 final Description actual,
-                final Context<S, O> context
+                final Context<S, O> context,
+                final Capture capture
         ) {
 
             // The hint and its negated counterpart are commonly the same
             // message, which is then only computed once
-            final Description forOutcome = forOutcome(context);
+            final Description forOutcome = forOutcome(context, capture);
             final boolean isShared = context.passed() ? explanation == negatedHint : hint == negatedExplanation;
 
             return new SimpleRationale(
@@ -423,7 +429,7 @@ record ObservableUnaryExpression<S, O>(
                     negatedExpected,
                     actual,
                     forOutcome,
-                    isShared ? forOutcome : negatedForOutcome(context)
+                    isShared ? forOutcome : negatedForOutcome(context, capture)
             );
         }
 
@@ -437,11 +443,12 @@ record ObservableUnaryExpression<S, O>(
             return new Hints<>(negatedHint, negatedExplanation, hint, explanation);
         }
 
-        private static <S, O> @Nullable Description compute(
+        private static <S, O> @Nullable Description describe(
                 final @Nullable Message<S, O> message,
-                final Context<S, O> context
+                final Context<S, O> context,
+                final Capture capture
         ) {
-            return message == null ? null : message.compute(context);
+            return message == null ? null : message.compute(context).describe(capture);
         }
     }
 }

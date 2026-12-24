@@ -55,7 +55,7 @@ public final class StringEqualityBuilder<S> {
     private boolean nullable = false;
     private boolean ignoringCase = false;
     private @Nullable Description name = null;
-    private @Nullable Description negatedExpected = null;
+    private @Nullable Statement negatedExpected = null;
     private @Nullable String hint = null;
     private @Nullable String explanation = null;
 
@@ -162,25 +162,23 @@ public final class StringEqualityBuilder<S> {
      */
     public StringEqualityBuilder<S> negatedExpected(final String negatedExpected) {
 
-        this.negatedExpected = Phrase.of(requireNonNull(negatedExpected));
-
-        return this;
+        return negatedExpected(Statement.of(negatedExpected));
     }
 
     /**
-     * Sets the expected value of the negation of the condition as a
-     * description. This value defaults to "anything except" the expected
-     * string.
+     * Sets the expected value of the negation of the condition as a statement
+     * that contains values. This value defaults to "anything except" the
+     * expected string.
      *
      * @param negatedExpected
-     *         The description of the desired expected value of the negation.
+     *         The statement of the desired expected value of the negation.
      *
      * @return The builder (fluent interface).
      *
      * @throws NullPointerException
-     *         The supplied description is {@code null}.
+     *         The supplied statement is {@code null}.
      */
-    public StringEqualityBuilder<S> negatedExpected(final Description negatedExpected) {
+    public StringEqualityBuilder<S> negatedExpected(final Statement negatedExpected) {
 
         this.negatedExpected = requireNonNull(negatedExpected);
 
@@ -254,12 +252,12 @@ public final class StringEqualityBuilder<S> {
 
         final String suffix = ignoringCase ? IGNORING_CASE : "";
         final Description name = this.name != null ? this.name : defaultName();
-        final Phrase hint = Phrase.of(this.hint != null ? this.hint : DEFAULT_HINT + suffix);
-        final Phrase explanation = Phrase.of(this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix);
+        final Statement hint = Statement.of(this.hint != null ? this.hint : DEFAULT_HINT + suffix);
+        final Statement explanation = Statement.of(this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix);
         final Description expected = Description.of(this.expected);
-        final Description negatedExpected = this.negatedExpected != null
+        final Statement negatedExpected = this.negatedExpected != null
                 ? this.negatedExpected
-                : Conditions.anythingExcept(expected).literal(suffix);
+                : Statement.of(Conditions.anythingExcept(expected).literal(suffix));
 
         final Observation<S, Compared> observation = new Observation<>(nullable, compare, Compared::isEqual);
         final Message<S, Compared> failed = context -> context.observed().withDifference(hint);
@@ -267,7 +265,7 @@ public final class StringEqualityBuilder<S> {
         final Hints<S, Compared> hints = new Hints<>(failed, passed, passed, failed);
         final RationaleTemplate<S, Compared> rationale = new RationaleTemplate<>(
                 capture -> expected,
-                expectedValue -> negatedExpected,
+                (expectedValue, capture) -> negatedExpected.describe(capture),
                 (context, capture) -> context.observed().values(),
                 hints
         );
@@ -328,7 +326,7 @@ public final class StringEqualityBuilder<S> {
          * @return The hint with the index added, or the supplied hint if the
          * strings are equal or either is {@code null}.
          */
-        private Phrase withDifference(final Phrase hint) {
+        private Statement withDifference(final Statement hint) {
 
             if (diff == null) {
                 return hint;

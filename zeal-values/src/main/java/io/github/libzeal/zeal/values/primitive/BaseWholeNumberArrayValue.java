@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -71,16 +71,16 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
         return observing(this::sum)
                 .passesIf(sum -> sum.isPresent() && sum.getAsLong() == expected)
                 .name(Names.of("sumIs", expected))
-                .expected(Phrase.of("sum = ").value(expected))
+                .expected(Statement.of("sum = ").value(expected))
                 .actual(context -> context.observed().isPresent() ?
-                        Phrase.of("sum = ").value(context.observed().getAsLong()) :
-                        Phrase.of("sum overflows a long")
+                        Statement.of("sum = ").value(context.observed().getAsLong()) :
+                        Statement.of("sum overflows a long")
                 )
                 .hint(context -> context.observed().isPresent() ?
-                        Phrase.of("The sum of the elements is not ").value(expected) :
-                        Phrase.of("The sum of the elements is outside the range of a long")
+                        Statement.of("The sum of the elements is not ").value(expected) :
+                        Statement.of("The sum of the elements is outside the range of a long")
                 )
-                .explanation(Phrase.of("The sum of the elements is ").value(expected))
+                .explanation(Statement.of("The sum of the elements is ").value(expected))
                 .build();
     }
 

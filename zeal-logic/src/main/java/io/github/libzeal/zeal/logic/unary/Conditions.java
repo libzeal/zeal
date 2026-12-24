@@ -123,8 +123,8 @@ public final class Conditions {
                 .name(exactlyName(desired))
                 .expectedValue(desired)
                 .negatedExpectedFrom(Conditions::anyInstanceExcept)
-                .hint(context -> exactlyHint(Description.of(desired)))
-                .explanation(context -> exactlyExplanation(Description.summaryOf(desired)))
+                .hint(exactlyHint(desired))
+                .explanation(exactlyExplanation(desired))
                 .build();
     }
 
@@ -132,12 +132,12 @@ public final class Conditions {
         return Names.of("isExactly", desired);
     }
 
-    static Phrase exactlyHint(final Description desired) {
-        return Phrase.of("Subject is not identical to ").append(desired).literal(" (using ==)");
+    static Statement exactlyHint(final @Nullable Object desired) {
+        return Statement.of("Subject is not identical to ").value(desired).literal(" (using ==)");
     }
 
-    static Phrase exactlyExplanation(final Description desired) {
-        return Phrase.of("Subject is identical to ").append(desired).literal(" (using ==)");
+    static Statement exactlyExplanation(final @Nullable Object desired) {
+        return Statement.of("Subject is identical to ").value(desired).literal(" (using ==)");
     }
 
     /**
@@ -593,9 +593,9 @@ public final class Conditions {
     static <T> Hints<T, CompoundEvaluation> oneOfHints(final @Nullable Object subject, final List<?> values) {
 
         final Message<T, CompoundEvaluation> isOneOf =
-                context -> Phrase.ofValue(subject).literal(" is one of ").value(values);
+                context -> Statement.ofValue(subject).literal(" is one of ").value(values);
         final Message<T, CompoundEvaluation> isNotOneOf =
-                context -> Phrase.ofValue(subject).literal(" is not one of ").value(values);
+                context -> Statement.ofValue(subject).literal(" is not one of ").value(values);
 
         return new Hints<>(
                 isNotOneOf,

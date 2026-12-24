@@ -132,7 +132,7 @@ class ConditionsTest {
         assertEquals(subject.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.exactlyExplanation(Description.of(subject)), evaluation.rationale().hint().get());
+        assertEquals(Conditions.exactlyExplanation(subject).describe(Capture.FULL), evaluation.rationale().hint().get());
     }
 
     @Test
@@ -152,7 +152,7 @@ class ConditionsTest {
         assertEquals(desired.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.exactlyHint(Description.of(desired)), evaluation.rationale().hint().get());
+        assertEquals(Conditions.exactlyHint(desired).describe(Capture.FULL), evaluation.rationale().hint().get());
     }
 
     private static final class AlwaysUnequalValue {
@@ -180,7 +180,7 @@ class ConditionsTest {
         assertEquals(desired.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.exactlyHint(Description.of(desired)), evaluation.rationale().hint().get());
+        assertEquals(Conditions.exactlyHint(desired).describe(Capture.FULL), evaluation.rationale().hint().get());
     }
 
     private static final class AlwaysEqualValue {
@@ -252,8 +252,8 @@ class ConditionsTest {
         final int[] array = {1, 2};
 
         assertEquals("not (null)", Conditions.anyInstanceExcept(Description.of(null)).text());
-        assertEquals("Subject is not identical to (null) (using ==)", Conditions.exactlyHint(Description.of(null)).text());
-        assertEquals("Subject is identical to [1, 2] (using ==)", Conditions.exactlyExplanation(Description.of(array)).text());
+        assertEquals("Subject is not identical to (null) (using ==)", Conditions.exactlyHint(null).describe(Capture.FULL).text());
+        assertEquals("Subject is identical to [1, 2] (using ==)", Conditions.exactlyExplanation(array).describe(Capture.FULL).text());
     }
 
     @Test

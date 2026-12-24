@@ -7,6 +7,8 @@ import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,7 +107,7 @@ class ConditionBuilderTest {
     void givenAbnormallyLongComputedActual_whenEvaluate_thenOmittedCharactersRecorded() {
 
         final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
-                .actual(context -> Description.of("a".repeat(20_000)))
+                .actual(context -> Statement.ofValue("a".repeat(20_000)))
                 .build()
                 .bind("foo")
                 .evaluate();
@@ -189,7 +191,7 @@ class ConditionBuilderTest {
     void givenActualUsingPassed_whenNegated_thenActualReflectsCheckOutcome() {
 
         final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .actual(context -> Phrase.of(context.passed() ? "satisfied" : "unsatisfied"))
+                .actual(context -> Statement.of(context.passed() ? "satisfied" : "unsatisfied"))
                 .build()
                 .negated("negated")
                 .bind("foo")
@@ -311,7 +313,7 @@ class ConditionBuilderTest {
 
         final Description expected = Description.of(List.of("Frodo", "Sam"));
         final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .expected(expected)
+                .expected(Statement.of(expected))
                 .build()
                 .bind("Frodo")
                 .evaluate();
@@ -326,7 +328,7 @@ class ConditionBuilderTest {
         final Description negatedExpected = Description.of(List.of("Merry", "Pippin"));
         final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
                 .expected("Frodo")
-                .negatedExpected(negatedExpected)
+                .negatedExpected(Statement.of(negatedExpected))
                 .build()
                 .bind("Frodo")
                 .evaluate();
@@ -338,7 +340,7 @@ class ConditionBuilderTest {
     void givenActualDescription_whenEvaluate_thenActualComputedFromContext() {
 
         final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .actual(context -> Description.of(List.of(context.subject(), "Sam")))
+                .actual(context -> Statement.of(Description.of(List.of(context.subject(), "Sam"))))
                 .build()
                 .bind("Frodo")
                 .evaluate();
@@ -354,10 +356,10 @@ class ConditionBuilderTest {
         final Description negatedHint = Phrase.of("negated hint ").value(3);
         final Description negatedExplanation = Phrase.of("negated explanation ").value(4);
         final Condition<String> condition = ConditionBuilder.<String>of("Frodo"::equals)
-                .hint(hint)
-                .explanation(explanation)
-                .negatedHint(negatedHint)
-                .negatedExplanation(negatedExplanation)
+                .hint(Statement.of(hint))
+                .explanation(Statement.of(explanation))
+                .negatedHint(Statement.of(negatedHint))
+                .negatedExplanation(Statement.of(negatedExplanation))
                 .build();
         final Rationale passed = condition.bind("Frodo").evaluate().rationale();
         final Rationale failed = condition.bind("Sam").evaluate().rationale();
@@ -373,7 +375,7 @@ class ConditionBuilderTest {
 
         final AtomicInteger computed = new AtomicInteger();
         final Rationale rationale = ConditionBuilder.<String>of(s -> true)
-                .explanation(context -> Phrase.of("computed ").value(computed.incrementAndGet()))
+                .explanation(context -> Statement.of("computed ").value(computed.incrementAndGet()))
                 .build()
                 .bind("Frodo")
                 .evaluate()
@@ -388,12 +390,12 @@ class ConditionBuilderTest {
 
         final ConditionBuilder<Object, Object> builder = ConditionBuilder.of(s -> true);
 
-        assertThrows(NullPointerException.class, () -> builder.expected((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.hint((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.explanation((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedHint((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExplanation((Description) null));
+        assertThrows(NullPointerException.class, () -> builder.expected((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.hint((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.explanation((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedHint((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExplanation((Statement) null));
         assertThrows(NullPointerException.class, () -> builder.actual((ConditionBuilder.Message<Object, Object>) null));
     }
 
@@ -470,7 +472,7 @@ class ConditionBuilderTest {
 
         final Evaluation evaluation = ConditionBuilder.<String, Integer>observing(String::length)
                 .passesIf(length -> length == 3)
-                .negatedHint(context -> Phrase.of("Subject ").value(context.subject()).literal(" passed: ").value(context.passed()))
+                .negatedHint(context -> Statement.of("Subject ").value(context.subject()).literal(" passed: ").value(context.passed()))
                 .build()
                 .bind("baz")
                 .evaluate();
@@ -560,5 +562,47 @@ class ConditionBuilderTest {
         values.add(3);
 
         assertCaptured(Description.of(List.of(1, 2)), evaluation);
+    }
+
+    private static ConditionBuilder<List<Integer>, List<Integer>> manyInStatements(final boolean passes) {
+
+        final Statement statement = Statement.of("values = ").value(MANY);
+
+        return ConditionBuilder.of((List<Integer> list) -> passes)
+                .expected(statement)
+                .negatedExpected(statement)
+                .actual(context -> statement)
+                .hint(statement)
+                .explanation(statement);
+    }
+
+    private static void assertAllDescribedAs(final Description expected, final Rationale rationale) {
+        assertEquals(expected, rationale.expected());
+        assertEquals(expected, rationale.negatedExpected());
+        assertEquals(expected, rationale.actual());
+        assertEquals(expected, rationale.hint().orElseThrow());
+        assertEquals(expected, rationale.negatedHint().orElseThrow());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, false", "false, false", "true, true", "false, true"})
+    void givenStatementsWithManyElements_whenEvaluate_thenCapturedBasedOnResult(final boolean passes, final boolean negated) {
+
+        final Condition<List<Integer>> condition = manyInStatements(passes).build();
+        final Evaluation evaluation = (negated ? condition.negated("negated") : condition).bind(MANY).evaluate();
+        final Description captured = evaluation.isTrue() ? Description.summaryOf(MANY) : Description.of(MANY);
+
+        assertEquals(passes != negated, evaluation.isTrue());
+        assertAllDescribedAs(Phrase.of("values = ").append(captured), evaluation.rationale());
+    }
+
+    @Test
+    void givenNullSubjectAndNotNullable_whenEvaluate_thenStatementsCapturedInFull() {
+
+        final Rationale rationale = manyInStatements(true).build().bind(null).evaluate().rationale();
+        final Description expected = Phrase.of("values = ").append(Description.of(MANY));
+
+        assertEquals(expected, rationale.expected());
+        assertEquals(expected, rationale.negatedExpected());
     }
 }
