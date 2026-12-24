@@ -63,15 +63,11 @@ final class Masking {
                         rationale.expected().masked(),
                         rationale.negatedExpected().masked(),
                         actual,
-                        isFixed ? masked(rationale.hint().orElse(null)) : null,
-                        isFixed ? masked(rationale.negatedHint().orElse(null)) : null
+                        isFixed ? rationale.hint().map(Description::masked).orElse(null) : null,
+                        isFixed ? rationale.negatedHint().map(Description::masked).orElse(null) : null
                 ),
                 null
         );
-    }
-
-    private static @Nullable Description masked(final @Nullable Description description) {
-        return description == null ? null : description.masked();
     }
 
     static CompoundEvaluation mask(final CompoundEvaluation evaluation, final @Nullable Object subject) {

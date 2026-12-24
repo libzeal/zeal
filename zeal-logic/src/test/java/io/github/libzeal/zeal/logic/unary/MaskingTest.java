@@ -16,6 +16,7 @@ import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NotExpression;
 import io.github.libzeal.zeal.logic.operator.OrExpression;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import java.util.List;
 import java.util.Optional;
@@ -262,6 +263,81 @@ class MaskingTest {
         assertFalse(assertThrows(SecretEvaluationException.class, () -> masked.bind(SECRET))
                 .getMessage()
                 .contains(SECRET));
+    }
+
+    @Test
+    void givenExpressionWithThrowingName_whenMasked_thenExceptionReplaced() {
+
+        final UnaryExpression<String> terminal = Masking.mask(new ThrowingTerminal(), SECRET);
+        final UnaryExpression<String> compound = Masking.mask(new ThrowingCompound(Optional.empty()), SECRET);
+
+        assertExceptionHidden("(unnamed)", terminal::name);
+        assertExceptionHidden("(unnamed)", terminal::evaluate);
+        assertExceptionHidden("(unnamed)", compound::name);
+        assertExceptionHidden("(unnamed)", compound::evaluate);
+    }
+
+    @Test
+    void givenExpressionWithThrowingChildren_whenMasked_thenExceptionReplaced() {
+
+        final Expression compound =
+                Masking.mask(new ThrowingCompound(Optional.of(Names.of("all", SECRET))), SECRET);
+
+        assertExceptionHidden("all[(secret)]", ((CompoundExpression) compound)::children);
+        assertExceptionHidden("all[(secret)]", compound::evaluate);
+    }
+
+    private static void assertExceptionHidden(final String name, final Executable executable) {
+
+        final SecretEvaluationException exception = assertThrows(SecretEvaluationException.class, executable);
+
+        assertEquals(
+                "Evaluating '" + name + "' failed with java.lang.IllegalStateException "
+                        + "(its message is hidden because the value is secret)",
+                exception.getMessage()
+        );
+        assertNull(exception.getCause());
+    }
+
+    private static final class ThrowingTerminal implements TerminalUnaryExpression<String> {
+
+        @Override
+        public String subject() {
+            return SECRET;
+        }
+
+        @Override
+        public Description name() {
+            throw new IllegalStateException(SECRET);
+        }
+
+        @Override
+        public TerminalEvaluation evaluate() {
+            throw new IllegalStateException(SECRET);
+        }
+    }
+
+    private record ThrowingCompound(Optional<Description> named) implements CompoundUnaryExpression<String> {
+
+        @Override
+        public String subject() {
+            return SECRET;
+        }
+
+        @Override
+        public Description name() {
+            return named.orElseThrow(() -> new IllegalStateException(SECRET));
+        }
+
+        @Override
+        public List<Expression> children() {
+            throw new IllegalStateException(SECRET);
+        }
+
+        @Override
+        public CompoundEvaluation evaluate() {
+            throw new IllegalStateException(SECRET);
+        }
     }
 
     @Test

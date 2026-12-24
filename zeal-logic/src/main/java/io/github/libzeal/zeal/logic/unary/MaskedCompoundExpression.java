@@ -21,15 +21,25 @@ record MaskedCompoundExpression<S>(
 
     @Override
     public Description name() {
-        return delegate.name().masked();
+        try {
+            return delegate.name().masked();
+        }
+        catch (final Throwable thrown) {
+            throw Masking.replace(thrown, Expression.DEFAULT_NAME);
+        }
     }
 
     @Override
     public List<Expression> children() {
-        return delegate.children()
-                .stream()
-                .<Expression>map(child -> Masking.mask(child, subject))
-                .toList();
+        try {
+            return delegate.children()
+                    .stream()
+                    .<Expression>map(child -> Masking.mask(child, subject))
+                    .toList();
+        }
+        catch (final Throwable thrown) {
+            throw Masking.replace(thrown, name());
+        }
     }
 
     @Override
