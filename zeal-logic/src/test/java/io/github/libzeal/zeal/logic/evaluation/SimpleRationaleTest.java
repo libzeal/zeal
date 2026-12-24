@@ -36,7 +36,7 @@ class SimpleRationaleTest {
         assertEquals(expected, rationale.expected().text());
         assertEquals(actual, rationale.actual().text());
         assertTrue(rationale.hint().isPresent());
-        assertEquals(hint, rationale.hint().get());
+        assertEquals(hint, rationale.hint().get().text());
     }
 
     @Test
@@ -246,9 +246,9 @@ class SimpleRationaleTest {
 
         assertEquals("foo", rationale.expected().text());
         assertEquals("bar", rationale.actual().text());
-        assertEquals("baz", rationale.hint().orElseThrow());
+        assertEquals("baz", rationale.hint().orElseThrow().text());
         assertEquals("notFoo", rationale.negatedExpected().text());
-        assertEquals("notBaz", rationale.negatedHint().orElseThrow());
+        assertEquals("notBaz", rationale.negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -257,7 +257,7 @@ class SimpleRationaleTest {
         final Rationale rationale = rationale("foo", null, "bar", null, "notBaz");
 
         assertTrue(rationale.hint().isEmpty());
-        assertEquals("notBaz", rationale.negatedHint().orElseThrow());
+        assertEquals("notBaz", rationale.negatedHint().orElseThrow().text());
     }
 
     @Test

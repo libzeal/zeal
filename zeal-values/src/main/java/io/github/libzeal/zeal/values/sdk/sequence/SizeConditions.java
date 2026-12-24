@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Names;
@@ -32,20 +33,21 @@ public final class SizeConditions {
      * @return A condition that checks if a value is empty.
      */
     public static <S> Condition<S> isEmpty(final ToIntFunction<? super S> size) {
-        return size(size, Names.of("isEmpty"), "= 0", observed -> observed == 0);
+        return size(size, Names.of("isEmpty"), "= ", 0, observed -> observed == 0);
     }
 
     private static <S> Condition<S> size(
             final ToIntFunction<? super S> size,
             final String name,
-            final String expected,
+            final String comparison,
+            final int expected,
             final IntPredicate test
     ) {
         return ConditionBuilder.observing((S s) -> size.applyAsInt(s))
                 .passesIf(test::test)
                 .name(name)
-                .expected(SIZE + expected)
-                .actual(context -> SIZE + "= " + context.observed())
+                .expected(Phrase.of(SIZE + comparison).value(expected))
+                .actual(context -> Phrase.of(SIZE + "= ").value(context.observed()))
                 .build();
     }
 
@@ -60,7 +62,7 @@ public final class SizeConditions {
      * @return A condition that checks if a value is not empty.
      */
     public static <S> Condition<S> isNotEmpty(final ToIntFunction<? super S> size) {
-        return size(size, Names.of("isNotEmpty"), "> 0", observed -> observed > 0);
+        return size(size, Names.of("isNotEmpty"), "> ", 0, observed -> observed > 0);
     }
 
     /**
@@ -76,7 +78,7 @@ public final class SizeConditions {
      * @return A condition that checks if a value has the supplied size.
      */
     public static <S> Condition<S> hasSizeOf(final int expected, final ToIntFunction<? super S> size) {
-        return size(size, Names.of("hasSizeOf", expected), "= " + expected, observed -> observed == expected);
+        return size(size, Names.of("hasSizeOf", expected), "= ", expected, observed -> observed == expected);
     }
 
     /**
@@ -94,7 +96,7 @@ public final class SizeConditions {
      * size.
      */
     public static <S> Condition<S> doesNotHaveSizeOf(final int expected, final ToIntFunction<? super S> size) {
-        return size(size, Names.of("doesNotHaveSizeOf", expected), "!= " + expected, observed -> observed != expected);
+        return size(size, Names.of("doesNotHaveSizeOf", expected), "!= ", expected, observed -> observed != expected);
     }
 
     /**
@@ -112,7 +114,7 @@ public final class SizeConditions {
      * size.
      */
     public static <S> Condition<S> isShorterThan(final int expected, final ToIntFunction<? super S> size) {
-        return size(size, Names.of("isShorterThan", expected), "< " + expected, observed -> observed < expected);
+        return size(size, Names.of("isShorterThan", expected), "< ", expected, observed -> observed < expected);
     }
 
     /**
@@ -130,7 +132,7 @@ public final class SizeConditions {
      * the supplied size.
      */
     public static <S> Condition<S> isShorterThanOrEqualTo(final int expected, final ToIntFunction<? super S> size) {
-        return size(size, Names.of("isShorterThanOrEqualTo", expected), "<= " + expected, observed -> observed <= expected);
+        return size(size, Names.of("isShorterThanOrEqualTo", expected), "<= ", expected, observed -> observed <= expected);
     }
 
     /**
@@ -148,7 +150,7 @@ public final class SizeConditions {
      * size.
      */
     public static <S> Condition<S> isLongerThan(final int expected, final ToIntFunction<? super S> size) {
-        return size(size, Names.of("isLongerThan", expected), "> " + expected, observed -> observed > expected);
+        return size(size, Names.of("isLongerThan", expected), "> ", expected, observed -> observed > expected);
     }
 
     /**
@@ -166,6 +168,6 @@ public final class SizeConditions {
      * the supplied size.
      */
     public static <S> Condition<S> isLongerThanOrEqualTo(final int expected, final ToIntFunction<? super S> size) {
-        return size(size, Names.of("isLongerThanOrEqualTo", expected), ">= " + expected, observed -> observed >= expected);
+        return size(size, Names.of("isLongerThanOrEqualTo", expected), ">= ", expected, observed -> observed >= expected);
     }
 }

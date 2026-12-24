@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -24,7 +25,7 @@ class ObservableUnaryExpressionTest {
     private static final Function<Context<Object, Object>, Comparison> VALUES =
             context -> new Comparison(EXPECTED, Text.of("bar"));
     private static final Hints<Object, Object> HINTS = new Hints<>(
-            context -> "hint", context -> "explanation", null, null
+            context -> Phrase.of("hint"), context -> Phrase.of("explanation"), null, null
     );
 
     private static final Observation<Object, Object> OBSERVATION = new Observation<>(false, Function.identity(), o -> true);
@@ -116,7 +117,7 @@ class ObservableUnaryExpressionTest {
         assertTrue(evaluation.isTrue());
         assertEquals(NAME, evaluation.name());
         assertRationaleIsCorrect(evaluation.rationale());
-        assertEquals("explanation", evaluation.rationale().hint().orElse(null));
+        assertEquals("explanation", evaluation.rationale().hint().map(Description::text).orElse(null));
     }
 
     @Test
@@ -126,7 +127,7 @@ class ObservableUnaryExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertRationaleIsCorrect(evaluation.rationale());
-        assertEquals("hint", evaluation.rationale().hint().orElse(null));
+        assertEquals("hint", evaluation.rationale().hint().map(Description::text).orElse(null));
     }
 
     private static void assertRationaleIsCorrect(final Rationale rationale) {
@@ -148,7 +149,7 @@ class ObservableUnaryExpressionTest {
                                 Text.of("length = 3"),
                                 Text.of("length = " + context.observed() + ", subject = " + context.subject())
                         ),
-                        new Hints<>(null, context -> "passed: " + context.passed(), null, null)
+                        new Hints<>(null, context -> Phrase.of("passed: ").value(context.passed()), null, null)
                 ),
                 false
         );
@@ -157,7 +158,7 @@ class ObservableUnaryExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals("length = 3, subject = abc", evaluation.rationale().actual().text());
-        assertEquals("passed: true", evaluation.rationale().hint().orElse(null));
+        assertEquals("passed: true", evaluation.rationale().hint().map(Description::text).orElse(null));
     }
 
     @Test
@@ -179,7 +180,7 @@ class ObservableUnaryExpressionTest {
                         Text.of("3"),
                         null,
                         context -> new Comparison(Text.of("3"), Text.of(String.valueOf(context.observed()))),
-                        new Hints<>(null, context -> String.valueOf(context.observed()), null, null)
+                        new Hints<>(null, context -> Phrase.ofValue(context.observed()), null, null)
                 ),
                 false
         );
@@ -251,7 +252,7 @@ class ObservableUnaryExpressionTest {
         assertEquals("foo", evaluation.rationale().negatedExpected().text());
         assertEquals("bar", evaluation.rationale().actual().text());
         assertFalse(evaluation.rationale().hint().isPresent());
-        assertEquals("explanation", evaluation.rationale().negatedHint().orElse(null));
+        assertEquals("explanation", evaluation.rationale().negatedHint().map(Description::text).orElse(null));
     }
 
     @Test
@@ -264,11 +265,11 @@ class ObservableUnaryExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals("foo", evaluation.rationale().expected().text());
-        assertEquals("explanation", evaluation.rationale().hint().orElse(null));
+        assertEquals("explanation", evaluation.rationale().hint().map(Description::text).orElse(null));
     }
 
     private static final Hints<Object, Object> ALL_HINTS = new Hints<>(
-            context -> "hint", context -> "explanation", context -> "negatedHint", context -> "negatedExplanation"
+            context -> Phrase.of("hint"), context -> Phrase.of("explanation"), context -> Phrase.of("negatedHint"), context -> Phrase.of("negatedExplanation")
     );
 
     @Test
@@ -276,8 +277,8 @@ class ObservableUnaryExpressionTest {
 
         final Context<Object, Object> context = new Context<>("foo", "foo", false);
 
-        assertEquals("hint", ALL_HINTS.forOutcome(context));
-        assertEquals("negatedExplanation", ALL_HINTS.negatedForOutcome(context));
+        assertEquals(Phrase.of("hint"), ALL_HINTS.forOutcome(context));
+        assertEquals(Phrase.of("negatedExplanation"), ALL_HINTS.negatedForOutcome(context));
     }
 
     @Test
@@ -285,8 +286,8 @@ class ObservableUnaryExpressionTest {
 
         final Context<Object, Object> context = new Context<>("foo", "foo", true);
 
-        assertEquals("explanation", ALL_HINTS.forOutcome(context));
-        assertEquals("negatedHint", ALL_HINTS.negatedForOutcome(context));
+        assertEquals(Phrase.of("explanation"), ALL_HINTS.forOutcome(context));
+        assertEquals(Phrase.of("negatedHint"), ALL_HINTS.negatedForOutcome(context));
     }
 
     @Test
@@ -305,10 +306,10 @@ class ObservableUnaryExpressionTest {
         final Context<Object, Object> failed = new Context<>("foo", "foo", false);
         final Context<Object, Object> passed = new Context<>("foo", "foo", true);
 
-        assertEquals("negatedHint", negated.forOutcome(failed));
-        assertEquals("negatedExplanation", negated.forOutcome(passed));
-        assertEquals("explanation", negated.negatedForOutcome(failed));
-        assertEquals("hint", negated.negatedForOutcome(passed));
+        assertEquals(Phrase.of("negatedHint"), negated.forOutcome(failed));
+        assertEquals(Phrase.of("negatedExplanation"), negated.forOutcome(passed));
+        assertEquals(Phrase.of("explanation"), negated.negatedForOutcome(failed));
+        assertEquals(Phrase.of("hint"), negated.negatedForOutcome(passed));
     }
 
     @Test

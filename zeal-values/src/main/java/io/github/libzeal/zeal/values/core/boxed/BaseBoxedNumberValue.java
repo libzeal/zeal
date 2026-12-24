@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Names;
@@ -54,7 +55,7 @@ abstract class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberV
 
         return expression(n -> test.test(n, value))
                 .name(name)
-                .expected(operator + " " + value)
+                .expected(Phrase.of(operator + " ").value(value))
                 .build();
     }
 

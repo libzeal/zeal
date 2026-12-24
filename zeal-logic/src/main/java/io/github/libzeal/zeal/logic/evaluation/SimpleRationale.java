@@ -22,9 +22,9 @@ public final class SimpleRationale implements Rationale {
     private static final SimpleRationale EMPTY = new SimpleRationale("", "");
     private final Description expected;
     private final Description actual;
-    private final @Nullable String hint;
+    private final @Nullable Description hint;
     private final @Nullable Description negatedExpected;
-    private final @Nullable String negatedHint;
+    private final @Nullable Description negatedHint;
 
     /**
      * Creates an empty rationale, where the expected value, actual value, and
@@ -76,8 +76,8 @@ public final class SimpleRationale implements Rationale {
             final Description expected,
             final @Nullable Description negatedExpected,
             final Description actual,
-            final @Nullable String hint,
-            final @Nullable String negatedHint
+            final @Nullable Description hint,
+            final @Nullable Description negatedHint
     ) {
         this.expected = requireNonNull(expected);
         this.actual = requireNonNull(actual);
@@ -97,7 +97,7 @@ public final class SimpleRationale implements Rationale {
     }
 
     @Override
-    public Optional<String> hint() {
+    public Optional<Description> hint() {
         return Optional.ofNullable(hint);
     }
 
@@ -107,7 +107,7 @@ public final class SimpleRationale implements Rationale {
     }
 
     @Override
-    public Optional<String> negatedHint() {
+    public Optional<Description> negatedHint() {
         return negatedHint == null ? Rationale.super.negatedHint() : Optional.of(negatedHint);
     }
 

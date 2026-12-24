@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
@@ -10,7 +11,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -87,20 +87,20 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
                 .passesIf(Optional::isEmpty)
                 .name(Names.of(method))
                 .expected(order)
-                .actual(context -> context.passed() ? order : "not " + order)
+                .actual(context -> Phrase.of(context.passed() ? order : "not " + order))
                 .hint(context -> context.observed()
                         .map(pair -> pair.describe(comparison))
-                        .orElse("")
+                        .orElseGet(() -> Phrase.of(""))
                 )
                 .explanation("All elements are in " + order + " order")
                 .build();
     }
 
-    final V minimumIs(final String expected, final Predicate<? super T> matches) {
+    final V minimumIs(final Object expected, final Predicate<? super T> matches) {
         return append(minIsCondition(expected, matches));
     }
 
-    private Condition<A> minIsCondition(final String expected, final Predicate<? super T> matches) {
+    private Condition<A> minIsCondition(final Object expected, final Predicate<? super T> matches) {
         return extremeCondition("minIs", "min", "minimum", expected, matches, this::min);
     }
 
@@ -108,11 +108,11 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         return smallest(array, order);
     }
 
-    final V maximumIs(final String expected, final Predicate<? super T> matches) {
+    final V maximumIs(final Object expected, final Predicate<? super T> matches) {
         return append(maxIsCondition(expected, matches));
     }
 
-    private Condition<A> maxIsCondition(final String expected, final Predicate<? super T> matches) {
+    private Condition<A> maxIsCondition(final Object expected, final Predicate<? super T> matches) {
         return extremeCondition("maxIs", "max", "maximum", expected, matches, this::max);
     }
 
@@ -120,23 +120,23 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
             final String method,
             final String label,
             final String extreme,
-            final String expected,
+            final Object expected,
             final Predicate<? super T> matches,
             final Function<A, Optional<T>> find
     ) {
         return observing(find)
                 .passesIf(found -> found.filter(matches).isPresent())
                 .name(Names.of(method, expected))
-                .expected(label + " = " + expected)
+                .expected(Phrase.of(label + " = ").value(expected))
                 .actual(context -> context.observed()
-                        .map(found -> label + " = " + inline(found))
-                        .orElse("empty")
+                        .map(found -> Phrase.of(label + " = ").value(found))
+                        .orElseGet(() -> Phrase.of("empty"))
                 )
                 .hint(context -> context.observed().isPresent() ?
-                        "The " + extreme + " element is not " + expected :
-                        "An empty array has no " + extreme + " element"
+                        Phrase.of("The " + extreme + " element is not ").value(expected) :
+                        Phrase.of("An empty array has no " + extreme + " element")
                 )
-                .explanation("The " + extreme + " element is " + expected)
+                .explanation(Phrase.of("The " + extreme + " element is ").value(expected))
                 .build();
     }
 
@@ -204,9 +204,15 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     private record OutOfOrder<T>(int index, T current, T next) {
 
-        String describe(final String comparison) {
-            return "Element " + inline(current) + " at index " + index + " is " + comparison + " than element " +
-                    inline(next) + " at index " + (index + 1);
+        Phrase describe(final String comparison) {
+            return Phrase.of("Element ")
+                    .value(current)
+                    .literal(" at index ")
+                    .value(index)
+                    .literal(" is " + comparison + " than element ")
+                    .value(next)
+                    .literal(" at index ")
+                    .value(index + 1);
         }
     }
 }

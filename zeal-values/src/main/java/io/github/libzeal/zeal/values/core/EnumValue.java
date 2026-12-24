@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
@@ -139,7 +140,7 @@ public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
         return observing(Enum::name)
                 .passesIf(n -> n.equalsIgnoreCase(name))
                 .name(Names.of("caseInsensitiveNameIs", name))
-                .expected("caseInsensitive[" + name + "]")
+                .expected(Phrase.of("caseInsensitive[").value(name).literal("]"))
                 .build();
     }
 }

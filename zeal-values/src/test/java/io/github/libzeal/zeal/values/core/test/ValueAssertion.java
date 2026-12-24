@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core.test;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Assertions;
 
@@ -38,6 +39,6 @@ public class ValueAssertion<T> {
     }
 
     public void assertHintIs(final String hint) {
-        Assertions.assertEquals(hint, eval.rationale().hint().orElse(null));
+        Assertions.assertEquals(hint, eval.rationale().hint().map(Description::text).orElse(null));
     }
 }

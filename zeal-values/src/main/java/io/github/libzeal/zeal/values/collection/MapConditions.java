@@ -1,28 +1,16 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Names;
-import io.github.libzeal.zeal.logic.unary.Observed;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.values.sdk.sequence.Occurrences;
 import org.jspecify.annotations.Nullable;
 
 import java.util.AbstractMap.SimpleImmutableEntry;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-import static io.github.libzeal.zeal.logic.describe.Inline.inlineElements;
-import static io.github.libzeal.zeal.logic.describe.Inline.inlineEntry;
-import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 
 final class MapConditions {
 
@@ -110,7 +98,7 @@ final class MapConditions {
                 .name(includes)
                 .expected(includes)
                 .negatedExpected(excludes)
-                .actual(context -> context.passed() ? includes : excludes)
+                .actual(context -> Phrase.of(context.passed() ? includes : excludes))
                 .build();
     }
 
@@ -152,8 +140,8 @@ final class MapConditions {
                 .name(name)
                 .expected(allFound)
                 .negatedExpected(someNotFound)
-                .actual(context -> context.passed() ? allFound : someNotFound)
-                .hint(context -> notFound + inlineElements(context.observed()))
+                .actual(context -> Phrase.of(context.passed() ? allFound : someNotFound))
+                .hint(context -> Phrase.of(notFound).value(context.observed()))
                 .explanation(allFound)
                 .build();
     }
@@ -179,9 +167,9 @@ final class MapConditions {
                 .name(name)
                 .expected(someFound)
                 .negatedExpected(noneFound)
-                .actual(context -> context.passed() ? someFound : noneFound)
+                .actual(context -> Phrase.of(context.passed() ? someFound : noneFound))
                 .hint(noneFound)
-                .explanation(context -> found + inlineElements(context.observed()))
+                .explanation(context -> Phrase.of(found).value(context.observed()))
                 .build();
     }
 
@@ -232,7 +220,7 @@ final class MapConditions {
             final V value
     ) {
 
-        final String entry = inlineEntry(key, value);
+        final Phrase entry = entry(key, value);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.matches(value))
@@ -240,7 +228,7 @@ final class MapConditions {
                 .expected(entry)
                 .actual(context -> lookupDisplay(key, context.observed()))
                 .hint(context -> lookupHint(key, context.observed()))
-                .explanation("Subject includes " + entry)
+                .explanation(Phrase.of("Subject includes ").append(entry))
                 .build();
     }
 
@@ -258,8 +246,10 @@ final class MapConditions {
 
         Objects.requireNonNull(predicate);
 
-        final String satisfied = "value for key " + quote(key) + " satisfies " + CONDITION;
-        final String unsatisfied = "value for key " + quote(key) + " does not satisfy " + CONDITION;
+        final Phrase satisfied = Phrase.of("value for key '").value(key).literal("' satisfies " + CONDITION);
+        final Phrase unsatisfied = Phrase.of("value for key '")
+                .value(key)
+                .literal("' does not satisfy " + CONDITION);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.ifPresentOrElseGet(predicate::test, () -> false))
@@ -274,19 +264,33 @@ final class MapConditions {
                 .build();
     }
 
-    private static <V extends @Nullable Object> String lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
-        return observed.ifPresentOrElseGet(v -> inlineEntry(key, v), () -> missingKey(key));
+    private static <V extends @Nullable Object> Phrase lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
+        return observed.ifPresentOrElseGet(v -> entry(key, v), () -> missingKey(key));
     }
 
-    private static <V extends @Nullable Object> String lookupHint(final @Nullable Object key, final Observed<V> observed) {
+    private static <V extends @Nullable Object> Phrase lookupHint(final @Nullable Object key, final Observed<V> observed) {
         return observed.ifPresentOrElseGet(
-                v -> "Key " + quote(key) + " maps to " + quote(v),
-                () -> "Key " + quote(key) + " not found in subject"
+                v -> Phrase.of("Key '").value(key).literal("' maps to '").value(v).literal("'"),
+                () -> Phrase.of("Key '").value(key).literal("' not found in subject")
         );
     }
 
-    private static String missingKey(final @Nullable Object key) {
-        return "no entry for key " + quote(key);
+    private static Phrase missingKey(final @Nullable Object key) {
+        return Phrase.of("no entry for key '").value(key).literal("'");
+    }
+
+    /**
+     * Describes an entry of a map, such as {@code entry[Frodo=Sam]}.
+     *
+     * @param key
+     *         The key of the entry.
+     * @param value
+     *         The value of the entry.
+     *
+     * @return The description of the entry.
+     */
+    private static Phrase entry(final @Nullable Object key, final @Nullable Object value) {
+        return Phrase.of("entry[").value(key).literal("=").value(value).literal("]");
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> hasKeysExactly(
@@ -302,15 +306,20 @@ final class MapConditions {
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
                 .name(Names.of("hasKeysExactly"))
-                .expected("keys = " + inlineElements(distinct))
-                .actual(context -> "keys = " + inlineElements(context.observed().actual()))
-                .hint(context -> "Desired keys not found: " + inlineElements(context.observed().notFound())
-                        + ", unexpected keys: " + inlineElements(context.observed().unexpected()))
+                .expected(Phrase.of("keys = ").value(distinct))
+                .actual(context -> Phrase.of("keys = ").value(context.observed().actual()))
+                .hint(context -> Phrase.of("Desired keys not found: ")
+                        .value(context.observed().notFound())
+                        .literal(", unexpected keys: ")
+                        .value(context.observed().unexpected()))
                 .explanation("Subject has exactly the desired keys")
                 .build();
     }
 
-    private record KeyDifference(List<?> actual, List<?> notFound, List<?> unexpected, boolean sizeMatches) {
+    private record KeyDifference(
+            List<?> actual, List<?> notFound, List<?> unexpected,
+            boolean sizeMatches
+    ) {
 
         static <K extends @Nullable Object> KeyDifference of(final Map<K, ?> map, final Collection<? extends K> desired) {
 
@@ -362,12 +371,12 @@ final class MapConditions {
                 .passesIf(Observed::isMissing)
                 .name(Names.of("all" + capitalize(noun.plural()) + "Satisfy"))
                 .expected(expected)
-                .actual(context -> context.passed() ?
+                .actual(context -> Phrase.of(context.passed() ?
                         expected :
                         "At least one " + noun.singular() + " does not satisfy " + CONDITION
-                )
-                .hint(context -> "The first " + noun.singular() + " that does not satisfy " + CONDITION + ": "
-                        + display(context.observed().orElse(null)))
+                ))
+                .hint(context -> Phrase.of("The first " + noun.singular() + " that does not satisfy " + CONDITION + ": ")
+                        .append(display(context.observed().orElse(null))))
                 .explanation(expected)
                 .build();
     }
@@ -389,9 +398,9 @@ final class MapConditions {
                 .name(Names.of("any" + capitalize(noun.singular()) + "Satisfies"))
                 .expected(someSatisfy)
                 .negatedExpected(noneSatisfy)
-                .actual(context -> context.passed() ? someSatisfy : noneSatisfy)
+                .actual(context -> Phrase.of(context.passed() ? someSatisfy : noneSatisfy))
                 .hint(noneSatisfy)
-                .explanation(context -> firstSatisfying + display(context.observed().orElse(null)))
+                .explanation(context -> Phrase.of(firstSatisfying).append(display(context.observed().orElse(null))))
                 .build();
     }
 
@@ -404,13 +413,13 @@ final class MapConditions {
                 .negated(Names.of("no" + capitalize(noun.singular()) + "Satisfies"));
     }
 
-    private static String display(final @Nullable Object element) {
+    private static Phrase display(final @Nullable Object element) {
 
         if (element instanceof final Map.Entry<?, ?> entry) {
-            return inlineEntry(entry.getKey(), entry.getValue());
+            return entry(entry.getKey(), entry.getValue());
         }
 
-        return inline(element);
+        return Phrase.ofValue(element);
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Collection<Map.Entry<K, V>> entriesOf(final Map<K, V> map) {

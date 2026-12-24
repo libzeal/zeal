@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Names;
@@ -8,8 +10,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 
 /**
  * A set of common conditions for ordered sequences. These condition are used by
@@ -50,9 +50,9 @@ public final class OrderedSequenceConditions {
                 .expectedValue(index)
                 .actualValue(context -> context.observed() == -1 ? NOT_FOUND : context.observed())
                 .hint(context -> context.observed() == -1 ?
-                        "Desired element not found in subject" :
-                        "Desired element last found at index " + context.observed())
-                .explanation("Desired element last found at index " + index)
+                        Phrase.of("Desired element not found in subject") :
+                        Phrase.of("Desired element last found at index ").value(context.observed()))
+                .explanation(Phrase.of("Desired element last found at index ").value(index))
                 .build();
     }
 
@@ -106,10 +106,12 @@ public final class OrderedSequenceConditions {
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(outOfBounds))
                 .hint(context -> context.observed().isPresent() ?
-                        "Index " + index + " is within bounds, but the desired element was not found there" :
-                        outOfBounds
+                        Phrase.of("Index ")
+                                .value(index)
+                                .literal(" is within bounds, but the desired element was not found there") :
+                        Phrase.of(outOfBounds)
                 )
-                .explanation("Desired element found at index " + index)
+                .explanation(Phrase.of("Desired element found at index ").value(index))
                 .build();
     }
 
@@ -222,18 +224,20 @@ public final class OrderedSequenceConditions {
             final Function<S, Observed<T>> find
     ) {
 
-        final String isDesired = "The " + position + " element is " + inline(desired);
-        final String notDesired = "Subject has at least one element, but the " + position + " element is not "
-                + inline(desired);
+        final Description expected = Description.of(desired);
         final String empty = "Subject is empty";
 
         return ConditionBuilder.observing(find)
                 .passesIf(found -> found.matches(desired))
                 .name(Names.of(method, desired))
-                .expectedValue(desired)
+                .expected(expected)
                 .actualValue(context -> context.observed().orElse(empty))
-                .hint(context -> context.observed().isPresent() ? notDesired : empty)
-                .explanation(isDesired)
+                .hint(context -> context.observed().isPresent() ?
+                        Phrase.of("Subject has at least one element, but the " + position + " element is not ")
+                                .append(expected) :
+                        Phrase.of(empty)
+                )
+                .explanation(context -> Phrase.of("The " + position + " element is ").append(expected))
                 .build();
     }
 
@@ -254,17 +258,14 @@ public final class OrderedSequenceConditions {
      * desired element.
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
-
-        final String excluded = "Subject does not include " + quote(desired);
-
         return ConditionBuilder.observing((S s) -> ops.indexOf(s, desired))
                 .passesIf(index -> index > -1)
                 .name(Names.of("includes", desired))
                 .expected(Names.of("includes", desired))
                 .negatedExpected(Names.of("excludes", desired))
-                .actual(context -> Names.of(context.passed() ? "includes" : "excludes", desired))
-                .hint(excluded)
-                .explanation(context -> quote(desired) + " found at index " + context.observed())
+                .actual(context -> Phrase.of(Names.of(context.passed() ? "includes" : "excludes", desired)))
+                .hint(context -> Phrase.of("Subject does not include '").value(desired).literal("'"))
+                .explanation(context -> Phrase.of("'").value(desired).literal("' found at index ").value(context.observed()))
                 .build();
     }
 

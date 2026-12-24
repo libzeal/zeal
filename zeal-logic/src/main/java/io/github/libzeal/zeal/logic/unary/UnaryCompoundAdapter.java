@@ -4,7 +4,6 @@ import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Context;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
@@ -46,13 +45,7 @@ record UnaryCompoundAdapter<T>(
         return new CompoundEvaluation(
                 evaluation.isTrue(),
                 evaluation.name(),
-                new SimpleRationale(
-                        rationale.expected(),
-                        rationale.negatedExpected(),
-                        rationale.actual(),
-                        hints.forOutcome(context),
-                        hints.negatedForOutcome(context)
-                ),
+                hints.rationale(rationale.expected(), rationale.negatedExpected(), rationale.actual(), context),
                 evaluation.duration(),
                 evaluation.directCause(),
                 evaluation.children()

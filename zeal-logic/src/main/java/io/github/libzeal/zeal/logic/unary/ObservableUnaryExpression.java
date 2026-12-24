@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Inline;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
@@ -260,13 +259,7 @@ public record ObservableUnaryExpression<S, O>(
 
             final Comparison comparison = values.apply(context);
 
-            return new SimpleRationale(
-                    comparison.expected(),
-                    negatedExpected,
-                    comparison.actual(),
-                    hints.forOutcome(context),
-                    hints.negatedForOutcome(context)
-            );
+            return hints.rationale(comparison.expected(), negatedExpected, comparison.actual(), context);
         }
 
         private Rationale unobserved() {
@@ -332,9 +325,9 @@ public record ObservableUnaryExpression<S, O>(
     }
 
     /**
-     * Text, such as a hint, that is computed from the context of an evaluation,
-     * which contains the subject, the observed value, and whether the check
-     * passed.
+     * A description, such as a hint, that is computed from the context of an
+     * evaluation, which contains the subject, the observed value, and whether
+     * the check passed. It is commonly a {@link Description.Phrase}.
      *
      * @param <S>
      *         The type of the subject.
@@ -352,14 +345,14 @@ public record ObservableUnaryExpression<S, O>(
          *
          * @return The computed message.
          */
-        String compute(Context<S, O> context);
+        Description compute(Context<S, O> context);
     }
 
     /**
      * A value, such as the actual value of a rationale, that is computed from
-     * the context of an evaluation. Unlike a {@link Message}, which computes
-     * text that is shown as is, a value is described automatically using
-     * {@link Inline}.
+     * the context of an evaluation. Unlike a {@link Message}, which computes a
+     * description, a value is described automatically using
+     * {@link Description#of(Object)}.
      *
      * @param <S>
      *         The type of the subject.
@@ -386,9 +379,9 @@ public record ObservableUnaryExpression<S, O>(
      * <h2>Checks, negations, and outcomes</h2>
      * An expression performs a <em>check</em> on its subject, such as whether a
      * list includes all the desired elements. The expression can also be
-     * <em>negated</em> (see {@link ObservableUnaryExpression#negated(String)}),
-     * in
-     * which case it is true when the check fails. For example, the negation of
+     * <em>negated</em> (see
+     * {@link ObservableUnaryExpression#negated(String)}), in which case it is
+     * true when the check fails. For example, the negation of
      * {@code includesAll[a, b]} is {@code excludesAny[a, b]}: the list is
      * missing at least one desired element exactly when it does not include all
      * of them.
@@ -507,7 +500,7 @@ public record ObservableUnaryExpression<S, O>(
          * @return The computed hint, or {@code null} if no hint is set for the
          * outcome.
          */
-        public @Nullable String forOutcome(final Context<S, O> context) {
+        public @Nullable Description forOutcome(final Context<S, O> context) {
             return compute(context.passed() ? explanation : hint, context);
         }
 
@@ -523,8 +516,45 @@ public record ObservableUnaryExpression<S, O>(
          * @return The computed hint, or {@code null} if no hint is set for the
          * outcome.
          */
-        public @Nullable String negatedForOutcome(final Context<S, O> context) {
+        public @Nullable Description negatedForOutcome(final Context<S, O> context) {
             return compute(context.passed() ? negatedHint : negatedExplanation, context);
+        }
+
+        /**
+         * Creates the rationale for the outcome in the supplied context, with
+         * the hints computed from that context.
+         *
+         * @param expected
+         *         The expected value.
+         * @param negatedExpected
+         *         The expected value of the negation, or {@code null} if it is
+         *         not set.
+         * @param actual
+         *         The actual value.
+         * @param context
+         *         The context of the evaluation.
+         *
+         * @return The rationale.
+         */
+        Rationale rationale(
+                final Description expected,
+                final @Nullable Description negatedExpected,
+                final Description actual,
+                final Context<S, O> context
+        ) {
+
+            // The hint and its negated counterpart are commonly the same
+            // message, which is then only computed once
+            final Description forOutcome = forOutcome(context);
+            final boolean isShared = context.passed() ? explanation == negatedHint : hint == negatedExplanation;
+
+            return new SimpleRationale(
+                    expected,
+                    negatedExpected,
+                    actual,
+                    forOutcome,
+                    isShared ? forOutcome : negatedForOutcome(context)
+            );
         }
 
         /**
@@ -537,7 +567,7 @@ public record ObservableUnaryExpression<S, O>(
             return new Hints<>(negatedHint, negatedExplanation, hint, explanation);
         }
 
-        private static <S, O> @Nullable String compute(
+        private static <S, O> @Nullable Description compute(
                 final @Nullable Message<S, O> message,
                 final Context<S, O> context
         ) {

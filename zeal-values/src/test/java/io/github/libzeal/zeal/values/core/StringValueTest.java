@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -888,7 +889,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
         );
         assertEquals(
             "Subject is not equal to expected, ignoring case (first difference at index 10)",
-            rationale.hint().orElse(null)
+            rationale.hint().map(Description::text).orElse(null)
         );
     }
 

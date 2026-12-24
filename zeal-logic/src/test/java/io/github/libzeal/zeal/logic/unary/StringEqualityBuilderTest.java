@@ -292,6 +292,6 @@ class StringEqualityBuilderTest {
     }
 
     private static void assertHint(final String hint, final Evaluation evaluation) {
-        assertEquals(hint, evaluation.rationale().hint().orElse(null));
+        assertEquals(hint, evaluation.rationale().hint().map(Description::text).orElse(null));
     }
 }

@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
@@ -26,8 +26,10 @@ import static java.util.Objects.requireNonNull;
  *     described by the builder (see {@link Description#of(Object)}).
  *     </li>
  * </ul>
- * Text that depends on the evaluation, such as a hint that lists the missing
- * elements of a collection, is supplied as a {@link Message}, while a value
+ * Text that contains values, such as a hint that lists the missing elements of a
+ * collection, is supplied as a {@link Phrase}, which keeps the values as values
+ * so that they can be laid out and shortened by the formatter. If the text
+ * depends on the evaluation, it is supplied as a {@link Message}, while a value
  * that depends on the evaluation is supplied as a {@link Value}.
  * <p>
  * Each hint applies to a single outcome, so a hint never needs to check
@@ -54,7 +56,7 @@ import static java.util.Objects.requireNonNull;
  */
 public final class ConditionBuilder<S, O> {
 
-    private static final Description NOT_SET = Text.of("<not set>");
+    private static final Description NOT_SET = Phrase.of("<not set>");
 
     private final Function<? super S, ? extends O> observe;
     private final Predicate<? super O> condition;
@@ -62,7 +64,7 @@ public final class ConditionBuilder<S, O> {
     private String name = Expression.DEFAULT_NAME;
     private Description expected = NOT_SET;
     private @Nullable Description negatedExpected = null;
-    private Function<Context<S, O>, Description> actual = context -> Description.of(context.observed());
+    private Message<S, O> actual = context -> Description.of(context.observed());
     private @Nullable Message<S, O> hint = null;
     private @Nullable Message<S, O> explanation = null;
     private @Nullable Message<S, O> negatedHint = null;
@@ -154,7 +156,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expected(final String expected) {
 
-        this.expected = Text.of(requireNonNull(expected));
+        this.expected = Phrase.of(requireNonNull(expected));
 
         return this;
     }
@@ -208,7 +210,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> negatedExpected(final String negatedExpected) {
 
-        this.negatedExpected = Text.of(requireNonNull(negatedExpected));
+        this.negatedExpected = Phrase.of(requireNonNull(negatedExpected));
 
         return this;
     }
@@ -246,7 +248,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> actual(final String actual) {
 
-        final Description description = Text.of(requireNonNull(actual));
+        final Description description = Phrase.of(requireNonNull(actual));
 
         this.actual = context -> description;
 
@@ -254,11 +256,12 @@ public final class ConditionBuilder<S, O> {
     }
 
     /**
-     * Sets the actual value as text computed from the evaluation, such as
-     * {@code "sum = 5"}.
+     * Sets the actual value as a description computed from the evaluation, such
+     * as a {@link Phrase} like {@code "sum = 5"}, where {@code 5} is a value.
      *
      * @param actual
-     *         The message that computes the actual text.
+     *         The message that computes the description of the actual value. It
+     *         must not return {@code null}.
      *
      * @return The builder (fluent interface).
      *
@@ -267,31 +270,9 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> actual(final Message<S, O> actual) {
 
-        this.actual = describing(actual);
-
-        return this;
-    }
-
-
-    /**
-     * Sets the actual value as a description computed from the evaluation, such
-     * as a {@link Description.Sequence} of only the elements that matter.
-     *
-     * @param actual
-     *         The function that computes the description of the actual value
-     *         from the context of the evaluation. It must not return
-     *         {@code null}.
-     *
-     * @return The builder (fluent interface).
-     *
-     * @throws NullPointerException
-     *         The supplied function is {@code null}.
-     */
-    public ConditionBuilder<S, O> actualDescription(final Function<Context<S, O>, Description> actual) {
-
         requireNonNull(actual);
 
-        this.actual = context -> requireNonNull(actual.apply(context));
+        this.actual = context -> requireNonNull(actual.compute(context));
 
         return this;
     }
@@ -340,6 +321,32 @@ public final class ConditionBuilder<S, O> {
     }
 
     /**
+     * Sets the hint that explains why the condition failed as a description,
+     * such as a {@link Phrase} that contains values known before the
+     * evaluation. For example:
+     * <pre>{@code
+     * final List<String> hobbits = List.of("Frodo", "Sam");
+     *
+     * ConditionBuilder.<String>of(hobbits::contains)
+     *         .hint(Phrase.of("Subject is not one of ").value(hobbits));
+     * }</pre>
+     *
+     * @param hint
+     *         The description of the hint.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public ConditionBuilder<S, O> hint(final Description hint) {
+
+        requireNonNull(hint);
+
+        return hint(context -> hint);
+    }
+
+    /**
      * Sets the hint that explains why the condition failed, computed from the
      * evaluation.
      *
@@ -369,6 +376,25 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> explanation(final String explanation) {
         return explanation(constant(explanation));
+    }
+
+    /**
+     * Sets the explanation of why the condition passed as a description, such
+     * as a {@link Phrase} that contains values known before the evaluation.
+     *
+     * @param explanation
+     *         The description of the explanation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public ConditionBuilder<S, O> explanation(final Description explanation) {
+
+        requireNonNull(explanation);
+
+        return explanation(context -> explanation);
     }
 
     /**
@@ -403,6 +429,26 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> negatedHint(final String negatedHint) {
         return negatedHint(constant(negatedHint));
+    }
+
+    /**
+     * Sets the hint that explains why the negation of the condition failed as a
+     * description, such as a {@link Phrase} that contains values known before
+     * the evaluation. If not set, the explanation is used (see {@link Hints}).
+     *
+     * @param negatedHint
+     *         The description of the negated hint.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public ConditionBuilder<S, O> negatedHint(final Description negatedHint) {
+
+        requireNonNull(negatedHint);
+
+        return negatedHint(context -> negatedHint);
     }
 
     /**
@@ -441,6 +487,26 @@ public final class ConditionBuilder<S, O> {
     }
 
     /**
+     * Sets the explanation of why the negation of the condition passed as a
+     * description, such as a {@link Phrase} that contains values known before
+     * the evaluation. If not set, the hint is used (see {@link Hints}).
+     *
+     * @param negatedExplanation
+     *         The description of the negated explanation.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
+    public ConditionBuilder<S, O> negatedExplanation(final Description negatedExplanation) {
+
+        requireNonNull(negatedExplanation);
+
+        return negatedExplanation(context -> negatedExplanation);
+    }
+
+    /**
      * Sets the explanation of why the negation of the condition passed,
      * computed from the evaluation. If not set, the hint is used (see
      * {@link Hints}).
@@ -467,7 +533,7 @@ public final class ConditionBuilder<S, O> {
 
         final String name = this.name;
         final Description expected = this.expected;
-        final Function<Context<S, O>, Description> actual = this.actual;
+        final Message<S, O> actual = this.actual;
         final Observation<S, O> observation = new Observation<>(nullable, observe, condition);
         final Hints<S, O> hints = new Hints<>(
                 hint,
@@ -478,7 +544,7 @@ public final class ConditionBuilder<S, O> {
         final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(
                 expected,
                 negatedExpected,
-                context -> new Comparison(expected, actual.apply(context)),
+                context -> new Comparison(expected, actual.compute(context)),
                 hints
         );
 
@@ -487,16 +553,9 @@ public final class ConditionBuilder<S, O> {
 
     private static <S, O> Message<S, O> constant(final String text) {
 
-        requireNonNull(text);
+        final Phrase phrase = Phrase.of(text);
 
-        return context -> text;
-    }
-
-    private static <S, O> Function<Context<S, O>, Description> describing(final Message<S, O> message) {
-
-        requireNonNull(message);
-
-        return context -> Text.of(requireNonNull(message.compute(context)));
+        return context -> phrase;
     }
 
     /**

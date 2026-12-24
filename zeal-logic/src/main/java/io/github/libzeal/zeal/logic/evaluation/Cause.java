@@ -270,7 +270,7 @@ public final class Cause {
          * @see #isNegated()
          * @see Rationale#negatedHint()
          */
-        public Optional<String> hint() {
+        public Optional<Description> hint() {
 
             final Rationale rationale = rootCause().rationale();
 

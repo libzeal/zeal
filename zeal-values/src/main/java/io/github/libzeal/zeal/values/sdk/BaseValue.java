@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
@@ -251,8 +252,8 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
                 .passesIf(c -> c.equals(type))
                 .name(Names.of("isType", type))
                 .expectedValue(type)
-                .hint("Subject is not exactly of type " + type)
-                .explanation("Subject is exactly of type " + type)
+                .hint(Phrase.of("Subject is not exactly of type ").value(type))
+                .explanation(Phrase.of("Subject is exactly of type ").value(type))
                 .build();
     }
 
@@ -276,14 +277,14 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
 
     private Condition<T> instanceOfCondition(final Class<?> type) {
 
-        final String subtypes = type + " or a subtype of type " + type;
+        final Phrase subtypes = Phrase.ofValue(type).literal(" or a subtype of type ").value(type);
 
         return observing(Object::getClass)
                 .passesIf(type::isAssignableFrom)
                 .name(Names.of("isInstanceOf", type))
-                .expected("instanceof[" + type + "]")
-                .hint("Subject is not of type " + subtypes)
-                .explanation("Subject is of type " + subtypes)
+                .expected(Phrase.of("instanceof[").value(type).literal("]"))
+                .hint(Phrase.of("Subject is not of type ").append(subtypes))
+                .explanation(Phrase.of("Subject is of type ").append(subtypes))
                 .build();
     }
 

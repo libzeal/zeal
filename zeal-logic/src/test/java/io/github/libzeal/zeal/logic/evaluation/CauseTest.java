@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.evaluation;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -163,7 +165,7 @@ class CauseTest {
 
         assertEquals(Text.of("expected"), trace.expected());
         assertEquals(Text.of("actual"), trace.actual());
-        assertEquals(Optional.of("hint"), trace.hint());
+        assertEquals("hint", trace.hint().orElseThrow().text());
     }
 
     @Test
@@ -173,7 +175,7 @@ class CauseTest {
 
         assertEquals(Text.of("negated expected"), trace.expected());
         assertEquals(Text.of("actual"), trace.actual());
-        assertEquals(Optional.of("negated hint"), trace.hint());
+        assertEquals("negated hint", trace.hint().orElseThrow().text());
     }
 
     @Test
@@ -185,7 +187,7 @@ class CauseTest {
         final Cause.Trace trace = outer.cause().traces().getFirst();
 
         assertEquals(Text.of("expected"), trace.expected());
-        assertEquals(Optional.of("hint"), trace.hint());
+        assertEquals("hint", trace.hint().orElseThrow().text());
     }
 
     @Test
@@ -231,15 +233,9 @@ class CauseTest {
         assertNotEquals(cause, new Cause(FIRST, DirectCause.of(SECOND)));
     }
 
-    private static Evaluation explained(final String hint, final String negatedHint) {
+    private static Evaluation explained(final String hint, final @Nullable String negatedHint) {
 
-        final Rationale rationale = new SimpleRationale(
-                Text.of("expected"),
-                Text.of("negated expected"),
-                Text.of("actual"),
-                hint,
-                negatedHint
-        );
+        final Rationale rationale = rationale("expected", "negated expected", "actual", hint, negatedHint);
 
         return new TerminalEvaluation(false, "explained", rationale, Duration.ZERO);
     }

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Names;
 
 import org.jspecify.annotations.Nullable;
@@ -67,16 +68,22 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
             throw new IllegalArgumentException("Tolerance must be zero or greater, but was " + tolerance);
         }
 
-        final String expectedDisplay = "sum within " + tolerance + " of " + expected;
+        final Phrase expectedDisplay = Phrase.of("sum within ").value(tolerance).literal(" of ").value(expected);
 
         return append(
                 observing(this::sum)
                         .passesIf(sum -> Math.abs(sum - expected) <= tolerance)
                         .name(Names.of("sumIs", expected, tolerance))
                         .expected(expectedDisplay)
-                        .actual(context -> "sum = " + context.observed())
-                        .hint("The sum of the elements differs from " + expected + " by more than " + tolerance)
-                        .explanation("The sum of the elements is within " + tolerance + " of " + expected)
+                        .actual(context -> Phrase.of("sum = ").value(context.observed()))
+                        .hint(Phrase.of("The sum of the elements differs from ")
+                                .value(expected)
+                                .literal(" by more than ")
+                                .value(tolerance))
+                        .explanation(Phrase.of("The sum of the elements is within ")
+                                .value(tolerance)
+                                .literal(" of ")
+                                .value(expected))
                         .build()
         );
     }

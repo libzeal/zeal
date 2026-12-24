@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.logic.unary.Observed;
@@ -12,8 +13,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 
 /**
  * A value used to evaluate {@link String}s.
@@ -64,7 +63,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
                 .name(Names.of("isBlank"))
                 .expected("blank")
                 .negatedExpected("not blank")
-                .actual(context -> context.passed() ? "blank" : "not blank")
+                .actual(context -> Phrase.of(context.passed() ? "blank" : "not blank"))
                 .build();
     }
 
@@ -414,9 +413,11 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     private Condition<String> matchesCondition(final String regex) {
         return expression(s -> s.matches(regex))
                 .name(Names.of("matches", regex))
-                .expected("matches[" + inline(regex) + "]")
-                .hint("Subject does not match " + quote(regex) + " (the regex must match the entire string)")
-                .explanation("Subject matches " + quote(regex))
+                .expected(Phrase.of("matches[").value(regex).literal("]"))
+                .hint(Phrase.of("Subject does not match '")
+                        .value(regex)
+                        .literal("' (the regex must match the entire string)"))
+                .explanation(Phrase.of("Subject matches '").value(regex).literal("'"))
                 .build();
     }
 

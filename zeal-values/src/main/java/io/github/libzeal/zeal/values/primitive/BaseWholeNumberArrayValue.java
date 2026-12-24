@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Names;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +52,7 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
      * @return This value (fluent interface).
      */
     public V minimumIs(final long expected) {
-        return minimumIs(String.valueOf(expected), element -> element.longValue() == expected);
+        return minimumIs(expected, element -> element.longValue() == expected);
     }
 
     /**
@@ -63,23 +64,23 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
      * @return This value (fluent interface).
      */
     public V maximumIs(final long expected) {
-        return maximumIs(String.valueOf(expected), element -> element.longValue() == expected);
+        return maximumIs(expected, element -> element.longValue() == expected);
     }
 
     private Condition<A> sumIsCondition(final long expected) {
         return observing(this::sum)
                 .passesIf(sum -> sum.isPresent() && sum.getAsLong() == expected)
                 .name(Names.of("sumIs", expected))
-                .expected("sum = " + expected)
+                .expected(Phrase.of("sum = ").value(expected))
                 .actual(context -> context.observed().isPresent() ?
-                        "sum = " + context.observed().getAsLong() :
-                        "sum overflows a long"
+                        Phrase.of("sum = ").value(context.observed().getAsLong()) :
+                        Phrase.of("sum overflows a long")
                 )
                 .hint(context -> context.observed().isPresent() ?
-                        "The sum of the elements is not " + expected :
-                        "The sum of the elements is outside the range of a long"
+                        Phrase.of("The sum of the elements is not ").value(expected) :
+                        Phrase.of("The sum of the elements is outside the range of a long")
                 )
-                .explanation("The sum of the elements is " + expected)
+                .explanation(Phrase.of("The sum of the elements is ").value(expected))
                 .build();
     }
 

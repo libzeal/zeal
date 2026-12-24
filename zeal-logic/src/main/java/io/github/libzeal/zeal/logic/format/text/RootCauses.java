@@ -184,14 +184,14 @@ public final class RootCauses implements Block {
         private final String expression;
         private final Description expected;
         private final Description actual;
-        private final @Nullable String hint;
+        private final @Nullable Description hint;
         private final List<String> trace;
 
         private RootCause(
                 final String expression,
                 final Description expected,
                 final Description actual,
-                final @Nullable String hint,
+                final @Nullable Description hint,
                 final List<String> trace
         ) {
             this.expression = requireNonNull(expression);
@@ -264,7 +264,7 @@ public final class RootCauses implements Block {
          * @return An {@link Optional} populated with the hint if it exists; an
          * empty {@link Optional} otherwise.
          */
-        Optional<String> hint() {
+        Optional<Description> hint() {
             return Optional.ofNullable(hint);
         }
 
@@ -315,7 +315,7 @@ public final class RootCauses implements Block {
             }
 
             if (hint != null) {
-                table.row("Hint", Paragraph.of(hint).maximumLines(maximumLines));
+                table.row("Hint", DescribedValue.of(hint).maximumLines(maximumLines));
             }
 
             // The trace is never cut short, since its names are already fitted

@@ -25,7 +25,7 @@ import static java.util.Objects.requireNonNull;
  */
 public sealed interface Description
         permits Description.Null, Description.Text, Description.Sequence, Description.Map, Description.Diff,
-        Description.Negated {
+        Description.Phrase, Description.Negated {
 
     /**
      * Obtains the plain-text form of the description.
@@ -1156,6 +1156,229 @@ public sealed interface Description
             @Override
             public String text() {
                 return Truncation.ELLIPSIS;
+            }
+        }
+    }
+
+    /**
+     * A description made up of literal text and values, such as a hint that
+     * names the missing elements of a collection. The values are kept as
+     * descriptions, rather than being converted to text, so that formatters can
+     * lay out and shorten each value. For example:
+     * <pre>{@code
+     * Phrase.of("Key '")
+     *         .value("Frodo")
+     *         .literal("' maps to ")
+     *         .value(List.of("Sam", "Merry"));
+     * }</pre>
+     * The plain-text form of this phrase is:
+     * <pre>{@code
+     * Key 'Frodo' maps to [Sam, Merry]
+     * }</pre>
+     * A phrase is immutable: each method that adds to a phrase returns a new
+     * phrase. Nothing is added between the parts, so any spaces must be
+     * included in the literal text.
+     *
+     * @param parts
+     *         The parts of the phrase, in order.
+     */
+    record Phrase(List<Part> parts) implements Description {
+
+        /**
+         * Creates a phrase from the supplied parts.
+         *
+         * @param parts
+         *         The parts of the phrase, in order.
+         *
+         * @throws NullPointerException
+         *         The supplied list, or any part in it, is {@code null}.
+         */
+        public Phrase {
+            parts = List.copyOf(parts);
+        }
+
+        /**
+         * Creates a phrase that starts with the supplied literal text.
+         *
+         * @param literal
+         *         The literal text.
+         *
+         * @return The phrase.
+         *
+         * @throws NullPointerException
+         *         The supplied text is {@code null}.
+         */
+        public static Phrase of(final String literal) {
+            return new Phrase(List.of(new Literal(literal)));
+        }
+
+        /**
+         * Creates a phrase that starts with the supplied value, which is
+         * described using {@link Description#of(Object)}. For example:
+         * <pre>{@code
+         * Phrase.ofValue("Gollum")
+         *         .literal(" is not one of ")
+         *         .value(List.of("Frodo", "Sam"));
+         * }</pre>
+         * The plain-text form of this phrase is:
+         * <pre>{@code
+         * Gollum is not one of [Frodo, Sam]
+         * }</pre>
+         *
+         * @param value
+         *         The value.
+         *
+         * @return The phrase.
+         */
+        public static Phrase ofValue(final @Nullable Object value) {
+            return new Phrase(List.of(new Value(Description.of(value))));
+        }
+
+        /**
+         * Adds literal text to the end of this phrase.
+         *
+         * @param text
+         *         The literal text.
+         *
+         * @return A new phrase that ends with the supplied text.
+         *
+         * @throws NullPointerException
+         *         The supplied text is {@code null}.
+         */
+        public Phrase literal(final String text) {
+            return with(List.of(new Literal(text)));
+        }
+
+        /**
+         * Adds a value to the end of this phrase, which is described using
+         * {@link Description#of(Object)}. A value that is already described is
+         * added using {@link #append(Description)} instead.
+         *
+         * @param value
+         *         The value.
+         *
+         * @return A new phrase that ends with the supplied value.
+         */
+        public Phrase value(final @Nullable Object value) {
+            return with(List.of(new Value(Description.of(value))));
+        }
+
+        /**
+         * Adds a description to the end of this phrase. The parts of another
+         * phrase are added individually, as if they had been added to this
+         * phrase directly, while any other description is added as a single
+         * {@link Value}. For example, both of the following have the same
+         * parts:
+         * <pre>{@code
+         * Phrase.of("Found ").append(Phrase.ofValue("Frodo").literal(" in the Shire"));
+         * Phrase.of("Found ").value("Frodo").literal(" in the Shire");
+         * }</pre>
+         *
+         * @param description
+         *         The description.
+         *
+         * @return A new phrase that ends with the supplied description.
+         *
+         * @throws NullPointerException
+         *         The supplied description is {@code null}.
+         */
+        public Phrase append(final Description description) {
+            return switch (description) {
+                case Phrase(final List<Part> nested) -> with(nested);
+                default -> with(List.of(new Value(description)));
+            };
+        }
+
+        /**
+         * Adds the supplied parts to the end of this phrase.
+         *
+         * @param added
+         *         The parts to add.
+         *
+         * @return A new phrase that ends with the supplied parts.
+         */
+        private Phrase with(final List<? extends Part> added) {
+
+            final Part[] joined = parts.toArray(new Part[parts.size() + added.size()]);
+
+            for (int i = 0; i < added.size(); i++) {
+                joined[parts.size() + i] = added.get(i);
+            }
+
+            return new Phrase(List.of(joined));
+        }
+
+        @Override
+        public String text() {
+
+            final StringBuilder text = new StringBuilder();
+
+            parts.forEach(part -> text.append(part.text()));
+
+            return text.toString();
+        }
+
+        /**
+         * A part of a phrase, which is either literal text or a value.
+         */
+        public sealed interface Part permits Literal, Value {
+
+            /**
+             * Obtains the plain-text form of the part.
+             *
+             * @return The plain-text form of the part.
+             */
+            String text();
+        }
+
+        /**
+         * Text written by the author of a phrase, such as the words between two
+         * values.
+         *
+         * @param text
+         *         The text.
+         */
+        public record Literal(String text) implements Part {
+
+            /**
+             * Creates a literal part.
+             *
+             * @param text
+             *         The text.
+             *
+             * @throws NullPointerException
+             *         The supplied text is {@code null}.
+             */
+            public Literal {
+                requireNonNull(text);
+            }
+        }
+
+        /**
+         * A value within a phrase, which formatters can lay out and shorten
+         * separately from the rest of the phrase.
+         *
+         * @param description
+         *         The description of the value.
+         */
+        public record Value(Description description) implements Part {
+
+            /**
+             * Creates a value part.
+             *
+             * @param description
+             *         The description of the value.
+             *
+             * @throws NullPointerException
+             *         The supplied description is {@code null}.
+             */
+            public Value {
+                requireNonNull(description);
+            }
+
+            @Override
+            public String text() {
+                return description.text();
             }
         }
     }

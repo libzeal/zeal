@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
@@ -52,12 +52,13 @@ record FixedUnaryExpression<S>(
     @Override
     public TerminalEvaluation evaluate() {
 
+        final Phrase hint = Phrase.of(reason);
         final SimpleRationale rationale = new SimpleRationale(
-                Text.of(result ? ALWAYS_PASSES : ALWAYS_FAILS),
+                Phrase.of(result ? ALWAYS_PASSES : ALWAYS_FAILS),
                 null,
                 Description.of(subject),
-                reason,
-                reason
+                hint,
+                hint
         );
 
         return new TerminalEvaluation(result, name, rationale, Duration.ZERO);

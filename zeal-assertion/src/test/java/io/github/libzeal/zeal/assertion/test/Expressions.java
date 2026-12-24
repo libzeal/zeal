@@ -70,7 +70,7 @@ public class Expressions {
 
         final UnaryExpression<Object> expression = expression();
         final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale(Text.of("foo"), null, Text.of("bar"), "baz", null),
+                result, "foo", new SimpleRationale(Text.of("foo"), null, Text.of("bar"), Text.of("baz"), null),
                 Duration.ZERO
         );
 

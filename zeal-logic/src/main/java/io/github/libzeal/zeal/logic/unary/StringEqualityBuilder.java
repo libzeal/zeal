@@ -3,11 +3,8 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Description.Text;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -141,7 +138,7 @@ public final class StringEqualityBuilder<S> {
      */
     public StringEqualityBuilder<S> negatedExpected(final String negatedExpected) {
 
-        this.negatedExpected = Text.of(requireNonNull(negatedExpected));
+        this.negatedExpected = Phrase.of(requireNonNull(negatedExpected));
 
         return this;
     }
@@ -229,25 +226,23 @@ public final class StringEqualityBuilder<S> {
         // The strings are compared when the subject is observed, so that the
         // check, the values, and the hints all share a single comparison
         final boolean ignoringCase = this.ignoringCase;
-        final Function<S, Compared> compare = subject -> Compared.of(expected, observe.apply(subject), ignoringCase);
+        final Function<S, Compared> compare = subject -> Compared.of(this.expected, observe.apply(subject), ignoringCase);
 
         final String suffix = ignoringCase ? IGNORING_CASE : "";
         final String name = this.name != null ? this.name : defaultName();
-        final String hint = this.hint != null ? this.hint : DEFAULT_HINT + suffix;
-        final String explanation = this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix;
+        final Phrase hint = Phrase.of(this.hint != null ? this.hint : DEFAULT_HINT + suffix);
+        final Phrase explanation = Phrase.of(this.explanation != null ? this.explanation : DEFAULT_EXPLANATION + suffix);
+        final Description expected = Description.of(this.expected);
         final Description negatedExpected = this.negatedExpected != null
                 ? this.negatedExpected
-                : Text.of(Conditions.anythingExcept(expected) + suffix);
+                : Conditions.anythingExcept(expected).literal(suffix);
 
         final Observation<S, Compared> observation = new Observation<>(nullable, compare, Compared::isEqual);
-        final Hints<S, Compared> hints = new Hints<>(
-                context -> hint + context.observed().difference(),
-                context -> explanation,
-                context -> explanation,
-                context -> hint + context.observed().difference()
-        );
+        final Message<S, Compared> failed = context -> context.observed().withDifference(hint);
+        final Message<S, Compared> passed = context -> explanation;
+        final Hints<S, Compared> hints = new Hints<>(failed, passed, passed, failed);
         final RationaleTemplate<S, Compared> rationale = new RationaleTemplate<>(
-                Description.of(expected),
+                expected,
                 negatedExpected,
                 context -> context.observed().values(),
                 hints
@@ -299,10 +294,26 @@ public final class StringEqualityBuilder<S> {
                     : new Comparison(diff.expected(), diff.actual());
         }
 
-        private String difference() {
-            return diff == null
-                    ? ""
-                    : " (first difference at index " + diff.expected().firstDiffIndex().orElseThrow() + ")";
+        /**
+         * Adds the index of the first difference between the strings to the
+         * supplied hint, if there is a difference to report.
+         *
+         * @param hint
+         *         The hint.
+         *
+         * @return The hint with the index added, or the supplied hint if the
+         * strings are equal or either is {@code null}.
+         */
+        private Phrase withDifference(final Phrase hint) {
+
+            if (diff == null) {
+                return hint;
+            }
+            else {
+                return hint.literal(" (first difference at index ")
+                        .value(diff.expected().firstDiffIndex().orElseThrow())
+                        .literal(")");
+            }
         }
     }
 

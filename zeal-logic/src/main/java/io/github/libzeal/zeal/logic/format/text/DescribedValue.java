@@ -6,10 +6,6 @@ import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -17,11 +13,17 @@ import static java.util.Objects.requireNonNull;
  * a root cause. Text is wrapped between words, while sequences and maps are
  * wrapped between their items, and a negated value is shown as
  * {@code not[value]}. Anything that does not fit, or that was left out when the
- * value was described, is counted in a caption. For example:
+ * value was described, is counted in a caption. If a phrase does not fit, each
+ * of its values is shortened and counted separately, so that the text around
+ * the values is kept. For example:
  * <pre>{@code
- * DescribedValue.of(Description.of(List.of("Frodo", "Sam", "Merry", "Pippin")))
- *         .maximumLines(1)
- *         .render(20);
+ * DescribedValue.of(
+ *         Description.of(
+ *                 List.of("Frodo", "Sam", "Merry", "Pippin")
+ *         )
+ * )
+ * .maximumLines(1)
+ * .render(20);
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -35,9 +37,6 @@ public final class DescribedValue implements Block {
 
     static final String NOT_OPEN = "not[";
     static final String NOT_CLOSE = "]";
-
-    private static final Run SEPARATOR = Run.separator(", ");
-    private static final String MORE = "more";
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -89,13 +88,13 @@ public final class DescribedValue implements Block {
 
     @Override
     public Lines render(final int width) {
-        return paragraph(description, "", "").maximumLines(maximumLines).render(width);
+        return block(description, "", "").render(width);
     }
 
     /**
-     * Makes the paragraph of the supplied description between the supplied
-     * markers, which enclose a negated description (such as {@code not[} and
-     * {@code ]}).
+     * Makes the block of the supplied description between the supplied markers,
+     * which enclose a negated description (such as {@code not[} and {@code ]}).
+     * The block uses at most the maximum number of lines.
      *
      * @param description
      *         The description.
@@ -104,117 +103,54 @@ public final class DescribedValue implements Block {
      * @param close
      *         What is shown after the description.
      *
-     * @return The paragraph.
+     * @return The block.
      */
-    private static Paragraph paragraph(
+    private Block block(
             final Description description,
             final String open,
             final String close
     ) {
         return switch (description) {
-            case final Description.Null ignored ->
-                    text(description.text(), 0, open, close);
-            case final Description.Text text ->
-                    text(text.captured(), text.omitted(), open, close);
-            case final Description.Sequence sequence ->
-                    items(sequence.elements(), Description::text, open + "[", "]" + close, sequence.omitted());
-            case final Description.Map map ->
-                    items(map.entries(), Description.Map.Entry::text, open + "{", "}" + close, map.omitted());
-            case final Description.Diff diff ->
-                    text(DiffContext.text(diff), 0, open, close);
             case final Description.Negated negated ->
-                    paragraph(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close);
+                    block(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close);
+            case final Description.Phrase phrase ->
+                    new DescribedPhrase(phrase, open, close, maximumLines);
+            default ->
+                    paragraph(ValueOutline.of(description).enclosedBy(open, close))
+                            .maximumLines(maximumLines);
         };
     }
 
     /**
-     * Makes the paragraph of the supplied text between the supplied markers.
-     * Text left out when it was captured ends with an ellipsis inside the
-     * markers, such as {@code not[abc...]}, and only the characters of the text
-     * are counted, not those of the markers.
+     * Makes the paragraph of the supplied outline. What opens and closes the
+     * value is shown even if the paragraph is cut short, as in
+     * {@code [Frodo, ...]}, and is not counted as part of what was left out.
      *
-     * @param captured
-     *         The text.
-     * @param omitted
-     *         The number of characters left out of the text when it was
-     *         captured.
-     * @param open
-     *         What is shown before the text.
-     * @param close
-     *         What is shown after the text.
+     * @param outline
+     *         The outline of the value.
      *
      * @return The paragraph.
      */
-    private static Paragraph text(
-            final String captured,
-            final int omitted,
-            final String open,
-            final String close
-    ) {
+    private static Paragraph paragraph(final ValueOutline outline) {
 
-        final List<Run> runs = new ArrayList<>(4);
+        final Paragraph.Builder paragraph = Paragraph.builder();
 
-        if (!open.isEmpty()) {
-            runs.add(Run.opening(open));
+        if (!outline.open().isEmpty()) {
+            paragraph.add(Run.opening(outline.open()));
         }
 
-        runs.add(Run.text(captured));
+        outline.content().accept(paragraph);
 
-        if (omitted > 0) {
-            runs.add(Run.omitted(omitted));
+        if (outline.omitted() > 0) {
+            paragraph.add(Run.omitted(outline.omitted()));
+        }
+        if (!outline.close().isEmpty()) {
+            paragraph.closing(Run.closing(outline.close()));
+        }
+        if (outline.unit() != null) {
+            paragraph.counting(outline.unit());
         }
 
-        if (!close.isEmpty()) {
-            runs.add(Run.closing(close));
-        }
-
-        return Paragraph.of(runs);
-    }
-
-    /**
-     * Makes the paragraph of the supplied items between the supplied brackets,
-     * which are shown even if the paragraph is cut short, as in
-     * {@code [Frodo, ...]}. The text of an item is obtained only if the
-     * paragraph reaches it, since most items of a long sequence or map are not
-     * shown.
-     *
-     * @param items
-     *         The items.
-     * @param text
-     *         The function that obtains the text of an item.
-     * @param open
-     *         What is shown before the items.
-     * @param close
-     *         What is shown after the items.
-     * @param omitted
-     *         The number of items left out when they were captured.
-     * @param <T>
-     *         The type of the items.
-     *
-     * @return The paragraph.
-     */
-    private static <T> Paragraph items(
-            final List<T> items,
-            final Function<? super T, String> text,
-            final String open,
-            final String close,
-            final int omitted
-    ) {
-
-        final Paragraph.Builder paragraph = Paragraph.builder()
-                .add(Run.opening(open))
-                .addAll(items, item -> Run.item(text.apply(item)), SEPARATOR)
-                .counting(MORE);
-
-        if (omitted > 0) {
-
-            if (!items.isEmpty()) {
-                paragraph.add(SEPARATOR);
-            }
-
-            paragraph.add(Run.omitted(omitted));
-        }
-
-        return paragraph.closing(Run.closing(close)).build();
+        return paragraph.build();
     }
 }

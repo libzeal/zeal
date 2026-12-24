@@ -322,7 +322,7 @@ class RootCausesTest {
         final RootCauses.RootCause rootCause = rootCausesOf(parent).listed().getFirst();
 
         assertEquals(rationale.negatedExpected(), rootCause.expected());
-        assertEquals(rationale.negatedHint().orElseThrow(), rootCause.hint().orElseThrow());
+        assertEquals(rationale.negatedHint().orElseThrow().text(), rootCause.hint().orElseThrow().text());
     }
 
     // ------------------------------------------------------------------------

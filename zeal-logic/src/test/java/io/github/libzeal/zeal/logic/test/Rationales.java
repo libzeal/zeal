@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.test;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import org.jspecify.annotations.Nullable;
@@ -28,8 +29,8 @@ public final class Rationales {
                 Text.of(expected),
                 negatedExpected == null ? null : Text.of(negatedExpected),
                 Text.of(actual),
-                hint,
-                negatedHint
+                hint == null ? null : Phrase.of(hint),
+                negatedHint == null ? null : Phrase.of(negatedHint)
         );
     }
 }

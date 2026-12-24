@@ -33,7 +33,7 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
      * @return This value (fluent interface).
      */
     public FloatArrayValue minimumIs(final float expected) {
-        return minimumIs(String.valueOf(expected), element -> Float.compare(element, expected) == 0);
+        return minimumIs(expected, element -> Float.compare(element, expected) == 0);
     }
 
     /**
@@ -47,6 +47,6 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
      * @return This value (fluent interface).
      */
     public FloatArrayValue maximumIs(final float expected) {
-        return maximumIs(String.valueOf(expected), element -> Float.compare(element, expected) == 0);
+        return maximumIs(expected, element -> Float.compare(element, expected) == 0);
     }
 }

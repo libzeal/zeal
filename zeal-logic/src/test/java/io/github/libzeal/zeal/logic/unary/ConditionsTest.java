@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
@@ -133,7 +134,7 @@ class ConditionsTest {
         assertEquals(subject.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.exactlyExplanation(subject), evaluation.rationale().hint().get());
+        assertEquals(Conditions.exactlyExplanation(Description.of(subject)), evaluation.rationale().hint().get());
     }
 
     @Test
@@ -153,7 +154,7 @@ class ConditionsTest {
         assertEquals(desired.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.exactlyHint(desired), evaluation.rationale().hint().get());
+        assertEquals(Conditions.exactlyHint(Description.of(desired)), evaluation.rationale().hint().get());
     }
 
     private static final class AlwaysUnequalValue {
@@ -181,7 +182,7 @@ class ConditionsTest {
         assertEquals(desired.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.exactlyHint(desired), evaluation.rationale().hint().get());
+        assertEquals(Conditions.exactlyHint(Description.of(desired)), evaluation.rationale().hint().get());
     }
 
     private static final class AlwaysEqualValue {
@@ -213,7 +214,7 @@ class ConditionsTest {
         assertEquals(desired.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.equalToExplanation(desired), evaluation.rationale().hint().get());
+        assertEquals(Conditions.equalToExplanation(desired), evaluation.rationale().hint().get().text());
     }
 
     @Test
@@ -233,7 +234,7 @@ class ConditionsTest {
         assertEquals(desired.toString(), evaluation.rationale().expected().text());
         assertEquals(subject.toString(), evaluation.rationale().actual().text());
         assertTrue(evaluation.rationale().hint().isPresent());
-        assertEquals(Conditions.equalToHint(desired), evaluation.rationale().hint().get());
+        assertEquals(Conditions.equalToHint(desired), evaluation.rationale().hint().get().text());
     }
 
     @Test
@@ -243,7 +244,7 @@ class ConditionsTest {
 
         assertEquals(
             "Subject is identical to CLOSED (using ==)",
-            evaluation.rationale().negatedHint().orElseThrow()
+            evaluation.rationale().negatedHint().orElseThrow().text()
         );
     }
 
@@ -252,8 +253,9 @@ class ConditionsTest {
 
         final int[] array = {1, 2};
 
-        assertEquals("Subject is not identical to (null) (using ==)", Conditions.exactlyHint(null));
-        assertEquals("Subject is identical to [1, 2] (using ==)", Conditions.exactlyExplanation(array));
+        assertEquals("not (null)", Conditions.anyInstanceExcept(Description.of(null)).text());
+        assertEquals("Subject is not identical to (null) (using ==)", Conditions.exactlyHint(Description.of(null)).text());
+        assertEquals("Subject is identical to [1, 2] (using ==)", Conditions.exactlyExplanation(Description.of(array)).text());
     }
 
     @Test
@@ -271,7 +273,7 @@ class ConditionsTest {
 
         assertEquals(
             "Subject is equal to expected (using equals)",
-            evaluation.rationale().negatedHint().orElseThrow()
+            evaluation.rationale().negatedHint().orElseThrow().text()
         );
     }
 
@@ -1057,8 +1059,8 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
 
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().text());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -1066,8 +1068,8 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.oneOf("OPEN", "PENDING").bind("CLOSED").evaluate();
 
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().text());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -1075,8 +1077,8 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.notIn(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate();
 
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().text());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -1084,8 +1086,8 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.notOneOf("OPEN", "CLOSED").bind("CLOSED").evaluate();
 
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().text());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -1094,8 +1096,8 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.in(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().text());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -1104,8 +1106,8 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.notIn(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow());
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().text());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().text());
     }
 
     @Test
@@ -1124,7 +1126,7 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.in(asList("OPEN", null)).bind(null).evaluate();
 
-        assertEquals("(null) is one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow());
+        assertEquals("(null) is one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow().text());
     }
 
     @Test
@@ -1132,7 +1134,7 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.<Object>in(asList(new int[]{1, 2}, "a")).bind(new int[]{3}).evaluate();
 
-        assertEquals("[3] is not one of [[1, 2], a]", evaluation.rationale().hint().orElseThrow());
+        assertEquals("[3] is not one of [[1, 2], a]", evaluation.rationale().hint().orElseThrow().text());
     }
 
     @Test
@@ -1305,7 +1307,7 @@ class ConditionsTest {
         assertEquals("isType[(null)]", evaluation.name());
         assertEquals("(always fails)", evaluation.rationale().expected().text());
         assertEquals("foo", evaluation.rationale().actual().text());
-        assertEquals("reason", evaluation.rationale().hint().orElseThrow());
+        assertEquals("reason", evaluation.rationale().hint().orElseThrow().text());
     }
 
     @Test
@@ -1358,7 +1360,7 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
         assertEquals("isNotEqualTo[CLOSED]", evaluation.name());
         assertEquals("anything except CLOSED", evaluation.rationale().expected().text());
-        assertEquals(Conditions.equalToExplanation("CLOSED"), evaluation.rationale().hint().orElseThrow());
+        assertEquals(Conditions.equalToExplanation("CLOSED"), evaluation.rationale().hint().orElseThrow().text());
     }
 
     @Test

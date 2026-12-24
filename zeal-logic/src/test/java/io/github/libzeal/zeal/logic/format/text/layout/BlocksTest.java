@@ -54,7 +54,7 @@ class BlocksTest {
                 .row("Expression", Paragraph.of(trace.rootCause().name()))
                 .row("Expected", Paragraph.of(trace.expected().text()))
                 .row("Actual", Paragraph.of(trace.actual().text()))
-                .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow())))
+                .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow().text())))
                 .row("Cause trace", Paragraph.of(trace.toString()));
 
         final String rebuilt = Section.of(width -> rootCause.render(width - 2).indent(2))

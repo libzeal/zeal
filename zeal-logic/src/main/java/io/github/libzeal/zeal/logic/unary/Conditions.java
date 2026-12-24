@@ -1,10 +1,13 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NorExpression;
 import io.github.libzeal.zeal.logic.operator.OrExpression;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Message;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -13,8 +16,6 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-import static io.github.libzeal.zeal.logic.describe.Inline.inlineElements;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -93,13 +94,16 @@ public final class Conditions {
      * matches the supplied desired value.
      */
     public static <T> Condition<T> exactly(final @Nullable Object desired) {
+
+        final Description expected = Description.of(desired);
+
         return ConditionBuilder.of((T o) -> o == desired)
                 .nullable()
                 .name(exactlyName(desired))
-                .expectedValue(desired)
-                .negatedExpected(anyInstanceExcept(desired))
-                .hint(exactlyHint(desired))
-                .explanation(exactlyExplanation(desired))
+                .expected(expected)
+                .negatedExpected(anyInstanceExcept(expected))
+                .hint(context -> exactlyHint(expected))
+                .explanation(context -> exactlyExplanation(expected))
                 .build();
     }
 
@@ -107,12 +111,12 @@ public final class Conditions {
         return Names.of("isExactly", desired);
     }
 
-    static <T> String exactlyHint(final @Nullable T desired) {
-        return "Subject is not identical to " + inline(desired) + " (using ==)";
+    static Phrase exactlyHint(final Description desired) {
+        return Phrase.of("Subject is not identical to ").append(desired).literal(" (using ==)");
     }
 
-    static <T> String exactlyExplanation(final @Nullable T desired) {
-        return "Subject is identical to " + inline(desired) + " (using ==)";
+    static Phrase exactlyExplanation(final Description desired) {
+        return Phrase.of("Subject is identical to ").append(desired).literal(" (using ==)");
     }
 
     /**
@@ -128,11 +132,14 @@ public final class Conditions {
      * supplied desired value.
      */
     public static <T> Condition<T> equalTo(final @Nullable Object desired) {
+
+        final Description expected = Description.of(desired);
+
         return ConditionBuilder.of((T o) -> Objects.deepEquals(o, desired))
                 .nullable()
                 .name(equalToName(desired))
-                .expectedValue(desired)
-                .negatedExpected(anythingExcept(desired))
+                .expected(expected)
+                .negatedExpected(anythingExcept(expected))
                 .hint(equalToHint(desired))
                 .explanation(equalToExplanation(desired))
                 .build();
@@ -142,12 +149,24 @@ public final class Conditions {
         return Names.of("isEqualTo", desired);
     }
 
-    static String anythingExcept(final @Nullable Object desired) {
-        return desired == null ? NOT_NULL : "anything except " + inline(desired);
+    static Phrase anythingExcept(final Description desired) {
+        return isNull(desired) ? Phrase.of(NOT_NULL) : Phrase.of("anything except ").append(desired);
     }
 
-    static String anyInstanceExcept(final @Nullable Object desired) {
-        return desired == null ? NOT_NULL : "any instance except " + inline(desired);
+    static Phrase anyInstanceExcept(final Description desired) {
+        return isNull(desired) ? Phrase.of(NOT_NULL) : Phrase.of("any instance except ").append(desired);
+    }
+
+    /**
+     * Checks if the supplied description describes {@code null}.
+     *
+     * @param desired
+     *         The description of the desired value.
+     *
+     * @return True if the described value is {@code null}; false otherwise.
+     */
+    private static boolean isNull(final Description desired) {
+        return desired instanceof Description.Null;
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
@@ -481,14 +500,16 @@ public final class Conditions {
 
     static <T> Hints<T, CompoundEvaluation> oneOfHints(final @Nullable Object subject, final List<?> values) {
 
-        final String actual = inline(subject);
-        final String list = inlineElements(values);
+        final Message<T, CompoundEvaluation> isOneOf =
+                context -> Phrase.ofValue(subject).literal(" is one of ").value(values);
+        final Message<T, CompoundEvaluation> isNotOneOf =
+                context -> Phrase.ofValue(subject).literal(" is not one of ").value(values);
 
         return new Hints<>(
-                context -> actual + " is not one of " + list,
-                context -> actual + " is one of " + list,
-                context -> actual + " is one of " + list,
-                context -> actual + " is not one of " + list
+                isNotOneOf,
+                isOneOf,
+                isOneOf,
+                isNotOneOf
         );
     }
 

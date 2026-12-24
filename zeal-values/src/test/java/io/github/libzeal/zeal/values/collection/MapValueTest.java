@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
@@ -13,10 +14,12 @@ import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, Integer>> {
 
@@ -319,7 +322,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
     }
 
     @Test
-    void givenManyKeysMissing_whenIncludesAllKeys_thenMissingKeysTruncated() {
+    void givenManyKeysMissing_whenIncludesAllKeys_thenEveryMissingKeyListed() {
 
         final List<String> desired = IntStream.rangeClosed(1, 30).mapToObj(i -> "k" + i).toList();
 
@@ -330,7 +333,7 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
             .name("includesAllKeys")
             .expected("All desired keys found in subject")
             .actual("At least one desired key not found in subject")
-            .hint("The following desired keys were not found: " + desired.subList(0, 25).toString().replace("]", ", ...] (+5 more)"))
+            .hint("The following desired keys were not found: " + desired)
             .run();
     }
 
@@ -1553,5 +1556,40 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
         final MapValue<String, Integer> value = expression(mapOf("a", 1));
 
         assertThrows(NullPointerException.class, () -> value.allKeysSatisfy(null));
+    }
+
+    @Test
+    void givenLongValuesThatDifferAtTheirEnds_whenIncludesEntry_thenExpectedAndActualDiffer() {
+
+        final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
+        final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
+        final Rationale rationale = new MapValue<>(Map.of("k", actual)).includesEntry("k", expected)
+                .evaluate()
+                .cause()
+                .traces()
+                .getFirst()
+                .rootCause()
+                .rationale();
+
+        assertTrue(rationale.expected().text().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().text().endsWith("29, 30]]"));
+        assertTrue(rationale.hint().orElseThrow().text().endsWith("29, 30]'"));
+    }
+
+    @Test
+    void givenLongKeysThatDifferAtTheirEnds_whenHasKeysExactly_thenExpectedAndActualDiffer() {
+
+        final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
+        final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
+        final Rationale rationale = new MapValue<>(Map.of(actual, 1)).hasKeysExactly(List.of(expected))
+                .evaluate()
+                .cause()
+                .traces()
+                .getFirst()
+                .rootCause()
+                .rationale();
+
+        assertTrue(rationale.expected().text().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().text().endsWith("29, 30]]"));
     }
 }

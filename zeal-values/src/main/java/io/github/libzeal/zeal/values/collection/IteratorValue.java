@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Names;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
@@ -55,7 +56,7 @@ public final class IteratorValue<T extends @Nullable Object> extends BaseValue<I
                 .passesIf(hasNext -> hasNext)
                 .name(Names.of("hasNext"))
                 .expected(HAS_NEXT)
-                .actual(context -> context.passed() ? HAS_NEXT : NOT_HAS_NEXT)
+                .actual(context -> Phrase.of(context.passed() ? HAS_NEXT : NOT_HAS_NEXT))
                 .build();
     }
 }

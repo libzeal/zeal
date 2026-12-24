@@ -104,9 +104,9 @@ class DescribedValueTest {
     void givenNegatedTextTooLong_whenRender_thenOnlyHiddenTextCounted() {
 
         // "Not all" is shown, so " those who wander" (17 characters) is
-        // counted as hidden, but the closing bracket is not
+        // counted as hidden, but the closing bracket is shown
         assertEquals(
-                Lines.of("not[Not all...", "(+17 characters)"),
+                Lines.of("not[Not all...]", "(+17 characters)"),
                 DescribedValue.of(new Description.Negated(Description.Text.of("Not all those who wander")))
                         .maximumLines(1)
                         .render(15)

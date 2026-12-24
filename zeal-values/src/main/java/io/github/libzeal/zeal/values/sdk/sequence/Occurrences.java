@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Names;
@@ -8,7 +9,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.LongPredicate;
 import java.util.function.ToLongBiFunction;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.quote;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -171,18 +171,18 @@ public final class Occurrences<T extends @Nullable Object, S> {
                 final long times,
                 final LongPredicate test
         ) {
-            final String found = "found " + quote(desired) + " ";
+            final Phrase found = Phrase.of("found '").value(desired).literal("' ");
 
             return ConditionBuilder.observing((S s) -> occurrences.count.applyAsLong(s, desired))
                     .passesIf(test::test)
                     .name(Names.of(occurrences.method + suffix, desired, times))
-                    .expected(found + comparison + times(times))
-                    .actual(context -> found + times(context.observed()))
+                    .expected(found.literal(comparison).append(times(times)))
+                    .actual(context -> found.append(times(context.observed())))
                     .build();
         }
 
-        private static String times(final long times) {
-            return times + (times == 1 ? " time" : " times");
+        private static Phrase times(final long times) {
+            return Phrase.ofValue(times).literal(times == 1 ? " time" : " times");
         }
     }
 }

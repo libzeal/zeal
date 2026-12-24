@@ -90,7 +90,7 @@ class DetailedTextEvaluationFormatterTest {
                         "  Expression  : " + name + "\n" +
                         "  Expected    : " + rationale.expected().text() + "\n" +
                         "  Actual      : " + rationale.actual().text() + "\n" +
-                        "  Hint        : " + rationale.hint().orElse("") + "\n" +
+                        "  Hint        : " + rationale.hint().map(Description::text).orElse("") + "\n" +
                         "  Cause trace : " + name + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
@@ -120,7 +120,7 @@ class DetailedTextEvaluationFormatterTest {
                         "  Expression  : " + childEvaluation.name() + "\n" +
                         "  Expected    : " + childRationale.expected().text() + "\n" +
                         "  Actual      : " + childRationale.actual().text() + "\n" +
-                        "  Hint        : " + childRationale.hint().orElse("") + "\n" +
+                        "  Hint        : " + childRationale.hint().map(Description::text).orElse("") + "\n" +
                         "  Cause trace : " + parentEvaluation.name() + " -> " + childEvaluation.name() + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
@@ -153,7 +153,7 @@ class DetailedTextEvaluationFormatterTest {
                         "  Expression  : " + childEvaluation.name() + "\n" +
                         "  Expected    : " + childRationale.negatedExpected().text() + "\n" +
                         "  Actual      : " + childRationale.actual().text() + "\n" +
-                        "  Hint        : " + childRationale.negatedHint().orElse("") + "\n" +
+                        "  Hint        : " + childRationale.negatedHint().map(Description::text).orElse("") + "\n" +
                         "  Cause trace : " + parentEvaluation.name() + " -> " + childEvaluation.name() + "\n" +
                         "\n" +
                         EVALUATION_HEADING +

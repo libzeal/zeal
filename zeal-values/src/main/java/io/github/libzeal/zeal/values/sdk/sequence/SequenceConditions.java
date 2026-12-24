@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.*;
 import org.jspecify.annotations.Nullable;
 
@@ -8,8 +9,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.describe.Inline.inline;
-import static io.github.libzeal.zeal.logic.describe.Inline.inlineElements;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -48,7 +47,7 @@ public final class SequenceConditions {
                 .name(Names.of("includes", desired))
                 .expected(Names.of("includes", desired))
                 .negatedExpected(Names.of("excludes", desired))
-                .actual(context -> Names.of(context.passed() ? "includes" : "excludes", desired))
+                .actual(context -> Phrase.of(Names.of(context.passed() ? "includes" : "excludes", desired)))
                 .build();
     }
 
@@ -85,8 +84,9 @@ public final class SequenceConditions {
                 .name(Names.of("includesAll"))
                 .expected(allFound)
                 .negatedExpected(someNotFound)
-                .actual(context -> context.passed() ? allFound : someNotFound)
-                .hint(context -> "The following desired elements were not found: " + notFound(desired, context.observed()))
+                .actual(context -> Phrase.of(context.passed() ? allFound : someNotFound))
+                .hint(context -> Phrase.of("The following desired elements were not found: ")
+                        .value(notFound(desired, context.observed())))
                 .explanation(allFound)
                 .build();
     }
@@ -121,19 +121,17 @@ public final class SequenceConditions {
                 .name(Names.of("includesAny"))
                 .expected(someFound)
                 .negatedExpected(noneFound)
-                .actual(context -> context.passed() ? someFound : noneFound)
+                .actual(context -> Phrase.of(context.passed() ? someFound : noneFound))
                 .hint(noneFound)
-                .explanation(context -> someFound + ": " + inlineElements(context.observed()))
+                .explanation(context -> Phrase.of(someFound + ": ").value(context.observed()))
                 .build();
     }
 
-    private static <T extends @Nullable Object> String notFound(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
+    private static <T extends @Nullable Object> List<? extends @Nullable T> notFound(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
 
-        final List<? extends @Nullable T> missing = desired.stream()
+        return desired.stream()
                 .filter(d -> !found.contains(d))
                 .toList();
-
-        return inlineElements(missing);
     }
 
     /**
@@ -367,8 +365,9 @@ public final class SequenceConditions {
                 .passesIf(Observed::isMissing)
                 .name(Names.of("allSatisfy"))
                 .expected(expected)
-                .actual(context -> context.passed() ? expected : "At least one element does not satisfy " + CONDITION)
-                .hint(context -> "The first element that does not satisfy " + CONDITION + ": " + inline(context.observed().orElse(null)))
+                .actual(context -> Phrase.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
+                .hint(context -> Phrase.of("The first element that does not satisfy " + CONDITION + ": ")
+                        .value(context.observed().orElse(null)))
                 .explanation(expected)
                 .build();
     }
@@ -408,9 +407,10 @@ public final class SequenceConditions {
                 .name(Names.of("anySatisfies"))
                 .expected(someSatisfy)
                 .negatedExpected(noneSatisfy)
-                .actual(context -> context.passed() ? someSatisfy : noneSatisfy)
+                .actual(context -> Phrase.of(context.passed() ? someSatisfy : noneSatisfy))
                 .hint(noneSatisfy)
-                .explanation(context -> "The first element that satisfies " + CONDITION + ": " + inline(context.observed().orElse(null)))
+                .explanation(context -> Phrase.of("The first element that satisfies " + CONDITION + ": ")
+                        .value(context.observed().orElse(null)))
                 .build();
     }
 

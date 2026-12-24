@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Names;
 
 import org.jspecify.annotations.Nullable;
@@ -46,9 +47,9 @@ public final class BoxedDoubleValue extends BaseBoxedFloatingPointValue<Double, 
         return append(
                 expression(d -> Math.abs(d - value) <= delta)
                         .name(Names.of("isEqualTo", value, delta))
-                        .expected(value + " +/- " + delta)
-                        .hint("Subject is not within " + delta + " of " + value)
-                        .explanation("Subject is within " + delta + " of " + value)
+                        .expected(Phrase.ofValue(value).literal(" +/- ").value(delta))
+                        .hint(Phrase.of("Subject is not within ").value(delta).literal(" of ").value(value))
+                        .explanation(Phrase.of("Subject is within ").value(delta).literal(" of ").value(value))
                         .build()
         );
     }
