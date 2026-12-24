@@ -8,12 +8,15 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -894,5 +897,54 @@ class CompoundEvaluationTest {
 
         assertEquals("Expected 1 child from supplied expression but found 0", single.getMessage());
         assertEquals("Expected 2 children from supplied expression but found 0", multiple.getMessage());
+    }
+
+    private static List<Evaluation> distinctEvaluations(final int count) {
+        return IntStream.range(0, count)
+                .mapToObj(i -> (Evaluation) new TerminalEvaluation(false, Names.of("child" + i), RATIONALE, ELAPSED_TIME))
+                .toList();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 15, 16, 17, 18, 40})
+    void givenRepeatedEvaluatedChild_whenConstruct_thenExceptionThrownForAnyCount(final int count) {
+
+        final List<Evaluation> evaluations = distinctEvaluations(count);
+
+        for (final Evaluation repeated : List.of(evaluations.getFirst(), evaluations.getLast())) {
+
+            final List<SkippableEvaluation> children = Stream.concat(evaluations.stream(), Stream.of(repeated))
+                    .map(evaluation -> (SkippableEvaluation) new Evaluated(evaluation))
+                    .toList();
+
+            final InvalidEvaluationException exception = assertThrows(
+                    InvalidEvaluationException.class,
+                    () -> new CompoundEvaluation(false, Names.of(NAME), RATIONALE, ELAPSED_TIME, DirectCause.self(), children)
+            );
+
+            assertEquals(
+                    "Evaluated child '" + repeated.name().text() + "' must not appear more than once",
+                    exception.getMessage()
+            );
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 16, 17, 40})
+    void givenDirectCause_whenConstruct_thenOnlyChildrenAcceptedForAnyCount(final int count) {
+
+        final List<Evaluation> evaluations = distinctEvaluations(count);
+        final List<SkippableEvaluation> children = evaluations.stream()
+                .map(evaluation -> (SkippableEvaluation) new Evaluated(evaluation))
+                .toList();
+        final DirectCause valid = new DirectCause.Delegated(evaluations);
+        final DirectCause invalid = DirectCause.of(distinctEvaluations(count).getLast());
+
+        assertDoesNotThrow(
+                () -> new CompoundEvaluation(false, Names.of(NAME), RATIONALE, ELAPSED_TIME, valid, children));
+        assertThrows(
+                InvalidEvaluationException.class,
+                () -> new CompoundEvaluation(false, Names.of(NAME), RATIONALE, ELAPSED_TIME, invalid, children)
+        );
     }
 }

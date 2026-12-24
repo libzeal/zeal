@@ -48,6 +48,11 @@ public sealed interface Description
      * Abnormally large values are cut short (see {@link CaptureLimits}), and
      * the description records how much was left out, which allows formatters
      * to report it.
+     * <p>
+     * Describing a value never throws an exception. If the value cannot be
+     * read, such as when its {@link Object#toString()} or the iterator of a
+     * collection throws an exception, the description states what failed
+     * instead, such as {@code (toString() failed: IllegalStateException)}.
      *
      * @param value
      *         The value to describe.
@@ -55,24 +60,24 @@ public sealed interface Description
      * @return The description of the value.
      */
     static Description of(final @Nullable Object value) {
-        return of(value, CaptureLimits.MAX_SEQUENCE_ELEMENTS);
+        return of(value, 0, CaptureLimits.MAX_SEQUENCE_ELEMENTS);
     }
 
     /**
-     * Describes the supplied value (see {@link #of(Object)}), describing at
-     * most the supplied number of elements of each collection, map, or array.
-     * For example, a value shown within a sentence describes only its first few
-     * elements.
+     * Describes the supplied value (see {@link #of(Object)}), describing only
+     * the first few elements of each collection, map, or array and counting the
+     * rest, such as {@code [Frodo, Sam, ...] (+7 more)}. This takes the same
+     * small amount of time and memory however many elements there are, which
+     * suits values that are described even if a check passes, such as the
+     * values in a name.
      *
      * @param value
      *         The value to describe.
-     * @param maxElements
-     *         The most elements to describe of each collection, map, or array.
      *
-     * @return The description of the value.
+     * @return The summarized description of the value.
      */
-    static Description of(final @Nullable Object value, final int maxElements) {
-        return of(value, 0, maxElements);
+    static Description summaryOf(final @Nullable Object value) {
+        return of(value, 0, CaptureLimits.MAX_SUMMARY_ELEMENTS);
     }
 
     /**
@@ -80,7 +85,8 @@ public sealed interface Description
      * {@link #of(Object)}). Collections, maps, and arrays nested at or below
      * the maximum depth are described only by their number of elements (see
      * {@link #counted(Object)}), so that deeply nested (or recursive)
-     * structures stay bounded.
+     * structures stay bounded. If reading the elements of the value fails, the
+     * failure is described instead.
      *
      * @param value
      *         The value to describe.
@@ -91,8 +97,24 @@ public sealed interface Description
      *
      * @return The description of the value.
      */
-    private static Description of(final @Nullable Object value, final int depth, final int maxElements) {
+    private static Description of(
+            final @Nullable Object value,
+            final int depth,
+            final int maxElements
+    ) {
+        try {
+            return read(value, depth, maxElements);
+        }
+        catch (final RuntimeException | StackOverflowError e) {
+            return Text.failed("reading elements", e);
+        }
+    }
 
+    private static Description read(
+            final @Nullable Object value,
+            final int depth,
+            final int maxElements
+    ) {
         if (depth >= CaptureLimits.MAX_DEPTH) {
             return counted(value);
         }
@@ -266,7 +288,9 @@ public sealed interface Description
          * <p>
          * If the string representation is longer than the limits defined in
          * {@link CaptureLimits}, only its start is captured, and the number of
-         * characters left out is recorded in {@link Text#omitted()}.
+         * characters left out is recorded in {@link Text#omitted()}. If the
+         * string representation cannot be obtained, the text states why, such
+         * as {@code (toString() failed: IllegalStateException)}.
          *
          * @param value
          *         The value to describe.
@@ -278,7 +302,20 @@ public sealed interface Description
          */
         public static Text of(final Object value) {
 
-            final String text = stringOf(requireNonNull(value));
+            requireNonNull(value);
+
+            final String text;
+
+            try {
+                text = stringOf(value);
+            }
+            catch (final RuntimeException | StackOverflowError e) {
+                return failed("toString()", e);
+            }
+
+            if (text == null) {
+                return new Text("(toString() returned null)", 0);
+            }
 
             if (text.length() <= CaptureLimits.MAX_LENGTH) {
                 return new Text(text, 0);
@@ -300,7 +337,13 @@ public sealed interface Description
             return omitted == 0 ? captured : captured + Truncation.ELLIPSIS;
         }
 
-        private static String stringOf(final Object value) {
+        private static Text failed(final String action, final Throwable cause) {
+            return new Text("(" + action + " failed: " + cause.getClass().getSimpleName() + ")", 0);
+        }
+
+        private static @Nullable String stringOf(final Object value) {
+            // A string representation can be null, despite the contract of
+            // toString
             return switch (value) {
                 case Object[] a -> Arrays.deepToString(a);
                 case int[] a -> Arrays.toString(a);

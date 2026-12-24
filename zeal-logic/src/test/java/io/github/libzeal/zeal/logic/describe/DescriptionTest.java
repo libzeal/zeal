@@ -11,6 +11,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -448,5 +449,90 @@ class DescriptionTest {
     @Test
     void givenCutMap_whenIsTruncated_thenTrue() {
         assertTrue(new Description.Map(List.of(), 1).isTruncated());
+    }
+
+    // ------------------------------------------------------------------------
+    // Values that cannot be read
+    // ------------------------------------------------------------------------
+
+    private static Object withToString(final Supplier<String> toString) {
+        return new Object() {
+            @Override
+            public String toString() {
+                return toString.get();
+            }
+        };
+    }
+
+    private static Object failing() {
+        return withToString(() -> {
+            throw new IllegalStateException("lazy load failed");
+        });
+    }
+
+    @Test
+    void givenToStringThrows_whenOf_thenFailureDescribed() {
+        assertEquals("(toString() failed: IllegalStateException)", Description.of(failing()).text());
+        assertEquals("(toString() failed: IllegalStateException)", Text.of(failing()).text());
+    }
+
+    @Test
+    void givenToStringOverflowsStack_whenOf_thenFailureDescribed() {
+
+        final Object[] self = new Object[1];
+        self[0] = withToString(() -> self[0].toString() + "!");
+
+        assertEquals("(toString() failed: StackOverflowError)", Description.of(self[0]).text());
+    }
+
+    @Test
+    void givenToStringReturnsNull_whenOf_thenNullStringDescribed() {
+        assertEquals("(toString() returned null)", Description.of(withToString(() -> null)).text());
+    }
+
+    @Test
+    void givenElementToStringThrows_whenOf_thenOtherElementsStillDescribed() {
+        assertEquals(
+                "[Frodo, (toString() failed: IllegalStateException), Sam]",
+                Description.of(List.of("Frodo", failing(), "Sam")).text()
+        );
+    }
+
+    @Test
+    void givenIteratorThrows_whenOf_thenFailureDescribed() {
+
+        final Object unreadable = new AbstractCollection<>() {
+            @Override
+            public Iterator<Object> iterator() {
+                throw new IllegalStateException("session closed");
+            }
+
+            @Override
+            public int size() {
+                return 1;
+            }
+        };
+
+        assertEquals("(reading elements failed: IllegalStateException)", Description.of(unreadable).text());
+        assertEquals("[(reading elements failed: IllegalStateException)]", Description.of(List.of(unreadable)).text());
+    }
+
+    // ------------------------------------------------------------------------
+    // Description#summaryOf
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenManyElements_whenSummaryOf_thenOnlyFirstElementsDescribed() {
+
+        final Sequence summary = (Sequence) Description.summaryOf(IntStream.range(0, 100).boxed().toList());
+
+        assertEquals(CaptureLimits.MAX_SUMMARY_ELEMENTS, summary.elements().size());
+        assertEquals(100 - CaptureLimits.MAX_SUMMARY_ELEMENTS, summary.omitted());
+    }
+
+    @Test
+    void givenFewElements_whenSummaryOf_thenSameAsOf() {
+        assertEquals(Description.of(List.of(1, 2)), Description.summaryOf(List.of(1, 2)));
+        assertEquals(Description.of(null), Description.summaryOf(null));
     }
 }

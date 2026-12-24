@@ -118,15 +118,13 @@ public final class Conditions {
      */
     public static <T> Condition<T> exactly(final @Nullable Object desired) {
 
-        final Description expected = Description.of(desired);
-
         return ConditionBuilder.of((T o) -> o == desired)
                 .nullable()
                 .name(exactlyName(desired))
-                .expected(expected)
-                .negatedExpected(anyInstanceExcept(expected))
-                .hint(context -> exactlyHint(expected))
-                .explanation(context -> exactlyExplanation(expected))
+                .expectedValue(desired)
+                .negatedExpectedFrom(Conditions::anyInstanceExcept)
+                .hint(context -> exactlyHint(Description.of(desired)))
+                .explanation(context -> exactlyExplanation(Description.summaryOf(desired)))
                 .build();
     }
 
@@ -156,13 +154,11 @@ public final class Conditions {
      */
     public static <T> Condition<T> equalTo(final @Nullable Object desired) {
 
-        final Description expected = Description.of(desired);
-
         return ConditionBuilder.of((T o) -> Objects.deepEquals(o, desired))
                 .nullable()
                 .name(equalToName(desired))
-                .expected(expected)
-                .negatedExpected(anythingExcept(expected))
+                .expectedValue(desired)
+                .negatedExpectedFrom(Conditions::anythingExcept)
                 .hint(equalToHint(desired))
                 .explanation(equalToExplanation(desired))
                 .build();

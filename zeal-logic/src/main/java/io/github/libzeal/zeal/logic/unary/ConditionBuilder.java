@@ -11,8 +11,10 @@ import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
@@ -130,9 +132,10 @@ public final class ConditionBuilder<S, O> {
     private final Predicate<? super O> condition;
     private boolean nullable = false;
     private Description name = Expression.DEFAULT_NAME;
-    private Description expected = NOT_SET;
-    private @Nullable Description negatedExpected = null;
-    private Message<S, O> actual = context -> Description.of(context.observed());
+    private Function<Capture, Description> expected = capture -> NOT_SET;
+    private @Nullable UnaryOperator<Description> negatedExpected = null;
+    private BiFunction<Context<S, O>, Capture, Description> actual =
+            (context, capture) -> capture.describe(context.observed());
     private @Nullable Message<S, O> hint = null;
     private @Nullable Message<S, O> explanation = null;
     private @Nullable Message<S, O> negatedHint = null;
@@ -242,9 +245,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expected(final String expected) {
 
-        this.expected = Phrase.of(requireNonNull(expected));
-
-        return this;
+        return expected(Phrase.of(requireNonNull(expected)));
     }
 
     /**
@@ -261,14 +262,18 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expected(final Description expected) {
 
-        this.expected = requireNonNull(expected);
+        requireNonNull(expected);
+
+        this.expected = capture -> expected;
 
         return this;
     }
 
     /**
-     * Sets the expected value to a captured value, which is described using
-     * {@link Description#of(Object)}.
+     * Sets the expected value to a captured value, which is described when the
+     * condition is evaluated. It is described in full (see
+     * {@link Description#of(Object)}) if the evaluation is false, or summarized
+     * (see {@link Description#summaryOf(Object)}) if it is true.
      *
      * @param expected
      *         The expected value.
@@ -277,7 +282,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> expectedValue(final @Nullable Object expected) {
 
-        this.expected = Description.of(expected);
+        this.expected = capture -> capture.describe(expected);
 
         return this;
     }
@@ -296,9 +301,7 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> negatedExpected(final String negatedExpected) {
 
-        this.negatedExpected = Phrase.of(requireNonNull(negatedExpected));
-
-        return this;
+        return negatedExpected(Phrase.of(requireNonNull(negatedExpected)));
     }
 
     /**
@@ -316,7 +319,24 @@ public final class ConditionBuilder<S, O> {
      */
     public ConditionBuilder<S, O> negatedExpected(final Description negatedExpected) {
 
-        this.negatedExpected = requireNonNull(negatedExpected);
+        requireNonNull(negatedExpected);
+
+        return negatedExpectedFrom(expected -> negatedExpected);
+    }
+
+    /**
+     * Sets the expected value of the negation of the condition to a description
+     * created from the description of the expected value.
+     *
+     * @param negatedExpected
+     *         The function that creates the description of the negated expected
+     *         value.
+     *
+     * @return The builder (fluent interface).
+     */
+    ConditionBuilder<S, O> negatedExpectedFrom(final UnaryOperator<Description> negatedExpected) {
+
+        this.negatedExpected = negatedExpected;
 
         return this;
     }
@@ -336,7 +356,7 @@ public final class ConditionBuilder<S, O> {
 
         final Description description = Phrase.of(requireNonNull(actual));
 
-        this.actual = context -> description;
+        this.actual = (context, capture) -> description;
 
         return this;
     }
@@ -358,15 +378,16 @@ public final class ConditionBuilder<S, O> {
 
         requireNonNull(actual);
 
-        this.actual = context -> requireNonNull(actual.compute(context));
+        this.actual = (context, capture) -> requireNonNull(actual.compute(context));
 
         return this;
     }
 
     /**
-     * Sets the actual value to a value captured from the evaluation, which is
-     * described using {@link Description#of(Object)}. If no actual value is
-     * set, the observed value is used.
+     * Sets the actual value to a value captured from the evaluation. It is
+     * described in full (see {@link Description#of(Object)}) if the evaluation
+     * is false, or summarized (see {@link Description#summaryOf(Object)}) if it
+     * is true. If no actual value is set, the observed value is used.
      *
      * @param actual
      *         The value that computes the actual value from the context of the
@@ -381,12 +402,7 @@ public final class ConditionBuilder<S, O> {
 
         requireNonNull(actual);
 
-        this.actual = context -> {
-
-            final Object value = actual.compute(context);
-
-            return Description.of(value);
-        };
+        this.actual = (context, capture) -> capture.describe(actual.compute(context));
 
         return this;
     }
@@ -615,23 +631,29 @@ public final class ConditionBuilder<S, O> {
     public Condition<S> build() {
 
         final Description name = this.name;
-        final Description expected = this.expected;
-        final Message<S, O> actual = this.actual;
+        final Function<Capture, Description> expected = this.expected;
+        final BiFunction<Context<S, O>, Capture, Description> actual = this.actual;
         final Observation<S, O> observation = new Observation<>(nullable, observe, condition);
+        final RationaleTemplate<S, O> rationale = rationale(expected, actual);
+
+        return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
+    }
+
+    private RationaleTemplate<S, O> rationale(final Function<Capture, Description> expected, final BiFunction<Context<S, O>, Capture, Description> actual) {
+
         final Hints<S, O> hints = new Hints<>(
                 hint,
                 explanation,
                 negatedHint != null ? negatedHint : explanation,
                 negatedExplanation != null ? negatedExplanation : hint
         );
-        final RationaleTemplate<S, O> rationale = new RationaleTemplate<>(
+
+        return new RationaleTemplate<>(
                 expected,
                 negatedExpected,
-                context -> new Comparison(expected, actual.compute(context)),
+                (context, capture) -> new Comparison(expected.apply(capture), actual.apply(context, capture)),
                 hints
         );
-
-        return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
     }
 
     private static <S, O> Message<S, O> constant(final String text) {
@@ -732,8 +754,8 @@ public final class ConditionBuilder<S, O> {
     /**
      * A value, such as the actual value of a rationale, that is computed from
      * the context of an evaluation. Unlike a {@link Message}, which computes a
-     * description, a value is described automatically using
-     * {@link Description#of(Object)}.
+     * description, a value is described automatically (see
+     * {@link #actualValue(Value)}).
      *
      * @param <S>
      *         The type of the subject.

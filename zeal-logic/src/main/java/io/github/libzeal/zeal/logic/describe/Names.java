@@ -111,7 +111,7 @@ public final class Names {
 
         requireNonNull(label);
 
-        return Phrase.of(label + ": ").append(captured(value));
+        return Phrase.of(label + ": ").append(Description.summaryOf(value));
     }
 
     /**
@@ -140,22 +140,9 @@ public final class Names {
                 name = name.literal(", ");
             }
 
-            name = name.append(captured(arguments[i]));
+            name = name.append(Description.summaryOf(arguments[i]));
         }
 
         return name.literal("]");
-    }
-
-    /**
-     * Describes a value within a name, describing only the first few elements
-     * of an array, collection, or map.
-     *
-     * @param value
-     *         The value.
-     *
-     * @return The description of the value.
-     */
-    private static Description captured(final @Nullable Object value) {
-        return Description.of(value, CaptureLimits.MAX_NAME_ELEMENTS);
     }
 }

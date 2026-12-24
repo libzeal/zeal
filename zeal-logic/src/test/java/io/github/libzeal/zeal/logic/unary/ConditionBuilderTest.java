@@ -8,11 +8,13 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -488,5 +490,75 @@ class ConditionBuilderTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals("notFoo", evaluation.rationale().negatedExpected().text());
+    }
+
+    private static final List<Integer> MANY = IntStream.range(0, 100).boxed().toList();
+
+    private static Condition<List<Integer>> manyIsExpected(final boolean passes) {
+        return ConditionBuilder.of((List<Integer> list) -> passes)
+                .expectedValue(MANY)
+                .build();
+    }
+
+    private static void assertCaptured(final Description expected, final Evaluation evaluation) {
+        assertEquals(expected, evaluation.rationale().expected());
+        assertEquals(expected, evaluation.rationale().actual());
+    }
+
+    @Test
+    void givenManyElements_whenEvaluationIsFalse_thenValuesCapturedInFull() {
+        assertCaptured(Description.of(MANY), manyIsExpected(false).bind(MANY).evaluate());
+    }
+
+    @Test
+    void givenManyElements_whenEvaluationIsTrue_thenValuesSummarized() {
+        assertCaptured(Description.summaryOf(MANY), manyIsExpected(true).bind(MANY).evaluate());
+    }
+
+    @Test
+    void givenManyElements_whenNegationIsFalse_thenValuesCapturedInFull() {
+
+        final Evaluation evaluation = manyIsExpected(true).negated(Phrase.of("negated")).bind(MANY).evaluate();
+
+        assertTrue(evaluation.isFalse());
+        assertEquals(Description.of(MANY), evaluation.rationale().negatedExpected());
+        assertEquals(Description.of(MANY), evaluation.rationale().actual());
+    }
+
+    @Test
+    void givenManyElements_whenNegationIsTrue_thenValuesSummarized() {
+
+        final Evaluation evaluation = manyIsExpected(false).negated(Phrase.of("negated")).bind(MANY).evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertEquals(Description.summaryOf(MANY), evaluation.rationale().negatedExpected());
+        assertEquals(Description.summaryOf(MANY), evaluation.rationale().actual());
+    }
+
+    @Test
+    void givenActualValueWithManyElements_whenEvaluationIsTrue_thenSummarized() {
+
+        final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
+                .actualValue(context -> MANY)
+                .build()
+                .bind("foo")
+                .evaluate();
+
+        assertEquals(Description.summaryOf(MANY), evaluation.rationale().actual());
+    }
+
+    @Test
+    void givenValuesChangedAfterEvaluation_whenRationale_thenValuesAreThoseEvaluated() {
+
+        final List<Integer> values = new ArrayList<>(List.of(1, 2));
+        final Evaluation evaluation = ConditionBuilder.of((List<Integer> list) -> true)
+                .expectedValue(values)
+                .build()
+                .bind(values)
+                .evaluate();
+
+        values.add(3);
+
+        assertCaptured(Description.of(List.of(1, 2)), evaluation);
     }
 }

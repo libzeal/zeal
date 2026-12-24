@@ -266,9 +266,9 @@ public final class StringEqualityBuilder<S> {
         final Message<S, Compared> passed = context -> explanation;
         final Hints<S, Compared> hints = new Hints<>(failed, passed, passed, failed);
         final RationaleTemplate<S, Compared> rationale = new RationaleTemplate<>(
-                expected,
-                negatedExpected,
-                context -> context.observed().values(),
+                capture -> expected,
+                expectedValue -> negatedExpected,
+                (context, capture) -> context.observed().values(),
                 hints
         );
 

@@ -1,7 +1,12 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.values.Values;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("java:S2187")
 class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Object>> {
@@ -94,5 +99,21 @@ class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Obje
             .expected("[1, 2]")
             .actual(subject.toString())
             .run();
+    }
+
+    @Test
+    void givenToStringThrows_whenIsNotNull_thenCheckPasses() {
+
+        final Object subject = new Object() {
+            @Override
+            public String toString() {
+                throw new IllegalStateException("lazy load failed");
+            }
+        };
+
+        final Evaluation evaluation = Values.value(subject).isNotNull().evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("Object value: (toString() failed: IllegalStateException)", evaluation.name().text());
     }
 }

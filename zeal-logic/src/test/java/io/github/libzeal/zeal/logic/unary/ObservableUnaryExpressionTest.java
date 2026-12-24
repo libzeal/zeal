@@ -14,6 +14,7 @@ import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTem
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -23,14 +24,14 @@ class ObservableUnaryExpressionTest {
 
     private static final String NAME = "someName";
     private static final Description EXPECTED = Text.of("foo");
-    private static final Function<Context<Object, Object>, Comparison> VALUES =
-            context -> new Comparison(EXPECTED, Text.of("bar"));
+    private static final BiFunction<Context<Object, Object>, Capture, Comparison> VALUES =
+            (context, capture) -> new Comparison(EXPECTED, Text.of("bar"));
     private static final Hints<Object, Object> HINTS = new Hints<>(
             context -> Phrase.of("hint"), context -> Phrase.of("explanation"), null, null
     );
 
     private static final Observation<Object, Object> OBSERVATION = new Observation<>(false, Function.identity(), o -> true);
-    private static final RationaleTemplate<Object, Object> RATIONALE = new RationaleTemplate<>(EXPECTED, null, VALUES, HINTS);
+    private static final RationaleTemplate<Object, Object> RATIONALE = new RationaleTemplate<>(capture -> EXPECTED, null, VALUES, HINTS);
 
     private static ObservableUnaryExpression<Object, Object> expression(
             final Object subject,
@@ -42,7 +43,7 @@ class ObservableUnaryExpressionTest {
                 Names.of(NAME),
                 subject,
                 new Observation<>(nullable, Function.identity(), condition),
-                new RationaleTemplate<>(EXPECTED, null, VALUES, hints),
+                new RationaleTemplate<>(capture -> EXPECTED, null, VALUES, hints),
                 false
         );
     }
@@ -88,12 +89,12 @@ class ObservableUnaryExpressionTest {
 
     @Test
     void givenNullValues_whenConstructRationaleTemplate_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(EXPECTED, null, null, HINTS));
+        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(capture -> EXPECTED, null, null, HINTS));
     }
 
     @Test
     void givenNullHints_whenConstructRationaleTemplate_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(EXPECTED, null, VALUES, null));
+        assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(capture -> EXPECTED, null, VALUES, null));
     }
 
     @Test
@@ -144,9 +145,9 @@ class ObservableUnaryExpressionTest {
                 "abc",
                 new Observation<>(false, String::length, length -> length == 3),
                 new RationaleTemplate<>(
-                        Text.of("length = 3"),
+                        capture -> Text.of("length = 3"),
                         null,
-                        context -> new Comparison(
+                        (context, capture) -> new Comparison(
                                 Text.of("length = 3"),
                                 Text.of("length = " + context.observed() + ", subject = " + context.subject())
                         ),
@@ -178,9 +179,9 @@ class ObservableUnaryExpressionTest {
                         length -> length == 3
                 ),
                 new RationaleTemplate<>(
-                        Text.of("3"),
+                        capture -> Text.of("3"),
                         null,
-                        context -> new Comparison(Text.of("3"), Text.of(String.valueOf(context.observed()))),
+                        (context, capture) -> new Comparison(Text.of("3"), Text.of(String.valueOf(context.observed()))),
                         new Hints<>(null, context -> Phrase.ofValue(context.observed()), null, null)
                 ),
                 false

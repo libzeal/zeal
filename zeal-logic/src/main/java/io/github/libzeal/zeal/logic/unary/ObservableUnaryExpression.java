@@ -10,8 +10,10 @@ import io.github.libzeal.zeal.logic.util.StopWatch;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
@@ -126,7 +128,10 @@ record ObservableUnaryExpression<S, O>(
         final boolean passed = observation.condition().test(observed);
         final Duration elapsedTime = stopWatch.stop();
 
-        return result(passed != negated, rationale.render(new Context<>(subject, observed, passed)), elapsedTime);
+        final boolean result = passed != negated;
+        final Context<S, O> context = new Context<>(subject, observed, passed);
+
+        return result(result, rationale.render(context, Capture.forResult(result)), elapsedTime);
     }
 
     private TerminalEvaluation result(final boolean result, final Rationale rationale, final Duration elapsedTime) {
@@ -208,11 +213,12 @@ record ObservableUnaryExpression<S, O>(
      * context of its evaluation.
      *
      * @param expected
-     *         The description of the expected value when the subject is
+     *         A function that describes the expected value when the subject is
      *         {@code null} and is not observed.
      * @param negatedExpected
-     *         The optional description of the expected value of the negation of
-     *         the expression. If {@code null}, the default of
+     *         An optional function that describes the expected value of the
+     *         negation of the expression from the description of the expected
+     *         value. If {@code null}, the default of
      *         {@link Rationale#negatedExpected()} is used.
      * @param values
      *         A function that describes the expected and actual values when the
@@ -225,9 +231,9 @@ record ObservableUnaryExpression<S, O>(
      *         The type of the observed value.
      */
     record RationaleTemplate<S, O>(
-            Description expected,
-            @Nullable Description negatedExpected,
-            Function<Context<S, O>, Comparison> values,
+            Function<Capture, Description> expected,
+            @Nullable UnaryOperator<Description> negatedExpected,
+            BiFunction<Context<S, O>, Capture, Comparison> values,
             Hints<S, O> hints
     ) {
 
@@ -235,11 +241,12 @@ record ObservableUnaryExpression<S, O>(
          * Creates a new template.
          *
          * @param expected
-         *         The description of the expected value when the subject is
-         *         {@code null} and is not observed.
+         *         A function that describes the expected value when the subject
+         *         is {@code null} and is not observed.
          * @param negatedExpected
          *         An optional function that describes the expected value of the
-         *         negation of the expression. If {@code null}, the default of
+         *         negation of the expression from the description of the
+         *         expected value. If {@code null}, the default of
          *         {@link Rationale#negatedExpected()} is used.
          * @param values
          *         A function that describes the expected and actual values when
@@ -248,7 +255,7 @@ record ObservableUnaryExpression<S, O>(
          *         The hints of the expression.
          *
          * @throws NullPointerException
-         *         The supplied expected value, values function, or hints are
+         *         The supplied expected function, values function, or hints are
          *         {@code null}.
          */
         RationaleTemplate {
@@ -257,23 +264,31 @@ record ObservableUnaryExpression<S, O>(
             requireNonNull(hints);
         }
 
-        private Rationale render(final Context<S, O> context) {
+        private Rationale render(final Context<S, O> context, final Capture capture) {
 
-            final Comparison comparison = values.apply(context);
+            final Comparison comparison = values.apply(context, capture);
+            final Description expected = comparison.expected();
 
-            return hints.rationale(comparison.expected(), negatedExpected, comparison.actual(), context);
+            return hints.rationale(expected, negate(expected), comparison.actual(), context);
         }
 
         private Rationale unobserved() {
+
             // A null subject is never observed by a non-nullable expression, so
             // there is no actual value or hint
+            final Description expected = this.expected.apply(Capture.FULL);
+
             return new SimpleRationale(
                     expected,
-                    negatedExpected,
+                    negate(expected),
                     Description.of(null),
                     null,
                     null
             );
+        }
+
+        private @Nullable Description negate(final Description expected) {
+            return negatedExpected == null ? null : negatedExpected.apply(expected);
         }
     }
 

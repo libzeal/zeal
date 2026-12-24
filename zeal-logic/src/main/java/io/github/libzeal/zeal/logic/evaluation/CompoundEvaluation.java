@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.*;
@@ -101,7 +102,7 @@ public final class CompoundEvaluation implements Evaluation {
         this.cause = new Cause(this, directCause);
         this.children = List.copyOf(children);
 
-        final Set<Evaluation> evaluated = requireDistinct(retainEvaluated(this.children));
+        final EvaluatedChildren evaluated = EvaluatedChildren.of(this.children);
 
         requireCausedByEvaluatedChild(
                 directCause,
@@ -111,8 +112,8 @@ public final class CompoundEvaluation implements Evaluation {
         );
         requireSkippedCausedByEvaluated(this.children, evaluated);
 
-        this.depth = requireWithinMaximumDepth(name, depthOf(evaluated));
-        this.size = requireWithinMaximumSize(name, sizeOf(evaluated));
+        this.depth = requireWithinMaximumDepth(name, depthOf(evaluated.evaluations()));
+        this.size = requireWithinMaximumSize(name, sizeOf(evaluated.evaluations()));
     }
 
     /**
@@ -137,7 +138,7 @@ public final class CompoundEvaluation implements Evaluation {
 
     private static void requireSkippedCausedByEvaluated(
             final List<SkippableEvaluation> children,
-            final Set<Evaluation> evaluated
+            final EvaluatedChildren evaluated
     ) {
         for (final SkippableEvaluation child : children) {
             if (child instanceof final Skipped skipped) {
@@ -148,26 +149,30 @@ public final class CompoundEvaluation implements Evaluation {
 
     private static void requireCausedByEvaluatedSibling(
             final Skipped skipped,
-            final Set<Evaluation> evaluated
+            final EvaluatedChildren evaluated
     ) {
 
-        final String prefix = "Skipped child '" + skipped.name().text() + "' must be caused by an evaluated sibling, but ";
-
         switch (skipped.directCause()) {
-            case SkipCause.Decided(final List<Evaluation> evaluations) -> requireAllEvaluated(
-                    evaluations,
-                    evaluated,
-                    cause -> prefix + "was caused by '" + cause.name().text() + "'"
-            );
-            case SkipCause.Inherited(final Skipped parent) -> throw new InvalidEvaluationException(
-                    prefix + "inherited its cause from '" + parent.name().text() + "'"
-            );
+            case SkipCause.Decided(final List<Evaluation> evaluations) ->
+                    requireAllEvaluated(
+                            evaluations,
+                            evaluated,
+                            cause -> skippedPrefix(skipped) + "was caused by '" + cause.name().text() + "'"
+                    );
+            case SkipCause.Inherited(final Skipped parent) ->
+                    throw new InvalidEvaluationException(
+                            skippedPrefix(skipped) + "inherited its cause from '" + parent.name().text() + "'"
+                    );
         }
+    }
+
+    private static String skippedPrefix(final Skipped skipped) {
+        return "Skipped child '" + skipped.name().text() + "' must be caused by an evaluated sibling, but ";
     }
 
     private static void requireCausedByEvaluatedChild(
             final DirectCause cause,
-            final Set<Evaluation> evaluated,
+            final EvaluatedChildren evaluated,
             final Function<Evaluation, String> message
     ) {
         if (cause instanceof DirectCause.Delegated(
@@ -179,7 +184,7 @@ public final class CompoundEvaluation implements Evaluation {
 
     private static void requireAllEvaluated(
             final List<Evaluation> causes,
-            final Set<Evaluation> evaluated,
+            final EvaluatedChildren evaluated,
             final Function<Evaluation, String> message
     ) {
         for (final Evaluation cause : causes) {
@@ -187,20 +192,6 @@ public final class CompoundEvaluation implements Evaluation {
                 throw new InvalidEvaluationException(message.apply(cause));
             }
         }
-    }
-
-    private static Set<Evaluation> requireDistinct(final List<Evaluation> evaluated) {
-
-        final Set<Evaluation> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-
-        for (final Evaluation child : evaluated) {
-            if (!seen.add(child)) {
-                throw new InvalidEvaluationException("Evaluated child '" + child.name().text() +
-                        "' must not appear more than once");
-            }
-        }
-
-        return seen;
     }
 
     /**
@@ -409,8 +400,8 @@ public final class CompoundEvaluation implements Evaluation {
      * Computes the size of a compound evaluation, which is one more than the
      * sum of the sizes of its evaluated children. The sum is computed as a
      * {@code long}, so that it cannot overflow before it is compared to
-     * {@link Evaluation#MAXIMUM_SIZE}, even with many children near the
-     * maximum size.
+     * {@link Evaluation#MAXIMUM_SIZE}, even with many children near the maximum
+     * size.
      *
      * @param evaluated
      *         The evaluated children of the compound evaluation.
@@ -486,7 +477,8 @@ public final class CompoundEvaluation implements Evaluation {
         return switch (child) {
             case Evaluated(final Evaluation evaluation) ->
                     evaluation.toString();
-            case Skipped skipped -> "Skipped[name=" + skipped.name().text() + "]";
+            case Skipped skipped ->
+                    "Skipped[name=" + skipped.name().text() + "]";
         };
     }
 
@@ -540,7 +532,8 @@ public final class CompoundEvaluation implements Evaluation {
 
             return switch (cause) {
                 case DirectCause.Self ignored -> new IndexedCause(List.of());
-                case DirectCause.Delegated delegated -> of(delegated.evaluations(), positions);
+                case DirectCause.Delegated delegated ->
+                        of(delegated.evaluations(), positions);
             };
         }
 
@@ -553,6 +546,81 @@ public final class CompoundEvaluation implements Evaluation {
                             .map(evaluation -> requireNonNull(positions.get(evaluation)))
                             .toList()
             );
+        }
+    }
+
+    /**
+     * The evaluated children of an evaluation, which are compared by identity.
+     * Most evaluations have only a few children, which are faster to search one
+     * by one than to index, so the children are only indexed if there are
+     * many.
+     */
+    private static final class EvaluatedChildren {
+
+        private static final int MAX_UNINDEXED = 16;
+
+        private final List<Evaluation> evaluations = new ArrayList<>();
+        private @Nullable Set<Evaluation> index = null;
+
+        /**
+         * Collects the evaluated children, dropping any skipped children.
+         *
+         * @param children
+         *         The children to collect from.
+         *
+         * @return The evaluated children.
+         *
+         * @throws InvalidEvaluationException
+         *         The same evaluation appears more than once.
+         */
+        private static EvaluatedChildren of(final List<SkippableEvaluation> children) {
+
+            final EvaluatedChildren evaluated = new EvaluatedChildren();
+
+            for (final SkippableEvaluation child : children) {
+                if (child instanceof Evaluated(final Evaluation evaluation)) {
+                    evaluated.add(evaluation);
+                }
+            }
+
+            return evaluated;
+        }
+
+        private void add(final Evaluation evaluation) {
+
+            if (contains(evaluation)) {
+                throw new InvalidEvaluationException("Evaluated child '" + evaluation.name().text() +
+                        "' must not appear more than once");
+            }
+
+            evaluations.add(evaluation);
+
+            if (index != null) {
+                index.add(evaluation);
+            }
+            else if (evaluations.size() > MAX_UNINDEXED) {
+                index = Collections.newSetFromMap(new IdentityHashMap<>());
+                index.addAll(evaluations);
+            }
+        }
+
+        private boolean contains(final Evaluation evaluation) {
+
+            if (index != null) {
+                return index.contains(evaluation);
+            }
+
+            for (final Evaluation other : evaluations) {
+                if (other == evaluation) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private List<Evaluation> evaluations() {
+            return evaluations;
         }
     }
 }

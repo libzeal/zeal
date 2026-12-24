@@ -19,10 +19,10 @@ final class CaptureLimits {
 
     /**
      * The maximum number of elements described for each array, collection, or
-     * map in a name (see {@link Names}). The remaining elements are counted,
-     * such as {@code (+40 more)}.
+     * map in a summary, such as in a name (see {@link Names}). The remaining
+     * elements are counted, such as {@code (+40 more)}.
      */
-    static final int MAX_NAME_ELEMENTS = 25;
+    static final int MAX_SUMMARY_ELEMENTS = 25;
 
     /**
      * The maximum number of elements (or entries) described for each sequence
