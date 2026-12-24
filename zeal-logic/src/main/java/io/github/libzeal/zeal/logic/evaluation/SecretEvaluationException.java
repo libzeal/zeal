@@ -3,8 +3,8 @@ package io.github.libzeal.zeal.logic.evaluation;
 import io.github.libzeal.zeal.logic.describe.Description;
 
 /**
- * An exception thrown when a check on a secret, such as a password, throws an
- * exception. The goal of this exception is to wrap an underlying exception
+ * An exception thrown when a condition on a secret, such as a password, throws
+ * an exception. The goal of this exception is to wrap an underlying exception
  * because the message of the original exception may include the secret.
  * <p>
  * For example, parsing {@code "mellon"} as a number fails with the message
@@ -16,9 +16,9 @@ import io.github.libzeal.zeal.logic.describe.Description;
  * found.
  * <p>
  * A {@link VirtualMachineError}, such as an {@link OutOfMemoryError}, is not
- * replaced, since it is thrown by the virtual machine, rather than by a check.
- * Any other error, such as an {@link AssertionError}, is also replaced, even
- * though this exception is not an {@link Error}.
+ * replaced, since it is thrown by the virtual machine, rather than by a
+ * condition. Any other error, such as an {@link AssertionError}, is also
+ * replaced, even though this exception is not an {@link Error}.
  *
  * @author Justin Albano
  */
@@ -37,7 +37,7 @@ public final class SecretEvaluationException extends RuntimeException {
      * to the original line that caused the supplied exception).
      *
      * @param name
-     *         The name of the check that failed. The values in the name are
+     *         The name of the condition that failed. The values in the name are
      *         masked (see {@link Description#masked()}).
      * @param thrown
      *         The exception to replace.

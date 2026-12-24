@@ -14,9 +14,9 @@ import java.util.function.Predicate;
  * A value used to evaluate {@link Map}s.
  * <p>
  * Keys are looked up using the subject's {@link Map#containsKey(Object)} and
- * {@link Map#get(Object)}, ensuring key checks follow the subject's semantics
- * (such as the comparator of a {@link SortedMap} or the identity comparison of
- * an {@link IdentityHashMap}). Value checks use
+ * {@link Map#get(Object)}, ensuring conditions on keys follow the subject's
+ * semantics (such as the comparator of a {@link SortedMap} or the identity
+ * comparison of an {@link IdentityHashMap}). Conditions on values use
  * {@link Map#containsValue(Object)}, while value counts and entry values are
  * compared using {@link Objects#equals(Object, Object)}.
  * <p>
@@ -124,13 +124,13 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value includes all the supplied keys. If no keys are
-     * supplied or the supplied keys are {@code null}, the check passes.
+     * supplied or the supplied keys are {@code null}, the condition passes.
      * <p>
      * The supplied keys can be a subset of the keys in the subject. For
      * example, if the subject has the keys {@code [a, b]} and the supplied keys
-     * are {@code [b]}, the check will pass since the subject's keys contain at
-     * least {@code b}. This differs from {@link #hasKeysExactly(Collection)},
-     * which must match the keys exactly.
+     * are {@code [b]}, the condition will pass since the subject's keys contain
+     * at least {@code b}. This differs from
+     * {@link #hasKeysExactly(Collection)}, which must match the keys exactly.
      *
      * @param desired
      *         The desired keys.
@@ -143,13 +143,13 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value includes all the supplied keys. If no keys are
-     * supplied, the check passes.
+     * supplied, the condition passes.
      * <p>
      * The supplied keys can be a subset of the keys in the subject. For
      * example, if the subject has the keys {@code [a, b]} and the supplied keys
-     * are {@code [b]}, the check will pass since the subject's keys contain at
-     * least {@code b}. This differs from {@link #hasKeysExactlyOf(Object[])},
-     * which must match the keys exactly.
+     * are {@code [b]}, the condition will pass since the subject's keys contain
+     * at least {@code b}. This differs from
+     * {@link #hasKeysExactlyOf(Object[])}, which must match the keys exactly.
      *
      * @param desired
      *         The desired keys.
@@ -166,8 +166,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value includes any of the supplied keys. If no keys are
-     * supplied, the check fails. If the supplied keys are {@code null}, the
-     * check passes.
+     * supplied, the condition fails. If the supplied keys are {@code null}, the
+     * condition passes.
      *
      * @param desired
      *         The desired keys.
@@ -180,7 +180,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value includes any of the supplied keys. If no keys are
-     * supplied, the check fails.
+     * supplied, the condition fails.
      *
      * @param desired
      *         The desired keys.
@@ -198,7 +198,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the value excludes all the supplied keys (none of the supplied
      * keys are present). If no keys are supplied or the supplied keys are
-     * {@code null}, the check passes.
+     * {@code null}, the condition passes.
      *
      * @param undesired
      *         The undesired keys.
@@ -211,7 +211,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value excludes all the supplied keys (none of the supplied
-     * keys are present). If no keys are supplied, the check passes.
+     * keys are present). If no keys are supplied, the condition passes.
      *
      * @param undesired
      *         The undesired keys.
@@ -228,8 +228,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value excludes any of the supplied keys (at least one of
-     * the supplied keys is missing). If no keys are supplied, the check fails.
-     * If the supplied keys are {@code null}, the check passes.
+     * the supplied keys is missing). If no keys are supplied, the condition
+     * fails. If the supplied keys are {@code null}, the condition passes.
      *
      * @param undesired
      *         The undesired keys.
@@ -242,7 +242,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the value excludes any of the supplied keys (at least one of
-     * the supplied keys is missing). If no keys are supplied, the check fails.
+     * the supplied keys is missing). If no keys are supplied, the condition
+     * fails.
      *
      * @param undesired
      *         The undesired keys.
@@ -260,14 +261,15 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the value has exactly the supplied keys: every supplied key is
      * present and the subject has no other keys. The order of the supplied keys
-     * does not matter. Unlike {@link #includesAllKeys(Collection)}, this check
-     * fails if the supplied keys are {@code null}.
+     * does not matter. Unlike {@link #includesAllKeys(Collection)}, this
+     * condition fails if the supplied keys are {@code null}.
      * <p>
      * Duplicate supplied keys are removed using {@link Object#equals(Object)}
      * before comparing against the size of the subject. For subjects with
      * custom key semantics (such as a case-insensitive {@link TreeMap}),
      * supplying keys that are distinct by {@code equals} but equivalent in the
-     * subject (such as {@code a} and {@code A}) will cause the check to fail.
+     * subject (such as {@code a} and {@code A}) will cause the condition to
+     * fail.
      *
      * @param desired
      *         The desired keys.
@@ -326,13 +328,13 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) includes all the supplied
      * values. If no values are supplied or the supplied values are
-     * {@code null}, the check passes.
+     * {@code null}, the condition passes.
      * <p>
      * The supplied values can be a subset of the values in the subject. For
      * example, if the subject is {@code [a -> x, b -> y]} and the supplied
-     * values are {@code [y]}, the check will pass since the subject's values
-     * contain at least {@code y}. Each supplied value only needs to be present
-     * once; to check the number of times a value is present, use
+     * values are {@code [y]}, the condition will pass since the subject's
+     * values contain at least {@code y}. Each supplied value only needs to be
+     * present once; to check the number of times a value is present, use
      * {@link #includesValueExactly(Object, long)}.
      *
      * @param desired
@@ -346,13 +348,13 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes all the supplied
-     * values. If no values are supplied, the check passes.
+     * values. If no values are supplied, the condition passes.
      * <p>
      * The supplied values can be a subset of the values in the subject. For
      * example, if the subject is {@code [a -> x, b -> y]} and the supplied
-     * values are {@code [y]}, the check will pass since the subject's values
-     * contain at least {@code y}. Each supplied value only needs to be present
-     * once; to check the number of times a value is present, use
+     * values are {@code [y]}, the condition will pass since the subject's
+     * values contain at least {@code y}. Each supplied value only needs to be
+     * present once; to check the number of times a value is present, use
      * {@link #includesValueExactly(Object, long)}.
      *
      * @param desired
@@ -370,8 +372,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes any of the supplied
-     * values. If no values are supplied, the check fails. If the supplied
-     * values are {@code null}, the check passes.
+     * values. If no values are supplied, the condition fails. If the supplied
+     * values are {@code null}, the condition passes.
      *
      * @param desired
      *         The desired values.
@@ -384,7 +386,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes any of the supplied
-     * values. If no values are supplied, the check fails.
+     * values. If no values are supplied, the condition fails.
      *
      * @param desired
      *         The desired values.
@@ -402,7 +404,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes all the supplied
      * values (none of the supplied values are present). If no values are
-     * supplied or the supplied values are {@code null}, the check passes.
+     * supplied or the supplied values are {@code null}, the condition passes.
      *
      * @param undesired
      *         The undesired values.
@@ -416,7 +418,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes all the supplied
      * values (none of the supplied values are present). If no values are
-     * supplied, the check passes.
+     * supplied, the condition passes.
      *
      * @param undesired
      *         The undesired values.
@@ -434,8 +436,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes any of the supplied
      * values (at least one of the supplied values is missing). If no values are
-     * supplied, the check fails. If the supplied values are {@code null}, the
-     * check passes.
+     * supplied, the condition fails. If the supplied values are {@code null},
+     * the condition passes.
      *
      * @param undesired
      *         The undesired values.
@@ -449,7 +451,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes any of the supplied
      * values (at least one of the supplied values is missing). If no values are
-     * supplied, the check fails.
+     * supplied, the condition fails.
      *
      * @param undesired
      *         The undesired values.
@@ -588,9 +590,10 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes an entry matching the
-     * supplied key and value. The check passes only if the key is present and
-     * maps to a value equal to the supplied value, so a {@code null} supplied
-     * value matches a key mapped to {@code null}, but not a missing key.
+     * supplied key and value. The condition passes only if the key is present
+     * and maps to a value equal to the supplied value, so a {@code null}
+     * supplied value matches a key mapped to {@code null}, but not a missing
+     * key.
      *
      * @param key
      *         The desired key of the entry.
@@ -605,8 +608,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) excludes (does not contain) an
-     * entry matching the supplied key and value. The check passes if the key is
-     * missing or if the key maps to a different value.
+     * entry matching the supplied key and value. The condition passes if the
+     * key is missing or if the key maps to a different value.
      *
      * @param key
      *         The key of the entry to avoid.
@@ -621,11 +624,11 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes an entry matching the
-     * supplied key and whose value satisfies the supplied predicate. This check
-     * will pass only if both an entry with the supplied key is found and the
-     * value of that same entry satisfies the predicate. The predicate is not
-     * called if the key is missing, and may receive {@code null} if the key
-     * maps to a {@code null} value.
+     * supplied key and whose value satisfies the supplied predicate. This
+     * condition will pass only if both an entry with the supplied key is found
+     * and the value of that same entry satisfies the predicate. The predicate
+     * is not called if the key is missing, and may receive {@code null} if the
+     * key maps to a {@code null} value.
      *
      * @param key
      *         The desired key of the entry.
@@ -644,7 +647,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) includes all the entries in the
      * supplied {@link Map}. If the supplied {@link Map} is empty or
-     * {@code null}, the check passes.
+     * {@code null}, the condition passes.
      *
      * @param desired
      *         The {@link Map} whose entries (key-value pairs) should be present
@@ -658,7 +661,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes all the supplied
-     * entries. If no entries are supplied, the check passes.
+     * entries. If no entries are supplied, the condition passes.
      *
      * @param desired
      *         The entries (key-value pairs) that should be present in the
@@ -677,8 +680,9 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes any of the entries in
-     * the supplied {@link Map}. If the supplied {@link Map} is empty, the check
-     * fails. If the supplied {@link Map} is {@code null}, the check passes.
+     * the supplied {@link Map}. If the supplied {@link Map} is empty, the
+     * condition fails. If the supplied {@link Map} is {@code null}, the
+     * condition passes.
      *
      * @param desired
      *         The {@link Map} whose entries (key-value pairs), at least one of
@@ -698,7 +702,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if the {@link Map} value (subject) includes any of the supplied
-     * entries. If no entries are supplied, the check fails.
+     * entries. If no entries are supplied, the condition fails.
      *
      * @param desired
      *         The entries (key-value pairs), at least one of which should be
@@ -725,7 +729,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes all the entries in the
      * supplied {@link Map} (none of the entries are present). If the supplied
-     * {@link Map} is empty or {@code null}, the check passes.
+     * {@link Map} is empty or {@code null}, the condition passes.
      *
      * @param undesired
      *         The {@link Map} whose entries (key-value pairs) should not be
@@ -746,7 +750,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes all the supplied
      * entries (none of the entries are present). If no entries are supplied,
-     * the check passes.
+     * the condition passes.
      *
      * @param undesired
      *         The entries (key-value pairs) that should not be present in the
@@ -772,8 +776,8 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes any of the entries in
      * the supplied {@link Map} (at least one of the entries is missing). If the
-     * supplied {@link Map} is empty, the check fails. If the supplied
-     * {@link Map} is {@code null}, the check passes.
+     * supplied {@link Map} is empty, the condition fails. If the supplied
+     * {@link Map} is {@code null}, the condition passes.
      *
      * @param undesired
      *         The {@link Map} whose entries (key-value pairs), at least one of
@@ -794,7 +798,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if the {@link Map} value (subject) excludes any of the supplied
      * entries (at least one of the entries is missing). If no entries are
-     * supplied, the check fails.
+     * supplied, the condition fails.
      *
      * @param undesired
      *         The entries (key-value pairs), at least one of which should be
@@ -824,7 +828,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if all entries of the {@link Map} value (subject) satisfy the
-     * supplied predicate. If the subject is empty, the check passes.
+     * supplied predicate. If the subject is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that all entries of the subject should satisfy.
@@ -846,7 +850,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if any of the entries of the {@link Map} value (subject) satisfy
-     * the supplied predicate. If the subject is empty, the check fails.
+     * the supplied predicate. If the subject is empty, the condition fails.
      *
      * @param predicate
      *         The predicate that at least one entry of the subject should
@@ -869,7 +873,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if no entries of the {@link Map} value (subject) satisfy the
-     * supplied predicate. If the subject is empty, the check passes.
+     * supplied predicate. If the subject is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that no entries of the subject should satisfy.
@@ -891,7 +895,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if all keys of the {@link Map} value (subject) satisfy the
-     * supplied predicate. If the subject is empty, the check passes.
+     * supplied predicate. If the subject is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that all keys of the subject should satisfy.
@@ -907,7 +911,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if any of the keys of the {@link Map} value (subject) satisfy the
-     * supplied predicate. If the subject is empty, the check fails.
+     * supplied predicate. If the subject is empty, the condition fails.
      *
      * @param predicate
      *         The predicate that at least one key of the subject should
@@ -924,7 +928,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if no key of the {@link Map} value (subject) satisfies the
-     * supplied predicate. If the subject is empty, the check passes.
+     * supplied predicate. If the subject is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that no key of the subject should satisfy.
@@ -941,7 +945,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     /**
      * Checks if all values of the {@link Map} value (subject) satisfy the
      * supplied predicate. Duplicate values are each tested. If the subject is
-     * empty, the check passes.
+     * empty, the condition passes.
      *
      * @param predicate
      *         The predicate that all values of the subject should satisfy.
@@ -957,7 +961,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if any of the values of the {@link Map} value (subject) satisfy
-     * the supplied predicate. If the subject is empty, the check fails.
+     * the supplied predicate. If the subject is empty, the condition fails.
      *
      * @param predicate
      *         The predicate that at least one value of the subject should
@@ -974,7 +978,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     /**
      * Checks if no value of the {@link Map} value (subject) satisfies the
-     * supplied predicate. If the subject is empty, the check passes.
+     * supplied predicate. If the subject is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that no value of the subject should satisfy.

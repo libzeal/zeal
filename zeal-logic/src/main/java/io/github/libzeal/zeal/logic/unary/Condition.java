@@ -68,7 +68,7 @@ public interface Condition<T> {
      * A condition should only be negated when the desired condition is
      * literally "not" this condition. For example, {@code isNotEqualTo} is the
      * negation of {@code isEqualTo}, but {@code isLessThanOrEqualTo} is
-     * <em>not</em>= the negation of {@code isGreaterThan} for floating-point
+     * <em>not</em> the negation of {@code isGreaterThan} for floating-point
      * values, since {@code NaN} is neither.
      * <p>
      * The name is a description, such as a {@link Phrase} created by
@@ -99,13 +99,13 @@ public interface Condition<T> {
      *         .bind("mellon")
      *         .evaluate();
      * }</pre>
-     * The evaluation only shows which checks were made and whether each one
-     * passed, including in the children of a compound condition:
+     * The evaluation only shows which conditions were evaluated and whether
+     * each one passed, including in the children of a compound condition:
      * <ul>
      *     <li>The values in names and expected values are replaced with
      *     {@code (secret)}, but their literal text is kept (see
      *     {@link Description#masked()})</li>
-     *     <li>The actual value of each check is {@code (secret)}, or
+     *     <li>The actual value of each condition is {@code (secret)}, or
      *     {@code (null)} if the subject is {@code null}</li>
      *     <li>Hints are left out, except for the reason supplied to
      *     {@link Conditions#fail(Description, String)} or

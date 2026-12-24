@@ -105,7 +105,7 @@ public sealed interface Description
      * the first few elements of each collection, map, or array and counting the
      * rest, such as {@code [Frodo, Sam, ...] (+7 more)}. This takes the same
      * small amount of time and memory however many elements there are, which
-     * suits values that are described even if a check passes, such as the
+     * suits values that are described even if a condition passes, such as the
      * values in a name.
      *
      * @param value
@@ -1351,7 +1351,7 @@ public sealed interface Description
          * Adds a value to the end of this phrase. Only the first few elements
          * of a collection, map, or array are described (see
          * {@link Description#summaryOf(Object)}), since a phrase is commonly
-         * used as a name, which is created even if a check passes.
+         * used as a name, which is created even if a condition passes.
          * <p>
          * A value that is already described is added using
          * {@link #append(Description)} instead, which can also be used to

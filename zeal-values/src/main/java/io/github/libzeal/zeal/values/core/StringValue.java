@@ -105,7 +105,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
 
     /**
      * Checks that the supplied character sequence is found the supplied number
-     * of times. This check abides by the following rules:
+     * of times. This condition abides by the following rules:
      * <ul>
      *     <li><strong>Overlap</strong>: The number of occurrence is countered
      *     without overlap. For example, if the value is {@code "aaa"} and the
@@ -123,8 +123,9 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      *     which throws an exception. This method is designed not to throw an
      *     exception, so it results in 0 occurrences instead.</li>
      * </ul>
-     * This check counts without overlap. For example, if the value is
-     * {@code "aaa"} and the desired character sequence is {@code "aa"}, only one occurrence will be found.
+     * This condition counts without overlap. For example, if the value is
+     * {@code "aaa"} and the desired character sequence is {@code "aa"}, only
+     * one occurrence will be found.
      *
      * @param desired
      *         The desired character sequence.
@@ -239,7 +240,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
 
     /**
      * Checks if the value has the supplied character sequence at the supplied
-     * index. This check abides by the following rules:
+     * index. This condition abides by the following rules:
      * <ul>
      *     <li><strong>Overlap</strong>: The index of the match marks the first
      *     occurrence of the match. For example, if the value is {@code "aaa"}
@@ -392,7 +393,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
 
     /**
      * Checks if the supplied regular expression matches the subject. If the
-     * regular expression is {@code null}, the check always fails.
+     * regular expression is {@code null}, the condition always fails.
      * <p>
      * If the regular expression is invalid, evaluating this value throws a
      * {@link PatternSyntaxException}, whose message includes the regular
@@ -416,7 +417,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
 
     /**
      * Checks if the supplied regular expression does not match the subject. If
-     * the regular expression is {@code null}, the check always fails.
+     * the regular expression is {@code null}, the condition always fails.
      * <p>
      * If the regular expression is invalid, evaluating this value throws a
      * {@link PatternSyntaxException}, whose message includes the regular

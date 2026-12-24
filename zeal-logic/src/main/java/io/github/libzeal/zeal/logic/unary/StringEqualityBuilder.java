@@ -20,7 +20,7 @@ import static java.util.Objects.requireNonNull;
 /**
  * A builder used to create conditions that pass if a string equals an expected
  * string. If the strings differ, the condition shows where they differ. For any
- * other check, use {@link ConditionBuilder} instead.
+ * other condition, use {@link ConditionBuilder} instead.
  * <p>
  * The string is either the subject itself or is obtained from the subject:
  * <pre>{@code

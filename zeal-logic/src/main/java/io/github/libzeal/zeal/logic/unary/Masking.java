@@ -18,7 +18,7 @@ import static java.util.Objects.requireNonNull;
 
 /**
  * Masks expressions and evaluations that have a secret subject, so that they
- * only reveal which checks were made and whether each one passed.
+ * only reveal which conditions were evaluated and whether each one passed.
  * <p>
  * Names and expected values are wording around values, so only the values in
  * them are masked (see {@link Description#masked()}). Actual values and hints
@@ -60,12 +60,12 @@ final class Masking {
     }
 
     /**
-     * Replaces an exception thrown by a check on a secret.
+     * Replaces an exception thrown by a condition on a secret.
      *
      * @param thrown
      *         The exception to replace.
      * @param name
-     *         The name of the check.
+     *         The name of the condition.
      *
      * @return The exception to throw instead.
      *

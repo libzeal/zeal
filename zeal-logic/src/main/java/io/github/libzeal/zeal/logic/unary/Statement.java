@@ -64,7 +64,7 @@ import static java.util.Objects.requireNonNull;
  * A false result is likely to be reported, so its values are captured in full
  * (see {@link Description#of(Object)}). A true result is rarely shown, so only
  * the first few elements of each collection, map, and array are captured (see
- * {@link Description#summaryOf(Object)}), which keeps passing checks fast
+ * {@link Description#summaryOf(Object)}), which keeps passing conditions fast
  * however large their values are. Authors of conditions do not need to make
  * this choice: the same statement is used for either result.
  * <p>

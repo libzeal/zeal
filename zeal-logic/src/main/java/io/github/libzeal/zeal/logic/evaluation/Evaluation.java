@@ -72,8 +72,8 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      * complete).
      * <p>
      * <strong>Note</strong>: An evaluation of a secret, such as a password,
-     * has no duration, since how long a check takes can reveal something about
-     * the secret (such as how many of its characters match).
+     * has no duration, since how long a condition takes to evaluate can reveal
+     * something about the secret (such as how many of its characters match).
      *
      * @return An {@link Optional} populated with the duration of the evaluation
      * is the evaluation has a recorded duration; an empty {@link Optional}

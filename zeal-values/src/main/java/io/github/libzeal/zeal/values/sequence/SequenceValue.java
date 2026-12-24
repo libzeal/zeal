@@ -345,7 +345,7 @@ public abstract class SequenceValue<S, T extends @Nullable Object, V extends Seq
 
     /**
      * Checks that all elements of the value satisfy the supplied predicate. If
-     * the value is empty, the check passes.
+     * the value is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that all elements should satisfy.
@@ -363,7 +363,7 @@ public abstract class SequenceValue<S, T extends @Nullable Object, V extends Seq
 
     /**
      * Checks that at least one element of the value satisfies the supplied
-     * predicate. If the value is empty, the check fails.
+     * predicate. If the value is empty, the condition fails.
      *
      * @param predicate
      *         The predicate that at least one element should satisfy.
@@ -381,7 +381,7 @@ public abstract class SequenceValue<S, T extends @Nullable Object, V extends Seq
 
     /**
      * Checks that no element of the value satisfies the supplied predicate. If
-     * the value is empty, the check passes.
+     * the value is empty, the condition passes.
      *
      * @param predicate
      *         The predicate that no element should satisfy.

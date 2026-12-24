@@ -11,7 +11,7 @@ import java.util.Comparator;
 import java.util.function.ToDoubleFunction;
 
 /**
- * Value containing common floating-point array checks.
+ * Value containing common floating-point array conditions.
  * <p>
  * Comparison is done using the
  * {@link Comparator#comparingDouble(ToDoubleFunction)}, with {@code NaN}

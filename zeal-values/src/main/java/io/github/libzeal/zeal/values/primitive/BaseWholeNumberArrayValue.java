@@ -10,7 +10,7 @@ import java.util.OptionalLong;
 
 /**
  * Value containing common whole number ({@code byte}, {@code short},
- * {@code int}, and {@code long}) array checks. All values are widened to
+ * {@code int}, and {@code long}) array conditions. All values are widened to
  * {@code long}s and all sums are computed as {@code long}s to avoid overflows
  * when possible.
  *

@@ -18,12 +18,12 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * The base class of all values, which includes the checks that are common to
- * every type of subject. A value is a unary expression that is made of the
- * checks that are added to it. The value passes if every check passes.
+ * The base class of all values, which includes the conditions that are common
+ * to every type of subject. A value is a unary expression that is made of the
+ * conditions that are added to it. The value passes if every condition passes.
  * <p>
  * This class should be extended when creating values for a specific type. Each
- * check appends a condition to the value. For example:
+ * of its methods appends a condition to the value. For example:
  * <pre>{@code
  * record Hobbit(String name, int age) {}
  *
@@ -45,23 +45,24 @@ import static java.util.Objects.requireNonNull;
  * }</pre>
  * <p>
  * A value can be marked as secret (see {@link Secrets#secret(ObjectValue)}),
- * which hides the subject and the parameters of its checks. This also applies
- * to the checks of subclasses, as long as they describe parameters as values,
- * rather than as part of the literal text around them. For example,
+ * which hides the subject and the parameters of its conditions. This also
+ * applies to the conditions of subclasses, as long as they describe parameters
+ * as values, rather than as part of the literal text around them. For example,
  * {@code Names.of("isOlderThan", age)} is hidden, but
- * {@code Names.of("isOlderThan " + age)} is not. If a check throws an exception
- * while it is being added, it must also leave out the subject and its
- * parameters if the value is secret (see {@link #isSecret()}).
+ * {@code Names.of("isOlderThan " + age)} is not. If adding a condition throws
+ * an exception, the exception must also leave out the subject and the
+ * parameters of the condition if the value is secret (see
+ * {@link #isSecret()}).
  *
  * @param <T>
  *         The type of the subject.
  * @param <E>
  *         The type of the subclass. This type is an example of the
  *         <a href="https://stackoverflow.com/q/4173254/2403253">Curiously
- *         Recurring Template Pattern (CRTP)</a>, which allows the checks of
+ *         Recurring Template Pattern (CRTP)</a>, which allows the methods of
  *         this class to return the subclass, rather than {@link ObjectValue}.
- *         The checks of the subclass are then still available after calling a
- *         check of this class, such as
+ *         The methods of the subclass are then still available after calling a
+ *         method of this class, such as
  *         {@code new HobbitValue(frodo).isNotNull().isOlderThan(33)}.
  *
  * @author Justin Albano
@@ -149,7 +150,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * Marks this value as secret (see {@link Secrets#secret(ObjectValue)}).
      *
      * @throws PossibleSecretLeakException
-     *         Checks were added to this value before it was marked.
+     *         Conditions were added to this value before it was marked.
      */
     final void markSecret() {
 
@@ -165,9 +166,9 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * {@link Secrets#secret(ObjectValue)}).
      * <p>
      * <strong>Note</strong>: Evaluating a secret value already hides the
-     * subject and the parameters of its checks. A subclass only needs this
-     * method if a check throws an exception while it is being added, which must
-     * not include either of them if the value is secret.
+     * subject and the parameters of its conditions. A subclass only needs this
+     * method if adding a condition throws an exception, which must not include
+     * either of them if the value is secret.
      *
      * @return True if this value is secret; false otherwise.
      */
@@ -278,9 +279,9 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * <p>
      * Note: The precedence of this evaluation is due to the nature of
      * evaluations on objects. Every evaluation, expect for nullity evaluations
-     * (such as "is @{code null}" or "is not {@code null}") or equality checks
-     * assume that the subject of the evaluation is not {@code null}. For
-     * example, assume the following chain is called:
+     * (such as "is @{code null}" or "is not {@code null}") or equality
+     * evaluations assume that the subject of the evaluation is not
+     * {@code null}. For example, assume the following chain is called:
      * <pre>{@code expression.toStringIs("foo").isNotNull()}</pre>
      * <p>
      * If the subject of the expression is {@code null}, then the
@@ -312,8 +313,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
     /**
      * Checks if the subject exactly matches the supplied type.
      * <p>
-     * Note: If the subject is a subtype of the supplied type, this check will
-     * fail.
+     * Note: If the subject is a subtype of the supplied type, this condition
+     * will fail.
      *
      * @param type
      *         The type to test the subject against. This evaluation will always
@@ -359,7 +360,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
     /**
      * Checks if the subject matches or is a subtype of the supplied type.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code type} is the supplied type and {@code subject} is the subject of
      * the expression:
      * <pre>{@code
@@ -386,7 +387,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * Checks if the subject does not exactly match or is not a subtype of the
      * supplied type.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code type} is the supplied type and {@code subject} is the subject of
      * the expression:
      * <pre>{@code
@@ -428,7 +429,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * This evaluation will pass if the subject and supplied object are both
      * {@code null}.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code other} is the supplied object and {@code subject} is the subject
      * of the expression:
      * <pre>{@code
@@ -458,7 +459,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * This evaluation will fail if the subject and supplied object are both
      * {@code null}.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code other} is the supplied object and {@code subject} is the subject
      * of the expression:
      * <pre>{@code
@@ -508,7 +509,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * {@code null}. Arrays (including primitive and nested arrays) are compared
      * by their contents rather than by identity.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code other} is the supplied object and {@code subject} is the subject
      * of the expression:
      * <pre>{@code
@@ -563,7 +564,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * {@code null}. Arrays (including primitive and nested arrays) are compared
      * by their contents rather than by identity.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code other} is the supplied object and {@code subject} is the subject
      * of the expression:
      * <pre>{@code
@@ -641,7 +642,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * Checks if the hash code of the subject is equal to the supplied hash
      * code.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code hashCode} is the supplied hash code and {@code subject} is the
      * subject of the expression:
      * <pre>{@code
@@ -661,7 +662,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * Checks if the hash code of the subject is not equal to the supplied hash
      * code.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code hashCode} is the supplied hash code and {@code subject} is the
      * subject of the expression:
      * <pre>{@code
@@ -689,7 +690,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * Checks if the {@code toString()} value of the subject is equal to the
      * supplied value.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code hashCode} is the supplied hash code and {@code subject} is the
      * subject of the expression:
      * <pre>{@code
@@ -709,7 +710,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * Checks if the {@code toString()} value of the subject is not equal to the
      * supplied value.
      * <p>
-     * Note: This check is equivalent to the following statement, where
+     * Note: This condition is equivalent to the following statement, where
      * {@code hashCode} is the supplied hash code and {@code subject} is the
      * subject of the expression:
      * <pre>{@code
@@ -760,8 +761,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
 
     /**
      * Checks if the supplied predicate is true. The supplied name describes the
-     * predicate if the check fails. For example, the following check fails with
-     * an expected value of {@code a hobbit}:
+     * predicate if the condition fails. For example, the following condition
+     * fails with an expected value of {@code a hobbit}:
      * <pre>{@code
      * value("Gandalf").satisfies("a hobbit", List.of("Frodo", "Sam")::contains);
      * }</pre>
@@ -783,8 +784,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
 
     /**
      * Checks if the supplied predicate is false. The supplied name describes
-     * the predicate if the check fails. For example, the following check fails
-     * with an expected value of {@code not[a hobbit]}:
+     * the predicate if the condition fails. For example, the following
+     * condition fails with an expected value of {@code not[a hobbit]}:
      * <pre>{@code
      * value("Frodo").doesNotSatisfy("a hobbit", List.of("Frodo", "Sam")::contains);
      * }</pre>
