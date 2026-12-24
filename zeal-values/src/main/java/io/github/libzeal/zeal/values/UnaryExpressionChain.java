@@ -46,10 +46,21 @@ class UnaryExpressionChain<S> {
         return this;
     }
 
+    /**
+     * Checks if the chain has no conditions.
+     *
+     * @return True if the chain has no conditions; false otherwise.
+     */
     public boolean isEmpty() {
         return conditions.isEmpty();
     }
 
+    /**
+     * Creates a copy of this chain with each of its conditions masked (see
+     * {@link Condition#masked()}).
+     *
+     * @return The masked chain.
+     */
     public UnaryExpressionChain<S> masked() {
 
         final List<Condition<? super S>> masked = new ArrayList<>(conditions.size());

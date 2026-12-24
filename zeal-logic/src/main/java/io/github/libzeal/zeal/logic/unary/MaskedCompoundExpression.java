@@ -10,17 +10,42 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * A compound expression that evaluates another expression without revealing its
+ * subject, including in any of its children (see {@link Masking}).
+ *
+ * @param subject
+ *         The secret subject.
+ * @param delegate
+ *         The expression to evaluate.
+ * @param <S>
+ *         The type of the subject.
+ *
+ * @author Justin Albano
+ */
 record MaskedCompoundExpression<S>(
         @Nullable S subject,
         CompoundExpression delegate
 ) implements CompoundUnaryExpression<S> {
 
+    /**
+     * Creates a masked compound expression.
+     *
+     * @param subject
+     *         The subject of the expression.
+     * @param delegate
+     *         The underlying expression being mapped.
+     *
+     * @throws NullPointerException
+     *         The supplied delegate is {@code null}.
+     */
     MaskedCompoundExpression {
         requireNonNull(delegate);
     }
 
     @Override
     public Description name() {
+
         try {
             return delegate.name().masked();
         }
@@ -31,6 +56,7 @@ record MaskedCompoundExpression<S>(
 
     @Override
     public List<Expression> children() {
+
         try {
             return delegate.children()
                     .stream()
@@ -44,6 +70,7 @@ record MaskedCompoundExpression<S>(
 
     @Override
     public CompoundEvaluation evaluate() {
+        
         try {
             return Masking.mask(delegate.evaluate(), subject);
         }

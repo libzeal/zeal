@@ -13,14 +13,17 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A base class used by sequences to include common conditions.
+ * A value that represents a sequence of elements. This is not limited to
+ * collection-based values; string-based values and third-party values may also
+ * extend this class. The conditions are based on the operations supplied by the
+ * subclass (see {@link SequenceOperations}).
  *
  * @param <S>
  *         The type of the sequence.
  * @param <T>
  *         The type of the elements of the sequence.
  * @param <V>
- *         The value of the implementing value (used for fluent interfaces).
+ *         The type of the subclass (used for fluent interfaces).
  *
  * @author Justin Albano
  */

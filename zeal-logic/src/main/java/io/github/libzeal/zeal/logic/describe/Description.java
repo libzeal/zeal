@@ -34,12 +34,36 @@ public sealed interface Description
      */
     String text();
 
+    /**
+     * Creates a copy of this description that hides the values in it, which is
+     * used to describe secrets, such as passwords. Every value is replaced with
+     * {@link Secret}, however it was described, except for {@code null} (see
+     * {@link Null}), since there is no secret to hide with a {@code null}
+     * secret.
+     * <p>
+     * The literal text of a {@link Phrase} is wording, rather than a value, so
+     * it is kept. For example:
+     * <pre>{@code
+     * Phrase.of("password is ").value("mellon").masked().text();
+     * }</pre>
+     * This creates:
+     * <pre>{@code
+     * password is (secret)
+     * }</pre>
+     * A secret that is written into the literal text of a phrase is therefore
+     * not hidden. For example, {@code Phrase.of("password is " + password)} is
+     * unchanged. Secret information written directly into a literal should be
+     * avoided.
+     *
+     * @return A description without any values.
+     */
     default Description masked() {
         return switch (this) {
             case Null ignored -> this;
             case Secret ignored -> this;
-            case Phrase phrase -> phrase.withoutValues();
-            case Negated(final Description negated) -> new Negated(negated.masked());
+            case Phrase phrase -> phrase.withMaskedValues();
+            case Negated(final Description negated) ->
+                    new Negated(negated.masked());
             case Text ignored -> new Secret();
             case Sequence ignored -> new Secret();
             case Map ignored -> new Secret();
@@ -250,8 +274,18 @@ public sealed interface Description
         }
     }
 
+    /**
+     * A description of a value that must not be shown, such as a password. It
+     * holds nothing about the value (including its length) so that formatters
+     * cannot reveal it.
+     */
     record Secret() implements Description {
 
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The plain-text form is {@code (secret)}.
+         */
         @Override
         public String text() {
             return "(secret)";
@@ -1380,7 +1414,13 @@ public sealed interface Description
             return new Phrase(List.of(joined));
         }
 
-        private Phrase withoutValues() {
+        /**
+         * Creates a copy of this phrase that keeps its literal text, but masks
+         * each of its values (see {@link Description#masked()}).
+         *
+         * @return The phrase with its values masked.
+         */
+        private Phrase withMaskedValues() {
 
             // Secrets next to each other are combined, so that the number of
             // values is not revealed
@@ -1391,7 +1431,8 @@ public sealed interface Description
 
                 final Part next = switch (part) {
                     case Literal literal -> literal;
-                    case Value(final Description description) -> new Value(description.masked());
+                    case Value(final Description description) ->
+                            new Value(description.masked());
                 };
 
                 if (!next.equals(secret) || masked.isEmpty() || !masked.getLast().equals(secret)) {

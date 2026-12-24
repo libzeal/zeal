@@ -16,7 +16,7 @@ import java.util.function.BiPredicate;
  * @param <N>
  *         The {@link Number} type.
  * @param <V>
- *         The value type (the implementation type of this interface).
+ *         The value type (the implementation type of this class).
  *
  * @author Justin Albano
  */

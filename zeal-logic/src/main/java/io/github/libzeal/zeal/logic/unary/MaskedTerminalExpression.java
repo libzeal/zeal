@@ -8,17 +8,42 @@ import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * A terminal expression that evaluates another expression without revealing its
+ * subject (see {@link Masking}).
+ *
+ * @param subject
+ *         The secret subject.
+ * @param delegate
+ *         The expression to evaluate.
+ * @param <S>
+ *         The type of the subject.
+ *
+ * @author Justin Albano
+ */
 record MaskedTerminalExpression<S>(
         @Nullable S subject,
         TerminalExpression delegate
 ) implements TerminalUnaryExpression<S> {
 
+    /**
+     * Creates a masked terminal expression.
+     *
+     * @param subject
+     *         The subject of the expression.
+     * @param delegate
+     *         The underlying expression being mapped.
+     *
+     * @throws NullPointerException
+     *         The supplied delegate is {@code null}.
+     */
     MaskedTerminalExpression {
         requireNonNull(delegate);
     }
 
     @Override
     public Description name() {
+
         try {
             return delegate.name().masked();
         }
@@ -29,6 +54,7 @@ record MaskedTerminalExpression<S>(
 
     @Override
     public TerminalEvaluation evaluate() {
+
         try {
             return Masking.mask(delegate.evaluate(), subject, delegate instanceof FixedUnaryExpression<?>);
         }

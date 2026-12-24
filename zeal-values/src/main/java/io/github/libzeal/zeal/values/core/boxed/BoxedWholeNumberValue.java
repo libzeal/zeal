@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Names;
-
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -10,7 +9,7 @@ import org.jspecify.annotations.Nullable;
  * @param <N>
  *         The {@link Number} type.
  * @param <V>
- *         The value type (the implementation type of this interface).
+ *         The value type (the implementation type of this class).
  *
  * @author Justin Albano
  */

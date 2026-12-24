@@ -5,13 +5,8 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
-import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
-import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -23,35 +18,51 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * The abstract base class for all Object-based (non-primitive) values.
+ * The base class of all values, which includes the checks that are common to
+ * every type of subject. A value is a unary expression that is made of the
+ * checks that are added to it. The value passes if every check passes.
  * <p>
- * This base class should be extended when creating values for any specialized
- * class. For example, if creating a {@code StringExpression} class, the
- * {@code StringExpression} class should extend this class, with {@code T} set
- * to {@link String}. An example of a proper extension of this class (to create
- * a {@code StringExpression} for example) would be:
- * <pre>{@code class StringExpression extends ObjectExpression<String,
- * StringExpression>}</pre>
+ * This class should be extended when creating values for a specific type. Each
+ * check appends a condition to the value. For example:
+ * <pre>{@code
+ * record Hobbit(String name, int age) {}
+ *
+ * final class HobbitValue extends ObjectValue<Hobbit, HobbitValue> {
+ *
+ *     HobbitValue(@Nullable Hobbit hobbit) {
+ *         super(hobbit, "Hobbit");
+ *     }
+ *
+ *     HobbitValue isOlderThan(int age) {
+ *         return append(
+ *                 expression(hobbit -> hobbit.age() > age)
+ *                         .name(Names.of("isOlderThan", age))
+ *                         .expected(Statement.of("age > ").value(age))
+ *                         .build()
+ *         );
+ *     }
+ * }
+ * }</pre>
+ * <p>
+ * A value can be marked as secret (see {@link Secrets#secret(ObjectValue)}),
+ * which hides the subject and the parameters of its checks. This also applies
+ * to the checks of subclasses, as long as they describe parameters as values,
+ * rather than as part of the literal text around them. For example,
+ * {@code Names.of("isOlderThan", age)} is hidden, but
+ * {@code Names.of("isOlderThan " + age)} is not. If a check throws an exception
+ * while it is being added, it must also leave out the subject and its
+ * parameters if the value is secret (see {@link #isSecret()}).
  *
  * @param <T>
  *         The type of the subject.
  * @param <E>
  *         The type of the subclass. This type is an example of the
  *         <a href="https://stackoverflow.com/q/4173254/2403253">Curiously
- *         Recurring Template Pattern (CRTP)</a>. This type allows for the
- *         fluent interface methods of this class to return the subtype object,
- *         rather than {@link ObjectValue}. If {@link ObjectValue} were returned
- *         from the fluent interface methods, then the subclass type would be
- *         lost, resulting in the methods available on the subtype to no longer
- *         be available as methods from {@link ObjectValue} are called. For
- *         example, if a {@code StringExpression} (extending this class) had a
- *         method called {@code includesCharacter(char)}, the following would
- *         cause an error:
- *         <pre>{@code new
- *                                                                                                 StringExpression("foo").isNotNull().includeCharacter('c');}</pre>
- *         Since the {@code isNotNull()} method would return a {@link ObjectValue}
- *         object, rather than a {@code StringExpression}, thus hiding the
- *         {@code includesCharacter(char)} method of {@code  StringExpression}.
+ *         Recurring Template Pattern (CRTP)</a>, which allows the checks of
+ *         this class to return the subclass, rather than {@link ObjectValue}.
+ *         The checks of the subclass are then still available after calling a
+ *         check of this class, such as
+ *         {@code new HobbitValue(frodo).isNotNull().isOlderThan(33)}.
  *
  * @author Justin Albano
  * @since 0.5.0
@@ -134,6 +145,12 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
         return (E) this;
     }
 
+    /**
+     * Marks this value as secret (see {@link Secrets#secret(ObjectValue)}).
+     *
+     * @throws PossibleSecretLeakException
+     *         Checks were added to this value before it was marked.
+     */
     final void markSecret() {
 
         if (!isSecret && !chain.isEmpty()) {
@@ -143,6 +160,17 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
         isSecret = true;
     }
 
+    /**
+     * Checks if this value was marked as secret (see
+     * {@link Secrets#secret(ObjectValue)}).
+     * <p>
+     * <strong>Note</strong>: Evaluating a secret value already hides the
+     * subject and the parameters of its checks. A subclass only needs this
+     * method if a check throws an exception while it is being added, which must
+     * not include either of them if the value is secret.
+     *
+     * @return True if this value is secret; false otherwise.
+     */
     protected final boolean isSecret() {
         return isSecret;
     }
@@ -406,6 +434,10 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * <pre>{@code
      * subject == object
      * }</pre>
+     * <p>
+     * If the supplied object is a wrapped value, such as
+     * {@code value("Frodo")}, this evaluation always fails, since the subject
+     * is never compared to a wrapped value. Supply the object itself instead.
      *
      * @param other
      *         The object to test against.
@@ -432,6 +464,10 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * <pre>{@code
      * subject != object
      * }</pre>
+     * <p>
+     * If the supplied object is a wrapped value, such as
+     * {@code value("Frodo")}, this evaluation always fails, since the subject
+     * is never compared to a wrapped value. Supply the object itself instead.
      *
      * @param other
      *         The object to test against.
@@ -478,6 +514,10 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * <pre>{@code
      * Objects.deepEquals(subject, other);
      * }</pre>
+     * <p>
+     * If the supplied object is a wrapped value, such as
+     * {@code value("Frodo")}, this evaluation always fails, since the subject
+     * is never compared to a wrapped value. Supply the object itself instead.
      *
      * @param other
      *         The object to test against.
@@ -529,6 +569,10 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * <pre>{@code
      * !Objects.deepEquals(subject, other);
      * }</pre>
+     * <p>
+     * If the supplied object is a wrapped value, such as
+     * {@code value("Frodo")}, this evaluation always fails, since the subject
+     * is never compared to a wrapped value. Supply the object itself instead.
      *
      * @param other
      *         The object to test against.
@@ -723,7 +767,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * }</pre>
      *
      * @param name
-     *         The name of the predicate.
+     *         The name of the predicate. The name is shown even if this value
+     *         is secret, so it must not include the secret.
      * @param predicate
      *         The predicate to test.
      *
@@ -745,7 +790,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * }</pre>
      *
      * @param name
-     *         The name of the predicate.
+     *         The name of the predicate. The name is shown even if this value
+     *         is secret, so it must not include the secret.
      * @param predicate
      *         The predicate to test.
      *

@@ -44,15 +44,20 @@ public final class CompoundEvaluation implements Evaluation {
      * @param rationale
      *         The rationale of the evaluation.
      * @param duration
-     *         The duration that the evaluation took to complete.
+     *         The duration that the evaluation took to complete, or
+     *         {@code null} if it must not be known, such as when evaluating a
+     *         secret. The compound evaluation also has no duration if any of
+     *         its evaluated children do not have a duration (see
+     *         {@link #duration()}).
      * @param directCause
      *         The direct cause of the result of the evaluation.
      * @param children
      *         The sub-evaluations that this evaluation is composed of.
      *
      * @throws NullPointerException
-     *         Any of the supplied arguments are {@code null} or any of the
-     *         children in the supplied list of children are {@code null}.
+     *         Any of the supplied arguments, except for the duration, are
+     *         {@code null} or any of the children in the supplied list of
+     *         children are {@code null}.
      * @throws InvalidEvaluationException
      *         At least one of the following conditions is true:
      *         <ol>
@@ -205,7 +210,11 @@ public final class CompoundEvaluation implements Evaluation {
      * @param rationale
      *         The rationale of the evaluation.
      * @param duration
-     *         The duration that the evaluation took to complete.
+     *         The duration that the evaluation took to complete, or
+     *         {@code null} if it must not be known, such as when evaluating a
+     *         secret. The compound evaluation also has no duration if any of
+     *         its evaluated children do not have a duration (see
+     *         {@link #duration()}).
      * @param directCause
      *         The direct cause of the result of the evaluation.
      * @param children
@@ -214,8 +223,9 @@ public final class CompoundEvaluation implements Evaluation {
      * @return A compound evaluation based on the supplied expression.
      *
      * @throws NullPointerException
-     *         Any of the supplied arguments are {@code null} or any of the
-     *         children in the supplied list of children are {@code null}.
+     *         Any of the supplied arguments, except for the duration, are
+     *         {@code null} or any of the children in the supplied list of
+     *         children are {@code null}.
      * @throws InvalidEvaluationException
      *         At least one of the following conditions is true:
      *         <ol>
@@ -309,6 +319,14 @@ public final class CompoundEvaluation implements Evaluation {
         return rationale;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The duration of a compound evaluation includes the durations of its
+     * children. If any evaluated child has no duration, the compound evaluation
+     * has none either, since its duration would reveal how long that child
+     * took.
+     */
     @Override
     public Optional<Duration> duration() {
         return Optional.ofNullable(duration);

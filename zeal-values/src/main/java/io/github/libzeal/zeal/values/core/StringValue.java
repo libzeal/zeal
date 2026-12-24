@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
@@ -14,6 +15,7 @@ import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * A value used to evaluate {@link String}s.
@@ -391,6 +393,17 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
     /**
      * Checks if the supplied regular expression matches the subject. If the
      * regular expression is {@code null}, the check always fails.
+     * <p>
+     * If the regular expression is invalid, evaluating this value throws a
+     * {@link PatternSyntaxException}, whose message includes the regular
+     * expression. If this value is secret, a {@link SecretEvaluationException}
+     * that does not include it is thrown instead.
+     * <p>
+     * If part of the regular expression is a secret, quote it, so that its
+     * characters are not treated as part of the syntax. For example:
+     * <pre>{@code
+     * secret(value(input)).matches("user:" + Pattern.quote(password));
+     * }</pre>
      *
      * @param regex
      *         The regular expression to match.
@@ -404,6 +417,11 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
     /**
      * Checks if the supplied regular expression does not match the subject. If
      * the regular expression is {@code null}, the check always fails.
+     * <p>
+     * If the regular expression is invalid, evaluating this value throws a
+     * {@link PatternSyntaxException}, whose message includes the regular
+     * expression. If this value is secret, a {@link SecretEvaluationException}
+     * that does not include it is thrown instead.
      *
      * @param regex
      *         The regular expression to not match.

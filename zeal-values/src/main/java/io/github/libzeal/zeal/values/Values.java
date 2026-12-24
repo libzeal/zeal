@@ -13,6 +13,9 @@ import java.util.*;
 /**
  * A class containing static methods that wrap common values as unary
  * expressions.
+ * <p>
+ * If a value must not be shown in reports or exceptions, such as a password,
+ * mark it as secret (see {@link Secrets}).
  *
  * @author Justin Albano
  */

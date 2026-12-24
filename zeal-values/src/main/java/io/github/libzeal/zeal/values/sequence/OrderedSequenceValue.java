@@ -7,14 +7,16 @@ import org.jspecify.annotations.Nullable;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A base class used by ordered sequences to include common conditions.
+ * A value that represents a sequence of ordered elements. The conditions are
+ * based on the operations supplied by the subclass (see
+ * {@link OrderedSequenceOperations}).
  *
  * @param <S>
  *         The type of the sequence.
  * @param <T>
  *         The type of the elements of the sequence.
  * @param <V>
- *         The value of the implementing value (used for fluent interfaces).
+ *         The type of the subclass (used for fluent interfaces).
  *
  * @author Justin Albano
  */

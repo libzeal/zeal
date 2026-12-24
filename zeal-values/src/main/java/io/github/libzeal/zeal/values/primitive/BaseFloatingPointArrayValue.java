@@ -5,7 +5,6 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Statement;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -64,6 +63,9 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
      *
      * @throws IllegalArgumentException
      *         The supplied tolerance is negative or {@code NaN}.
+     * @throws SecretEvaluationException
+     *         The supplied tolerance is negative or {@code NaN} and this value
+     *         is secret. The message does not include the tolerance.
      */
     public V sumIs(final double expected, final double tolerance) {
 
