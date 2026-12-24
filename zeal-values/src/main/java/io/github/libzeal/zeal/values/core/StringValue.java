@@ -1,17 +1,19 @@
 package io.github.libzeal.zeal.values.core;
 
-import io.github.libzeal.zeal.logic.unary.Observed;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
+import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
+import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
 import io.github.libzeal.zeal.values.sdk.sequence.SequenceConditions;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Predicate;
-
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 
 /**
  * A value used to evaluate {@link String}s.
@@ -20,6 +22,7 @@ import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
  */
 public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue> {
 
+    private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private final StringOnStringOperations stringOperations = new StringOnStringOperations();
 
     /**
@@ -32,19 +35,20 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         super(subject, "String value", new StringOperations());
     }
 
+    @Override
+    public StringValue isEqualTo(final @Nullable Object other) {
+        return other instanceof String expected
+                ? append(StringEqualityBuilder.equalTo(expected).nullable().build())
+                : super.isEqualTo(other);
+    }
+
     /**
      * Checks if the value is blank (empty or contains only whitespace).
      *
      * @return This value (fluent interface).
      */
     public StringValue isBlank() {
-        return append(
-                expression(s -> s.trim().isEmpty())
-                        .name("isBlank")
-                        .expected("true")
-                        .actual(context -> context.ifPassedOrElse("true", "false"))
-                        .build()
-        );
+        return append(blankCondition());
     }
 
     /**
@@ -53,13 +57,16 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue isNotBlank() {
-        return append(
-                expression(s -> !s.trim().isEmpty())
-                        .name("isNotBlank")
-                        .expected("true")
-                        .actual(context -> context.ifPassedOrElse("true", "false"))
-                        .build()
-        );
+        return append(blankCondition().negated(Names.of("isNotBlank")));
+    }
+
+    private Condition<String> blankCondition() {
+        return expression(s -> s.isBlank())
+                .name(Names.of("isBlank"))
+                .expected("blank")
+                .negatedExpected("not blank")
+                .actual(context -> Statement.of(context.passed() ? "blank" : "not blank"))
+                .build();
     }
 
     /**
@@ -382,37 +389,54 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     }
 
     /**
-     * Checks if the supplied regular expression matches the subject.
+     * Checks if the supplied regular expression matches the subject. If the
+     * regular expression is {@code null}, the check always fails.
      *
      * @param regex
      *         The regular expression to match.
      *
      * @return This value (fluent interface).
      */
-    public StringValue matches(final String regex) {
-        return append(
-                expression(s -> s.matches(regex))
-                        .name("matches[" + regex + "]")
-                        .expected("matches[" + regex + "]")
-                        .build()
-        );
+    public StringValue matches(final @Nullable String regex) {
+        return append(matchesCondition(regex));
     }
 
     /**
-     * Checks if the supplied regular expression does not match the subject.
+     * Checks if the supplied regular expression does not match the subject. If
+     * the regular expression is {@code null}, the check always fails.
      *
      * @param regex
      *         The regular expression to not match.
      *
      * @return This value (fluent interface).
      */
-    public StringValue doesNotMatch(final String regex) {
+    public StringValue doesNotMatch(final @Nullable String regex) {
+
+        final Phrase name = Names.of("doesNotMatch", regex);
+
         return append(
-                expression(s -> !s.matches(regex))
-                        .name("doesNotMatch[" + regex + "]")
-                        .expected("not[matches[" + regex + "]]")
-                        .build()
+                regex == null ?
+                        Conditions.fail(name, NULL_REGEX) :
+                        matchesCondition(regex).negated(name)
         );
+    }
+
+    private Condition<String> matchesCondition(final @Nullable String regex) {
+
+        final Phrase name = Names.of("matches", regex);
+
+        if (regex == null) {
+            return Conditions.fail(name, NULL_REGEX);
+        }
+
+        return expression(s -> s.matches(regex))
+                .name(name)
+                .expected(Statement.of("matches[").value(regex).literal("]"))
+                .hint(Statement.of("Subject does not match '")
+                        .value(regex)
+                        .literal("' (the regex must match the entire string)"))
+                .explanation(Statement.of("Subject matches '").value(regex).literal("'"))
+                .build();
     }
 
     /**
@@ -425,71 +449,11 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      */
     public StringValue isCaseInsensitiveEqualTo(final @Nullable String other) {
         return append(
-                expression(s -> s.equalsIgnoreCase(other))
-                        .name("caseInsensitiveEqualTo[" + stringify(other) + "]")
-                        .expected(stringify(other))
+                StringEqualityBuilder.equalTo(other)
+                        .ignoringCase()
+                        .name(Names.of("isCaseInsensitiveEqualTo", other))
                         .build()
         );
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject matches
-     * the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The expected last index.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue hasAtLastIndex(final char needle, final int index) {
-        return lastIndexOfIs((Character) needle, index);
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject matches
-     * the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The expected last index.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue hasAtLastIndex(final @Nullable String needle, final int index) {
-        return lastIndexOfIs((CharSequence) needle, index);
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject does not
-     * match the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The index expected not to match.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue doesNotHaveAtLastIndex(final char needle, final int index) {
-        return lastIndexOfIsNot((Character) needle, index);
-    }
-
-    /**
-     * Checks if the last index of the supplied needle in the subject does not
-     * match the supplied index.
-     *
-     * @param needle
-     *         The needle to look for in the subject.
-     * @param index
-     *         The index expected not to match.
-     *
-     * @return This value (fluent interface).
-     */
-    public StringValue doesNotHaveAtLastIndex(final @Nullable String needle, final int index) {
-        return lastIndexOfIsNot((CharSequence) needle, index);
     }
 
     private static final class StringOperations implements OrderedSequenceOperations<Character, String> {
@@ -567,20 +531,18 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         }
 
         @Override
-        public List<Character> findAllSatisfying(final String haystack, final Predicate<? super Character> predicate, final int limit) {
+        public Observed<Character> findFirstSatisfying(final String haystack, final Predicate<? super Character> predicate) {
 
-            final List<Character> matches = new ArrayList<>();
-
-            for (int i = 0; i < haystack.length() && matches.size() < limit; i++) {
+            for (int i = 0; i < haystack.length(); i++) {
 
                 final char element = haystack.charAt(i);
 
                 if (predicate.test(element)) {
-                    matches.add(element);
+                    return Observed.found(element);
                 }
             }
 
-            return matches;
+            return Observed.missing();
         }
     }
 
@@ -666,27 +628,39 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
             return indexOf(haystack, needle) >= 0;
         }
 
-        // The elements of the haystack are its characters (consistent with size), each tested as a single-character
-        // string
+        /**
+         * {@inheritDoc}
+         * <p>
+         * The elements of the haystack are its characters (consistent with
+         * size), each tested as a single-character string.
+         */
         @Override
-        public List<String> findAllSatisfying(final String haystack, final Predicate<? super String> predicate, final int limit) {
+        public Observed<String> findFirstSatisfying(final String haystack, final Predicate<? super String> predicate) {
 
-            final List<String> matches = new ArrayList<>();
-
-            for (int i = 0; i < haystack.length() && matches.size() < limit; i++) {
+            for (int i = 0; i < haystack.length(); i++) {
 
                 final String element = String.valueOf(haystack.charAt(i));
 
                 if (predicate.test(element)) {
-                    matches.add(element);
+                    return Observed.found(element);
                 }
             }
 
-            return matches;
+            return Observed.missing();
         }
 
-        // A null desired value is compared against a single character so that it is reported as not matching the
-        // element at the index (rather than as an empty match or an out-of-bounds index)
+        /**
+         * Obtains the length of the supplied desired value. A {@code null}
+         * desired value is compared against a single character so that it is
+         * reported as not matching the element at the index (rather than as an
+         * empty match or an out-of-bounds index).
+         *
+         * @param desired
+         *         The desired value.
+         *
+         * @return The length of the desired value, or 1 if the desired value is
+         * {@code null}.
+         */
         private static int lengthOf(final @Nullable String desired) {
             return desired == null ? 1 : desired.length();
         }

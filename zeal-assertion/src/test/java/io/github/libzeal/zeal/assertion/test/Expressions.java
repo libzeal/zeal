@@ -1,14 +1,12 @@
 package io.github.libzeal.zeal.assertion.test;
 
-import io.github.libzeal.zeal.logic.AndExpression;
-import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Contradiction;
+import io.github.libzeal.zeal.logic.operator.Operators;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.Tautology;
-import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
+import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -34,39 +32,23 @@ public class Expressions {
         return expression;
     }
 
-    public static Expression nonUnaryExpressionWithNullEvaluation() {
-
-        final Expression expression = mock(TerminalExpression.class);
-
-        doReturn(null).when(expression).evaluate();
-
-        return expression;
-    }
-
     public static Expression terminalExpression(final boolean result) {
-
-        final Expression expression = mock(TerminalExpression.class);
-        final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale("foo", "bar", "baz"),
-                Duration.ZERO
-        );
-
-        doReturn(evaluation).when(expression).evaluate();
-
-        return expression;
+        return result ? io.github.libzeal.zeal.logic.Expressions.tautology() : io.github.libzeal.zeal.logic.Expressions.contradiction();
     }
 
     public static Expression compoundExpression(final boolean result) {
-        return compoundExpression(result ? new Tautology() : new Contradiction());
+        return compoundExpression(result ? io.github.libzeal.zeal.logic.Expressions.tautology() : io.github.libzeal.zeal.logic.Expressions.contradiction());
     }
 
     // A real compound evaluation records its elapsed time, which appears in the formatted message. The evaluation is
     // fixed so that repeated calls to evaluate produce the same message.
+    @SuppressWarnings("unchecked")
     public static Expression compoundExpression(final Expression... children) {
 
-        final Expression expression = mock(CompoundExpression.class);
+        final CompoundUnaryExpression<Object> expression = mock(CompoundUnaryExpression.class);
 
-        doReturn(AndExpression.unnamed(children).evaluate()).when(expression).evaluate();
+        doReturn(Operators.and(children).evaluate()).when(expression).evaluate();
+        doReturn(new Object()).when(expression).subject();
 
         return expression;
     }
@@ -75,9 +57,9 @@ public class Expressions {
     public static UnaryExpression<Object> compoundUnaryExpression(final boolean result, final Object subject) {
 
         final UnaryExpression<Object> expression = mock(CompoundUnaryExpression.class);
-        final Expression child = result ? new Tautology() : new Contradiction();
+        final Expression child = result ? io.github.libzeal.zeal.logic.Expressions.tautology() : io.github.libzeal.zeal.logic.Expressions.contradiction();
 
-        doReturn(AndExpression.unnamed(child).evaluate()).when(expression).evaluate();
+        doReturn(Operators.and(child).evaluate()).when(expression).evaluate();
         doReturn(subject).when(expression).subject();
 
         return expression;
@@ -87,7 +69,7 @@ public class Expressions {
 
         final UnaryExpression<Object> expression = expression();
         final Evaluation evaluation = new TerminalEvaluation(
-                result, "foo", new SimpleRationale("foo", "bar", "baz"),
+                result, Names.of("foo"), new SimpleRationale(Text.of("foo"), null, Text.of("bar"), Text.of("baz"), null),
                 Duration.ZERO
         );
 

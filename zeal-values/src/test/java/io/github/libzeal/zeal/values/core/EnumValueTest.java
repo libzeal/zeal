@@ -45,7 +45,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(a)
             .expression(value -> value.ordinalIsNot(a.ordinal()))
             .result(false)
-            .name("not[ordinalIs[" + a.ordinal() + "]]")
+            .name("ordinalIsNot[" + a.ordinal() + "]")
             .expected("not[" + a.ordinal() + "]")
             .actual(String.valueOf(a.ordinal()))
             .run();
@@ -59,7 +59,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(b)
             .expression(value -> value.ordinalIsNot(a.ordinal()))
             .result(true)
-            .name("not[ordinalIs[" + a.ordinal() + "]]")
+            .name("ordinalIsNot[" + a.ordinal() + "]")
             .expected("not[" + a.ordinal() + "]")
             .actual(String.valueOf(b.ordinal()))
             .run();
@@ -103,7 +103,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(a)
             .expression(value -> value.nameIsNot(a.name()))
             .result(false)
-            .name("not[nameIs[" + a.name() + "]]")
+            .name("nameIsNot[" + a.name() + "]")
             .expected("not[" + a.name() + "]")
             .actual(a.name())
             .run();
@@ -117,7 +117,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(b)
             .expression(value -> value.nameIsNot(a.name()))
             .result(true)
-            .name("not[nameIs[" + a.name() + "]]")
+            .name("nameIsNot[" + a.name() + "]")
             .expected("not[" + a.name() + "]")
             .actual(b.name())
             .run();
@@ -174,7 +174,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(a)
             .expression(value -> value.caseInsensitiveNameIsNot(a.name()))
             .result(false)
-            .name("not[caseInsensitiveNameIs[" + a.name() + "]]")
+            .name("caseInsensitiveNameIsNot[" + a.name() + "]")
             .expected("not[caseInsensitive[" + a.name() + "]]")
             .actual(a.name())
             .run();
@@ -187,7 +187,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(a)
             .expression(value -> value.caseInsensitiveNameIsNot(a.name().toLowerCase()))
             .result(false)
-            .name("not[caseInsensitiveNameIs[" + a.name().toLowerCase() + "]]")
+            .name("caseInsensitiveNameIsNot[" + a.name().toLowerCase() + "]")
             .expected("not[caseInsensitive[" + a.name().toLowerCase() + "]]")
             .actual(a.name())
             .run();
@@ -201,7 +201,7 @@ abstract class EnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleE
             .subject(b)
             .expression(value -> value.caseInsensitiveNameIsNot(a.name()))
             .result(true)
-            .name("not[caseInsensitiveNameIs[" + a.name() + "]]")
+            .name("caseInsensitiveNameIsNot[" + a.name() + "]")
             .expected("not[caseInsensitive[" + a.name() + "]]")
             .actual(b.name())
             .run();

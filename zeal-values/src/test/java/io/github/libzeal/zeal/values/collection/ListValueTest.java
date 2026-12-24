@@ -9,14 +9,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
     implements OrderedSequenceValueTest<List<String>, ListValue<String>> {
@@ -50,8 +48,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAll(List.of("a", "b")))
             .result(true)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("All desired elements in subject")
+            .expected("All desired elements found in subject")
+            .actual("All desired elements found in subject")
             .hint("All desired elements found in subject")
             .run();
     }
@@ -63,9 +61,27 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAll(List.of("a", "c")))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
+            .run();
+    }
+
+    @Test
+    void givenManyDesiredAndOneMissing_whenIncludesAll_thenOnlyMissingElementReported() {
+
+        final List<String> desired = IntStream.range(0, 25)
+            .mapToObj(String::valueOf)
+            .toList();
+
+        newTestCase()
+            .subject(desired.subList(0, 24))
+            .expression(value -> value.includesAll(desired))
+            .result(false)
+            .name("includesAll")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
+            .hint("The following desired elements were not found: [24]")
             .run();
     }
 
@@ -76,9 +92,9 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.excludesAny(List.of("a", "c")))
             .result(true)
             .name("excludesAny")
-            .expected("At least one desired element missing in subject")
-            .actual("At least one desired element missing in subject")
-            .hint("The following desired elements were found: [a]")
+            .expected("At least one desired element not found in subject")
+            .actual("At least one desired element not found in subject")
+            .hint("The following desired elements were not found: [c]")
             .run();
     }
 
@@ -88,7 +104,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .subject(List.of("a", "a", "b"))
             .expression(value -> value.includesExactly("a", 2))
             .result(true)
-            .name("includesExactly[desired=a, times=2]")
+            .name("includesExactly[a, 2]")
             .expected("found 'a' 2 times")
             .actual("found 'a' 2 times")
             .run();
@@ -105,7 +121,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -118,7 +134,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("excludes[(null)]")
             .expected("excludes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -128,9 +144,9 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .subject(List.of("a", "b"))
             .expression(value -> value.lastIndexOfIs(null, -1))
             .result(true)
-            .name("lastIndexOf[(null)] = -1")
+            .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -141,8 +157,8 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .expression(value -> value.includesAllOf("a", null))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [(null)]")
             .run();
     }
@@ -257,9 +273,9 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
 
             final Evaluation evaluation = check.apply(new ListValue<>(null)).evaluate().evaluated().get(0);
 
-            assertFalse(evaluation.isTrue(), evaluation.name());
-            assertEquals("(null)", evaluation.rationale().actual(), evaluation.name());
-            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name());
+            assertFalse(evaluation.isTrue(), evaluation.name().text());
+            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());
+            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().text());
         }
     }
 
@@ -284,20 +300,16 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: [(null)]")
+            .hint("The first element that does not satisfy condition: (null)")
             .run();
     }
 
     @Test
-    void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenReportedElementsTruncated() {
+    void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenFirstElementReported() {
 
         final List<String> subject = IntStream.range(0, 25)
             .mapToObj(String::valueOf)
             .toList();
-
-        final String reported = IntStream.range(0, 20)
-            .mapToObj(String::valueOf)
-            .collect(Collectors.joining(", ", "[", ", ...]"));
 
         newTestCase()
             .subject(subject)
@@ -306,7 +318,7 @@ class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: " + reported)
+            .hint("The first element that does not satisfy condition: 0")
             .run();
     }
 }

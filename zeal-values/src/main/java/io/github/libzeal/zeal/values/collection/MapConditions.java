@@ -1,30 +1,20 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
-import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Observed;
+import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.*;
+import io.github.libzeal.zeal.values.sdk.sequence.Occurrences;
 import org.jspecify.annotations.Nullable;
 
 import java.util.AbstractMap.SimpleImmutableEntry;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.function.LongPredicate;
 import java.util.function.Predicate;
-
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
-import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
-import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withValue;
 
 final class MapConditions {
 
-    private static final int MAX_LIST_DISPLAY_LENGTH = 20;
     private static final String CONDITION = "condition";
 
     private MapConditions() {
@@ -73,19 +63,16 @@ final class MapConditions {
         }
     }
 
+    // Map#get is declared to return null for absent keys, but the key is present here, so the value is a V (which is
+    // only null if V is nullable)
+    @SuppressWarnings("NullAway")
     static <K extends @Nullable Object, V extends @Nullable Object> Observed<V> lookup(final Map<K, V> map, final K key) {
 
         if (!containsKey(map, key)) {
             return Observed.missing();
         }
 
-        return found(map.get(key));
-    }
-
-    // The value is only null when the key maps to null, which requires V to be nullable
-    @SuppressWarnings("NullAway")
-    private static <V extends @Nullable Object> Observed<V> found(final @Nullable V value) {
-        return Observed.found(value);
+        return Observed.found(map.get(key));
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> boolean containsEntry(
@@ -105,13 +92,15 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String includes = withValue("includes" + capitalize(noun.singular()), desired);
-        final String excludes = withValue("excludes" + capitalize(noun.singular()), desired);
+        final Phrase name = Names.of("includes" + capitalize(noun.singular()), desired);
+        final Statement includes = Statement.of(name);
+        final Statement excludes = Statement.of(Names.of("excludes" + capitalize(noun.singular()), desired));
 
         return ConditionBuilder.of((M m) -> contains.test(m, desired))
-                .name(includes)
+                .name(name)
                 .expected(includes)
-                .actual(context -> context.ifPassedOrElse(includes, excludes))
+                .negatedExpected(excludes)
+                .actual(context -> context.passed() ? includes : excludes)
                 .build();
     }
 
@@ -120,15 +109,8 @@ final class MapConditions {
             final X undesired,
             final BiPredicate<M, X> contains
     ) {
-
-        final String includes = withValue("includes" + capitalize(noun.singular()), undesired);
-        final String excludes = withValue("excludes" + capitalize(noun.singular()), undesired);
-
-        return ConditionBuilder.of((M m) -> !contains.test(m, undesired))
-                .name(excludes)
-                .expected(excludes)
-                .actual(context -> context.ifPassedOrElse(excludes, includes))
-                .build();
+        return includes(noun, undesired, contains)
+                .negated(Names.of("excludes" + capitalize(noun.singular()), undesired));
     }
 
     private static String capitalize(final String s) {
@@ -145,25 +127,24 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String name = "includesAll" + capitalize(noun.plural());
-        final String expected = "All desired " + noun.plural() + " in subject";
+        final Phrase name = Names.of("includesAll" + capitalize(noun.plural()));
 
         if (desired == null) {
-            return passesForNullDesired(noun, name, expected);
+            return Conditions.pass(name, nullDesired(noun));
         }
+
+        final String allFound = "All desired " + noun.plural() + " found in subject";
+        final String someNotFound = "At least one desired " + noun.singular() + " not found in subject";
+        final String notFound = "The following desired " + noun.plural() + " were not found: ";
 
         return ConditionBuilder.observing((M m) -> filter(desired, d -> !contains.test(m, d)))
                 .passesIf(List::isEmpty)
                 .name(name)
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "At least one desired " + noun.singular() + " missing in subject"
-                ))
-                .hint(context -> context.passed() ?
-                        "All desired " + noun.plural() + " found in subject" :
-                        "The following desired " + noun.plural() + " were not found: " + display(context.observed())
-                )
+                .expected(allFound)
+                .negatedExpected(someNotFound)
+                .actual(context -> Statement.of(context.passed() ? allFound : someNotFound))
+                .hint(context -> Statement.of(notFound).value(context.observed()))
+                .explanation(allFound)
                 .build();
     }
 
@@ -173,25 +154,24 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String name = "includesAny" + capitalize(noun.plural());
-        final String expected = "Any desired " + noun.plural() + " in subject";
+        final Phrase name = Names.of("includesAny" + capitalize(noun.plural()));
 
         if (desired == null) {
-            return passesForNullDesired(noun, name, expected);
+            return Conditions.pass(name, nullDesired(noun));
         }
 
+        final String someFound = "At least one desired " + noun.singular() + " found in subject";
+        final String noneFound = "No desired " + noun.plural() + " found in subject";
+        final String found = "The following desired " + noun.plural() + " were found: ";
+
         return ConditionBuilder.observing((M m) -> filter(desired, d -> contains.test(m, d)))
-                .passesIf(found -> !found.isEmpty())
+                .passesIf(matching -> !matching.isEmpty())
                 .name(name)
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        "At least one desired " + noun.singular() + " found in subject",
-                        "All desired " + noun.plural() + " missing in subject"
-                ))
-                .hint(context -> context.passed() ?
-                        "The following desired " + noun.plural() + " were found: " + display(context.observed()) :
-                        "All of the desired " + noun.plural() + " are missing in subject"
-                )
+                .expected(someFound)
+                .negatedExpected(noneFound)
+                .actual(context -> Statement.of(context.passed() ? someFound : noneFound))
+                .hint(noneFound)
+                .explanation(context -> Statement.of(found).value(context.observed()))
                 .build();
     }
 
@@ -201,26 +181,11 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String name = "excludesAll" + capitalize(noun.plural());
-        final String expected = "All desired " + noun.plural() + " missing in subject";
+        final Phrase name = Names.of("excludesAll" + capitalize(noun.plural()));
 
-        if (undesired == null) {
-            return passesForNullDesired(noun, name, expected);
-        }
-
-        return ConditionBuilder.observing((M m) -> filter(undesired, d -> contains.test(m, d)))
-                .passesIf(List::isEmpty)
-                .name(name)
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "At least one desired " + noun.singular() + " found in subject"
-                ))
-                .hint(context -> context.passed() ?
-                        "All of the desired " + noun.plural() + " are missing in subject" :
-                        "The following desired " + noun.plural() + " were found: " + display(context.observed())
-                )
-                .build();
+        return undesired == null ?
+                Conditions.pass(name, nullDesired(noun)) :
+                includesAny(noun, undesired, contains).negated(name);
     }
 
     static <M, X extends @Nullable Object> Condition<M> excludesAny(
@@ -229,36 +194,15 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final String name = "excludesAny" + capitalize(noun.plural());
-        final String expected = "At least one desired " + noun.singular() + " missing in subject";
+        final Phrase name = Names.of("excludesAny" + capitalize(noun.plural()));
 
-        if (undesired == null) {
-            return passesForNullDesired(noun, name, expected);
-        }
-
-        return ConditionBuilder.observing((M m) -> filter(undesired, d -> !contains.test(m, d)))
-                .passesIf(missing -> !missing.isEmpty())
-                .name(name)
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "All desired " + noun.plural() + " found in subject"
-                ))
-                .hint(context -> context.passed() ?
-                        "The following desired " + noun.plural() + " were not found: " + display(context.observed()) :
-                        "All desired " + noun.plural() + " found in subject"
-                )
-                .build();
+        return undesired == null ?
+                Conditions.pass(name, nullDesired(noun)) :
+                includesAll(noun, undesired, contains).negated(name);
     }
 
-    private static <M> Condition<M> passesForNullDesired(final Noun noun, final String name, final String expected) {
-        return ConditionBuilder.of((M m) -> true)
-                .nullable()
-                .name(name)
-                .expected(expected)
-                .actual(expected)
-                .hint("Desired " + noun.plural() + " is (null), which passes by default")
-                .build();
+    private static String nullDesired(final Noun noun) {
+        return "Desired " + noun.plural() + " is (null), which passes by default";
     }
 
     private static <X extends @Nullable Object> List<X> filter(
@@ -277,20 +221,6 @@ final class MapConditions {
         return matching;
     }
 
-    private static List<String> display(final Collection<?> elements) {
-
-        final List<String> displayed = elements.stream()
-                .limit(MAX_LIST_DISPLAY_LENGTH)
-                .map(ObjectFormatter::stringify)
-                .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
-
-        if (elements.size() > MAX_LIST_DISPLAY_LENGTH) {
-            displayed.add("...");
-        }
-
-        return displayed;
-    }
-
     // -------------------------------------------------------------------------
     // Entries
     // -------------------------------------------------------------------------
@@ -300,17 +230,15 @@ final class MapConditions {
             final V value
     ) {
 
-        final String entry = entryDisplay(key, value);
+        final Statement entry = entry(key, value);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.matches(value))
-                .name(withPairs("includesEntry", "key", key, "value", value))
+                .name(Names.of("includesEntry", key, value))
                 .expected(entry)
                 .actual(context -> lookupDisplay(key, context.observed()))
-                .hint(context -> context.passed() ?
-                        "Subject includes " + entry :
-                        lookupHint(key, context.observed())
-                )
+                .hint(context -> lookupHint(key, context.observed()))
+                .explanation(Statement.of("Subject includes ").append(entry))
                 .build();
     }
 
@@ -318,19 +246,7 @@ final class MapConditions {
             final K key,
             final V value
     ) {
-
-        final String entry = entryDisplay(key, value);
-
-        return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
-                .passesIf(observed -> !observed.matches(value))
-                .name(withPairs("excludesEntry", "key", key, "value", value))
-                .expected("not[" + entry + "]")
-                .actual(context -> lookupDisplay(key, context.observed()))
-                .hint(context -> context.passed() ?
-                        lookupHint(key, context.observed()) :
-                        "Subject includes " + entry
-                )
-                .build();
+        return MapConditions.<K, V>includesEntry(key, value).negated(Names.of("excludesEntry", key, value));
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> hasValueMatching(
@@ -340,44 +256,51 @@ final class MapConditions {
 
         Objects.requireNonNull(predicate);
 
-        final String satisfied = "value for key " + quote(key) + " satisfies " + CONDITION;
+        final Statement satisfied = Statement.of("value for key '").value(key).literal("' satisfies " + CONDITION);
+        final Statement unsatisfied = Statement.of("value for key '")
+                .value(key)
+                .literal("' does not satisfy " + CONDITION);
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.ifPresentOrElseGet(predicate::test, () -> false))
-                .name(withValue("hasValueMatching", key))
+                .name(Names.of("hasValueMatching", key))
                 .expected(satisfied)
-                .actual(context -> context.observed().ifPresentOrElseGet(
-                        v -> context.ifPassedOrElse(
-                                satisfied,
-                                "value for key " + quote(key) + " does not satisfy " + CONDITION
-                        ),
-                        () -> missingKey(key)
-                ))
+                .actual(context -> context.observed().isPresent() ?
+                        (context.passed() ? satisfied : unsatisfied) :
+                        missingKey(key)
+                )
                 .hint(context -> lookupHint(key, context.observed()))
+                .explanation(context -> lookupHint(key, context.observed()))
                 .build();
     }
 
-    private static String entryDisplay(final @Nullable Object key, final @Nullable Object value) {
-        return "entry[" + stringify(key) + "=" + stringify(value) + "]";
+    private static <V extends @Nullable Object> Statement lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
+        return observed.ifPresentOrElseGet(v -> entry(key, v), () -> missingKey(key));
     }
 
-    private static <V extends @Nullable Object> String lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
-        return observed.ifPresentOrElseGet(v -> entryDisplay(key, v), () -> missingKey(key));
-    }
-
-    private static <V extends @Nullable Object> String lookupHint(final @Nullable Object key, final Observed<V> observed) {
+    private static <V extends @Nullable Object> Statement lookupHint(final @Nullable Object key, final Observed<V> observed) {
         return observed.ifPresentOrElseGet(
-                v -> "Key " + quote(key) + " maps to " + quote(v),
-                () -> "Key " + quote(key) + " not found in subject"
+                v -> Statement.of("Key '").value(key).literal("' maps to '").value(v).literal("'"),
+                () -> Statement.of("Key '").value(key).literal("' not found in subject")
         );
     }
 
-    private static String missingKey(final @Nullable Object key) {
-        return "no entry for key " + quote(key);
+    private static Statement missingKey(final @Nullable Object key) {
+        return Statement.of("no entry for key '").value(key).literal("'");
     }
 
-    private static String quote(final @Nullable Object o) {
-        return "'" + stringify(o) + "'";
+    /**
+     * Describes an entry of a map, such as {@code entry[Frodo=Sam]}.
+     *
+     * @param key
+     *         The key of the entry.
+     * @param value
+     *         The value of the entry.
+     *
+     * @return The description of the entry.
+     */
+    private static Statement entry(final @Nullable Object key, final @Nullable Object value) {
+        return Statement.of("entry[").value(key).literal("=").value(value).literal("]");
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> hasKeysExactly(
@@ -385,46 +308,43 @@ final class MapConditions {
     ) {
 
         if (desired == null) {
-            return ConditionBuilder.of((Map<K, V> m) -> false)
-                    .name("hasKeysExactly[(null)]")
-                    .expected("Always fail: cannot compare to (null) keys")
-                    .actual(context -> "keys = " + display(context.observed().keySet()))
-                    .hint("Desired keys is (null), which fails by default")
-                    .build();
+            return Conditions.fail(Names.of("hasKeysExactly"), "Cannot compare to (null) keys");
         }
 
         final LinkedHashSet<? extends K> distinct = new LinkedHashSet<>(desired);
-        final String expected = "keys = " + display(distinct);
 
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
-                .name("hasKeysExactly" + display(distinct))
-                .expected(expected)
-                .actual(context -> "keys = " + display(context.observed().actual()))
-                .hint(context -> context.passed() ?
-                        "Subject has exactly the desired keys" :
-                        "Missing keys: " + display(context.observed().missing())
-                                + ", unexpected keys: " + display(context.observed().unexpected())
-                )
+                .name(Names.of("hasKeysExactly"))
+                .expected(Statement.of("keys = ").value(new ArrayList<>(distinct)))
+                .actual(context -> Statement.of("keys = ").value(context.observed().actual()))
+                .hint(context -> Statement.of("Desired keys not found: ")
+                        .value(context.observed().notFound())
+                        .literal(", unexpected keys: ")
+                        .value(context.observed().unexpected()))
+                .explanation("Subject has exactly the desired keys")
                 .build();
     }
 
-    private record KeyDifference(List<?> actual, List<?> missing, List<?> unexpected, boolean sizeMatches) {
+    private record KeyDifference(
+            List<?> actual, List<?> notFound, List<?> unexpected,
+            boolean sizeMatches
+    ) {
 
         static <K extends @Nullable Object> KeyDifference of(final Map<K, ?> map, final Collection<? extends K> desired) {
 
             final List<K> actual = new ArrayList<>(map.keySet());
-            final List<K> missing = filter(desired, d -> !containsKey(map, d));
+            final List<K> notFound = filter(desired, d -> !containsKey(map, d));
             final List<K> unexpected = filter(actual, k -> !desired.contains(k));
 
-            return new KeyDifference(actual, missing, unexpected, map.size() == desired.size());
+            return new KeyDifference(actual, notFound, unexpected, map.size() == desired.size());
         }
 
         // Membership uses the map's own lookup (such as the comparator of a
         // sorted map), so all desired keys being present with matching sizes is
         // sufficient for an exact match
         boolean isEmpty() {
-            return missing.isEmpty() && sizeMatches;
+            return notFound.isEmpty() && sizeMatches;
         }
     }
 
@@ -432,29 +352,8 @@ final class MapConditions {
     // Value occurrences
     // -------------------------------------------------------------------------
 
-    static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> valueOccurrences(
-            final String name,
-            final String qualifier,
-            final V desired,
-            final long times,
-            final LongPredicate test
-    ) {
-
-        final String desiredAsString = stringify(desired);
-
-        return ConditionBuilder.observing((Map<K, V> m) -> occurrences(m, desired))
-                .passesIf(test::test)
-                .name(withPairs(name, "desired", desiredAsString, "times", times))
-                .expected("found '" + desiredAsString + "' " + qualifier + times + " " + timesSuffix(times))
-                .actual(context ->
-                        "found '" + desiredAsString + "' " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .hint(context ->
-                        context.observed() == 0 ?
-                                "Desired value not found in subject" :
-                                "Desired value was found, but " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .build();
+    static <K extends @Nullable Object, V extends @Nullable Object> Occurrences<V, Map<K, V>> valueOccurrences() {
+        return Occurrences.counting("includesValue", MapConditions::occurrences);
     }
 
     private static long occurrences(final Map<?, ?> map, final @Nullable Object desired) {
@@ -462,10 +361,6 @@ final class MapConditions {
                 .stream()
                 .filter(v -> Objects.equals(v, desired))
                 .count();
-    }
-
-    private static String timesSuffix(final long times) {
-        return times == 1 ? "time" : "times";
     }
 
     // -------------------------------------------------------------------------
@@ -482,18 +377,17 @@ final class MapConditions {
 
         final String expected = "All " + noun.plural() + " satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((M m) -> filter(elements.apply(m), x -> !predicate.test(x)))
-                .passesIf(List::isEmpty)
-                .name("all" + capitalize(noun.plural()) + "Satisfy")
+        return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), x -> !predicate.test(x)))
+                .passesIf(Observed::isMissing)
+                .name(Names.of("all" + capitalize(noun.plural()) + "Satisfy"))
                 .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
+                .actual(context -> Statement.of(context.passed() ?
+                        expected :
                         "At least one " + noun.singular() + " does not satisfy " + CONDITION
                 ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following " + noun.plural() + " do not satisfy " + CONDITION + ": " + display(context.observed())
-                )
+                .hint(context -> Statement.of("The first " + noun.singular() + " that does not satisfy " + CONDITION + ": ")
+                        .append(display(context.observed().orElse(null))))
+                .explanation(expected)
                 .build();
     }
 
@@ -505,20 +399,18 @@ final class MapConditions {
 
         Objects.requireNonNull(predicate);
 
-        final String expected = "At least one " + noun.singular() + " satisfies " + CONDITION;
+        final String someSatisfy = "At least one " + noun.singular() + " satisfies " + CONDITION;
+        final String noneSatisfy = "No " + noun.plural() + " satisfy " + CONDITION;
+        final String firstSatisfying = "The first " + noun.singular() + " that satisfies " + CONDITION + ": ";
 
-        return ConditionBuilder.observing((M m) -> filter(elements.apply(m), predicate::test))
-                .passesIf(matching -> !matching.isEmpty())
-                .name("any" + capitalize(noun.singular()) + "Satisfies")
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "No " + noun.plural() + " satisfy " + CONDITION
-                ))
-                .hint(context -> context.passed() ?
-                        "The following " + noun.plural() + " satisfy " + CONDITION + ": " + display(context.observed()) :
-                        "No " + noun.plural() + " satisfy " + CONDITION
-                )
+        return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), predicate))
+                .passesIf(Observed::isPresent)
+                .name(Names.of("any" + capitalize(noun.singular()) + "Satisfies"))
+                .expected(someSatisfy)
+                .negatedExpected(noneSatisfy)
+                .actual(context -> Statement.of(context.passed() ? someSatisfy : noneSatisfy))
+                .hint(noneSatisfy)
+                .explanation(context -> Statement.of(firstSatisfying).append(display(context.observed().orElse(null))))
                 .build();
     }
 
@@ -527,24 +419,17 @@ final class MapConditions {
             final Function<M, Collection<X>> elements,
             final Predicate<? super X> predicate
     ) {
+        return anySatisfies(noun, elements, predicate)
+                .negated(Names.of("no" + capitalize(noun.singular()) + "Satisfies"));
+    }
 
-        Objects.requireNonNull(predicate);
+    private static Statement display(final @Nullable Object element) {
 
-        final String expected = "No " + noun.plural() + " satisfy " + CONDITION;
+        if (element instanceof final Map.Entry<?, ?> entry) {
+            return entry(entry.getKey(), entry.getValue());
+        }
 
-        return ConditionBuilder.observing((M m) -> filter(elements.apply(m), predicate::test))
-                .passesIf(List::isEmpty)
-                .name("no" + capitalize(noun.singular()) + "Satisfies")
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "At least one " + noun.singular() + " satisfies " + CONDITION
-                ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following " + noun.plural() + " satisfy " + CONDITION + ": " + display(context.observed())
-                )
-                .build();
+        return Statement.ofValue(element);
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Collection<Map.Entry<K, V>> entriesOf(final Map<K, V> map) {

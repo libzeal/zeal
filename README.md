@@ -72,12 +72,12 @@ io.github.libzeal.zeal.assertion.Assertions
 
 #### Confirmations
 A confirmation is the equivalent of a basic `assert` and is created using the `confirm` method, which:
-* Throws an `AssertionFailedException` if the expression evaluates to false
+* Throws an `AssertionFailedError` if the expression evaluates to false
 * Returns based on the type of expression:
   * `UnaryExpression`: the subject of the expression if the expression evaluates to true
   * Any other `Expression`: nothing (`void`)
 
-`AssertionFailedException` is a subclass of [`IllegalStateException`](https://docs.oracle.com/en/java/javase/21/docs/api///java.base/java/lang/IllegalStateException.html). An example of a simple assertion is:
+`AssertionFailedError` is a subclass of [`AssertionError`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AssertionError.html). An example of a simple assertion is:
 
 ```java
 public String processName(String name) {
@@ -90,10 +90,16 @@ public String processName(String name) {
 }
 ```
 
-A custom message can be added to the `AssertionFailedException` thrown when the assertion fails:
+A custom message can be added to the `AssertionFailedError` thrown when the assertion fails:
 
 ```java
 confirm(value(name).startsWith(firstName), "First name must be first");
+```
+
+If the message takes time to create, it can be supplied using a function, which is only called if the assertion fails:
+
+```java
+confirm(value(name).startsWith(firstName), () -> "First name must be first in " + name);
 ```
 
 #### Preconditions
@@ -128,9 +134,8 @@ The [convention](https://stackoverflow.com/q/3881/2403253) is to throw an NPE if
 
 > [!NOTE]
 > The JDK throws an NPE for `Objects.requireNonNull()` and this has become the convention. There 
-> is controversy about whether an NPE or `IllegalArgumentException` should be thrown. The convention of an NPE is 
-> used by default, and an option is provided for throwing another exception on `null` (see `Requirement.
-> thatThrowsOnNull` below).
+> is controversy about whether an NPE or `IllegalArgumentException` should be thrown. Zeal 
+> follows the convention of throwing an NPE.
 
 #### Postconditions
 A postcondition is created using the `ensure` method, which:
@@ -139,21 +144,14 @@ A postcondition is created using the `ensure` method, which:
   * `UnaryExpression`: the subject of the expression if the expression evaluates to true
   * Any other `Expression`: nothing (`void`)
 
-An example of a precondition is:
+An example of a postcondition is:
 
 ```java
-class Credentials {
+public String createGreeting(String name) {
 
-    private final String username;
-    private final String password;
+    String greeting = "Hello, " + name.strip();
 
-    public Credentials(String username, String password) {
-        this.username = require(value(username).isNotNull().isNotBlank());
-        this.password = require(value(password).isNotNull().isLongerThan(8), 
-            "Password must have sufficient length");
-    }
-
-    // ...other methods...
+    return ensure(value(greeting).isLongerThan(7), "Greeting must include a name");
 }
 ```
 
@@ -189,7 +187,7 @@ Therefore, Zeal has a special rule:
 
 > If an expression has a `isNotNull()` predicate, this predicate is evaluated before any other predicate.
 
-This ensures that if an assertion checks whether a subject is `null`, the evaluation fails because the subject is' null', not for an extraneous reason (such as `isGreaterThan`). If the expression does not contain an `isNotNull` predicate, the first predicate that fails will be considered the source of the failure (since the subject was not explicitly checked for nullity).
+This ensures that if an assertion checks whether a subject is `null`, the evaluation fails because the subject is `null`, not for an extraneous reason (such as `isGreaterThan`). If the expression does not contain an `isNotNull` predicate, the first predicate that fails will be considered the source of the failure (since the subject was not explicitly checked for nullity).
 
 ## Supported Types
 The following types have equivalent values supported in the [values](/zeal-values) module.

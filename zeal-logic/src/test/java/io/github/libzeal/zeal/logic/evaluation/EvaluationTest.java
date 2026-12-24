@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,7 @@ class EvaluationTest {
 
         final Evaluation evaluation = terminal("a");
 
-        assertEquals(List.of(Cause.Trace.of(evaluation)), evaluation.cause().traces());
+        assertEquals(List.of(new Cause.Trace(List.of(evaluation))), evaluation.cause().traces());
     }
 
     @Test
@@ -74,7 +75,7 @@ class EvaluationTest {
     }
 
     private static Evaluation terminal(final String name) {
-        return new TerminalEvaluation(false, name, new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(false, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 
     private static Evaluation compound(final String name, final DirectCause cause, final Evaluation... children) {

@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -50,7 +52,7 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
      * @return This value (fluent interface).
      */
     public V minimumIs(final long expected) {
-        return minimumIs(String.valueOf(expected), element -> element.longValue() == expected);
+        return minimumIs(expected, element -> element.longValue() == expected);
     }
 
     /**
@@ -62,29 +64,23 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
      * @return This value (fluent interface).
      */
     public V maximumIs(final long expected) {
-        return maximumIs(String.valueOf(expected), element -> element.longValue() == expected);
+        return maximumIs(expected, element -> element.longValue() == expected);
     }
 
     private Condition<A> sumIsCondition(final long expected) {
         return observing(this::sum)
                 .passesIf(sum -> sum.isPresent() && sum.getAsLong() == expected)
-                .name("sumIs[" + expected + "]")
-                .expected("sum = " + expected)
+                .name(Names.of("sumIs", expected))
+                .expected(Statement.of("sum = ").value(expected))
                 .actual(context -> context.observed().isPresent() ?
-                        "sum = " + context.observed().getAsLong() :
-                        "sum overflows a long"
+                        Statement.of("sum = ").value(context.observed().getAsLong()) :
+                        Statement.of("sum overflows a long")
                 )
-                .hint(context -> {
-                    if (context.passed()) {
-                        return "The sum of the elements is " + expected;
-                    }
-                    else if (context.observed().isPresent()) {
-                        return "The sum of the elements should be " + expected;
-                    }
-                    else {
-                        return "The sum of the elements is outside the range of a long";
-                    }
-                })
+                .hint(context -> context.observed().isPresent() ?
+                        Statement.of("The sum of the elements is not ").value(expected) :
+                        Statement.of("The sum of the elements is outside the range of a long")
+                )
+                .explanation(Statement.of("The sum of the elements is ").value(expected))
                 .build();
     }
 

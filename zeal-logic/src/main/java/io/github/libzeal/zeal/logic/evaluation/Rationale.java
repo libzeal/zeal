@@ -1,5 +1,8 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Negated;
+
 import java.util.Optional;
 
 /**
@@ -33,50 +36,58 @@ import java.util.Optional;
 public interface Rationale {
 
     /**
-     * Obtains the expected value for the evaluation.
+     * Obtains a description of the expected value for the evaluation.
      *
-     * @return The expected value for the evaluation.
+     * @return A description of the expected value for the evaluation.
      */
-    String expected();
+    Description expected();
 
     /**
-     * Obtains the expected value for the evaluation when the evaluation is
-     * negated, such as when it is wrapped by a NOT, NOR, or NAND expression.
+     * Obtains a description of the expected value for the evaluation when the
+     * evaluation is negated, such as when it is wrapped by a NOT, NOR, or NAND
+     * expression.
      * <p>
-     * By default, the expected value is wrapped as {@code not[expected]}.
+     * By default, the expected value is described as {@link Negated}, which
+     * keeps the description of the expected value as it is and leaves how to
+     * show the negation (such as {@code not[expected]}) to the formatter.
      *
-     * @return The expected value for the evaluation when the evaluation is
-     * negated.
+     * @return A description of the expected value for the evaluation when the
+     * evaluation is negated.
      */
-    default String negatedExpected() {
-        return "not[" + expected() + "]";
+    default Description negatedExpected() {
+        return new Negated(expected());
     }
 
     /**
-     * Obtains the actual value for the evaluation.
+     * Obtains a description of the actual value for the evaluation.
      *
-     * @return The actual value for the evaluation.
+     * @return A description of the actual value for the evaluation.
      */
-    String actual();
+    Description actual();
 
     /**
-     * Obtains the optional hint for the evaluation.
+     * Obtains the optional hint for the evaluation, which explains the result
+     * of the evaluation: why it failed if it failed, or why it passed if it
+     * passed.
      *
      * @return An {@link Optional} populated with the hint if a hint is
      * available; an empty {@link Optional} otherwise.
      */
-    Optional<String> hint();
+    Optional<Description> hint();
 
     /**
      * Obtains the optional hint for the evaluation when the evaluation is
      * negated, such as when it is wrapped by a NOT, NOR, or NAND expression.
+     * This hint explains the result of the negation: why the negation failed if
+     * this evaluation passed, or why the negation passed if this evaluation
+     * failed.
      * <p>
-     * By default, the hint is prefixed with {@code Negated: }.
+     * By default, there is no negated hint.
      *
      * @return An {@link Optional} populated with the negated hint if a hint is
      * available; an empty {@link Optional} otherwise.
      */
-    default Optional<String> negatedHint() {
-        return hint().map(hint -> "Negated: " + hint);
+    default Optional<Description> negatedHint() {
+        return Optional.empty();
     }
 }

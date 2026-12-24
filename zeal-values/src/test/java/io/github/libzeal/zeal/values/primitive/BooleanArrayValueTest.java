@@ -55,7 +55,7 @@ class BooleanArrayValueTest extends BaseValueTest<boolean[], BooleanArrayValue> 
                 .subject(new boolean[]{true, false})
                 .expression(value -> value.hasAtIndex(false, 1))
                 .result(true)
-                .name("hasAtIndex[desired=false, index=1]")
+                .name("hasAtIndex[false, 1]")
                 .expected("false")
                 .actual("false")
                 .run();

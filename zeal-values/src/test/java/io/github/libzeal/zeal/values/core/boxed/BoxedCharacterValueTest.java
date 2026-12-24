@@ -31,7 +31,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLowerCase)
             .result(true)
             .name("isLowerCase")
-            .expected("isLowerCase")
+            .expected("lower case")
             .actual("c")
             .run();
     }
@@ -43,7 +43,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLowerCase)
             .result(false)
             .name("isLowerCase")
-            .expected("isLowerCase")
+            .expected("lower case")
             .actual("C")
             .run();
     }
@@ -57,7 +57,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isUpperCase)
             .result(false)
             .name("isUpperCase")
-            .expected("isUpperCase")
+            .expected("upper case")
             .actual("c")
             .run();
     }
@@ -69,7 +69,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isUpperCase)
             .result(true)
             .name("isUpperCase")
-            .expected("isUpperCase")
+            .expected("upper case")
             .actual("C")
             .run();
     }
@@ -83,7 +83,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLetter)
             .result(false)
             .name("isLetter")
-            .expected("isLetter")
+            .expected("a letter")
             .actual("1")
             .run();
     }
@@ -95,7 +95,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLetter)
             .result(true)
             .name("isLetter")
-            .expected("isLetter")
+            .expected("a letter")
             .actual("C")
             .run();
     }
@@ -109,7 +109,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotLetter)
             .result(true)
             .name("isNotLetter")
-            .expected("not[isLetter]")
+            .expected("not a letter")
             .actual("1")
             .run();
     }
@@ -121,7 +121,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotLetter)
             .result(false)
             .name("isNotLetter")
-            .expected("not[isLetter]")
+            .expected("not a letter")
             .actual("C")
             .run();
     }
@@ -135,7 +135,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isDigit)
             .result(true)
             .name("isDigit")
-            .expected("isDigit")
+            .expected("a digit")
             .actual("1")
             .run();
     }
@@ -147,7 +147,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isDigit)
             .result(false)
             .name("isDigit")
-            .expected("isDigit")
+            .expected("a digit")
             .actual("C")
             .run();
     }
@@ -161,7 +161,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotDigit)
             .result(false)
             .name("isNotDigit")
-            .expected("not[isDigit]")
+            .expected("not a digit")
             .actual("1")
             .run();
     }
@@ -173,7 +173,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotDigit)
             .result(true)
             .name("isNotDigit")
-            .expected("not[isDigit]")
+            .expected("not a digit")
             .actual("C")
             .run();
     }
@@ -187,7 +187,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLetterOrDigit)
             .result(true)
             .name("isLetterOrDigit")
-            .expected("isLetterOrDigit")
+            .expected("a letter or digit")
             .actual("1")
             .run();
     }
@@ -199,7 +199,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLetterOrDigit)
             .result(true)
             .name("isLetterOrDigit")
-            .expected("isLetterOrDigit")
+            .expected("a letter or digit")
             .actual("C")
             .run();
     }
@@ -211,7 +211,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isLetterOrDigit)
             .result(false)
             .name("isLetterOrDigit")
-            .expected("isLetterOrDigit")
+            .expected("a letter or digit")
             .actual("-")
             .run();
     }
@@ -225,7 +225,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotLetterOrDigit)
             .result(false)
             .name("isNotLetterOrDigit")
-            .expected("not[isLetterOrDigit]")
+            .expected("not a letter or digit")
             .actual("1")
             .run();
     }
@@ -237,7 +237,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotLetterOrDigit)
             .result(false)
             .name("isNotLetterOrDigit")
-            .expected("not[isLetterOrDigit]")
+            .expected("not a letter or digit")
             .actual("C")
             .run();
     }
@@ -249,7 +249,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotLetterOrDigit)
             .result(true)
             .name("isNotLetterOrDigit")
-            .expected("not[isLetterOrDigit]")
+            .expected("not a letter or digit")
             .actual("-")
             .run();
     }
@@ -263,7 +263,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isWhitespace)
             .result(false)
             .name("isWhitespace")
-            .expected("isWhitespace")
+            .expected("whitespace")
             .actual("1")
             .run();
     }
@@ -275,7 +275,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isWhitespace)
             .result(false)
             .name("isWhitespace")
-            .expected("isWhitespace")
+            .expected("whitespace")
             .actual("C")
             .run();
     }
@@ -287,7 +287,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isWhitespace)
             .result(true)
             .name("isWhitespace")
-            .expected("isWhitespace")
+            .expected("whitespace")
             .actual(" ")
             .run();
     }
@@ -301,7 +301,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotWhitespace)
             .result(true)
             .name("isNotWhitespace")
-            .expected("not[isWhitespace]")
+            .expected("not whitespace")
             .actual("1")
             .run();
     }
@@ -313,7 +313,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotWhitespace)
             .result(true)
             .name("isNotWhitespace")
-            .expected("not[isWhitespace]")
+            .expected("not whitespace")
             .actual("C")
             .run();
     }
@@ -325,7 +325,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
             .expression(BoxedCharacterValue::isNotWhitespace)
             .result(false)
             .name("isNotWhitespace")
-            .expected("not[isWhitespace]")
+            .expected("not whitespace")
             .actual(" ")
             .run();
     }

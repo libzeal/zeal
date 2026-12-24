@@ -2,17 +2,19 @@ package io.github.libzeal.zeal.logic.format;
 
 import org.jspecify.annotations.Nullable;
 
-import java.math.BigDecimal;
-import java.math.MathContext;
 import java.time.Duration;
 
-final class DurationFormatter {
+/**
+ * A utility class used to format durations, such as seconds.
+ *
+ * @author Justin Albano
+ */
+public final class DurationFormatter {
 
     private static final Duration ONE_MINUTE = Duration.ofMinutes(1);
-    private static final MathContext THREE_SIGNIFICANT_FIGURES = new MathContext(3);
-    private static final BigDecimal NANOS_PER_MICRO = BigDecimal.valueOf(1_000);
-    private static final BigDecimal NANOS_PER_MILLI = BigDecimal.valueOf(1_000_000);
-    private static final BigDecimal NANOS_PER_SECOND = BigDecimal.valueOf(1_000_000_000);
+    private static final long NANOS_PER_MICRO = 1_000;
+    private static final long NANOS_PER_MILLI = 1_000_000;
+    private static final long NANOS_PER_SECOND = 1_000_000_000;
 
     private DurationFormatter() {
     }
@@ -47,7 +49,7 @@ final class DurationFormatter {
      * @return The formatted duration, or an empty string if the supplied
      * duration is {@code null} or negative.
      */
-    static String format(final @Nullable Duration duration) {
+    public static String format(final @Nullable Duration duration) {
 
         if (duration == null || duration.isNegative()) {
             return "";
@@ -62,34 +64,78 @@ final class DurationFormatter {
 
     private static String formatSubMinute(final Duration duration) {
 
-        // Rounding is done before the unit is selected so that a duration that
-        // rounds up into the next unit (e.g., 999.6us) is displayed in that
-        // unit (1ms) rather than as 1000us.
-        final BigDecimal nanos = BigDecimal.valueOf(duration.toNanos())
-                .round(THREE_SIGNIFICANT_FIGURES);
+        final long nanos = roundedToThreeSignificantFigures(duration.toNanos());
 
-        if (nanos.compareTo(NANOS_PER_MICRO) < 0) {
-            return inUnit(nanos, BigDecimal.ONE, "ns");
+        if (nanos < NANOS_PER_MICRO) {
+            return inUnit(nanos, 1, 0, "ns");
         }
-        else if (nanos.compareTo(NANOS_PER_MILLI) < 0) {
-            return inUnit(nanos, NANOS_PER_MICRO, "us");
+        else if (nanos < NANOS_PER_MILLI) {
+            return inUnit(nanos, NANOS_PER_MICRO, 3, "us");
         }
-        else if (nanos.compareTo(NANOS_PER_SECOND) < 0) {
-            return inUnit(nanos, NANOS_PER_MILLI, "ms");
+        else if (nanos < NANOS_PER_SECOND) {
+            return inUnit(nanos, NANOS_PER_MILLI, 6, "ms");
         }
         else {
-            return inUnit(nanos, NANOS_PER_SECOND, "s");
+            return inUnit(nanos, NANOS_PER_SECOND, 9, "s");
         }
     }
 
-    private static String inUnit(
-            final BigDecimal nanos,
-            final BigDecimal nanosPerUnit,
-            final String unit
-    ) {
-        return nanos.divide(nanosPerUnit)
-                .stripTrailingZeros()
-                .toPlainString() + unit;
+    /**
+     * Rounds half up, keeping three significant figures, such as 12,345 to
+     * 12,300 and 99,950 to 100,000.
+     *
+     * @param nanos
+     *         The nanoseconds to round.
+     *
+     * @return The rounded nanoseconds.
+     */
+    private static long roundedToThreeSignificantFigures(final long nanos) {
+
+        long scale = 1;
+
+        while (nanos / scale >= 1_000) {
+            scale *= 10;
+        }
+
+        return scale == 1 ? nanos : (nanos + scale / 2) / scale * scale;
+    }
+
+    /**
+     * Formats the supplied nanoseconds in a unit of the supplied size (the
+     * supplied power of ten), without trailing zeros, such as 12,300
+     * nanoseconds as 12.3us.
+     *
+     * @param nanos
+     *         The nanoseconds to format.
+     * @param nanosPerUnit
+     *         The number of nanoseconds in the unit.
+     * @param digits
+     *         The power of ten of the number of nanoseconds in the unit, which
+     *         is the most digits that the fraction can have.
+     * @param unit
+     *         The symbol of the unit.
+     *
+     * @return The formatted duration.
+     */
+    private static String inUnit(final long nanos, final long nanosPerUnit, final int digits, final String unit) {
+
+        final long whole = nanos / nanosPerUnit;
+        long fraction = nanos % nanosPerUnit;
+
+        if (fraction == 0) {
+            return whole + unit;
+        }
+
+        int fractionDigits = digits;
+
+        while (fraction % 10 == 0) {
+            fraction /= 10;
+            fractionDigits--;
+        }
+
+        final String fractionText = Long.toString(fraction);
+
+        return whole + "." + "0".repeat(fractionDigits - fractionText.length()) + fractionText + unit;
     }
 
     private static String formatMinutesOrMore(final Duration duration) {

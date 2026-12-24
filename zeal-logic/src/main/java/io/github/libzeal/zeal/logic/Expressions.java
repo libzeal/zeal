@@ -1,7 +1,9 @@
 package io.github.libzeal.zeal.logic;
 
-import java.util.Arrays;
-import java.util.List;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
+
 import java.util.function.BooleanSupplier;
 
 /**
@@ -20,7 +22,7 @@ public final class Expressions {
      *
      * @return A tautology.
      */
-    public static Tautology tautology() {
+    public static TerminalExpression tautology() {
         return new Tautology();
     }
 
@@ -29,7 +31,7 @@ public final class Expressions {
      *
      * @return A contradiction.
      */
-    public static Contradiction contradiction() {
+    public static TerminalExpression contradiction() {
         return new Contradiction();
     }
 
@@ -44,188 +46,54 @@ public final class Expressions {
      * @throws NullPointerException
      *         The supplied expression is {@code null}.
      */
-    public static BooleanExpression of(final BooleanSupplier expression) {
-        return new BooleanExpression(Expression.DEFAULT_NAME, expression);
+    public static TerminalExpression of(final BooleanSupplier expression) {
+        return new BooleanExpression(expression);
     }
 
     /**
-     * Creates a new expression that is the logical NOT of the supplied
-     * expression.
+     * Creates an expression with the supplied name using the supplied boolean
+     * expression. For example:
+     * <pre>{@code
+     * Expressions.of("ringIsDestroyed", () -> ring.isDestroyed())
+     * }</pre>
      *
+     * @param name
+     *         The name of the expression.
      * @param expression
-     *         The expression to negate.
+     *         The desired boolean expression.
      *
-     * @return The logical NOT of the supplied expression.
+     * @return An expression with the supplied name matching the supplied
+     * boolean expression.
      *
      * @throws NullPointerException
-     *         The supplied expression is {@code null}.
+     *         The supplied name or expression is {@code null}.
      */
-    public static NotExpression not(final Expression expression) {
-        return NotExpression.unnamed(expression);
+    public static TerminalExpression of(final String name, final BooleanSupplier expression) {
+        return of(Phrase.of(name), expression);
     }
 
     /**
-     * Creates a new expression that is the logical AND of the supplied
-     * expressions.
+     * Creates an expression with the supplied name using the supplied boolean
+     * expression.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter. For example:
+     * <pre>{@code
+     * Expressions.of(Names.of("isCarriedBy", bearer), () -> ring.isCarriedBy(bearer))
+     * }</pre>
      *
-     * @param expressions
-     *         The expressions to AND.
+     * @param name
+     *         The name of the expression.
+     * @param expression
+     *         The desired boolean expression.
      *
-     * @return The logical AND of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         Any of the supplied expressions is {@code null}.
-     */
-    public static AndExpression and(final Expression... expressions) {
-        return AndExpression.unnamed(Arrays.asList(expressions));
-    }
-
-    /**
-     * Creates a new expression that is the logical AND of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to AND.
-     *
-     * @return The logical AND of the supplied expressions.
+     * @return An expression with the supplied name matching the supplied
+     * boolean expression.
      *
      * @throws NullPointerException
-     *         The supplied list is {@code null} or any of the supplied
-     *         expressions is {@code null}.
+     *         The supplied name or expression is {@code null}.
      */
-    public static AndExpression and(final List<? extends Expression> expressions) {
-        return AndExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical OR of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to OR.
-     *
-     * @return The logical OR of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         Any of the supplied expressions is {@code null}.
-     */
-    public static OrExpression or(final Expression... expressions) {
-        return OrExpression.unnamed(Arrays.asList(expressions));
-    }
-
-    /**
-     * Creates a new expression that is the logical OR of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to OR.
-     *
-     * @return The logical OR of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         The supplied list is {@code null} or any of the supplied
-     *         expressions is {@code null}.
-     */
-    public static OrExpression or(final List<? extends Expression> expressions) {
-        return OrExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical NAND of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to NAND.
-     *
-     * @return The logical NAND of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         Any of the supplied expressions is {@code null}.
-     */
-    public static NandExpression nand(final Expression... expressions) {
-        return NandExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical NAND of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to NAND.
-     *
-     * @return The logical NAND of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         The supplied list is {@code null} or any of the supplied
-     *         expressions is {@code null}.
-     */
-    public static NandExpression nand(final List<? extends Expression> expressions) {
-        return NandExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical NOR of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to NOR.
-     *
-     * @return The logical NOR of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         Any of the supplied expressions is {@code null}.
-     */
-    public static NorExpression nor(final Expression... expressions) {
-        return NorExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical NOR of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to NOR.
-     *
-     * @return The logical NOR of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         The supplied list is {@code null} or any of the supplied
-     *         expressions is {@code null}.
-     */
-    public static NorExpression nor(final List<? extends Expression> expressions) {
-        return NorExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical XOR of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to XOR.
-     *
-     * @return The logical XOR of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         Any of the supplied expressions is {@code null}.
-     */
-    public static XorExpression xor(final Expression... expressions) {
-        return XorExpression.unnamed(expressions);
-    }
-
-    /**
-     * Creates a new expression that is the logical XOR of the supplied
-     * expressions.
-     *
-     * @param expressions
-     *         The expressions to XOR.
-     *
-     * @return The logical XOR of the supplied expressions.
-     *
-     * @throws NullPointerException
-     *         The supplied list is {@code null} or any of the supplied
-     *         expressions is {@code null}.
-     */
-    public static XorExpression xor(final List<? extends Expression> expressions) {
-        return XorExpression.unnamed(expressions);
+    public static TerminalExpression of(final Description name, final BooleanSupplier expression) {
+        return new BooleanExpression(name, expression);
     }
 }

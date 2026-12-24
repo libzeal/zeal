@@ -46,7 +46,7 @@ class SetValueTest extends BaseValueTest<Set<String>, SetValue<String>>
             .subject(caseInsensitiveSetOf("a", "b"))
             .expression(value -> value.includesOnce("A"))
             .result(true)
-            .name("includesExactly[desired=A, times=1]")
+            .name("includesExactly[A, 1]")
             .expected("found 'A' 1 time")
             .actual("found 'A' 1 time")
             .run();
@@ -70,7 +70,7 @@ class SetValueTest extends BaseValueTest<Set<String>, SetValue<String>>
             .subject(Set.of("a", "b"))
             .expression(value -> value.includesExactly(null, 0))
             .result(true)
-            .name("includesExactly[desired=(null), times=0]")
+            .name("includesExactly[(null), 0]")
             .expected("found '(null)' 0 times")
             .actual("found '(null)' 0 times")
             .run();
@@ -82,7 +82,7 @@ class SetValueTest extends BaseValueTest<Set<String>, SetValue<String>>
             .subject(new HashSet<>(Arrays.asList("a", null)))
             .expression(value -> value.includesOnce(null))
             .result(true)
-            .name("includesExactly[desired=(null), times=1]")
+            .name("includesExactly[(null), 1]")
             .expected("found '(null)' 1 time")
             .actual("found '(null)' 1 time")
             .run();

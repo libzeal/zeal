@@ -484,13 +484,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> includesValueExactly(final V desired, final long times) {
         return append(
-                MapConditions.valueOccurrences(
-                        "includesValueExactly",
-                        "",
-                        desired,
-                        times,
-                        count -> count == times
-                )
+                MapConditions.<K, V>valueOccurrences().of(desired).exactly(times)
         );
     }
 
@@ -524,13 +518,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> includesValueMoreThan(final V desired, final long times) {
         return append(
-                MapConditions.valueOccurrences(
-                        "includesValueMoreThan",
-                        "more than ",
-                        desired,
-                        times,
-                        count -> count > times
-                )
+                MapConditions.<K, V>valueOccurrences().of(desired).moreThan(times)
         );
     }
 
@@ -550,13 +538,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> includesValueMoreThanOrEqualTo(final V desired, final long times) {
         return append(
-                MapConditions.valueOccurrences(
-                        "includesValueMoreThanOrEqualTo",
-                        "more than or equal to ",
-                        desired,
-                        times,
-                        count -> count >= times
-                )
+                MapConditions.<K, V>valueOccurrences().of(desired).moreThanOrEqualTo(times)
         );
     }
 
@@ -576,13 +558,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> includesValueLessThan(final V desired, final long times) {
         return append(
-                MapConditions.valueOccurrences(
-                        "includesValueLessThan",
-                        "less than ",
-                        desired,
-                        times,
-                        count -> count < times
-                )
+                MapConditions.<K, V>valueOccurrences().of(desired).lessThan(times)
         );
     }
 
@@ -602,13 +578,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> includesValueLessThanOrEqualTo(final V desired, final long times) {
         return append(
-                MapConditions.valueOccurrences(
-                        "includesValueLessThanOrEqualTo",
-                        "less than or equal to ",
-                        desired,
-                        times,
-                        count -> count <= times
-                )
+                MapConditions.<K, V>valueOccurrences().of(desired).lessThanOrEqualTo(times)
         );
     }
 

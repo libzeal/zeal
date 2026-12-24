@@ -177,7 +177,7 @@ public interface ObjectValue<S, V extends ObjectValue<S, V>>
      *
      * @return This value (fluent interface).
      */
-    V is(@Nullable Condition<S> condition);
+    V is(@Nullable Condition<? super S> condition);
 
     /**
      * Checks if the subject is equal to the supplied object.
@@ -348,6 +348,26 @@ public interface ObjectValue<S, V extends ObjectValue<S, V>>
     V satisfies(Predicate<? super S> predicate);
 
     /**
+     * Checks if the supplied predicate is true. The supplied name describes the
+     * predicate if the check fails. For example, the following check fails with
+     * an expected value of {@code a hobbit}:
+     * <pre>{@code
+     * value("Gandalf").satisfies("a hobbit", List.of("Frodo", "Sam")::contains);
+     * }</pre>
+     *
+     * @param name
+     *         The name of the predicate.
+     * @param predicate
+     *         The predicate to test.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied name or predicate is {@code null}.
+     */
+    V satisfies(String name, Predicate<? super S> predicate);
+
+    /**
      * Checks if the supplied predicate is false.
      *
      * @param predicate
@@ -356,4 +376,24 @@ public interface ObjectValue<S, V extends ObjectValue<S, V>>
      * @return This value (fluent interface).
      */
     V doesNotSatisfy(Predicate<? super S> predicate);
+
+    /**
+     * Checks if the supplied predicate is false. The supplied name describes
+     * the predicate if the check fails. For example, the following check fails
+     * with an expected value of {@code not[a hobbit]}:
+     * <pre>{@code
+     * value("Frodo").doesNotSatisfy("a hobbit", List.of("Frodo", "Sam")::contains);
+     * }</pre>
+     *
+     * @param name
+     *         The name of the predicate.
+     * @param predicate
+     *         The predicate to test.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied name or predicate is {@code null}.
+     */
+    V doesNotSatisfy(String name, Predicate<? super S> predicate);
 }

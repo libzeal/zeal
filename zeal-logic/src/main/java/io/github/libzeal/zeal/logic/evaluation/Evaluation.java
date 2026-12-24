@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.time.Duration;
 
@@ -19,6 +20,21 @@ import java.time.Duration;
  * @author Justin Albano
  */
 public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluation {
+
+    /**
+     * The maximum depth of an evaluation.
+     *
+     * @see #depth()
+     */
+    int MAXIMUM_DEPTH = Expression.MAXIMUM_DEPTH;
+
+    /**
+     * The maximum size of an evaluation (total number of evaluations completed
+     * during evaluation, not ignoring skipped evaluations).
+     *
+     * @see #size()
+     */
+    int MAXIMUM_SIZE = 100_000;
 
     /**
      * Checks whether the evaluation is true.
@@ -41,7 +57,7 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      *
      * @return The name of the evaluation that was performed.
      */
-    String name();
+    Description name();
 
     /**
      * Obtains the rationale for the evaluation.
@@ -68,4 +84,35 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
      * @since 0.2.1
      */
     Cause cause();
+
+    /**
+     * Obtains the depth of the evaluation.
+     * <p>
+     * The depth of an evaluation is defined as the level of sub-evaluations
+     * contained in the evaluation. For example, a {@link CompoundEvaluation}
+     * that has another {@link CompoundEvaluation} ({@code A[B[C]]}) has a depth
+     * of 2. Likewise, a {@link TerminalEvaluation} that has no children has a
+     * depth of 0.
+     * <p>
+     * The depth is never greater than {@link Evaluation#MAXIMUM_DEPTH}.
+     *
+     * @return The depth of the evaluation.
+     */
+    int depth();
+
+    /**
+     * Obtains the size of the evaluation.
+     * <p>
+     * The size of an evaluation is the number of evaluations in its tree,
+     * counting the evaluation itself and every evaluated descendant. Skipped
+     * children are not evaluations and are not counted. For example, a
+     * {@link CompoundEvaluation} with two evaluated {@link TerminalEvaluation}
+     * children and one skipped child ({@code A[B, C, (D)]}) has a size of 3.
+     * Likewise, a {@link TerminalEvaluation} has a size of 1.
+     * <p>
+     * The size is never greater than {@link Evaluation#MAXIMUM_SIZE}.
+     *
+     * @return The size of the evaluation.
+     */
+    int size();
 }

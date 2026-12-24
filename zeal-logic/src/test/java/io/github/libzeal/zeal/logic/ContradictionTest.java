@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -61,8 +62,8 @@ class ContradictionTest {
     @Test
     void givenCompoundsOfContradictions_whenEquals_thenEqual() {
         assertEquals(
-                OrExpression.unnamed(new Contradiction()),
-                OrExpression.unnamed(new Contradiction())
+                Operators.or(new Contradiction()),
+                Operators.or(new Contradiction())
         );
     }
 }

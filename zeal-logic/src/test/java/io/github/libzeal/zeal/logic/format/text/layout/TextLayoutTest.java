@@ -1,0 +1,443 @@
+package io.github.libzeal.zeal.logic.format.text.layout;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TextLayoutTest {
+
+    // ------------------------------------------------------------------------
+    // TextLayout#fit
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenShortText_whenFit_thenUnchanged() {
+        assertEquals("abc", TextLayout.fit("abc", 10).toString());
+    }
+
+    @Test
+    void givenNewline_whenFit_thenEscaped() {
+        assertEquals("a\\nb", TextLayout.fit("a\nb", 10).toString());
+    }
+
+    @Test
+    void givenLongText_whenFit_thenShortenedToWidth() {
+        assertEquals("a".repeat(7) + "...", TextLayout.fit("a".repeat(20), 10).toString());
+    }
+
+    @Test
+    void givenLongName_whenFit_thenCutAtEndWithoutClosingBrackets() {
+        assertEquals(
+                "Object value: Order[id=1, st...",
+                TextLayout.fit("Object value: Order[id=1, status=CLOSED, ...]", 31).toString()
+        );
+    }
+
+    @Test
+    void givenCutAfterSpace_whenFit_thenSpaceRemovedBeforeEllipsis() {
+        assertEquals("abc...", TextLayout.fit("abc def ghi", 7).toString());
+    }
+
+    // ------------------------------------------------------------------------
+    // TextLayout#lines with text
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenShortText_whenWrap_thenOneLine() {
+        assertEquals(new Wrapped(List.of("abc"), 0), wrap("abc", 10, 5));
+    }
+
+    @Test
+    void givenEmptyText_whenWrap_thenOneEmptyLine() {
+        assertEquals(new Wrapped(List.of(""), 0), wrap("", 10, 5));
+    }
+
+    @Test
+    void givenSpaces_whenWrap_thenBrokenAtLastSpaceThatFits() {
+        assertEquals(new Wrapped(List.of("aaa bbb", "ccc"), 0), wrap("aaa bbb ccc", 7, 5));
+    }
+
+    @Test
+    void givenSemicolons_whenWrap_thenBrokenAfterLastSemicolonThatFits() {
+        assertEquals(new Wrapped(List.of("a=1;b=2;", "c=3"), 0), wrap("a=1;b=2;c=3", 8, 5));
+    }
+
+    @Test
+    void givenNoBreakingCharacters_whenWrap_thenBrokenAtWidth() {
+        assertEquals(new Wrapped(List.of("abcd", "efgh", "ij"), 0), wrap("abcdefghij", 4, 5));
+    }
+
+    @Test
+    void givenNewline_whenWrap_thenEscapedRatherThanBroken() {
+        assertEquals(new Wrapped(List.of("a\\nb"), 0), wrap("a\nb", 10, 5));
+    }
+
+    @Test
+    void givenMoreLinesThanMax_whenWrap_thenLastLineEndsWithEllipsisAndHiddenCounted() {
+
+        final Wrapped wrapped = wrap("x".repeat(30), 10, 2);
+
+        assertEquals(List.of("x".repeat(10), "x".repeat(7) + "..."), wrapped.lines());
+        assertEquals(13, wrapped.hiddenCharacters());
+        assertTrue(wrapped.isTruncated());
+    }
+
+    @Test
+    void givenEscapeSequenceAtBreak_whenWrap_thenSequenceNotSplit() {
+
+        final Wrapped wrapped = wrap("abc\nde", 4, 5);
+
+        assertEquals(List.of("abc", "\\nde"), wrapped.lines());
+    }
+
+    @Test
+    void givenEllipsisAfterBreakingSpace_whenWrap_thenEllipsisKeptWithPrecedingText() {
+
+        final Wrapped wrapped = wrap("aaa bbb ...", 8, 5);
+
+        assertEquals(List.of("aaa", "bbb ..."), wrapped.lines());
+    }
+
+    // ------------------------------------------------------------------------
+    // TextLayout#lines captions
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenNotTruncated_whenLines_thenOnlyLines() {
+        assertEquals(Lines.of("abc", "def"), Paragraph.of("abc def").render(3));
+    }
+
+    @Test
+    void givenTruncated_whenLines_thenHiddenCharactersCounted() {
+        assertEquals(Lines.of("abcdefg...", "(+13 characters)"), Paragraph.of("abcdefghijklmnopqrst").maximumLines(1).render(10));
+        assertEquals(Lines.of("abc...", "(+1 character)"), Paragraph.of(Run.text("abc"), Run.omitted(1)).render(10));
+    }
+
+    // ------------------------------------------------------------------------
+    // TextLayout#lines with items
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenItemsThatFit_whenWrapItems_thenSingleLine() {
+        assertEquals(
+                new WrappedItems(List.of("[a, b, c]"), 0),
+                wrapItems(List.of("a", "b", "c"), "[", "]", 0, 20, 5)
+        );
+    }
+
+    @Test
+    void givenNoItems_whenWrapItems_thenEmptyBrackets() {
+        assertEquals(new WrappedItems(List.of("{}"), 0), wrapItems(List.of(), "{", "}", 0, 20, 5));
+    }
+
+    @Test
+    void givenItemsWiderThanLine_whenWrapItems_thenBrokenBetweenItems() {
+        assertEquals(
+                new WrappedItems(List.of("[aaa, bbb,", "ccc, ddd]"), 0),
+                wrapItems(List.of("aaa", "bbb", "ccc", "ddd"), "[", "]", 0, 10, 5)
+        );
+    }
+
+    @Test
+    void givenOmittedItems_whenWrapItems_thenEllipsisShownAndOmittedCounted() {
+        assertEquals(
+                new WrappedItems(List.of("[a, b, ...]"), 7),
+                wrapItems(List.of("a", "b"), "[", "]", 7, 20, 5)
+        );
+    }
+
+    @Test
+    void givenMoreItemsThanLines_whenWrapItems_thenLastLineEndsWithEllipsisAndRestCounted() {
+        assertEquals(
+                new WrappedItems(List.of("[aaa, bbb,", "ccc, ...]"), 2),
+                wrapItems(List.of("aaa", "bbb", "ccc", "ddd", "eee"), "[", "]", 0, 10, 2)
+        );
+    }
+
+    @Test
+    void givenEllipsisDoesNotFitOnLastLine_whenWrapItems_thenLastItemOnLineHidden() {
+        assertEquals(
+                new WrappedItems(List.of("[aaa, ...]"), 4),
+                wrapItems(List.of("aaa", "bbbb", "cc", "dd", "ee"), "[", "]", 0, 10, 1)
+        );
+    }
+
+    @Test
+    void givenItemWiderThanLine_whenWrapItems_thenItemWrappedAndFollowingItemsContinue() {
+        assertEquals(
+                new WrappedItems(List.of("[a,", "bbbbbbbbbb", "bb, c]"), 0),
+                wrapItems(List.of("a", "b".repeat(12), "c"), "[", "]", 0, 10, 5)
+        );
+    }
+
+    @Test
+    void givenItemWithNewline_whenWrapItems_thenEscaped() {
+        assertEquals(
+                new WrappedItems(List.of("[a\\nb]"), 0),
+                wrapItems(List.of("a\nb"), "[", "]", 0, 20, 5)
+        );
+    }
+
+    @Test
+    void givenHiddenItems_whenLines_thenHiddenItemsCounted() {
+        assertEquals(Lines.of("[a, ...]", "(+3 more)"), items(List.of("a", "b", "c", "d"), 0).maximumLines(1).render(10));
+    }
+
+    @Test
+    void givenNoHiddenItems_whenLines_thenOnlyLines() {
+        assertEquals(Lines.of("[a]"), items(List.of("a"), 0).render(10));
+    }
+
+    @Test
+    void givenCharacterAtLineEnd_whenWrap_thenCharacterMovedToNextLine() {
+        assertEquals(new Wrapped(List.of("Sam", "\uD83D\uDE00Ga", "mgee"), 0), wrap("Sam\uD83D\uDE00Gamgee", 4, 5));
+        assertEquals(new Wrapped(List.of("Eowyn", "e\u0301Roha", "n"), 0), wrap("Eowyne\u0301Rohan", 6, 5));
+    }
+
+    @Test
+    void givenCharacterAtEllipsis_whenWrap_thenCharacterHidden() {
+        assertEquals(new Wrapped(List.of("S..."), 8), wrap("S\uD83D\uDE00amwise", 5, 1));
+    }
+
+    @Test
+    void givenHiddenEscapedCharacters_whenWrap_thenHiddenCountedAsOriginalCharacters() {
+        assertEquals(new Wrapped(List.of("\\n..."), 9), wrap("\n".repeat(10), 5, 1));
+    }
+
+    @Test
+    void givenSpaceBeforeAccent_whenWrap_thenSpaceKeptWithAccent() {
+        assertEquals(new Wrapped(List.of("abc", " \u0301def"), 0), wrap("abc  \u0301def", 5, 3));
+    }
+
+    @Test
+    void givenCharacterWiderThanLineFollowedBySpace_whenWrap_thenCharacterTakesWholeLine() {
+        assertEquals(
+                new Wrapped(List.of("e\u0301\u0301\u0301\u0301", " "), 0),
+                wrap("e\u0301\u0301\u0301\u0301 ", 4, 3)
+        );
+    }
+
+    @Test
+    void givenItemWithSpaceBeforeAccent_whenWrapItems_thenSpaceKeptWithAccent() {
+        assertEquals(
+                List.of("[Frodo", " \u0301Baggins,", "Sam]"),
+                wrapItems(List.of("Frodo  \u0301Baggins", "Sam"), "[", "]", 0, 10, 5).lines()
+        );
+    }
+
+    @Test
+    void givenTextNeedingManyLines_whenWrap_thenEveryLineKept() {
+
+        final Wrapped wrapped = wrap("Frodo ".repeat(50).strip(), 6, 100);
+
+        assertEquals(50, wrapped.lines().size());
+        assertEquals(0, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenLastLineCutShort_whenWrap_thenLineShortenedBeforeEllipsis() {
+
+        final Wrapped wrapped = wrap("abc def ghi", 4, 2);
+
+        assertEquals(List.of("abc", "d..."), wrapped.lines());
+        assertEquals(6, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenLastLineCharacterWiderThanEllipsisRoom_whenWrap_thenWholeLineHidden() {
+
+        final String accented = "e" + "\u0301".repeat(5);
+        final Wrapped wrapped = wrap("abc " + accented + " x", 4, 2);
+
+        assertEquals(List.of("abc", "..."), wrapped.lines());
+        assertEquals(1 + accented.length() + 2, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenOnlyLineCharacterWiderThanEllipsisRoom_whenWrap_thenEverythingHidden() {
+
+        final String text = "e" + "\u0301".repeat(5) + " x";
+        final Wrapped wrapped = wrap(text, 4, 1);
+
+        assertEquals(List.of("..."), wrapped.lines());
+        assertEquals(text.length(), wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenCharacterLongerThanLinesReach_whenWrap_thenCharacterKeptWhole() {
+
+        final String accented = "e" + "\u0301".repeat(20);
+        final Wrapped wrapped = wrap(accented + " Frodo", 1, 3);
+
+        assertEquals(List.of(accented, "Frod", "o"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenRunOfSpacesLongerThanLinesReach_whenWrap_thenWholeRunDroppedAtBreak() {
+
+        final Wrapped wrapped = wrap("a" + " ".repeat(100) + "b", 5, 2);
+
+        assertEquals(List.of("a", "b"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenRunOfSpacesLongerThanLinesReachOnLastLine_whenWrap_thenSpacesHidden() {
+
+        final Wrapped wrapped = wrap("a" + " ".repeat(100) + "b", 5, 1);
+
+        assertEquals(List.of("a..."), wrapped.lines());
+        assertEquals(101, wrapped.hiddenCharacters());
+    }
+
+    @Test
+    void givenOnlyItemOnLastLineWithoutRoomForEnding_whenWrapItems_thenItemShortenedBeforeEnding() {
+
+        final WrappedItems wrapped = wrapItems(List.of("abcdefgh", "x"), "[", "]", 0, 10, 1);
+
+        assertEquals(List.of("[abcde...]"), wrapped.lines());
+        assertEquals(1, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenLastItemOnLastLineWithoutRoomForEnding_whenWrapItems_thenItemHidden() {
+
+        final WrappedItems wrapped = wrapItems(List.of("Frodo", "Sam", "Merry", "Pippin"), "[", "]", 0, 12, 1);
+
+        assertEquals(List.of("[Frodo, ...]"), wrapped.lines());
+        assertEquals(3, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemWiderThanLines_whenWrapItems_thenItemSplitAndCutWithEllipsisAndClosingBracket() {
+
+        final WrappedItems wrapped = wrapItems(List.of("a".repeat(40), "x"), "[", "]", 0, 5, 3);
+
+        assertEquals(List.of("[aaaa", "aaaaa", "a...]"), wrapped.lines());
+        assertEquals(1, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemCharacterLongerThanLinesReach_whenWrapItems_thenCharacterKeptWhole() {
+
+        final String accented = "e" + "\u0301".repeat(40);
+        final WrappedItems wrapped = wrapItems(List.of(accented, "x"), "[", "]", 0, 4, 3);
+
+        assertEquals(List.of("[", accented, ", x]"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemCharacterLongerThanLinesReachOnLastLine_whenWrapItems_thenItemHiddenAndCounted() {
+
+        final String accented = "e" + "\u0301".repeat(40);
+        final WrappedItems wrapped = wrapItems(List.of(accented, "x"), "[", "]", 0, 4, 2);
+
+        assertEquals(List.of("[", "...]"), wrapped.lines());
+        assertEquals(2, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenItemWithRunOfSpaces_whenWrapItems_thenRunDroppedAtBreak() {
+
+        final WrappedItems wrapped = wrapItems(List.of("Frodo   Baggins", "x"), "[", "]", 0, 8, 3);
+
+        assertEquals(List.of("[Frodo", "Baggins,", "x]"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenItems());
+    }
+
+    @Test
+    void givenManyShortItems_whenWrapItems_thenEveryItemOnItsOwnLine() {
+
+        final List<String> items = List.of("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k");
+        final WrappedItems wrapped = wrapItems(items, "[", "]", 0, 4, 20);
+
+        assertEquals(List.of("[a,", "b,", "c,", "d,", "e,", "f,", "g,", "h,", "i,", "j,", "k]"), wrapped.lines());
+        assertEquals(0, wrapped.hiddenItems());
+    }
+
+    // ------------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------------
+
+    private record Wrapped(List<String> lines, int hiddenCharacters) {
+
+        private boolean isTruncated() {
+            return hiddenCharacters > 0;
+        }
+    }
+
+    private record WrappedItems(List<String> lines, int hiddenItems) {
+    }
+
+    private static Wrapped wrap(final String text, final int width, final int maxLines) {
+
+        final List<String> lines = new ArrayList<>(Paragraph.of(text).maximumLines(maxLines).render(width).asList());
+        final int hidden = removeCaption(lines);
+
+        return new Wrapped(lines, hidden);
+    }
+
+    private static WrappedItems wrapItems(
+            final List<String> items,
+            final String open,
+            final String close,
+            final int omitted,
+            final int width,
+            final int maxLines
+    ) {
+
+        final Paragraph paragraph = items(items, open, close, omitted).maximumLines(maxLines);
+        final List<String> lines = new ArrayList<>(paragraph.render(width).asList());
+        final int hidden = removeCaption(lines);
+
+        return new WrappedItems(lines, hidden);
+    }
+
+    private static Paragraph items(final List<String> items, final int omitted) {
+        return items(items, "[", "]", omitted);
+    }
+
+    private static Paragraph items(final List<String> items, final String open, final String close, final int omitted) {
+
+        final Run separator = Run.separator(", ");
+        final Paragraph.Builder paragraph = Paragraph.builder()
+                .add(Run.opening(open))
+                .addAll(items, Run::item, separator)
+                .counting("more");
+
+        if (omitted > 0) {
+
+            if (!items.isEmpty()) {
+                paragraph.add(separator);
+            }
+
+            paragraph.add(Run.omitted(omitted));
+        }
+
+        return paragraph.closing(Run.closing(close)).build();
+    }
+
+    // Removes the caption from the end of the supplied lines, if there is one,
+    // and obtains the count in it
+    private static int removeCaption(final List<String> lines) {
+
+        final Matcher caption = Pattern
+                .compile("\\(\\+(\\d+) (characters?|more)\\)")
+                .matcher(lines.getLast());
+
+        if (lines.size() > 1 && caption.matches()) {
+            lines.removeLast();
+            return Integer.parseInt(caption.group(1));
+        }
+
+        return 0;
+    }
+}

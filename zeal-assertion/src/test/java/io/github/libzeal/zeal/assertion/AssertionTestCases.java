@@ -20,7 +20,6 @@ import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpressi
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expressionWithNullEvaluation;
-import static io.github.libzeal.zeal.assertion.test.Expressions.nonUnaryExpressionWithNullEvaluation;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -194,14 +193,6 @@ public class AssertionTestCases {
                                 null,
                                 NullPointerException.class,
                                 NULL_EXPRESSION
-                        )
-                ),
-                Arguments.of(
-                        new ExpressionExceptionTestCaseData(
-                                "Null evaluation from non-unary expression",
-                                nonUnaryExpressionWithNullEvaluation(),
-                                NullPointerException.class,
-                                NULL_EVALUATION
                         )
                 ),
                 Arguments.of(

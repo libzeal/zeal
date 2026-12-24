@@ -1,11 +1,16 @@
 package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.logic.AndExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
+import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.core.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
@@ -15,11 +20,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
-import static io.github.libzeal.zeal.logic.unary.Conditions.equalTo;
-import static io.github.libzeal.zeal.logic.unary.Conditions.exactly;
-import static io.github.libzeal.zeal.values.sdk.StandardMessages.CONDITION_SATISFIED;
-import static io.github.libzeal.zeal.values.sdk.StandardMessages.CONDITION_UNSATISFIED;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -58,7 +58,12 @@ import static java.util.Objects.requireNonNull;
  */
 public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectValue<T, E> {
 
-    private final String name;
+    private static final String NULL_TYPE = "Cannot compare to a (null) type";
+    private static final String NULL_COMPARATOR = "Cannot compare using a (null) comparator";
+    private static final String SATISFIES_PREDICATE = "satisfies predicate";
+    private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
+
+    private final Description name;
     private final @Nullable T subject;
     private final UnaryExpressionChain<T> chain;
 
@@ -70,7 +75,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The subject of the value.
      */
     protected BaseValue(final @Nullable T subject) {
-        this(subject, "Object[" + stringify(subject) + "] value");
+        this(subject, "Object value");
     }
 
     /**
@@ -82,7 +87,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The name of the value.
      */
     protected BaseValue(final @Nullable T subject, final String name) {
-        this.name = requireNonNull(name) + ": " + stringify(subject);
+        this.name = Names.ofValue(name, subject);
         this.subject = subject;
         this.chain = new UnaryExpressionChain<>();
     }
@@ -99,7 +104,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The supplied condition is {@code null}.
      */
     @SuppressWarnings("unchecked")
-    protected final E append(final Condition<T> condition) {
+    protected final E append(final Condition<? super T> condition) {
 
         chain.append(condition);
 
@@ -118,7 +123,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
      *         The supplied condition is {@code null}.
      */
     @SuppressWarnings("unchecked")
-    protected final E prepend(final Condition<T> condition) {
+    protected final E prepend(final Condition<? super T> condition) {
 
         chain.prepend(condition);
 
@@ -131,7 +136,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
     }
 
     @Override
-    public final String name() {
+    public final Description name() {
         return name;
     }
 
@@ -142,7 +147,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
 
     @Override
     public final CompoundEvaluation evaluate() {
-        return new AndExpression(name, children()).evaluate();
+        return AndExpression.named(name, children()).evaluate();
     }
 
     /**
@@ -207,295 +212,214 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> implements ObjectV
         return ConditionBuilder.observing(observe);
     }
 
-    private ConditionBuilder<T, Class<?>> typeExpression(final Predicate<Class<?>> condition) {
-        return ConditionBuilder.<T, Class<?>>observing(Object::getClass).passesIf(condition);
-    }
-
     @Override
     public E isNull() {
-        return append(
-                nullableExpression(Objects::isNull)
-                        .name("isNull")
-                        .expected("(null)")
-                        .build()
-        );
+        return append(nullCondition());
     }
 
     @Override
     public final E isNotNull() {
-        return prepend(
-                nullableExpression(Objects::nonNull)
-                        .name("isNotNull")
-                        .expected("not[(null)]")
-                        .build()
-        );
+        return prepend(nullCondition().negated(Names.of("isNotNull")));
+    }
+
+    private Condition<T> nullCondition() {
+        return nullableExpression(Objects::isNull)
+                .name(Names.of("isNull"))
+                .expected("(null)")
+                .negatedExpected("not (null)")
+                .build();
     }
 
     @Override
     public E isType(final @Nullable Class<?> type) {
-
-        final ConditionBuilder<T, Class<?>> builder = typeExpression(c -> c.equals(type));
-
-        if (type == null) {
-            builder.name("isType[(null)]")
-                    .expected(StandardMessages.ALWAYS_FAIL_CANNOT_COMPARE_TO_NULL_TYPE)
-                    .hint(StandardMessages.EVALUATION_WILL_ALWAYS_FAIL_WHEN_COMPARED_TO_A_NULL_TYPE);
-        }
-        else {
-            builder.name("isType[" + type + "]")
-                    .expected(type.toString())
-                    .hint(context -> context.ifPassedOrElse(
-                            "Actual is exactly of type " + type,
-                            "Actual should be exactly of type " + type
-                    ));
-        }
-
         return append(
-                builder.build()
+                type == null ?
+                        Conditions.fail(Names.of("isType", null), NULL_TYPE) :
+                        typeCondition(type)
         );
     }
 
     @Override
     public E isNotType(final @Nullable Class<?> type) {
-
-        final ConditionBuilder<T, Class<?>> builder = typeExpression(c -> type != null && !c.equals(type));
-
-        if (type == null) {
-            builder.name("isNotType[(null)]")
-                    .expected(StandardMessages.ALWAYS_FAIL_CANNOT_COMPARE_TO_NULL_TYPE)
-                    .hint(StandardMessages.EVALUATION_WILL_ALWAYS_FAIL_WHEN_COMPARED_TO_A_NULL_TYPE);
-        }
-        else {
-            builder.name("isNotType[" + type + "]")
-                    .expected("not[" + type + "]")
-                    .hint(context -> context.ifPassedOrElse(
-                            "Actual is a type other than " + type,
-                            "Actual should be any type other than " + type
-                    ));
-        }
-
         return append(
-                builder.build()
+                type == null ?
+                        Conditions.fail(Names.of("isNotType", null), NULL_TYPE) :
+                        typeCondition(type).negated(Names.of("isNotType", type))
         );
+    }
+
+    private Condition<T> typeCondition(final Class<?> type) {
+        return observing(Object::getClass)
+                .passesIf(c -> c.equals(type))
+                .name(Names.of("isType", type))
+                .expectedValue(type)
+                .hint(Statement.of("Subject is not exactly of type ").value(type))
+                .explanation(Statement.of("Subject is exactly of type ").value(type))
+                .build();
     }
 
     @Override
     public E isInstanceOf(final @Nullable Class<?> type) {
-
-        final ConditionBuilder<T, Class<?>> builder = typeExpression(c -> type != null && type.isAssignableFrom(c));
-
-        if (type == null) {
-            builder.name("isInstanceOf[(null)]")
-                    .expected(StandardMessages.ALWAYS_FAIL_CANNOT_COMPARE_TO_NULL_TYPE)
-                    .hint(StandardMessages.EVALUATION_WILL_ALWAYS_FAIL_WHEN_COMPARED_TO_A_NULL_TYPE);
-        }
-        else {
-            builder.name("isInstanceOf[" + type + "]")
-                    .expected("instanceof[" + type + "]")
-                    .hint(context -> context.ifPassedOrElse(
-                            "Actual is exactly of type " + type + " or a subtype of type " + type,
-                            "Actual should be exactly of type " + type + " or a subtype of type " + type
-                    ));
-        }
-
         return append(
-                builder.build()
+                type == null ?
+                        Conditions.fail(Names.of("isInstanceOf", null), NULL_TYPE) :
+                        instanceOfCondition(type)
         );
     }
 
     @Override
     public E isNotInstanceOf(final @Nullable Class<?> type) {
-
-        final ConditionBuilder<T, Class<?>> builder = typeExpression(c -> type != null && !type.isAssignableFrom(c));
-
-        if (type == null) {
-            builder.name("isNotInstanceOf[(null)]")
-                    .expected(StandardMessages.ALWAYS_FAIL_CANNOT_COMPARE_TO_NULL_TYPE)
-                    .hint(StandardMessages.EVALUATION_WILL_ALWAYS_FAIL_WHEN_COMPARED_TO_A_NULL_TYPE);
-        }
-        else {
-            builder.name("isNotInstanceOf[" + type + "]")
-                    .expected("not[instanceof[" + type + "]]")
-                    .hint(context -> context.ifPassedOrElse(
-                            "Actual is a type other than " + type + " and not a subtype of type " + type,
-                            "Actual should be any type other than " + type + " and not a subtype of type " + type
-                    ));
-        }
-
         return append(
-                builder.build()
+                type == null ?
+                        Conditions.fail(Names.of("isNotInstanceOf", null), NULL_TYPE) :
+                        instanceOfCondition(type).negated(Names.of("isNotInstanceOf", type))
         );
+    }
+
+    private Condition<T> instanceOfCondition(final Class<?> type) {
+
+        final Statement subtypes = Statement.ofValue(type).literal(" or a subtype of type ").value(type);
+
+        return observing(Object::getClass)
+                .passesIf(type::isAssignableFrom)
+                .name(Names.of("isInstanceOf", type))
+                .expected(Statement.of("instanceof[").value(type).literal("]"))
+                .hint(Statement.of("Subject is not of type ").append(subtypes))
+                .explanation(Statement.of("Subject is of type ").append(subtypes))
+                .build();
     }
 
     @Override
     public E isExactly(final @Nullable Object other) {
-        return append(exactly(other));
+        return append(Conditions.exactly(other));
     }
 
     @Override
     public E isNotExactly(final @Nullable Object other) {
-        return append(
-                nullableExpression(s -> s != other)
-                        .name("isNotExactly[" + stringify(other) + "]")
-                        .expected("not[" + stringify(other) + "]")
-                        .hint(context -> context.ifPassedOrElse(
-                                "Actual is not identical to " + other + " (using !=)",
-                                "Actual should not be identical to " + other + " (using !=)"
-                        ))
-                        .build()
-        );
+        return append(Conditions.<T>exactly(other).negated(Names.of("isNotExactly", other)));
     }
 
     @Override
-    public E is(final @Nullable Condition<T> condition) {
-        return append(Objects.requireNonNullElseGet(
-                condition,
-                () -> expression(s -> false)
-                        .name("is[condition: (null)]")
-                        .expected(StandardMessages.ALWAYS_FAIL_CANNOT_CHECK_TO_NULL_CONDITION)
-                        .hint(StandardMessages.CANNOT_CHECK_USING_NULL_CONDITION)
-                        .build()
-        ));
+    public E is(final @Nullable Condition<? super T> condition) {
+        return append(
+                condition == null ?
+                        Conditions.fail(Names.of("is", null), "Cannot check using a (null) condition") :
+                        condition
+        );
     }
 
     @Override
     public E isEqualTo(final @Nullable Object other) {
-        return append(equalTo(other));
+        return append(Conditions.equalTo(other));
     }
 
     @Override
     public E isEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
-        return append(
-                comparableEquals(other, comparator)
-                        .name("isEqualTo[" + stringify(other) + ", comparator: " + stringify(comparator) + "]")
-                        .expected(stringify(other))
-                        .build()
-        );
-    }
-
-    private static <T> ConditionBuilder<T, T> comparableEquals(
-            T other,
-            @Nullable Comparator<? super T> comparator
-    ) {
-
-        if (comparator == null) {
-            return ConditionBuilder.of((T s) -> false).nullable()
-                    .hint(StandardMessages.CANNOT_COMPARE_USING_NULL_COMPARATOR);
-        }
-        else {
-            return ConditionBuilder.of((T s) -> comparator.compare(s, other) == 0).nullable();
-        }
+        return append(comparatorEqualTo(other, comparator));
     }
 
     @Override
     public E isNotEqualTo(final @Nullable Object other) {
-        return append(
-                nullableExpression(s -> !Objects.deepEquals(s, other))
-                        .name("isNotEqualTo[" + stringify(other) + "]")
-                        .expected("not[" + stringify(other) + "]")
-                        .hint(context -> context.ifPassedOrElse(
-                                "Actual is not equal to " + stringify(other) + " (using !subject.equals(" + stringify(other) + "))",
-                                "Actual should not be equal to " + stringify(other) + " (using !subject.equals(" + stringify(other) + "))"
-                        ))
-                        .build()
-        );
+        return append(Conditions.<T>equalTo(other).negated(Names.of("isNotEqualTo", other)));
     }
 
     @Override
     public E isNotEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
+
+        final Description name = Names.of("isNotEqualTo", other, comparator);
+
         return append(
-                comparableNotEquals(other, comparator)
-                        .name("isNotEqualTo[" + stringify(other) + ", comparator: " + stringify(comparator) + "]")
-                        .expected(stringify(other))
-                        .build()
+                comparator == null ?
+                        Conditions.fail(name, NULL_COMPARATOR) :
+                        comparatorEqualTo(other, comparator).negated(name)
         );
     }
 
-    private static <T> ConditionBuilder<T, T> comparableNotEquals(
-            T other,
-            @Nullable Comparator<? super T> comparator
-    ) {
+    private Condition<T> comparatorEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
+
+        final Description name = Names.of("isEqualTo", other, comparator);
 
         if (comparator == null) {
-            return ConditionBuilder.of((T s) -> false).nullable()
-                    .hint(StandardMessages.CANNOT_COMPARE_USING_NULL_COMPARATOR);
+            return Conditions.fail(name, NULL_COMPARATOR);
         }
-        else {
-            return ConditionBuilder.of((T s) -> comparator.compare(s, other) != 0).nullable();
-        }
+
+        return nullableExpression(s -> comparator.compare(s, other) == 0)
+                .name(name)
+                .expectedValue(other)
+                .hint("Subject is not equal to expected (using comparator)")
+                .explanation("Subject is equal to expected (using comparator)")
+                .build();
     }
 
     @Override
     public E hashCodeIs(final int hashCode) {
-        return append(
-                observing(Object::hashCode)
-                        .passesIf(h -> h == hashCode)
-                        .name("hashCode == " + hashCode)
-                        .expected(hashCode)
-                        .build()
-        );
+        return append(hashCodeCondition(hashCode));
     }
 
     @Override
     public E hashCodeIsNot(final int hashCode) {
-        return append(
-                observing(Object::hashCode)
-                        .passesIf(h -> h != hashCode)
-                        .name("hashCode != " + hashCode)
-                        .expected("not[" + hashCode + "]")
-                        .build()
-        );
+        return append(hashCodeCondition(hashCode).negated(Names.of("hashCodeIsNot", hashCode)));
+    }
+
+    private Condition<T> hashCodeCondition(final int hashCode) {
+        return observing(Object::hashCode)
+                .passesIf(h -> h == hashCode)
+                .name(Names.of("hashCodeIs", hashCode))
+                .expectedValue(hashCode)
+                .build();
     }
 
     @Override
     public E toStringIs(final @Nullable String expected) {
-        return append(
-                expression(s -> s.toString().equals(expected))
-                        .name("toString().equals(" + stringify(expected) + ")")
-                        .expected(stringify(expected))
-                        .actual(context -> String.valueOf(context.subject()))
-                        .hint(context -> context.ifPassedOrElse(
-                                "Subject's toString() value equals " + stringify(expected) + " (using subject.toString().equals(" + stringify(expected) + "))",
-                                "Subject's toString() value should equal " + stringify(expected) + " (using subject.toString().equals(" + stringify(expected) + "))"
-                        ))
-                        .build()
-        );
+        return append(toStringCondition(expected));
     }
 
     @Override
     public E toStringIsNot(final @Nullable String expected) {
-        return append(
-                expression(s -> !s.toString().equals(expected))
-                        .name("not[toString().equals(" + stringify(expected) + ")]")
-                        .expected("not[" + stringify(expected) + "]")
-                        .actual(context -> String.valueOf(context.subject()))
-                        .hint(context -> context.ifPassedOrElse(
-                                "Subject's toString() value does not equal " + stringify(expected) + " (using !subject.toString().equals(" + stringify(expected) + "))",
-                                "Subject's toString() value should not equal " + stringify(expected) + " (using !subject.toString().equals(" + stringify(expected) + "))"
-                        ))
-                        .build()
-        );
+        return append(toStringCondition(expected).negated(Names.of("toStringIsNot", expected)));
+    }
+
+    private Condition<T> toStringCondition(final @Nullable String expected) {
+        return StringEqualityBuilder.<T>observing(Object::toString)
+                .equalTo(expected)
+                .name(Names.of("toStringIs", expected))
+                .hint("Subject's toString() value does not equal expected")
+                .explanation("Subject's toString() value equals expected")
+                .build();
     }
 
     @Override
     public E satisfies(final Predicate<? super T> predicate) {
-        return append(
-                expression(predicate)
-                        .name("condition")
-                        .expected(StandardMessages.CONDITION_SATISFIED)
-                        .actual(context -> context.ifPassedOrElse(CONDITION_SATISFIED, CONDITION_UNSATISFIED))
-                        .build()
-        );
+        return append(satisfiesCondition(predicate));
     }
 
     @Override
     public E doesNotSatisfy(final Predicate<? super T> predicate) {
-        return append(
-                expression(o -> !predicate.test(o))
-                        .name("not[condition]")
-                        .expected(StandardMessages.CONDITION_UNSATISFIED)
-                        .actual(context -> context.ifPassedOrElse(CONDITION_UNSATISFIED, CONDITION_SATISFIED))
-                        .build()
-        );
+        return append(satisfiesCondition(predicate).negated(Names.of("doesNotSatisfy")));
+    }
+
+    @Override
+    public E satisfies(final String name, final Predicate<? super T> predicate) {
+        return append(satisfiesCondition(name, predicate));
+    }
+
+    @Override
+    public E doesNotSatisfy(final String name, final Predicate<? super T> predicate) {
+        return append(satisfiesCondition(name, predicate).negated(Names.of("doesNotSatisfy", name)));
+    }
+
+    private Condition<T> satisfiesCondition(final String name, final Predicate<? super T> predicate) {
+        return expression(predicate)
+                .name(Names.of("satisfies", requireNonNull(name)))
+                .expected(name)
+                .build();
+    }
+
+    private Condition<T> satisfiesCondition(final Predicate<? super T> predicate) {
+        return expression(predicate)
+                .name(Names.of("satisfies"))
+                .expected(SATISFIES_PREDICATE)
+                .negatedExpected(DOES_NOT_SATISFY_PREDICATE)
+                .build();
     }
 }

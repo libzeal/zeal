@@ -1,17 +1,17 @@
 package io.github.libzeal.zeal.values.sdk.sequence;
 
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
-import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.values.sdk.StandardRationales;
+import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.*;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
-import static io.github.libzeal.zeal.values.sdk.StandardRationales.Names.withPairs;
-import static java.util.stream.Collectors.toList;
+import static java.util.Objects.requireNonNull;
 
 /**
  * A set of common conditions for sequences. These conditions are used by the
@@ -22,10 +22,7 @@ import static java.util.stream.Collectors.toList;
  */
 public final class SequenceConditions {
 
-    private static final int MAX_LIST_DISPLAY_LENGTH = 20;
     private static final String CONDITION = "condition";
-    // One more than can be displayed, so the display can tell that more elements matched
-    private static final int MATCH_LIMIT = MAX_LIST_DISPLAY_LENGTH + 1;
     private static final String NULL_DESIRED_HINT = "Desired elements is (null), which passes by default";
 
     private SequenceConditions() {
@@ -48,10 +45,16 @@ public final class SequenceConditions {
      * element.
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final SequenceOperations<T, S> ops) {
+
+        final Phrase name = Names.of("includes", desired);
+        final Statement includes = Statement.of(name);
+        final Statement excludes = Statement.of(Names.of("excludes", desired));
+
         return ConditionBuilder.of((S s) -> ops.includes(s, desired))
-                .name(StandardRationales.includes(desired))
-                .expected(StandardRationales.includes(desired))
-                .actual(context -> context.passed() ? StandardRationales.includes(desired) : StandardRationales.excludes(desired))
+                .name(name)
+                .expected(includes)
+                .negatedExpected(excludes)
+                .actual(context -> context.passed() ? includes : excludes)
                 .build();
     }
 
@@ -77,26 +80,21 @@ public final class SequenceConditions {
     ) {
 
         if (desired == null) {
-            return passesForNullDesired(
-                    "includesAll", "All desired elements in subject",
-                    "All desired elements in subject"
-            );
+            return Conditions.pass(Names.of("includesAll"), NULL_DESIRED_HINT);
         }
+
+        final String allFound = "All desired elements found in subject";
+        final String someNotFound = "At least one desired element not found in subject";
 
         return ConditionBuilder.observing((S s) -> ops.findAllIn(s, desired))
                 .passesIf(found -> found.size() == desired.size())
-                .name("includesAll")
-                .expected("All desired elements in subject")
-                .actual(context ->
-                        context.passed() ?
-                                "All desired elements in subject" :
-                                "At least one desired element missing in subject"
-                )
-                .hint(context ->
-                        context.passed() ?
-                                "All desired elements found in subject" :
-                                "The following desired elements were not found: " + computeMissing(desired, context.observed())
-                )
+                .name(Names.of("includesAll"))
+                .expected(allFound)
+                .negatedExpected(someNotFound)
+                .actual(context -> Statement.of(context.passed() ? allFound : someNotFound))
+                .hint(context -> Statement.of("The following desired elements were not found: ")
+                        .value(notFound(desired, context.observed())))
+                .explanation(allFound)
                 .build();
     }
 
@@ -119,62 +117,27 @@ public final class SequenceConditions {
     public static <T extends @Nullable Object, S> Condition<S> includesAny(final @Nullable Collection<? extends @Nullable T> desired, final SequenceOperations<T, S> ops) {
 
         if (desired == null) {
-            return passesForNullDesired(
-                    "includesAny", "Any desired elements in subject",
-                    "At least one desired element found in subject"
-            );
+            return Conditions.pass(Names.of("includesAny"), NULL_DESIRED_HINT);
         }
+
+        final String someFound = "At least one desired element found in subject";
+        final String noneFound = "No desired elements found in subject";
 
         return ConditionBuilder.observing((S s) -> ops.findAllIn(s, desired))
                 .passesIf(found -> !found.isEmpty())
-                .name("includesAny")
-                .expected("Any desired elements in subject")
-                .actual(context ->
-                        context.passed() ?
-                                "At least one desired element found in subject" :
-                                "All desired elements missing in subject"
-                )
-                .hint(context ->
-                        context.passed() ?
-                                "At least one desired element found in subject: " + stringifyAll(context.observed()) :
-                                "All of the desired elements are missing in subject"
-                )
+                .name(Names.of("includesAny"))
+                .expected(someFound)
+                .negatedExpected(noneFound)
+                .actual(context -> Statement.of(context.passed() ? someFound : noneFound))
+                .hint(noneFound)
+                .explanation(context -> Statement.of(someFound + ": ").value(context.observed()))
                 .build();
     }
 
-    private static <S> Condition<S> passesForNullDesired(
-            final String name, final String expected,
-            final String actual
-    ) {
-        return ConditionBuilder.of((S s) -> true)
-                .nullable()
-                .name(name)
-                .expected(expected)
-                .actual(actual)
-                .hint(NULL_DESIRED_HINT)
-                .build();
-    }
+    private static <T extends @Nullable Object> List<? extends @Nullable T> notFound(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
 
-    private static <T extends @Nullable Object> List<String> computeMissing(final Collection<? extends @Nullable T> desired, final List<? extends @Nullable T> found) {
-
-        final boolean truncated = desired.size() > MAX_LIST_DISPLAY_LENGTH;
-
-        final List<String> missing = desired.stream()
+        return desired.stream()
                 .filter(d -> !found.contains(d))
-                .limit(MAX_LIST_DISPLAY_LENGTH)
-                .map(ObjectFormatter::stringify)
-                .collect(toList());
-
-        if (truncated) {
-            missing.add("...");
-        }
-
-        return missing;
-    }
-
-    private static List<String> stringifyAll(final List<?> elements) {
-        return elements.stream()
-                .map(ObjectFormatter::stringify)
                 .toList();
     }
 
@@ -195,11 +158,7 @@ public final class SequenceConditions {
      * element.
      */
     public static <T extends @Nullable Object, S> Condition<S> excludes(final @Nullable T undesired, final SequenceOperations<T, S> ops) {
-        return ConditionBuilder.of((S s) -> !ops.includes(s, undesired))
-                .name(StandardRationales.excludes(undesired))
-                .expected(StandardRationales.excludes(undesired))
-                .actual(context -> context.passed() ? StandardRationales.excludes(undesired) : StandardRationales.includes(undesired))
-                .build();
+        return includes(undesired, ops).negated(Names.of("excludes", undesired));
     }
 
     /**
@@ -220,28 +179,11 @@ public final class SequenceConditions {
      */
     public static <T extends @Nullable Object, S> Condition<S> excludesAll(final @Nullable Collection<? extends @Nullable T> undesired, final SequenceOperations<T, S> ops) {
 
-        if (undesired == null) {
-            return passesForNullDesired(
-                    "excludesAll", "All desired elements missing in subject",
-                    "All desired elements missing in subject"
-            );
-        }
+        final Phrase name = Names.of("excludesAll");
 
-        return ConditionBuilder.observing((S s) -> ops.findAllIn(s, undesired))
-                .passesIf(List::isEmpty)
-                .name("excludesAll")
-                .expected("All desired elements missing in subject")
-                .actual(context ->
-                        context.passed() ?
-                                "All desired elements missing in subject" :
-                                "At least one desired element found in subject"
-                )
-                .hint(context ->
-                        context.passed() ?
-                                "All of the desired elements are missing in subject" :
-                                "At least one desired element found in subject: " + stringifyAll(context.observed())
-                )
-                .build();
+        return undesired == null ?
+                Conditions.pass(name, NULL_DESIRED_HINT) :
+                includesAny(undesired, ops).negated(name);
     }
 
     /**
@@ -265,28 +207,11 @@ public final class SequenceConditions {
             final SequenceOperations<T, S> ops
     ) {
 
-        if (undesired == null) {
-            return passesForNullDesired(
-                    "excludesAny", "At least one desired element missing in subject",
-                    "At least one desired element missing in subject"
-            );
-        }
+        final Phrase name = Names.of("excludesAny");
 
-        return ConditionBuilder.observing((S s) -> ops.findAllIn(s, undesired))
-                .passesIf(found -> found.size() < undesired.size())
-                .name("excludesAny")
-                .expected("At least one desired element missing in subject")
-                .actual(context ->
-                        context.passed() ?
-                                "At least one desired element missing in subject" :
-                                "All desired elements found in subject"
-                )
-                .hint(context ->
-                        context.passed() ?
-                                "The following desired elements were found: " + stringifyAll(context.observed()) :
-                                "All desired elements found in subject"
-                )
-                .build();
+        return undesired == null ?
+                Conditions.pass(name, NULL_DESIRED_HINT) :
+                includesAll(undesired, ops).negated(name);
     }
 
     /**
@@ -308,26 +233,33 @@ public final class SequenceConditions {
      * elements the supplied number of times.
      */
     public static <T extends @Nullable Object, S> Condition<S> includesExactly(final @Nullable T desired, final long times, final SequenceOperations<T, S> ops) {
-
-        final String desiredAsString = stringify(desired);
-
-        return ConditionBuilder.observing((S s) -> ops.occurrences(s, desired))
-                .passesIf(count -> count == times)
-                .name(withPairs("includesExactly", "desired", desiredAsString, "times", times))
-                .expected("found '" + desiredAsString + "' " + times + " " + timesSuffix(times))
-                .actual(context ->
-                        "found '" + desiredAsString + "' " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .hint(context ->
-                        context.observed() == 0 ?
-                                "Desired value not found in subject" :
-                                "Desired value was found, but " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .build();
+        return occurrences(ops).of(desired).exactly(times);
     }
 
-    private static String timesSuffix(final long times) {
-        return times == 1 ? "time" : "times";
+    /**
+     * Starts a condition that counts the occurrences of an element in a
+     * sequence:
+     * <pre>{@code
+     * occurrences(ops).of(desired).moreThan(2)
+     * }</pre>
+     *
+     * @param ops
+     *         The operations used to count the occurrences.
+     * @param <T>
+     *         The type of the elements of the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The builder (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied operations are {@code null}.
+     */
+    public static <T extends @Nullable Object, S> Occurrences<T, S> occurrences(final SequenceOperations<T, S> ops) {
+
+        requireNonNull(ops);
+
+        return Occurrences.counting("includes", ops::occurrences);
     }
 
     /**
@@ -349,22 +281,7 @@ public final class SequenceConditions {
      * elements more than the supplied number of times.
      */
     public static <T extends @Nullable Object, S> Condition<S> includesMoreThan(final @Nullable T desired, final long times, final SequenceOperations<T, S> ops) {
-
-        final String desiredAsString = stringify(desired);
-
-        return ConditionBuilder.observing((S s) -> ops.occurrences(s, desired))
-                .passesIf(count -> count > times)
-                .name(withPairs("includesMoreThan", "desired", desiredAsString, "times", times))
-                .expected("found '" + desiredAsString + "' more than " + times + " " + timesSuffix(times))
-                .actual(context ->
-                        "found '" + desiredAsString + "' " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .hint(context ->
-                        context.observed() == 0 ?
-                                "Desired value not found in subject" :
-                                "Desired value was found, but " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .build();
+        return occurrences(ops).of(desired).moreThan(times);
     }
 
     /**
@@ -386,22 +303,7 @@ public final class SequenceConditions {
      * elements more than or equal to the supplied number of times.
      */
     public static <T extends @Nullable Object, S> Condition<S> includesMoreThanOrEqualTo(final @Nullable T desired, final long times, final SequenceOperations<T, S> ops) {
-
-        final String desiredAsString = stringify(desired);
-
-        return ConditionBuilder.observing((S s) -> ops.occurrences(s, desired))
-                .passesIf(count -> count >= times)
-                .name(withPairs("includesMoreThanOrEqualTo", "desired", desiredAsString, "times", times))
-                .expected("found '" + desiredAsString + "' more than or equal to " + times + " " + timesSuffix(times))
-                .actual(context ->
-                        "found '" + desiredAsString + "' " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .hint(context ->
-                        context.observed() == 0 ?
-                                "Desired value not found in subject" :
-                                "Desired value was found, but " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .build();
+        return occurrences(ops).of(desired).moreThanOrEqualTo(times);
     }
 
     /**
@@ -423,22 +325,7 @@ public final class SequenceConditions {
      * elements less than the supplied number of times.
      */
     public static <T extends @Nullable Object, S> Condition<S> includesLessThan(final @Nullable T desired, final long times, final SequenceOperations<T, S> ops) {
-
-        final String desiredAsString = stringify(desired);
-
-        return ConditionBuilder.observing((S s) -> ops.occurrences(s, desired))
-                .passesIf(count -> count < times)
-                .name(withPairs("includesLessThan", "desired", desiredAsString, "times", times))
-                .expected("found '" + desiredAsString + "' less than " + times + " " + timesSuffix(times))
-                .actual(context ->
-                        "found '" + desiredAsString + "' " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .hint(context ->
-                        context.observed() == 0 ?
-                                "Desired value not found in subject" :
-                                "Desired value was found, but " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .build();
+        return occurrences(ops).of(desired).lessThan(times);
     }
 
     /**
@@ -460,22 +347,7 @@ public final class SequenceConditions {
      * elements less than or equal to the supplied number of times.
      */
     public static <T extends @Nullable Object, S> Condition<S> includesLessThanOrEqualTo(final @Nullable T desired, final long times, final SequenceOperations<T, S> ops) {
-
-        final String desiredAsString = stringify(desired);
-
-        return ConditionBuilder.observing((S s) -> ops.occurrences(s, desired))
-                .passesIf(count -> count <= times)
-                .name(withPairs("includesLessThanOrEqualTo", "desired", desiredAsString, "times", times))
-                .expected("found '" + desiredAsString + "' less than or equal to " + times + " " + timesSuffix(times))
-                .actual(context ->
-                        "found '" + desiredAsString + "' " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .hint(context ->
-                        context.observed() == 0 ?
-                                "Desired value not found in subject" :
-                                "Desired value was found, but " + context.observed() + " " + timesSuffix(context.observed())
-                )
-                .build();
+        return occurrences(ops).of(desired).lessThanOrEqualTo(times);
     }
 
     /**
@@ -506,18 +378,14 @@ public final class SequenceConditions {
 
         final String expected = "All elements satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((S s) -> ops.findAllSatisfying(s, e -> !predicate.test(e), MATCH_LIMIT))
-                .passesIf(List::isEmpty)
-                .name("allSatisfy")
+        return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, e -> !predicate.test(e)))
+                .passesIf(Observed::isMissing)
+                .name(Names.of("allSatisfy"))
                 .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "At least one element does not satisfy " + CONDITION
-                ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following elements do not satisfy " + CONDITION + ": " + display(context.observed())
-                )
+                .actual(context -> Statement.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
+                .hint(context -> Statement.of("The first element that does not satisfy " + CONDITION + ": ")
+                        .value(context.observed().orElse(null)))
+                .explanation(expected)
                 .build();
     }
 
@@ -548,20 +416,18 @@ public final class SequenceConditions {
 
         Objects.requireNonNull(predicate);
 
-        final String expected = "At least one element satisfies " + CONDITION;
+        final String someSatisfy = "At least one element satisfies " + CONDITION;
+        final String noneSatisfy = "No elements satisfy " + CONDITION;
 
-        return ConditionBuilder.observing((S s) -> ops.findAllSatisfying(s, predicate, MATCH_LIMIT))
-                .passesIf(matching -> !matching.isEmpty())
-                .name("anySatisfies")
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "No elements satisfy " + CONDITION
-                ))
-                .hint(context -> context.passed() ?
-                        "The following elements satisfy " + CONDITION + ": " + display(context.observed()) :
-                        "No elements satisfy " + CONDITION
-                )
+        return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, predicate))
+                .passesIf(Observed::isPresent)
+                .name(Names.of("anySatisfies"))
+                .expected(someSatisfy)
+                .negatedExpected(noneSatisfy)
+                .actual(context -> Statement.of(context.passed() ? someSatisfy : noneSatisfy))
+                .hint(noneSatisfy)
+                .explanation(context -> Statement.of("The first element that satisfies " + CONDITION + ": ")
+                        .value(context.observed().orElse(null)))
                 .build();
     }
 
@@ -588,39 +454,6 @@ public final class SequenceConditions {
             final Predicate<? super T> predicate,
             final SequenceOperations<T, S> ops
     ) {
-
-        Objects.requireNonNull(predicate);
-
-        final String expected = "No elements satisfy " + CONDITION;
-
-        return ConditionBuilder.observing((S s) -> ops.findAllSatisfying(s, predicate, MATCH_LIMIT))
-                .passesIf(List::isEmpty)
-                .name("noneSatisfies")
-                .expected(expected)
-                .actual(context -> context.ifPassedOrElse(
-                        expected,
-                        "At least one element satisfies " + CONDITION
-                ))
-                .hint(context -> context.passed() ?
-                        expected :
-                        "The following elements satisfy " + CONDITION + ": " + display(context.observed())
-                )
-                .build();
-    }
-
-    private static List<String> display(final List<?> matches) {
-
-        final List<String> displayed = new ArrayList<>();
-        final Iterator<?> iterator = matches.iterator();
-
-        while (iterator.hasNext() && displayed.size() < MAX_LIST_DISPLAY_LENGTH) {
-            displayed.add(stringify(iterator.next()));
-        }
-
-        if (iterator.hasNext()) {
-            displayed.add("...");
-        }
-
-        return displayed;
+        return anySatisfies(predicate, ops).negated(Names.of("noneSatisfies"));
     }
 }

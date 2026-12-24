@@ -33,7 +33,7 @@ public final class DoubleArrayValue extends BaseFloatingPointArrayValue<double[]
      * @return This value (fluent interface).
      */
     public DoubleArrayValue minimumIs(final double expected) {
-        return minimumIs(String.valueOf(expected), element -> Double.compare(element, expected) == 0);
+        return minimumIs(expected, element -> Double.compare(element, expected) == 0);
     }
 
     /**
@@ -47,6 +47,6 @@ public final class DoubleArrayValue extends BaseFloatingPointArrayValue<double[]
      * @return This value (fluent interface).
      */
     public DoubleArrayValue maximumIs(final double expected) {
-        return maximumIs(String.valueOf(expected), element -> Double.compare(element, expected) == 0);
+        return maximumIs(expected, element -> Double.compare(element, expected) == 0);
     }
 }

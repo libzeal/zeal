@@ -32,7 +32,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .name("includes[c]")
             .expected("includes[c]")
             .actual("excludes[c]")
-            .hint("Value does not include 'c'")
+            .hint("Subject does not include 'c'")
             .run();
     }
 
@@ -47,7 +47,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .name("excludes[c]")
             .expected("excludes[c]")
             .actual("excludes[c]")
-            .hint("Value does not include 'c'")
+            .hint("Subject does not include 'c'")
             .run();
     }
 
@@ -72,7 +72,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.hasAtIndex("a", 0))
             .result(true)
-            .name("hasAtIndex[desired=a, index=0]")
+            .name("hasAtIndex[a, 0]")
             .expected("a")
             .actual("a")
             .hint("Desired element found at index 0")
@@ -85,7 +85,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.hasAtIndex("b", 1))
             .result(true)
-            .name("hasAtIndex[desired=b, index=1]")
+            .name("hasAtIndex[b, 1]")
             .expected("b")
             .actual("b")
             .run();
@@ -97,7 +97,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.hasAtIndex("b", 0))
             .result(false)
-            .name("hasAtIndex[desired=b, index=0]")
+            .name("hasAtIndex[b, 0]")
             .expected("b")
             .actual("a")
             .hint("Index 0 is within bounds, but the desired element was not found there")
@@ -110,7 +110,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.hasAtIndex("a", 2))
             .result(false)
-            .name("hasAtIndex[desired=a, index=2]")
+            .name("hasAtIndex[a, 2]")
             .expected("a")
             .actual("Index 2 is out of bounds")
             .hint("Index 2 is out of bounds")
@@ -123,7 +123,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.hasAtIndex("a", -1))
             .result(false)
-            .name("hasAtIndex[desired=a, index=-1]")
+            .name("hasAtIndex[a, -1]")
             .expected("a")
             .actual("Index -1 is out of bounds")
             .hint("Index -1 is out of bounds")
@@ -138,7 +138,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.doesNotHaveAtIndex("b", 0))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=b, index=0]")
+            .name("doesNotHaveAtIndex[b, 0]")
             .expected("not[b]")
             .actual("a")
             .run();
@@ -150,7 +150,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.doesNotHaveAtIndex("a", 0))
             .result(false)
-            .name("doesNotHaveAtIndex[desired=a, index=0]")
+            .name("doesNotHaveAtIndex[a, 0]")
             .expected("not[a]")
             .actual("a")
             .run();
@@ -162,7 +162,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.doesNotHaveAtIndex("a", 2))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=a, index=2]")
+            .name("doesNotHaveAtIndex[a, 2]")
             .expected("not[a]")
             .actual("Index 2 is out of bounds")
             .run();
@@ -192,7 +192,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .name("startsWith[b]")
             .expected("b")
             .actual("a")
-            .hint("Value has at least one element, but the first element is not b")
+            .hint("Subject has at least one element, but the first element is not b")
             .run();
     }
 
@@ -204,8 +204,8 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .result(false)
             .name("startsWith[a]")
             .expected("a")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -220,7 +220,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .name("doesNotStartWith[b]")
             .expected("not[b]")
             .actual("a")
-            .hint("The first element is a")
+            .hint("Subject has at least one element, but the first element is not b")
             .run();
     }
 
@@ -245,8 +245,8 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .result(true)
             .name("doesNotStartWith[a]")
             .expected("not[a]")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -274,7 +274,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .name("endsWith[a]")
             .expected("a")
             .actual("b")
-            .hint("Value has at least one element, but the last element is not a")
+            .hint("Subject has at least one element, but the last element is not a")
             .run();
     }
 
@@ -286,8 +286,8 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .result(false)
             .name("endsWith[a]")
             .expected("a")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -302,7 +302,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .name("doesNotEndWith[a]")
             .expected("not[a]")
             .actual("b")
-            .hint("The last element is b")
+            .hint("Subject has at least one element, but the last element is not a")
             .run();
     }
 
@@ -327,8 +327,8 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .result(true)
             .name("doesNotEndWith[a]")
             .expected("not[a]")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -340,7 +340,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.lastIndexOfIs("b", 1))
             .result(true)
-            .name("lastIndexOf[b] = 1")
+            .name("lastIndexOfIs[b, 1]")
             .expected("1")
             .actual("1")
             .run();
@@ -352,7 +352,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b", "a"))
             .expression(value -> value.lastIndexOfIs("a", 2))
             .result(true)
-            .name("lastIndexOf[a] = 2")
+            .name("lastIndexOfIs[a, 2]")
             .expected("2")
             .actual("2")
             .run();
@@ -364,9 +364,10 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b", "a"))
             .expression(value -> value.lastIndexOfIs("a", 0))
             .result(false)
-            .name("lastIndexOf[a] = 0")
+            .name("lastIndexOfIs[a, 0]")
             .expected("0")
             .actual("2")
+            .hint("Desired element last found at index 2")
             .run();
     }
 
@@ -376,9 +377,10 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.lastIndexOfIs("c", 0))
             .result(false)
-            .name("lastIndexOf[c] = 0")
+            .name("lastIndexOfIs[c, 0]")
             .expected("0")
-            .actual("-1")
+            .actual("not found")
+            .hint("Desired element not found in subject")
             .run();
     }
 
@@ -388,9 +390,9 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.lastIndexOfIs("c", -1))
             .result(true)
-            .name("lastIndexOf[c] = -1")
+            .name("lastIndexOfIs[c, -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -402,7 +404,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b", "a"))
             .expression(value -> value.lastIndexOfIsNot("a", 0))
             .result(true)
-            .name("lastIndexOf[a] != 0")
+            .name("lastIndexOfIsNot[a, 0]")
             .expected("not[0]")
             .actual("2")
             .run();
@@ -414,7 +416,7 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b", "a"))
             .expression(value -> value.lastIndexOfIsNot("a", 2))
             .result(false)
-            .name("lastIndexOf[a] != 2")
+            .name("lastIndexOfIsNot[a, 2]")
             .expected("not[2]")
             .actual("2")
             .run();
@@ -426,9 +428,9 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.lastIndexOfIsNot("c", 0))
             .result(true)
-            .name("lastIndexOf[c] != 0")
+            .name("lastIndexOfIsNot[c, 0]")
             .expected("not[0]")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -438,9 +440,9 @@ interface OrderedSequenceValueTest<S, E extends ObjectValue<S, E> & OrderedSeque
             .subject(subjectOf("a", "b"))
             .expression(value -> value.lastIndexOfIsNot("c", -1))
             .result(false)
-            .name("lastIndexOf[c] != -1")
+            .name("lastIndexOfIsNot[c, -1]")
             .expected("not[-1]")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 }

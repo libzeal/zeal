@@ -1,8 +1,12 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.Rationale;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
-import io.github.libzeal.zeal.values.sdk.StandardRationales;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,6 +15,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class StringValueTest extends BaseValueTest<String, StringValue> {
 
@@ -114,8 +120,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(StringValue::isBlank)
             .result(false)
             .name("isBlank")
-            .expected("true")
-            .actual("false")
+            .expected("blank")
+            .actual("not blank")
             .run();
     }
 
@@ -126,8 +132,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(StringValue::isBlank)
             .result(true)
             .name("isBlank")
-            .expected("true")
-            .actual("true")
+            .expected("blank")
+            .actual("blank")
             .run();
     }
 
@@ -138,8 +144,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(StringValue::isBlank)
             .result(true)
             .name("isBlank")
-            .expected("true")
-            .actual("true")
+            .expected("blank")
+            .actual("blank")
             .run();
     }
 
@@ -152,8 +158,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(StringValue::isNotBlank)
             .result(true)
             .name("isNotBlank")
-            .expected("true")
-            .actual("true")
+            .expected("not blank")
+            .actual("not blank")
             .run();
     }
 
@@ -164,8 +170,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(StringValue::isNotBlank)
             .result(false)
             .name("isNotBlank")
-            .expected("true")
-            .actual("false")
+            .expected("not blank")
+            .actual("blank")
             .run();
     }
 
@@ -176,8 +182,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(StringValue::isNotBlank)
             .result(false)
             .name("isNotBlank")
-            .expected("true")
-            .actual("false")
+            .expected("not blank")
+            .actual("blank")
             .run();
     }
 
@@ -382,7 +388,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("includes[a]")
-            .hint(StandardRationales.needleInHaystackHint(0, 'a'))
+            .hint("'a' found at index 0")
             .run();
     }
 
@@ -395,7 +401,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("excludes[a]")
-            .hint(StandardRationales.needleInHaystackHint(-1, 'a'))
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -408,7 +414,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("includes[a]")
-            .hint(StandardRationales.needleInHaystackHint(0, "a"))
+            .hint("'a' found at index 0")
             .run();
     }
 
@@ -421,7 +427,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("excludes[a]")
-            .hint(StandardRationales.needleInHaystackHint(-1, "a"))
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -436,7 +442,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("includes[a]")
-            .hint(StandardRationales.needleInHaystackHint(0, 'a'))
+            .hint("'a' found at index 0")
             .run();
     }
 
@@ -449,7 +455,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("excludes[a]")
-            .hint(StandardRationales.needleInHaystackHint(-1, 'a'))
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -462,7 +468,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("includes[a]")
-            .hint(StandardRationales.needleInHaystackHint(0, "a"))
+            .hint("'a' found at index 0")
             .run();
     }
 
@@ -475,7 +481,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("excludes[a]")
-            .hint(StandardRationales.needleInHaystackHint(-1, "a"))
+            .hint("Subject does not include 'a'")
             .run();
     }
 
@@ -487,7 +493,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("ab")
             .expression(value -> value.includesExactly('a', 1))
             .result(true)
-            .name("includesExactly[desired=a, times=1]")
+            .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -499,7 +505,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("aab")
             .expression(value -> value.includesExactly('a', 1))
             .result(false)
-            .name("includesExactly[desired=a, times=1]")
+            .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 2 times")
             .run();
@@ -511,7 +517,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("b")
             .expression(value -> value.includesExactly('a', 1))
             .result(false)
-            .name("includesExactly[desired=a, times=1]")
+            .name("includesExactly[a, 1]")
             .expected("found 'a' 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -525,7 +531,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("ab")
             .expression(value -> value.includesMoreThan('a', 1))
             .result(false)
-            .name("includesMoreThan[desired=a, times=1]")
+            .name("includesMoreThan[a, 1]")
             .expected("found 'a' more than 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -537,7 +543,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("aab")
             .expression(value -> value.includesMoreThan('a', 1))
             .result(true)
-            .name("includesMoreThan[desired=a, times=1]")
+            .name("includesMoreThan[a, 1]")
             .expected("found 'a' more than 1 time")
             .actual("found 'a' 2 times")
             .run();
@@ -549,7 +555,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("b")
             .expression(value -> value.includesMoreThan('a', 1))
             .result(false)
-            .name("includesMoreThan[desired=a, times=1]")
+            .name("includesMoreThan[a, 1]")
             .expected("found 'a' more than 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -563,7 +569,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("ab")
             .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
             .result(true)
-            .name("includesMoreThanOrEqualTo[desired=a, times=1]")
+            .name("includesMoreThanOrEqualTo[a, 1]")
             .expected("found 'a' more than or equal to 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -575,7 +581,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("aab")
             .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
             .result(true)
-            .name("includesMoreThanOrEqualTo[desired=a, times=1]")
+            .name("includesMoreThanOrEqualTo[a, 1]")
             .expected("found 'a' more than or equal to 1 time")
             .actual("found 'a' 2 times")
             .run();
@@ -587,7 +593,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("b")
             .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
             .result(false)
-            .name("includesMoreThanOrEqualTo[desired=a, times=1]")
+            .name("includesMoreThanOrEqualTo[a, 1]")
             .expected("found 'a' more than or equal to 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -601,7 +607,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("ab")
             .expression(value -> value.includesLessThan('a', 1))
             .result(false)
-            .name("includesLessThan[desired=a, times=1]")
+            .name("includesLessThan[a, 1]")
             .expected("found 'a' less than 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -613,7 +619,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("aab")
             .expression(value -> value.includesLessThan('a', 1))
             .result(false)
-            .name("includesLessThan[desired=a, times=1]")
+            .name("includesLessThan[a, 1]")
             .expected("found 'a' less than 1 time")
             .actual("found 'a' 2 times")
             .run();
@@ -625,7 +631,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("b")
             .expression(value -> value.includesLessThan('a', 1))
             .result(true)
-            .name("includesLessThan[desired=a, times=1]")
+            .name("includesLessThan[a, 1]")
             .expected("found 'a' less than 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -639,7 +645,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("ab")
             .expression(value -> value.includesLessThanOrEqualTo('a', 1))
             .result(true)
-            .name("includesLessThanOrEqualTo[desired=a, times=1]")
+            .name("includesLessThanOrEqualTo[a, 1]")
             .expected("found 'a' less than or equal to 1 time")
             .actual("found 'a' 1 time")
             .run();
@@ -651,7 +657,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("aab")
             .expression(value -> value.includesLessThanOrEqualTo('a', 1))
             .result(false)
-            .name("includesLessThanOrEqualTo[desired=a, times=1]")
+            .name("includesLessThanOrEqualTo[a, 1]")
             .expected("found 'a' less than or equal to 1 time")
             .actual("found 'a' 2 times")
             .run();
@@ -663,7 +669,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("b")
             .expression(value -> value.includesLessThanOrEqualTo('a', 1))
             .result(true)
-            .name("includesLessThanOrEqualTo[desired=a, times=1]")
+            .name("includesLessThanOrEqualTo[a, 1]")
             .expected("found 'a' less than or equal to 1 time")
             .actual("found 'a' 0 times")
             .run();
@@ -796,10 +802,37 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("matches[a*b]")
             .expected("matches[a*b]")
             .actual("ccc")
+            .hint("Subject does not match 'a*b' (the regex must match the entire string)")
+            .run();
+    }
+
+    @Test
+    void givenNullRegex_whenMatches_thenFalse() {
+        newTestCase()
+            .subject("ab")
+            .expression(value -> value.matches(null))
+            .result(false)
+            .name("matches[(null)]")
+            .expected("(always fails)")
+            .actual("ab")
+            .hint("Cannot match using a (null) regular expression")
             .run();
     }
 
     // ---- doesNotMatch ----
+
+    @Test
+    void givenNullRegex_whenDoesNotMatch_thenFalse() {
+        newTestCase()
+            .subject("ab")
+            .expression(value -> value.doesNotMatch(null))
+            .result(false)
+            .name("doesNotMatch[(null)]")
+            .expected("(always fails)")
+            .actual("ab")
+            .hint("Cannot match using a (null) regular expression")
+            .run();
+    }
 
     @Test
     void givenMatchingString_whenDoesNotMatch_thenFalse() {
@@ -810,6 +843,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("doesNotMatch[a*b]")
             .expected("not[matches[a*b]]")
             .actual("aab")
+            .hint("Subject matches 'a*b'")
             .run();
     }
 
@@ -833,7 +867,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("foo")
             .expression(value -> value.isCaseInsensitiveEqualTo("foo"))
             .result(true)
-            .name("caseInsensitiveEqualTo[foo]")
+            .name("isCaseInsensitiveEqualTo[foo]")
             .expected("foo")
             .actual("foo")
             .run();
@@ -845,7 +879,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("foo")
             .expression(value -> value.isCaseInsensitiveEqualTo("Foo"))
             .result(true)
-            .name("caseInsensitiveEqualTo[Foo]")
+            .name("isCaseInsensitiveEqualTo[Foo]")
             .expected("Foo")
             .actual("foo")
             .run();
@@ -857,9 +891,86 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("foo")
             .expression(value -> value.isCaseInsensitiveEqualTo("bar"))
             .result(false)
-            .name("caseInsensitiveEqualTo[bar]")
+            .name("isCaseInsensitiveEqualTo[bar]")
             .expected("bar")
             .actual("foo")
+            .hint("Subject is not equal to expected, ignoring case (first difference at index 0)")
+            .run();
+    }
+
+    @Test
+    void givenDifferentCaseAndMissingCharacter_whenIsCaseInsensitiveEqualTo_thenOnlyMissingCharacterShown() {
+
+        final Rationale rationale = new StringValue("hello Worl")
+            .isCaseInsensitiveEqualTo("Hello World")
+            .evaluate()
+            .evaluated()
+            .get(0)
+            .rationale();
+
+        assertEquals(
+            List.of(new Diff.Same("Hello Worl"), new Diff.Removed("d")),
+            assertInstanceOf(Diff.class, rationale.expected()).segments()
+        );
+        assertEquals(
+            List.of(new Diff.Same("hello Worl")),
+            assertInstanceOf(Diff.class, rationale.actual()).segments()
+        );
+        assertEquals(
+            "Subject is not equal to expected, ignoring case (first difference at index 10)",
+            rationale.hint().map(Description::text).orElse(null)
+        );
+    }
+
+    @Test
+    void givenNullArgument_whenIsCaseInsensitiveEqualTo_thenFalse() {
+        newTestCase()
+            .subject("foo")
+            .expression(value -> value.isCaseInsensitiveEqualTo(null))
+            .result(false)
+            .name("isCaseInsensitiveEqualTo[(null)]")
+            .expected("(null)")
+            .actual("foo")
+            .hint("Subject is not equal to expected, ignoring case")
+            .run();
+    }
+
+    // ---- isEqualTo ----
+
+    @Test
+    void givenDifferentString_whenIsEqualTo_thenDifferenceShown() {
+
+        final Rationale rationale = new StringValue("Hello, wrld!")
+            .isEqualTo("Hello, world!")
+            .evaluate()
+            .evaluated()
+            .get(0)
+            .rationale();
+
+        assertInstanceOf(Diff.class, rationale.expected());
+        assertInstanceOf(Diff.class, rationale.actual());
+
+        newTestCase()
+            .subject("Hello, wrld!")
+            .expression(value -> value.isEqualTo("Hello, world!"))
+            .result(false)
+            .name("isEqualTo[Hello, world!]")
+            .expected("Hello, world!")
+            .actual("Hello, wrld!")
+            .hint("Subject is not equal to expected (first difference at index 8)")
+            .run();
+    }
+
+    @Test
+    void givenNonString_whenIsEqualTo_thenValuesAreCompared() {
+        newTestCase()
+            .subject("1")
+            .expression(value -> value.isEqualTo(1))
+            .result(false)
+            .name("isEqualTo[1]")
+            .expected("1 (Integer)")
+            .actual("1 (String)")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 
@@ -871,7 +982,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex('c', 0))
             .result(false)
-            .name("hasAtIndex[desired=c, index=0]")
+            .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("a")
             .run();
@@ -883,7 +994,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex('c', 0))
             .result(true)
-            .name("hasAtIndex[desired=c, index=0]")
+            .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
             .run();
@@ -895,7 +1006,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex('z', 0))
             .result(false)
-            .name("hasAtIndex[desired=z, index=0]")
+            .name("hasAtIndex[z, 0]")
             .expected("z")
             .actual("c")
             .run();
@@ -907,7 +1018,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cabc")
             .expression(value -> value.hasAtIndex('c', 0))
             .result(true)
-            .name("hasAtIndex[desired=c, index=0]")
+            .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
             .run();
@@ -919,7 +1030,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex('c', 3))
             .result(false)
-            .name("hasAtIndex[desired=c, index=3]")
+            .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
             .run();
@@ -931,7 +1042,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex("c", 0))
             .result(false)
-            .name("hasAtIndex[desired=c, index=0]")
+            .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("a")
             .run();
@@ -943,7 +1054,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex("c", 0))
             .result(true)
-            .name("hasAtIndex[desired=c, index=0]")
+            .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
             .run();
@@ -955,7 +1066,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex("z", 0))
             .result(false)
-            .name("hasAtIndex[desired=z, index=0]")
+            .name("hasAtIndex[z, 0]")
             .expected("z")
             .actual("c")
             .run();
@@ -967,7 +1078,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cabc")
             .expression(value -> value.hasAtIndex("c", 0))
             .result(true)
-            .name("hasAtIndex[desired=c, index=0]")
+            .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
             .run();
@@ -979,7 +1090,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex("c", 3))
             .result(false)
-            .name("hasAtIndex[desired=c, index=3]")
+            .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
             .run();
@@ -991,7 +1102,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex("bc", 1))
             .result(true)
-            .name("hasAtIndex[desired=bc, index=1]")
+            .name("hasAtIndex[bc, 1]")
             .expected("bc")
             .actual("bc")
             .run();
@@ -1003,7 +1114,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abcabc")
             .expression(value -> value.hasAtIndex("bc", 4))
             .result(true)
-            .name("hasAtIndex[desired=bc, index=4]")
+            .name("hasAtIndex[bc, 4]")
             .expected("bc")
             .actual("bc")
             .run();
@@ -1015,7 +1126,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex('c', -1))
             .result(false)
-            .name("hasAtIndex[desired=c, index=-1]")
+            .name("hasAtIndex[c, -1]")
             .expected("c")
             .actual("Index -1 is out of bounds")
             .run();
@@ -1027,7 +1138,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.hasAtIndex("c", -1))
             .result(false)
-            .name("hasAtIndex[desired=c, index=-1]")
+            .name("hasAtIndex[c, -1]")
             .expected("c")
             .actual("Index -1 is out of bounds")
             .run();
@@ -1041,7 +1152,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.doesNotHaveAtIndex('c', 0))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=c, index=0]")
+            .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("a")
             .run();
@@ -1053,7 +1164,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.doesNotHaveAtIndex('c', 0))
             .result(false)
-            .name("doesNotHaveAtIndex[desired=c, index=0]")
+            .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("c")
             .run();
@@ -1065,7 +1176,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.doesNotHaveAtIndex('z', 0))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=z, index=0]")
+            .name("doesNotHaveAtIndex[z, 0]")
             .expected("not[z]")
             .actual("c")
             .run();
@@ -1077,7 +1188,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cbc")
             .expression(value -> value.doesNotHaveAtIndex('c', 2))
             .result(false)
-            .name("doesNotHaveAtIndex[desired=c, index=2]")
+            .name("doesNotHaveAtIndex[c, 2]")
             .expected("not[c]")
             .actual("c")
             .run();
@@ -1089,7 +1200,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.doesNotHaveAtIndex('c', 3))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=c, index=3]")
+            .name("doesNotHaveAtIndex[c, 3]")
             .expected("not[c]")
             .actual("Index 3 is out of bounds")
             .run();
@@ -1101,7 +1212,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.doesNotHaveAtIndex("c", 0))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=c, index=0]")
+            .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("a")
             .run();
@@ -1113,7 +1224,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.doesNotHaveAtIndex("c", 0))
             .result(false)
-            .name("doesNotHaveAtIndex[desired=c, index=0]")
+            .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("c")
             .run();
@@ -1125,7 +1236,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.doesNotHaveAtIndex("z", 0))
             .result(true)
-            .name("doesNotHaveAtIndex[desired=z, index=0]")
+            .name("doesNotHaveAtIndex[z, 0]")
             .expected("not[z]")
             .actual("c")
             .run();
@@ -1137,7 +1248,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cbc")
             .expression(value -> value.doesNotHaveAtIndex("c", 2))
             .result(false)
-            .name("doesNotHaveAtIndex[desired=c, index=2]")
+            .name("doesNotHaveAtIndex[c, 2]")
             .expected("not[c]")
             .actual("c")
             .run();
@@ -1149,205 +1260,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.doesNotHaveAtIndex("bc", 1))
             .result(false)
-            .name("doesNotHaveAtIndex[desired=bc, index=1]")
+            .name("doesNotHaveAtIndex[bc, 1]")
             .expected("not[bc]")
             .actual("bc")
-            .run();
-    }
-
-    // ---- hasAtLastIndex ----
-
-    @Test
-    void givenLetterNotAtIndex_whenHasAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtLastIndex('c', 0))
-            .result(false)
-            .name("lastIndexOf[c] = 0")
-            .expected("0")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenHasAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex('c', 0))
-            .result(true)
-            .name("lastIndexOf[c] = 0")
-            .expected("0")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenHasAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex('z', 0))
-            .result(false)
-            .name("lastIndexOf[z] = 0")
-            .expected("0")
-            .actual("-1")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenHasAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.hasAtLastIndex('c', 0))
-            .result(false)
-            .name("lastIndexOf[c] = 0")
-            .expected("0")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenHasAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtLastIndex("c", 0))
-            .result(false)
-            .name("lastIndexOf[c] = 0")
-            .expected("0")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenHasAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex("c", 0))
-            .result(true)
-            .name("lastIndexOf[c] = 0")
-            .expected("0")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenHasAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtLastIndex("z", 0))
-            .result(false)
-            .name("lastIndexOf[z] = 0")
-            .expected("0")
-            .actual("-1")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenHasAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.hasAtLastIndex("c", 0))
-            .result(false)
-            .name("lastIndexOf[c] = 0")
-            .expected("0")
-            .actual("3")
-            .run();
-    }
-
-    // ---- doesNotHaveAtLastIndex ----
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtLastIndex('c', 0))
-            .result(true)
-            .name("lastIndexOf[c] != 0")
-            .expected("not[0]")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtLastIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex('c', 0))
-            .result(false)
-            .name("lastIndexOf[c] != 0")
-            .expected("not[0]")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex('z', 0))
-            .result(true)
-            .name("lastIndexOf[z] != 0")
-            .expected("not[0]")
-            .actual("-1")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenDoesNotHaveAtLastIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.doesNotHaveAtLastIndex('c', 0))
-            .result(true)
-            .name("lastIndexOf[c] != 0")
-            .expected("not[0]")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtLastIndex("c", 0))
-            .result(true)
-            .name("lastIndexOf[c] != 0")
-            .expected("not[0]")
-            .actual("2")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtLastIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex("c", 0))
-            .result(false)
-            .name("lastIndexOf[c] != 0")
-            .expected("not[0]")
-            .actual("0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtLastIndex("z", 0))
-            .result(true)
-            .name("lastIndexOf[z] != 0")
-            .expected("not[0]")
-            .actual("-1")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenDoesNotHaveAtLastIndexString_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.doesNotHaveAtLastIndex("c", 0))
-            .result(true)
-            .name("lastIndexOf[c] != 0")
-            .expected("not[0]")
-            .actual("3")
             .run();
     }
 
@@ -1359,7 +1274,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cabc")
             .expression(value -> value.lastIndexOfIs((Character) 'c', 3))
             .result(true)
-            .name("lastIndexOf[c] = 3")
+            .name("lastIndexOfIs[c, 3]")
             .expected("3")
             .actual("3")
             .run();
@@ -1371,9 +1286,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cba")
             .expression(value -> value.lastIndexOfIs((Character) 'z', 0))
             .result(false)
-            .name("lastIndexOf[z] = 0")
+            .name("lastIndexOfIs[z, 0]")
             .expected("0")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1383,7 +1298,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abcabc")
             .expression(value -> value.lastIndexOfIs((CharSequence) "bc", 4))
             .result(true)
-            .name("lastIndexOf[bc] = 4")
+            .name("lastIndexOfIs[bc, 4]")
             .expected("4")
             .actual("4")
             .run();
@@ -1395,7 +1310,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abcabc")
             .expression(value -> value.lastIndexOfIs((CharSequence) "bc", 1))
             .result(false)
-            .name("lastIndexOf[bc] = 1")
+            .name("lastIndexOfIs[bc, 1]")
             .expected("1")
             .actual("4")
             .run();
@@ -1409,7 +1324,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cabc")
             .expression(value -> value.lastIndexOfIsNot((Character) 'c', 0))
             .result(true)
-            .name("lastIndexOf[c] != 0")
+            .name("lastIndexOfIsNot[c, 0]")
             .expected("not[0]")
             .actual("3")
             .run();
@@ -1421,7 +1336,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("cabc")
             .expression(value -> value.lastIndexOfIsNot((Character) 'c', 3))
             .result(false)
-            .name("lastIndexOf[c] != 3")
+            .name("lastIndexOfIsNot[c, 3]")
             .expected("not[3]")
             .actual("3")
             .run();
@@ -1433,7 +1348,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abcabc")
             .expression(value -> value.lastIndexOfIsNot((CharSequence) "bc", 1))
             .result(true)
-            .name("lastIndexOf[bc] != 1")
+            .name("lastIndexOfIsNot[bc, 1]")
             .expected("not[1]")
             .actual("4")
             .run();
@@ -1445,7 +1360,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abcabc")
             .expression(value -> value.lastIndexOfIsNot((CharSequence) "bc", 4))
             .result(false)
-            .name("lastIndexOf[bc] != 4")
+            .name("lastIndexOfIsNot[bc, 4]")
             .expected("not[4]")
             .actual("4")
             .run();
@@ -1462,7 +1377,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -1473,8 +1388,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(value -> value.includesAllOf('a', null))
             .result(false)
             .name("includesAll")
-            .expected("All desired elements in subject")
-            .actual("At least one desired element missing in subject")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [(null)]")
             .run();
     }
@@ -1486,9 +1401,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .expression(value -> value.includesAnyOf((Character) null))
             .result(false)
             .name("includesAny")
-            .expected("Any desired elements in subject")
-            .actual("All desired elements missing in subject")
-            .hint("All of the desired elements are missing in subject")
+            .expected("At least one desired element found in subject")
+            .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
 
@@ -1503,7 +1418,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
-            .hint("Value does not include '(null)'")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -1513,9 +1428,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("null")
             .expression(value -> value.lastIndexOfIs((CharSequence) null, -1))
             .result(true)
-            .name("lastIndexOf[(null)] = -1")
+            .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1525,7 +1440,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.includesExactly((CharSequence) null, 0))
             .result(true)
-            .name("includesExactly[desired=(null), times=0]")
+            .name("includesExactly[(null), 0]")
             .expected("found '(null)' 0 times")
             .actual("found '(null)' 0 times")
             .run();
@@ -1540,7 +1455,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("startsWith[(null)]")
             .expected("(null)")
             .actual("a")
-            .hint("Value has at least one element, but the first element is not (null)")
+            .hint("Subject has at least one element, but the first element is not (null)")
             .run();
     }
 
@@ -1552,8 +1467,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("startsWith[(null)]")
             .expected("(null)")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -1566,7 +1481,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("endsWith[(null)]")
             .expected("(null)")
             .actual("c")
-            .hint("Value has at least one element, but the last element is not (null)")
+            .hint("Subject has at least one element, but the last element is not (null)")
             .run();
     }
 
@@ -1578,8 +1493,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("endsWith[(null)]")
             .expected("(null)")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -1589,7 +1504,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex((CharSequence) null, 0))
             .result(false)
-            .name("hasAtIndex[desired=(null), index=0]")
+            .name("hasAtIndex[(null), 0]")
             .expected("(null)")
             .actual("a")
             .hint("Index 0 is within bounds, but the desired element was not found there")
@@ -1641,7 +1556,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex(new StringBuilder("b"), 1))
             .result(true)
-            .name("hasAtIndex[desired=b, index=1]")
+            .name("hasAtIndex[b, 1]")
             .expected("b")
             .actual("b")
             .run();
@@ -1653,7 +1568,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abab")
             .expression(value -> value.includesExactly(new StringBuilder("ab"), 2))
             .result(true)
-            .name("includesExactly[desired=ab, times=2]")
+            .name("includesExactly[ab, 2]")
             .expected("found 'ab' 2 times")
             .actual("found 'ab' 2 times")
             .run();
@@ -1727,7 +1642,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex("", 3))
             .result(true)
-            .name("hasAtIndex[desired=, index=3]")
+            .name("hasAtIndex[, 3]")
             .expected("")
             .actual("")
             .run();
@@ -1739,7 +1654,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex("", 4))
             .result(false)
-            .name("hasAtIndex[desired=, index=4]")
+            .name("hasAtIndex[, 4]")
             .expected("")
             .actual("Index 4 is out of bounds")
             .hint("Index 4 is out of bounds")
@@ -1752,7 +1667,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex("c", 3))
             .result(false)
-            .name("hasAtIndex[desired=c, index=3]")
+            .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
             .hint("Index 3 is out of bounds")
@@ -1765,7 +1680,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.hasAtIndex("cd", 2))
             .result(false)
-            .name("hasAtIndex[desired=cd, index=2]")
+            .name("hasAtIndex[cd, 2]")
             .expected("cd")
             .actual("c")
             .run();
@@ -1777,7 +1692,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.lastIndexOfIs("", 3))
             .result(true)
-            .name("lastIndexOf[] = 3")
+            .name("lastIndexOfIs[, 3]")
             .expected("3")
             .actual("3")
             .run();
@@ -1791,7 +1706,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("aaa")
             .expression(value -> value.includesExactly("aa", 1))
             .result(true)
-            .name("includesExactly[desired=aa, times=1]")
+            .name("includesExactly[aa, 1]")
             .expected("found 'aa' 1 time")
             .actual("found 'aa' 1 time")
             .run();
@@ -1803,7 +1718,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abcab")
             .expression(value -> value.includesExactly("ab", 2))
             .result(true)
-            .name("includesExactly[desired=ab, times=2]")
+            .name("includesExactly[ab, 2]")
             .expected("found 'ab' 2 times")
             .actual("found 'ab' 2 times")
             .run();
@@ -1815,10 +1730,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.includesExactly("cd", 1))
             .result(false)
-            .name("includesExactly[desired=cd, times=1]")
+            .name("includesExactly[cd, 1]")
             .expected("found 'cd' 1 time")
             .actual("found 'cd' 0 times")
-            .hint("Desired value not found in subject")
             .run();
     }
 
@@ -1828,7 +1742,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.includesExactly("", 4))
             .result(true)
-            .name("includesExactly[desired=, times=4]")
+            .name("includesExactly[, 4]")
             .expected("found '' 4 times")
             .actual("found '' 4 times")
             .run();
@@ -1840,7 +1754,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("")
             .expression(value -> value.includesOnce(""))
             .result(true)
-            .name("includesExactly[desired=, times=1]")
+            .name("includesExactly[, 1]")
             .expected("found '' 1 time")
             .actual("found '' 1 time")
             .run();
@@ -1852,7 +1766,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.includesOnce("bc"))
             .result(true)
-            .name("includesExactly[desired=bc, times=1]")
+            .name("includesExactly[bc, 1]")
             .expected("found 'bc' 1 time")
             .actual("found 'bc' 1 time")
             .run();
@@ -1864,7 +1778,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abab")
             .expression(value -> value.includesMoreThan("ab", 1))
             .result(true)
-            .name("includesMoreThan[desired=ab, times=1]")
+            .name("includesMoreThan[ab, 1]")
             .expected("found 'ab' more than 1 time")
             .actual("found 'ab' 2 times")
             .run();
@@ -1876,7 +1790,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("ab")
             .expression(value -> value.includesMoreThanOrEqualTo("ab", 1))
             .result(true)
-            .name("includesMoreThanOrEqualTo[desired=ab, times=1]")
+            .name("includesMoreThanOrEqualTo[ab, 1]")
             .expected("found 'ab' more than or equal to 1 time")
             .actual("found 'ab' 1 time")
             .run();
@@ -1888,7 +1802,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abab")
             .expression(value -> value.includesLessThan("ab", 2))
             .result(false)
-            .name("includesLessThan[desired=ab, times=2]")
+            .name("includesLessThan[ab, 2]")
             .expected("found 'ab' less than 2 times")
             .actual("found 'ab' 2 times")
             .run();
@@ -1900,7 +1814,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abab")
             .expression(value -> value.includesLessThanOrEqualTo("ab", 2))
             .result(true)
-            .name("includesLessThanOrEqualTo[desired=ab, times=2]")
+            .name("includesLessThanOrEqualTo[ab, 2]")
             .expected("found 'ab' less than or equal to 2 times")
             .actual("found 'ab' 2 times")
             .run();
@@ -1929,8 +1843,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .result(false)
             .name("endsWith[c]")
             .expected("c")
-            .actual("Value is empty")
-            .hint("Value is empty")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
             .run();
     }
 
@@ -1940,9 +1854,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.lastIndexOfIs((Character) null, -1))
             .result(true)
-            .name("lastIndexOf[(null)] = -1")
+            .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
-            .actual("-1")
+            .actual("not found")
             .run();
     }
 
@@ -1952,10 +1866,22 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .subject("abc")
             .expression(value -> value.includesExactly((Character) null, 0))
             .result(true)
-            .name("includesExactly[desired=(null), times=0]")
+            .name("includesExactly[(null), 0]")
             .expected("found '(null)' 0 times")
             .actual("found '(null)' 0 times")
             .run();
+    }
+
+    // ---- is ----
+
+    @Test
+    void givenConditionOfSupertype_whenIs_thenConditionChecked() {
+
+        final Condition<Object> notNull = Conditions.of("isNotNull", o -> o != null);
+        final Condition<CharSequence> notEmpty = Conditions.of("isNotEmpty", s -> !s.isEmpty());
+
+        assertTrue(new StringValue("Frodo").is(notNull).is(notEmpty).evaluate().isTrue());
+        assertTrue(new StringValue("").is(notNull).is(notEmpty).evaluate().isFalse());
     }
 
     // ---- null subject ----
@@ -1985,8 +1911,6 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             value -> value.matches("a"),
             value -> value.doesNotMatch("a"),
             value -> value.isCaseInsensitiveEqualTo("a"),
-            value -> value.hasAtLastIndex("a", 0),
-            value -> value.doesNotHaveAtLastIndex("a", 0),
             value -> value.allSatisfy(c -> true),
             value -> value.anySatisfies(c -> true),
             value -> value.noneSatisfies(c -> false)
@@ -1996,9 +1920,9 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
 
             final Evaluation evaluation = check.apply(new StringValue(null)).evaluate().evaluated().get(0);
 
-            assertFalse(evaluation.isTrue(), evaluation.name());
-            assertEquals("(null)", evaluation.rationale().actual(), evaluation.name());
-            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name());
+            assertFalse(evaluation.isTrue(), evaluation.name().text());
+            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());
+            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().text());
         }
     }
 
@@ -2025,7 +1949,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
-            .hint("The following elements do not satisfy condition: [a]")
+            .hint("The first element that does not satisfy condition: a")
             .run();
     }
 
@@ -2038,7 +1962,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .name("anySatisfies")
             .expected("At least one element satisfies condition")
             .actual("At least one element satisfies condition")
-            .hint("The following elements satisfy condition: [C]")
+            .hint("The first element that satisfies condition: C")
             .run();
     }
 
@@ -2068,7 +1992,8 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .actual("At least one element does not satisfy condition")
             .run();
 
-        // One more than the maximum number of displayed elements
-        assertEquals(21, tests.get());
+        // The search stops at the first element that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
     }
 }

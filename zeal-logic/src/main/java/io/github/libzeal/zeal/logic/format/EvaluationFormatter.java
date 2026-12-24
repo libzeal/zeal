@@ -16,6 +16,9 @@ public interface EvaluationFormatter {
      *         The evaluation to format.
      *
      * @return The formatted evaluation.
+     *
+     * @throws NullPointerException
+     *         The supplied evaluation is {@code null}.
      */
     String format(Evaluation evaluation);
 }

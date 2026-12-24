@@ -71,7 +71,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .subject(new int[]{1, 2})
                 .expression(value -> value.hasAtIndex(2, 1))
                 .result(true)
-                .name("hasAtIndex[desired=2, index=1]")
+                .name("hasAtIndex[2, 1]")
                 .expected("2")
                 .actual("2")
                 .run();
@@ -83,14 +83,14 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .subject(new int[]{1, 1, 2})
                 .expression(value -> value.includesExactly(1, 2))
                 .result(true)
-                .name("includesExactly[desired=1, times=2]")
+                .name("includesExactly[1, 2]")
                 .expected("found '1' 2 times")
                 .actual("found '1' 2 times")
                 .run();
     }
 
     @Test
-    void givenSomeElementsFail_whenAllSatisfy_thenFailingElementsInHint() {
+    void givenSomeElementsFail_whenAllSatisfy_thenFirstFailingElementInHint() {
         newTestCase()
                 .subject(new int[]{1, 2, 3})
                 .expression(value -> value.allSatisfy(i -> i > 1))
@@ -98,7 +98,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .name("allSatisfy")
                 .expected("All elements satisfy condition")
                 .actual("At least one element does not satisfy condition")
-                .hint("The following elements do not satisfy condition: [1]")
+                .hint("The first element that does not satisfy condition: 1")
                 .run();
     }
 
@@ -138,7 +138,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .name("sumIs[7]")
                 .expected("sum = 7")
                 .actual("sum = 6")
-                .hint("The sum of the elements should be 7")
+                .hint("The sum of the elements is not 7")
                 .run();
     }
 
@@ -214,7 +214,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .name("minIs[2]")
                 .expected("min = 2")
                 .actual("min = 1")
-                .hint("The minimum element should be 2")
+                .hint("The minimum element is not 2")
                 .run();
     }
 
@@ -267,7 +267,7 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .name("maxIs[2]")
                 .expected("max = 2")
                 .actual("max = 3")
-                .hint("The maximum element should be 2")
+                .hint("The maximum element is not 2")
                 .run();
     }
 

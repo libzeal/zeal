@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 
@@ -11,13 +13,13 @@ import java.time.Duration;
  * @author Justin Albano
  * @since 0.5.0
  */
-public record Contradiction() implements TerminalExpression {
+record Contradiction() implements TerminalExpression {
 
-    static final String NAME = "Contradiction";
+    static final Description NAME = Phrase.of("Contradiction");
     private static final String FALSE = "false";
 
     @Override
-    public String name() {
+    public Description name() {
         return NAME;
     }
 

@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
-import io.github.libzeal.zeal.logic.format.SimpleEvaluationFormatter;
+import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -31,7 +31,7 @@ class AssertionExpressionEvaluatorTest {
     @BeforeEach
     void setUp() {
 
-        final EvaluationFormatter formatter = new SimpleEvaluationFormatter();
+        final EvaluationFormatter formatter = new DetailedTextEvaluationFormatter();
 
         evaluator = new AssertionExpressionEvaluator<>(formatter, TestRuntimeException::new, TestRuntimeException::new);
         distinctExceptionsEvaluator = new AssertionExpressionEvaluator<>(formatter, NullSubjectException::new, FailedException::new);

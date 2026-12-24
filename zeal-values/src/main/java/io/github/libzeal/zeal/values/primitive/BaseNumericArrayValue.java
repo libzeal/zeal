@@ -1,14 +1,16 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -58,16 +60,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     private Condition<A> isAscendingCondition() {
-        return observing(this::firstDescent)
-                .passesIf(Optional::isEmpty)
-                .name("isAscending")
-                .expected("ascending")
-                .actual(context -> context.ifPassedOrElse("ascending", "not ascending"))
-                .hint(context -> context.observed()
-                        .map(pair -> pair.describe("greater"))
-                        .orElse("All elements are in ascending order")
-                )
-                .build();
+        return orderCondition("isAscending", "ascending", "greater", this::firstDescent);
     }
 
     /**
@@ -81,73 +74,69 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     private Condition<A> isDescendingCondition() {
-        return observing(this::firstAscent)
+        return orderCondition("isDescending", "descending", "less", this::firstAscent);
+    }
+
+    private Condition<A> orderCondition(
+            final String method,
+            final String order,
+            final String comparison,
+            final Function<A, Optional<OutOfOrder<T>>> findOutOfOrder
+    ) {
+        return observing(findOutOfOrder)
                 .passesIf(Optional::isEmpty)
-                .name("isDescending")
-                .expected("descending")
-                .actual(context -> context.ifPassedOrElse("descending", "not descending"))
+                .name(Names.of(method))
+                .expected(order)
+                .actual(context -> Statement.of(context.passed() ? order : "not " + order))
                 .hint(context -> context.observed()
-                        .map(pair -> pair.describe("less"))
-                        .orElse("All elements are in descending order")
+                        .map(pair -> pair.describe(comparison))
+                        .orElseGet(() -> Statement.of(""))
                 )
+                .explanation("All elements are in " + order + " order")
                 .build();
     }
 
-    final V minimumIs(final String expected, final Predicate<? super T> matches) {
+    final V minimumIs(final Object expected, final Predicate<? super T> matches) {
         return append(minIsCondition(expected, matches));
     }
 
-    private Condition<A> minIsCondition(final String expected, final Predicate<? super T> matches) {
-        return observing(this::min)
-                .passesIf(min -> min.filter(matches).isPresent())
-                .name("minIs[" + expected + "]")
-                .expected("min = " + expected)
-                .actual(context -> context.observed()
-                        .map(min -> "min = " + stringify(min))
-                        .orElse("empty")
-                )
-                .hint(context -> {
-                    if (context.passed()) {
-                        return "The minimum element is " + expected;
-                    }
-                    else if (context.observed().isPresent()) {
-                        return "The minimum element should be " + expected;
-                    }
-                    else {
-                        return "An empty array has no minimum element";
-                    }
-                })
-                .build();
+    private Condition<A> minIsCondition(final Object expected, final Predicate<? super T> matches) {
+        return extremeCondition("minIs", "min", "minimum", expected, matches, this::min);
     }
 
     private Optional<T> min(final A array) {
         return smallest(array, order);
     }
 
-    final V maximumIs(final String expected, final Predicate<? super T> matches) {
+    final V maximumIs(final Object expected, final Predicate<? super T> matches) {
         return append(maxIsCondition(expected, matches));
     }
 
-    private Condition<A> maxIsCondition(final String expected, final Predicate<? super T> matches) {
-        return observing(this::max)
-                .passesIf(max -> max.filter(matches).isPresent())
-                .name("maxIs[" + expected + "]")
-                .expected("max = " + expected)
+    private Condition<A> maxIsCondition(final Object expected, final Predicate<? super T> matches) {
+        return extremeCondition("maxIs", "max", "maximum", expected, matches, this::max);
+    }
+
+    private Condition<A> extremeCondition(
+            final String method,
+            final String label,
+            final String extreme,
+            final Object expected,
+            final Predicate<? super T> matches,
+            final Function<A, Optional<T>> find
+    ) {
+        return observing(find)
+                .passesIf(found -> found.filter(matches).isPresent())
+                .name(Names.of(method, expected))
+                .expected(Statement.of(label + " = ").value(expected))
                 .actual(context -> context.observed()
-                        .map(max -> "max = " + stringify(max))
-                        .orElse("empty")
+                        .map(found -> Statement.of(label + " = ").value(found))
+                        .orElseGet(() -> Statement.of("empty"))
                 )
-                .hint(context -> {
-                    if (context.passed()) {
-                        return "The maximum element is " + expected;
-                    }
-                    else if (context.observed().isPresent()) {
-                        return "The maximum element should be " + expected;
-                    }
-                    else {
-                        return "An empty array has no maximum element";
-                    }
-                })
+                .hint(context -> context.observed().isPresent() ?
+                        Statement.of("The " + extreme + " element is not ").value(expected) :
+                        Statement.of("An empty array has no " + extreme + " element")
+                )
+                .explanation(Statement.of("The " + extreme + " element is ").value(expected))
                 .build();
     }
 
@@ -215,9 +204,15 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     private record OutOfOrder<T>(int index, T current, T next) {
 
-        String describe(final String comparison) {
-            return "Element " + stringify(current) + " at index " + index + " is " + comparison + " than element " +
-                    stringify(next) + " at index " + (index + 1);
+        Statement describe(final String comparison) {
+            return Statement.of("Element ")
+                    .value(current)
+                    .literal(" at index ")
+                    .value(index)
+                    .literal(" is " + comparison + " than element ")
+                    .value(next)
+                    .literal(" at index ")
+                    .value(index + 1);
         }
     }
 }

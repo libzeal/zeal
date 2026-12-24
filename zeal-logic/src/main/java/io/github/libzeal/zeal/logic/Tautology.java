@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 
@@ -11,13 +13,13 @@ import java.time.Duration;
  * @author Justin Albano
  * @since 0.5.0
  */
-public record Tautology() implements TerminalExpression {
+record Tautology() implements TerminalExpression {
 
-    static final String NAME = "Tautology";
+    static final Description NAME = Phrase.of("Tautology");
     private static final String TRUE = "true";
 
     @Override
-    public String name() {
+    public Description name() {
         return NAME;
     }
 

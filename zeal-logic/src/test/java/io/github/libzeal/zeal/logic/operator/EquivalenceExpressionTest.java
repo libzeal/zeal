@@ -1,0 +1,90 @@
+package io.github.libzeal.zeal.logic.operator;
+
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import org.junit.jupiter.api.Test;
+
+import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class EquivalenceExpressionTest {
+
+    private static final Expression A = Expressions.tautology();
+    private static final Expression B = Expressions.contradiction();
+
+    @Test
+    void givenNullArguments_whenConstruct_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(null, A, B));
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(Names.of("foo"), null, B));
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(Names.of("foo"), A, null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameAndOperandsUsed() {
+
+        final EquivalenceExpression expression = EquivalenceExpression.unnamed(A, B);
+
+        assertEquals("Iff", expression.name().text());
+        assertSame(A, expression.left());
+        assertSame(B, expression.right());
+    }
+
+    @Test
+    void whenNamed_thenNameAndOperandsUsed() {
+
+        final EquivalenceExpression expression = EquivalenceExpression.named("foo", A, B);
+
+        assertEquals("foo", expression.name().text());
+        assertSame(A, expression.left());
+        assertSame(B, expression.right());
+    }
+
+    @Test
+    void givenNullName_whenNamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> EquivalenceExpression.named((String) null, A, B));
+        assertThrows(NullPointerException.class, () -> EquivalenceExpression.named((Description) null, A, B));
+    }
+
+    @Test
+    void whenToString_thenNameAndOperandsIncluded() {
+        assertEquals(
+                "EquivalenceExpression[name=foo, left=" + A + ", right=" + B + "]",
+                new EquivalenceExpression(Names.of("foo"), A, B).toString()
+        );
+    }
+
+    @Test
+    void givenAnyOperands_whenEvaluate_thenTrueOnlyWhenBothAgree() {
+        assertTrue(iff("E", t("a"), t("b")).evaluate().isTrue());
+        assertFalse(iff("E", t("a"), f("b")).evaluate().isTrue());
+        assertFalse(iff("E", f("a"), t("b")).evaluate().isTrue());
+        assertTrue(iff("E", f("a"), f("b")).evaluate().isTrue());
+    }
+
+    @Test
+    void givenOperands_whenEvaluate_thenRationaleUsed() {
+
+        final Evaluation evaluation = iff("E", t("a"), t("b")).evaluate();
+
+        assertEquals(EquivalenceExpression.EXPECTED, evaluation.rationale().expected().text());
+        assertEquals(EquivalenceExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+    }
+
+    @Test
+    void givenAgreement_whenEvaluate_thenCauseIsSelf() {
+        assertCauseIsSelf(iff("E", t("a"), t("b")).evaluate());
+        assertCauseIsSelf(iff("E", f("a"), f("b")).evaluate());
+    }
+
+    @Test
+    void givenDisagreement_whenEvaluate_thenBothAreCause() {
+
+        final Evaluation evaluation = iff("E", t("a"), f("b")).evaluate();
+
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));
+    }
+}

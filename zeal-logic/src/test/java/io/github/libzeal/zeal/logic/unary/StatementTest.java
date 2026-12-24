@@ -1,0 +1,133 @@
+package io.github.libzeal.zeal.logic.unary;
+
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class StatementTest {
+
+    private static final List<Integer> MANY = IntStream.range(0, 100).boxed().toList();
+
+    private static void assertDescribedAs(final Description expected, final Statement statement) {
+        assertEquals(expected, statement.describe(Capture.FULL));
+    }
+
+    @Test
+    void givenNull_whenCreateOrAdd_thenExceptionThrown() {
+
+        final Statement statement = Statement.of("Frodo");
+
+        assertThrows(NullPointerException.class, () -> Statement.of((String) null));
+        assertThrows(NullPointerException.class, () -> Statement.of((Description) null));
+        assertThrows(NullPointerException.class, () -> statement.literal(null));
+        assertThrows(NullPointerException.class, () -> statement.append(null));
+    }
+
+    @Test
+    void givenText_whenDescribe_thenPhrase() {
+        assertDescribedAs(Phrase.of("Frodo"), Statement.of("Frodo"));
+    }
+
+    @Test
+    void givenSingleValue_whenDescribe_thenValueDescribedAlone() {
+        assertDescribedAs(Description.of(List.of("Frodo", "Sam")), Statement.ofValue(List.of("Frodo", "Sam")));
+        assertDescribedAs(Description.of(null), Statement.ofValue(null));
+    }
+
+    @Test
+    void givenSingleDescription_whenDescribe_thenDescriptionUsedAsIs() {
+
+        final Description description = Description.of(MANY);
+
+        assertSame(description, Statement.of(description).describe(Capture.FULL));
+        assertSame(description, Statement.of(description).describe(Capture.SUMMARY));
+    }
+
+    @Test
+    void givenTextAndValues_whenDescribe_thenPartsInOrder() {
+        assertDescribedAs(
+                Phrase.ofValue("Gollum").literal(" is not one of ").value(List.of("Frodo", "Sam")).literal(" or ").value(null),
+                Statement.ofValue("Gollum").literal(" is not one of ").value(List.of("Frodo", "Sam")).literal(" or ").value(null)
+        );
+    }
+
+    @Test
+    void givenPhraseAtStart_whenAddTo_thenPartsOfPhraseAddedIndividually() {
+        assertDescribedAs(
+                Names.of("includes", "Frodo").literal(" once"),
+                Statement.of(Names.of("includes", "Frodo")).literal(" once")
+        );
+    }
+
+    @Test
+    void givenStatements_whenAppend_thenPartsAddedIndividually() {
+        assertDescribedAs(
+                Phrase.of("Found ").value("Frodo").literal(" in ").value("the Shire"),
+                Statement.of("Found ")
+                        .append(Statement.ofValue("Frodo").literal(" in "))
+                        .append(Statement.ofValue("the Shire"))
+        );
+    }
+
+    @Test
+    void givenStatementOfDescription_whenAppend_thenDescriptionUsedAsIs() {
+
+        final Description description = Description.of(MANY);
+        final Statement statement = Statement.of("values = ").append(Statement.of(description));
+
+        assertEquals(Phrase.of("values = ").append(description), statement.describe(Capture.SUMMARY));
+    }
+
+    @Test
+    void givenSharedStart_whenAddTo_thenOriginalUnchanged() {
+
+        final Statement start = Statement.of("Found ");
+        final Statement frodo = start.value("Frodo");
+        final Statement sam = start.value("Sam");
+
+        assertDescribedAs(Phrase.of("Found "), start);
+        assertDescribedAs(Phrase.of("Found ").value("Frodo"), frodo);
+        assertDescribedAs(Phrase.of("Found ").value("Sam"), sam);
+    }
+
+    @Test
+    void givenManyElements_whenDescribe_thenCapturedAsRequested() {
+
+        final Statement statement = Statement.of("values = ").append(Statement.ofValue(MANY));
+
+        assertEquals(Phrase.of("values = ").append(Description.of(MANY)), statement.describe(Capture.FULL));
+        assertEquals(Phrase.of("values = ").append(Description.summaryOf(MANY)), statement.describe(Capture.SUMMARY));
+    }
+
+    @Test
+    void givenValueChanged_whenDescribe_thenDescriptionCreatedBeforeIsUnchanged() {
+
+        final List<String> hobbits = new ArrayList<>(List.of("Frodo"));
+        final Statement statement = Statement.ofValue(hobbits);
+        final Description before = statement.describe(Capture.FULL);
+
+        hobbits.add("Sam");
+
+        assertEquals("[Frodo]", before.text());
+        assertEquals("[Frodo, Sam]", statement.describe(Capture.FULL).text());
+    }
+
+    @Test
+    void givenThousandsOfParts_whenDescribe_thenAllPartsDescribed() {
+
+        Statement statement = Statement.of("");
+
+        for (int i = 0; i < 50_000; i++) {
+            statement = statement.value(i);
+        }
+
+        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).parts().size());
+    }
+}

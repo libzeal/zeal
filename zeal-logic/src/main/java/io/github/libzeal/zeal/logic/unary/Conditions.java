@@ -1,19 +1,22 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.AndExpression;
-import io.github.libzeal.zeal.logic.NorExpression;
-import io.github.libzeal.zeal.logic.OrExpression;
-import io.github.libzeal.zeal.logic.format.ObjectFormatter;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
+import io.github.libzeal.zeal.logic.operator.NorExpression;
+import io.github.libzeal.zeal.logic.operator.OrExpression;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
-import static io.github.libzeal.zeal.logic.format.ObjectFormatter.stringify;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -26,10 +29,13 @@ public final class Conditions {
     private static final String ANY_OF = "anyOf";
     private static final String ALL_OF = "allOf";
     private static final String NONE_OF = "noneOf";
-    private static final String ONE_OF = "oneOf";
-    private static final String NOT_ONE_OF = "notOneOf";
-    private static final String IN = "in";
-    private static final String NOT_IN = "notIn";
+    private static final Description ONE_OF = Names.of("oneOf");
+    private static final Description NOT_ONE_OF = Names.of("notOneOf");
+    private static final Description IN = Names.of("in");
+    private static final Description NOT_IN = Names.of("notIn");
+    private static final String NOT_NULL = "not (null)";
+    private static final String SATISFIES_PREDICATE = "satisfies predicate";
+    private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
     private Conditions() {
     }
@@ -50,11 +56,33 @@ public final class Conditions {
      *         Any of the supplied arguments are {@code null}.
      */
     public static <T> Condition<T> of(final String name, final Predicate<? super T> predicate) {
+        return of(Phrase.of(name), predicate);
+    }
+
+    /**
+     * Creates a new condition with the supplied name and predicate.
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param predicate
+     *         The predicate used to evaluate the subject of the condition.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A new condition.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied arguments are {@code null}.
+     */
+    public static <T> Condition<T> of(final Description name, final Predicate<? super T> predicate) {
         return ConditionBuilder.<T>of(predicate)
                 .nullable()
                 .name(name)
-                .expected("satisfied")
-                .actual(context -> context.ifPassedOrElse("satisfied", "unsatisfied"))
+                .expected(SATISFIES_PREDICATE)
+                .negatedExpected(DOES_NOT_SATISFY_PREDICATE)
                 .build();
     }
 
@@ -89,29 +117,27 @@ public final class Conditions {
      * matches the supplied desired value.
      */
     public static <T> Condition<T> exactly(final @Nullable Object desired) {
+
         return ConditionBuilder.of((T o) -> o == desired)
                 .nullable()
                 .name(exactlyName(desired))
-                .expected(stringify(desired))
-                .hint(context -> context.ifPassedOrElse(exactlyPassedHint(desired), exactlyHint(desired)))
-                .negatedHint(exactlyNegatedHint(desired))
+                .expectedValue(desired)
+                .negatedExpectedFrom(Conditions::anyInstanceExcept)
+                .hint(exactlyHint(desired))
+                .explanation(exactlyExplanation(desired))
                 .build();
     }
 
-    static <T> String exactlyName(final @Nullable T desired) {
-        return "isExactly[" + stringify(desired) + "]";
+    static <T> Phrase exactlyName(final @Nullable T desired) {
+        return Names.of("isExactly", desired);
     }
 
-    static <T> String exactlyHint(final @Nullable T desired) {
-        return "Actual should be identical to " + stringify(desired) + " (using ==)";
+    static Statement exactlyHint(final @Nullable Object desired) {
+        return Statement.of("Subject is not identical to ").value(desired).literal(" (using ==)");
     }
 
-    static <T> String exactlyPassedHint(final @Nullable T desired) {
-        return "Actual is identical to " + stringify(desired) + " (using ==)";
-    }
-
-    static <T> String exactlyNegatedHint(final @Nullable T desired) {
-        return "Actual should not be identical to " + stringify(desired) + " (using ==)";
+    static Statement exactlyExplanation(final @Nullable Object desired) {
+        return Statement.of("Subject is identical to ").value(desired).literal(" (using ==)");
     }
 
     /**
@@ -127,29 +153,175 @@ public final class Conditions {
      * supplied desired value.
      */
     public static <T> Condition<T> equalTo(final @Nullable Object desired) {
+
         return ConditionBuilder.of((T o) -> Objects.deepEquals(o, desired))
                 .nullable()
                 .name(equalToName(desired))
-                .expected(stringify(desired))
-                .hint(context -> context.ifPassedOrElse(equalToPassedHint(desired), equalToHint(desired)))
-                .negatedHint(equalToNegatedHint(desired))
+                .expectedValue(desired)
+                .negatedExpectedFrom(Conditions::anythingExcept)
+                .hint(equalToHint(desired))
+                .explanation(equalToExplanation(desired))
                 .build();
     }
 
-    static <T> String equalToName(final @Nullable T desired) {
-        return "isEqualTo[" + stringify(desired) + "]";
+    static <T> Phrase equalToName(final @Nullable T desired) {
+        return Names.of("isEqualTo", desired);
+    }
+
+    static Phrase anythingExcept(final Description desired) {
+        return isNull(desired) ? Phrase.of(NOT_NULL) : Phrase.of("anything except ").append(desired);
+    }
+
+    static Phrase anyInstanceExcept(final Description desired) {
+        return isNull(desired) ? Phrase.of(NOT_NULL) : Phrase.of("any instance except ").append(desired);
+    }
+
+    /**
+     * Checks if the supplied description describes {@code null}.
+     *
+     * @param desired
+     *         The description of the desired value.
+     *
+     * @return True if the described value is {@code null}; false otherwise.
+     */
+    private static boolean isNull(final Description desired) {
+        return desired instanceof Description.Null;
     }
 
     static <T> String equalToHint(final @Nullable T desired) {
-        return "Actual should be equal to " + stringify(desired) + " (using subject.equals(" + stringify(desired) + "))";
+        return "Subject is not equal to expected (using equals)";
     }
 
-    static <T> String equalToPassedHint(final @Nullable T desired) {
-        return "Actual is equal to " + stringify(desired) + " (using subject.equals(" + stringify(desired) + "))";
+    static <T> String equalToExplanation(final @Nullable T desired) {
+        return "Subject is equal to expected (using equals)";
     }
 
-    static <T> String equalToNegatedHint(final @Nullable T desired) {
-        return "Actual should not be equal to " + stringify(desired) + " (using subject.equals(" + stringify(desired) + "))";
+    /**
+     * Creates a condition that always fails, such as a condition that cannot be
+     * checked because one of its arguments is invalid. Negating the condition
+     * (see {@link Condition#negated(String)}) creates a condition that always
+     * passes, so if an invalid argument should also fail the negation, check
+     * the argument before negating:
+     * <pre>{@code
+     * static Condition<Hobbit> isNotFriendOf(final @Nullable Hobbit other) {
+     *     return other == null ?
+     *             Conditions.fail("isNotFriendOf", "Cannot check a (null) hobbit") :
+     *             isFriendOf(other).negated("isNotFriendOf");
+     * }
+     * }</pre>
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always fails, such as
+     *         {@code Cannot compare to a (null) type}, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always fails.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> fail(final String name, final String reason) {
+        return fail(Phrase.of(name), reason);
+    }
+
+    /**
+     * Creates a condition that always fails, such as a condition that cannot be
+     * checked because one of its arguments is invalid. Negating the condition
+     * (see {@link Condition#negated(String)}) creates a condition that always
+     * passes, so if an invalid argument should also fail the negation, check
+     * the argument before negating:
+     * <pre>{@code
+     * static Condition<Hobbit> isNotFriendOf(final @Nullable Hobbit other) {
+     *     return other == null ?
+     *             Conditions.fail("isNotFriendOf", "Cannot check a (null) hobbit") :
+     *             isFriendOf(other).negated("isNotFriendOf");
+     * }
+     * }</pre>
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always fails, such as
+     *         {@code Cannot compare to a (null) type}, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always fails.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> fail(final Description name, final String reason) {
+        return fixed(name, false, reason);
+    }
+
+    /**
+     * Creates a condition that always passes, such as a condition that has
+     * nothing to check (for example, finding an empty set of elements).
+     * Negating the condition (see {@link Condition#negated(String)}) creates a
+     * condition that always fails, so if the negation should also pass, check
+     * for this case before negating (see {@link #fail(String, String)} for an
+     * example).
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always passes, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always passes.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> pass(final String name, final String reason) {
+        return pass(Phrase.of(name), reason);
+    }
+
+    /**
+     * Creates a condition that always passes, such as a condition that has
+     * nothing to check (for example, finding an empty set of elements).
+     * Negating the condition (see {@link Condition#negated(String)}) creates a
+     * condition that always fails, so if the negation should also pass, check
+     * for this case before negating (see {@link #fail(String, String)} for an
+     * example).
+     * <p>
+     * The name is a description, such as a {@link Phrase} created by
+     * {@link Names}, whose values are laid out by the formatter.
+     *
+     * @param name
+     *         The name of the condition.
+     * @param reason
+     *         The reason the condition always passes, which is used as the
+     *         hint.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return A condition that always passes.
+     *
+     * @throws NullPointerException
+     *         The supplied name or reason is {@code null}.
+     */
+    public static <T> Condition<T> pass(final Description name, final String reason) {
+        return fixed(name, true, reason);
+    }
+
+    private static <T> Condition<T> fixed(final Description name, final boolean result, final String reason) {
+
+        requireNonNull(name);
+        requireNonNull(reason);
+
+        return subject -> new FixedUnaryExpression<>(name, subject, result, reason);
     }
 
     /**
@@ -402,36 +574,35 @@ public final class Conditions {
         return equalToNoneOf(NOT_IN, values);
     }
 
-    private static <T> Condition<T> equalToAnyOf(final String name, final List<? extends @Nullable T> values) {
+    private static <T> Condition<T> equalToAnyOf(final Description name, final List<? extends @Nullable T> values) {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
                 OrExpression.named(name, equalToAll(values, subject)),
-                oneOfHint(subject, values),
-                notOneOfHint(subject, values)
+                oneOfHints(subject, values)
         );
     }
 
-    private static <T> Condition<T> equalToNoneOf(final String name, final List<? extends @Nullable T> values) {
+    private static <T> Condition<T> equalToNoneOf(final Description name, final List<? extends @Nullable T> values) {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
                 NorExpression.named(name, equalToAll(values, subject)),
-                notOneOfHint(subject, values),
-                oneOfHint(subject, values)
+                Conditions.<T>oneOfHints(subject, values).negated()
         );
     }
 
-    static String oneOfHint(final @Nullable Object subject, final List<?> values) {
-        return stringify(subject) + " should be one of " + stringifyAll(values);
-    }
+    static <T> Hints<T, CompoundEvaluation> oneOfHints(final @Nullable Object subject, final List<?> values) {
 
-    static String notOneOfHint(final @Nullable Object subject, final List<?> values) {
-        return stringify(subject) + " should not be one of " + stringifyAll(values);
-    }
+        final Message<T, CompoundEvaluation> isOneOf =
+                context -> Statement.ofValue(subject).literal(" is one of ").value(values);
+        final Message<T, CompoundEvaluation> isNotOneOf =
+                context -> Statement.ofValue(subject).literal(" is not one of ").value(values);
 
-    private static String stringifyAll(final List<?> values) {
-        return values.stream()
-                .map(ObjectFormatter::stringify)
-                .collect(Collectors.joining(", ", "[", "]"));
+        return new Hints<>(
+                isNotOneOf,
+                isOneOf,
+                isOneOf,
+                isNotOneOf
+        );
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

@@ -1,0 +1,132 @@
+package io.github.libzeal.zeal.logic.operator;
+
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.test.TestExpressions;
+import org.junit.jupiter.api.Test;
+
+import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+class IfThenElseExpressionTest {
+
+    private static final Expression C = Expressions.tautology();
+    private static final Expression T = Expressions.contradiction();
+    private static final Expression E = Expressions.tautology();
+
+    @Test
+    void givenNullArguments_whenConstruct_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(null, C, T, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), null, T, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), C, null, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), C, T, null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameAndOperandsUsed() {
+
+        final IfThenElseExpression expression = IfThenElseExpression.unnamed(C, T, E);
+
+        assertEquals("If-Then-Else", expression.name().text());
+        assertSame(C, expression.condition());
+        assertSame(T, expression.then());
+        assertSame(E, expression.otherwise());
+    }
+
+    @Test
+    void whenNamed_thenNameAndOperandsUsed() {
+
+        final IfThenElseExpression expression = IfThenElseExpression.named("foo", C, T, E);
+
+        assertEquals("foo", expression.name().text());
+        assertSame(C, expression.condition());
+        assertSame(T, expression.then());
+        assertSame(E, expression.otherwise());
+    }
+
+    @Test
+    void givenNullName_whenNamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> IfThenElseExpression.named((String) null, C, T, E));
+        assertThrows(NullPointerException.class, () -> IfThenElseExpression.named((Description) null, C, T, E));
+    }
+
+    @Test
+    void whenToString_thenNameAndOperandsIncluded() {
+        assertEquals(
+                "IfThenElseExpression[name=foo, condition=" + C + ", then=" + T + ", otherwise=" + E + "]",
+                new IfThenElseExpression(Names.of("foo"), C, T, E).toString()
+        );
+    }
+
+    @Test
+    void givenAnyOperands_whenEvaluate_thenResultIsChosenBranch() {
+        for (int combination = 0; combination < 8; combination++) {
+
+            final boolean condition = (combination & 1) != 0;
+            final boolean then = (combination & 2) != 0;
+            final boolean otherwise = (combination & 4) != 0;
+
+            final Evaluation evaluation = ifThenElse(
+                    "ITE",
+                    condition ? t("c") : f("c"),
+                    then ? t("t") : f("t"),
+                    otherwise ? t("e") : f("e")
+            ).evaluate();
+
+            assertEquals(condition ? then : otherwise, evaluation.isTrue(), "Combination " + combination);
+        }
+    }
+
+    @Test
+    void givenPassedCondition_whenEvaluate_thenElseSkippedAndConditionAndThenAreCause() {
+
+        final Evaluation evaluation = ifThenElse("ITE", t("c"), f("t"), t("e")).evaluate();
+        final Skipped otherwise = skipped(evaluation, 2);
+
+        assertFalse(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));
+        assertCause(otherwise, child(evaluation, 0));
+        assertEquals("condition passed, then failed", evaluation.rationale().actual().text());
+    }
+
+    @Test
+    void givenFailedCondition_whenEvaluate_thenThenSkippedAndConditionAndElseAreCause() {
+
+        final Evaluation evaluation = ifThenElse("ITE", f("c"), f("t"), t("e")).evaluate();
+        final Skipped then = skipped(evaluation, 1);
+
+        assertTrue(evaluation.isTrue());
+        assertCause(evaluation, child(evaluation, 0), child(evaluation, 2));
+        assertCause(then, child(evaluation, 0));
+        assertEquals("condition failed, else passed", evaluation.rationale().actual().text());
+    }
+
+    @Test
+    void givenOperands_whenEvaluate_thenRationaleUsed() {
+
+        final Evaluation evaluation = ifThenElse("ITE", t("c"), t("t"), t("e")).evaluate();
+
+        assertEquals(IfThenElseExpression.EXPECTED, evaluation.rationale().expected().text());
+        assertEquals(IfThenElseExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+    }
+
+    @Test
+    void givenCondition_whenEvaluate_thenOnlyChosenBranchEvaluated() {
+
+        final Expression thenWhenFalse = TestExpressions.expression(true);
+        final Expression otherwiseWhenTrue = TestExpressions.expression(true);
+
+        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse, t("e")).evaluate();
+        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue).evaluate();
+
+        verify(thenWhenFalse, never()).evaluate();
+        verify(otherwiseWhenTrue, never()).evaluate();
+    }
+}

@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+
 import java.time.Duration;
 
 import static java.util.Objects.requireNonNull;
@@ -21,7 +23,7 @@ import static java.util.Objects.requireNonNull;
  */
 public record TerminalEvaluation(
         boolean isTrue,
-        String name,
+        Description name,
         Rationale rationale,
         Duration duration
 ) implements Evaluation {
@@ -51,5 +53,15 @@ public record TerminalEvaluation(
     @Override
     public Cause cause() {
         return new Cause(this, DirectCause.self());
+    }
+
+    @Override
+    public int depth() {
+        return 0;
+    }
+
+    @Override
+    public int size() {
+        return 1;
     }
 }

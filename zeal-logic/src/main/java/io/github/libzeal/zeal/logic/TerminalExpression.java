@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
+import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 
 /**
  * An expression that directly evaluates to a result (its result does not depend
@@ -9,8 +10,14 @@ import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
  * @author Justin Albano
  * @since 0.5.0
  */
-public non-sealed interface TerminalExpression extends Expression {
+public sealed interface TerminalExpression extends Expression
+        permits BooleanExpression, Contradiction, Tautology, TerminalUnaryExpression {
 
     @Override
     TerminalEvaluation evaluate();
+
+    @Override
+    default int depth() {
+        return 0;
+    }
 }

@@ -1,6 +1,11 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.describe.Description;
+
+import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -21,7 +26,7 @@ public sealed interface SkippableEvaluation {
      *
      * @return The name of the evaluation.
      */
-    String name();
+    Description name();
 
     /**
      * A skippable evaluation that was evaluated.
@@ -45,26 +50,75 @@ public sealed interface SkippableEvaluation {
         }
 
         @Override
-        public String name() {
+        public Description name() {
             return evaluation.name();
         }
     }
 
     /**
      * A skipped evaluation.
+     */
+    sealed interface Skipped extends SkippableEvaluation {
+
+        /**
+         * Creates the skipped evaluation that corresponds to the supplied
+         * expression.
+         *
+         * @param expression
+         *         The expression whose evaluation was skipped.
+         * @param directCause
+         *         The direct cause that led to the evaluation being skipped.
+         *
+         * @return A {@link SkippedTerminal} if the expression is terminal, or a
+         * {@link SkippedCompound} if it is compound.
+         *
+         * @throws NullPointerException
+         *         Any of the supplied arguments are {@code null}.
+         */
+        static Skipped of(final Expression expression, final SkipCause directCause) {
+            return switch (expression) {
+                case final TerminalExpression terminal ->
+                        new SkippedTerminal(terminal, directCause);
+                case final CompoundExpression compound ->
+                        new SkippedCompound(compound, directCause);
+            };
+        }
+
+        /**
+         * Obtains the expression whose evaluation was skipped.
+         *
+         * @return The skipped expression.
+         */
+        Expression expression();
+
+        /**
+         * Obtains the direct cause that led to the evaluation being skipped.
+         *
+         * @return The direct cause.
+         */
+        SkipCause directCause();
+
+        @Override
+        default Description name() {
+            return expression().name();
+        }
+    }
+
+    /**
+     * A skipped terminal expression.
      *
      * @param expression
      *         The expression whose evaluation was skipped.
      * @param directCause
      *         The direct cause that led to the evaluation being skipped.
      */
-    record Skipped(
-            Expression expression,
-            DirectCause.Delegated directCause
-    ) implements SkippableEvaluation {
+    record SkippedTerminal(
+            TerminalExpression expression,
+            SkipCause directCause
+    ) implements Skipped {
 
         /**
-         * Creates a skipped evaluation.
+         * Creates a skipped terminal expression.
          *
          * @param expression
          *         The expression whose evaluation was skipped.
@@ -74,14 +128,56 @@ public sealed interface SkippableEvaluation {
          * @throws NullPointerException
          *         Any of the supplied arguments are {@code null}.
          */
-        public Skipped {
+        public SkippedTerminal {
+            requireNonNull(expression);
+            requireNonNull(directCause);
+        }
+    }
+
+    /**
+     * A skipped compound expression.
+     *
+     * @param expression
+     *         The expression whose evaluation was skipped.
+     * @param directCause
+     *         The direct cause that led to the evaluation being skipped.
+     */
+    record SkippedCompound(
+            CompoundExpression expression,
+            SkipCause directCause
+    ) implements Skipped {
+
+        /**
+         * Creates a skipped compound expression.
+         *
+         * @param expression
+         *         The expression whose evaluation was skipped.
+         * @param directCause
+         *         The direct cause that led to the evaluation being skipped.
+         *
+         * @throws NullPointerException
+         *         Any of the supplied arguments are {@code null}.
+         */
+        public SkippedCompound {
             requireNonNull(expression);
             requireNonNull(directCause);
         }
 
-        @Override
-        public String name() {
-            return expression.name();
+        /**
+         * Obtains the children of the skipped expression. Each child was
+         * skipped because this expression was skipped (see
+         * {@link SkipCause.Inherited}).
+         *
+         * @return The skipped children, in order.
+         */
+        public List<Skipped> children() {
+
+            final SkipCause inherited = new SkipCause.Inherited(this);
+
+            return expression.children()
+                    .stream()
+                    .map(child -> Skipped.of(child, inherited))
+                    .toList();
         }
     }
 }

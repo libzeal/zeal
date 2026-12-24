@@ -1,0 +1,116 @@
+package io.github.libzeal.zeal.logic.format.text;
+
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.evaluation.*;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.format.text.layout.Divider;
+import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Table;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
+
+import org.jspecify.annotations.Nullable;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
+
+final class FormatFixtures {
+
+    private FormatFixtures() {
+    }
+
+    static Evaluation parent(final Duration elapsedTime, final DirectCause cause, final Evaluation... children) {
+        return parentOf(
+                elapsedTime, cause, Arrays.stream(children)
+                        .map(Evaluated::new)
+                        .toArray(SkippableEvaluation[]::new)
+        );
+    }
+
+    static Evaluation parentOf(
+            final Duration elapsedTime, final DirectCause cause,
+            final SkippableEvaluation... children
+    ) {
+
+        final Rationale rationale = rationale("someExpectedParent", "someActualParent", "someHintParent");
+        final List<Expression> expressions = Arrays.stream(children)
+                .map(child -> t(child.name().text()))
+                .toList();
+
+        return CompoundEvaluation.of(
+                AndExpression.named(Names.of("parent"), expressions), false, rationale, elapsedTime,
+                cause, List.of(children)
+        );
+    }
+
+    static Evaluation failingParentWithRootCauses(final int count) {
+
+        final Rationale rationale = new SimpleRationale("expected", "actual");
+        final List<Evaluation> children = IntStream.rangeClosed(1, count)
+                .mapToObj(i -> (Evaluation) new TerminalEvaluation(false, Names.of("e" + i), rationale, Duration.ZERO))
+                .toList();
+
+        return parent(Duration.ZERO, DirectCause.of(children), children.toArray(Evaluation[]::new));
+    }
+
+    // A trace through evaluations with the supplied names, from the first name
+    // down to a failing root cause with the last name and the supplied values.
+    // Each evaluation has a single child, so the names are never numbered, and
+    // each fails, so the trace is not negated
+    static Cause.Trace traceOf(
+            final String expected,
+            final String actual,
+            final @Nullable String hint,
+            final String... names
+    ) {
+
+        final Rationale rootCauseRationale = rationale(expected, actual, hint);
+        final Rationale parentRationale = new SimpleRationale("someExpectedParent", "someActualParent");
+        Evaluation evaluation = new TerminalEvaluation(false, Names.of(names[names.length - 1]), rootCauseRationale, Duration.ZERO);
+
+        for (int i = names.length - 2; i >= 0; i--) {
+            evaluation = CompoundEvaluation.of(
+                    AndExpression.named(Names.of(names[i]), List.of(t(evaluation.name().text()))),
+                    false, parentRationale, Duration.ZERO,
+                    DirectCause.of(evaluation), List.of(new Evaluated(evaluation))
+            );
+        }
+
+        return evaluation.cause().traces().getFirst();
+    }
+
+    // Displays the parts of a diff as suggested by DiffFormatter#format
+    static Lines renderDiff(final List<DiffPart> parts) {
+
+        final Table table = Table.dividedBy(Divider.onlyFirstLine(" : "));
+        final Set<String> labeled = new HashSet<>();
+
+        for (final DiffPart part : parts) {
+
+            final String label = switch (part) {
+                case DiffPart.Expected ignored -> "Expected";
+                case DiffPart.Actual ignored -> "Actual";
+                case DiffPart.Combined ignored -> "Difference";
+                case DiffPart.Changes ignored -> "Changes";
+            };
+
+            table.row(labeled.add(label) ?
+                    Table.Row.of(label, part.content()) :
+                    Table.Row.unlabeled(part.content()));
+        }
+
+        return table.render(200);
+    }
+
+    // Removes the elapsed times, which vary between runs
+    static String withoutDurations(final String text) {
+        return text.replaceAll(" \\(\\d[^)]*\\)", "");
+    }
+}

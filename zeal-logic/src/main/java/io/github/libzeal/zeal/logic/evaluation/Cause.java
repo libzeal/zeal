@@ -1,11 +1,15 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Self;
+import io.github.libzeal.zeal.logic.util.LazyConstant;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
 
@@ -14,13 +18,15 @@ import static java.util.Objects.requireNonNull;
  * caused the evaluation result. This information includes the direct cause of
  * the evaluation, the root causes, and the traces that show the chain of
  * evaluations that led to the result of the evaluation.
- *
- * @param evaluation
- *         The evaluation associated with this cause.
- * @param direct
- *         The direct cause of the evaluation.
+ * <p>
+ * The traces are found the first time they are requested and then kept, since
+ * most evaluations are never traced.
  */
-public record Cause(Evaluation evaluation, DirectCause direct) {
+public final class Cause {
+
+    private final Evaluation evaluation;
+    private final DirectCause direct;
+    private final LazyConstant<List<Trace>> traces = LazyConstant.of(this::findTraces);
 
     /**
      * Creates a new cause.
@@ -33,9 +39,27 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
      * @throws NullPointerException
      *         The supplied evaluation or direct cause are {@code null}.
      */
-    public Cause {
-        requireNonNull(evaluation);
-        requireNonNull(direct);
+    public Cause(final Evaluation evaluation, final DirectCause direct) {
+        this.evaluation = requireNonNull(evaluation);
+        this.direct = requireNonNull(direct);
+    }
+
+    /**
+     * Obtains the evaluation associated with this cause.
+     *
+     * @return The evaluation associated with this cause.
+     */
+    public Evaluation evaluation() {
+        return evaluation;
+    }
+
+    /**
+     * Obtains the direct cause of the evaluation.
+     *
+     * @return The direct cause of the evaluation.
+     */
+    public DirectCause direct() {
+        return direct;
     }
 
     /**
@@ -57,15 +81,42 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
      * @return The traces associated with the cause.
      */
     public List<Trace> traces() {
-        return switch (direct) {
-            case DirectCause.Self() -> List.of(Trace.of(evaluation));
-            case final DirectCause.Delegated delegated ->
-                    delegated.evaluations()
-                            .stream()
-                            .flatMap(delegate -> delegate.cause().traces().stream())
-                            .map(trace -> trace.prepend(evaluation))
-                            .toList();
-        };
+        return traces.get();
+    }
+
+    private List<Trace> findTraces() {
+
+        final List<Trace> found = new ArrayList<>();
+
+        addTraces(found, new ArrayList<>(), evaluation, direct);
+
+        return List.copyOf(found);
+    }
+
+    /**
+     * Follows the causes of the supplied evaluation, adding a trace for each
+     * root cause that is reached. The path from the original evaluation is
+     * shared by the whole search, so that only complete traces are copied.
+     */
+    private static void addTraces(
+            final List<Trace> found,
+            final List<Evaluation> path,
+            final Evaluation evaluation,
+            final DirectCause direct
+    ) {
+
+        path.add(evaluation);
+
+        switch (direct) {
+            case Self() -> found.add(new Trace(path));
+            case Delegated(final List<Evaluation> delegates) -> {
+                for (final Evaluation delegate : delegates) {
+                    addTraces(found, path, delegate, delegate.cause().direct());
+                }
+            }
+        }
+
+        path.removeLast();
     }
 
     /**
@@ -82,14 +133,24 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
      * @return The evaluations that represent the root causes of the evaluation.
      */
     public List<Evaluation> rootCauses() {
-        return switch (direct) {
-            case DirectCause.Self() -> List.of(evaluation);
-            case final DirectCause.Delegated delegated ->
-                    delegated.evaluations()
-                            .stream()
-                            .flatMap(delegate -> delegate.cause().rootCauses().stream())
-                            .toList();
-        };
+        return traces().stream().map(Trace::rootCause).toList();
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        return this == o || (o instanceof final Cause other
+                && evaluation.equals(other.evaluation)
+                && direct.equals(other.direct));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(evaluation, direct);
+    }
+
+    @Override
+    public String toString() {
+        return "Cause[evaluation=" + evaluation + ", direct=" + direct + "]";
     }
 
     /**
@@ -137,43 +198,6 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
         }
 
         /**
-         * Creates a trace of a single evaluation. Common when constructing
-         * traces of root causes.
-         *
-         * @param rootCause
-         *         The single evaluation in the trace.
-         *
-         * @return A trace consisting of the single supplied evaluation.
-         *
-         * @throws NullPointerException
-         *         The supplied evaluation is {@code null}.
-         */
-        static Trace of(final Evaluation rootCause) {
-            return new Trace(List.of(rootCause));
-        }
-
-        /**
-         * Creates a new trace with the supplied evaluation prepended to the
-         * beginning of this trace. For example, if the current trace is B -> C
-         * and A is prepended, a new trace of A -> B -> C will be returned.
-         *
-         * @param evaluation
-         *         The evaluation to prepend.
-         *
-         * @return A new trace with the supplied evaluation prepended.
-         *
-         * @throws NullPointerException
-         *         The supplied evaluation is {@code null}.
-         */
-        Trace prepend(final Evaluation evaluation) {
-
-            final Stream<Evaluation> stream = Stream.concat(Stream.of(evaluation), this.evaluations.stream());
-            final List<Evaluation> evaluations = stream.toList();
-
-            return new Trace(evaluations);
-        }
-
-        /**
          * Obtains the evaluation that is the origin of this trace (the first
          * evaluation in the trace).
          *
@@ -206,10 +230,57 @@ public record Cause(Evaluation evaluation, DirectCause direct) {
             return rootCause().isTrue() != evaluation().isTrue();
         }
 
+        /**
+         * Obtains the expected value that explains the result of this trace.
+         * This is the expected value of the root cause, or its negated expected
+         * value if this trace is negated. For example, if
+         * {@code NOT(isEqualTo[5])} fails because the value is {@code 5}, the
+         * expected value is {@code not[5]} rather than {@code 5}.
+         *
+         * @return The expected value that explains the result of this trace.
+         *
+         * @see #isNegated()
+         * @see Rationale#negatedExpected()
+         */
+        public Description expected() {
+
+            final Rationale rationale = rootCause().rationale();
+
+            return isNegated() ? rationale.negatedExpected() : rationale.expected();
+        }
+
+        /**
+         * Obtains the actual value of the root cause, which is the same whether
+         * this trace is negated or not.
+         *
+         * @return The actual value of the root cause.
+         */
+        public Description actual() {
+            return rootCause().rationale().actual();
+        }
+
+        /**
+         * Obtains the hint that explains the result of this trace. This is the
+         * hint of the root cause, or its negated hint if this trace is
+         * negated.
+         *
+         * @return An {@link Optional} populated with the hint if it exists; an
+         * empty {@link Optional} otherwise.
+         *
+         * @see #isNegated()
+         * @see Rationale#negatedHint()
+         */
+        public Optional<Description> hint() {
+
+            final Rationale rationale = rootCause().rationale();
+
+            return isNegated() ? rationale.negatedHint() : rationale.hint();
+        }
+
         @Override
         public String toString() {
             return evaluations.stream()
-                    .map(Evaluation::name)
+                    .map(evaluation -> evaluation.name().text())
                     .collect(Collectors.joining(" -> "));
         }
     }

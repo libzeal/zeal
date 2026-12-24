@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static io.github.libzeal.zeal.assertion.Assertions.require;
-import static io.github.libzeal.zeal.logic.Expressions.and;
+import static io.github.libzeal.zeal.logic.operator.Operators.and;
 import static io.github.libzeal.zeal.values.Values.value;
 
 public class PreconditionExamples {

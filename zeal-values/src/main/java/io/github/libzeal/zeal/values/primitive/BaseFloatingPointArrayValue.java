@@ -1,5 +1,8 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Statement;
+
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -65,18 +68,22 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
             throw new IllegalArgumentException("Tolerance must be zero or greater, but was " + tolerance);
         }
 
-        final String expectedDisplay = "sum within " + tolerance + " of " + expected;
+        final Statement expectedDisplay = Statement.of("sum within ").value(tolerance).literal(" of ").value(expected);
 
         return append(
                 observing(this::sum)
                         .passesIf(sum -> Math.abs(sum - expected) <= tolerance)
-                        .name("sumIs[expected=" + expected + ", tolerance=" + tolerance + "]")
+                        .name(Names.of("sumIs", expected, tolerance))
                         .expected(expectedDisplay)
-                        .actual(context -> "sum = " + context.observed())
-                        .hint(context -> context.passed() ?
-                                "The sum of the elements is within " + tolerance + " of " + expected :
-                                "The sum of the elements differs from " + expected + " by more than " + tolerance
-                        )
+                        .actual(context -> Statement.of("sum = ").value(context.observed()))
+                        .hint(Statement.of("The sum of the elements differs from ")
+                                .value(expected)
+                                .literal(" by more than ")
+                                .value(tolerance))
+                        .explanation(Statement.of("The sum of the elements is within ")
+                                .value(tolerance)
+                                .literal(" of ")
+                                .value(expected))
                         .build()
         );
     }

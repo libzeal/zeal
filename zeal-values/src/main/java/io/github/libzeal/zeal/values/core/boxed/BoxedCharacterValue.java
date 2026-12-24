@@ -1,6 +1,10 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.sdk.BaseValue;
+
+import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,11 +15,17 @@ import org.jspecify.annotations.Nullable;
 public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharacterValue> {
 
     private static final String IS_LOWER_CASE = "isLowerCase";
+    private static final String LOWER_CASE_DESCRIPTION = "lower case";
     private static final String IS_UPPER_CASE = "isUpperCase";
+    private static final String UPPER_CASE_DESCRIPTION = "upper case";
     private static final String IS_LETTER = "isLetter";
+    private static final String LETTER_DESCRIPTION = "a letter";
     private static final String IS_DIGIT = "isDigit";
+    private static final String DIGIT_DESCRIPTION = "a digit";
     private static final String IS_LETTER_OR_DIGIT = "isLetterOrDigit";
+    private static final String LETTER_OR_DIGIT_DESCRIPTION = "a letter or digit";
     private static final String IS_WHITESPACE = "isWhitespace";
+    private static final String WHITESPACE_DESCRIPTION = "whitespace";
 
     /**
      * Creates a new Character value.
@@ -35,12 +45,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isLowerCase(char)
      */
     public BoxedCharacterValue isLowerCase() {
-        return append(
-                expression(Character::isLowerCase)
-                        .name(IS_LOWER_CASE)
-                        .expected(IS_LOWER_CASE)
-                        .build()
-        );
+        return append(characterCondition(IS_LOWER_CASE, LOWER_CASE_DESCRIPTION, Character::isLowerCase));
     }
 
     /**
@@ -51,12 +56,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isUpperCase(char)
      */
     public BoxedCharacterValue isUpperCase() {
-        return append(
-                expression(Character::isUpperCase)
-                        .name(IS_UPPER_CASE)
-                        .expected(IS_UPPER_CASE)
-                        .build()
-        );
+        return append(characterCondition(IS_UPPER_CASE, UPPER_CASE_DESCRIPTION, Character::isUpperCase));
     }
 
     /**
@@ -67,12 +67,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isLetter(char)
      */
     public BoxedCharacterValue isLetter() {
-        return append(
-                expression(Character::isLetter)
-                        .name(IS_LETTER)
-                        .expected(IS_LETTER)
-                        .build()
-        );
+        return append(characterCondition(IS_LETTER, LETTER_DESCRIPTION, Character::isLetter));
     }
 
     /**
@@ -83,12 +78,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isLetter(char)
      */
     public BoxedCharacterValue isNotLetter() {
-        return append(
-                expression(s -> !Character.isLetter(s))
-                        .name("isNotLetter")
-                        .expected("not[" + IS_LETTER + "]")
-                        .build()
-        );
+        return append(characterCondition(IS_LETTER, LETTER_DESCRIPTION, Character::isLetter).negated(Names.of("isNotLetter")));
     }
 
     /**
@@ -99,12 +89,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isDigit(char)
      */
     public BoxedCharacterValue isDigit() {
-        return append(
-                expression(Character::isDigit)
-                        .name(IS_DIGIT)
-                        .expected(IS_DIGIT)
-                        .build()
-        );
+        return append(characterCondition(IS_DIGIT, DIGIT_DESCRIPTION, Character::isDigit));
     }
 
     /**
@@ -115,12 +100,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isDigit(char)
      */
     public BoxedCharacterValue isNotDigit() {
-        return append(
-                expression(s -> !Character.isDigit(s))
-                        .name("isNotDigit")
-                        .expected("not[" + IS_DIGIT + "]")
-                        .build()
-        );
+        return append(characterCondition(IS_DIGIT, DIGIT_DESCRIPTION, Character::isDigit).negated(Names.of("isNotDigit")));
     }
 
     /**
@@ -131,12 +111,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isLetterOrDigit(char)
      */
     public BoxedCharacterValue isLetterOrDigit() {
-        return append(
-                expression(Character::isLetterOrDigit)
-                        .name(IS_LETTER_OR_DIGIT)
-                        .expected(IS_LETTER_OR_DIGIT)
-                        .build()
-        );
+        return append(characterCondition(IS_LETTER_OR_DIGIT, LETTER_OR_DIGIT_DESCRIPTION, Character::isLetterOrDigit));
     }
 
     /**
@@ -147,12 +122,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isLetterOrDigit(char)
      */
     public BoxedCharacterValue isNotLetterOrDigit() {
-        return append(
-                expression(s -> !Character.isLetterOrDigit(s))
-                        .name("isNotLetterOrDigit")
-                        .expected("not[" + IS_LETTER_OR_DIGIT + "]")
-                        .build()
-        );
+        return append(characterCondition(IS_LETTER_OR_DIGIT, LETTER_OR_DIGIT_DESCRIPTION, Character::isLetterOrDigit).negated(Names.of("isNotLetterOrDigit")));
     }
 
     /**
@@ -163,12 +133,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isWhitespace(char)
      */
     public BoxedCharacterValue isWhitespace() {
-        return append(
-                expression(Character::isWhitespace)
-                        .name(IS_WHITESPACE)
-                        .expected(IS_WHITESPACE)
-                        .build()
-        );
+        return append(characterCondition(IS_WHITESPACE, WHITESPACE_DESCRIPTION, Character::isWhitespace));
     }
 
     /**
@@ -179,11 +144,18 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @see Character#isWhitespace(char)
      */
     public BoxedCharacterValue isNotWhitespace() {
-        return append(
-                expression(s -> !Character.isWhitespace(s))
-                        .name("isNotWhitespace")
-                        .expected("not[" + IS_WHITESPACE + "]")
-                        .build()
-        );
+        return append(characterCondition(IS_WHITESPACE, WHITESPACE_DESCRIPTION, Character::isWhitespace).negated(Names.of("isNotWhitespace")));
+    }
+
+    private Condition<Character> characterCondition(
+            final String method,
+            final String description,
+            final Predicate<Character> test
+    ) {
+        return expression(test)
+                .name(Names.of(method))
+                .expected(description)
+                .negatedExpected("not " + description)
+                .build();
     }
 }

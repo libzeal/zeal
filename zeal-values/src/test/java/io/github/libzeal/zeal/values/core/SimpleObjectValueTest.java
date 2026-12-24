@@ -1,7 +1,12 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.values.Values;
 import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("java:S2187")
 class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Object>> {
@@ -54,8 +59,8 @@ class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Obje
             .expression(value -> value.isEqualTo(new long[]{1, 2}))
             .result(false)
             .name("isEqualTo[[1, 2]]")
-            .expected("[1, 2]")
-            .actual("[1, 2]")
+            .expected("[1, 2] (long[])")
+            .actual("[1, 2] (int[])")
             .run();
     }
 
@@ -78,7 +83,7 @@ class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Obje
             .expression(value -> value.isNotEqualTo(new int[]{1, 2}))
             .result(false)
             .name("isNotEqualTo[[1, 2]]")
-            .expected("not[[1, 2]]")
+            .expected("anything except [1, 2]")
             .actual("[1, 2]")
             .run();
     }
@@ -90,9 +95,25 @@ class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Obje
             .subject(subject)
             .expression(value -> value.toStringIs("[1, 2]"))
             .result(false)
-            .name("toString().equals([1, 2])")
+            .name("toStringIs[[1, 2]]")
             .expected("[1, 2]")
             .actual(subject.toString())
             .run();
+    }
+
+    @Test
+    void givenToStringThrows_whenIsNotNull_thenCheckPasses() {
+
+        final Object subject = new Object() {
+            @Override
+            public String toString() {
+                throw new IllegalStateException("lazy load failed");
+            }
+        };
+
+        final Evaluation evaluation = Values.value(subject).isNotNull().evaluate();
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("Object value: (toString() failed: IllegalStateException)", evaluation.name().text());
     }
 }

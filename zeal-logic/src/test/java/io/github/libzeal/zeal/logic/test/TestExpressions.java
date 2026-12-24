@@ -1,11 +1,12 @@
 package io.github.libzeal.zeal.logic.test;
 
-import io.github.libzeal.zeal.logic.AndExpression;
-import io.github.libzeal.zeal.logic.BooleanExpression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.operator.AndExpression;
+import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -34,16 +35,16 @@ public class TestExpressions {
     public static Expression expression(final String name, final boolean expectedResult) {
 
         final Evaluation evaluation = evaluation(name, expectedResult);
-        final Expression expression = mock(TerminalExpression.class);
+        final Expression expression = mock(TerminalUnaryExpression.class);
 
         doReturn(evaluation).when(expression).evaluate();
-        doReturn(name).when(expression).name();
+        doReturn(Names.of(name)).when(expression).name();
 
         return expression;
     }
 
     public static Evaluation evaluation(final String name, final boolean result) {
-        return new TerminalEvaluation(result, name, new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(result, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 
     public static CompoundEvaluation compound(
@@ -63,11 +64,11 @@ public class TestExpressions {
     ) {
 
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> (Expression) new BooleanExpression(child.name(), () -> true))
+                .map(child -> (Expression) Expressions.of(child.name().text(), () -> true))
                 .toList();
 
         return CompoundEvaluation.of(
-                new AndExpression(name, expressions), result,
+                AndExpression.named(Names.of(name), expressions), result,
                 new SimpleRationale("expected", "actual"), Duration.ZERO, cause, List.of(children)
         );
     }

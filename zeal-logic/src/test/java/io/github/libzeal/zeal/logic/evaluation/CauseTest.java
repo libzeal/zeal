@@ -1,13 +1,18 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,7 +47,7 @@ class CauseTest {
         final Cause cause = new Cause(FIRST, DirectCause.self());
 
         assertEquals(DirectCause.self(), cause.direct());
-        assertEquals(List.of(Cause.Trace.of(FIRST)), cause.traces());
+        assertEquals(List.of(new Cause.Trace(List.of(FIRST))), cause.traces());
         assertEquals(List.of(FIRST), cause.rootCauses());
     }
 
@@ -105,28 +110,8 @@ class CauseTest {
     }
 
     @Test
-    void givenRootCause_whenOf_thenTraceContainsOnlyRootCause() {
-
-        final Cause.Trace trace = Cause.Trace.of(FIRST);
-
-        assertEquals(List.of(FIRST), trace.evaluations());
-        assertSame(FIRST, trace.evaluation());
-        assertSame(FIRST, trace.rootCause());
-    }
-
-    @Test
-    void givenTrace_whenPrepend_thenEvaluationIsFirst() {
-
-        final Cause.Trace trace = Cause.Trace.of(SECOND).prepend(FIRST);
-
-        assertEquals(List.of(FIRST, SECOND), trace.evaluations());
-        assertSame(FIRST, trace.evaluation());
-        assertSame(SECOND, trace.rootCause());
-    }
-
-    @Test
     void givenSingleEvaluationTrace_whenToString_thenNameReturned() {
-        assertEquals("first", Cause.Trace.of(FIRST).toString());
+        assertEquals("first", new Cause.Trace(List.of(FIRST)).toString());
     }
 
     @Test
@@ -136,7 +121,7 @@ class CauseTest {
 
     @Test
     void givenSelfTrace_whenIsNegated_thenFalse() {
-        assertFalse(Cause.Trace.of(FIRST).isNegated());
+        assertFalse(new Cause.Trace(List.of(FIRST)).isNegated());
     }
 
     @Test
@@ -174,6 +159,95 @@ class CauseTest {
         assertFalse(onlyTraceOf(nand("NAND", t("t1"), t("t2"))).isNegated());
     }
 
+    @Test
+    void givenNotNegated_whenExplain_thenOwnValuesUsed() {
+
+        final Cause.Trace trace = new Cause.Trace(List.of(explained("hint", "negated hint")));
+
+        assertEquals(Text.of("expected"), trace.expected());
+        assertEquals(Text.of("actual"), trace.actual());
+        assertEquals("hint", trace.hint().orElseThrow().text());
+    }
+
+    @Test
+    void givenNegated_whenExplain_thenNegatedValuesUsed() {
+
+        final Cause.Trace trace = negated(explained("hint", "negated hint"));
+
+        assertEquals(Text.of("negated expected"), trace.expected());
+        assertEquals(Text.of("actual"), trace.actual());
+        assertEquals("negated hint", trace.hint().orElseThrow().text());
+    }
+
+    @Test
+    void givenNegatedTwice_whenExplain_thenOwnValuesUsed() {
+
+        final Evaluation rootCause = explained("hint", "negated hint");
+        final Evaluation inner = TestExpressions.compound(true, "inner", DirectCause.of(rootCause), rootCause);
+        final Evaluation outer = TestExpressions.compound(false, "outer", DirectCause.of(inner), inner);
+        final Cause.Trace trace = outer.cause().traces().getFirst();
+
+        assertEquals(Text.of("expected"), trace.expected());
+        assertEquals("hint", trace.hint().orElseThrow().text());
+    }
+
+    @Test
+    void givenNegatedWithoutNegatedHint_whenHint_thenEmptyRatherThanOwnHint() {
+        assertEquals(Optional.empty(), negated(explained("hint", null)).hint());
+    }
+
+    @Test
+    void givenTracesRequestedTwice_whenTraces_thenSameTracesReturned() {
+
+        final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate();
+
+        assertSame(evaluation.cause().traces(), evaluation.cause().traces());
+    }
+
+    @Test
+    void givenBranchingCauses_whenTraces_thenEachTraceHasItsOwnPath() {
+
+        final Evaluation left = TestExpressions.compound(false, "left", DirectCause.of(FIRST), FIRST);
+        final Evaluation right = TestExpressions.compound(false, "right", DirectCause.of(SECOND), SECOND);
+        final Cause cause = new Cause(OWNER, DirectCause.of(List.of(left, right)));
+
+        assertEquals(
+                List.of(
+                        new Cause.Trace(List.of(OWNER, left, FIRST)),
+                        new Cause.Trace(List.of(OWNER, right, SECOND))
+                ),
+                cause.traces()
+        );
+    }
+
+    @Test
+    void givenSameEvaluationAndDirectCause_whenEquals_thenEqualEvenIfTraced() {
+
+        final Cause cause = new Cause(FIRST, DirectCause.self());
+        final Cause traced = new Cause(FIRST, DirectCause.self());
+
+        traced.traces();
+
+        assertEquals(cause, traced);
+        assertEquals(cause.hashCode(), traced.hashCode());
+        assertNotEquals(cause, new Cause(SECOND, DirectCause.self()));
+        assertNotEquals(cause, new Cause(FIRST, DirectCause.of(SECOND)));
+    }
+
+    private static Evaluation explained(final String hint, final @Nullable String negatedHint) {
+
+        final Rationale rationale = rationale("expected", "negated expected", "actual", hint, negatedHint);
+
+        return new TerminalEvaluation(false, Names.of("explained"), rationale, Duration.ZERO);
+    }
+
+    private static Cause.Trace negated(final Evaluation rootCause) {
+        return TestExpressions.compound(true, "NOT", DirectCause.of(rootCause), rootCause)
+                .cause()
+                .traces()
+                .getFirst();
+    }
+
     private static Cause.Trace onlyTraceOf(final Expression expression) {
 
         final List<Cause.Trace> traces = expression.evaluate().cause().traces();
@@ -184,6 +258,6 @@ class CauseTest {
     }
 
     private static Evaluation evaluation(final String name) {
-        return new TerminalEvaluation(false, name, new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(false, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 }
