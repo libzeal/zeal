@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -18,8 +19,17 @@ import io.github.libzeal.zeal.logic.operator.OrExpression;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -55,6 +65,61 @@ class MaskingTest {
         assertFalse(expression.toString().contains(SECRET));
         assertFalse(evaluation.toString().contains(SECRET));
         assertEquals(Optional.empty(), evaluation.duration());
+        assertSubjectUnreachable(evaluation);
+    }
+
+    /**
+     * Follows every field of an evaluation, to ensure that none of them lead to
+     * the subject or to an expression, which could be used to obtain it.
+     */
+    private static void assertSubjectUnreachable(final Evaluation evaluation) {
+
+        final Set<Object> found = Collections.newSetFromMap(new IdentityHashMap<>());
+        final Deque<Object> remaining = new ArrayDeque<>(List.of(evaluation));
+
+        while (!remaining.isEmpty()) {
+
+            final Object next = remaining.pop();
+
+            if (!found.add(next)) {
+                continue;
+            }
+
+            assertFalse(next instanceof Expression, () -> "Expression is reachable: " + next);
+            assertNotEquals(SECRET, next);
+
+            switch (next) {
+                case final Collection<?> collection -> remaining.addAll(collection);
+                case final Optional<?> optional -> optional.ifPresent(remaining::push);
+                default -> remaining.addAll(fieldsOf(next));
+            }
+        }
+    }
+
+    private static List<Object> fieldsOf(final Object object) {
+
+        final List<Object> values = new ArrayList<>();
+
+        for (Class<?> type = object.getClass(); type != null; type = type.getSuperclass()) {
+
+            if (!type.getPackageName().startsWith("io.github.libzeal")) {
+                continue;
+            }
+
+            for (final Field field : type.getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers())) {
+                    try {
+                        field.setAccessible(true);
+                        Optional.ofNullable(field.get(object)).ifPresent(values::add);
+                    }
+                    catch (final IllegalAccessException e) {
+                        fail(e);
+                    }
+                }
+            }
+        }
+
+        return values;
     }
 
     // ------------------------------------------------------------------------
@@ -187,6 +252,23 @@ class MaskingTest {
         );
 
         assertHidden(condition.masked().bind(SECRET));
+    }
+
+    @Test
+    void givenMaskedConditionSkippedInOrdinaryGroup_whenEvaluate_thenSubjectUnreachable() {
+
+        final Condition<String> all = group(
+                children -> AndExpression.named(Names.of("all"), children),
+                List.of(check("first", s -> true), check("second", s -> true))
+        );
+        final Evaluation evaluation = AndExpression.named(Names.of("AND"), List.of(
+                Expressions.of(() -> false),
+                check("terminal", s -> true).masked().bind(SECRET),
+                all.masked().bind(SECRET)
+        )).evaluate();
+
+        assertEquals(3, ((CompoundEvaluation) evaluation).children().size());
+        assertSubjectUnreachable(evaluation);
     }
 
     @Test

@@ -5,12 +5,12 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkipCause;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import org.junit.jupiter.api.Test;
 
@@ -150,7 +150,7 @@ class DisplayNamesTest {
     }
 
     private static SkippedCompound skipped(final Expression expression) {
-        return new SkippedCompound((CompoundExpression) expression, SkipCause.of(f("decider").evaluate()));
+        return (SkippedCompound) Skipped.of(expression, SkipCause.of(f("decider").evaluate()));
     }
 
     private static Cause.Trace firstTraceOf(final Evaluation evaluation) {

@@ -1,10 +1,11 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedTerminal;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -536,8 +537,12 @@ public final class CompoundEvaluation implements Evaluation {
                 children.stream()
                         .<Object>map(child -> switch (child) {
                             case Evaluated evaluated -> evaluated;
-                            case Skipped skipped -> new IndexedSkipped(
-                                    skipped.expression(),
+                            case SkippedTerminal skipped -> new IndexedSkipped(
+                                    skipped.name(),
+                                    IndexedCause.of(skipped.directCause().decidedBy(), positions)
+                            );
+                            case SkippedCompound skipped -> new IndexedSkipped(
+                                    skipped.outline(),
                                     IndexedCause.of(skipped.directCause().decidedBy(), positions)
                             );
                         })
@@ -549,7 +554,7 @@ public final class CompoundEvaluation implements Evaluation {
     }
 
     private record IndexedSkipped(
-            Expression expression, IndexedCause directCause
+            Object snapshot, IndexedCause directCause
     ) {
     }
 

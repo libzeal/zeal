@@ -167,9 +167,7 @@ final class Masking {
             children.add(switch (child) {
                 case Evaluated(final Evaluation evaluated) ->
                         new Evaluated(maskedOf(evaluated, masked));
-                // The name of a skipped child is obtained from its expression
-                case final Skipped skipped -> Skipped.of(
-                        mask(skipped.expression(), subject),
+                case final Skipped skipped -> skipped.masked(
                         SkipCause.of(maskedOf(skipped.directCause().decidedBy(), masked))
                 );
             });

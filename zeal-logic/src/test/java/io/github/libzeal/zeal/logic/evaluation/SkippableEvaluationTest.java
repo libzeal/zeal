@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -10,9 +11,13 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompou
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedTerminal;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
+import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -71,7 +76,7 @@ class SkippableEvaluationTest {
 
         final SkipCause cause = SkipCause.of(DECIDER);
 
-        assertEquals(new SkippedTerminal(EXPRESSION, cause), Skipped.of(EXPRESSION, cause));
+        assertEquals(new SkippedTerminal(EXPRESSION.name(), cause), Skipped.of(EXPRESSION, cause));
     }
 
     @Test
@@ -80,7 +85,97 @@ class SkippableEvaluationTest {
         final AndExpression compound = AndExpression.named(Names.of("compound"), List.of(EXPRESSION));
         final SkipCause cause = SkipCause.of(DECIDER);
 
-        assertEquals(new SkippedCompound(compound, cause), Skipped.of(compound, cause));
+        final SkippedCompound skipped = assertInstanceOf(SkippedCompound.class, Skipped.of(compound, cause));
+
+        assertEquals("compound", skipped.name().text());
+        assertSame(cause, skipped.directCause());
+    }
+
+    @Test
+    void givenExpressionChangesAfterSkipped_whenNameAndChildren_thenUnchanged() {
+
+        final List<Expression> children = new ArrayList<>(List.of(EXPRESSION));
+        final Expression expression = new ChangingExpression(children);
+        final SkippedCompound skipped =
+                assertInstanceOf(SkippedCompound.class, Skipped.of(expression, SkipCause.of(DECIDER)));
+
+        children.add(EXPRESSION);
+
+        assertEquals("has1", skipped.name().text());
+        assertEquals(1, skipped.children().size());
+    }
+
+    @Test
+    void givenSameStructure_whenEquals_thenEqualWithSameHashCode() {
+
+        final SkipCause cause = SkipCause.of(DECIDER);
+        final Skipped a = Skipped.of(compound("a", "b"), cause);
+        final Skipped b = Skipped.of(compound("a", "b"), cause);
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void givenDifferences_whenEquals_thenNotEqual() {
+
+        final Skipped skipped = Skipped.of(compound("a", "b"), SkipCause.of(DECIDER));
+        final Evaluation otherDecider = TestExpressions.evaluation("other", false);
+
+        assertNotEquals(skipped, Skipped.of(compound("a", "c"), SkipCause.of(DECIDER)));
+        assertNotEquals(skipped, Skipped.of(compound("a", "b"), SkipCause.of(otherDecider)));
+        assertNotEquals(skipped, Skipped.of(EXPRESSION, SkipCause.of(DECIDER)));
+    }
+
+    @Test
+    void givenCompound_whenToString_thenNameIncluded() {
+        assertTrue(Skipped.of(compound("a"), SkipCause.of(DECIDER)).toString().startsWith("SkippedCompound[name=compound, "));
+    }
+
+    @Test
+    void givenSharedChildren_whenSkipped_thenCopiedComparedAndMaskedQuickly() {
+
+        Expression shared = EXPRESSION;
+
+        for (int i = 0; i < Expression.MAXIMUM_DEPTH; i++) {
+            shared = AndExpression.named(Names.of("level"), List.of(shared, shared));
+        }
+
+        final Expression expression = shared;
+        final SkipCause cause = SkipCause.of(DECIDER);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+
+            final Skipped a = Skipped.of(expression, cause);
+            final Skipped b = Skipped.of(expression, cause);
+
+            assertEquals(a, b);
+            assertEquals(a.hashCode(), b.hashCode());
+            assertEquals(a, a.masked(cause));
+        });
+    }
+
+    @Test
+    void givenValuesInNames_whenMasked_thenHiddenAndCausedBySuppliedCause() {
+
+        final Expression child = Expressions.of(Names.of("child", "mellon"), () -> true);
+        final AndExpression parent = AndExpression.named(Names.of("parent", "mellon"), List.of(child));
+        final Evaluation other = TestExpressions.evaluation("other", false);
+        final SkippedCompound masked = assertInstanceOf(
+                SkippedCompound.class,
+                Skipped.of(parent, SkipCause.of(DECIDER)).masked(SkipCause.of(other))
+        );
+
+        assertEquals("parent[(secret)]", masked.name().text());
+        assertEquals("child[(secret)]", masked.children().getFirst().name().text());
+        assertSame(other, masked.children().getFirst().directCause().decidedBy().getFirst());
+    }
+
+    private static Expression compound(final String... children) {
+        return AndExpression.named(
+                Names.of("compound"),
+                Stream.of(children).<Expression>map(name -> Expressions.of(name, () -> true)).toList()
+        );
     }
 
     @Test
@@ -88,15 +183,34 @@ class SkippableEvaluationTest {
 
         final Expression inner = AndExpression.named(Names.of("inner"), List.of(EXPRESSION));
         final AndExpression outer = AndExpression.named(Names.of("outer"), List.of(EXPRESSION, inner));
-        final SkippedCompound skipped = new SkippedCompound(outer, SkipCause.of(DECIDER));
+        final SkippedCompound skipped =
+                assertInstanceOf(SkippedCompound.class, Skipped.of(outer, SkipCause.of(DECIDER)));
 
         final List<Skipped> children = skipped.children();
         final Skipped grandchild = assertInstanceOf(SkippedCompound.class, children.get(1)).children().getFirst();
 
-        assertEquals(List.of(EXPRESSION, inner), children.stream().map(Skipped::expression).toList());
+        assertEquals(List.of(EXPRESSION.name(), inner.name()), children.stream().map(Skipped::name).toList());
         assertEquals(new SkipCause.Inherited(skipped), children.get(0).directCause());
         assertEquals(new SkipCause.Inherited(skipped), children.get(1).directCause());
         assertEquals(new SkipCause.Inherited(children.get(1)), grandchild.directCause());
         assertEquals(List.of(DECIDER), grandchild.directCause().decidedBy());
+    }
+
+    private record ChangingExpression(List<Expression> children) implements CompoundUnaryExpression<String> {
+
+        @Override
+        public String subject() {
+            return "Frodo";
+        }
+
+        @Override
+        public Description name() {
+            return Names.of("has" + children.size());
+        }
+
+        @Override
+        public CompoundEvaluation evaluate() {
+            return AndExpression.named(name(), children).evaluate();
+        }
     }
 }
