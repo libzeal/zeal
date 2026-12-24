@@ -76,11 +76,6 @@ class LinesTest {
     }
 
     @Test
-    void givenMixedWidths_whenPadTo_thenOnlyNarrowerLinesPadded() {
-        assertEquals(Lines.of("a  ", "abcd"), Lines.of("a", "abcd").padTo(3));
-    }
-
-    @Test
     void givenSameText_whenEquals_thenEqual() {
         assertEquals(Lines.of("a").hashCode(), Lines.of("a").hashCode());
         assertNotEquals(Lines.of("a"), Lines.of("b"));
@@ -94,11 +89,6 @@ class LinesTest {
     @Test
     void givenVeryLargeIndent_whenIndent_thenIndentedByAtMostMaximumWidth() {
         assertEquals(Block.MAXIMUM_WIDTH + 1, Lines.of("a").indent(Integer.MAX_VALUE).width());
-    }
-
-    @Test
-    void givenVeryLargeWidth_whenPadTo_thenPaddedToAtMostMaximumWidth() {
-        assertEquals(Block.MAXIMUM_WIDTH, Lines.of("a").padTo(Integer.MAX_VALUE).width());
     }
 
     @Test

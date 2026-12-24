@@ -260,28 +260,6 @@ public final class Lines {
         );
     }
 
-    /**
-     * Adds spaces to the end of each line that is narrower than the supplied
-     * width. Wider lines are not changed.
-     *
-     * @param width
-     *         The width of the narrowest line in the result. A width greater
-     *         than {@link Block#MAXIMUM_WIDTH} is treated as
-     *         {@link Block#MAXIMUM_WIDTH}.
-     *
-     * @return The padded lines.
-     */
-    public Lines padTo(final int width) {
-
-        final int padded = Math.min(width, Block.MAXIMUM_WIDTH);
-
-        return new Lines(
-                lines.stream()
-                        .map(line -> pad(line, padded))
-                        .toList()
-        );
-    }
-
     private static String pad(final String line, final int width) {
         return line.length() >= width ? line : line + " ".repeat(width - line.length());
     }
