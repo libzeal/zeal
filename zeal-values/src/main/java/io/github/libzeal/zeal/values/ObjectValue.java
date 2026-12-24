@@ -66,6 +66,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
     private final Description name;
     private final @Nullable T subject;
     private final UnaryExpressionChain<T> chain;
+    private boolean isSecret = false;
 
     /**
      * Creates an object expression with the supplied subject. This constructor
@@ -130,6 +131,19 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
         return (E) this;
     }
 
+    final void markSecret() {
+
+        if (!isSecret && !chain.isEmpty()) {
+            throw new PossibleSecretLeakException();
+        }
+
+        isSecret = true;
+    }
+
+    protected final boolean isSecret() {
+        return isSecret;
+    }
+
     @Override
     public final @Nullable T subject() {
         return subject;
@@ -137,17 +151,17 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
 
     @Override
     public final Description name() {
-        return name;
+        return isSecret ? name.masked() : name;
     }
 
     @Override
     public final List<Expression> children() {
-        return chain.bind(subject);
+        return (isSecret ? chain.masked() : chain).bind(subject);
     }
 
     @Override
     public final CompoundEvaluation evaluate() {
-        return AndExpression.named(name, children()).evaluate();
+        return AndExpression.named(name(), children()).evaluate();
     }
 
     /**
@@ -716,14 +730,20 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      *         The supplied name or predicate is {@code null}.
      */
     public E doesNotSatisfy(final String name, final Predicate<? super T> predicate) {
-        return append(satisfiesCondition(name, predicate).negated(Names.of("doesNotSatisfy", name)));
+        return append(satisfiesCondition(name, predicate).negated(labeled("doesNotSatisfy", name)));
     }
 
     private Condition<T> satisfiesCondition(final String name, final Predicate<? super T> predicate) {
         return expression(predicate)
-                .name(Names.of("satisfies", requireNonNull(name)))
+                .name(labeled("satisfies", requireNonNull(name)))
                 .expected(name)
                 .build();
+    }
+
+    private static Description labeled(final String method, final String label) {
+        // The label is wording, rather than a value, so it is still shown if
+        // the value is secret
+        return Names.of(method + "[" + label + "]");
     }
 
     private Condition<T> satisfiesCondition(final Predicate<? super T> predicate) {

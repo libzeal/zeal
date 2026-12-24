@@ -1,6 +1,9 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Statement;
 
 import org.jspecify.annotations.Nullable;
@@ -64,8 +67,10 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
      */
     public V sumIs(final double expected, final double tolerance) {
 
+        final Phrase name = Names.of("sumIs", expected, tolerance);
+
         if (!(tolerance >= 0)) {
-            throw new IllegalArgumentException("Tolerance must be zero or greater, but was " + tolerance);
+            throw invalidTolerance(name, tolerance);
         }
 
         final Statement expectedDisplay = Statement.of("sum within ").value(tolerance).literal(" of ").value(expected);
@@ -73,7 +78,7 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
         return append(
                 observing(this::sum)
                         .passesIf(sum -> Math.abs(sum - expected) <= tolerance)
-                        .name(Names.of("sumIs", expected, tolerance))
+                        .name(name)
                         .expected(expectedDisplay)
                         .actual(context -> Statement.of("sum = ").value(context.observed()))
                         .hint(Statement.of("The sum of the elements differs from ")
@@ -86,6 +91,14 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
                                 .value(expected))
                         .build()
         );
+    }
+
+    private RuntimeException invalidTolerance(final Description name, final double tolerance) {
+
+        final IllegalArgumentException invalid =
+                new IllegalArgumentException("Tolerance must be zero or greater, but was " + tolerance);
+
+        return isSecret() ? SecretEvaluationException.of(name, invalid) : invalid;
     }
 
     private double sum(final A array) {

@@ -46,6 +46,21 @@ class UnaryExpressionChain<S> {
         return this;
     }
 
+    public boolean isEmpty() {
+        return conditions.isEmpty();
+    }
+
+    public UnaryExpressionChain<S> masked() {
+
+        final List<Condition<? super S>> masked = new ArrayList<>(conditions.size());
+
+        for (final Condition<? super S> condition : conditions) {
+            masked.add(condition.masked());
+        }
+
+        return new UnaryExpressionChain<>(masked);
+    }
+
     /**
      * Binds the subject to the stored conditions, producing a list of
      * expressions. The expressions in the returned list correspond to the
