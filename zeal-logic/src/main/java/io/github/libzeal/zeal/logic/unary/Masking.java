@@ -160,6 +160,13 @@ final class Masking {
         );
     }
 
+    /**
+     * The masked children of a compound evaluation, which are used to point the
+     * causes of the evaluation at its masked children.
+     *
+     * @param masked
+     *         Each evaluated child with its masked evaluation.
+     */
     private record MaskedChildren(Map<Evaluation, Evaluation> masked) {
 
         private static MaskedChildren of(final CompoundEvaluation evaluation, final @Nullable Object subject) {

@@ -57,7 +57,9 @@ public sealed interface SkippableEvaluation {
     }
 
     /**
-     * A skipped evaluation.
+     * A skipped evaluation. The names of the skipped expression and its
+     * descendants are copied when it is skipped, so a skipped evaluation does
+     * not refer to the expression from which it is derived.
      */
     sealed interface Skipped extends SkippableEvaluation {
 
@@ -85,12 +87,6 @@ public sealed interface SkippableEvaluation {
             };
         }
 
-        private static Skipped ofOutline(final ExpressionOutline outline, final SkipCause directCause) {
-            return outline.isCompound() ?
-                    new SkippedCompound(outline, directCause) :
-                    new SkippedTerminal(outline.name(), directCause);
-        }
-
         /**
          * Obtains the direct cause that led to the evaluation being skipped.
          *
@@ -98,6 +94,22 @@ public sealed interface SkippableEvaluation {
          */
         SkipCause directCause();
 
+        /**
+         * Creates the same skipped evaluation with the values in its name and
+         * the names of its descendants hidden (see
+         * {@link Description#masked()}), which is used when the subject is a
+         * secret.
+         *
+         * @param directCause
+         *         The direct cause of the masked evaluation. The cause is
+         *         supplied because the evaluations that decided the result are
+         *         masked as well.
+         *
+         * @return The masked skipped evaluation.
+         *
+         * @throws NullPointerException
+         *         The supplied direct cause is {@code null}.
+         */
         Skipped masked(SkipCause directCause);
     }
 
@@ -137,7 +149,8 @@ public sealed interface SkippableEvaluation {
     }
 
     /**
-     * A skipped compound expression.
+     * A skipped compound expression, which is created using
+     * {@link Skipped#of(Expression, SkipCause)}.
      */
     final class SkippedCompound implements Skipped {
 
@@ -167,13 +180,7 @@ public sealed interface SkippableEvaluation {
          * @return The skipped children, in order.
          */
         public List<Skipped> children() {
-
-            final SkipCause inherited = new SkipCause.Inherited(this);
-
-            return outline.children()
-                    .stream()
-                    .map(child -> Skipped.ofOutline(child, inherited))
-                    .toList();
+            return outline.children(new SkipCause.Inherited(this));
         }
 
         @Override

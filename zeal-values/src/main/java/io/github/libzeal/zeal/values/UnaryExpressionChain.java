@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -88,12 +89,12 @@ class UnaryExpressionChain<S> {
      */
     public List<Expression> bind(final @Nullable S subject) {
 
-        final List<Expression> bound = new ArrayList<>(conditions.size());
+        final Expression[] bound = new Expression[conditions.size()];
 
-        for (final Condition<? super S> condition : conditions) {
-            bound.add(condition.bind(subject));
+        for (int i = 0; i < bound.length; i++) {
+            bound[i] = conditions.get(i).bind(subject);
         }
 
-        return Collections.unmodifiableList(bound);
+        return Collections.unmodifiableList(Arrays.asList(bound));
     }
 }
