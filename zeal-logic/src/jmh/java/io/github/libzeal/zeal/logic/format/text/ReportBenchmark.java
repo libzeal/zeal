@@ -1,0 +1,104 @@
+package io.github.libzeal.zeal.logic.format.text;
+
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.operator.Operators;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
+
+@State(Scope.Thread)
+@BenchmarkMode(Mode.AverageTime)
+@OutputTimeUnit(TimeUnit.MICROSECONDS)
+@Fork(1)
+@Warmup(iterations = 3, time = 500, timeUnit = TimeUnit.MILLISECONDS)
+@Measurement(iterations = 5, time = 500, timeUnit = TimeUnit.MILLISECONDS)
+public class ReportBenchmark {
+
+    private static final int CHILDREN = 1_000;
+    private static final int ELEMENTS = 10_000;
+
+    private final DetailedTextEvaluationFormatter formatter = new DetailedTextEvaluationFormatter();
+
+    private Evaluation passing = canonical("Frodo").evaluate();
+    private Evaluation failing = canonical("Sam").evaluate();
+    private Evaluation secret = isLongName().masked().bind("Sam").evaluate();
+    private Evaluation strings = Conditions.equalTo("Frodo Baggins").bind("Bilbo Baggins").evaluate();
+    private Evaluation longList = Conditions.equalTo(List.of())
+            .bind(IntStream.range(0, ELEMENTS).boxed().toList())
+            .evaluate();
+    private Evaluation manyChildren = Operators.or(Collections.nCopies(CHILDREN, Expressions.contradiction())).evaluate();
+    private Evaluation deepest = nested(Expression.MAXIMUM_DEPTH).evaluate();
+
+    private static Expression canonical(final String name) {
+        return Operators.and(
+                Conditions.<String>of("isNotNull", s -> true).bind(name),
+                Conditions.<String>of("isNotBlank", s -> !s.isBlank()).bind(name),
+                isLongName().bind(name)
+        );
+    }
+
+    private static Condition<String> isLongName() {
+        return Conditions.of("isLongerThan[3]", s -> s.length() > 3);
+    }
+
+    private static Expression nested(final int depth) {
+
+        Expression nested = Expressions.contradiction();
+
+        for (int i = 0; i < depth; i++) {
+            nested = Operators.and(nested);
+        }
+
+        return nested;
+    }
+
+    @Benchmark
+    public String passing() {
+        return formatter.format(passing);
+    }
+
+    @Benchmark
+    public String failing() {
+        return formatter.format(failing);
+    }
+
+    @Benchmark
+    public String secret() {
+        return formatter.format(secret);
+    }
+
+    @Benchmark
+    public String strings() {
+        return formatter.format(strings);
+    }
+
+    @Benchmark
+    public String longList() {
+        return formatter.format(longList);
+    }
+
+    @Benchmark
+    public String manyChildren() {
+        return formatter.format(manyChildren);
+    }
+
+    @Benchmark
+    public String deepest() {
+        return formatter.format(deepest);
+    }
+}
