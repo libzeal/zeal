@@ -250,6 +250,7 @@ final class DescribedPhrase implements Block {
 
         return switch (value) {
             case final Description.Null ignored -> value;
+            case final Description.Secret ignored -> value;
             case final Description.Text text ->
                     cut(text.captured(), text.omitted(), length);
             case final Description.Diff diff ->

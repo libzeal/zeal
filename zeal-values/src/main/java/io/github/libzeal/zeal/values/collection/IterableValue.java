@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.BaseSequenceValue;
-import io.github.libzeal.zeal.values.sdk.sequence.SequenceOperations;
+import io.github.libzeal.zeal.values.sdk.SequenceOperations;
+import io.github.libzeal.zeal.values.sequence.SequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -17,7 +17,7 @@ import java.util.function.Predicate;
  *
  * @author Justin Albano
  */
-public final class IterableValue<T extends @Nullable Object> extends BaseSequenceValue<Iterable<T>, T, IterableValue<T>> {
+public final class IterableValue<T extends @Nullable Object> extends SequenceValue<Iterable<T>, T, IterableValue<T>> {
 
     /**
      * Creates a new iterable value using the supplied subject.

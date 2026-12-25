@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedShortValue extends BaseBoxedWholeNumberValue<Short, BoxedShortValue> {
+public final class BoxedShortValue extends BoxedWholeNumberValue<Short, BoxedShortValue> {
 
     /**
      * Creates a new Short value.

@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;

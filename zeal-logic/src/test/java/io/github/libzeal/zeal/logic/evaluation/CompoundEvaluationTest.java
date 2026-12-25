@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -52,11 +53,29 @@ class CompoundEvaluationTest {
     }
 
     @Test
-    void givenNullDuration_whenConstruct_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new CompoundEvaluation(true, Names.of(NAME), RATIONALE, null, DirectCause.self(), CHILDREN)
+    void givenNullDuration_whenConstruct_thenNoDuration() {
+
+        final CompoundEvaluation evaluation =
+                new CompoundEvaluation(true, Names.of(NAME), RATIONALE, null, DirectCause.self(), CHILDREN);
+
+        assertEquals(Optional.empty(), evaluation.duration());
+    }
+
+    @Test
+    void givenChildWithoutDuration_whenConstruct_thenNoDuration() {
+
+        final Evaluation withheld = new TerminalEvaluation(true, Names.of("withheld"), RATIONALE, null);
+        final CompoundEvaluation parent = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), List.of(new Evaluated(CHILD), new Evaluated(withheld))
         );
+        final CompoundEvaluation grandparent = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), List.of(new Evaluated(parent))
+        );
+
+        assertEquals(Optional.empty(), parent.duration());
+        assertEquals(Optional.empty(), grandparent.duration());
     }
 
     @Test
@@ -99,7 +118,7 @@ class CompoundEvaluationTest {
         assertFalse(evaluation.isTrue());
         assertEquals(NAME, evaluation.name().text());
         assertEquals(RATIONALE, evaluation.rationale());
-        assertEquals(ELAPSED_TIME, evaluation.duration());
+        assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.cause().direct());
         assertEquals(CHILDREN, evaluation.children());
         assertEquals(List.of(CHILD), evaluation.evaluated());
@@ -347,11 +366,12 @@ class CompoundEvaluationTest {
     }
 
     @Test
-    void givenNullDuration_whenOf_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> CompoundEvaluation.of(EXPRESSION, true, RATIONALE, null, DirectCause.self(), CHILDREN)
-        );
+    void givenNullDuration_whenOf_thenNoDuration() {
+
+        final CompoundEvaluation evaluation =
+                CompoundEvaluation.of(EXPRESSION, true, RATIONALE, null, DirectCause.self(), CHILDREN);
+
+        assertEquals(Optional.empty(), evaluation.duration());
     }
 
     @Test
@@ -395,7 +415,7 @@ class CompoundEvaluationTest {
         assertTrue(evaluation.isFalse());
         assertEquals(NAME, evaluation.name().text());
         assertEquals(RATIONALE, evaluation.rationale());
-        assertEquals(ELAPSED_TIME, evaluation.duration());
+        assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.cause().direct());
         assertEquals(CHILDREN, evaluation.children());
         assertEquals(List.of(CHILD), evaluation.evaluated());
@@ -672,7 +692,7 @@ class CompoundEvaluationTest {
         assertFalse(evaluation.isTrue());
         assertEquals(NAME, evaluation.name().text());
         assertEquals(RATIONALE, evaluation.rationale());
-        assertEquals(ELAPSED_TIME, evaluation.duration());
+        assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.directCause());
         assertEquals(CHILDREN, evaluation.children());
     }

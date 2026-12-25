@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-class IterableValueTest extends BaseValueTest<Iterable<String>, IterableValue<String>>
+class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<String>>
     implements SequenceValueTest<Iterable<String>, IterableValue<String>> {
 
     // Plain iterables use identity for equals, hashCode, and toString, so the same instances must be returned each time

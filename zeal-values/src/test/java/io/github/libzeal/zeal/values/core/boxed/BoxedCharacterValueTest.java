@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 
-public class BoxedCharacterValueTest extends BaseValueTest<Character,
+public class BoxedCharacterValueTest extends ObjectValueTest<Character,
         BoxedCharacterValue> {
 
     @Override

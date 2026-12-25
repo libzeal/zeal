@@ -1,9 +1,12 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
@@ -65,7 +68,7 @@ public interface Condition<T> {
      * A condition should only be negated when the desired condition is
      * literally "not" this condition. For example, {@code isNotEqualTo} is the
      * negation of {@code isEqualTo}, but {@code isLessThanOrEqualTo} is
-     * <em>not</em>= the negation of {@code isGreaterThan} for floating-point
+     * <em>not</em> the negation of {@code isGreaterThan} for floating-point
      * values, since {@code NaN} is neither.
      * <p>
      * The name is a description, such as a {@link Phrase} created by
@@ -84,6 +87,61 @@ public interface Condition<T> {
         requireNonNull(name);
 
         return subject -> bind(subject).negated(name);
+    }
+
+    /**
+     * Creates a condition with the same result as this condition that does not
+     * reveal its subject or the values it is compared to, which is used to
+     * check secrets, such as passwords. For example:
+     * <pre>{@code
+     * Conditions.<String>equalTo("friend")
+     *         .masked()
+     *         .bind("mellon")
+     *         .evaluate();
+     * }</pre>
+     * The evaluation only shows which conditions were evaluated and whether
+     * each one passed, including in the children of a compound condition:
+     * <ul>
+     *     <li>The values in names and expected values are replaced with
+     *     {@code (secret)}, but their literal text is kept (see
+     *     {@link Description#masked()})</li>
+     *     <li>The actual value of each condition is {@code (secret)}, or
+     *     {@code (null)} if the subject is {@code null}</li>
+     *     <li>Hints are left out, except for the reason supplied to
+     *     {@link Conditions#fail(Description, String)} or
+     *     {@link Conditions#pass(Description, String)}, if this condition was
+     *     created by one of them</li>
+     *     <li>Durations are left out (see {@link Evaluation#duration()})</li>
+     *     <li>Exceptions are replaced with a {@link SecretEvaluationException},
+     *     since their messages may include the subject</li>
+     * </ul>
+     * <p>
+     * Literal text is wording that is written by the author of a condition, so
+     * a secret must not be written into it. In particular, a custom
+     * {@link CompoundUnaryExpression} must describe any value in its name and
+     * rationale as a value, such as:
+     * <pre>{@code
+     * Phrase.of("found ").value(subject)
+     * }</pre>
+     * rather than
+     * <pre>{@code
+     * Phrase.of("found " + subject)
+     * }</pre>
+     * which is not hidden.
+     * <p>
+     * The subject is still available from {@link UnaryExpression#subject()}.
+     *
+     * @return A condition that does not reveal its subject.
+     */
+    default Condition<T> masked() {
+        return subject -> {
+            try {
+                return Masking.mask(bind(subject), subject);
+            }
+            catch (final Throwable thrown) {
+                throw Masking.replace(thrown, Expression.DEFAULT_NAME);
+            }
+        };
     }
 
     /**

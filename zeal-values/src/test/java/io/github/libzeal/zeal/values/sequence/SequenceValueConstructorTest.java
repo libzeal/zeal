@@ -1,6 +1,7 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sequence;
 
 import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.values.sdk.SequenceOperations;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class BaseSequenceValueTest {
+class SequenceValueConstructorTest {
 
     @Test
     void givenNullOperations_whenConstruct_thenExceptionThrown() {
@@ -33,7 +34,7 @@ class BaseSequenceValueTest {
         assertDoesNotThrow(() -> new TestSequenceValue(List.of("a"), "Test", new TestOperations()));
     }
 
-    private static final class TestSequenceValue extends BaseSequenceValue<List<String>, String, TestSequenceValue> {
+    private static final class TestSequenceValue extends SequenceValue<List<String>, String, TestSequenceValue> {
 
         private TestSequenceValue(
                 final List<String> subject, final String name,

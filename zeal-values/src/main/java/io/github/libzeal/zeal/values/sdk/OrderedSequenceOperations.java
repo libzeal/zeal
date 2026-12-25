@@ -1,11 +1,11 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 /**
  * A common set of operations for ordered sequences. These operations are used
- * by {@link BaseOrderedSequenceValue} or third party implementations to perform
+ * by {@link OrderedSequenceValue} or third party implementations to perform
  * common operations.
  *
  * @param <N>

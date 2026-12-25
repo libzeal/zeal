@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sdk;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;

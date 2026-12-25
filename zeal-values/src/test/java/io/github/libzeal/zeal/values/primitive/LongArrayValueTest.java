@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
-class LongArrayValueTest extends BaseValueTest<long[], LongArrayValue> {
+class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final long[] VALUE_A = {1};

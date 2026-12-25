@@ -239,9 +239,14 @@ public class DefaultTreeStyle implements TreeStyle {
     }
 
     private Block completed(final Description name, final Evaluation evaluation, final String mark) {
+
+        final String duration = evaluation.duration()
+                .map(elapsed -> " (" + DurationFormatter.format(elapsed) + ")")
+                .orElse("");
+
         return Line.of(name.text())
                 .prefix(evaluation.isTrue() ? PASSED : FAILED)
-                .suffix(" (" + DurationFormatter.format(evaluation.duration()) + ")" + mark)
+                .suffix(duration + mark)
                 .minimumWidth(minimumNameWidth);
     }
 

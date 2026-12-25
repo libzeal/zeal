@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sequence;
 
 /**
  * A value with a finite size.

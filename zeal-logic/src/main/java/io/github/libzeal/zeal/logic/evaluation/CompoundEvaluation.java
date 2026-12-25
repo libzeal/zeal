@@ -1,10 +1,11 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedTerminal;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -27,7 +28,7 @@ public final class CompoundEvaluation implements Evaluation {
     private final boolean isTrue;
     private final Description name;
     private final Rationale rationale;
-    private final Duration duration;
+    private final @Nullable Duration duration;
     private final Cause cause;
     private final List<SkippableEvaluation> children;
     private final int depth;
@@ -44,15 +45,20 @@ public final class CompoundEvaluation implements Evaluation {
      * @param rationale
      *         The rationale of the evaluation.
      * @param duration
-     *         The duration that the evaluation took to complete.
+     *         The duration that the evaluation took to complete, or
+     *         {@code null} if it must not be known, such as when evaluating a
+     *         secret. The compound evaluation also has no duration if any of
+     *         its evaluated children do not have a duration (see
+     *         {@link #duration()}).
      * @param directCause
      *         The direct cause of the result of the evaluation.
      * @param children
      *         The sub-evaluations that this evaluation is composed of.
      *
      * @throws NullPointerException
-     *         Any of the supplied arguments are {@code null} or any of the
-     *         children in the supplied list of children are {@code null}.
+     *         Any of the supplied arguments, except for the duration, are
+     *         {@code null} or any of the children in the supplied list of
+     *         children are {@code null}.
      * @throws InvalidEvaluationException
      *         At least one of the following conditions is true:
      *         <ol>
@@ -91,18 +97,19 @@ public final class CompoundEvaluation implements Evaluation {
             final boolean isTrue,
             final Description name,
             final Rationale rationale,
-            final Duration duration,
+            final @Nullable Duration duration,
             final DirectCause directCause,
             final List<SkippableEvaluation> children
     ) {
         this.isTrue = isTrue;
         this.name = requireNonNull(name);
         this.rationale = requireNonNull(rationale);
-        this.duration = requireNonNull(duration);
         this.cause = new Cause(this, directCause);
         this.children = List.copyOf(children);
 
         final EvaluatedChildren evaluated = EvaluatedChildren.of(this.children);
+
+        this.duration = durationOf(duration, evaluated.evaluations());
 
         requireCausedByEvaluatedChild(
                 directCause,
@@ -204,7 +211,11 @@ public final class CompoundEvaluation implements Evaluation {
      * @param rationale
      *         The rationale of the evaluation.
      * @param duration
-     *         The duration that the evaluation took to complete.
+     *         The duration that the evaluation took to complete, or
+     *         {@code null} if it must not be known, such as when evaluating a
+     *         secret. The compound evaluation also has no duration if any of
+     *         its evaluated children do not have a duration (see
+     *         {@link #duration()}).
      * @param directCause
      *         The direct cause of the result of the evaluation.
      * @param children
@@ -213,8 +224,9 @@ public final class CompoundEvaluation implements Evaluation {
      * @return A compound evaluation based on the supplied expression.
      *
      * @throws NullPointerException
-     *         Any of the supplied arguments are {@code null} or any of the
-     *         children in the supplied list of children are {@code null}.
+     *         Any of the supplied arguments, except for the duration, are
+     *         {@code null} or any of the children in the supplied list of
+     *         children are {@code null}.
      * @throws InvalidEvaluationException
      *         At least one of the following conditions is true:
      *         <ol>
@@ -259,7 +271,7 @@ public final class CompoundEvaluation implements Evaluation {
             final CompoundExpression expression,
             final boolean isTrue,
             final Rationale rationale,
-            final Duration duration,
+            final @Nullable Duration duration,
             final DirectCause directCause,
             final List<SkippableEvaluation> children
     ) {
@@ -308,9 +320,17 @@ public final class CompoundEvaluation implements Evaluation {
         return rationale;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The duration of a compound evaluation includes the durations of its
+     * children. If any evaluated child has no duration, the compound evaluation
+     * has none either, since its duration would reveal how long that child
+     * took.
+     */
     @Override
-    public Duration duration() {
-        return duration;
+    public Optional<Duration> duration() {
+        return Optional.ofNullable(duration);
     }
 
     /**
@@ -354,6 +374,21 @@ public final class CompoundEvaluation implements Evaluation {
     @Override
     public int size() {
         return size;
+    }
+
+    private static @Nullable Duration durationOf(
+            final @Nullable Duration duration,
+            final Collection<Evaluation> evaluated
+    ) {
+        // A child without a duration withholds it, so the duration of the
+        // compound evaluation, which includes the child, must not reveal it
+        for (final Evaluation child : evaluated) {
+            if (child.duration().isEmpty()) {
+                return null;
+            }
+        }
+
+        return duration;
     }
 
     private static int requireWithinMaximumDepth(final Description name, final int depth) {
@@ -434,7 +469,7 @@ public final class CompoundEvaluation implements Evaluation {
                 && isTrue == other.isTrue
                 && name.equals(other.name)
                 && rationale.equals(other.rationale)
-                && duration.equals(other.duration)
+                && Objects.equals(duration, other.duration)
                 && indexed().equals(other.indexed());
     }
 
@@ -502,8 +537,12 @@ public final class CompoundEvaluation implements Evaluation {
                 children.stream()
                         .<Object>map(child -> switch (child) {
                             case Evaluated evaluated -> evaluated;
-                            case Skipped skipped -> new IndexedSkipped(
-                                    skipped.expression(),
+                            case SkippedTerminal skipped -> new IndexedSkipped(
+                                    skipped.name(),
+                                    IndexedCause.of(skipped.directCause().decidedBy(), positions)
+                            );
+                            case SkippedCompound skipped -> new IndexedSkipped(
+                                    skipped.outline(),
                                     IndexedCause.of(skipped.directCause().decidedBy(), positions)
                             );
                         })
@@ -515,7 +554,7 @@ public final class CompoundEvaluation implements Evaluation {
     }
 
     private record IndexedSkipped(
-            Expression expression, IndexedCause directCause
+            Object snapshot, IndexedCause directCause
     ) {
     }
 

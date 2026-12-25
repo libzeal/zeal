@@ -4,8 +4,9 @@ import io.github.libzeal.zeal.logic.describe.Names;
 
 import org.jspecify.annotations.Nullable;
 
-abstract class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
-        extends BaseBoxedNumberValue<N, V> {
+abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
+        extends BoxedNumberValue<N, V>
+        permits BoxedFloatValue, BoxedDoubleValue {
 
     BaseBoxedFloatingPointValue(final @Nullable N subject, final String name, final FloatingPointOperations<N> operations) {
         super(subject, name, operations);

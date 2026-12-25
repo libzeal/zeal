@@ -212,4 +212,9 @@ class TypedDescriptionTest {
             }
         }
     }
+
+    @Test
+    void givenDifferentTypes_whenMasked_thenTypeHidden() {
+        assertEquals("(secret)", TypedDescription.of(1, 1L).masked().text());
+    }
 }

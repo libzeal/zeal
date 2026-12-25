@@ -53,9 +53,15 @@ record UnaryCompoundAdapter<T>(
                         context,
                         Capture.forResult(evaluation.isTrue())
                 ),
-                evaluation.duration(),
+                evaluation.duration().orElse(null),
                 evaluation.directCause(),
                 evaluation.children()
         );
+    }
+
+    @Override
+    public String toString() {
+        // The generated method would include the subject, which may be secret
+        return "UnaryCompoundAdapter[delegate=" + delegate + "]";
     }
 }

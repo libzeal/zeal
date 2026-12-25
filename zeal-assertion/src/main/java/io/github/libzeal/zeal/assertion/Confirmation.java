@@ -99,7 +99,6 @@ public final class Confirmation {
         return evaluator.evaluate(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Ensures that the supplied expression (assertion) evaluates to true.
      *
@@ -107,10 +106,10 @@ public final class Confirmation {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      * @param <T>
      *         The type of the subject of the expression.
      *
@@ -191,7 +190,6 @@ public final class Confirmation {
         evaluator.evaluate(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Ensures that the supplied expression (assertion) evaluates to true.
      * <p>
@@ -203,10 +201,10 @@ public final class Confirmation {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      *
      * @throws NullPointerException
      *         One of the following conditions occurred:

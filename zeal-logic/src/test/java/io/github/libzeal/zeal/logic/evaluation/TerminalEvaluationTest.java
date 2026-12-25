@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,11 +31,8 @@ class TerminalEvaluationTest {
     }
 
     @Test
-    void givenNullDuration_whenConstruct_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new TerminalEvaluation(true, Names.of(NAME), RATIONALE, null)
-        );
+    void givenNullDuration_whenConstruct_thenNoDuration() {
+        assertEquals(Optional.empty(), new TerminalEvaluation(true, Names.of(NAME), RATIONALE, null).duration());
     }
 
     @Test
@@ -46,7 +44,7 @@ class TerminalEvaluationTest {
         assertFalse(evaluation.isFalse());
         assertEquals(NAME, evaluation.name().text());
         assertEquals(RATIONALE, evaluation.rationale());
-        assertEquals(ELAPSED_TIME, evaluation.duration());
+        assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(DirectCause.self(), evaluation.cause().direct());
     }
 
@@ -77,6 +75,28 @@ class TerminalEvaluationTest {
         final TerminalEvaluation evaluation2 = new TerminalEvaluation(false, Names.of(NAME), RATIONALE, ELAPSED_TIME);
 
         assertNotEquals(evaluation1, evaluation2);
+    }
+
+    @Test
+    void givenDifferentParts_whenEquals_thenNotEqual() {
+
+        final TerminalEvaluation evaluation = new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME);
+        final Rationale otherRationale = new SimpleRationale("expected", "other");
+
+        assertNotEquals(evaluation, new TerminalEvaluation(true, Names.of("bar"), RATIONALE, ELAPSED_TIME));
+        assertNotEquals(evaluation, new TerminalEvaluation(true, Names.of(NAME), otherRationale, ELAPSED_TIME));
+        assertNotEquals(evaluation, new TerminalEvaluation(true, Names.of(NAME), RATIONALE, null));
+        assertNotEquals(evaluation, new Object());
+    }
+
+    @Test
+    void whenToString_thenContainsParts() {
+
+        final String string = new TerminalEvaluation(true, Names.of(NAME), RATIONALE, ELAPSED_TIME).toString();
+
+        assertTrue(string.contains("isTrue=true"));
+        assertTrue(string.contains(NAME));
+        assertTrue(string.contains("duration=PT0.007S"));
     }
 
     @Test

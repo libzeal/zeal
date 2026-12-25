@@ -18,5 +18,5 @@ module zeal.values {
     exports io.github.libzeal.zeal.values.core.boxed;
     exports io.github.libzeal.zeal.values.primitive;
     exports io.github.libzeal.zeal.values.sdk;
-    exports io.github.libzeal.zeal.values.sdk.sequence;
+    exports io.github.libzeal.zeal.values.sequence;
 }

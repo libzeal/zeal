@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.sdk.sequence;
+package io.github.libzeal.zeal.values.sdk;
 
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
@@ -182,7 +182,9 @@ public final class Occurrences<T extends @Nullable Object, S> {
         }
 
         private static Statement times(final long times) {
-            return Statement.ofValue(times).literal(times == 1 ? " time" : " times");
+            // The unit is a value, rather than literal text, since whether it is
+            // plural reveals the count, so it must be masked with the count
+            return Statement.ofValue(times).value(times == 1 ? " time" : " times");
         }
     }
 }

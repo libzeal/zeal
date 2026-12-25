@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 
-class ArrayValueTest extends BaseValueTest<String[], ArrayValue<String>>
+class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
     implements OrderedSequenceValueTest<String[], ArrayValue<String>> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time

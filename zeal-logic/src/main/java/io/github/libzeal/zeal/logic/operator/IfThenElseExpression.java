@@ -4,7 +4,6 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Description.Text;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -201,9 +200,9 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
         final Duration elapsedTime = stopWatch.stop();
         final Rationale rationale = new SimpleRationale(
-                Text.of(EXPECTED),
-                Text.of(NEGATED_EXPECTED),
-                Text.of(actual(condition, branch)),
+                Phrase.of(EXPECTED),
+                Phrase.of(NEGATED_EXPECTED),
+                Phrase.of(actual(condition, branch)),
                 null,
                 null
         );

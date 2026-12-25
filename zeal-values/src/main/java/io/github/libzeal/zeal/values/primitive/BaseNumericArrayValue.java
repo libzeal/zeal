@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.primitive;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
+import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Value containing checks shared by all numeric array values.
+ * Value containing conditions shared by all numeric array values.
  * <p>
  * Comparison is performed using the supplied comparator.
  *
@@ -29,7 +29,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericArrayValue<A, T, V>>
-        extends BaseOrderedSequenceValue<A, T, V> {
+        extends OrderedSequenceValue<A, T, V> {
 
     private final PrimitiveArrayOperations<T, A> operations;
     private final Comparator<? super T> order;
@@ -51,7 +51,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     /**
      * Checks if the value (array) is sorted in ascending order. Duplicates are
-     * allowed for this check.
+     * allowed for this condition.
      *
      * @return This value (fluent interface).
      */
@@ -65,7 +65,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     /**
      * Checks if the value (array) is sorted in descending order. Duplicates are
-     * allowed for this check.
+     * allowed for this condition.
      *
      * @return This value (fluent interface).
      */

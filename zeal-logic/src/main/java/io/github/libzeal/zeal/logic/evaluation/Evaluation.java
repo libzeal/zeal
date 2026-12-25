@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.time.Duration;
+import java.util.Optional;
 
 /**
  * An {@link Expression} that has been evaluated. An evaluation contains:
@@ -67,21 +68,24 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
     Rationale rationale();
 
     /**
-     * Obtains the duration the evaluation (how long the evaluation took to
+     * Obtains the duration of the evaluation (how long the evaluation took to
      * complete).
+     * <p>
+     * <strong>Note</strong>: An evaluation of a secret, such as a password,
+     * has no duration, since how long a condition takes to evaluate can reveal
+     * something about the secret (such as how many of its characters match).
      *
-     * @return The duration of the evaluation.
-     *
-     * @since 0.2.1
+     * @return An {@link Optional} populated with the duration of the evaluation
+     * is the evaluation has a recorded duration; an empty {@link Optional}
+     * otherwise (such as when a duration is hidden in a secret value's
+     * evaluation).
      */
-    Duration duration();
+    Optional<Duration> duration();
 
     /**
      * Obtains the cause of the evaluation.
      *
      * @return The cause of the evaluation.
-     *
-     * @since 0.2.1
      */
     Cause cause();
 

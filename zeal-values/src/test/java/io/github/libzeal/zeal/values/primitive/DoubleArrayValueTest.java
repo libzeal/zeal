@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.sdk.BaseValueTest;
+import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
+class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final double[] VALUE_A = {1};

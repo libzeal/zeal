@@ -93,7 +93,6 @@ public final class Assertions {
         return Requirement.create().require(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Requires that the supplied expression (precondition) evaluates to true.
      *
@@ -101,10 +100,10 @@ public final class Assertions {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      * @param <T>
      *         The type of the subject of the expression.
      *
@@ -210,7 +209,6 @@ public final class Assertions {
         Requirement.create().require(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Requires that the supplied expression (precondition) evaluates to true.
      * <p>
@@ -222,10 +220,10 @@ public final class Assertions {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      *
      * @throws NullPointerException
      *         One of the following conditions occurred:
@@ -319,7 +317,6 @@ public final class Assertions {
         return Confirmation.create().confirm(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Ensures that the supplied expression (assertion) evaluates to true.
      *
@@ -327,10 +324,10 @@ public final class Assertions {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      * @param <T>
      *         The type of the subject of the expression.
      *
@@ -417,7 +414,6 @@ public final class Assertions {
         Confirmation.create().confirm(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Ensures that the supplied expression (assertion) evaluates to true.
      * <p>
@@ -429,10 +425,10 @@ public final class Assertions {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      *
      * @throws NullPointerException
      *         One of the following conditions occurred:
@@ -518,7 +514,6 @@ public final class Assertions {
         return Assurance.create().ensure(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Ensures that the supplied expression (postcondition) evaluates to true.
      *
@@ -526,10 +521,10 @@ public final class Assertions {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      * @param <T>
      *         The type of the subject of the expression.
      *
@@ -616,7 +611,6 @@ public final class Assertions {
         Assurance.create().ensure(expression, message);
     }
 
-    // TODO Review generated documentation
     /**
      * Ensures that the supplied expression (postcondition) evaluates to true.
      * <p>
@@ -628,10 +622,10 @@ public final class Assertions {
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to include in any exception thrown if
-     *         the supplied evaluation fails. It is only called if the evaluation
-     *         fails, which avoids creating a message that is not needed. If the
-     *         supplied message is {@code null}, no message is included before
-     *         the formatted evaluation.
+     *         the supplied evaluation fails. It is only called if the
+     *         evaluation fails, which avoids creating a message that is not
+     *         needed. If the supplied message is {@code null}, no message is
+     *         included before the formatted evaluation.
      *
      * @throws NullPointerException
      *         One of the following conditions occurred:

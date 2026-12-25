@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.test;
 
-import io.github.libzeal.zeal.values.core.ObjectValue;
+import io.github.libzeal.zeal.values.ObjectValue;
 
 import java.util.function.Function;
 

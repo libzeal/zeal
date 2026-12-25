@@ -1,10 +1,9 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.values.sdk.BaseValue;
 import org.junit.jupiter.api.Test;
 
 
-public abstract class BoxedWholeNumberValueTest<T extends Number, E extends BaseValue<T, E> & BoxedWholeNumberValue<T, E>>
+public abstract class BoxedWholeNumberValueTest<T extends Number, E extends BoxedWholeNumberValue<T, E>>
     extends BoxedNumberValueTest<T, E> {
 
     // ---- isEven ----

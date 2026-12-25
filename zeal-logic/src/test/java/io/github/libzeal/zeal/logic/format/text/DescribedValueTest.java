@@ -56,6 +56,11 @@ class DescribedValueTest {
     }
 
     @Test
+    void givenSecret_whenRender_thenSecretPlaceholderShown() {
+        assertEquals(Lines.of("(secret)"), DescribedValue.of(new Description.Secret()).render(20));
+    }
+
+    @Test
     void givenNull_whenRender_thenNullPlaceholderShown() {
         assertEquals(Lines.of("(null)"), DescribedValue.of(new Description.Null()).render(20));
     }

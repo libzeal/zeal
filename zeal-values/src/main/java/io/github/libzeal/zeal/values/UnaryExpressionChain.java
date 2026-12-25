@@ -1,11 +1,12 @@
-package io.github.libzeal.zeal.values.sdk;
+package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.values.core.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -48,6 +49,32 @@ class UnaryExpressionChain<S> {
     }
 
     /**
+     * Checks if the chain has no conditions.
+     *
+     * @return True if the chain has no conditions; false otherwise.
+     */
+    public boolean isEmpty() {
+        return conditions.isEmpty();
+    }
+
+    /**
+     * Creates a copy of this chain with each of its conditions masked (see
+     * {@link Condition#masked()}).
+     *
+     * @return The masked chain.
+     */
+    public UnaryExpressionChain<S> masked() {
+
+        final List<Condition<? super S>> masked = new ArrayList<>(conditions.size());
+
+        for (final Condition<? super S> condition : conditions) {
+            masked.add(condition.masked());
+        }
+
+        return new UnaryExpressionChain<>(masked);
+    }
+
+    /**
      * Binds the subject to the stored conditions, producing a list of
      * expressions. The expressions in the returned list correspond to the
      * conditions stored in the chain (the subject is applied to each condition
@@ -61,8 +88,13 @@ class UnaryExpressionChain<S> {
      * chain bound to the supplied subject.
      */
     public List<Expression> bind(final @Nullable S subject) {
-        return conditions.stream()
-                .<Expression>map(condition -> condition.bind(subject))
-                .toList();
+
+        final Expression[] bound = new Expression[conditions.size()];
+
+        for (int i = 0; i < bound.length; i++) {
+            bound[i] = conditions.get(i).bind(subject);
+        }
+
+        return Collections.unmodifiableList(Arrays.asList(bound));
     }
 }

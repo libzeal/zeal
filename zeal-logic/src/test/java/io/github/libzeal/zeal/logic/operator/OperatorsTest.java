@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.Expressions;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OperatorsTest {
@@ -585,5 +587,26 @@ class OperatorsTest {
         assertEquals(name, ImplicationExpression.named(name, child, child).evaluate().name());
         assertEquals(name, EquivalenceExpression.named(name, child, child).evaluate().name());
         assertEquals(name, IfThenElseExpression.named(name, child, child, child).evaluate().name());
+    }
+
+    @Test
+    void whenMaskRationale_thenWordingKept() {
+
+        final List<Expression> expressions = List.of(
+                Operators.not(t("a")),
+                Operators.and(f("a"), t("b")),
+                Operators.or(t("a"), f("b")),
+                Operators.xor(t("a"), f("b")),
+                Operators.ifThenElse(t("a"), t("b"), f("c"))
+        );
+
+        for (final Expression expression : expressions) {
+
+            final Rationale rationale = expression.evaluate().rationale();
+
+            assertEquals(rationale.expected(), rationale.expected().masked());
+            assertEquals(rationale.negatedExpected(), rationale.negatedExpected().masked());
+            assertEquals(rationale.actual(), rationale.actual().masked());
+        }
     }
 }

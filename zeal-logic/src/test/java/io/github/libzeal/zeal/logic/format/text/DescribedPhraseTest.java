@@ -53,6 +53,17 @@ class DescribedPhraseTest {
     }
 
     @Test
+    void givenSecret_whenRenderShortened_thenSecretKeptWhole() {
+
+        final Phrase phrase = Phrase.of("a ")
+                .append(new Description.Secret())
+                .literal(" b ")
+                .value(NUMBERS);
+
+        assertTrue(render(phrase, 1, 40).startsWith("a (secret) b [1, 2, "));
+    }
+
+    @Test
     void givenNegatedPhrase_whenRender_thenMarkedAsNegated() {
         assertEquals("not[size = 3]", render(new Negated(Phrase.of("size = ").value(3)), 1, 40));
     }

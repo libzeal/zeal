@@ -2,25 +2,27 @@ package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.sequence.BaseOrderedSequenceValue;
-import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceConditions;
-import io.github.libzeal.zeal.values.sdk.sequence.OrderedSequenceOperations;
-import io.github.libzeal.zeal.values.sdk.sequence.SequenceConditions;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
+import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
+import io.github.libzeal.zeal.values.sdk.SequenceConditions;
+import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * A value used to evaluate {@link String}s.
  *
  * @author Justin Albano
  */
-public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue> {
+public final class StringValue extends OrderedSequenceValue<String, Character, StringValue> {
 
     private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private final StringOnStringOperations stringOperations = new StringOnStringOperations();
@@ -103,7 +105,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
 
     /**
      * Checks that the supplied character sequence is found the supplied number
-     * of times. This check abides by the following rules:
+     * of times. This condition abides by the following rules:
      * <ul>
      *     <li><strong>Overlap</strong>: The number of occurrence is countered
      *     without overlap. For example, if the value is {@code "aaa"} and the
@@ -121,8 +123,9 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      *     which throws an exception. This method is designed not to throw an
      *     exception, so it results in 0 occurrences instead.</li>
      * </ul>
-     * This check counts without overlap. For example, if the value is
-     * {@code "aaa"} and the desired character sequence is {@code "aa"}, only one occurrence will be found.
+     * This condition counts without overlap. For example, if the value is
+     * {@code "aaa"} and the desired character sequence is {@code "aa"}, only
+     * one occurrence will be found.
      *
      * @param desired
      *         The desired character sequence.
@@ -237,7 +240,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
 
     /**
      * Checks if the value has the supplied character sequence at the supplied
-     * index. This check abides by the following rules:
+     * index. This condition abides by the following rules:
      * <ul>
      *     <li><strong>Overlap</strong>: The index of the match marks the first
      *     occurrence of the match. For example, if the value is {@code "aaa"}
@@ -390,7 +393,18 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
 
     /**
      * Checks if the supplied regular expression matches the subject. If the
-     * regular expression is {@code null}, the check always fails.
+     * regular expression is {@code null}, the condition always fails.
+     * <p>
+     * If the regular expression is invalid, evaluating this value throws a
+     * {@link PatternSyntaxException}, whose message includes the regular
+     * expression. If this value is secret, a {@link SecretEvaluationException}
+     * that does not include it is thrown instead.
+     * <p>
+     * If part of the regular expression is a secret, quote it, so that its
+     * characters are not treated as part of the syntax. For example:
+     * <pre>{@code
+     * secret(value(input)).matches("user:" + Pattern.quote(password));
+     * }</pre>
      *
      * @param regex
      *         The regular expression to match.
@@ -403,7 +417,12 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
 
     /**
      * Checks if the supplied regular expression does not match the subject. If
-     * the regular expression is {@code null}, the check always fails.
+     * the regular expression is {@code null}, the condition always fails.
+     * <p>
+     * If the regular expression is invalid, evaluating this value throws a
+     * {@link PatternSyntaxException}, whose message includes the regular
+     * expression. If this value is secret, a {@link SecretEvaluationException}
+     * that does not include it is thrown instead.
      *
      * @param regex
      *         The regular expression to not match.

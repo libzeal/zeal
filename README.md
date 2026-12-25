@@ -189,6 +189,60 @@ Therefore, Zeal has a special rule:
 
 This ensures that if an assertion checks whether a subject is `null`, the evaluation fails because the subject is `null`, not for an extraneous reason (such as `isGreaterThan`). If the expression does not contain an `isNotNull` predicate, the first predicate that fails will be considered the source of the failure (since the subject was not explicitly checked for nullity).
 
+## Secrets
+Secret data, such as passwords, can be hidden from the output by wrapping a value using the `Secrets.secret` method:
+
+```java
+secret(value(password)).isNotNull().isLongerThan(8)
+```
+
+The subject, along with any identifying information about the subject, is hidden from the formatted evaluation:
+
+```
+isLongerThan[(secret)] failed: expected size > (secret), actual (secret)
+
+Root Cause:
+  Expression  : isLongerThan[(secret)]
+  Expected    : size > (secret)
+  Actual      : (secret)
+  Cause trace : String value: (secret) -> isLongerThan[(secret)]
+
+Evaluation:
+[F] String value: (secret)
+    [T] isNotNull
+    [F] isLongerThan[(secret)]  <-- Root cause
+```
+
+The following information is masked to keep the secret hidden:
+* The value, shown as `(secret)`, or `(null)` if it's null
+* Condition parameters, such as the `8` in `isLongerThan(8)`
+* Hints and string diffs, which could reveal parts of the secret or its length
+* Durations, for the secret and any group that contains it (to avoid leaking quick matches)
+* Exception messages thrown by conditions, since exceptions may contain the subject
+
+Note that the following is *not* hidden:
+* Manually written text, such as assertion messages or names, like `satisfies("has digit", ...)`
+* What a result implies: if `isEqualTo(username)` passes, the `password` is known to match the `username`
+
+> [!WARNING]
+> To avoid leaking information, a `secret` must be declared before adding a condition to a `value`. Running the following will throw a `PossibleSecretLeakException`, since adding a condition before declaring a `secret` could already leak subject, such as in the message of an exception when creating the condition:
+>
+> ```java
+> secret(value(password).isNotNull())
+> ```
+>
+> Secrets can also be leaked if they are passed to a condition, rather than declared as a secret value:
+>
+> ```java
+> value(username).isNotEqualTo(password)
+> ```
+>
+> Mark the value being checked instead:
+>
+> ```java
+> secret(value(username)).isNotEqualTo(password)
+> ```
+
 ## Supported Types
 The following types have equivalent values supported in the [values](/zeal-values) module.
 

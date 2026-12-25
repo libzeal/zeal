@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.*;
-import io.github.libzeal.zeal.values.sdk.sequence.Occurrences;
+import io.github.libzeal.zeal.values.sdk.Observed;
+import io.github.libzeal.zeal.values.sdk.Occurrences;
 import org.jspecify.annotations.Nullable;
 
 import java.util.AbstractMap.SimpleImmutableEntry;
