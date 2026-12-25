@@ -78,6 +78,15 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Object> IS_NULL = ConditionBuilder.of(Objects::isNull)
+            .nullable()
+            .name(Names.of("isNull"))
+            .expected("(null)")
+            .negatedExpected("not (null)")
+            .build();
+    private static final Condition<Object> IS_NOT_NULL = IS_NULL.negated(Names.of("isNotNull"));
+
     private final Description name;
     private final @Nullable T subject;
     private final UnaryExpressionChain<T> chain;
@@ -264,7 +273,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * @return This value (fluent interface).
      */
     public E isNull() {
-        return append(nullCondition());
+        return append(IS_NULL);
     }
 
     /**
@@ -299,15 +308,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
      * @return This value (fluent interface).
      */
     public final E isNotNull() {
-        return prepend(nullCondition().negated(Names.of("isNotNull")));
-    }
-
-    private Condition<T> nullCondition() {
-        return nullableExpression(Objects::isNull)
-                .name(Names.of("isNull"))
-                .expected("(null)")
-                .negatedExpected("not (null)")
-                .build();
+        return prepend(IS_NOT_NULL);
     }
 
     /**

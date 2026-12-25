@@ -1,7 +1,12 @@
 package io.github.libzeal.zeal.logic.describe;
 
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase.Part;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
@@ -111,7 +116,7 @@ public final class Names {
 
         requireNonNull(label);
 
-        return Phrase.of(label + ": ").append(Description.summaryOf(value));
+        return new Phrase(List.of(new Literal(label + ": "), new Value(Description.summaryOf(value))));
     }
 
     /**
@@ -132,17 +137,21 @@ public final class Names {
 
         requireNonNull(method);
 
-        Phrase name = Phrase.of(method + "[");
+        // All of the parts are created before the phrase, since adding them to
+        // a phrase one at a time would copy the phrase each time. Each argument
+        // has two parts: its value and the text that follows it.
+        final Part[] parts = new Part[1 + 2 * arguments.length];
+
+        parts[0] = new Literal(method + "[");
 
         for (int i = 0; i < arguments.length; i++) {
 
-            if (i > 0) {
-                name = name.literal(", ");
-            }
+            final boolean isLast = i == arguments.length - 1;
 
-            name = name.append(Description.summaryOf(arguments[i]));
+            parts[2 * i + 1] = new Value(Description.summaryOf(arguments[i]));
+            parts[2 * i + 2] = new Literal(isLast ? "]" : ", ");
         }
 
-        return name.literal("]");
+        return new Phrase(List.of(parts));
     }
 }

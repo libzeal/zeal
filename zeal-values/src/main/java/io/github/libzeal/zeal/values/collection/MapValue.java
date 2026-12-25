@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.ObjectValue;
 import io.github.libzeal.zeal.values.collection.MapConditions.Noun;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
@@ -36,6 +37,10 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         extends ObjectValue<Map<K, V>, MapValue<K, V>>
         implements SizedValue<MapValue<K, V>> {
 
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Map<?, ?>> IS_EMPTY = SizeConditions.isEmpty(Map::size);
+    private static final Condition<Map<?, ?>> IS_NOT_EMPTY = SizeConditions.isNotEmpty(Map::size);
+
     private final BiPredicate<Map<K, V>, K> containsKey = MapConditions::containsKey;
     private final BiPredicate<Map<K, V>, V> containsValue = MapConditions::containsValue;
     private final BiPredicate<Map<K, V>, Map.Entry<? extends K, ? extends V>> containsEntry = MapConditions::containsEntry;
@@ -56,12 +61,12 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
 
     @Override
     public MapValue<K, V> isEmpty() {
-        return append(SizeConditions.isEmpty(Map::size));
+        return append(IS_EMPTY);
     }
 
     @Override
     public MapValue<K, V> isNotEmpty() {
-        return append(SizeConditions.isNotEmpty(Map::size));
+        return append(IS_NOT_EMPTY);
     }
 
     @Override

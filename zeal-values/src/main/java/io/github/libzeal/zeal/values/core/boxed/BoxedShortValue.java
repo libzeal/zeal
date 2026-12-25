@@ -9,6 +9,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class BoxedShortValue extends BoxedWholeNumberValue<Short, BoxedShortValue> {
 
+    private static final WholeNumberOperations<Short> OPERATIONS = new WholeNumberOperations<>(
+            (short) 0,
+            Short.MIN_VALUE,
+            Short.MAX_VALUE
+    );
+
     /**
      * Creates a new Short value.
      *
@@ -16,14 +22,6 @@ public final class BoxedShortValue extends BoxedWholeNumberValue<Short, BoxedSho
      *         The desired subject.
      */
     public BoxedShortValue(final @Nullable Short subject) {
-        super(
-                subject,
-                "Short value",
-                new WholeNumberOperations<>(
-                        (short) 0,
-                        Short.MIN_VALUE,
-                        Short.MAX_VALUE
-                )
-        );
+        super(subject, "Short value", OPERATIONS);
     }
 }

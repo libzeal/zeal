@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
@@ -18,8 +19,14 @@ import java.util.Iterator;
  */
 public final class IteratorValue<T extends @Nullable Object> extends ObjectValue<Iterator<T>, IteratorValue<T>> {
 
-    private static final String HAS_NEXT = "hasNext";
-    private static final String NOT_HAS_NEXT = "not[hasNext]";
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Iterator<?>> HAS_NEXT = ConditionBuilder.observing((Iterator<?> i) -> i.hasNext())
+            .passesIf(hasNext -> hasNext)
+            .name(Names.of("hasNext"))
+            .expected("hasNext")
+            .actual(context -> Statement.of(context.passed() ? "hasNext" : "not[hasNext]"))
+            .build();
+    private static final Condition<Iterator<?>> DOES_NOT_HAVE_NEXT = HAS_NEXT.negated(Names.of("doesNotHaveNext"));
 
     /**
      * Creates a new iterator value.
@@ -38,7 +45,7 @@ public final class IteratorValue<T extends @Nullable Object> extends ObjectValue
      * @return This value (fluent interface).
      */
     public IteratorValue<T> hasNext() {
-        return append(hasNextCondition());
+        return append(HAS_NEXT);
     }
 
     /**
@@ -48,15 +55,6 @@ public final class IteratorValue<T extends @Nullable Object> extends ObjectValue
      * @return This value (fluent interface).
      */
     public IteratorValue<T> doesNotHaveNext() {
-        return append(hasNextCondition().negated(Names.of("doesNotHaveNext")));
-    }
-
-    private Condition<Iterator<T>> hasNextCondition() {
-        return observing(Iterator::hasNext)
-                .passesIf(hasNext -> hasNext)
-                .name(Names.of("hasNext"))
-                .expected(HAS_NEXT)
-                .actual(context -> Statement.of(context.passed() ? HAS_NEXT : NOT_HAS_NEXT))
-                .build();
+        return append(DOES_NOT_HAVE_NEXT);
     }
 }

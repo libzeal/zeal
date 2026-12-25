@@ -10,6 +10,12 @@ import org.jspecify.annotations.Nullable;
 public final class BoxedIntegerValue
         extends BoxedWholeNumberValue<Integer, BoxedIntegerValue> {
 
+    private static final WholeNumberOperations<Integer> OPERATIONS = new WholeNumberOperations<>(
+            0,
+            Integer.MIN_VALUE,
+            Integer.MAX_VALUE
+    );
+
     /**
      * Creates a new Integer value.
      *
@@ -17,14 +23,6 @@ public final class BoxedIntegerValue
      *         The desired subject.
      */
     public BoxedIntegerValue(final @Nullable Integer subject) {
-        super(
-                subject,
-                "Integer value",
-                new WholeNumberOperations<>(
-                        0,
-                        Integer.MIN_VALUE,
-                        Integer.MAX_VALUE
-                )
-        );
+        super(subject, "Integer value", OPERATIONS);
     }
 }

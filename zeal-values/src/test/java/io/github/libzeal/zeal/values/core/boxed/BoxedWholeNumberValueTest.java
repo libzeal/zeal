@@ -15,7 +15,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isEven)
             .result(true)
             .name("isEven")
-            .expected("% 2 := 0")
+            .expected("even")
             .actual("2")
             .run();
     }
@@ -27,7 +27,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isEven)
             .result(false)
             .name("isEven")
-            .expected("% 2 := 0")
+            .expected("even")
             .actual("1")
             .run();
     }
@@ -39,7 +39,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isEven)
             .result(true)
             .name("isEven")
-            .expected("% 2 := 0")
+            .expected("even")
             .actual("0")
             .run();
     }
@@ -51,7 +51,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isEven)
             .result(false)
             .name("isEven")
-            .expected("% 2 := 0")
+            .expected("even")
             .actual("-1")
             .run();
     }
@@ -63,7 +63,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isEven)
             .result(true)
             .name("isEven")
-            .expected("% 2 := 0")
+            .expected("even")
             .actual("-2")
             .run();
     }
@@ -77,7 +77,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isOdd)
             .result(false)
             .name("isOdd")
-            .expected("% 2 != 0")
+            .expected("odd")
             .actual("2")
             .run();
     }
@@ -89,7 +89,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isOdd)
             .result(true)
             .name("isOdd")
-            .expected("% 2 != 0")
+            .expected("odd")
             .actual("1")
             .run();
     }
@@ -101,7 +101,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isOdd)
             .result(false)
             .name("isOdd")
-            .expected("% 2 != 0")
+            .expected("odd")
             .actual("0")
             .run();
     }
@@ -113,7 +113,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isOdd)
             .result(true)
             .name("isOdd")
-            .expected("% 2 != 0")
+            .expected("odd")
             .actual("-1")
             .run();
     }
@@ -125,7 +125,7 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .expression(BoxedWholeNumberValue::isOdd)
             .result(false)
             .name("isOdd")
-            .expected("% 2 != 0")
+            .expected("odd")
             .actual("-2")
             .run();
     }

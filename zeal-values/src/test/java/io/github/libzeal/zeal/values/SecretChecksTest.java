@@ -433,8 +433,7 @@ class SecretChecksTest {
 
             final Expression expression = supplier.get();
 
-            // The default string of an object ends with its identity hash code
-            assertHidden(expression.toString().replaceAll("@[0-9a-f]+", ""), secrets);
+            assertHidden(withoutHashCodes(expression.toString()), secrets);
             assertHidden(expression.name().text(), secrets);
 
             evaluation = expression.evaluate();
@@ -450,9 +449,15 @@ class SecretChecksTest {
 
         assertHidden(evaluation);
         assertHidden(report, secrets);
-        assertHidden(evaluation.toString(), secrets);
+        assertHidden(withoutHashCodes(evaluation.toString()), secrets);
 
         return report;
+    }
+
+    private static String withoutHashCodes(final String text) {
+        // The default string of an object ends with its hash code, which may
+        // include the digits of a secret by coincidence
+        return text.replaceAll("@[0-9a-f]+", "");
     }
 
     // ------------------------------------------------------------------------

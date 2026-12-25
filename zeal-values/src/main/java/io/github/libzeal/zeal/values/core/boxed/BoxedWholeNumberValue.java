@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,6 +19,16 @@ public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends B
         extends BoxedNumberValue<N, V>
         permits BoxedByteValue, BoxedShortValue, BoxedIntegerValue, BoxedLongValue {
 
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Number> IS_EVEN = ConditionBuilder.<Number>of(n -> n.longValue() % 2 == 0)
+            .name(Names.of("isEven"))
+            .expected("even")
+            .build();
+    private static final Condition<Number> IS_ODD = ConditionBuilder.<Number>of(n -> n.longValue() % 2 != 0)
+            .name(Names.of("isOdd"))
+            .expected("odd")
+            .build();
+
     BoxedWholeNumberValue(final @Nullable N subject, final String name, final WholeNumberOperations<N> operations) {
         super(subject, name, operations);
     }
@@ -27,12 +39,7 @@ public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends B
      * @return This value (fluent interface).
      */
     public V isEven() {
-        return append(
-                expression(n -> n.longValue() % 2 == 0)
-                        .name(Names.of("isEven"))
-                        .expected("% 2 := 0")
-                        .build()
-        );
+        return append(IS_EVEN);
     }
 
     /**
@@ -41,12 +48,7 @@ public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends B
      * @return This value (fluent interface).
      */
     public V isOdd() {
-        return append(
-                expression(n -> n.longValue() % 2 != 0)
-                        .name(Names.of("isOdd"))
-                        .expected("% 2 != 0")
-                        .build()
-        );
+        return append(IS_ODD);
     }
 
     /**

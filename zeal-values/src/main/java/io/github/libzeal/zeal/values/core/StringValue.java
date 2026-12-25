@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
@@ -25,7 +26,17 @@ import java.util.regex.PatternSyntaxException;
 public final class StringValue extends OrderedSequenceValue<String, Character, StringValue> {
 
     private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
-    private final StringOnStringOperations stringOperations = new StringOnStringOperations();
+    private static final StringOperations CHARACTER_OPERATIONS = new StringOperations();
+    private static final StringOnStringOperations STRING_OPERATIONS = new StringOnStringOperations();
+
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<String> IS_BLANK = ConditionBuilder.of(String::isBlank)
+            .name(Names.of("isBlank"))
+            .expected("blank")
+            .negatedExpected("not blank")
+            .actual(context -> Statement.of(context.passed() ? "blank" : "not blank"))
+            .build();
+    private static final Condition<String> IS_NOT_BLANK = IS_BLANK.negated(Names.of("isNotBlank"));
 
     /**
      * Creates a new expression.
@@ -34,7 +45,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      *         The subject of the expression.
      */
     public StringValue(final @Nullable String subject) {
-        super(subject, "String value", new StringOperations());
+        super(subject, "String value", CHARACTER_OPERATIONS);
     }
 
     @Override
@@ -50,7 +61,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      * @return This value (fluent interface).
      */
     public StringValue isBlank() {
-        return append(blankCondition());
+        return append(IS_BLANK);
     }
 
     /**
@@ -59,16 +70,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      * @return This value (fluent interface).
      */
     public StringValue isNotBlank() {
-        return append(blankCondition().negated(Names.of("isNotBlank")));
-    }
-
-    private Condition<String> blankCondition() {
-        return expression(s -> s.isBlank())
-                .name(Names.of("isBlank"))
-                .expected("blank")
-                .negatedExpected("not blank")
-                .actual(context -> Statement.of(context.passed() ? "blank" : "not blank"))
-                .build();
+        return append(IS_NOT_BLANK);
     }
 
     /**
@@ -83,7 +85,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue includes(final @Nullable CharSequence desired) {
         return append(
-                OrderedSequenceConditions.includes(asString(desired), stringOperations)
+                OrderedSequenceConditions.includes(asString(desired), STRING_OPERATIONS)
         );
     }
 
@@ -99,7 +101,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue excludes(final @Nullable CharSequence undesired) {
         return append(
-                OrderedSequenceConditions.excludes(asString(undesired), stringOperations)
+                OrderedSequenceConditions.excludes(asString(undesired), STRING_OPERATIONS)
         );
     }
 
@@ -136,7 +138,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue includesExactly(final @Nullable CharSequence desired, final long times) {
         return append(
-                SequenceConditions.includesExactly(asString(desired), times, stringOperations)
+                SequenceConditions.includesExactly(asString(desired), times, STRING_OPERATIONS)
         );
     }
 
@@ -172,7 +174,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue includesMoreThan(final @Nullable CharSequence desired, final long times) {
         return append(
-                SequenceConditions.includesMoreThan(asString(desired), times, stringOperations)
+                SequenceConditions.includesMoreThan(asString(desired), times, STRING_OPERATIONS)
         );
     }
 
@@ -193,7 +195,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue includesMoreThanOrEqualTo(final @Nullable CharSequence desired, final long times) {
         return append(
-                SequenceConditions.includesMoreThanOrEqualTo(asString(desired), times, stringOperations)
+                SequenceConditions.includesMoreThanOrEqualTo(asString(desired), times, STRING_OPERATIONS)
         );
     }
 
@@ -213,7 +215,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue includesLessThan(final @Nullable CharSequence desired, final long times) {
         return append(
-                SequenceConditions.includesLessThan(asString(desired), times, stringOperations)
+                SequenceConditions.includesLessThan(asString(desired), times, STRING_OPERATIONS)
         );
     }
 
@@ -234,7 +236,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue includesLessThanOrEqualTo(final @Nullable CharSequence desired, final long times) {
         return append(
-                SequenceConditions.includesLessThanOrEqualTo(asString(desired), times, stringOperations)
+                SequenceConditions.includesLessThanOrEqualTo(asString(desired), times, STRING_OPERATIONS)
         );
     }
 
@@ -264,7 +266,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue hasAtIndex(final @Nullable CharSequence desired, final int index) {
         return append(
-                OrderedSequenceConditions.hasAtIndex(asString(desired), index, stringOperations)
+                OrderedSequenceConditions.hasAtIndex(asString(desired), index, STRING_OPERATIONS)
         );
     }
 
@@ -285,7 +287,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue doesNotHaveAtIndex(final @Nullable CharSequence undesired, final int index) {
         return append(
-                OrderedSequenceConditions.doesNotHaveAtIndex(asString(undesired), index, stringOperations)
+                OrderedSequenceConditions.doesNotHaveAtIndex(asString(undesired), index, STRING_OPERATIONS)
         );
     }
 
@@ -306,7 +308,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue lastIndexOfIs(final @Nullable CharSequence desired, final int index) {
         return append(
-                OrderedSequenceConditions.lastIndexOfIs(asString(desired), index, stringOperations)
+                OrderedSequenceConditions.lastIndexOfIs(asString(desired), index, STRING_OPERATIONS)
         );
     }
 
@@ -327,7 +329,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue lastIndexOfIsNot(final @Nullable CharSequence undesired, final int index) {
         return append(
-                OrderedSequenceConditions.lastIndexOfIsNot(asString(undesired), index, stringOperations)
+                OrderedSequenceConditions.lastIndexOfIsNot(asString(undesired), index, STRING_OPERATIONS)
         );
     }
 
@@ -341,7 +343,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue startsWith(final @Nullable CharSequence desired) {
         return append(
-                OrderedSequenceConditions.startsWith(asString(desired), stringOperations)
+                OrderedSequenceConditions.startsWith(asString(desired), STRING_OPERATIONS)
         );
     }
 
@@ -355,7 +357,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue doesNotStartWith(final @Nullable CharSequence undesired) {
         return append(
-                OrderedSequenceConditions.doesNotStartWith(asString(undesired), stringOperations)
+                OrderedSequenceConditions.doesNotStartWith(asString(undesired), STRING_OPERATIONS)
         );
     }
 
@@ -369,7 +371,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue endsWith(final @Nullable CharSequence desired) {
         return append(
-                OrderedSequenceConditions.endsWith(asString(desired), stringOperations)
+                OrderedSequenceConditions.endsWith(asString(desired), STRING_OPERATIONS)
         );
     }
 
@@ -383,7 +385,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue doesNotEndWith(final @Nullable CharSequence undesired) {
         return append(
-                OrderedSequenceConditions.doesNotEndWith(asString(undesired), stringOperations)
+                OrderedSequenceConditions.doesNotEndWith(asString(undesired), STRING_OPERATIONS)
         );
     }
 

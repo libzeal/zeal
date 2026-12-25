@@ -12,6 +12,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, BoxedFloatValue> {
 
+    private static final FloatingPointOperations<Float> OPERATIONS = new FloatingPointOperations<>(
+            0.0f,
+            -Float.MAX_VALUE,
+            Float.MAX_VALUE
+    );
+
     /**
      * Creates a new Float value.
      *
@@ -19,15 +25,7 @@ public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, Bo
      *         The desired subject.
      */
     public BoxedFloatValue(final @Nullable Float subject) {
-        super(
-                subject,
-                "Float value",
-                new FloatingPointOperations<>(
-                        0.0f,
-                        -Float.MAX_VALUE,
-                        Float.MAX_VALUE
-                )
-        );
+        super(subject, "Float value", OPERATIONS);
     }
 
     /**
