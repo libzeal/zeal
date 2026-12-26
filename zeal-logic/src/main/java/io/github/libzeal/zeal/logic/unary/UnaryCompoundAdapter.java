@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -32,9 +33,9 @@ record UnaryCompoundAdapter<T>(
     }
 
     @Override
-    public CompoundEvaluation evaluate() {
+    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
 
-        final CompoundEvaluation evaluation = delegate.evaluate();
+        final CompoundEvaluation evaluation = delegate.evaluate(configuration);
 
         if (hints.equals(Hints.none())) {
             return evaluation;

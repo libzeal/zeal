@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.*;
 import java.util.function.Supplier;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.Operators.and;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -99,7 +100,7 @@ class ScalingTest {
         final String expected = randomLetters(1, 1_000_000);
         final String actual = expected.substring(0, 500_000) + "#" + expected.substring(500_001);
 
-        final String text = formatted(() -> equal(actual, expected).evaluate());
+        final String text = formatted(() -> equal(actual, expected).evaluate(defaults()));
 
         assertTrue(text.contains("#"), text);
     }
@@ -109,12 +110,12 @@ class ScalingTest {
 
         final String middle = randomLetters(2, 1_000_000);
 
-        formatted(() -> equal("#" + middle + "#", "a" + middle + "a").evaluate());
+        formatted(() -> equal("#" + middle + "#", "a" + middle + "a").evaluate(defaults()));
     }
 
     @Test
     void givenCompletelyDifferentLongStrings_whenFormat_thenFastAndBounded() {
-        formatted(() -> equal(randomLetters(3, 200_000), randomLetters(4, 200_000)).evaluate());
+        formatted(() -> equal(randomLetters(3, 200_000), randomLetters(4, 200_000)).evaluate(defaults()));
     }
 
     @Test
@@ -122,7 +123,7 @@ class ScalingTest {
 
         final String expected = randomLetters(5, 200_000);
 
-        formatted(() -> equal(withEdits(expected, 6, 5_000), expected).evaluate());
+        formatted(() -> equal(withEdits(expected, 6, 5_000), expected).evaluate(defaults()));
     }
 
     @Test
@@ -133,7 +134,7 @@ class ScalingTest {
         final String expected = "abc".repeat(100_000);
         final String actual = "x" + expected.substring(0, 150_000) + "y" + expected.substring(150_000);
 
-        formatted(() -> equal(actual, expected).evaluate());
+        formatted(() -> equal(actual, expected).evaluate(defaults()));
     }
 
     @Test
@@ -141,7 +142,7 @@ class ScalingTest {
 
         final String expected = "x".repeat(1_000_000);
 
-        formatted(() -> equal(expected + "y", expected).evaluate());
+        formatted(() -> equal(expected + "y", expected).evaluate(defaults()));
     }
 
     @Test
@@ -149,7 +150,7 @@ class ScalingTest {
 
         final String expected = "\n\t\u200B\\".repeat(250_000);
 
-        formatted(() -> equal(expected + "\r", expected).evaluate());
+        formatted(() -> equal(expected + "\r", expected).evaluate(defaults()));
     }
 
     @Test
@@ -161,7 +162,7 @@ class ScalingTest {
         final String expected = unit.repeat(1_000_000 / unit.length());
         final String actual = expected.substring(0, 400_000) + "\u0301" + expected.substring(400_000);
 
-        formatted(() -> equal(actual, expected).evaluate());
+        formatted(() -> equal(actual, expected).evaluate(defaults()));
     }
 
     @Test
@@ -169,7 +170,7 @@ class ScalingTest {
 
         final String expected = "Frodo\n".repeat(200_000);
 
-        formatted(() -> equal(expected + "Sam", expected).evaluate());
+        formatted(() -> equal(expected + "Sam", expected).evaluate(defaults()));
     }
 
     @Test
@@ -177,7 +178,7 @@ class ScalingTest {
 
         final String prefix = randomLetters(7, 1_000_000);
 
-        formatted(() -> failing(Names.of("startsWith", prefix), "Frodo").evaluate());
+        formatted(() -> failing(Names.of("startsWith", prefix), "Frodo").evaluate(defaults()));
     }
 
     // ------------------------------------------------------------------------
@@ -189,7 +190,7 @@ class ScalingTest {
 
         final HugeCollection collection = new HugeCollection();
 
-        final String text = formatted(() -> failing(Names.of("hasSizeOf", 3), collection).evaluate());
+        final String text = formatted(() -> failing(Names.of("hasSizeOf", 3), collection).evaluate(defaults()));
 
         assertTrue(collection.read <= 10_000, () -> "Elements read: " + collection.read);
         assertTrue(text.contains("more"), text);
@@ -200,7 +201,7 @@ class ScalingTest {
 
         final HugeMap map = new HugeMap();
 
-        final String text = formatted(() -> failing(Names.of("hasSizeOf", 3), map).evaluate());
+        final String text = formatted(() -> failing(Names.of("hasSizeOf", 3), map).evaluate(defaults()));
 
         assertTrue(text.contains("more"), text);
         assertTrue(map.read <= 10_000, () -> "Entries read: " + map.read);
@@ -212,7 +213,7 @@ class ScalingTest {
         final String element = "x".repeat(1_000);
         final List<String> list = Collections.nCopies(1_000_000, element);
 
-        formatted(() -> failing(Names.of("hasSizeOf", 3), list).evaluate());
+        formatted(() -> failing(Names.of("hasSizeOf", 3), list).evaluate(defaults()));
     }
 
     @Test
@@ -222,7 +223,7 @@ class ScalingTest {
 
         Arrays.setAll(array, i -> i);
 
-        formatted(() -> failing(Names.of("isDescending"), array).evaluate());
+        formatted(() -> failing(Names.of("isDescending"), array).evaluate(defaults()));
     }
 
     // ------------------------------------------------------------------------
@@ -238,7 +239,7 @@ class ScalingTest {
             children.add(equal(i, i + 1));
         }
 
-        formatted(() -> and(children).evaluate());
+        formatted(() -> and(children).evaluate(defaults()));
     }
 
     @Test
@@ -252,7 +253,7 @@ class ScalingTest {
 
         final Expression deepest = expression;
 
-        formatted(deepest::evaluate);
+        formatted(() -> deepest.evaluate(defaults()));
     }
 
     @Test
@@ -274,7 +275,7 @@ class ScalingTest {
 
         final Expression widest = expression;
 
-        formatted(widest::evaluate);
+        formatted(() -> widest.evaluate(defaults()));
     }
 
     /**

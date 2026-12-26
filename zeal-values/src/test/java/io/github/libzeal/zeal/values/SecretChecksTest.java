@@ -29,6 +29,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -373,7 +374,7 @@ class SecretChecksTest {
                         if (report != null) {
 
                             final String nulls = arguments.stream().map(Objects::isNull).toList() + "" + (subject == null);
-                            final String key = i + nulls + wordingOf(arguments) + results(expressions.get(i).get().evaluate());
+                            final String key = i + nulls + wordingOf(arguments) + results(expressions.get(i).get().evaluate(defaults()));
                             final String previous = reports.putIfAbsent(key, report);
 
                             assertEquals(previous == null ? report : previous, report, check + " " + key);
@@ -436,7 +437,7 @@ class SecretChecksTest {
             assertHidden(withoutHashCodes(expression.toString()), secrets);
             assertHidden(expression.name().text(), secrets);
 
-            evaluation = expression.evaluate();
+            evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
         }
         catch (final SecretEvaluationException e) {
 

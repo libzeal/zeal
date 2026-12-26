@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -140,7 +141,7 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
 
             final IterableValue<String> value = new IterableValue<>(collectionThrowingOnSearch("a", "b")).includes("a");
 
-            assertThrows(NullPointerException.class, value::evaluate);
+            assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
         }
 
         // A collection that fails when searched, which ensures that only a null needle is treated as not found

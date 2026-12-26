@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
@@ -24,12 +25,12 @@ record Tautology() implements TerminalExpression {
     }
 
     @Override
-    public TerminalEvaluation evaluate() {
+    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
         return new TerminalEvaluation(
                 true,
                 NAME,
                 new SimpleRationale(TRUE, TRUE),
-                Duration.ZERO
+                configuration.evaluation().isTimingOn() ? Duration.ZERO : null
         );
     }
 }

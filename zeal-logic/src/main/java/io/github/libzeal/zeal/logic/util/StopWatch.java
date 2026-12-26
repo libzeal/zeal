@@ -1,45 +1,81 @@
 package io.github.libzeal.zeal.logic.util;
 
+import io.github.libzeal.zeal.logic.config.EvaluationConfiguration;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+
 import java.time.Duration;
+import java.util.Optional;
 
 /**
- * A utility class that tracks time.
+ * Measures how long an evaluation takes, if the configuration has timing on
+ * (see {@link EvaluationConfiguration#isTimingOn()}).
  *
  * @author Justin Albano
  */
-public final class StopWatch {
+public sealed interface StopWatch {
 
-    private long startNanos;
+    /**
+     * Creates a stop watch that is started. If timing is off, the stop watch
+     * does not measure the elapsed time and an empty {@link Optional} is
+     * returned from {@link #stop()}.
+     *
+     * @param configuration
+     *         The configuration that decides if the time is measured.
+     *
+     * @return A started stop watch.
+     */
+    static StopWatch started(final ZealConfiguration configuration) {
 
-    private StopWatch() {
+        if (configuration.evaluation().isTimingOn()) {
+            return EnabledStopWatch.started();
+        }
+        else {
+            return DisabledStopWatch.INSTANCE;
+        }
     }
 
     /**
-     * Creates a stop watch that is started.
+     * Obtains the time elapsed since the stop watch was started.
      *
-     * @return A new started stop watch.
+     * @return An {@link Optional} populated with the elapsed time if timing is
+     * enabled; an empty {@link Optional} otherwise.
      */
-    public static StopWatch started() {
-        return new StopWatch().start();
+    Optional<Duration> stop();
+
+    /**
+     * A stop watch that measures the elapsed time.
+     *
+     * @param startNanos
+     *         The time that the stop watch was started, according to
+     *         {@link System#nanoTime()}.
+     */
+    record EnabledStopWatch(long startNanos) implements StopWatch {
+
+        private static EnabledStopWatch started() {
+            return new EnabledStopWatch(System.nanoTime());
+        }
+
+        @Override
+        public Optional<Duration> stop() {
+
+            final long end = System.nanoTime();
+            final Duration duration = Duration.ofNanos(end - startNanos);
+
+            return Optional.of(duration);
+        }
     }
 
     /**
-     * Starts the stop watch.
-     *
-     * @return This stop watch (fluent interface).
+     * A stop watch that never reads the clock. It has no state, so every
+     * evaluation that is not timed shares a single instance.
      */
-    public StopWatch start() {
-        this.startNanos = System.nanoTime();
-        return this;
-    }
+    record DisabledStopWatch() implements StopWatch {
 
-    /**
-     * Stops the stop watch and returns the time elapsed since the last time
-     * {@link StopWatch#started()}.
-     *
-     * @return The time elapsed since the stop watch was started.
-     */
-    public Duration stop() {
-        return Duration.ofNanos(System.nanoTime() - startNanos);
+        private static final DisabledStopWatch INSTANCE = new DisabledStopWatch();
+
+        @Override
+        public Optional<Duration> stop() {
+            return Optional.empty();
+        }
     }
 }

@@ -14,6 +14,7 @@ import org.openjdk.jmh.annotations.Warmup;
 
 import java.util.concurrent.TimeUnit;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.values.Secrets.secret;
 import static io.github.libzeal.zeal.values.Values.value;
 
@@ -50,36 +51,36 @@ public class EvaluationBenchmark {
 
     @Benchmark
     public Object passing() {
-        return canonical(name).evaluate();
+        return canonical(name).evaluate(defaults());
     }
 
     @Benchmark
     public Object failingFirst() {
-        return value(blank).isNotBlank().isLongerThan(3).startsWith('F').evaluate();
+        return value(blank).isNotBlank().isLongerThan(3).startsWith('F').evaluate(defaults());
     }
 
     @Benchmark
     public Object failingLast() {
-        return canonical(shortName).evaluate();
+        return canonical(shortName).evaluate(defaults());
     }
 
     @Benchmark
     public Object nullSubject() {
-        return canonical(missing).evaluate();
+        return canonical(missing).evaluate(defaults());
     }
 
     @Benchmark
     public Object tenPassing() {
-        return tenConditions(name).evaluate();
+        return tenConditions(name).evaluate(defaults());
     }
 
     @Benchmark
     public Object secretPassing() {
-        return secret(value(name)).isNotNull().isNotBlank().isLongerThan(3).evaluate();
+        return secret(value(name)).isNotNull().isNotBlank().isLongerThan(3).evaluate(defaults());
     }
 
     @Benchmark
     public Object secretFailing() {
-        return secret(value(shortName)).isNotNull().isNotBlank().isLongerThan(3).evaluate();
+        return secret(value(shortName)).isNotNull().isNotBlank().isLongerThan(3).evaluate(defaults());
     }
 }

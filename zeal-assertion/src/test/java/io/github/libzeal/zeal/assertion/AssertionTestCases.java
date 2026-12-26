@@ -14,13 +14,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EVALUATION;
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.assertion.test.Expressions.expressionWithNullEvaluation;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,11 +45,9 @@ public class AssertionTestCases {
 
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                                formatter,
-                                defaultMessage,
-                                testData.evaluation()
-                        )
-                );
+                        defaultMessage,
+                        formatter.format(testData.evaluation())
+                ));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -69,11 +66,9 @@ public class AssertionTestCases {
 
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                                formatter,
-                                message,
-                                testData.evaluation()
-                        )
-                );
+                        message,
+                        formatter.format(testData.evaluation())
+                ));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -90,11 +85,9 @@ public class AssertionTestCases {
 
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                                formatter,
-                                "",
-                                testData.evaluation()
-                        )
-                );
+                        "",
+                        formatter.format(testData.evaluation())
+                ));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -193,14 +186,6 @@ public class AssertionTestCases {
                                 null,
                                 NullPointerException.class,
                                 NULL_EXPRESSION
-                        )
-                ),
-                Arguments.of(
-                        new ExpressionExceptionTestCaseData(
-                                "Null evaluation from unary expression",
-                                expressionWithNullEvaluation(),
-                                NullPointerException.class,
-                                NULL_EVALUATION
                         )
                 ),
                 Arguments.of(
@@ -319,7 +304,7 @@ public class AssertionTestCases {
         }
 
         public Evaluation evaluation() {
-            return expression.evaluate();
+            return expression.evaluate(defaults());
         }
 
         @Override
@@ -370,7 +355,10 @@ public class AssertionTestCases {
         public String expectedMessage(final EvaluationFormatter formatter, final String suppliedMessage) {
             return message != null
                     ? message
-                    : AssertionExpressionEvaluator.formatMessage(formatter, suppliedMessage, expression.evaluate());
+                    : AssertionExpressionEvaluator.formatMessage(
+                            suppliedMessage,
+                            formatter.format(expression.evaluate(defaults()))
+                    );
         }
 
         @Override

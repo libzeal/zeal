@@ -1,11 +1,13 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 
+import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.util.function.BooleanSupplier;
 
@@ -58,12 +60,12 @@ final class BooleanExpression implements TerminalExpression {
     }
 
     @Override
-    public TerminalEvaluation evaluate() {
+    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
 
-        final StopWatch stopWatch = StopWatch.started();
+        final StopWatch stopWatch = StopWatch.started(configuration);
         final boolean passed = supplier.getAsBoolean();
         final Rationale rationale = new SimpleRationale("true", String.valueOf(passed));
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
 
         return new TerminalEvaluation(passed, name, rationale, elapsedTime);
     }

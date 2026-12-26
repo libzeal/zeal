@@ -33,8 +33,8 @@ public final class TerminalEvaluation implements Evaluation {
      *         The rationale of the evaluation.
      * @param duration
      *         The duration that the evaluation took to complete, or
-     *         {@code null} if it must not be known, such as when evaluating a
-     *         secret.
+     *         {@code null} if it is not known (timing is off) or must not be
+     *         known, such as when evaluating a secret.
      *
      * @throws NullPointerException
      *         The supplied name or rationale is {@code null}.

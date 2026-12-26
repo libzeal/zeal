@@ -8,19 +8,19 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 class XnorExpressionTest {
 
@@ -84,7 +84,7 @@ class XnorExpressionTest {
     @Test
     void givenNoChildren_whenEvaluate_thenResultIsTrueAndCauseIsSelf() {
 
-        final Evaluation evaluation = xnor("XNOR").evaluate();
+        final Evaluation evaluation = xnor("XNOR").evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -98,22 +98,22 @@ class XnorExpressionTest {
 
     @Test
     void givenTwoChildren_whenEvaluate_thenTrueOnlyWhenBothAreEqual() {
-        assertTrue(xnor("XNOR", t("a"), t("b")).evaluate().isTrue());
-        assertFalse(xnor("XNOR", t("a"), f("b")).evaluate().isTrue());
-        assertFalse(xnor("XNOR", f("a"), t("b")).evaluate().isTrue());
-        assertTrue(xnor("XNOR", f("a"), f("b")).evaluate().isTrue());
+        assertTrue(xnor("XNOR", t("a"), t("b")).evaluate(defaults()).isTrue());
+        assertFalse(xnor("XNOR", t("a"), f("b")).evaluate(defaults()).isTrue());
+        assertFalse(xnor("XNOR", f("a"), t("b")).evaluate(defaults()).isTrue());
+        assertTrue(xnor("XNOR", f("a"), f("b")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenOneChild_whenEvaluate_thenResultIsNegatedChildResult() {
-        assertFalse(xnor("XNOR", t("a")).evaluate().isTrue());
-        assertTrue(xnor("XNOR", f("a")).evaluate().isTrue());
+        assertFalse(xnor("XNOR", t("a")).evaluate(defaults()).isTrue());
+        assertTrue(xnor("XNOR", f("a")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenThreeTrueChildren_whenEvaluate_thenResultIsFalseBecauseCountIsOdd() {
 
-        final Evaluation evaluation = xnor("XNOR", t("t1"), t("t2"), t("t3")).evaluate();
+        final Evaluation evaluation = xnor("XNOR", t("t1"), t("t2"), t("t3")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().text());
@@ -122,7 +122,7 @@ class XnorExpressionTest {
     @Test
     void givenTwoOfThreeTrueChildren_whenEvaluate_thenResultIsTrueBecauseCountIsEven() {
 
-        final Evaluation evaluation = xnor("XNOR", t("t1"), f("f2"), t("t3")).evaluate();
+        final Evaluation evaluation = xnor("XNOR", t("t1"), f("f2"), t("t3")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(formatActual(new Tally(2, 1, 0)), evaluation.rationale().actual().text());
@@ -137,8 +137,8 @@ class XnorExpressionTest {
             final Expression b = child("b", combination, 1);
             final Expression c = child("c", combination, 2);
 
-            final boolean xnor = xnor("XNOR", a, b, c).evaluate().isTrue();
-            final boolean xor = xor("XOR", a, b, c).evaluate().isTrue();
+            final boolean xnor = xnor("XNOR", a, b, c).evaluate(defaults()).isTrue();
+            final boolean xor = xor("XOR", a, b, c).evaluate(defaults()).isTrue();
 
             assertEquals(!xor, xnor, "Combination " + combination);
         }
@@ -147,23 +147,23 @@ class XnorExpressionTest {
     @Test
     void givenChildren_whenEvaluate_thenEveryChildIsEvaluated() {
 
-        final Expression first = TestExpressions.expression(true);
-        final Expression second = TestExpressions.expression(true);
-        final Expression third = TestExpressions.expression(false);
+        final CountingTest first = new CountingTest(true);
+        final CountingTest second = new CountingTest(true);
+        final CountingTest third = new CountingTest(false);
 
-        final CompoundEvaluation evaluation = new XnorExpression(Names.of("XNOR"), List.of(first, second, third)).evaluate();
+        final CompoundEvaluation evaluation = new XnorExpression(Names.of("XNOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        verify(first, times(1)).evaluate();
-        verify(second, times(1)).evaluate();
-        verify(third, times(1)).evaluate();
+        assertEquals(1, first.count());
+        assertEquals(1, second.count());
+        assertEquals(1, third.count());
         assertTrue(evaluation.children().stream().allMatch(Evaluated.class::isInstance));
     }
 
     @Test
     void givenChildren_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = xnor("XNOR", t("t1"), f("f2")).evaluate();
+        final Evaluation evaluation = xnor("XNOR", t("t1"), f("f2")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(XnorExpression.EXPECTED, evaluation.rationale().expected().text());

@@ -7,18 +7,19 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class NorExpressionTest {
 
@@ -82,7 +83,7 @@ class NorExpressionTest {
     @Test
     void givenNoChildren_whenEvaluate_thenResultIsTrueAndCauseIsSelf() {
 
-        final Evaluation evaluation = nor("NOR").evaluate();
+        final Evaluation evaluation = nor("NOR").evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -97,7 +98,7 @@ class NorExpressionTest {
     @Test
     void givenAllFalse_whenEvaluate_thenResultIsTrueAndCauseIsSelf() {
 
-        final Evaluation evaluation = nor("NOR", f("f1"), f("f2")).evaluate();
+        final Evaluation evaluation = nor("NOR", f("f1"), f("f2")).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -112,7 +113,7 @@ class NorExpressionTest {
     @Test
     void givenTrueInMiddle_whenEvaluate_thenResultIsFalseAndRemainingSkipped() {
 
-        final Evaluation evaluation = nor("NOR", f("f1"), t("t2"), f("f3")).evaluate();
+        final Evaluation evaluation = nor("NOR", f("f1"), t("t2"), f("f3")).evaluate(defaults());
         final Evaluation t2 = child(evaluation, 1);
         final Skipped f3 = skipped(evaluation, 2);
 
@@ -129,14 +130,14 @@ class NorExpressionTest {
     @Test
     void givenTrueBeforeFalse_whenEvaluate_thenFalseIsNotEvaluated() {
 
-        final Expression passing = TestExpressions.expression(true);
-        final Expression failing = TestExpressions.expression(false);
+        final CountingTest passing = new CountingTest(true);
+        final CountingTest failing = new CountingTest(false);
 
-        final Evaluation evaluation = new NorExpression(Names.of("NOR"), List.of(passing, failing)).evaluate();
+        final Evaluation evaluation = new NorExpression(Names.of("NOR"), List.of(passing.expression(), failing.expression())).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        verify(passing, times(1)).evaluate();
-        verify(failing, never()).evaluate();
+        assertEquals(1, passing.count());
+        assertEquals(0, failing.count());
     }
 
     @Test
@@ -154,8 +155,8 @@ class NorExpressionTest {
 
         for (final List<Expression> children : cases) {
             assertEquals(
-                    !new OrExpression(Names.of("OR"), children).evaluate().isTrue(),
-                    new NorExpression(Names.of("NOR"), children).evaluate().isTrue()
+                    !new OrExpression(Names.of("OR"), children).evaluate(defaults()).isTrue(),
+                    new NorExpression(Names.of("NOR"), children).evaluate(defaults()).isTrue()
             );
         }
     }

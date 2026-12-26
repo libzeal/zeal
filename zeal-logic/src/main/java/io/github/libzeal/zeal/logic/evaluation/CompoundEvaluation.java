@@ -46,10 +46,10 @@ public final class CompoundEvaluation implements Evaluation {
      *         The rationale of the evaluation.
      * @param duration
      *         The duration that the evaluation took to complete, or
-     *         {@code null} if it must not be known, such as when evaluating a
-     *         secret. The compound evaluation also has no duration if any of
-     *         its evaluated children do not have a duration (see
-     *         {@link #duration()}).
+     *         {@code null} if it is not known (timing is off) or must not be
+     *         known, such as when evaluating a secret. The compound evaluation
+     *         also has no duration if any of its evaluated children do not have
+     *         a duration (see {@link #duration()}).
      * @param directCause
      *         The direct cause of the result of the evaluation.
      * @param children
@@ -212,10 +212,10 @@ public final class CompoundEvaluation implements Evaluation {
      *         The rationale of the evaluation.
      * @param duration
      *         The duration that the evaluation took to complete, or
-     *         {@code null} if it must not be known, such as when evaluating a
-     *         secret. The compound evaluation also has no duration if any of
-     *         its evaluated children do not have a duration (see
-     *         {@link #duration()}).
+     *         {@code null} if it is not known (timing is off) or must not be
+     *         known, such as when evaluating a secret. The compound evaluation
+     *         also has no duration if any of its evaluated children do not have
+     *         a duration (see {@link #duration()}).
      * @param directCause
      *         The direct cause of the result of the evaluation.
      * @param children

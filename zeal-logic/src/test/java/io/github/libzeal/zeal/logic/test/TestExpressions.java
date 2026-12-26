@@ -6,14 +6,10 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
-import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 
 public class TestExpressions {
 
@@ -33,14 +29,7 @@ public class TestExpressions {
     }
 
     public static Expression expression(final String name, final boolean expectedResult) {
-
-        final Evaluation evaluation = evaluation(name, expectedResult);
-        final Expression expression = mock(TerminalUnaryExpression.class);
-
-        doReturn(evaluation).when(expression).evaluate();
-        doReturn(Names.of(name)).when(expression).name();
-
-        return expression;
+        return Expressions.of(name, () -> expectedResult);
     }
 
     public static Evaluation evaluation(final String name, final boolean result) {

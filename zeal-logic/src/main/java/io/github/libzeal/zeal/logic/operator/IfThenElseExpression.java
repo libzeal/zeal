@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -10,6 +11,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 
+import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.util.List;
 
@@ -181,24 +183,24 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate() {
+    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
 
-        final StopWatch stopWatch = StopWatch.started();
-        final Evaluation condition = condition().evaluate();
+        final StopWatch stopWatch = StopWatch.started(configuration);
+        final Evaluation condition = condition().evaluate(configuration);
         final SkipCause byCondition = SkipCause.of(condition);
         final Evaluation branch;
         final List<SkippableEvaluation> children;
 
         if (condition.isTrue()) {
-            branch = then().evaluate();
+            branch = then().evaluate(configuration);
             children = List.of(new Evaluated(condition), new Evaluated(branch), Skipped.of(otherwise(), byCondition));
         }
         else {
-            branch = otherwise().evaluate();
+            branch = otherwise().evaluate(configuration);
             children = List.of(new Evaluated(condition), Skipped.of(then(), byCondition), new Evaluated(branch));
         }
 
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(EXPECTED),
                 Phrase.of(NEGATED_EXPECTED),

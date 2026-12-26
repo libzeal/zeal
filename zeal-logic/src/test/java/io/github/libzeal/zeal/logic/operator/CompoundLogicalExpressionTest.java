@@ -15,6 +15,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.Expression.MAXIMUM_DEPTH;
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CompoundLogicalExpressionTest {
@@ -76,7 +77,7 @@ class CompoundLogicalExpressionTest {
 
         final Expression expression = chain(MAXIMUM_DEPTH, Operators::not);
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertEquals(MAXIMUM_DEPTH, expression.depth());
         assertEquals(MAXIMUM_DEPTH, evaluation.depth());
@@ -225,7 +226,7 @@ class CompoundLogicalExpressionTest {
 
         final InvalidEvaluationException exception = assertThrows(
                 InvalidEvaluationException.class,
-                expression::evaluate
+                () -> expression.evaluate(defaults())
         );
 
         assertEquals("Evaluation 'AND' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE, exception.getMessage());
@@ -237,7 +238,7 @@ class CompoundLogicalExpressionTest {
 
         final Expression expression = doubling(MAXIMUM_DEPTH, Expressions.of(() -> false));
 
-        assertEquals(MAXIMUM_DEPTH + 1, expression.evaluate().size());
+        assertEquals(MAXIMUM_DEPTH + 1, expression.evaluate(defaults()).size());
     }
 
     @Test
@@ -245,7 +246,7 @@ class CompoundLogicalExpressionTest {
 
         final Expression expression = Operators.and(passing(Evaluation.MAXIMUM_SIZE - 1));
 
-        assertEquals(Evaluation.MAXIMUM_SIZE, expression.evaluate().size());
+        assertEquals(Evaluation.MAXIMUM_SIZE, expression.evaluate(defaults()).size());
     }
 
     @Test
@@ -255,7 +256,7 @@ class CompoundLogicalExpressionTest {
 
         final InvalidEvaluationException exception = assertThrows(
                 InvalidEvaluationException.class,
-                expression::evaluate
+                () -> expression.evaluate(defaults())
         );
 
         assertEquals("Evaluation 'AND' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE, exception.getMessage());

@@ -6,14 +6,13 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
-import io.github.libzeal.zeal.logic.test.TestExpressions;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 class ImplicationExpressionTest {
 
@@ -63,16 +62,16 @@ class ImplicationExpressionTest {
 
     @Test
     void givenAnyOperands_whenEvaluate_thenFalseOnlyWhenAntecedentPassesAndConsequentFails() {
-        assertTrue(implies("I", t("a"), t("b")).evaluate().isTrue());
-        assertFalse(implies("I", t("a"), f("b")).evaluate().isTrue());
-        assertTrue(implies("I", f("a"), t("b")).evaluate().isTrue());
-        assertTrue(implies("I", f("a"), f("b")).evaluate().isTrue());
+        assertTrue(implies("I", t("a"), t("b")).evaluate(defaults()).isTrue());
+        assertFalse(implies("I", t("a"), f("b")).evaluate(defaults()).isTrue());
+        assertTrue(implies("I", f("a"), t("b")).evaluate(defaults()).isTrue());
+        assertTrue(implies("I", f("a"), f("b")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenOperands_whenEvaluate_thenRationaleUsed() {
 
-        final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate();
+        final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate(defaults());
 
         assertEquals(ImplicationExpression.EXPECTED, evaluation.rationale().expected().text());
         assertEquals(ImplicationExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
@@ -81,7 +80,7 @@ class ImplicationExpressionTest {
     @Test
     void givenFailedAntecedent_whenEvaluate_thenAntecedentIsCauseAndConsequentSkipped() {
 
-        final Evaluation evaluation = implies("I", f("a"), t("b")).evaluate();
+        final Evaluation evaluation = implies("I", f("a"), t("b")).evaluate(defaults());
         final Skipped consequent = skipped(evaluation, 1);
 
         assertTrue(evaluation.isTrue());
@@ -92,17 +91,17 @@ class ImplicationExpressionTest {
     @Test
     void givenFailedAntecedent_whenEvaluate_thenConsequentNotEvaluated() {
 
-        final Expression consequent = TestExpressions.expression(true);
+        final CountingTest consequent = new CountingTest(true);
 
-        new ImplicationExpression(Names.of("I"), f("a"), consequent).evaluate();
+        new ImplicationExpression(Names.of("I"), f("a"), consequent.expression()).evaluate(defaults());
 
-        verify(consequent, never()).evaluate();
+        assertEquals(0, consequent.count());
     }
 
     @Test
     void givenPassedAntecedentAndConsequent_whenEvaluate_thenConsequentIsCause() {
 
-        final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate();
+        final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 1));
@@ -111,7 +110,7 @@ class ImplicationExpressionTest {
     @Test
     void givenPassedAntecedentAndFailedConsequent_whenEvaluate_thenBothAreCause() {
 
-        final Evaluation evaluation = implies("I", t("a"), f("b")).evaluate();
+        final Evaluation evaluation = implies("I", t("a"), f("b")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));

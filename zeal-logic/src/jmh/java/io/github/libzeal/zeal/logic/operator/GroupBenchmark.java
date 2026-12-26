@@ -17,6 +17,8 @@ import org.openjdk.jmh.annotations.Warmup;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
@@ -37,6 +39,6 @@ public class GroupBenchmark {
 
     @Benchmark
     public Object passing() {
-        return passing.evaluate();
+        return passing.evaluate(defaults());
     }
 }

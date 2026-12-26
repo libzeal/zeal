@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
@@ -70,13 +71,14 @@ final class CompoundEvaluator {
      */
     static CompoundEvaluation evaluate(
             final CompoundExpression expression,
+            final ZealConfiguration configuration,
             final String expected,
             final String negatedExpected,
             final StopRule stopRule,
             final Predicate<Tally> isTrue
     ) {
 
-        final StopWatch stopWatch = StopWatch.started();
+        final StopWatch stopWatch = StopWatch.started(configuration);
         final List<Expression> expressions = expression.children();
         final List<SkippableEvaluation> children = new ArrayList<>();
         final List<Evaluation> evaluated = new ArrayList<>();
@@ -96,7 +98,7 @@ final class CompoundEvaluator {
                 continue;
             }
 
-            final Evaluation evaluation = child.evaluate();
+            final Evaluation evaluation = child.evaluate(configuration);
             size = requireWithinMaximumSize(expression, size + evaluation.size());
             children.add(new Evaluated(evaluation));
             evaluated.add(evaluation);
@@ -108,7 +110,7 @@ final class CompoundEvaluator {
             decidingCause = stopRule.decide(progress).orElse(null);
         }
 
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(expected),

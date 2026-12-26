@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
@@ -96,7 +97,7 @@ class MinorityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenFewerThanHalfAreTrue() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 2 * trueCount < children.size(),
-                new MinorityExpression(Names.of("M"), children).evaluate().isTrue(),
+                new MinorityExpression(Names.of("M"), children).evaluate(defaults()).isTrue(),
                 children::toString
         ));
     }
@@ -104,7 +105,7 @@ class MinorityExpressionTest {
     @Test
     void givenNoChildren_whenEvaluate_thenFalseAndCauseIsSelf() {
 
-        final Evaluation evaluation = minority("M").evaluate();
+        final Evaluation evaluation = minority("M").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(MinorityExpression.EXPECTED, evaluation.rationale().expected().text());
@@ -114,14 +115,14 @@ class MinorityExpressionTest {
 
     @Test
     void givenTie_whenEvaluate_thenFalse() {
-        assertFalse(minority("M", t("a"), f("b")).evaluate().isTrue());
-        assertFalse(minority("M", t("a"), t("b"), f("c"), f("d")).evaluate().isTrue());
+        assertFalse(minority("M", t("a"), f("b")).evaluate(defaults()).isTrue());
+        assertFalse(minority("M", t("a"), t("b"), f("c"), f("d")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenHalfTrueBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = minority("M", t("a"), t("b"), f("c"), f("d")).evaluate();
+        final Evaluation evaluation = minority("M", t("a"), t("b"), f("c"), f("d")).evaluate(defaults());
         final Skipped c = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
@@ -132,7 +133,7 @@ class MinorityExpressionTest {
     @Test
     void givenMoreThanHalfFalseBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = minority("M", f("a"), f("b"), f("c"), t("d")).evaluate();
+        final Evaluation evaluation = minority("M", f("a"), f("b"), f("c"), t("d")).evaluate(defaults());
         final Skipped d = skipped(evaluation, 3);
 
         assertTrue(evaluation.isTrue());

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
@@ -156,7 +157,7 @@ class LimitExpressionTest {
 
             forEachCombination(6, (children, trueCount) -> assertEquals(
                     trueCount <= k,
-                    new LimitExpression(Names.of("L"), k, children).evaluate().isTrue(),
+                    new LimitExpression(Names.of("L"), k, children).evaluate(defaults()).isTrue(),
                     () -> "limit " + k + ": " + children
             ));
         }
@@ -165,7 +166,7 @@ class LimitExpressionTest {
     @Test
     void givenLimit_whenEvaluate_thenRationaleIncludesLimit() {
 
-        final Evaluation evaluation = atMost("L", 2).evaluate();
+        final Evaluation evaluation = atMost("L", 2).evaluate(defaults());
 
         assertEquals("at most 2 pass", evaluation.rationale().expected().text());
         assertEquals("more than 2 pass", evaluation.rationale().negatedExpected().text());
@@ -174,7 +175,7 @@ class LimitExpressionTest {
     @Test
     void givenLimitExceededBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = atMost("L", 1, t("a"), f("b"), t("c"), t("d")).evaluate();
+        final Evaluation evaluation = atMost("L", 1, t("a"), f("b"), t("c"), t("d")).evaluate(defaults());
         final Skipped d = skipped(evaluation, 3);
 
         assertFalse(evaluation.isTrue());
@@ -185,7 +186,7 @@ class LimitExpressionTest {
     @Test
     void givenLimitNoLongerExceedableBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = atMost("L", 1, f("a"), f("b"), f("c"), t("d")).evaluate();
+        final Evaluation evaluation = atMost("L", 1, f("a"), f("b"), f("c"), t("d")).evaluate(defaults());
         final Skipped d = skipped(evaluation, 3);
 
         assertTrue(evaluation.isTrue());
@@ -196,7 +197,7 @@ class LimitExpressionTest {
     @Test
     void givenLimitAtLeastChildren_whenEvaluate_thenTrueAndEveryChildEvaluated() {
 
-        final Evaluation evaluation = atMost("L", 2, t("a"), t("b")).evaluate();
+        final Evaluation evaluation = atMost("L", 2, t("a"), t("b")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -205,13 +206,13 @@ class LimitExpressionTest {
 
     @Test
     void givenNoChildren_whenEvaluate_thenTrue() {
-        assertTrue(atMost("L", 0).evaluate().isTrue());
+        assertTrue(atMost("L", 0).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenLimitOfOne_whenEvaluate_thenRationaleUsesSingularVerb() {
 
-        final Evaluation evaluation = atMost("L", 1).evaluate();
+        final Evaluation evaluation = atMost("L", 1).evaluate(defaults());
 
         assertEquals("at most 1 passes", evaluation.rationale().expected().text());
         assertEquals("more than 1 pass", evaluation.rationale().negatedExpected().text());

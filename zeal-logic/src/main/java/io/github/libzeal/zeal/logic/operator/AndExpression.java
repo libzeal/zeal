@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -138,9 +139,9 @@ public final class AndExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate() {
+    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
         return CompoundEvaluator.evaluate(
-                this, EXPECTED,
+                this, configuration, EXPECTED,
                 NEGATED_EXPECTED,
                 StopRule.when(Evaluation::isFalse),
                 Tally::hasNoFalse

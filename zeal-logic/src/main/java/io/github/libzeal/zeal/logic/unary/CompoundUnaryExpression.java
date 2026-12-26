@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.logic.CompoundExpression;
  *
  * @author Justin Albano
  */
-public non-sealed interface CompoundUnaryExpression<S>
-        extends UnaryExpression<S>, CompoundExpression {
+public sealed interface CompoundUnaryExpression<S>
+        extends UnaryExpression<S>, CompoundExpression
+        permits UnaryAndExpression, MaskedCompoundExpression, UnaryCompoundAdapter {
 }

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
@@ -139,7 +140,7 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
 
         final SetValue<String> value = new SetValue<>(setThrowingOnSearch("a", "b")).includes("a");
 
-        assertThrows(NullPointerException.class, value::evaluate);
+        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
     }
 
     // A set that fails when searched, which ensures that only a null needle is treated as not found

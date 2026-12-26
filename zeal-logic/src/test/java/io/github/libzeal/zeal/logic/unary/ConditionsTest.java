@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,7 +48,7 @@ class ConditionsTest {
     @Test
     void givenPredicate_whenOf_thenRationaleShowsPredicateAndSubject() {
 
-        final Evaluation evaluation = Conditions.<String>of("foo", s -> false).bind("bar").evaluate();
+        final Evaluation evaluation = Conditions.<String>of("foo", s -> false).bind("bar").evaluate(defaults());
 
         assertEquals("satisfies predicate", evaluation.rationale().expected().text());
         assertEquals("does not satisfy predicate", evaluation.rationale().negatedExpected().text());
@@ -60,7 +61,7 @@ class ConditionsTest {
         final Object subject = new Object();
         final Condition<Object> condition = Conditions.of("foo", s -> true);
 
-        assertTrue(condition.bind(subject).evaluate().isTrue());
+        assertTrue(condition.bind(subject).evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -69,7 +70,7 @@ class ConditionsTest {
         final Object subject = new Object();
         final Condition<Object> condition = Conditions.of("foo", s -> false);
 
-        assertFalse(condition.bind(subject).evaluate().isTrue());
+        assertFalse(condition.bind(subject).evaluate(defaults()).isTrue());
     }
 
     // ------------------------------------------------------------------------
@@ -100,7 +101,7 @@ class ConditionsTest {
         final Object subject = new Object();
         final Condition<Object> condition = Conditions.of(s -> true);
 
-        assertTrue(condition.bind(subject).evaluate().isTrue());
+        assertTrue(condition.bind(subject).evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -109,7 +110,7 @@ class ConditionsTest {
         final Object subject = new Object();
         final Condition<Object> condition = Conditions.of(s -> false);
 
-        assertFalse(condition.bind(subject).evaluate().isTrue());
+        assertFalse(condition.bind(subject).evaluate(defaults()).isTrue());
     }
 
     // ------------------------------------------------------------------------
@@ -124,7 +125,7 @@ class ConditionsTest {
         final Condition<Object> condition = Conditions.exactly(subject);
 
         final Expression expression = condition.bind(subject);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(Conditions.exactlyName(subject), expression.name());
@@ -144,7 +145,7 @@ class ConditionsTest {
         final Condition<Object> condition = Conditions.exactly(desired);
 
         final Expression expression = condition.bind(subject);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(Conditions.exactlyName(desired), expression.name());
@@ -172,7 +173,7 @@ class ConditionsTest {
         final Condition<Object> condition = Conditions.exactly(desired);
 
         final Expression expression = condition.bind(subject);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(Conditions.exactlyName(desired), expression.name());
@@ -204,7 +205,7 @@ class ConditionsTest {
         final Condition<Object> condition = Conditions.equalTo(desired);
 
         final Expression expression = condition.bind(subject);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(Conditions.equalToName(desired), expression.name());
@@ -224,7 +225,7 @@ class ConditionsTest {
         final Condition<Object> condition = Conditions.equalTo(desired);
 
         final Expression expression = condition.bind(subject);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(Conditions.equalToName(desired), expression.name());
@@ -238,7 +239,7 @@ class ConditionsTest {
     @Test
     void givenValue_whenExactly_thenNegatedHintIsExplanation() {
 
-        final Evaluation evaluation = Conditions.exactly("CLOSED").bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.exactly("CLOSED").bind("CLOSED").evaluate(defaults());
 
         assertEquals(
             "Subject is identical to CLOSED (using ==)",
@@ -259,7 +260,7 @@ class ConditionsTest {
     @Test
     void givenValue_whenEqualTo_thenNegatedExpectedIsAnythingExcept() {
 
-        final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate(defaults());
 
         assertEquals("anything except CLOSED", evaluation.rationale().negatedExpected().text());
     }
@@ -267,7 +268,7 @@ class ConditionsTest {
     @Test
     void givenValue_whenEqualTo_thenNegatedHintIsExplanation() {
 
-        final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.equalTo("CLOSED").bind("CLOSED").evaluate(defaults());
 
         assertEquals(
             "Subject is equal to expected (using equals)",
@@ -280,7 +281,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.equalTo(new int[][]{{1}, {2, 3}});
 
-        final Evaluation evaluation = condition.bind(new int[][]{{1}, {2, 3}}).evaluate();
+        final Evaluation evaluation = condition.bind(new int[][]{{1}, {2, 3}}).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("isEqualTo[[[1], [2, 3]]]", evaluation.name().text());
@@ -293,7 +294,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.equalTo(new String[]{"a"});
 
-        final Evaluation evaluation = condition.bind(new String[]{"b"}).evaluate();
+        final Evaluation evaluation = condition.bind(new String[]{"b"}).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("[a]", evaluation.rationale().expected().text());
@@ -319,7 +320,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.anyOf(alwaysTrue);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -346,7 +347,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.anyOf(alwaysFalse);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -359,7 +360,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.anyOf(alwaysTrue, alwaysFalse);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -372,7 +373,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.anyOf(alwaysFalse, alwaysTrue);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -385,7 +386,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.anyOf(alwaysTrue1, alwaysTrue2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -398,7 +399,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.anyOf(alwaysFalse1, alwaysFalse2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -422,7 +423,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.oneOf(match);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -434,7 +435,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.oneOf(nonMatch);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -447,7 +448,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.oneOf(match, nonMatch);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -460,7 +461,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.oneOf(nonMatch, match);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -473,7 +474,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.oneOf(match1, match2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -486,7 +487,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.oneOf(nonMatch1, nonMatch2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -510,7 +511,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.in(singletonList(match));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -522,7 +523,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.in(singletonList(nonMatch));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -535,7 +536,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.in(asList(match, nonMatch));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -548,7 +549,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.in(asList(nonMatch, match));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -561,7 +562,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.in(asList(match1, match2));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -574,7 +575,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.in(asList(nonMatch1, nonMatch2));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -598,7 +599,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.allOf(alwaysTrue);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -610,7 +611,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.allOf(alwaysFalse);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -623,7 +624,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.allOf(alwaysTrue, alwaysFalse);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -636,7 +637,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.allOf(alwaysFalse, alwaysTrue);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -649,7 +650,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.allOf(alwaysTrue1, alwaysTrue2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -662,7 +663,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.allOf(alwaysFalse1, alwaysFalse2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -686,7 +687,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.noneOf(alwaysTrue);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -698,7 +699,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.noneOf(alwaysFalse);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -711,7 +712,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.noneOf(alwaysTrue, alwaysFalse);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -724,7 +725,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.noneOf(alwaysFalse, alwaysTrue);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -737,7 +738,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.noneOf(alwaysTrue1, alwaysTrue2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -750,7 +751,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.noneOf(alwaysFalse1, alwaysFalse2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -774,7 +775,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notOneOf(match);
 
-        final Evaluation evaluation = condition.bind(match).evaluate();
+        final Evaluation evaluation = condition.bind(match).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -786,7 +787,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notOneOf(nonMatch);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -799,7 +800,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notOneOf(match, nonMatch);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -812,7 +813,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notOneOf(nonMatch, match);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -825,7 +826,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notOneOf(match1, match2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -838,7 +839,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notOneOf(nonMatch1, nonMatch2);
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -862,7 +863,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notIn(singletonList(match));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -874,7 +875,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notIn(singletonList(nonMatch));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -887,7 +888,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notIn(asList(match, nonMatch));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -900,7 +901,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notIn(asList(nonMatch, match));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -913,7 +914,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notIn(asList(match1, match2));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
     }
@@ -926,7 +927,7 @@ class ConditionsTest {
 
         final Condition<Object> condition = Conditions.notIn(asList(nonMatch1, nonMatch2));
 
-        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate();
+        final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
     }
@@ -942,7 +943,7 @@ class ConditionsTest {
 
         final Condition<String> condition = Conditions.of(nonNull);
 
-        assertTrue(condition.bind("foo").evaluate().isTrue());
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -952,7 +953,7 @@ class ConditionsTest {
 
         final Condition<String> condition = Conditions.of("nonNull", nonNull);
 
-        assertTrue(condition.bind("foo").evaluate().isTrue());
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -962,7 +963,7 @@ class ConditionsTest {
 
         final Condition<Number> condition = Conditions.in(values);
 
-        assertTrue(condition.bind(2).evaluate().isTrue());
+        assertTrue(condition.bind(2).evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -972,7 +973,7 @@ class ConditionsTest {
 
         final Condition<Number> condition = Conditions.notIn(values);
 
-        assertTrue(condition.bind(3).evaluate().isTrue());
+        assertTrue(condition.bind(3).evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -983,7 +984,7 @@ class ConditionsTest {
 
         final Condition<String> condition = Conditions.anyOf(isNull, isEmpty);
 
-        assertTrue(condition.bind("").evaluate().isTrue());
+        assertTrue(condition.bind("").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -994,7 +995,7 @@ class ConditionsTest {
 
         final Condition<String> condition = Conditions.allOf(nonNull, notEmpty);
 
-        assertTrue(condition.bind("foo").evaluate().isTrue());
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1005,7 +1006,7 @@ class ConditionsTest {
 
         final Condition<String> condition = Conditions.noneOf(isNull, isEmpty);
 
-        assertTrue(condition.bind("foo").evaluate().isTrue());
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1055,7 +1056,7 @@ class ConditionsTest {
     @Test
     void givenNonMatchingSubject_whenIn_thenHintListsValues() {
 
-        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
 
         assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().text());
         assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().text());
@@ -1064,7 +1065,7 @@ class ConditionsTest {
     @Test
     void givenNonMatchingSubject_whenOneOf_thenHintListsValues() {
 
-        final Evaluation evaluation = Conditions.oneOf("OPEN", "PENDING").bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.oneOf("OPEN", "PENDING").bind("CLOSED").evaluate(defaults());
 
         assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().text());
         assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().text());
@@ -1073,7 +1074,7 @@ class ConditionsTest {
     @Test
     void givenMatchingSubject_whenNotIn_thenHintListsValues() {
 
-        final Evaluation evaluation = Conditions.notIn(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.notIn(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate(defaults());
 
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().text());
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().text());
@@ -1082,7 +1083,7 @@ class ConditionsTest {
     @Test
     void givenMatchingSubject_whenNotOneOf_thenHintListsValues() {
 
-        final Evaluation evaluation = Conditions.notOneOf("OPEN", "CLOSED").bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.notOneOf("OPEN", "CLOSED").bind("CLOSED").evaluate(defaults());
 
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().text());
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().text());
@@ -1091,7 +1092,7 @@ class ConditionsTest {
     @Test
     void givenMatchingSubject_whenIn_thenExplanationAndNegatedHintUsed() {
 
-        final Evaluation evaluation = Conditions.in(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().text());
@@ -1101,7 +1102,7 @@ class ConditionsTest {
     @Test
     void givenNonMatchingSubject_whenNotIn_thenExplanationAndNegatedHintUsed() {
 
-        final Evaluation evaluation = Conditions.notIn(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.notIn(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().text());
@@ -1113,7 +1114,7 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.<String>anyOf(Conditions.equalTo("bar"), Conditions.equalTo("baz"))
                 .bind("foo")
-                .evaluate();
+                .evaluate(defaults());
 
         assertFalse(evaluation.rationale().hint().isPresent());
         assertFalse(evaluation.rationale().negatedHint().isPresent());
@@ -1122,7 +1123,7 @@ class ConditionsTest {
     @Test
     void givenNullSubjectAndValue_whenIn_thenHintFormatsNulls() {
 
-        final Evaluation evaluation = Conditions.in(asList("OPEN", null)).bind(null).evaluate();
+        final Evaluation evaluation = Conditions.in(asList("OPEN", null)).bind(null).evaluate(defaults());
 
         assertEquals("(null) is one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow().text());
     }
@@ -1130,7 +1131,7 @@ class ConditionsTest {
     @Test
     void givenArrayValues_whenIn_thenHintFormatsArrays() {
 
-        final Evaluation evaluation = Conditions.<Object>in(asList(new int[]{1, 2}, "a")).bind(new int[]{3}).evaluate();
+        final Evaluation evaluation = Conditions.<Object>in(asList(new int[]{1, 2}, "a")).bind(new int[]{3}).evaluate(defaults());
 
         assertEquals("[3] is not one of [[1, 2], a]", evaluation.rationale().hint().orElseThrow().text());
     }
@@ -1138,7 +1139,7 @@ class ConditionsTest {
     @Test
     void givenHint_whenIn_thenExpectedAndActualKept() {
 
-        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate();
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
 
         assertEquals("at least one passes", evaluation.rationale().expected().text());
         assertEquals("none pass", evaluation.rationale().negatedExpected().text());
@@ -1150,7 +1151,7 @@ class ConditionsTest {
 
         final Condition<String> isNull = Conditions.of(Objects::isNull);
 
-        assertTrue(Conditions.anyOf(isNull).bind("foo").evaluate().rationale().hint().isEmpty());
+        assertTrue(Conditions.anyOf(isNull).bind("foo").evaluate(defaults()).rationale().hint().isEmpty());
     }
 
     @Test
@@ -1166,7 +1167,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
 
-        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate().isTrue());
+        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1174,7 +1175,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
 
-        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate().isTrue());
+        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1182,7 +1183,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
 
-        assertFalse(Conditions.anyOf(conditions).bind("foo").evaluate().isTrue());
+        assertFalse(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1207,7 +1208,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
 
-        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate().isTrue());
+        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1215,7 +1216,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
 
-        assertTrue(Conditions.allOf(conditions).bind("foo").evaluate().isTrue());
+        assertTrue(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1223,7 +1224,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
 
-        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate().isTrue());
+        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1248,7 +1249,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
 
-        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate().isTrue());
+        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1256,7 +1257,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
 
-        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate().isTrue());
+        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1264,7 +1265,7 @@ class ConditionsTest {
 
         final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
 
-        assertTrue(Conditions.noneOf(conditions).bind("foo").evaluate().isTrue());
+        assertTrue(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1281,7 +1282,7 @@ class ConditionsTest {
 
         final Condition<List<String>> condition = Conditions.oneOf(List.of("a", "b"));
 
-        assertTrue(condition.bind(List.of("a", "b")).evaluate().isTrue());
+        assertTrue(condition.bind(List.of("a", "b")).evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -1289,7 +1290,7 @@ class ConditionsTest {
 
         final Condition<List<String>> condition = Conditions.notOneOf(List.of("a", "b"));
 
-        assertFalse(condition.bind(List.of("a", "b")).evaluate().isTrue());
+        assertFalse(condition.bind(List.of("a", "b")).evaluate(defaults()).isTrue());
     }
 
     // ------------------------------------------------------------------------
@@ -1299,7 +1300,7 @@ class ConditionsTest {
     @Test
     void givenFail_whenEvaluate_thenFailsWithReasonAsHint() {
 
-        final Evaluation evaluation = Conditions.fail("isType[(null)]", "reason").bind("foo").evaluate();
+        final Evaluation evaluation = Conditions.fail("isType[(null)]", "reason").bind("foo").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("isType[(null)]", evaluation.name().text());
@@ -1314,7 +1315,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.fail("isType[(null)]", "reason")
                 .negated("isNotType[(null)]")
                 .bind("foo")
-                .evaluate();
+                .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("isNotType[(null)]", evaluation.name().text());
@@ -1328,7 +1329,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.pass("includesAll", "reason")
                 .negated("excludesAny")
                 .bind("foo")
-                .evaluate();
+                .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("excludesAny", evaluation.name().text());
@@ -1357,7 +1358,7 @@ class ConditionsTest {
         final Evaluation evaluation = Conditions.equalTo("CLOSED")
                 .negated("isNotEqualTo[CLOSED]")
                 .bind("CLOSED")
-                .evaluate();
+                .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("isNotEqualTo[CLOSED]", evaluation.name().text());
@@ -1373,6 +1374,6 @@ class ConditionsTest {
 
         assertInstanceOf(CompoundUnaryExpression.class, expression);
         assertEquals("notAll", expression.name().text());
-        assertFalse(expression.evaluate().isTrue());
+        assertFalse(expression.evaluate(defaults()).isTrue());
     }
 }

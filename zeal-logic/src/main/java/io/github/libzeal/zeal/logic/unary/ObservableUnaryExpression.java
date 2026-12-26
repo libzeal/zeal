@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
@@ -115,17 +116,17 @@ record ObservableUnaryExpression<S, O>(
     }
 
     @Override
-    public TerminalEvaluation evaluate() {
+    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
 
-        final StopWatch stopWatch = StopWatch.started();
+        final StopWatch stopWatch = StopWatch.started(configuration);
 
         if (subject == null && !observation.nullable()) {
-            return result(false, rationale.unobserved(), stopWatch.stop());
+            return result(false, rationale.unobserved(), stopWatch.stop().orElse(null));
         }
 
         final O observed = observation.observe(subject);
         final boolean passed = observation.condition().test(observed);
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
 
         final boolean result = passed != negated;
         final Context<S, O> context = new Context<>(subject, observed, passed);
@@ -133,7 +134,7 @@ record ObservableUnaryExpression<S, O>(
         return result(result, rationale.render(context, Capture.forResult(result)), elapsedTime);
     }
 
-    private TerminalEvaluation result(final boolean result, final Rationale rationale, final Duration elapsedTime) {
+    private TerminalEvaluation result(final boolean result, final Rationale rationale, final @Nullable Duration elapsedTime) {
         return new TerminalEvaluation(result, name, orient(rationale), elapsedTime);
     }
 

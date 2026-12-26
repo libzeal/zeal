@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,12 +15,12 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class OrExpressionTest {
 
@@ -109,7 +110,7 @@ class OrExpressionTest {
     @Test
     void givenNoSubPredicate_whenEvaluate_thenEvaluationIsCorrect() {
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -125,7 +126,7 @@ class OrExpressionTest {
 
         final Expression subPredicate = TestExpressions.tautology();
 
-        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate();
+        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -141,7 +142,7 @@ class OrExpressionTest {
 
         final Expression subPredicate = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate();
+        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -156,10 +157,10 @@ class OrExpressionTest {
     void givenOneFailingPredicateBeforePassingPredicate_whenEvaluate_thenEvaluationIsCorrect() {
 
         final Expression passingSubPredicate = TestExpressions.expression(true);
-        final Expression failingSubPredicate = TestExpressions.expression(false);
+        final CountingTest failingSubPredicate = new CountingTest(false);
 
-        final List<Expression> children = List.of(failingSubPredicate, passingSubPredicate);
-        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate();
+        final List<Expression> children = List.of(failingSubPredicate.expression(), passingSubPredicate);
+        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -168,25 +169,17 @@ class OrExpressionTest {
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
-        assertIsNotSkipped(failingSubPredicate);
-    }
-
-    private static void assertIsSkipped(Expression expression) {
-        verify(expression, never()).evaluate();
-    }
-
-    private static void assertIsNotSkipped(Expression expression) {
-        verify(expression, times(1)).evaluate();
+        assertEquals(1, failingSubPredicate.count());
     }
 
     @Test
     void givenOnePassingPredicateBeforeFailingPredicate_whenEvaluate_thenEvaluationIsCorrect() {
 
         final Expression passingSubPredicate = TestExpressions.expression(true);
-        final Expression failingSubPredicate = TestExpressions.expression(false);
+        final CountingTest failingSubPredicate = new CountingTest(false);
 
-        final List<Expression> children = List.of(passingSubPredicate, failingSubPredicate);
-        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate();
+        final List<Expression> children = List.of(passingSubPredicate, failingSubPredicate.expression());
+        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -195,7 +188,7 @@ class OrExpressionTest {
         assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 0, 1)), rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
-        assertIsSkipped(failingSubPredicate);
+        assertEquals(0, failingSubPredicate.count());
     }
 
     @Test
@@ -226,7 +219,7 @@ class OrExpressionTest {
     @Test
     void givenEmptyOr_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = or("OR").evaluate();
+        final Evaluation evaluation = or("OR").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -236,7 +229,7 @@ class OrExpressionTest {
     @Test
     void givenOrWithAllFalse_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = or("OR", f("f1"), f("f2")).evaluate();
+        final Evaluation evaluation = or("OR", f("f1"), f("f2")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -247,7 +240,7 @@ class OrExpressionTest {
     @Test
     void givenOrWithOneFalseChild_whenEvaluate_thenCauseIsChild() {
 
-        final Evaluation evaluation = or("OR", f("f1")).evaluate();
+        final Evaluation evaluation = or("OR", f("f1")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0));
@@ -258,7 +251,7 @@ class OrExpressionTest {
     @Test
     void givenOrWithTrueInMiddle_whenEvaluate_thenCauseIsFirstTrueAndRemainingSkipped() {
 
-        final Evaluation evaluation = or("OR", f("f1"), t("t2"), f("f3")).evaluate();
+        final Evaluation evaluation = or("OR", f("f1"), t("t2"), f("f3")).evaluate(defaults());
         final Evaluation t2 = child(evaluation, 1);
         final Skipped f3 = skipped(evaluation, 2);
 
@@ -274,7 +267,7 @@ class OrExpressionTest {
     @Test
     void givenOrWithTrueLast_whenEvaluate_thenCauseIsTrueChildOnly() {
 
-        final Evaluation evaluation = or("OR", f("f1"), t("t2")).evaluate();
+        final Evaluation evaluation = or("OR", f("f1"), t("t2")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 1));
@@ -288,7 +281,7 @@ class OrExpressionTest {
                 "OR",
                 and("AND1", t("t1"), f("f2")),
                 and("AND2", t("t3"), t("t4"))
-        ).evaluate();
+        ).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertTraces(evaluation, "OR -> AND2");
@@ -297,7 +290,7 @@ class OrExpressionTest {
     @Test
     void givenOrOfTrueAnd_whenEvaluate_thenSkippedSiblingTraceEndsAtTrueAnd() {
 
-        final Evaluation evaluation = or("OR", and("AND", t("t1"), t("t2")), f("f3")).evaluate();
+        final Evaluation evaluation = or("OR", and("AND", t("t1"), t("t2")), f("f3")).evaluate(defaults());
         final Skipped f3 = skipped(evaluation, 1);
 
         assertTrue(evaluation.isTrue());

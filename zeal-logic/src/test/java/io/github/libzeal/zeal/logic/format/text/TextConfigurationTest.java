@@ -103,7 +103,28 @@ class TextConfigurationTest {
         final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
 
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withTraceNames(3, 2));
+        assertThrows(IllegalArgumentException.class, () -> rootCauses.withTraceNames(10, Integer.MAX_VALUE));
         assertDoesNotThrow(() -> rootCauses.withTraceNames(4, 2));
+    }
+
+    @Test
+    void givenChanges_whenWithRootCausesAndWithTree_thenAppliedToCurrentSettings() {
+
+        final TextConfiguration configuration = DEFAULTS
+                .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
+                .withRootCauses(rootCauses -> rootCauses.withMaximumValueLines(2))
+                .withTree(tree -> tree.withMaximumChildren(4));
+
+        assertEquals(3, configuration.rootCauses().maximumListed());
+        assertEquals(2, configuration.rootCauses().maximumValueLines());
+        assertEquals(4, configuration.tree().maximumChildren());
+        assertEquals(DEFAULTS.maximumLineWidth(), configuration.maximumLineWidth());
+    }
+
+    @Test
+    void givenChangesThatReturnNull_whenWithRootCausesAndWithTree_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses(rootCauses -> null));
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withTree(tree -> null));
     }
 
     @Test

@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertDepthFirstTraversalIsTerminal;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,7 +30,7 @@ class TautologyTest {
     @Test
     void givenDefault_whenEvaluate_thenEvaluationIsCorrect() {
 
-        final Evaluation evaluation = tautology.evaluate();
+        final Evaluation evaluation = tautology.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -41,7 +42,7 @@ class TautologyTest {
 
     @Test
     void givenDefault_whenEvaluateTwice_thenDistinctEvaluationsReturned() {
-        assertNotSame(tautology.evaluate(), tautology.evaluate());
+        assertNotSame(tautology.evaluate(defaults()), tautology.evaluate(defaults()));
     }
 
     @Test

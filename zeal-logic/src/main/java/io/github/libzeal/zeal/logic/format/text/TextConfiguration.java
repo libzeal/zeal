@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 
+import java.util.function.UnaryOperator;
+
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -15,10 +17,9 @@ import static java.util.Objects.requireNonNull;
  * a single setting changed, so a configuration is created by starting from the
  * defaults. For example:
  * <pre>{@code
- * final TextConfiguration defaults = TextConfiguration.defaults();
- * final TextConfiguration configuration = defaults
+ * final TextConfiguration configuration = TextConfiguration.defaults()
  *         .withMaximumLineWidth(80)
- *         .withTree(defaults.tree().withMaximumChildren(9));
+ *         .withTree(t -> t.withMaximumChildren(9));
  * }</pre>
  *
  * @author Justin Albano
@@ -94,19 +95,22 @@ public final class TextConfiguration {
     }
 
     /**
-     * Creates a copy of this configuration with the supplied configuration of
-     * the root causes section.
+     * Creates a copy of this configuration with changed settings for the root
+     * causes section. For example:
+     * <pre>{@code
+     * TextConfiguration.defaults().withRootCauses(r -> r.withMaximumListed(5));
+     * }</pre>
      *
-     * @param rootCauses
-     *         The configuration of the root causes section.
+     * @param change
+     *         Creates the new settings from the current ones.
      *
      * @return The copy of this configuration.
      *
      * @throws NullPointerException
-     *         The supplied configuration is {@code null}.
+     *         The supplied function or its result is {@code null}.
      */
-    public TextConfiguration withRootCauses(final RootCausesConfiguration rootCauses) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree);
+    public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
+        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree);
     }
 
     /**
@@ -119,19 +123,22 @@ public final class TextConfiguration {
     }
 
     /**
-     * Creates a copy of this configuration with the supplied configuration of
-     * the evaluation tree.
+     * Creates a copy of this configuration with changed settings for the
+     * evaluation tree. For example:
+     * <pre>{@code
+     * TextConfiguration.defaults().withTree(t -> t.withMaximumChildren(20));
+     * }</pre>
      *
-     * @param tree
-     *         The configuration of the evaluation tree.
+     * @param change
+     *         Creates the new settings from the current ones.
      *
      * @return The copy of this configuration.
      *
      * @throws NullPointerException
-     *         The supplied configuration is {@code null}.
+     *         The supplied function or its result is {@code null}.
      */
-    public TextConfiguration withTree(final TreeConfiguration tree) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree);
+    public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
+        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree));
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {
@@ -180,7 +187,7 @@ public final class TextConfiguration {
             this.maximumValueLines = requireAtLeast(1, maximumValueLines, "maximum number of value lines");
             this.traceNamesPerEnd = requireAtLeast(1, traceNamesPerEnd, "number of trace names per end");
             this.maximumTraceNames = requireAtLeast(
-                    2 * traceNamesPerEnd,
+                    (int) Math.min(2L * traceNamesPerEnd, Integer.MAX_VALUE),
                     maximumTraceNames,
                     "maximum number of trace names (twice the names per end)"
             );

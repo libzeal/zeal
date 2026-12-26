@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -79,10 +80,8 @@ class ThirdPartyFormatterTest {
     @Test
     void givenThirdPartyDiffFormatter_whenFormat_thenItsPartsShown() {
 
-        final TextConfiguration defaults = TextConfiguration.defaults();
-        final TextConfiguration configuration = defaults.withRootCauses(
-                defaults.rootCauses().withDiffFormatter(new InlineDiffFormatter())
-        );
+        final TextConfiguration configuration = TextConfiguration.defaults()
+                .withRootCauses(rootCauses -> rootCauses.withDiffFormatter(new InlineDiffFormatter()));
 
         final String text = new DetailedTextEvaluationFormatter(configuration)
                 .format(failedDiff("Not all those who wander", "Not all those who wonder"));
@@ -93,7 +92,6 @@ class ThirdPartyFormatterTest {
     @Test
     void givenThirdPartyTreeStyle_whenFormat_thenItsLinesShown() {
 
-        final TextConfiguration defaults = TextConfiguration.defaults();
         final TreeStyle style = new DefaultTreeStyle() {
 
             @Override
@@ -101,12 +99,12 @@ class ThirdPartyFormatterTest {
                 return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
             }
         };
-        final TextConfiguration configuration = defaults.withTree(defaults.tree().withStyle(style));
+        final TextConfiguration configuration = TextConfiguration.defaults().withTree(tree -> tree.withStyle(style));
 
         final Evaluation evaluation = Operators.and(
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Frodo"),
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Gollum")
-        ).evaluate();
+        ).evaluate(defaults());
 
         final String text = new DetailedTextEvaluationFormatter(configuration).format(evaluation);
 

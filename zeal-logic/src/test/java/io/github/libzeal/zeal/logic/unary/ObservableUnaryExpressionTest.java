@@ -18,6 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ObservableUnaryExpressionTest {
@@ -102,8 +103,8 @@ class ObservableUnaryExpressionTest {
 
         final ObservableUnaryExpression<Object, Object> expression = expression(new Object(), false, o -> true, Hints.none());
 
-        assertFalse(expression.evaluate().rationale().hint().isPresent());
-        assertFalse(expression.evaluate().rationale().negatedHint().isPresent());
+        assertFalse(expression.evaluate(defaults()).rationale().hint().isPresent());
+        assertFalse(expression.evaluate(defaults()).rationale().negatedHint().isPresent());
     }
 
     @Test
@@ -114,7 +115,7 @@ class ObservableUnaryExpressionTest {
     @Test
     void givenTrueCondition_whenEvaluate_thenExplanationUsed() {
 
-        final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS).evaluate();
+        final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(NAME, evaluation.name().text());
@@ -125,7 +126,7 @@ class ObservableUnaryExpressionTest {
     @Test
     void givenFalseCondition_whenEvaluate_thenHintUsed() {
 
-        final Evaluation evaluation = expression(new Object(), false, o -> false, HINTS).evaluate();
+        final Evaluation evaluation = expression(new Object(), false, o -> false, HINTS).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertRationaleIsCorrect(evaluation.rationale());
@@ -156,7 +157,7 @@ class ObservableUnaryExpressionTest {
                 false
         );
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("length = 3, subject = abc", evaluation.rationale().actual().text());
@@ -187,7 +188,7 @@ class ObservableUnaryExpressionTest {
                 false
         );
 
-        expression.evaluate();
+        expression.evaluate(defaults());
 
         assertEquals(1, observations.get());
     }
@@ -211,7 +212,7 @@ class ObservableUnaryExpressionTest {
                 false
         );
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("(null)", evaluation.rationale().actual().text());
@@ -224,7 +225,7 @@ class ObservableUnaryExpressionTest {
 
         final Evaluation evaluation = expression(null, false, o -> false, HINTS)
                 .negated(Names.of("negated"))
-                .evaluate();
+                .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("not[foo]", evaluation.rationale().expected().text());
@@ -233,7 +234,7 @@ class ObservableUnaryExpressionTest {
     @Test
     void givenNullSubjectAndNullable_whenEvaluate_thenNullIsObservedAndTested() {
 
-        final Evaluation evaluation = expression(null, true, o -> o == null, HINTS).evaluate();
+        final Evaluation evaluation = expression(null, true, o -> o == null, HINTS).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertRationaleIsCorrect(evaluation.rationale());
@@ -245,7 +246,7 @@ class ObservableUnaryExpressionTest {
         final ObservableUnaryExpression<Object, Object> negated = expression(new Object(), false, o -> true, HINTS)
                 .negated(Names.of("negated"));
 
-        final Evaluation evaluation = negated.evaluate();
+        final Evaluation evaluation = negated.evaluate(defaults());
 
         assertTrue(negated.negated());
         assertEquals("negated", evaluation.name().text());
@@ -263,7 +264,7 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS)
                 .negated(Names.of("negated"))
                 .negated(Names.of("original"))
-                .evaluate();
+                .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("foo", evaluation.rationale().expected().text());

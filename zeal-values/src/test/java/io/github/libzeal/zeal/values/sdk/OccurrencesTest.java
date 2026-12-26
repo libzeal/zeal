@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.LongFunction;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OccurrencesTest {
@@ -21,7 +22,7 @@ class OccurrencesTest {
     }
 
     private static Evaluation evaluate(final Condition<List<String>> condition) {
-        return condition.bind(SUBJECT).evaluate();
+        return condition.bind(SUBJECT).evaluate(defaults());
     }
 
     @Test
@@ -129,7 +130,7 @@ class OccurrencesTest {
     void givenNullDesired_whenEvaluate_thenNullCountedAndDescribed() {
 
         final List<String> subject = Collections.singletonList(null);
-        final Evaluation evaluation = occurrences().of(null).exactly(1).bind(subject).evaluate();
+        final Evaluation evaluation = occurrences().of(null).exactly(1).bind(subject).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("includesExactly[(null), 1]", evaluation.name().text());
@@ -150,7 +151,7 @@ class OccurrencesTest {
         final Evaluation evaluation = occurrences().of("a").exactly(3)
                 .negated("notIncludesExactly[a, 3]")
                 .bind(SUBJECT)
-                .evaluate();
+                .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals("notIncludesExactly[a, 3]", evaluation.name().text());

@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.values.ObjectValueTest;
 import io.github.libzeal.zeal.values.Values;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -111,7 +112,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             }
         };
 
-        final Evaluation evaluation = Values.value(subject).isNotNull().evaluate();
+        final Evaluation evaluation = Values.value(subject).isNotNull().evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals("Object value: (toString() failed: IllegalStateException)", evaluation.name().text());

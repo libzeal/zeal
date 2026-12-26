@@ -14,6 +14,7 @@ import org.junit.jupiter.api.TestInstance;
 import java.util.Comparator;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -48,7 +49,7 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
 
         final T value = nonNullValueA();
         final E expression = expression(value);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final ValueAssertion<?> assertion = new ValueAssertion<>(evaluation);
 
         assertEquals(value, expression.subject());
@@ -64,7 +65,7 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
 
         expression.isNull().isNotNull();
 
-        final List<SkippableEvaluation> children = expression.evaluate().children();
+        final List<SkippableEvaluation> children = expression.evaluate(defaults()).children();
 
         assertEquals(2, children.size());
 

@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -11,49 +12,47 @@ import org.junit.jupiter.params.provider.ArgumentsSource;
 
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EVALUATION;
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.assertion.test.Expressions.expressionWithNullEvaluation;
 
 @SuppressWarnings("java:S2699")
-class RequirementTest {
+class ConfiguredRequireTest {
 
-    private Requirement requirement;
+    private ConfiguredAssertions assertions;
     private AssertionTestCases helper;
 
     @BeforeEach
     void setUp() {
-        requirement = Requirement.create();
+        assertions = Assertions.using(ZealConfiguration.defaults());
         helper = new AssertionTestCases(new DetailedTextEvaluationFormatter());
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(RequirementTest.ExceptionThrownArgumentsProvider.class)
+    @ArgumentsSource(ConfiguredRequireTest.ExceptionThrownArgumentsProvider.class)
     void whenRequire(final AssertionTestCases.ExceptionTestCaseData testData) {
         helper.whenCall_thenExceptionThrown(
                 testData,
-                requirement::require,
-                Requirement.DEFAULT_MESSAGE
+                assertions::require,
+                ConfiguredAssertions.Messages.PRECONDITION_FAILED
         );
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(RequirementTest.ExceptionThrownArgumentsProvider.class)
+    @ArgumentsSource(ConfiguredRequireTest.ExceptionThrownArgumentsProvider.class)
     void whenRequireWithMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(RequirementTest.ExceptionThrownArgumentsProvider.class)
+    @ArgumentsSource(ConfiguredRequireTest.ExceptionThrownArgumentsProvider.class)
     void whenRequireWithMissingMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -62,7 +61,7 @@ class RequirementTest {
     void whenRequire_thenSubjectReturned(final SubjectReturnedDataSet testData) {
         helper.whenCall_thenSubjectReturned(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -71,7 +70,7 @@ class RequirementTest {
     void whenRequireWithMessage_thenSubjectReturned(final SubjectReturnedDataSet testData) throws Throwable {
         helper.whenCallWithMessage_thenSubjectReturned(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -80,8 +79,8 @@ class RequirementTest {
     void whenRequireExpression(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
-                requirement::require,
-                Requirement.DEFAULT_MESSAGE
+                assertions::require,
+                ConfiguredAssertions.Messages.PRECONDITION_FAILED
         );
     }
 
@@ -90,7 +89,7 @@ class RequirementTest {
     void whenRequireExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -99,7 +98,7 @@ class RequirementTest {
     void whenRequireExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -108,7 +107,7 @@ class RequirementTest {
     void whenRequireExpression_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpression_thenNoExceptionThrown(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -117,7 +116,7 @@ class RequirementTest {
     void whenRequireExpressionWithMessage_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenNoExceptionThrown(
                 testData,
-                requirement::require
+                assertions::require
         );
     }
 
@@ -140,14 +139,6 @@ class RequirementTest {
                                     null,
                                     NullPointerException.class,
                                     NULL_EXPRESSION
-                            )
-                    ),
-                    Arguments.of(
-                            new ExceptionTestCaseData(
-                                    "Null evaluation",
-                                    expressionWithNullEvaluation(),
-                                    NullPointerException.class,
-                                    NULL_EVALUATION
                             )
                     ),
                     Arguments.of(

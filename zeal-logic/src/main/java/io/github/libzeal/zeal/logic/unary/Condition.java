@@ -97,7 +97,7 @@ public interface Condition<T> {
      * Conditions.<String>equalTo("friend")
      *         .masked()
      *         .bind("mellon")
-     *         .evaluate();
+     *         .evaluate(ZealConfiguration.defaults());
      * }</pre>
      * The evaluation only shows which conditions were evaluated and whether
      * each one passed, including in the children of a compound condition:
@@ -118,8 +118,8 @@ public interface Condition<T> {
      * <p>
      * Literal text is wording that is written by the author of a condition, so
      * a secret must not be written into it. In particular, a custom
-     * {@link CompoundUnaryExpression} must describe any value in its name and
-     * rationale as a value, such as:
+     * {@link UnaryAndExpression} must describe any value in its name as a
+     * value, such as:
      * <pre>{@code
      * Phrase.of("found ").value(subject)
      * }</pre>
@@ -127,7 +127,7 @@ public interface Condition<T> {
      * <pre>{@code
      * Phrase.of("found " + subject)
      * }</pre>
-     * which is not hidden.
+     * which will not mask the subject.
      * <p>
      * The subject is still available from {@link UnaryExpression#subject()}.
      *

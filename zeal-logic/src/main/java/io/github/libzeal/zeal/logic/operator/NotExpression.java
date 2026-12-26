@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -9,6 +10,7 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 
+import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.util.List;
 
@@ -115,10 +117,10 @@ public final class NotExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate() {
+    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
 
-        final StopWatch stopWatch = StopWatch.started();
-        final Evaluation wrappedEvaluation = wrapped().evaluate();
+        final StopWatch stopWatch = StopWatch.started(configuration);
+        final Evaluation wrappedEvaluation = wrapped().evaluate(configuration);
         final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(EXPECTED),
@@ -127,7 +129,7 @@ public final class NotExpression extends CompoundLogicalExpression {
                 null,
                 null
         );
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
 
         return CompoundEvaluation.of(
                 this, !wrappedEvaluation.isTrue(), rationale, elapsedTime,

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.values.Secrets.secret;
 import static io.github.libzeal.zeal.values.Values.value;
 import static org.junit.jupiter.api.Assertions.*;
@@ -71,7 +72,7 @@ class SecretsTest {
     @Test
     void givenFailedCheck_whenFormat_thenOnlyWordingShown() {
 
-        final String report = format(secret(value(PASSWORD)).isNotNull().isEqualTo("friend").startsWith("m").evaluate());
+        final String report = format(secret(value(PASSWORD)).isNotNull().isEqualTo("friend").startsWith("m").evaluate(defaults()));
 
         assertTrue(report.contains("[F] String value: (secret)"), report);
         assertTrue(report.contains("isEqualTo[(secret)]"), report);
@@ -83,14 +84,14 @@ class SecretsTest {
 
     @Test
     void givenNull_whenFormat_thenNullShown() {
-        assertTrue(format(secret(value((String) null)).isNotBlank().evaluate()).contains("String value: (null)"));
+        assertTrue(format(secret(value((String) null)).isNotBlank().evaluate(defaults())).contains("String value: (null)"));
     }
 
     @Test
     void givenLabel_whenFormat_thenLabelShown() {
 
         final CompoundEvaluation evaluation =
-                secret(value(PASSWORD)).satisfies("is strong", p -> p.length() < 20).evaluate();
+                secret(value(PASSWORD)).satisfies("is strong", p -> p.length() < 20).evaluate(defaults());
 
         assertEquals("satisfies[is strong]", evaluation.evaluated().getFirst().name().text());
     }
@@ -101,7 +102,7 @@ class SecretsTest {
         final CompoundEvaluation evaluation = Operators.and(
                 value("Frodo").isNotBlank(),
                 secret(value(PASSWORD)).isNotBlank()
-        ).evaluate();
+        ).evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
 
         assertEquals(Optional.empty(), evaluation.duration());
         assertTrue(evaluation.evaluated().get(0).duration().isPresent());
@@ -114,7 +115,7 @@ class SecretsTest {
 
         final UnaryExpression<String> negated = secret(value(PASSWORD)).isNotBlank().negated(Names.of("isBlank"));
 
-        assertFalse(format(negated.evaluate()).contains(PASSWORD));
+        assertFalse(format(negated.evaluate(defaults())).contains(PASSWORD));
         assertFalse(negated.toString().contains(PASSWORD));
     }
 
@@ -129,11 +130,11 @@ class SecretsTest {
         final StringValue ordinary = value(PASSWORD).matches(regex);
         final StringValue secret = secret(value(PASSWORD)).matches(regex);
 
-        assertTrue(assertThrows(PatternSyntaxException.class, ordinary::evaluate).getMessage().contains(regex));
+        assertTrue(assertThrows(PatternSyntaxException.class, () -> ordinary.evaluate(defaults())).getMessage().contains(regex));
         assertEquals(
                 "Evaluating 'matches[(secret)]' failed with java.util.regex.PatternSyntaxException "
                         + "(its message is hidden because the value is secret)",
-                assertThrows(SecretEvaluationException.class, secret::evaluate).getMessage()
+                assertThrows(SecretEvaluationException.class, () -> secret.evaluate(defaults())).getMessage()
         );
     }
 
@@ -170,7 +171,7 @@ class SecretsTest {
 
         for (final StringValue value : values) {
 
-            final Evaluation evaluation = value.evaluate().evaluated().getFirst();
+            final Evaluation evaluation = value.evaluate(defaults()).evaluated().getFirst();
 
             assertTrue(evaluation.isFalse());
             assertEquals(

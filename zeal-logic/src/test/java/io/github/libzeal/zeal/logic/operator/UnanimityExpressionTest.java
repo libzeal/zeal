@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -98,7 +99,7 @@ class UnanimityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenAllAgree() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 trueCount == 0 || trueCount == children.size(),
-                new UnanimityExpression(Names.of("U"), children).evaluate().isTrue(),
+                new UnanimityExpression(Names.of("U"), children).evaluate(defaults()).isTrue(),
                 children::toString
         ));
     }
@@ -106,7 +107,7 @@ class UnanimityExpressionTest {
     @Test
     void givenNoChildren_whenEvaluate_thenTrueAndCauseIsSelf() {
 
-        final Evaluation evaluation = unanimous("U").evaluate();
+        final Evaluation evaluation = unanimous("U").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(UnanimityExpression.EXPECTED, evaluation.rationale().expected().text());
@@ -117,8 +118,8 @@ class UnanimityExpressionTest {
     @Test
     void givenAllAgree_whenEvaluate_thenTrueAndCauseIsSelf() {
 
-        final Evaluation allTrue = unanimous("U", t("a"), t("b"), t("c")).evaluate();
-        final Evaluation allFalse = unanimous("U", f("a"), f("b"), f("c")).evaluate();
+        final Evaluation allTrue = unanimous("U", t("a"), t("b"), t("c")).evaluate(defaults());
+        final Evaluation allFalse = unanimous("U", f("a"), f("b"), f("c")).evaluate(defaults());
 
         assertTrue(allTrue.isTrue());
         assertTrue(allFalse.isTrue());
@@ -129,7 +130,7 @@ class UnanimityExpressionTest {
     @Test
     void givenDisagreement_whenEvaluate_thenFirstAndDisagreeingChildAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = unanimous("U", t("a"), t("b"), f("c"), t("d")).evaluate();
+        final Evaluation evaluation = unanimous("U", t("a"), t("b"), f("c"), t("d")).evaluate(defaults());
         final Skipped d = skipped(evaluation, 3);
 
         assertFalse(evaluation.isTrue());
@@ -141,7 +142,7 @@ class UnanimityExpressionTest {
     @Test
     void givenDisagreementFromFalse_whenEvaluate_thenFirstAndDisagreeingChildAreCause() {
 
-        final Evaluation evaluation = unanimous("U", f("a"), t("b")).evaluate();
+        final Evaluation evaluation = unanimous("U", f("a"), t("b")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));

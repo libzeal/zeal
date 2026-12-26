@@ -1,0 +1,159 @@
+package io.github.libzeal.zeal.assertion;
+
+import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.function.BiConsumer;
+import java.util.stream.Stream;
+
+import static io.github.libzeal.zeal.assertion.Assertions.confirm;
+import static io.github.libzeal.zeal.assertion.Assertions.ensure;
+import static io.github.libzeal.zeal.assertion.Assertions.require;
+import static io.github.libzeal.zeal.assertion.Assertions.using;
+import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ConfigurationTest {
+
+    private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");
+    private static final ZealConfiguration CUSTOM = withFormatter(evaluation -> "Mellon");
+
+    private static ZealConfiguration withFormatter(final EvaluationFormatter formatter) {
+        return ZealConfiguration.defaults().withEvaluationFormatter(formatter);
+    }
+
+    @AfterEach
+    void tearDown() {
+        ZealConfiguration.update(configuration -> ZealConfiguration.defaults());
+    }
+
+    static Stream<Arguments> assertions() {
+        return Stream.of(
+                Arguments.of("require", action(ConfiguredAssertions::require), (Runnable) () -> require(FAILING)),
+                Arguments.of("confirm", action(ConfiguredAssertions::confirm), (Runnable) () -> confirm(FAILING)),
+                Arguments.of("ensure", action(ConfiguredAssertions::ensure), (Runnable) () -> ensure(FAILING))
+        );
+    }
+
+    private static BiConsumer<ConfiguredAssertions, Expression> action(
+            final BiConsumer<ConfiguredAssertions, Expression> action
+    ) {
+        return action;
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("assertions")
+    void givenConfigurationUpdated_whenStaticAssertion_thenCurrentConfigurationUsed(
+            final String name,
+            final BiConsumer<ConfiguredAssertions, Expression> configured,
+            final Runnable assertion
+    ) {
+
+        ZealConfiguration.update(configuration -> CUSTOM);
+
+        assertTrue(assertThrows(Throwable.class, assertion::run).getMessage().contains("\n\nMellon\n\n"));
+
+        ZealConfiguration.update(configuration -> ZealConfiguration.defaults());
+
+        assertFalse(assertThrows(Throwable.class, assertion::run).getMessage().contains("Mellon"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("assertions")
+    void givenConfiguration_whenUsing_thenOnlyThatConfigurationUsed(
+            final String name,
+            final BiConsumer<ConfiguredAssertions, Expression> configured,
+            final Runnable assertion
+    ) {
+
+        final ConfiguredAssertions assertions = using(CUSTOM);
+
+        ZealConfiguration.update(configuration -> withFormatter(evaluation -> "Balrog"));
+
+        final Throwable thrown = assertThrows(Throwable.class, () -> configured.accept(assertions, FAILING));
+
+        assertTrue(thrown.getMessage().contains("\n\nMellon\n\n"));
+    }
+
+    @Test
+    void givenTiming_whenUsing_thenOnlyTimedWhenOn() {
+
+        final ZealConfiguration timed = ZealConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
+
+        assertTrue(messageOf(timed).contains("(0ns)"));
+        assertFalse(messageOf(ZealConfiguration.defaults()).contains("(0ns)"));
+    }
+
+    private static String messageOf(final ZealConfiguration configuration) {
+
+        final ConfiguredAssertions assertions = using(configuration);
+
+        return assertThrows(Throwable.class, () -> assertions.require(FAILING)).getMessage();
+    }
+
+    @Test
+    void givenConfigurationUpdatedDuringEvaluation_whenRequire_thenFirstConfigurationUsed() {
+
+        final Expression expression = ConditionBuilder.of(subject -> {
+
+            ZealConfiguration.update(configuration -> CUSTOM);
+
+            return false;
+        }).build().bind("Frodo");
+
+        assertFalse(assertThrows(Throwable.class, () -> require(expression)).getMessage().contains("Mellon"));
+    }
+
+    @Test
+    void givenNullConfiguration_whenUsing_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> using(null));
+    }
+
+    @Test
+    void givenFormatterThatThrows_whenRequire_thenDefaultReportWithFailureAttached() {
+
+        final IllegalStateException failure = new IllegalStateException("The quill broke");
+        final ConfiguredAssertions assertions = using(withFormatter(evaluation -> {
+            throw failure;
+        }));
+
+        final Throwable thrown = assertThrows(PreconditionFailedException.class, () -> assertions.require(FAILING));
+
+        assertEquals(messageOf(ZealConfiguration.defaults()), thrown.getMessage());
+        assertEquals(1, thrown.getSuppressed().length);
+        assertSame(failure, thrown.getSuppressed()[0]);
+    }
+
+    @Test
+    void givenFormatterThatReturnsNull_whenRequireNullSubject_thenDefaultReportWithFailureAttached() {
+
+        final ConfiguredAssertions assertions = using(withFormatter(evaluation -> null));
+        final UnaryExpression<Object> expression = expression(false, null);
+
+        final Throwable thrown = assertThrows(NullPointerException.class, () -> assertions.require(expression));
+
+        assertTrue(thrown.getMessage().startsWith(ConfiguredAssertions.Messages.PRECONDITION_FAILED));
+        assertEquals("Formatter returned a null report", thrown.getSuppressed()[0].getMessage());
+    }
+
+    @Test
+    void givenWorkingFormatter_whenRequire_thenNothingAttached() {
+
+        final ConfiguredAssertions assertions = using(CUSTOM);
+
+        assertEquals(0, assertThrows(Throwable.class, () -> assertions.require(FAILING)).getSuppressed().length);
+    }
+}

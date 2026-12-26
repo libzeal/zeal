@@ -13,6 +13,8 @@ import org.openjdk.jmh.annotations.Warmup;
 
 import java.util.concurrent.TimeUnit;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
@@ -39,21 +41,21 @@ public class ConditionBenchmark {
 
     @Benchmark
     public Object evaluate() {
-        return isLongName.bind(name).evaluate();
+        return isLongName.bind(name).evaluate(defaults());
     }
 
     @Benchmark
     public Object evaluateMasked() {
-        return isLongName.masked().bind(name).evaluate();
+        return isLongName.masked().bind(name).evaluate(defaults());
     }
 
     @Benchmark
     public Object equalToPassing() {
-        return Conditions.<String>equalTo(name).bind(name).evaluate();
+        return Conditions.<String>equalTo(name).bind(name).evaluate(defaults());
     }
 
     @Benchmark
     public Object equalToFailing() {
-        return Conditions.<String>equalTo(name).bind(other).evaluate();
+        return Conditions.<String>equalTo(name).bind(other).evaluate(defaults());
     }
 }

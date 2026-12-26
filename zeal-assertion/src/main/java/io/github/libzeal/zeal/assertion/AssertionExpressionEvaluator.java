@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -25,22 +26,25 @@ import static java.util.Objects.requireNonNull;
  */
 final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwable> {
 
-    @SuppressWarnings("java:S1214")
-    interface Messages {
-        String NULL_EXPRESSION = "Cannot evaluate null expression";
-        String NULL_EVALUATION = "Cannot process null evaluation";
-        String NULL_MESSAGE_SUPPLIER = "Cannot create message from null supplier";
+    /**
+     * Common messages used in the exceptions thrown by the evaluator.
+     */
+    static final class Messages {
+
+        static final String NULL_EXPRESSION = "Cannot evaluate null expression";
+        static final String NULL_REPORT = "Formatter returned a null report";
+        static final String NULL_MESSAGE_SUPPLIER = "Cannot create message from null supplier";
+
+        private Messages() {
+        }
     }
 
-    private final EvaluationFormatter formatter;
     private final ExceptionSupplier<N> onNullExceptionFunc;
     private final ExceptionSupplier<F> onFailExceptionFunc;
 
     /**
      * Creates a new evaluator.
      *
-     * @param formatter
-     *         The formatter to use when creating exception messages.
      * @param onNullExceptionFunc
      *         A function that consumes a message and returns the appropriate
      *         exception to throw when an evaluation fails and the subject of
@@ -61,10 +65,9 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         Any of the supplied arguments are {@code null}.
      */
     AssertionExpressionEvaluator(
-            final EvaluationFormatter formatter, final ExceptionSupplier<N> onNullExceptionFunc,
+            final ExceptionSupplier<N> onNullExceptionFunc,
             final ExceptionSupplier<F> onFailExceptionFunc
     ) {
-        this.formatter = requireNonNull(formatter);
         this.onNullExceptionFunc = requireNonNull(onNullExceptionFunc);
         this.onFailExceptionFunc = requireNonNull(onFailExceptionFunc);
     }
@@ -73,6 +76,9 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * Evaluates the supplied expression and throws the configured exceptions if
      * the evaluation fails.
      *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
      * @param expression
      *         The expression to evaluate.
      * @param message
@@ -92,18 +98,23 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The evaluation fails and the expression has a subject that is not
      *         {@code null}.
      * @throws NullPointerException
-     *         The supplied expression is {@code null} or the evaluation from
-     *         the supplied expression (when calling
-     *         {@link UnaryExpression#evaluate()}) is {@code null}.
+     *         The supplied expression is {@code null}.
      */
-    public <T> @Nullable T evaluate(final UnaryExpression<T> expression, final @Nullable String message) throws N, F {
-        return evaluate(expression, () -> message);
+    public <T> @Nullable T evaluate(
+            final ZealConfiguration configuration,
+            final UnaryExpression<T> expression,
+            final @Nullable String message
+    ) throws N, F {
+        return evaluate(configuration, expression, () -> message);
     }
 
     /**
      * Evaluates the supplied expression and throws the configured exceptions if
      * the evaluation fails.
      *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
      * @param expression
      *         The expression to evaluate.
      * @param message
@@ -124,16 +135,15 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The evaluation fails and the expression has a subject that is not
      *         {@code null}.
      * @throws NullPointerException
-     *         The supplied expression or supplier is {@code null} or the
-     *         evaluation from the supplied expression (when calling
-     *         {@link UnaryExpression#evaluate()}) is {@code null}.
+     *         The supplied expression or supplier is {@code null}.
      */
     public <T> @Nullable T evaluate(
+            final ZealConfiguration configuration,
             final UnaryExpression<T> expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
 
-        verify(expression, message);
+        verify(configuration, expression, message);
 
         return expression.subject();
     }
@@ -142,8 +152,11 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * Evaluates the supplied expression and throws the configured exceptions if
      * the evaluation fails. If the supplied expression is a
      * {@link UnaryExpression}, it is evaluated according to
-     * {@link #evaluate(UnaryExpression, String)}.
+     * {@link #evaluate(ZealConfiguration, UnaryExpression, String)}.
      *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
      * @param expression
      *         The expression to evaluate.
      * @param message
@@ -160,27 +173,33 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         {@link UnaryExpression} or has a subject that is not
      *         {@code null}.
      * @throws NullPointerException
-     *         The supplied expression is {@code null}, or the evaluation from
-     *         the supplied expression is {@code null}.
+     *         The supplied expression is {@code null}.
      */
-    public void evaluate(final Expression expression, final @Nullable String message) throws N, F {
-        evaluate(expression, () -> message);
+    public void evaluate(
+            final ZealConfiguration configuration,
+            final Expression expression,
+            final @Nullable String message
+    ) throws N, F {
+        evaluate(configuration, expression, () -> message);
     }
 
     /**
      * Evaluates the supplied expression and throws the configured exceptions if
      * the evaluation fails. If the supplied expression is a
      * {@link UnaryExpression}, it is evaluated according to
-     * {@link #evaluate(UnaryExpression, Supplier)}.
+     * {@link #evaluate(ZealConfiguration, UnaryExpression, Supplier)}.
      *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
      * @param expression
      *         The expression to evaluate.
      * @param message
      *         The supplier of the message to use for the exceptions thrown if
-     *         the evaluation fails, which is only called if it fails. This
-     *         message is prepended to the message generated by the configured
-     *         formatter. If a {@code null} message is supplied, an empty
-     *         message is prepended to the formatted message.
+     *         the evaluation fails. This message is prepended to the message
+     *         generated by the configured formatter. If a {@code null} message
+     *         is supplied, an empty message is prepended to the formatted
+     *         message.
      *
      * @throws N
      *         The evaluation fails and the subject of the evaluated
@@ -190,17 +209,18 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         {@link UnaryExpression} or has a subject that is not
      *         {@code null}.
      * @throws NullPointerException
-     *         The supplied expression or supplier is {@code null}, or the
-     *         evaluation from the supplied expression is {@code null}.
+     *         The supplied expression or supplier is {@code null}.
      */
     public void evaluate(
+            final ZealConfiguration configuration,
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
-        verify(expression, message);
+        verify(configuration, expression, message);
     }
 
     private void verify(
+            final ZealConfiguration configuration,
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
@@ -208,41 +228,78 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
-        final Evaluation evaluation = requireNonNull(expression.evaluate(), Messages.NULL_EVALUATION);
+        final Evaluation evaluation = expression.evaluate(configuration);
 
         if (evaluation.isFalse()) {
 
-            final String formatted = formatMessage(formatter, message.get(), evaluation);
+            final String suppliedMessage = message.get();
+            final Report report = Report.of(evaluation, configuration.evaluationFormatter());
+            final String formatted = formatMessage(suppliedMessage, report.text());
 
-            switch (expression) {
-                case final UnaryExpression<?> unary when unary.subject() == null ->
-                        throw onNullExceptionFunc.create(formatted);
-                default -> throw onFailExceptionFunc.create(formatted);
+            if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
+
+                final N onNullException = onNullExceptionFunc.create(formatted);
+
+                throw report.attachFailureTo(onNullException);
+            }
+            else {
+                final F onFailException = onFailExceptionFunc.create(formatted);
+
+                throw report.attachFailureTo(onFailException);
             }
         }
     }
 
-    static String formatMessage(
-            final EvaluationFormatter formatter, final @Nullable String message,
-            final Evaluation evaluation
-    ) {
-
-        final String formattedSuppliedMessage = message == null ? "" : message;
-
-        return formattedSuppliedMessage + "\n\n" + formatter.format(evaluation) + "\n\nStack trace:";
+    static String formatMessage(final @Nullable String suppliedMessage, final String report) {
+        return (suppliedMessage == null ? "" : suppliedMessage) + "\n\n" + report + "\n\nStack trace:";
     }
 
     /**
-     * A function that consumes a message and creates a {@link Throwable}.
+     * The formatted evaluation. If the formatter fails, the default formatter
+     * is used instead, so that a broken formatter cannot hide the failed
+     * assertion.
      *
-     * @param <T>
-     *         The type of the exception.
-     *
-     * @author Justin Albano
-     * @since 0.2.0
+     * @param text
+     *         The formatted evaluation.
+     * @param failure
+     *         The exception thrown by the formatter, which is attached to the
+     *         exception of the assertion, or {@code null} if it did not fail.
      */
+    private record Report(String text, @Nullable Exception failure) {
+
+        private static Report of(
+                final Evaluation evaluation,
+                final EvaluationFormatter formatter
+        ) {
+            try {
+                final String formatted = formatter.format(evaluation);
+
+                return new Report(
+                        requireNonNull(formatted, Messages.NULL_REPORT),
+                        null
+                );
+            }
+            catch (final Exception e) {
+                // A broken formatter must not hide the failed assertion
+                final EvaluationFormatter defaultFormatter = ZealConfiguration.defaults()
+                        .evaluationFormatter();
+
+                return new Report(defaultFormatter.format(evaluation), e);
+            }
+        }
+
+        private <T extends Throwable> T attachFailureTo(final T thrown) {
+
+            if (failure != null) {
+                thrown.addSuppressed(failure);
+            }
+
+            return thrown;
+        }
+    }
+
     @FunctionalInterface
-    public interface ExceptionSupplier<T extends Throwable> {
+    interface ExceptionSupplier<T extends Throwable> {
 
         /**
          * Creates a new {@link Throwable} from the supplied message.

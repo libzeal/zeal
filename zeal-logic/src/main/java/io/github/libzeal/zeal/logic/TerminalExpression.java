@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.unary.TerminalUnaryExpression;
 
@@ -14,7 +15,7 @@ public sealed interface TerminalExpression extends Expression
         permits BooleanExpression, Contradiction, Tautology, TerminalUnaryExpression {
 
     @Override
-    TerminalEvaluation evaluate();
+    TerminalEvaluation evaluate(ZealConfiguration configuration);
 
     @Override
     default int depth() {

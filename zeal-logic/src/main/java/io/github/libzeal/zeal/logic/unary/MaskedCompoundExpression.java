@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import org.jspecify.annotations.Nullable;
@@ -69,10 +70,10 @@ record MaskedCompoundExpression<S>(
     }
 
     @Override
-    public CompoundEvaluation evaluate() {
+    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
         
         try {
-            return Masking.mask(delegate.evaluate(), subject);
+            return Masking.mask(delegate.evaluate(configuration), subject);
         }
         catch (final Throwable thrown) {
             throw Masking.replace(thrown, name());

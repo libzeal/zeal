@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -34,12 +35,19 @@ public sealed interface Expression
     }
 
     /**
-     * Evaluates the expression.
+     * Evaluates the expression using the supplied configuration.
+     *
+     * @param configuration
+     *         The configuration to use, such as
+     *         {@link ZealConfiguration#defaults()}.
      *
      * @return The evaluated expression. This evaluation must not be
      * {@code null}.
+     *
+     * @throws NullPointerException
+     *         The supplied configuration is {@code null}.
      */
-    Evaluation evaluate();
+    Evaluation evaluate(ZealConfiguration configuration);
 
     /**
      * Obtains the depth of the expression.

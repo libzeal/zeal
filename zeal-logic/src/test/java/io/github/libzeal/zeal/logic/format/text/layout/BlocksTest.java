@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,7 +47,7 @@ class BlocksTest {
     @Test
     void givenFailedEvaluation_whenRebuiltFromBlocks_thenSameAsDetailedFormatter() {
 
-        final Evaluation evaluation = and("AND", t("first"), f("second")).evaluate();
+        final Evaluation evaluation = and("AND", t("first"), f("second")).evaluate(defaults());
         final Cause.Trace trace = evaluation.cause().traces().getFirst();
         final String detailed = new DetailedTextEvaluationFormatter().format(evaluation);
 

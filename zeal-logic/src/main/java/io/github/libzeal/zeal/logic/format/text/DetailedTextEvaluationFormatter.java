@@ -5,18 +5,20 @@ import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Section;
 
-
 import static java.util.Objects.requireNonNull;
 
 /**
  * A simple formatter that provides information about the root cause of a failed
  * evaluation, as well as a tree-based view of the evaluation.
  *
+ * @param configuration
+ *         The configuration of the output.
+ *
  * @author Justin Albano
  */
-public final class DetailedTextEvaluationFormatter implements EvaluationFormatter {
-
-    private final TextConfiguration configuration;
+public record DetailedTextEvaluationFormatter(
+        TextConfiguration configuration
+) implements EvaluationFormatter {
 
     /**
      * Creates a new formatter.
@@ -34,8 +36,8 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
      * @throws NullPointerException
      *         The supplied configuration is {@code null}.
      */
-    public DetailedTextEvaluationFormatter(final TextConfiguration configuration) {
-        this.configuration = requireNonNull(configuration);
+    public DetailedTextEvaluationFormatter {
+        requireNonNull(configuration);
     }
 
     @Override

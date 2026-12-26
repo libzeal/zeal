@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.assertion;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -11,15 +12,14 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
 import org.junit.jupiter.params.provider.ArgumentsSource;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EVALUATION;
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.assertion.test.Expressions.expressionWithNullEvaluation;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings("java:S2699")
 class AssertionExpressionEvaluatorTest {
@@ -33,8 +33,8 @@ class AssertionExpressionEvaluatorTest {
 
         final EvaluationFormatter formatter = new DetailedTextEvaluationFormatter();
 
-        evaluator = new AssertionExpressionEvaluator<>(formatter, TestRuntimeException::new, TestRuntimeException::new);
-        distinctExceptionsEvaluator = new AssertionExpressionEvaluator<>(formatter, NullSubjectException::new, FailedException::new);
+        evaluator = new AssertionExpressionEvaluator<>(TestRuntimeException::new, TestRuntimeException::new);
+        distinctExceptionsEvaluator = new AssertionExpressionEvaluator<>(NullSubjectException::new, FailedException::new);
         helper = new AssertionTestCases(formatter);
     }
 
@@ -64,7 +64,7 @@ class AssertionExpressionEvaluatorTest {
     void whenEnsureWithMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
-                evaluator::evaluate
+                (expression, message) -> evaluator.evaluate(defaults(), expression, message)
         );
     }
 
@@ -73,7 +73,7 @@ class AssertionExpressionEvaluatorTest {
     void whenEnsureWithMissingMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
-                evaluator::evaluate
+                (expression, message) -> evaluator.evaluate(defaults(), expression, message)
         );
     }
 
@@ -82,7 +82,7 @@ class AssertionExpressionEvaluatorTest {
     void whenEnsureWithMessage_thenSubjectReturned(final SubjectReturnedDataSet testData) throws Throwable {
         helper.whenCallWithMessage_thenSubjectReturned(
                 testData,
-                evaluator::evaluate
+                (expression, message) -> evaluator.evaluate(defaults(), expression, message)
         );
     }
 
@@ -91,7 +91,7 @@ class AssertionExpressionEvaluatorTest {
     void whenEvaluateExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
-                distinctExceptionsEvaluator::evaluate
+                (expression, message) -> distinctExceptionsEvaluator.evaluate(defaults(), expression, message)
         );
     }
 
@@ -100,7 +100,7 @@ class AssertionExpressionEvaluatorTest {
     void whenEvaluateExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
-                distinctExceptionsEvaluator::evaluate
+                (expression, message) -> distinctExceptionsEvaluator.evaluate(defaults(), expression, message)
         );
     }
 
@@ -109,18 +109,21 @@ class AssertionExpressionEvaluatorTest {
     void whenEvaluateExpressionWithMessage_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenNoExceptionThrown(
                 testData,
-                distinctExceptionsEvaluator::evaluate
+                (expression, message) -> distinctExceptionsEvaluator.evaluate(defaults(), expression, message)
         );
     }
 
     @Test
     void givenUnaryExpressionDeclaredAsExpression_whenEvaluate_thenEvaluatedOnce() {
 
-        final Expression expression = expression(true, new Object());
+        final AtomicInteger evaluations = new AtomicInteger();
+        final Expression expression = ConditionBuilder.of(subject -> evaluations.incrementAndGet() > 0)
+                .build()
+                .bind(new Object());
 
-        distinctExceptionsEvaluator.evaluate(expression, "foo");
+        distinctExceptionsEvaluator.evaluate(defaults(), expression, "foo");
 
-        verify(expression, times(1)).evaluate();
+        assertEquals(1, evaluations.get());
     }
 
     static final class ExpressionFailureArgumentsProvider implements ArgumentsProvider {
@@ -142,14 +145,6 @@ class AssertionExpressionEvaluatorTest {
                                     null,
                                     NullPointerException.class,
                                     NULL_EXPRESSION
-                            )
-                    ),
-                    Arguments.of(
-                            new ExceptionTestCaseData(
-                                    "Null evaluation",
-                                    expressionWithNullEvaluation(),
-                                    NullPointerException.class,
-                                    NULL_EVALUATION
                             )
                     ),
                     Arguments.of(
