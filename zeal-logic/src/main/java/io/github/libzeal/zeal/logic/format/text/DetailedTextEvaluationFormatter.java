@@ -36,18 +36,8 @@ public record DetailedTextEvaluationFormatter(
      * @throws NullPointerException
      *         The supplied configuration is {@code null}.
      */
-    public DetailedTextEvaluationFormatter(final TextConfiguration configuration) {
-        this.configuration = requireNonNull(configuration);
-    }
-
-    /**
-     * Obtains the configuration of the output.
-     *
-     * @return The configuration of the output.
-     */
-    @Override
-    public TextConfiguration configuration() {
-        return configuration;
+    public DetailedTextEvaluationFormatter {
+        requireNonNull(configuration);
     }
 
     @Override

@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.config;
 
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.UnaryOperator;
 
@@ -12,24 +13,29 @@ import static java.util.Objects.requireNonNull;
  *
  * @param evaluation
  *         The configuration for evaluating expressions.
- * @param evaluationFormatter
- *         The formatter that creates the report of a failed assertion.
+ * @param customFormatter
+ *         The formatter that creates the report of a failed assertion, or
+ *         {@code null} to use the default formatter.
  *
  * @author Justin Albano
  */
 record ImmutableZealConfiguration(
         EvaluationConfiguration evaluation,
-        EvaluationFormatter evaluationFormatter
+        @Nullable EvaluationFormatter customFormatter
 ) implements ZealConfiguration {
 
     static final ZealConfiguration DEFAULTS = new ImmutableZealConfiguration(
             EvaluationConfiguration.defaults(),
-            new DetailedTextEvaluationFormatter()
+            null
     );
 
     ImmutableZealConfiguration {
         requireNonNull(evaluation);
-        requireNonNull(evaluationFormatter);
+    }
+
+    @Override
+    public EvaluationFormatter evaluationFormatter() {
+        return customFormatter == null ? DefaultFormatter.INSTANCE : customFormatter;
     }
 
     @Override
@@ -37,11 +43,18 @@ record ImmutableZealConfiguration(
 
         final EvaluationConfiguration changed = change.apply(evaluation);
 
-        return new ImmutableZealConfiguration(changed, evaluationFormatter);
+        return new ImmutableZealConfiguration(changed, customFormatter);
     }
 
     @Override
     public ZealConfiguration withEvaluationFormatter(final EvaluationFormatter evaluationFormatter) {
-        return new ImmutableZealConfiguration(evaluation, evaluationFormatter);
+        return new ImmutableZealConfiguration(evaluation, requireNonNull(evaluationFormatter));
+    }
+
+    private static final class DefaultFormatter {
+
+        // Only loaded when a report is needed, since the formatter uses many
+        // classes that slow down the first assertion
+        private static final EvaluationFormatter INSTANCE = new DetailedTextEvaluationFormatter();
     }
 }

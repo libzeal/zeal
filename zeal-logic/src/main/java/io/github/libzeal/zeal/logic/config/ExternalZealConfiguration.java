@@ -2,10 +2,8 @@ package io.github.libzeal.zeal.logic.config;
 
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration;
-import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import org.jspecify.annotations.Nullable;
 
-import java.lang.System.Logger.Level;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -139,17 +137,14 @@ final class ExternalZealConfiguration {
             return configuration;
         }
 
-        final TextConfiguration text = formatter.configuration();
-        final RootCausesConfiguration rootCauses = text.rootCauses();
-
         try {
             // Each number must fit the other, which the code may have set
-            final RootCausesConfiguration changed = rootCauses.withTraceNames(
-                    maximum == null ? rootCauses.maximumTraceNames() : parseNumber(maximum),
-                    perEnd == null ? rootCauses.traceNamesPerEnd() : parseNumber(perEnd)
-            );
+            final TextConfiguration text = formatter.configuration().withRootCauses(causes -> causes.withTraceNames(
+                    maximum == null ? causes.maximumTraceNames() : parseNumber(maximum),
+                    perEnd == null ? causes.traceNamesPerEnd() : parseNumber(perEnd)
+            ));
 
-            return withText(configuration, text.withRootCauses(changed));
+            return withText(configuration, text);
         }
         catch (final IllegalArgumentException e) {
 
@@ -203,24 +198,24 @@ final class ExternalZealConfiguration {
             case MAXIMUM_LINE_WIDTH ->
                     text.withMaximumLineWidth(parseNumber(value));
             case ROOT_CAUSES_MAXIMUM_LISTED ->
-                    text.withRootCauses(text.rootCauses().withMaximumListed(parseNumber(value)));
+                    text.withRootCauses(causes -> causes.withMaximumListed(parseNumber(value)));
             case ROOT_CAUSES_MAXIMUM_VALUE_WIDTH ->
-                    text.withRootCauses(text.rootCauses().withMaximumValueWidth(parseNumber(value)));
+                    text.withRootCauses(causes -> causes.withMaximumValueWidth(parseNumber(value)));
             case ROOT_CAUSES_MAXIMUM_VALUE_LINES ->
-                    text.withRootCauses(text.rootCauses().withMaximumValueLines(parseNumber(value)));
+                    text.withRootCauses(causes -> causes.withMaximumValueLines(parseNumber(value)));
             // The other trace name number is replaced by one that always fits
             case ROOT_CAUSES_MAXIMUM_TRACE_NAMES ->
-                    text.withRootCauses(text.rootCauses().withTraceNames(parseNumber(value), 1));
+                    text.withRootCauses(causes -> causes.withTraceNames(parseNumber(value), 1));
             case ROOT_CAUSES_TRACE_NAMES_PER_END ->
-                    text.withRootCauses(text.rootCauses().withTraceNames(Integer.MAX_VALUE, parseNumber(value)));
+                    text.withRootCauses(causes -> causes.withTraceNames(Integer.MAX_VALUE, parseNumber(value)));
             case TREE_MAXIMUM_CHILDREN ->
-                    text.withTree(text.tree().withMaximumChildren(parseNumber(value)));
+                    text.withTree(tree -> tree.withMaximumChildren(parseNumber(value)));
             case TREE_MAXIMUM_LINES ->
-                    text.withTree(text.tree().withMaximumLines(parseNumber(value)));
+                    text.withTree(tree -> tree.withMaximumLines(parseNumber(value)));
             case TREE_MAXIMUM_DEPTH ->
-                    text.withTree(text.tree().withMaximumDepth(parseNumber(value)));
+                    text.withTree(tree -> tree.withMaximumDepth(parseNumber(value)));
             case TREE_MAXIMUM_EXPANDED_DEPTH ->
-                    text.withTree(text.tree().withMaximumExpandedDepth(parseNumber(value)));
+                    text.withTree(tree -> tree.withMaximumExpandedDepth(parseNumber(value)));
         };
     }
 
@@ -239,65 +234,6 @@ final class ExternalZealConfiguration {
         }
         catch (final NumberFormatException e) {
             throw new IllegalArgumentException("Expected a whole number, but was '" + value + "'", e);
-        }
-    }
-
-    /**
-     * The source of the configuration, which allows tests to supply their own.
-     */
-    interface Environment {
-
-        /**
-         * Obtains the value of a JVM property.
-         *
-         * @param name
-         *         The name of the property.
-         *
-         * @return The value, or {@code null} if it is not set.
-         */
-        @Nullable String property(String name);
-
-        /**
-         * Obtains the value of an environment variable.
-         *
-         * @param name
-         *         The name of the variable.
-         *
-         * @return The value, or {@code null} if it is not set.
-         */
-        @Nullable String variable(String name);
-
-        /**
-         * Logs a warning message.
-         *
-         * @param warning
-         *         The message to log.
-         */
-        void warn(String warning);
-    }
-
-    /**
-     * The environment of the current process. Warnings are sent to the
-     * {@link System.Logger} of the application, which only needs
-     * {@code java.base}. The logger is only created if there is a warning.
-     */
-    private static final class SystemEnvironment implements Environment {
-
-        private static final String LOGGER_NAME = "io.github.libzeal.zeal";
-
-        @Override
-        public @Nullable String property(final String name) {
-            return System.getProperty(name);
-        }
-
-        @Override
-        public @Nullable String variable(final String name) {
-            return System.getenv(name);
-        }
-
-        @Override
-        public void warn(final String warning) {
-            System.getLogger(LOGGER_NAME).log(Level.WARNING, warning);
         }
     }
 }

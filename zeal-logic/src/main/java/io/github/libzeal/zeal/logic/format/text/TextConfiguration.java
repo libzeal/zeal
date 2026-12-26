@@ -95,22 +95,6 @@ public final class TextConfiguration {
     }
 
     /**
-     * Creates a copy of this configuration with the supplied configuration of
-     * the root causes section.
-     *
-     * @param rootCauses
-     *         The configuration of the root causes section.
-     *
-     * @return The copy of this configuration.
-     *
-     * @throws NullPointerException
-     *         The supplied configuration is {@code null}.
-     */
-    public TextConfiguration withRootCauses(final RootCausesConfiguration rootCauses) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree);
-    }
-
-    /**
      * Creates a copy of this configuration with changed settings for the root
      * causes section. For example:
      * <pre>{@code
@@ -126,7 +110,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return withRootCauses(change.apply(rootCauses));
+        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree);
     }
 
     /**
@@ -136,22 +120,6 @@ public final class TextConfiguration {
      */
     public TreeConfiguration tree() {
         return tree;
-    }
-
-    /**
-     * Creates a copy of this configuration with the supplied configuration of
-     * the evaluation tree.
-     *
-     * @param tree
-     *         The configuration of the evaluation tree.
-     *
-     * @return The copy of this configuration.
-     *
-     * @throws NullPointerException
-     *         The supplied configuration is {@code null}.
-     */
-    public TextConfiguration withTree(final TreeConfiguration tree) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree);
     }
 
     /**
@@ -170,7 +138,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return withTree(change.apply(tree));
+        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree));
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {

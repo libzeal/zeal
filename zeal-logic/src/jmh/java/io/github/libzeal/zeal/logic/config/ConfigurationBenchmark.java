@@ -37,7 +37,7 @@ public class ConfigurationBenchmark {
         return new ExternalZealConfiguration(new FixedEnvironment());
     }
 
-    private static final class FixedEnvironment implements ExternalZealConfiguration.Environment {
+    private static final class FixedEnvironment implements Environment {
 
         @Override
         public @Nullable String property(final String name) {

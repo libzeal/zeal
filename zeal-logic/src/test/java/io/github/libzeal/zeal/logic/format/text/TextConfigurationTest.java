@@ -133,8 +133,8 @@ class TextConfigurationTest {
         final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
         final TreeConfiguration tree = DEFAULTS.tree();
 
-        assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses((RootCausesConfiguration) null));
-        assertThrows(NullPointerException.class, () -> DEFAULTS.withTree((TreeConfiguration) null));
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses(null));
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withTree(null));
         assertThrows(NullPointerException.class, () -> rootCauses.withDiffFormatter(null));
         assertThrows(NullPointerException.class, () -> tree.withStyle(null));
     }
