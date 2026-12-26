@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
 
@@ -10,6 +12,16 @@ import org.jspecify.annotations.Nullable;
  * @author Justin Albano
  */
 public final class BoxedBooleanValue extends ObjectValue<Boolean, BoxedBooleanValue> {
+
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Boolean> IS_TRUE = ConditionBuilder.<Boolean>of(Boolean::booleanValue)
+            .name(Names.of("isTrue"))
+            .expectedValue(true)
+            .build();
+    private static final Condition<Boolean> IS_FALSE = ConditionBuilder.<Boolean>of(b -> !b)
+            .name(Names.of("isFalse"))
+            .expectedValue(false)
+            .build();
 
     /**
      * Creates a new Boolean expression.
@@ -27,12 +39,7 @@ public final class BoxedBooleanValue extends ObjectValue<Boolean, BoxedBooleanVa
      * @return This value (fluent interface).
      */
     public BoxedBooleanValue isTrue() {
-        return append(
-                expression(Boolean::booleanValue)
-                        .name(Names.of("isTrue"))
-                        .expectedValue(true)
-                        .build()
-        );
+        return append(IS_TRUE);
     }
 
     /**
@@ -41,11 +48,6 @@ public final class BoxedBooleanValue extends ObjectValue<Boolean, BoxedBooleanVa
      * @return This value (fluent interface).
      */
     public BoxedBooleanValue isFalse() {
-        return append(
-                expression(b -> !b)
-                        .name(Names.of("isFalse"))
-                        .expectedValue(false)
-                        .build()
-        );
+        return append(IS_FALSE);
     }
 }

@@ -1,12 +1,28 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 
 import org.jspecify.annotations.Nullable;
 
 abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
         extends BoxedNumberValue<N, V>
         permits BoxedFloatValue, BoxedDoubleValue {
+
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Number> IS_FINITE = ConditionBuilder.<Number>of(n -> Double.isFinite(n.doubleValue()))
+            .name(Names.of("isFinite"))
+            .expected("finite")
+            .build();
+    private static final Condition<Number> IS_INFINITE = ConditionBuilder.<Number>of(n -> Double.isInfinite(n.doubleValue()))
+            .name(Names.of("isInfinite"))
+            .expected("infinite")
+            .build();
+    private static final Condition<Number> IS_NAN = ConditionBuilder.<Number>of(n -> Double.isNaN(n.doubleValue()))
+            .name(Names.of("isNaN"))
+            .expected("NaN")
+            .build();
 
     BaseBoxedFloatingPointValue(final @Nullable N subject, final String name, final FloatingPointOperations<N> operations) {
         super(subject, name, operations);
@@ -18,12 +34,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
      * @return This value (fluent interface).
      */
     public V isFinite() {
-        return append(
-                expression(n -> Double.isFinite(n.doubleValue()))
-                        .name(Names.of("isFinite"))
-                        .expected("finite")
-                        .build()
-        );
+        return append(IS_FINITE);
     }
 
     /**
@@ -32,12 +43,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
      * @return This value (fluent interface).
      */
     public V isInfinite() {
-        return append(
-                expression(n -> Double.isInfinite(n.doubleValue()))
-                        .name(Names.of("isInfinite"))
-                        .expected("infinite")
-                        .build()
-        );
+        return append(IS_INFINITE);
     }
 
     /**
@@ -46,12 +52,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
      * @return This value (fluent interface).
      */
     public V isNaN() {
-        return append(
-                expression(n -> Double.isNaN(n.doubleValue()))
-                        .name(Names.of("isNaN"))
-                        .expected("NaN")
-                        .build()
-        );
+        return append(IS_NAN);
     }
 
     /**
