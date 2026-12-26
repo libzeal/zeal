@@ -6,14 +6,12 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
-import io.github.libzeal.zeal.logic.test.TestExpressions;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import org.junit.jupiter.api.Test;
 
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 class ImplicationExpressionTest {
 
@@ -92,11 +90,11 @@ class ImplicationExpressionTest {
     @Test
     void givenFailedAntecedent_whenEvaluate_thenConsequentNotEvaluated() {
 
-        final Expression consequent = TestExpressions.expression(true);
+        final CountingTest consequent = new CountingTest(true);
 
-        new ImplicationExpression(Names.of("I"), f("a"), consequent).evaluate();
+        new ImplicationExpression(Names.of("I"), f("a"), consequent.expression()).evaluate();
 
-        verify(consequent, never()).evaluate();
+        assertEquals(0, consequent.count());
     }
 
     @Test

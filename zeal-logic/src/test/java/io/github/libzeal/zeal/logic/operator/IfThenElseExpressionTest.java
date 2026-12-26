@@ -6,14 +6,12 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
-import io.github.libzeal.zeal.logic.test.TestExpressions;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import org.junit.jupiter.api.Test;
 
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 class IfThenElseExpressionTest {
 
@@ -120,13 +118,13 @@ class IfThenElseExpressionTest {
     @Test
     void givenCondition_whenEvaluate_thenOnlyChosenBranchEvaluated() {
 
-        final Expression thenWhenFalse = TestExpressions.expression(true);
-        final Expression otherwiseWhenTrue = TestExpressions.expression(true);
+        final CountingTest thenWhenFalse = new CountingTest(true);
+        final CountingTest otherwiseWhenTrue = new CountingTest(true);
 
-        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse, t("e")).evaluate();
-        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue).evaluate();
+        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse.expression(), t("e")).evaluate();
+        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue.expression()).evaluate();
 
-        verify(thenWhenFalse, never()).evaluate();
-        verify(otherwiseWhenTrue, never()).evaluate();
+        assertEquals(0, thenWhenFalse.count());
+        assertEquals(0, otherwiseWhenTrue.count());
     }
 }

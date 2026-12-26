@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,6 @@ import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class NorExpressionTest {
 
@@ -129,14 +129,14 @@ class NorExpressionTest {
     @Test
     void givenTrueBeforeFalse_whenEvaluate_thenFalseIsNotEvaluated() {
 
-        final Expression passing = TestExpressions.expression(true);
-        final Expression failing = TestExpressions.expression(false);
+        final CountingTest passing = new CountingTest(true);
+        final CountingTest failing = new CountingTest(false);
 
-        final Evaluation evaluation = new NorExpression(Names.of("NOR"), List.of(passing, failing)).evaluate();
+        final Evaluation evaluation = new NorExpression(Names.of("NOR"), List.of(passing.expression(), failing.expression())).evaluate();
 
         assertFalse(evaluation.isTrue());
-        verify(passing, times(1)).evaluate();
-        verify(failing, never()).evaluate();
+        assertEquals(1, passing.count());
+        assertEquals(0, failing.count());
     }
 
     @Test

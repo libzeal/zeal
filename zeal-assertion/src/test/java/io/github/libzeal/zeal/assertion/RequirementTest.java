@@ -11,11 +11,9 @@ import org.junit.jupiter.params.provider.ArgumentsSource;
 
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EVALUATION;
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.assertion.test.Expressions.expressionWithNullEvaluation;
 
 @SuppressWarnings("java:S2699")
 class RequirementTest {
@@ -140,14 +138,6 @@ class RequirementTest {
                                     null,
                                     NullPointerException.class,
                                     NULL_EXPRESSION
-                            )
-                    ),
-                    Arguments.of(
-                            new ExceptionTestCaseData(
-                                    "Null evaluation",
-                                    expressionWithNullEvaluation(),
-                                    NullPointerException.class,
-                                    NULL_EVALUATION
                             )
                     ),
                     Arguments.of(

@@ -350,11 +350,8 @@ class MaskingTest {
     @Test
     void givenExpressionWithThrowingName_whenMasked_thenExceptionReplaced() {
 
-        final UnaryExpression<String> terminal = Masking.mask(new ThrowingTerminal(), SECRET);
         final UnaryExpression<String> compound = Masking.mask(new ThrowingCompound(Optional.empty()), SECRET);
 
-        assertExceptionHidden("(unnamed)", terminal::name);
-        assertExceptionHidden("(unnamed)", terminal::evaluate);
         assertExceptionHidden("(unnamed)", compound::name);
         assertExceptionHidden("(unnamed)", compound::evaluate);
     }
@@ -381,25 +378,13 @@ class MaskingTest {
         assertNull(exception.getCause());
     }
 
-    private static final class ThrowingTerminal implements TerminalUnaryExpression<String> {
+    private static final class ThrowingCompound extends UnaryAndExpression<String> {
 
-        @Override
-        public String subject() {
-            return SECRET;
+        private final Optional<Description> named;
+
+        private ThrowingCompound(final Optional<Description> named) {
+            this.named = named;
         }
-
-        @Override
-        public Description name() {
-            throw new IllegalStateException(SECRET);
-        }
-
-        @Override
-        public TerminalEvaluation evaluate() {
-            throw new IllegalStateException(SECRET);
-        }
-    }
-
-    private record ThrowingCompound(Optional<Description> named) implements CompoundUnaryExpression<String> {
 
         @Override
         public String subject() {
@@ -413,11 +398,6 @@ class MaskingTest {
 
         @Override
         public List<Expression> children() {
-            throw new IllegalStateException(SECRET);
-        }
-
-        @Override
-        public CompoundEvaluation evaluate() {
             throw new IllegalStateException(SECRET);
         }
     }

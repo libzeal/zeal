@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +19,6 @@ import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class NandExpressionTest {
 
@@ -129,14 +129,14 @@ class NandExpressionTest {
     @Test
     void givenFalseBeforeTrue_whenEvaluate_thenTrueIsNotEvaluated() {
 
-        final Expression failing = TestExpressions.expression(false);
-        final Expression passing = TestExpressions.expression(true);
+        final CountingTest failing = new CountingTest(false);
+        final CountingTest passing = new CountingTest(true);
 
-        final Evaluation evaluation = new NandExpression(Names.of("NAND"), List.of(failing, passing)).evaluate();
+        final Evaluation evaluation = new NandExpression(Names.of("NAND"), List.of(failing.expression(), passing.expression())).evaluate();
 
         assertTrue(evaluation.isTrue());
-        verify(failing, times(1)).evaluate();
-        verify(passing, never()).evaluate();
+        assertEquals(1, failing.count());
+        assertEquals(0, passing.count());
     }
 
     @Test

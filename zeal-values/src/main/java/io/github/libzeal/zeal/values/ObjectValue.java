@@ -3,8 +3,6 @@ package io.github.libzeal.zeal.values;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import org.jspecify.annotations.Nullable;
@@ -68,7 +66,7 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  * @since 0.5.0
  */
-public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements CompoundUnaryExpression<T> {
+public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryAndExpression<T> {
 
     private static final String NULL_TYPE = "Cannot compare to a (null) type";
     private static final String NULL_COMPARATOR = "Cannot compare using a (null) comparator";
@@ -198,11 +196,6 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> implements Com
     @Override
     public final List<Expression> children() {
         return (isSecret ? chain.masked() : chain).bind(subject);
-    }
-
-    @Override
-    public final CompoundEvaluation evaluate() {
-        return AndExpression.named(name(), children()).evaluate();
     }
 
     /**

@@ -8,6 +8,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,6 @@ import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class AndExpressionTest {
 
@@ -156,10 +156,10 @@ class AndExpressionTest {
     @Test
     void givenOneFailingExpressionBeforePassingExpression_whenEvaluate_thenEvaluationIsCorrect() {
 
-        final Expression passingSubExpression = TestExpressions.expression(true);
+        final CountingTest passingSubExpression = new CountingTest(true);
         final Expression failingSubExpression = TestExpressions.expression(false);
 
-        final List<Expression> children = List.of(failingSubExpression, passingSubExpression);
+        final List<Expression> children = List.of(failingSubExpression, passingSubExpression.expression());
         final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate();
         final Rationale rationale = evaluation.rationale();
 
@@ -169,24 +169,16 @@ class AndExpressionTest {
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(0, 1, 1)), rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
-        assertIsSkipped(passingSubExpression);
-    }
-
-    private static void assertIsSkipped(Expression expression) {
-        verify(expression, never()).evaluate();
-    }
-
-    private static void assertIsNotSkipped(Expression expression) {
-        verify(expression, times(1)).evaluate();
+        assertEquals(0, passingSubExpression.count());
     }
 
     @Test
     void givenOnePassingExpressionBeforeFailingExpression_whenEvaluate_thenEvaluationIsCorrect() {
 
         final Expression passingSubExpression = TestExpressions.expression(true);
-        final Expression failingSubExpression = TestExpressions.expression(false);
+        final CountingTest failingSubExpression = new CountingTest(false);
 
-        final List<Expression> children = List.of(passingSubExpression, failingSubExpression);
+        final List<Expression> children = List.of(passingSubExpression, failingSubExpression.expression());
         final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate();
         final Rationale rationale = evaluation.rationale();
 
@@ -196,7 +188,7 @@ class AndExpressionTest {
         assertEquals(AndExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().text());
         assertFalse(rationale.hint().isPresent());
-        assertIsNotSkipped(failingSubExpression);
+        assertEquals(1, failingSubExpression.count());
     }
 
     @Test

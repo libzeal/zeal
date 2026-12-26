@@ -14,12 +14,10 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EVALUATION;
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.assertion.test.Expressions.expressionWithNullEvaluation;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,7 +50,7 @@ public class AssertionTestCases {
                         )
                 );
 
-        assertEquals(expectedMessage, caught.getMessage());
+        assertSameMessage(expectedMessage, caught.getMessage());
     }
 
     public void whenCallWithMessage_thenExceptionThrown(
@@ -75,7 +73,7 @@ public class AssertionTestCases {
                         )
                 );
 
-        assertEquals(expectedMessage, caught.getMessage());
+        assertSameMessage(expectedMessage, caught.getMessage());
     }
 
     public void whenCallWithMissingMessage_thenExceptionThrown(
@@ -96,7 +94,16 @@ public class AssertionTestCases {
                         )
                 );
 
-        assertEquals(expectedMessage, caught.getMessage());
+        assertSameMessage(expectedMessage, caught.getMessage());
+    }
+
+    private static void assertSameMessage(final String expected, final String actual) {
+        assertEquals(withoutDurations(expected), withoutDurations(actual));
+    }
+
+    // Each evaluation takes a different amount of time
+    private static String withoutDurations(final String message) {
+        return message.replaceAll("\\([\\d.]+[a-z]+\\)", "(time)");
     }
 
     public void whenCall_thenSubjectReturned(
@@ -137,7 +144,7 @@ public class AssertionTestCases {
                 () -> action.accept(testData.expression())
         );
 
-        assertEquals(testData.expectedMessage(formatter, defaultMessage), caught.getMessage());
+        assertSameMessage(testData.expectedMessage(formatter, defaultMessage), caught.getMessage());
     }
 
     public void whenCallExpressionWithMessage_thenExceptionThrown(
@@ -152,7 +159,7 @@ public class AssertionTestCases {
                 () -> action.perform(testData.expression(), message)
         );
 
-        assertEquals(testData.expectedMessage(formatter, message), caught.getMessage());
+        assertSameMessage(testData.expectedMessage(formatter, message), caught.getMessage());
     }
 
     public void whenCallExpressionWithMissingMessage_thenExceptionThrown(
@@ -165,7 +172,7 @@ public class AssertionTestCases {
                 () -> action.perform(testData.expression(), null)
         );
 
-        assertEquals(testData.expectedMessage(formatter, ""), caught.getMessage());
+        assertSameMessage(testData.expectedMessage(formatter, ""), caught.getMessage());
     }
 
     public void whenCallExpression_thenNoExceptionThrown(
@@ -193,14 +200,6 @@ public class AssertionTestCases {
                                 null,
                                 NullPointerException.class,
                                 NULL_EXPRESSION
-                        )
-                ),
-                Arguments.of(
-                        new ExpressionExceptionTestCaseData(
-                                "Null evaluation from unary expression",
-                                expressionWithNullEvaluation(),
-                                NullPointerException.class,
-                                NULL_EVALUATION
                         )
                 ),
                 Arguments.of(

@@ -8,6 +8,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.test.CountingTest;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +20,6 @@ import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 class XnorExpressionTest {
 
@@ -147,16 +146,16 @@ class XnorExpressionTest {
     @Test
     void givenChildren_whenEvaluate_thenEveryChildIsEvaluated() {
 
-        final Expression first = TestExpressions.expression(true);
-        final Expression second = TestExpressions.expression(true);
-        final Expression third = TestExpressions.expression(false);
+        final CountingTest first = new CountingTest(true);
+        final CountingTest second = new CountingTest(true);
+        final CountingTest third = new CountingTest(false);
 
-        final CompoundEvaluation evaluation = new XnorExpression(Names.of("XNOR"), List.of(first, second, third)).evaluate();
+        final CompoundEvaluation evaluation = new XnorExpression(Names.of("XNOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate();
 
         assertTrue(evaluation.isTrue());
-        verify(first, times(1)).evaluate();
-        verify(second, times(1)).evaluate();
-        verify(third, times(1)).evaluate();
+        assertEquals(1, first.count());
+        assertEquals(1, second.count());
+        assertEquals(1, third.count());
         assertTrue(evaluation.children().stream().allMatch(Evaluated.class::isInstance));
     }
 

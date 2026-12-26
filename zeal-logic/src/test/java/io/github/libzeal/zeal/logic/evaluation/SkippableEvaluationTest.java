@@ -11,7 +11,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompou
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedTerminal;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
-import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
+import io.github.libzeal.zeal.logic.unary.UnaryAndExpression;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -196,7 +196,13 @@ class SkippableEvaluationTest {
         assertEquals(List.of(DECIDER), grandchild.directCause().decidedBy());
     }
 
-    private record ChangingExpression(List<Expression> children) implements CompoundUnaryExpression<String> {
+    private static final class ChangingExpression extends UnaryAndExpression<String> {
+
+        private final List<Expression> children;
+
+        private ChangingExpression(final List<Expression> children) {
+            this.children = children;
+        }
 
         @Override
         public String subject() {
@@ -209,8 +215,8 @@ class SkippableEvaluationTest {
         }
 
         @Override
-        public CompoundEvaluation evaluate() {
-            return AndExpression.named(name(), children).evaluate();
+        public List<Expression> children() {
+            return children;
         }
     }
 }

@@ -8,7 +8,6 @@ import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -32,7 +31,7 @@ class NotExpressionTest {
     @Test
     void givenTrueExpression_whenEvaluate_thenEvaluationIsCorrect() {
 
-        final Expression trueExpression = TestExpressions.tautology();
+        final Expression trueExpression = Expressions.tautology();
         final NotExpression expression = NotExpression.unnamed(trueExpression);
         final Evaluation evaluation = expression.evaluate();
         final Rationale rationale = evaluation.rationale();
@@ -49,7 +48,7 @@ class NotExpressionTest {
     @Test
     void givenFalseExpression_whenEvaluate_thenEvaluationIsCorrect() {
 
-        final Expression falseExpression = TestExpressions.contradiction();
+        final Expression falseExpression = Expressions.contradiction();
         final NotExpression expression = NotExpression.unnamed(falseExpression);
         final Evaluation evaluation = expression.evaluate();
         final Rationale rationale = evaluation.rationale();

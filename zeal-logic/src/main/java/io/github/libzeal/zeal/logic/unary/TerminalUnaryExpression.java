@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.logic.TerminalExpression;
  *
  * @author Justin Albano
  */
-public non-sealed interface TerminalUnaryExpression<S>
-        extends UnaryExpression<S>, TerminalExpression {
+public sealed interface TerminalUnaryExpression<S>
+        extends UnaryExpression<S>, TerminalExpression
+        permits FixedUnaryExpression, MaskedTerminalExpression, ObservableUnaryExpression, UnaryTerminalAdapter {
 }

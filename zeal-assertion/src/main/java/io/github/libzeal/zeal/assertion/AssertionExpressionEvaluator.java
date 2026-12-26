@@ -28,7 +28,6 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
     @SuppressWarnings("java:S1214")
     interface Messages {
         String NULL_EXPRESSION = "Cannot evaluate null expression";
-        String NULL_EVALUATION = "Cannot process null evaluation";
         String NULL_MESSAGE_SUPPLIER = "Cannot create message from null supplier";
     }
 
@@ -208,7 +207,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
-        final Evaluation evaluation = requireNonNull(expression.evaluate(), Messages.NULL_EVALUATION);
+        final Evaluation evaluation = expression.evaluate();
 
         if (evaluation.isFalse()) {
 
