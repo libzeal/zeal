@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -64,9 +65,10 @@ class FixedUnaryExpressionTest {
     }
 
     @Test
-    void givenExpression_whenEvaluate_thenNoTimeElapsed() {
+    void givenTimingOn_whenEvaluate_thenNoTimeElapsed() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate(defaults());
+        final ZealConfiguration timed = defaults().withEvaluation(e -> e.withTimingOn());
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate(timed);
 
         assertEquals(Optional.of(Duration.ZERO), evaluation.duration());
     }

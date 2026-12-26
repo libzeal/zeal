@@ -61,7 +61,9 @@ record FixedUnaryExpression<S>(
                 hint
         );
 
-        return new TerminalEvaluation(result, name, rationale, Duration.ZERO);
+        final @Nullable Duration elapsedTime = configuration.evaluation().isTimingOn() ? Duration.ZERO : null;
+
+        return new TerminalEvaluation(result, name, rationale, elapsedTime);
     }
 
     private static Phrase expected(final boolean result) {

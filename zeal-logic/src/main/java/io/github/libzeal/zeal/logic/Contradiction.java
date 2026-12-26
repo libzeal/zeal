@@ -30,7 +30,7 @@ record Contradiction() implements TerminalExpression {
                 false,
                 NAME,
                 new SimpleRationale(FALSE, FALSE),
-                Duration.ZERO
+                configuration.evaluation().isTimingOn() ? Duration.ZERO : null
         );
     }
 }

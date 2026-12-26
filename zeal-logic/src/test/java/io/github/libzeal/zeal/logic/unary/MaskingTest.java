@@ -60,7 +60,7 @@ class MaskingTest {
 
     private static void assertHidden(final Expression expression) {
 
-        final Evaluation evaluation = expression.evaluate(defaults());
+        final Evaluation evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
 
         assertFalse(new DetailedTextEvaluationFormatter().format(evaluation).contains(SECRET));
         assertFalse(expression.toString().contains(SECRET));

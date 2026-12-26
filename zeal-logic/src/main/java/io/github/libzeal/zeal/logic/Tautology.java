@@ -30,7 +30,7 @@ record Tautology() implements TerminalExpression {
                 true,
                 NAME,
                 new SimpleRationale(TRUE, TRUE),
-                Duration.ZERO
+                configuration.evaluation().isTimingOn() ? Duration.ZERO : null
         );
     }
 }

@@ -102,7 +102,7 @@ class SecretsTest {
         final CompoundEvaluation evaluation = Operators.and(
                 value("Frodo").isNotBlank(),
                 secret(value(PASSWORD)).isNotBlank()
-        ).evaluate(defaults());
+        ).evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
 
         assertEquals(Optional.empty(), evaluation.duration());
         assertTrue(evaluation.evaluated().get(0).duration().isPresent());

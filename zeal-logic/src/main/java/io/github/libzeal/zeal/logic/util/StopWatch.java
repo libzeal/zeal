@@ -1,6 +1,9 @@
 package io.github.libzeal.zeal.logic.util;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+
 import java.time.Duration;
+import java.util.Optional;
 
 /**
  * A utility class that tracks time.
@@ -9,9 +12,14 @@ import java.time.Duration;
  */
 public final class StopWatch {
 
-    private long startNanos;
+    private static final StopWatch OFF = new StopWatch(false, 0);
 
-    private StopWatch() {
+    private final boolean isOn;
+    private final long startNanos;
+
+    private StopWatch(final boolean isOn, final long startNanos) {
+        this.isOn = isOn;
+        this.startNanos = startNanos;
     }
 
     /**
@@ -19,27 +27,17 @@ public final class StopWatch {
      *
      * @return A new started stop watch.
      */
-    public static StopWatch started() {
-        return new StopWatch().start();
-    }
-
-    /**
-     * Starts the stop watch.
-     *
-     * @return This stop watch (fluent interface).
-     */
-    public StopWatch start() {
-        this.startNanos = System.nanoTime();
-        return this;
+    public static StopWatch started(final ZealConfiguration configuration) {
+        return configuration.evaluation().isTimingOn() ? new StopWatch(true, System.nanoTime()) : OFF;
     }
 
     /**
      * Stops the stop watch and returns the time elapsed since the last time
-     * {@link StopWatch#started()}.
+     * {@link StopWatch#started}.
      *
      * @return The time elapsed since the stop watch was started.
      */
-    public Duration stop() {
-        return Duration.ofNanos(System.nanoTime() - startNanos);
+    public Optional<Duration> stop() {
+        return isOn ? Optional.of(Duration.ofNanos(System.nanoTime() - startNanos)) : Optional.empty();
     }
 }

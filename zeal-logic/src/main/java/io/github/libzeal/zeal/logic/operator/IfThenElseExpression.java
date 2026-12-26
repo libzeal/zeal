@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 
+import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.util.List;
 
@@ -184,7 +185,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
     @Override
     public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
 
-        final StopWatch stopWatch = StopWatch.started();
+        final StopWatch stopWatch = StopWatch.started(configuration);
         final Evaluation condition = condition().evaluate(configuration);
         final SkipCause byCondition = SkipCause.of(condition);
         final Evaluation branch;
@@ -199,7 +200,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
             children = List.of(new Evaluated(condition), Skipped.of(then(), byCondition), new Evaluated(branch));
         }
 
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(EXPECTED),
                 Phrase.of(NEGATED_EXPECTED),

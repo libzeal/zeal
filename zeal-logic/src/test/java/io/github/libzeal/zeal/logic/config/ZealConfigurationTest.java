@@ -4,10 +4,12 @@ import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ZealConfigurationTest {
 
@@ -35,5 +37,24 @@ class ZealConfigurationTest {
         final ZealConfiguration defaults = ZealConfiguration.defaults();
 
         assertThrows(NullPointerException.class, () -> defaults.withEvaluationFormatter(null));
+    }
+
+    @Test
+    void givenChange_whenWithEvaluation_thenOnlyEvaluationIsChanged() {
+
+        final ZealConfiguration defaults = ZealConfiguration.defaults();
+        final ZealConfiguration changed = defaults.withEvaluation(evaluation -> evaluation.withTimingOn());
+
+        assertTrue(changed.evaluation().isTimingOn());
+        assertSame(defaults.evaluationFormatter(), changed.evaluationFormatter());
+        assertFalse(defaults.evaluation().isTimingOn());
+    }
+
+    @Test
+    void givenChangeThatReturnsNull_whenWithEvaluation_thenExceptionThrown() {
+
+        final ZealConfiguration defaults = ZealConfiguration.defaults();
+
+        assertThrows(NullPointerException.class, () -> defaults.withEvaluation(evaluation -> null));
     }
 }

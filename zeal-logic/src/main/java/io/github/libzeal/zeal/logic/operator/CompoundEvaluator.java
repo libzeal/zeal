@@ -78,7 +78,7 @@ final class CompoundEvaluator {
             final Predicate<Tally> isTrue
     ) {
 
-        final StopWatch stopWatch = StopWatch.started();
+        final StopWatch stopWatch = StopWatch.started(configuration);
         final List<Expression> expressions = expression.children();
         final List<SkippableEvaluation> children = new ArrayList<>();
         final List<Evaluation> evaluated = new ArrayList<>();
@@ -110,7 +110,7 @@ final class CompoundEvaluator {
             decidingCause = stopRule.decide(progress).orElse(null);
         }
 
-        final Duration elapsedTime = stopWatch.stop();
+        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(expected),

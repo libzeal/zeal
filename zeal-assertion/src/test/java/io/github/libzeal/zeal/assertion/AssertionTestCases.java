@@ -51,7 +51,7 @@ public class AssertionTestCases {
                         )
                 );
 
-        assertSameMessage(expectedMessage, caught.getMessage());
+        assertEquals(expectedMessage, caught.getMessage());
     }
 
     public void whenCallWithMessage_thenExceptionThrown(
@@ -74,7 +74,7 @@ public class AssertionTestCases {
                         )
                 );
 
-        assertSameMessage(expectedMessage, caught.getMessage());
+        assertEquals(expectedMessage, caught.getMessage());
     }
 
     public void whenCallWithMissingMessage_thenExceptionThrown(
@@ -95,16 +95,7 @@ public class AssertionTestCases {
                         )
                 );
 
-        assertSameMessage(expectedMessage, caught.getMessage());
-    }
-
-    private static void assertSameMessage(final String expected, final String actual) {
-        assertEquals(withoutDurations(expected), withoutDurations(actual));
-    }
-
-    // Each evaluation takes a different amount of time
-    private static String withoutDurations(final String message) {
-        return message.replaceAll("\\([\\d.]+[a-z]+\\)", "(time)");
+        assertEquals(expectedMessage, caught.getMessage());
     }
 
     public void whenCall_thenSubjectReturned(
@@ -145,7 +136,7 @@ public class AssertionTestCases {
                 () -> action.accept(testData.expression())
         );
 
-        assertSameMessage(testData.expectedMessage(formatter, defaultMessage), caught.getMessage());
+        assertEquals(testData.expectedMessage(formatter, defaultMessage), caught.getMessage());
     }
 
     public void whenCallExpressionWithMessage_thenExceptionThrown(
@@ -160,7 +151,7 @@ public class AssertionTestCases {
                 () -> action.perform(testData.expression(), message)
         );
 
-        assertSameMessage(testData.expectedMessage(formatter, message), caught.getMessage());
+        assertEquals(testData.expectedMessage(formatter, message), caught.getMessage());
     }
 
     public void whenCallExpressionWithMissingMessage_thenExceptionThrown(
@@ -173,7 +164,7 @@ public class AssertionTestCases {
                 () -> action.perform(testData.expression(), null)
         );
 
-        assertSameMessage(testData.expectedMessage(formatter, ""), caught.getMessage());
+        assertEquals(testData.expectedMessage(formatter, ""), caught.getMessage());
     }
 
     public void whenCallExpression_thenNoExceptionThrown(
