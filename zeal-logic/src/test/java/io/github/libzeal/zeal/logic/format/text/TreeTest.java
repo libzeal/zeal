@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -79,7 +80,7 @@ class TreeTest {
     @Test
     void givenFailingRootWithoutChildren_whenOf_thenRootNotMarked() {
 
-        final Tree tree = treeOf(f("a").evaluate());
+        final Tree tree = treeOf(f("a").evaluate(defaults()));
 
         assertInstanceOf(Completed.class, tree.entries().getFirst());
     }
@@ -87,7 +88,7 @@ class TreeTest {
     @Test
     void givenShortCircuitedAnd_whenOf_thenRootCauseMarkedAndRestSkipped() {
 
-        final List<Tree.Entry> entries = treeOf(and("AND", f("a"), t("b")).evaluate()).entries();
+        final List<Tree.Entry> entries = treeOf(and("AND", f("a"), t("b")).evaluate(defaults())).entries();
 
         assertEquals(3, entries.size());
         assertInstanceOf(RootCause.class, entries.get(1));
@@ -108,7 +109,7 @@ class TreeTest {
                 "[F] OR\n" +
                         "    [F] a #1\n" +
                         "    [F] a #2",
-                formatted(or("OR", f("a"), f("a")).evaluate())
+                formatted(or("OR", f("a"), f("a")).evaluate(defaults()))
         );
     }
 
@@ -118,7 +119,7 @@ class TreeTest {
                 "[F] AND\n" +
                         "    [F] a #1  <-- Root cause\n" +
                         "    [-] a #2 (skipped)",
-                formatted(and("AND", f("a"), t("a")).evaluate())
+                formatted(and("AND", f("a"), t("a")).evaluate(defaults()))
         );
     }
 
@@ -130,7 +131,7 @@ class TreeTest {
                         "    [-] OR (skipped)\n" +
                         "        [-] b #1 (skipped)\n" +
                         "        [-] b #2 (skipped)",
-                formatted(and("AND", f("f1"), or("OR", t("b"), t("b"))).evaluate())
+                formatted(and("AND", f("f1"), or("OR", t("b"), t("b"))).evaluate(defaults()))
         );
     }
 
@@ -140,7 +141,7 @@ class TreeTest {
                 "[F] OR\n" +
                         "    [F] a\n" +
                         "    [F] b",
-                formatted(or("OR", f("a"), f("b")).evaluate())
+                formatted(or("OR", f("a"), f("b")).evaluate(defaults()))
         );
     }
 
@@ -150,7 +151,7 @@ class TreeTest {
                 "[T] OR\n" +
                         "    [F] a\n" +
                         "    [T] b  <-- Decided by",
-                formatted(or("OR", f("a"), t("b")).evaluate())
+                formatted(or("OR", f("a"), t("b")).evaluate(defaults()))
         );
     }
 
@@ -170,7 +171,7 @@ class TreeTest {
                         "    [F] AND\n" +
                         "        [F] a\n" +
                         "    [F] a",
-                formatted(or("OR", and("AND", f("a")), f("a")).evaluate())
+                formatted(or("OR", and("AND", f("a")), f("a")).evaluate(defaults()))
         );
     }
 
@@ -183,7 +184,7 @@ class TreeTest {
                 "[F] OR\n" +
                         "    [F] a #1\n" +
                         "    [F] a #2",
-                formatted(or("OR", a, a).evaluate())
+                formatted(or("OR", a, a).evaluate(defaults()))
         );
     }
 
@@ -232,7 +233,7 @@ class TreeTest {
     void givenConfiguredMaxChildren_whenOf_thenRemainderCollapsedAtConfiguredLimit() {
 
         final TreeConfiguration configuration = CONFIGURATION.withMaximumChildren(2);
-        final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate();
+        final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate(defaults());
 
         final List<Tree.Entry> entries = Tree.of(evaluation, configuration).entries();
 
@@ -244,7 +245,7 @@ class TreeTest {
 
         final Expression[] children = IntStream.rangeClosed(1, 15).mapToObj(i -> f("a" + i)).toArray(Expression[]::new);
 
-        final String tree = formatted(or("OR", children).evaluate());
+        final String tree = formatted(or("OR", children).evaluate(defaults()));
 
         assertTrue(tree.contains("    [F] a10\n        (+5 more: 5 failed)"), tree);
         assertFalse(tree.contains("a11"), tree);
@@ -260,7 +261,7 @@ class TreeTest {
         children.add(t("y1"));
         children.add(t("y2"));
 
-        final String tree = formatted(and("AND", children.toArray(Expression[]::new)).evaluate());
+        final String tree = formatted(and("AND", children.toArray(Expression[]::new)).evaluate(defaults()));
 
         assertTrue(
                 tree.endsWith(
@@ -285,7 +286,7 @@ class TreeTest {
                                         )
                                 )
                 )
-        ).evaluate();
+        ).evaluate(defaults());
 
         final List<Tree.Entry> entries = treeOf(evaluation).entries();
 
@@ -296,7 +297,7 @@ class TreeTest {
     @Test
     void givenUnmarkedCompoundBelowIndentLimit_whenOf_thenChildrenCounted() {
 
-        final List<Tree.Entry> entries = treeOf(orChain(12).evaluate()).entries();
+        final List<Tree.Entry> entries = treeOf(orChain(12).evaluate(defaults())).entries();
 
         assertCollapsed(11, 0, 2, 0, entries.getLast());
     }
@@ -304,7 +305,7 @@ class TreeTest {
     @Test
     void givenRootCauseBelowIndentLimit_whenFormatted_thenRootCauseShownWithDepthTag() {
 
-        final String tree = formatted(andChain(12).evaluate());
+        final String tree = formatted(andChain(12).evaluate(defaults()));
 
         assertTrue(tree.endsWith(" ".repeat(40) + "+2 [F] leaf  <-- Root cause"), tree);
     }
@@ -312,7 +313,7 @@ class TreeTest {
     @Test
     void givenRootCauseBelowMaximumDepth_whenFormatted_thenMiddleElidedAndRootCauseShown() {
 
-        final String tree = formatted(andChain(60).evaluate());
+        final String tree = formatted(andChain(60).evaluate(defaults()));
         final String indent = " ".repeat(40);
 
         assertTrue(
@@ -329,7 +330,7 @@ class TreeTest {
     void givenRootCauseFarBelowMaximumDepth_whenOf_thenEntriesBounded() {
 
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(10);
-        final Evaluation evaluation = andChain(Evaluation.MAXIMUM_DEPTH).evaluate();
+        final Evaluation evaluation = andChain(Evaluation.MAXIMUM_DEPTH).evaluate(defaults());
 
         final List<Tree.Entry> entries = Tree.of(evaluation, configuration).entries();
 
@@ -344,7 +345,7 @@ class TreeTest {
     @Test
     void givenRootCauseOneLevelBelowMaximumDepth_whenOf_thenNoLevelsElided() {
 
-        final List<Tree.Entry> entries = treeOf(andChain(51).evaluate()).entries();
+        final List<Tree.Entry> entries = treeOf(andChain(51).evaluate(defaults())).entries();
 
         assertFalse(entries.stream().anyMatch(Elided.class::isInstance));
         assertEquals(51, entries.getLast().depth());
@@ -354,7 +355,7 @@ class TreeTest {
     void givenUnmarkedCompoundAtMaximumDepth_whenOf_thenChildrenCounted() {
 
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
-        final Evaluation evaluation = or("OR", and("B", t("x"), f("y")), t("a")).evaluate();
+        final Evaluation evaluation = or("OR", and("B", t("x"), f("y")), t("a")).evaluate(defaults());
 
         final List<Tree.Entry> entries = Tree.of(evaluation, configuration).entries();
 
@@ -387,7 +388,7 @@ class TreeTest {
             }
         };
 
-        final Tree tree = Tree.of(and("AND", f("balrog"), t("gandalf")).evaluate(), CONFIGURATION.withStyle(style));
+        final Tree tree = Tree.of(and("AND", f("balrog"), t("gandalf")).evaluate(defaults()), CONFIGURATION.withStyle(style));
 
         assertEquals(
                 "[F] AND\n" +
@@ -424,7 +425,7 @@ class TreeTest {
 
         final List<SkippableEvaluation> results = new ArrayList<>();
 
-        results.addAll(Collections.nCopies(passed, new Evaluated(t("t").evaluate())));
+        results.addAll(Collections.nCopies(passed, new Evaluated(t("t").evaluate(defaults()))));
         results.addAll(Collections.nCopies(failed, new Evaluated(FAILED)));
         results.addAll(Collections.nCopies(skipped, skipped()));
 
@@ -538,7 +539,7 @@ class TreeTest {
                 and("A1", and("A2", f("x"))),
                 and("B1", and("B2", f("y"))),
                 t("z")
-        ).evaluate();
+        ).evaluate(defaults());
 
         assertEquals(
                 "[F] MAJORITY\n" +
@@ -557,7 +558,7 @@ class TreeTest {
     void givenCompoundAtMaximumDepthThatIsItsOwnRootCause_whenRender_thenShownAsRootCause() {
 
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
-        final Evaluation evaluation = and("AND", or("OR")).evaluate();
+        final Evaluation evaluation = and("AND", or("OR")).evaluate(defaults());
 
         assertEquals(
                 "[F] AND\n" +
@@ -570,7 +571,7 @@ class TreeTest {
     void givenSkippedCompoundAtMaximumDepth_whenRender_thenChildrenCollapsed() {
 
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
-        final Evaluation evaluation = and("AND", f("x"), and("B", or("C", t("y")), t("z"))).evaluate();
+        final Evaluation evaluation = and("AND", f("x"), and("B", or("C", t("y")), t("z"))).evaluate(defaults());
 
         assertEquals(
                 "[F] AND\n" +

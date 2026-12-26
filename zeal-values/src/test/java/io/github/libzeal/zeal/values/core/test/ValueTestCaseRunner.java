@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.values.ObjectValue;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -18,7 +19,7 @@ public class ValueTestCaseRunner {
         assertNotNull(returned);
         assertEquals(expression.getClass(), returned.getClass());
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Evaluation terminal = terminalOf(evaluation);
 
         final var assertion = new ValueAssertion<>(terminal);

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -570,23 +571,23 @@ class OperatorsTest {
         final Expression child = Expressions.tautology();
         final List<Expression> children = List.of(child);
 
-        assertEquals(name, AndExpression.named(name, children).evaluate().name());
-        assertEquals(name, OrExpression.named(name, children).evaluate().name());
-        assertEquals(name, NorExpression.named(name, children).evaluate().name());
-        assertEquals(name, NotExpression.named(name, child).evaluate().name());
-        assertEquals(name, NandExpression.named(name, children).evaluate().name());
-        assertEquals(name, XorExpression.named(name, children).evaluate().name());
-        assertEquals(name, XnorExpression.named(name, children).evaluate().name());
-        assertEquals(name, MajorityExpression.named(name, children).evaluate().name());
-        assertEquals(name, MinorityExpression.named(name, children).evaluate().name());
-        assertEquals(name, UnanimityExpression.named(name, children).evaluate().name());
-        assertEquals(name, ThresholdExpression.named(name, 1, children).evaluate().name());
-        assertEquals(name, LimitExpression.named(name, 1, children).evaluate().name());
-        assertEquals(name, ExactlyExpression.named(name, 1, children).evaluate().name());
-        assertEquals(name, BetweenExpression.named(name, 0, 1, children).evaluate().name());
-        assertEquals(name, ImplicationExpression.named(name, child, child).evaluate().name());
-        assertEquals(name, EquivalenceExpression.named(name, child, child).evaluate().name());
-        assertEquals(name, IfThenElseExpression.named(name, child, child, child).evaluate().name());
+        assertEquals(name, AndExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, OrExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, NorExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, NotExpression.named(name, child).evaluate(defaults()).name());
+        assertEquals(name, NandExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, XorExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, XnorExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, MajorityExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, MinorityExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, UnanimityExpression.named(name, children).evaluate(defaults()).name());
+        assertEquals(name, ThresholdExpression.named(name, 1, children).evaluate(defaults()).name());
+        assertEquals(name, LimitExpression.named(name, 1, children).evaluate(defaults()).name());
+        assertEquals(name, ExactlyExpression.named(name, 1, children).evaluate(defaults()).name());
+        assertEquals(name, BetweenExpression.named(name, 0, 1, children).evaluate(defaults()).name());
+        assertEquals(name, ImplicationExpression.named(name, child, child).evaluate(defaults()).name());
+        assertEquals(name, EquivalenceExpression.named(name, child, child).evaluate(defaults()).name());
+        assertEquals(name, IfThenElseExpression.named(name, child, child, child).evaluate(defaults()).name());
     }
 
     @Test
@@ -602,7 +603,7 @@ class OperatorsTest {
 
         for (final Expression expression : expressions) {
 
-            final Rationale rationale = expression.evaluate().rationale();
+            final Rationale rationale = expression.evaluate(defaults()).rationale();
 
             assertEquals(rationale.expected(), rationale.expected().masked());
             assertEquals(rationale.negatedExpected(), rationale.negatedExpected().masked());

@@ -13,6 +13,7 @@ module zeal.logic {
 
     requires static transitive org.jspecify;
     exports io.github.libzeal.zeal.logic;
+    exports io.github.libzeal.zeal.logic.config;
     exports io.github.libzeal.zeal.logic.evaluation;
     exports io.github.libzeal.zeal.logic.describe;
     exports io.github.libzeal.zeal.logic.format;

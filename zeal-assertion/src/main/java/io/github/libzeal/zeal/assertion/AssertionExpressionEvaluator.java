@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -93,7 +94,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * @throws NullPointerException
      *         The supplied expression is {@code null} or the evaluation from
      *         the supplied expression (when calling
-     *         {@link UnaryExpression#evaluate()}) is {@code null}.
+     *         {@link UnaryExpression#evaluate}) is {@code null}.
      */
     public <T> @Nullable T evaluate(final UnaryExpression<T> expression, final @Nullable String message) throws N, F {
         return evaluate(expression, () -> message);
@@ -125,7 +126,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * @throws NullPointerException
      *         The supplied expression or supplier is {@code null} or the
      *         evaluation from the supplied expression (when calling
-     *         {@link UnaryExpression#evaluate()}) is {@code null}.
+     *         {@link UnaryExpression#evaluate}) is {@code null}.
      */
     public <T> @Nullable T evaluate(
             final UnaryExpression<T> expression,
@@ -207,7 +208,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(ZealConfiguration.defaults());
 
         if (evaluation.isFalse()) {
 

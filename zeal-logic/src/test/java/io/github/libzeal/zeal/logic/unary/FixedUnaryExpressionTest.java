@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.Optional;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FixedUnaryExpressionTest {
@@ -28,7 +29,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenPassing_whenEvaluate_thenPassesWithReason() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -43,7 +44,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenFailing_whenEvaluate_thenFailsWithReason() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -57,7 +58,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenNullSubject_whenEvaluate_thenNullSubjectDescribed() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), null, false, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), null, false, REASON).evaluate(defaults());
 
         assertEquals("(null)", evaluation.rationale().actual().text());
     }
@@ -65,7 +66,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenExpression_whenEvaluate_thenNoTimeElapsed() {
 
-        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate();
+        final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate(defaults());
 
         assertEquals(Optional.of(Duration.ZERO), evaluation.duration());
     }
@@ -76,7 +77,7 @@ class FixedUnaryExpressionTest {
         final FixedUnaryExpression<String> negated = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON)
                 .negated(Names.of("negated"));
 
-        final Evaluation evaluation = negated.evaluate();
+        final Evaluation evaluation = negated.evaluate(defaults());
 
         assertEquals(new FixedUnaryExpression<>(Names.of("negated"), "foo", false, REASON), negated);
         assertFalse(evaluation.isTrue());
@@ -89,7 +90,7 @@ class FixedUnaryExpressionTest {
 
         final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", false, REASON)
                 .negated(Names.of("negated"))
-                .evaluate();
+                .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(REASON, evaluation.rationale().hint().orElseThrow().text());

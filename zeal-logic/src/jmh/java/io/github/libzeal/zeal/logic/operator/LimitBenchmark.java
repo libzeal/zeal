@@ -17,6 +17,8 @@ import org.openjdk.jmh.annotations.Warmup;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
@@ -45,11 +47,11 @@ public class LimitBenchmark {
 
     @Benchmark
     public Object deepest() {
-        return deepest.evaluate();
+        return deepest.evaluate(defaults());
     }
 
     @Benchmark
     public Object largest() {
-        return largest.evaluate();
+        return largest.evaluate(defaults());
     }
 }

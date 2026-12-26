@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertDepthFirstTraversalIsTerminal;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +26,7 @@ class ExpressionsTest {
     void givenTautology_whenEvaluate_thenEvaluationIsCorrect() {
 
         final Expression expression = Expressions.tautology();
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -44,7 +45,7 @@ class ExpressionsTest {
     void givenContradiction_whenEvaluate_thenEvaluationIsCorrect() {
 
         final Expression expression = Expressions.contradiction();
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -66,7 +67,7 @@ class ExpressionsTest {
     void givenValidSupplier_whenOf_thenCorrectExpressionReturned() {
 
         final TerminalExpression expression = Expressions.of(() -> true);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertEquals(Expression.DEFAULT_NAME, expression.name());
         assertTrue(evaluation.isTrue());
@@ -86,7 +87,7 @@ class ExpressionsTest {
     @Test
     void givenNameAndSupplier_whenOfName_thenNamedExpressionReturned() {
 
-        final Evaluation evaluation = Expressions.of("ringIsDestroyed", () -> false).evaluate();
+        final Evaluation evaluation = Expressions.of("ringIsDestroyed", () -> false).evaluate(defaults());
 
         assertEquals("ringIsDestroyed", evaluation.name().text());
         assertFalse(evaluation.isTrue());
@@ -97,6 +98,6 @@ class ExpressionsTest {
 
         final Description name = Names.of("isCarriedBy", "Frodo");
 
-        assertEquals(name, Expressions.of(name, () -> true).evaluate().name());
+        assertEquals(name, Expressions.of(name, () -> true).evaluate(defaults()).name());
     }
 }

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -903,7 +904,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
 
         final Rationale rationale = new StringValue("hello Worl")
             .isCaseInsensitiveEqualTo("Hello World")
-            .evaluate()
+            .evaluate(defaults())
             .evaluated()
             .get(0)
             .rationale();
@@ -942,7 +943,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
 
         final Rationale rationale = new StringValue("Hello, wrld!")
             .isEqualTo("Hello, world!")
-            .evaluate()
+            .evaluate(defaults())
             .evaluated()
             .get(0)
             .rationale();
@@ -1880,8 +1881,8 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         final Condition<Object> notNull = Conditions.of("isNotNull", o -> o != null);
         final Condition<CharSequence> notEmpty = Conditions.of("isNotEmpty", s -> !s.isEmpty());
 
-        assertTrue(new StringValue("Frodo").is(notNull).is(notEmpty).evaluate().isTrue());
-        assertTrue(new StringValue("").is(notNull).is(notEmpty).evaluate().isFalse());
+        assertTrue(new StringValue("Frodo").is(notNull).is(notEmpty).evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("").is(notNull).is(notEmpty).evaluate(defaults()).isFalse());
     }
 
     // ---- null subject ----
@@ -1918,7 +1919,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
 
         for (final Function<StringValue, StringValue> check : checks) {
 
-            final Evaluation evaluation = check.apply(new StringValue(null)).evaluate().evaluated().get(0);
+            final Evaluation evaluation = check.apply(new StringValue(null)).evaluate(defaults()).evaluated().get(0);
 
             assertFalse(evaluation.isTrue(), evaluation.name().text());
             assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());

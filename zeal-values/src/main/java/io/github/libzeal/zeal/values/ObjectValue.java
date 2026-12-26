@@ -276,7 +276,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * example, if the chain {@code expression.someFooCheck().isNotNull()} were
      * created, the {@code #isNotNull()} evaluation would be evaluated before
      * the {@code someFooCheck()} evaluation when the expression is evaluated
-     * (using the {@link Expression#evaluate()} method), even though it was
+     * (using the {@link Expression#evaluate} method), even though it was
      * second in the chain.
      * <p>
      * Note: The precedence of this evaluation is due to the nature of

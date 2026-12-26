@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
@@ -390,7 +391,7 @@ class RootCausesTest {
     @Test
     void givenDoubleNegation_whenFormatted_thenRootCauseNotNegated() {
 
-        final Evaluation evaluation = not("NOT1", not("NOT2", f("f1"))).evaluate();
+        final Evaluation evaluation = not("NOT1", not("NOT2", f("f1"))).evaluate(defaults());
 
         final String expected = "Root Cause:\n" +
                 "  Expression  : f1\n" +
@@ -404,7 +405,7 @@ class RootCausesTest {
     @Test
     void givenTripleNegation_whenFormatted_thenRootCauseNegated() {
 
-        final Evaluation evaluation = not("NOT1", not("NOT2", not("NOT3", t("t1")))).evaluate();
+        final Evaluation evaluation = not("NOT1", not("NOT2", not("NOT3", t("t1")))).evaluate(defaults());
 
         final String expected = "Root Cause:\n" +
                 "  Expression  : t1\n" +
@@ -418,7 +419,7 @@ class RootCausesTest {
     @Test
     void givenNegatedPassingNor_whenFormatted_thenNorIsNegatedRootCause() {
 
-        final Evaluation evaluation = not("NOT", nor("NOR", f("f1"), f("f2"))).evaluate();
+        final Evaluation evaluation = not("NOT", nor("NOR", f("f1"), f("f2"))).evaluate(defaults());
 
         final String expected = "Root Cause:\n" +
                 "  Expression  : NOR\n" +
@@ -441,7 +442,7 @@ class RootCausesTest {
                 .negatedHint("'eve' should not be included")
                 .build();
 
-        final Evaluation evaluation = not("NOT", condition.bind("alice, eve")).evaluate();
+        final Evaluation evaluation = not("NOT", condition.bind("alice, eve")).evaluate(defaults());
 
         final String expected = "Root Cause:\n" +
                 "  Expression  : includes[eve]\n" +
@@ -456,7 +457,7 @@ class RootCausesTest {
     @Test
     void givenDuplicateRootCause_whenFormatted_thenExpressionAndTraceNumbered() {
 
-        final Evaluation evaluation = nor("NOR", f("a"), t("a")).evaluate();
+        final Evaluation evaluation = nor("NOR", f("a"), t("a")).evaluate(defaults());
 
         final String expected = "Root Cause:\n" +
                 "  Expression  : a #2\n" +
@@ -471,7 +472,7 @@ class RootCausesTest {
     void givenSameExpressionInstanceTwiceAsRootCause_whenFormatted_thenFirstInstanceNumbered() {
 
         final Expression a = f("a");
-        final Evaluation evaluation = and("AND", a, a).evaluate();
+        final Evaluation evaluation = and("AND", a, a).evaluate(defaults());
 
         final String expected = "Root Cause:\n" +
                 "  Expression  : a #1\n" +

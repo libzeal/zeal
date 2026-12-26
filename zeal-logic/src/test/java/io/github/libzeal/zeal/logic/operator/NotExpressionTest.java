@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.NotExpression.*;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -33,9 +34,9 @@ class NotExpressionTest {
 
         final Expression trueExpression = Expressions.tautology();
         final NotExpression expression = NotExpression.unnamed(trueExpression);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
-        final Evaluation wrappedEvaluation = trueExpression.evaluate();
+        final Evaluation wrappedEvaluation = trueExpression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().text());
@@ -50,9 +51,9 @@ class NotExpressionTest {
 
         final Expression falseExpression = Expressions.contradiction();
         final NotExpression expression = NotExpression.unnamed(falseExpression);
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
-        final Evaluation wrappedEvaluation = falseExpression.evaluate();
+        final Evaluation wrappedEvaluation = falseExpression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().text());
@@ -65,7 +66,7 @@ class NotExpressionTest {
     @Test
     void givenNotOfTrue_whenEvaluate_thenCauseIsWrapped() {
 
-        final Evaluation evaluation = not("NOT", t("t")).evaluate();
+        final Evaluation evaluation = not("NOT", t("t")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0));
@@ -75,7 +76,7 @@ class NotExpressionTest {
     @Test
     void givenNotOfFalse_whenEvaluate_thenCauseIsWrapped() {
 
-        final Evaluation evaluation = not("NOT", f("f")).evaluate();
+        final Evaluation evaluation = not("NOT", f("f")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0));
@@ -85,7 +86,7 @@ class NotExpressionTest {
     @Test
     void givenDoubleNegation_whenEvaluate_thenTraceFollowsBothNots() {
 
-        final Evaluation evaluation = not("NOT1", not("NOT2", f("f"))).evaluate();
+        final Evaluation evaluation = not("NOT1", not("NOT2", f("f"))).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertTraces(evaluation, "NOT1 -> NOT2 -> f");
@@ -95,7 +96,7 @@ class NotExpressionTest {
     @Test
     void givenNotOfTrueAnd_whenEvaluate_thenTraceEndsAtAnd() {
 
-        final Evaluation evaluation = not("NOT", and("AND", t("t1"), t("t2"))).evaluate();
+        final Evaluation evaluation = not("NOT", and("AND", t("t1"), t("t2"))).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertTraces(evaluation, "NOT -> AND");
@@ -104,7 +105,7 @@ class NotExpressionTest {
     @Test
     void givenNotOfFalseAnd_whenEvaluate_thenTraceFollowsFirstFalse() {
 
-        final Evaluation evaluation = not("NOT", and("AND", t("t1"), f("f2"))).evaluate();
+        final Evaluation evaluation = not("NOT", and("AND", t("t1"), f("f2"))).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertTraces(evaluation, "NOT -> AND -> f2");
@@ -113,7 +114,7 @@ class NotExpressionTest {
     @Test
     void givenNotOfTrueOr_whenEvaluate_thenTraceFollowsFirstTrue() {
 
-        final Evaluation evaluation = not("NOT", or("OR", f("f1"), t("t2"))).evaluate();
+        final Evaluation evaluation = not("NOT", or("OR", f("f1"), t("t2"))).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertTraces(evaluation, "NOT -> OR -> t2");
@@ -122,7 +123,7 @@ class NotExpressionTest {
     @Test
     void givenNotOfFalseOr_whenEvaluate_thenTraceEndsAtOr() {
 
-        final Evaluation evaluation = not("NOT", or("OR", f("f1"), f("f2"))).evaluate();
+        final Evaluation evaluation = not("NOT", or("OR", f("f1"), f("f2"))).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertTraces(evaluation, "NOT -> OR");

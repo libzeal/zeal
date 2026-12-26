@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.Objects;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedIntegerValue> {
@@ -62,7 +63,7 @@ class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedInte
             .satisfies(nonNull)
             .doesNotSatisfy(negative);
 
-        assertTrue(value.evaluate().isTrue());
+        assertTrue(value.evaluate(defaults()).isTrue());
     }
 
     @Test
@@ -74,6 +75,6 @@ class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedInte
             .isEqualTo(1, byValue)
             .isNotEqualTo(2, byValue);
 
-        assertTrue(value.evaluate().isTrue());
+        assertTrue(value.evaluate(defaults()).isTrue());
     }
 }

@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
@@ -70,6 +71,7 @@ final class CompoundEvaluator {
      */
     static CompoundEvaluation evaluate(
             final CompoundExpression expression,
+            final ZealConfiguration configuration,
             final String expected,
             final String negatedExpected,
             final StopRule stopRule,
@@ -96,7 +98,7 @@ final class CompoundEvaluator {
                 continue;
             }
 
-            final Evaluation evaluation = child.evaluate();
+            final Evaluation evaluation = child.evaluate(configuration);
             size = requireWithinMaximumSize(expression, size + evaluation.size());
             children.add(new Evaluated(evaluation));
             evaluated.add(evaluation);

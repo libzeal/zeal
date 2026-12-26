@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import org.jspecify.annotations.Nullable;
@@ -58,10 +59,10 @@ record MaskedTerminalExpression<S>(
     }
 
     @Override
-    public TerminalEvaluation evaluate() {
+    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
 
         try {
-            return Masking.mask(delegate.evaluate(), subject, hint);
+            return Masking.mask(delegate.evaluate(configuration), subject, hint);
         }
         catch (final Throwable thrown) {
             throw Masking.replace(thrown, name());

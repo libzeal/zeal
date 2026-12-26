@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MaskingTest {
@@ -59,7 +60,7 @@ class MaskingTest {
 
     private static void assertHidden(final Expression expression) {
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
 
         assertFalse(new DetailedTextEvaluationFormatter().format(evaluation).contains(SECRET));
         assertFalse(expression.toString().contains(SECRET));
@@ -130,7 +131,7 @@ class MaskingTest {
     void givenFailingCheck_whenMasked_thenOnlyWordingKept() {
 
         final UnaryExpression<String> expression = check("isPassword", s -> false).masked().bind(SECRET);
-        final TerminalEvaluation evaluation = assertInstanceOf(TerminalEvaluation.class, expression.evaluate());
+        final TerminalEvaluation evaluation = assertInstanceOf(TerminalEvaluation.class, expression.evaluate(defaults()));
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isFalse());
@@ -150,7 +151,7 @@ class MaskingTest {
 
         final UnaryExpression<String> expression = check("isPassword", SECRET::equals).masked().bind(SECRET);
 
-        assertTrue(expression.evaluate().isTrue());
+        assertTrue(expression.evaluate(defaults()).isTrue());
         assertHidden(expression);
     }
 
@@ -158,7 +159,7 @@ class MaskingTest {
     void givenNullSubject_whenMasked_thenNullShown() {
         assertEquals(
                 new Description.Null(),
-                check("isPassword", s -> false).masked().bind(null).evaluate().rationale().actual()
+                check("isPassword", s -> false).masked().bind(null).evaluate(defaults()).rationale().actual()
         );
     }
 
@@ -168,7 +169,7 @@ class MaskingTest {
         final Rationale rationale = Conditions.<String>fail(Names.of("isRing"), "Cannot compare to (null)")
                 .masked()
                 .bind(SECRET)
-                .evaluate()
+                .evaluate(defaults())
                 .rationale();
 
         assertEquals("Cannot compare to (null)", rationale.hint().orElseThrow().text());
@@ -182,7 +183,7 @@ class MaskingTest {
         final UnaryExpression<String> negated =
                 check("isPassword", s -> true).masked().bind(SECRET).negated(Names.of("isNotPassword"));
 
-        assertTrue(negated.evaluate().isFalse());
+        assertTrue(negated.evaluate(defaults()).isFalse());
         assertHidden(negated);
     }
 
@@ -213,7 +214,7 @@ class MaskingTest {
                 )
         );
         final UnaryExpression<String> expression = condition.masked().bind(SECRET);
-        final CompoundEvaluation evaluation = assertInstanceOf(CompoundEvaluation.class, expression.evaluate());
+        final CompoundEvaluation evaluation = assertInstanceOf(CompoundEvaluation.class, expression.evaluate(defaults()));
         final List<Evaluation> evaluated = evaluation.evaluated();
 
         assertEquals("all[(secret)]", evaluation.name().text());
@@ -265,7 +266,7 @@ class MaskingTest {
                 Expressions.of(() -> false),
                 check("terminal", s -> true).masked().bind(SECRET),
                 all.masked().bind(SECRET)
-        )).evaluate();
+        )).evaluate(defaults());
 
         assertEquals(3, ((CompoundEvaluation) evaluation).children().size());
         assertSubjectUnreachable(evaluation);
@@ -279,7 +280,7 @@ class MaskingTest {
                 List.of(Conditions.fail(Names.of("fail"), "Cannot compare to (null)"))
         );
         final CompoundEvaluation evaluation =
-                (CompoundEvaluation) condition.masked().bind(SECRET).evaluate();
+                (CompoundEvaluation) condition.masked().bind(SECRET).evaluate(defaults());
 
         assertEquals(Optional.empty(), evaluation.rationale().hint());
         assertEquals(Optional.empty(), evaluation.evaluated().getFirst().rationale().hint());
@@ -310,7 +311,7 @@ class MaskingTest {
                 check("isNumber", s -> Integer.parseInt(s) > 0).masked().bind(SECRET);
 
         final SecretEvaluationException exception =
-                assertThrows(SecretEvaluationException.class, expression::evaluate);
+                assertThrows(SecretEvaluationException.class, () -> expression.evaluate(defaults()));
 
         assertEquals(
                 "Evaluating 'isNumber[(secret)]' failed with java.lang.NumberFormatException "
@@ -329,7 +330,7 @@ class MaskingTest {
         );
         final UnaryExpression<String> expression = condition.masked().bind(SECRET);
 
-        assertTrue(assertThrows(SecretEvaluationException.class, expression::evaluate)
+        assertTrue(assertThrows(SecretEvaluationException.class, () -> expression.evaluate(defaults()))
                 .getMessage()
                 .startsWith("Evaluating 'all[(secret)]' failed with "));
     }
@@ -353,7 +354,7 @@ class MaskingTest {
         final UnaryExpression<String> compound = Masking.mask(new ThrowingCompound(Optional.empty()), SECRET);
 
         assertExceptionHidden("(unnamed)", compound::name);
-        assertExceptionHidden("(unnamed)", compound::evaluate);
+        assertExceptionHidden("(unnamed)", () -> compound.evaluate(defaults()));
     }
 
     @Test
@@ -363,7 +364,7 @@ class MaskingTest {
                 Masking.mask(new ThrowingCompound(Optional.of(Names.of("all", SECRET))), SECRET);
 
         assertExceptionHidden("all[(secret)]", ((CompoundExpression) compound)::children);
-        assertExceptionHidden("all[(secret)]", compound::evaluate);
+        assertExceptionHidden("all[(secret)]", () -> compound.evaluate(defaults()));
     }
 
     private static void assertExceptionHidden(final String name, final Executable executable) {
@@ -409,6 +410,6 @@ class MaskingTest {
             throw new StackOverflowError();
         }).masked().bind(SECRET);
 
-        assertThrows(StackOverflowError.class, expression::evaluate);
+        assertThrows(StackOverflowError.class, () -> expression.evaluate(defaults()));
     }
 }

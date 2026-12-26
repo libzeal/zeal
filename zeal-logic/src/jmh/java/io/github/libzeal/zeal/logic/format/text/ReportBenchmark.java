@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
@@ -34,15 +36,15 @@ public class ReportBenchmark {
 
     private final DetailedTextEvaluationFormatter formatter = new DetailedTextEvaluationFormatter();
 
-    private Evaluation passing = canonical("Frodo").evaluate();
-    private Evaluation failing = canonical("Sam").evaluate();
-    private Evaluation secret = isLongName().masked().bind("Sam").evaluate();
-    private Evaluation strings = Conditions.equalTo("Frodo Baggins").bind("Bilbo Baggins").evaluate();
+    private Evaluation passing = canonical("Frodo").evaluate(defaults());
+    private Evaluation failing = canonical("Sam").evaluate(defaults());
+    private Evaluation secret = isLongName().masked().bind("Sam").evaluate(defaults());
+    private Evaluation strings = Conditions.equalTo("Frodo Baggins").bind("Bilbo Baggins").evaluate(defaults());
     private Evaluation longList = Conditions.equalTo(List.of())
             .bind(IntStream.range(0, ELEMENTS).boxed().toList())
-            .evaluate();
-    private Evaluation manyChildren = Operators.or(Collections.nCopies(CHILDREN, Expressions.contradiction())).evaluate();
-    private Evaluation deepest = nested(Expression.MAXIMUM_DEPTH).evaluate();
+            .evaluate(defaults());
+    private Evaluation manyChildren = Operators.or(Collections.nCopies(CHILDREN, Expressions.contradiction())).evaluate(defaults());
+    private Evaluation deepest = nested(Expression.MAXIMUM_DEPTH).evaluate(defaults());
 
     private static Expression canonical(final String name) {
         return Operators.and(

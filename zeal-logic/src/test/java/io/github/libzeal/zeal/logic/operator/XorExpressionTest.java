@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -83,7 +84,7 @@ class XorExpressionTest {
     @Test
     void givenNoChildren_whenEvaluate_thenResultIsFalseAndCauseIsSelf() {
 
-        final Evaluation evaluation = xor("XOR").evaluate();
+        final Evaluation evaluation = xor("XOR").evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -97,22 +98,22 @@ class XorExpressionTest {
 
     @Test
     void givenTwoChildren_whenEvaluate_thenTrueOnlyWhenExactlyOneIsTrue() {
-        assertFalse(xor("XOR", t("a"), t("b")).evaluate().isTrue());
-        assertTrue(xor("XOR", t("a"), f("b")).evaluate().isTrue());
-        assertTrue(xor("XOR", f("a"), t("b")).evaluate().isTrue());
-        assertFalse(xor("XOR", f("a"), f("b")).evaluate().isTrue());
+        assertFalse(xor("XOR", t("a"), t("b")).evaluate(defaults()).isTrue());
+        assertTrue(xor("XOR", t("a"), f("b")).evaluate(defaults()).isTrue());
+        assertTrue(xor("XOR", f("a"), t("b")).evaluate(defaults()).isTrue());
+        assertFalse(xor("XOR", f("a"), f("b")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenOneChild_whenEvaluate_thenResultIsChildResult() {
-        assertTrue(xor("XOR", t("a")).evaluate().isTrue());
-        assertFalse(xor("XOR", f("a")).evaluate().isTrue());
+        assertTrue(xor("XOR", t("a")).evaluate(defaults()).isTrue());
+        assertFalse(xor("XOR", f("a")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenThreeTrueChildren_whenEvaluate_thenResultIsTrueBecauseCountIsOdd() {
 
-        final Evaluation evaluation = xor("XOR", t("t1"), t("t2"), t("t3")).evaluate();
+        final Evaluation evaluation = xor("XOR", t("t1"), t("t2"), t("t3")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().text());
@@ -121,8 +122,8 @@ class XorExpressionTest {
     @Test
     void givenNestedXor_whenEvaluate_thenResultMatchesFlatXor() {
 
-        final boolean nested = xor("XOR", xor("XOR", t("a"), t("b")), t("c")).evaluate().isTrue();
-        final boolean flat = xor("XOR", t("a"), t("b"), t("c")).evaluate().isTrue();
+        final boolean nested = xor("XOR", xor("XOR", t("a"), t("b")), t("c")).evaluate(defaults()).isTrue();
+        final boolean flat = xor("XOR", t("a"), t("b"), t("c")).evaluate(defaults()).isTrue();
 
         assertEquals(flat, nested);
     }
@@ -134,7 +135,7 @@ class XorExpressionTest {
         final CountingTest second = new CountingTest(true);
         final CountingTest third = new CountingTest(false);
 
-        final CompoundEvaluation evaluation = new XorExpression(Names.of("XOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate();
+        final CompoundEvaluation evaluation = new XorExpression(Names.of("XOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(1, first.count());
@@ -146,7 +147,7 @@ class XorExpressionTest {
     @Test
     void givenChildren_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = xor("XOR", t("t1"), f("f2")).evaluate();
+        final Evaluation evaluation = xor("XOR", t("t1"), f("f2")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(XorExpression.EXPECTED, evaluation.rationale().expected().text());

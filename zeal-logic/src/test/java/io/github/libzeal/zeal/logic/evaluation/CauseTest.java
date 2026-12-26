@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -199,7 +200,7 @@ class CauseTest {
     @Test
     void givenTracesRequestedTwice_whenTraces_thenSameTracesReturned() {
 
-        final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate();
+        final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate(defaults());
 
         assertSame(evaluation.cause().traces(), evaluation.cause().traces());
     }
@@ -250,7 +251,7 @@ class CauseTest {
 
     private static Cause.Trace onlyTraceOf(final Expression expression) {
 
-        final List<Cause.Trace> traces = expression.evaluate().cause().traces();
+        final List<Cause.Trace> traces = expression.evaluate(defaults()).cause().traces();
 
         assertEquals(1, traces.size());
 

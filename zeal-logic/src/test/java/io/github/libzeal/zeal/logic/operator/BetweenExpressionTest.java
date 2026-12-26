@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
@@ -180,7 +181,7 @@ class BetweenExpressionTest {
 
                 forEachCombination(6, (children, trueCount) -> assertEquals(
                         trueCount >= min && trueCount <= max,
-                        new BetweenExpression(Names.of("B"), min, max, children).evaluate().isTrue(),
+                        new BetweenExpression(Names.of("B"), min, max, children).evaluate(defaults()).isTrue(),
                         () -> "between " + min + " and " + max + ": " + children
                 ));
             }
@@ -190,7 +191,7 @@ class BetweenExpressionTest {
     @Test
     void givenRange_whenEvaluate_thenRationaleStatesRange() {
 
-        final Evaluation evaluation = between("B", 2, 4).evaluate();
+        final Evaluation evaluation = between("B", 2, 4).evaluate(defaults());
 
         assertEquals("between 2 and 4 pass (inclusive)", evaluation.rationale().expected().text());
         assertEquals("fewer than 2 or more than 4 pass", evaluation.rationale().negatedExpected().text());
@@ -198,14 +199,14 @@ class BetweenExpressionTest {
 
     @Test
     void givenSmallMinimum_whenEvaluate_thenNegatedRationaleSimplified() {
-        assertEquals("none or more than 4 pass", between("B", 1, 4).evaluate().rationale().negatedExpected().text());
-        assertEquals("more than 4 pass", between("B", 0, 4).evaluate().rationale().negatedExpected().text());
+        assertEquals("none or more than 4 pass", between("B", 1, 4).evaluate(defaults()).rationale().negatedExpected().text());
+        assertEquals("more than 4 pass", between("B", 0, 4).evaluate(defaults()).rationale().negatedExpected().text());
     }
 
     @Test
     void givenMaximumExceededBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = between("B", 1, 2, t("a"), t("b"), t("c"), f("d")).evaluate();
+        final Evaluation evaluation = between("B", 1, 2, t("a"), t("b"), t("c"), f("d")).evaluate(defaults());
         final Skipped d = skipped(evaluation, 3);
 
         assertFalse(evaluation.isTrue());
@@ -216,7 +217,7 @@ class BetweenExpressionTest {
     @Test
     void givenMinimumUnreachableBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = between("B", 3, 4, f("a"), f("b"), t("c"), t("d")).evaluate();
+        final Evaluation evaluation = between("B", 3, 4, f("a"), f("b"), t("c"), t("d")).evaluate(defaults());
         final Skipped c = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
@@ -227,7 +228,7 @@ class BetweenExpressionTest {
     @Test
     void givenCertainlyInsideBeforeEnd_whenEvaluate_thenTrueAndFalseChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = between("B", 1, 2, t("a"), f("b"), f("c"), f("d"), t("e")).evaluate();
+        final Evaluation evaluation = between("B", 1, 2, t("a"), f("b"), f("c"), f("d"), t("e")).evaluate(defaults());
         final Skipped e = skipped(evaluation, 4);
         final Evaluation[] cause = {child(evaluation, 0), child(evaluation, 1), child(evaluation, 2),
                 child(evaluation, 3)};
@@ -240,7 +241,7 @@ class BetweenExpressionTest {
     @Test
     void givenZeroMinimumAndCertainlyInside_whenEvaluate_thenOnlyFalseChildrenAreCause() {
 
-        final Evaluation evaluation = between("B", 0, 1, f("a"), f("b"), f("c"), t("d")).evaluate();
+        final Evaluation evaluation = between("B", 0, 1, f("a"), f("b"), f("c"), t("d")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 1), child(evaluation, 2));
@@ -250,7 +251,7 @@ class BetweenExpressionTest {
     @Test
     void givenMaximumAtLeastChildrenAndCertainlyInside_whenEvaluate_thenOnlyTrueChildrenAreCause() {
 
-        final Evaluation evaluation = between("B", 2, 5, f("a"), t("b"), t("c"), f("d")).evaluate();
+        final Evaluation evaluation = between("B", 2, 5, f("a"), t("b"), t("c"), f("d")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 1), child(evaluation, 2));
@@ -260,7 +261,7 @@ class BetweenExpressionTest {
     @Test
     void givenResultCertainBeforeEvaluation_whenEvaluate_thenEveryChildEvaluatedAndCauseIsSelf() {
 
-        final Evaluation evaluation = between("B", 0, 5, t("a"), f("b")).evaluate();
+        final Evaluation evaluation = between("B", 0, 5, t("a"), f("b")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -110,7 +111,7 @@ class AndExpressionTest {
     @Test
     void givenNoSubExpression_whenEvaluate_thenEvaluationIsCorrect() {
 
-        final Evaluation evaluation = expression.evaluate();
+        final Evaluation evaluation = expression.evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -126,7 +127,7 @@ class AndExpressionTest {
 
         final Expression subExpression = TestExpressions.expression(true);
 
-        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -142,7 +143,7 @@ class AndExpressionTest {
 
         final Expression subExpression = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -160,7 +161,7 @@ class AndExpressionTest {
         final Expression failingSubExpression = TestExpressions.expression(false);
 
         final List<Expression> children = List.of(failingSubExpression, passingSubExpression.expression());
-        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -179,7 +180,7 @@ class AndExpressionTest {
         final CountingTest failingSubExpression = new CountingTest(false);
 
         final List<Expression> children = List.of(passingSubExpression, failingSubExpression.expression());
-        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate();
+        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -219,7 +220,7 @@ class AndExpressionTest {
     @Test
     void givenEmptyAnd_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = and("AND").evaluate();
+        final Evaluation evaluation = and("AND").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -230,7 +231,7 @@ class AndExpressionTest {
     @Test
     void givenAndWithAllTrue_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = and("AND", t("t1"), t("t2")).evaluate();
+        final Evaluation evaluation = and("AND", t("t1"), t("t2")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -241,7 +242,7 @@ class AndExpressionTest {
     @Test
     void givenAndWithFalseInMiddle_whenEvaluate_thenCauseIsFirstFalseAndRemainingSkipped() {
 
-        final Evaluation evaluation = and("AND", t("t1"), f("f2"), t("t3")).evaluate();
+        final Evaluation evaluation = and("AND", t("t1"), f("f2"), t("t3")).evaluate(defaults());
         final Evaluation f2 = child(evaluation, 1);
         final Skipped t3 = skipped(evaluation, 2);
 
@@ -259,7 +260,7 @@ class AndExpressionTest {
     @Test
     void givenAndWithSingleFalse_whenEvaluate_thenCauseIsFalseChild() {
 
-        final Evaluation evaluation = and("AND", f("f1")).evaluate();
+        final Evaluation evaluation = and("AND", f("f1")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0));
@@ -269,7 +270,7 @@ class AndExpressionTest {
     @Test
     void givenAndWithFalseLast_whenEvaluate_thenCauseIsFalseChildOnly() {
 
-        final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate();
+        final Evaluation evaluation = and("AND", t("t1"), f("f2")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 1));
@@ -279,7 +280,7 @@ class AndExpressionTest {
     @Test
     void givenAndOfTrueOrAndFalse_whenEvaluate_thenTraceFollowsFalseChild() {
 
-        final Evaluation evaluation = and("AND", or("OR", f("f1"), t("t2")), f("f3")).evaluate();
+        final Evaluation evaluation = and("AND", or("OR", f("f1"), t("t2")), f("f3")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertTraces(evaluation, "AND -> f3");
@@ -289,7 +290,7 @@ class AndExpressionTest {
     @Test
     void givenAndOfFalseOr_whenEvaluate_thenTraceEndsAtOr() {
 
-        final Evaluation evaluation = and("AND", or("OR", f("f1"), f("f2")), t("t3")).evaluate();
+        final Evaluation evaluation = and("AND", or("OR", f("f1"), f("f2")), t("t3")).evaluate(defaults());
         final Skipped t3 = skipped(evaluation, 1);
 
         assertFalse(evaluation.isTrue());
@@ -308,7 +309,7 @@ class AndExpressionTest {
                 "AND1",
                 and("AND2", t("t1"), and("AND3", t("t2"), f("f3"))),
                 t("t4")
-        ).evaluate();
+        ).evaluate(defaults());
         final Skipped t4 = skipped(evaluation, 1);
 
         assertFalse(evaluation.isTrue());
@@ -320,7 +321,7 @@ class AndExpressionTest {
     @Test
     void givenAndOfNegatedTrueOr_whenEvaluate_thenTraceReachesTrueRootCause() {
 
-        final Evaluation evaluation = and("AND", not("NOT", or("OR", f("f1"), t("t2"))), t("t3")).evaluate();
+        final Evaluation evaluation = and("AND", not("NOT", or("OR", f("f1"), t("t2"))), t("t3")).evaluate(defaults());
         final Skipped t3 = skipped(evaluation, 1);
 
         assertFalse(evaluation.isTrue());
@@ -336,7 +337,7 @@ class AndExpressionTest {
                 "AND1",
                 or("OR", f("f1"), and("AND2", t("t2"), f("f3"), t("t4"))),
                 not("NOT", t("t5"))
-        ).evaluate();
+        ).evaluate(defaults());
         final Evaluation or = child(evaluation, 0);
         final Evaluation f3 = child(evaluation, 0, 1, 1);
         final Skipped t4 = skipped(evaluation, 0, 1, 2);
@@ -366,7 +367,7 @@ class AndExpressionTest {
                 "AND1",
                 f("f1"),
                 or("OR", t("t2"), and("AND2", t("t3"), t("t4")))
-        ).evaluate();
+        ).evaluate(defaults());
         final Evaluation f1 = child(evaluation, 0);
         final List<Skipped> descendants = skippedDescendants(evaluation);
 
@@ -383,7 +384,7 @@ class AndExpressionTest {
     @Test
     void givenSkippedNot_whenEvaluate_thenNotAndWrappedAreCausedByDecider() {
 
-        final Evaluation evaluation = and("AND", f("f1"), not("NOT", t("t2"))).evaluate();
+        final Evaluation evaluation = and("AND", f("f1"), not("NOT", t("t2"))).evaluate(defaults());
         final Evaluation f1 = child(evaluation, 0);
         final List<Skipped> descendants = skippedDescendants(evaluation);
 
@@ -395,7 +396,7 @@ class AndExpressionTest {
     @Test
     void givenFalseBeforeRemainingChildren_whenEvaluate_thenRemainingChildrenAreSkippedInOrder() {
 
-        final Evaluation evaluation = and("AND", t("t1"), f("f2"), t("t3"), f("f4")).evaluate();
+        final Evaluation evaluation = and("AND", t("t1"), f("f2"), t("t3"), f("f4")).evaluate(defaults());
         final CompoundEvaluation compound = assertInstanceOf(CompoundEvaluation.class, evaluation);
 
         assertEquals(List.of(child(evaluation, 0), child(evaluation, 1)), compound.evaluated());

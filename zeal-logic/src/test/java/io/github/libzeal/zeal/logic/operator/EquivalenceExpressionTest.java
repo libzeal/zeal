@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,16 +60,16 @@ class EquivalenceExpressionTest {
 
     @Test
     void givenAnyOperands_whenEvaluate_thenTrueOnlyWhenBothAgree() {
-        assertTrue(iff("E", t("a"), t("b")).evaluate().isTrue());
-        assertFalse(iff("E", t("a"), f("b")).evaluate().isTrue());
-        assertFalse(iff("E", f("a"), t("b")).evaluate().isTrue());
-        assertTrue(iff("E", f("a"), f("b")).evaluate().isTrue());
+        assertTrue(iff("E", t("a"), t("b")).evaluate(defaults()).isTrue());
+        assertFalse(iff("E", t("a"), f("b")).evaluate(defaults()).isTrue());
+        assertFalse(iff("E", f("a"), t("b")).evaluate(defaults()).isTrue());
+        assertTrue(iff("E", f("a"), f("b")).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenOperands_whenEvaluate_thenRationaleUsed() {
 
-        final Evaluation evaluation = iff("E", t("a"), t("b")).evaluate();
+        final Evaluation evaluation = iff("E", t("a"), t("b")).evaluate(defaults());
 
         assertEquals(EquivalenceExpression.EXPECTED, evaluation.rationale().expected().text());
         assertEquals(EquivalenceExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
@@ -76,14 +77,14 @@ class EquivalenceExpressionTest {
 
     @Test
     void givenAgreement_whenEvaluate_thenCauseIsSelf() {
-        assertCauseIsSelf(iff("E", t("a"), t("b")).evaluate());
-        assertCauseIsSelf(iff("E", f("a"), f("b")).evaluate());
+        assertCauseIsSelf(iff("E", t("a"), t("b")).evaluate(defaults()));
+        assertCauseIsSelf(iff("E", f("a"), f("b")).evaluate(defaults()));
     }
 
     @Test
     void givenDisagreement_whenEvaluate_thenBothAreCause() {
 
-        final Evaluation evaluation = iff("E", t("a"), f("b")).evaluate();
+        final Evaluation evaluation = iff("E", t("a"), f("b")).evaluate(defaults());
 
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));
     }

@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -46,7 +47,7 @@ class TypedDescriptionTest {
     }
 
     private static Rationale compare(final Object actual, final Object expected) {
-        return Conditions.equalTo(expected).bind(actual).evaluate().rationale();
+        return Conditions.equalTo(expected).bind(actual).evaluate(defaults()).rationale();
     }
 
     @ParameterizedTest
@@ -89,7 +90,7 @@ class TypedDescriptionTest {
     @Test
     void givenEqualPrimitiveArrays_whenNotIdentical_thenNoTypeShown() {
 
-        final Rationale rationale = Conditions.exactly(new int[]{1}).bind(new int[]{1}).evaluate().rationale();
+        final Rationale rationale = Conditions.exactly(new int[]{1}).bind(new int[]{1}).evaluate(defaults()).rationale();
 
         assertEquals("[1]", rationale.actual().text());
         assertEquals("[1]", rationale.expected().text());
@@ -131,8 +132,8 @@ class TypedDescriptionTest {
 
         final Condition<Object> equalToLong = Conditions.equalTo(1L);
 
-        assertEquals("1", equalToLong.bind(1L).evaluate().rationale().actual().text());
-        assertEquals("1", equalToLong.negated("isNotEqualTo").bind(1).evaluate().rationale().actual().text());
+        assertEquals("1", equalToLong.bind(1L).evaluate(defaults()).rationale().actual().text());
+        assertEquals("1", equalToLong.negated("isNotEqualTo").bind(1).evaluate(defaults()).rationale().actual().text());
     }
 
     @Test
@@ -143,7 +144,7 @@ class TypedDescriptionTest {
                 .actual(context -> Statement.of("ring = ").value("One").literal(" of ").value(context.subject()))
                 .build()
                 .bind(1)
-                .evaluate()
+                .evaluate(defaults())
                 .rationale();
 
         assertEquals("ring = One of 1 (Long)", rationale.expected().text());

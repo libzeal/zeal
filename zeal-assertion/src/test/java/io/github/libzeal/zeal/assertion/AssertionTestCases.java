@@ -19,6 +19,7 @@ import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpressi
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -318,7 +319,7 @@ public class AssertionTestCases {
         }
 
         public Evaluation evaluation() {
-            return expression.evaluate();
+            return expression.evaluate(defaults());
         }
 
         @Override
@@ -369,7 +370,7 @@ public class AssertionTestCases {
         public String expectedMessage(final EvaluationFormatter formatter, final String suppliedMessage) {
             return message != null
                     ? message
-                    : AssertionExpressionEvaluator.formatMessage(formatter, suppliedMessage, expression.evaluate());
+                    : AssertionExpressionEvaluator.formatMessage(formatter, suppliedMessage, expression.evaluate(defaults()));
         }
 
         @Override

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -106,7 +107,7 @@ class ThirdPartyFormatterTest {
         final Evaluation evaluation = Operators.and(
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Frodo"),
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Gollum")
-        ).evaluate();
+        ).evaluate(defaults());
 
         final String text = new DetailedTextEvaluationFormatter(configuration).format(evaluation);
 

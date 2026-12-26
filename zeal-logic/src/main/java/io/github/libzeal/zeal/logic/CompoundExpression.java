@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundLogicalExpression;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
@@ -23,7 +24,7 @@ public sealed interface CompoundExpression extends Expression
     List<Expression> children();
 
     @Override
-    CompoundEvaluation evaluate();
+    CompoundEvaluation evaluate(ZealConfiguration configuration);
 
     @Override
     default int depth() {

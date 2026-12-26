@@ -13,6 +13,8 @@ import org.openjdk.jmh.annotations.Warmup;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
@@ -30,11 +32,11 @@ public class MaskedGroupBenchmark {
 
     @Benchmark
     public Object unmasked() {
-        return group.bind(name).evaluate();
+        return group.bind(name).evaluate(defaults());
     }
 
     @Benchmark
     public Object masked() {
-        return group.masked().bind(name).evaluate();
+        return group.masked().bind(name).evaluate(defaults());
     }
 }

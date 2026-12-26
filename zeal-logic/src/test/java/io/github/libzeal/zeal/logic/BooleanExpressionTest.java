@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,7 +48,7 @@ class BooleanExpressionTest {
     @Test
     void givenTrueTerminal_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = t("t").evaluate();
+        final Evaluation evaluation = t("t").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -58,7 +59,7 @@ class BooleanExpressionTest {
     @Test
     void givenFalseTerminal_whenEvaluate_thenCauseIsSelf() {
 
-        final Evaluation evaluation = f("f").evaluate();
+        final Evaluation evaluation = f("f").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCauseIsSelf(evaluation);

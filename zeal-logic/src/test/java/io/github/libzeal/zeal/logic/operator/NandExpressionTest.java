@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -82,7 +83,7 @@ class NandExpressionTest {
     @Test
     void givenNoChildren_whenEvaluate_thenResultIsFalseAndCauseIsSelf() {
 
-        final Evaluation evaluation = nand("NAND").evaluate();
+        final Evaluation evaluation = nand("NAND").evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -97,7 +98,7 @@ class NandExpressionTest {
     @Test
     void givenAllTrue_whenEvaluate_thenResultIsFalseAndCauseIsSelf() {
 
-        final Evaluation evaluation = nand("NAND", t("t1"), t("t2")).evaluate();
+        final Evaluation evaluation = nand("NAND", t("t1"), t("t2")).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -112,7 +113,7 @@ class NandExpressionTest {
     @Test
     void givenFalseInMiddle_whenEvaluate_thenResultIsTrueAndRemainingSkipped() {
 
-        final Evaluation evaluation = nand("NAND", t("t1"), f("f2"), t("t3")).evaluate();
+        final Evaluation evaluation = nand("NAND", t("t1"), f("f2"), t("t3")).evaluate(defaults());
         final Evaluation f2 = child(evaluation, 1);
         final Skipped t3 = skipped(evaluation, 2);
 
@@ -132,7 +133,7 @@ class NandExpressionTest {
         final CountingTest failing = new CountingTest(false);
         final CountingTest passing = new CountingTest(true);
 
-        final Evaluation evaluation = new NandExpression(Names.of("NAND"), List.of(failing.expression(), passing.expression())).evaluate();
+        final Evaluation evaluation = new NandExpression(Names.of("NAND"), List.of(failing.expression(), passing.expression())).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(1, failing.count());
@@ -154,8 +155,8 @@ class NandExpressionTest {
 
         for (final List<Expression> children : cases) {
             assertEquals(
-                    !new AndExpression(Names.of("AND"), children).evaluate().isTrue(),
-                    new NandExpression(Names.of("NAND"), children).evaluate().isTrue()
+                    !new AndExpression(Names.of("AND"), children).evaluate(defaults()).isTrue(),
+                    new NandExpression(Names.of("NAND"), children).evaluate(defaults()).isTrue()
             );
         }
     }

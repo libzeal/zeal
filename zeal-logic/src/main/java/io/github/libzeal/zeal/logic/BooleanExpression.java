@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic;
 
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
@@ -58,7 +59,7 @@ final class BooleanExpression implements TerminalExpression {
     }
 
     @Override
-    public TerminalEvaluation evaluate() {
+    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
 
         final StopWatch stopWatch = StopWatch.started();
         final boolean passed = supplier.getAsBoolean();

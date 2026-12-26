@@ -9,6 +9,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.CountingTest;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,7 +77,7 @@ class IfThenElseExpressionTest {
                     condition ? t("c") : f("c"),
                     then ? t("t") : f("t"),
                     otherwise ? t("e") : f("e")
-            ).evaluate();
+            ).evaluate(defaults());
 
             assertEquals(condition ? then : otherwise, evaluation.isTrue(), "Combination " + combination);
         }
@@ -85,7 +86,7 @@ class IfThenElseExpressionTest {
     @Test
     void givenPassedCondition_whenEvaluate_thenElseSkippedAndConditionAndThenAreCause() {
 
-        final Evaluation evaluation = ifThenElse("ITE", t("c"), f("t"), t("e")).evaluate();
+        final Evaluation evaluation = ifThenElse("ITE", t("c"), f("t"), t("e")).evaluate(defaults());
         final Skipped otherwise = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
@@ -97,7 +98,7 @@ class IfThenElseExpressionTest {
     @Test
     void givenFailedCondition_whenEvaluate_thenThenSkippedAndConditionAndElseAreCause() {
 
-        final Evaluation evaluation = ifThenElse("ITE", f("c"), f("t"), t("e")).evaluate();
+        final Evaluation evaluation = ifThenElse("ITE", f("c"), f("t"), t("e")).evaluate(defaults());
         final Skipped then = skipped(evaluation, 1);
 
         assertTrue(evaluation.isTrue());
@@ -109,7 +110,7 @@ class IfThenElseExpressionTest {
     @Test
     void givenOperands_whenEvaluate_thenRationaleUsed() {
 
-        final Evaluation evaluation = ifThenElse("ITE", t("c"), t("t"), t("e")).evaluate();
+        final Evaluation evaluation = ifThenElse("ITE", t("c"), t("t"), t("e")).evaluate(defaults());
 
         assertEquals(IfThenElseExpression.EXPECTED, evaluation.rationale().expected().text());
         assertEquals(IfThenElseExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
@@ -121,8 +122,8 @@ class IfThenElseExpressionTest {
         final CountingTest thenWhenFalse = new CountingTest(true);
         final CountingTest otherwiseWhenTrue = new CountingTest(true);
 
-        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse.expression(), t("e")).evaluate();
-        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue.expression()).evaluate();
+        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse.expression(), t("e")).evaluate(defaults());
+        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue.expression()).evaluate(defaults());
 
         assertEquals(0, thenWhenFalse.count());
         assertEquals(0, otherwiseWhenTrue.count());

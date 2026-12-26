@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -158,7 +159,7 @@ class ThresholdExpressionTest {
 
             forEachCombination(6, (children, trueCount) -> assertEquals(
                     trueCount >= k,
-                    new ThresholdExpression(Names.of("T"), k, children).evaluate().isTrue(),
+                    new ThresholdExpression(Names.of("T"), k, children).evaluate(defaults()).isTrue(),
                     () -> "threshold " + k + ": " + children
             ));
         }
@@ -167,7 +168,7 @@ class ThresholdExpressionTest {
     @Test
     void givenThreshold_whenEvaluate_thenRationaleIncludesThreshold() {
 
-        final Evaluation evaluation = atLeast("T", 2).evaluate();
+        final Evaluation evaluation = atLeast("T", 2).evaluate(defaults());
 
         assertEquals("at least 2 pass", evaluation.rationale().expected().text());
         assertEquals("fewer than 2 pass", evaluation.rationale().negatedExpected().text());
@@ -176,7 +177,7 @@ class ThresholdExpressionTest {
     @Test
     void givenThresholdReachedBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = atLeast("T", 2, t("a"), f("b"), t("c"), f("d"), t("e")).evaluate();
+        final Evaluation evaluation = atLeast("T", 2, t("a"), f("b"), t("c"), f("d"), t("e")).evaluate(defaults());
         final Skipped d = skipped(evaluation, 3);
         final Skipped e = skipped(evaluation, 4);
 
@@ -190,7 +191,7 @@ class ThresholdExpressionTest {
     @Test
     void givenThresholdUnreachableBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = atLeast("T", 3, f("a"), f("b"), t("c"), t("d")).evaluate();
+        final Evaluation evaluation = atLeast("T", 3, f("a"), f("b"), t("c"), t("d")).evaluate(defaults());
         final Skipped c = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
@@ -201,7 +202,7 @@ class ThresholdExpressionTest {
     @Test
     void givenZeroThreshold_whenEvaluate_thenTrueAndEveryChildEvaluated() {
 
-        final Evaluation evaluation = atLeast("T", 0, f("a"), f("b")).evaluate();
+        final Evaluation evaluation = atLeast("T", 0, f("a"), f("b")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -211,7 +212,7 @@ class ThresholdExpressionTest {
     @Test
     void givenThresholdGreaterThanChildren_whenEvaluate_thenFalseAndEveryChildEvaluated() {
 
-        final Evaluation evaluation = atLeast("T", 3, t("a"), f("b")).evaluate();
+        final Evaluation evaluation = atLeast("T", 3, t("a"), f("b")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -221,7 +222,7 @@ class ThresholdExpressionTest {
     @Test
     void givenThresholdOfOne_whenEvaluate_thenRationaleUsesSingularVerb() {
 
-        final Evaluation evaluation = atLeast("T", 1).evaluate();
+        final Evaluation evaluation = atLeast("T", 1).evaluate(defaults());
 
         assertEquals("at least 1 passes", evaluation.rationale().expected().text());
         assertEquals("none pass", evaluation.rationale().negatedExpected().text());

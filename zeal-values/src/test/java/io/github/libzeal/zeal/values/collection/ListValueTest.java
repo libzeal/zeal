@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -168,7 +169,7 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
 
         final ListValue<String> value = new ListValue<>(listThrowingOnSearch("a", "b")).includes("a");
 
-        assertThrows(NullPointerException.class, value::evaluate);
+        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
     }
 
     @Test
@@ -176,7 +177,7 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
 
         final ListValue<String> value = new ListValue<>(listThrowingOnSearch("a", "b")).lastIndexOfIs("a", 0);
 
-        assertThrows(NullPointerException.class, value::evaluate);
+        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
     }
 
     // A list that fails when searched, which ensures that only a null needle is treated as not found
@@ -223,7 +224,7 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .excludesAll(excluded)
             .excludesAny(partiallyIncluded);
 
-        assertTrue(value.evaluate().isTrue());
+        assertTrue(value.evaluate(defaults()).isTrue());
     }
 
     // ---- null subject ----
@@ -271,7 +272,7 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
 
         for (final Function<ListValue<String>, ListValue<String>> check : checks) {
 
-            final Evaluation evaluation = check.apply(new ListValue<>(null)).evaluate().evaluated().get(0);
+            final Evaluation evaluation = check.apply(new ListValue<>(null)).evaluate(defaults()).evaluated().get(0);
 
             assertFalse(evaluation.isTrue(), evaluation.name().text());
             assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());

@@ -18,6 +18,8 @@ import org.openjdk.jmh.annotations.Warmup;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
@@ -60,16 +62,16 @@ public class SkippedBenchmark {
 
     @Benchmark
     public Object conditions() {
-        return conditions.evaluate();
+        return conditions.evaluate(defaults());
     }
 
     @Benchmark
     public Object groups() {
-        return groups.evaluate();
+        return groups.evaluate(defaults());
     }
 
     @Benchmark
     public Object sharedGroups() {
-        return shared.evaluate();
+        return shared.evaluate(defaults());
     }
 }

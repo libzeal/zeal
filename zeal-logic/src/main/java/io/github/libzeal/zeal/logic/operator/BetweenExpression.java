@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -275,9 +276,9 @@ public final class BetweenExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate() {
+    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
         return CompoundEvaluator.evaluate(
-                this,
+                this, configuration,
                 "between " + minimum + " and " + maximum + " pass (inclusive)",
                 negatedExpected(minimum, maximum),
                 StopRule.between(minimum, maximum),

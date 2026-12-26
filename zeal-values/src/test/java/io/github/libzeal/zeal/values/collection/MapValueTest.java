@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -459,7 +460,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
 
         final Rationale rationale = new MapValue<>(Map.<Object, String>of(1, "a"))
                 .hasKeysExactly(List.of(1L))
-                .evaluate()
+                .evaluate(defaults())
                 .cause().rootCauses().getFirst()
                 .rationale();
 
@@ -1654,7 +1655,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
         final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
         final Rationale rationale = new MapValue<>(Map.of("k", actual)).includesEntry("k", expected)
-                .evaluate()
+                .evaluate(defaults())
                 .cause()
                 .traces()
                 .getFirst()
@@ -1672,7 +1673,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
         final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
         final Rationale rationale = new MapValue<>(Map.of(actual, 1)).hasKeysExactly(List.of(expected))
-                .evaluate()
+                .evaluate(defaults())
                 .cause()
                 .traces()
                 .getFirst()

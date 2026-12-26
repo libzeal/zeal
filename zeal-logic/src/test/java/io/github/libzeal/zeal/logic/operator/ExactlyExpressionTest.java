@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
@@ -156,7 +157,7 @@ class ExactlyExpressionTest {
 
             forEachCombination(6, (children, trueCount) -> assertEquals(
                     trueCount == k,
-                    new ExactlyExpression(Names.of("E"), k, children).evaluate().isTrue(),
+                    new ExactlyExpression(Names.of("E"), k, children).evaluate(defaults()).isTrue(),
                     () -> "count " + k + ": " + children
             ));
         }
@@ -165,7 +166,7 @@ class ExactlyExpressionTest {
     @Test
     void givenCount_whenEvaluate_thenRationaleIncludesCount() {
 
-        final Evaluation evaluation = exactly("E", 2).evaluate();
+        final Evaluation evaluation = exactly("E", 2).evaluate(defaults());
 
         assertEquals("exactly 2 pass", evaluation.rationale().expected().text());
         assertEquals("fewer than 2 or more than 2 pass", evaluation.rationale().negatedExpected().text());
@@ -174,7 +175,7 @@ class ExactlyExpressionTest {
     @Test
     void givenCountExceededBeforeEnd_whenEvaluate_thenTrueChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = exactly("E", 1, t("a"), t("b"), f("c")).evaluate();
+        final Evaluation evaluation = exactly("E", 1, t("a"), t("b"), f("c")).evaluate(defaults());
         final Skipped c = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
@@ -185,7 +186,7 @@ class ExactlyExpressionTest {
     @Test
     void givenCountUnreachableBeforeEnd_whenEvaluate_thenFalseChildrenAreCauseAndRestSkipped() {
 
-        final Evaluation evaluation = exactly("E", 3, f("a"), f("b"), t("c"), t("d")).evaluate();
+        final Evaluation evaluation = exactly("E", 3, f("a"), f("b"), t("c"), t("d")).evaluate(defaults());
         final Skipped c = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
@@ -196,7 +197,7 @@ class ExactlyExpressionTest {
     @Test
     void givenCountReached_whenEvaluate_thenEveryChildEvaluated() {
 
-        final Evaluation evaluation = exactly("E", 1, t("a"), f("b"), f("c")).evaluate();
+        final Evaluation evaluation = exactly("E", 1, t("a"), f("b"), f("c")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertCauseIsSelf(evaluation);
@@ -205,14 +206,14 @@ class ExactlyExpressionTest {
 
     @Test
     void givenNoChildren_whenEvaluate_thenTrueOnlyForZeroCount() {
-        assertTrue(exactly("E", 0).evaluate().isTrue());
-        assertFalse(exactly("E", 1).evaluate().isTrue());
+        assertTrue(exactly("E", 0).evaluate(defaults()).isTrue());
+        assertFalse(exactly("E", 1).evaluate(defaults()).isTrue());
     }
 
     @Test
     void givenCountOfOne_whenEvaluate_thenRationaleUsesSingularVerb() {
 
-        final Evaluation evaluation = exactly("E", 1).evaluate();
+        final Evaluation evaluation = exactly("E", 1).evaluate(defaults());
 
         assertEquals("exactly 1 passes", evaluation.rationale().expected().text());
         assertEquals("none or more than 1 pass", evaluation.rationale().negatedExpected().text());
@@ -220,6 +221,6 @@ class ExactlyExpressionTest {
 
     @Test
     void givenCountOfZero_whenEvaluate_thenNegatedRationaleIsAtLeastOne() {
-        assertEquals("at least one passes", exactly("E", 0).evaluate().rationale().negatedExpected().text());
+        assertEquals("at least one passes", exactly("E", 0).evaluate(defaults()).rationale().negatedExpected().text());
     }
 }

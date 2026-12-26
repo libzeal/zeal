@@ -17,6 +17,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static io.github.libzeal.zeal.values.Values.value;
 
 @State(Scope.Thread)
@@ -43,51 +44,51 @@ public class LargeValueBenchmark {
 
     @Benchmark
     public Object equalText() {
-        return value(text).isEqualTo(sameText).evaluate();
+        return value(text).isEqualTo(sameText).evaluate(defaults());
     }
 
     @Benchmark
     public Object textDifferentAtEnd() {
-        return value(text).isEqualTo(otherText).evaluate();
+        return value(text).isEqualTo(otherText).evaluate(defaults());
     }
 
     @Benchmark
     public Object listFoundLast() {
-        return value(list).includes(ELEMENTS - 1).evaluate();
+        return value(list).includes(ELEMENTS - 1).evaluate(defaults());
     }
 
     @Benchmark
     public Object listNotFound() {
-        return value(list).includes(-1).evaluate();
+        return value(list).includes(-1).evaluate(defaults());
     }
 
     @Benchmark
     public Object listAllSatisfy() {
-        return value(list).allSatisfy(element -> element >= 0).evaluate();
+        return value(list).allSatisfy(element -> element >= 0).evaluate(defaults());
     }
 
     @Benchmark
     public Object listIncludesAll() {
-        return value(list).includesAll(list).evaluate();
+        return value(list).includesAll(list).evaluate(defaults());
     }
 
     @Benchmark
     public Object mapFound() {
-        return value(map).includesKey(ELEMENTS - 1).evaluate();
+        return value(map).includesKey(ELEMENTS - 1).evaluate(defaults());
     }
 
     @Benchmark
     public Object mapAllValuesSatisfy() {
-        return value(map).allValuesSatisfy(element -> element >= 0).evaluate();
+        return value(map).allValuesSatisfy(element -> element >= 0).evaluate(defaults());
     }
 
     @Benchmark
     public Object arraySum() {
-        return value(array).sumIs(sum).evaluate();
+        return value(array).sumIs(sum).evaluate(defaults());
     }
 
     @Benchmark
     public Object arrayAscending() {
-        return value(array).isAscending().evaluate();
+        return value(array).isAscending().evaluate(defaults());
     }
 }
