@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.config;
 
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,6 +15,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ZealConfigurationTest {
 
     private static final EvaluationFormatter FORMATTER = evaluation -> "Mellon";
+
+    @AfterEach
+    void tearDown() {
+        ZealConfiguration.update(configuration -> ZealConfiguration.defaults());
+    }
+
+    @Test
+    void givenUpdate_whenCurrent_thenChanged() {
+
+        ZealConfiguration.update(configuration -> configuration.withEvaluationFormatter(FORMATTER));
+
+        assertSame(FORMATTER, ZealConfiguration.current().evaluationFormatter());
+    }
 
     @Test
     void whenDefaults_thenDetailedTextFormatterUsed() {

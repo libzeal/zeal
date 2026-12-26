@@ -38,6 +38,10 @@ public final class DetailedTextEvaluationFormatter implements EvaluationFormatte
         this.configuration = requireNonNull(configuration);
     }
 
+    public TextConfiguration configuration() {
+        return configuration;
+    }
+
     @Override
     public String format(final Evaluation evaluation) {
 

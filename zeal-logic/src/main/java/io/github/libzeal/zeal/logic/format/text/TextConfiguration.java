@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 
+import java.util.function.UnaryOperator;
+
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -109,6 +111,10 @@ public final class TextConfiguration {
         return new TextConfiguration(maximumLineWidth, rootCauses, tree);
     }
 
+    public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
+        return withRootCauses(change.apply(rootCauses));
+    }
+
     /**
      * Obtains the configuration of the evaluation tree.
      *
@@ -132,6 +138,10 @@ public final class TextConfiguration {
      */
     public TextConfiguration withTree(final TreeConfiguration tree) {
         return new TextConfiguration(maximumLineWidth, rootCauses, tree);
+    }
+
+    public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
+        return withTree(change.apply(tree));
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {
@@ -180,7 +190,7 @@ public final class TextConfiguration {
             this.maximumValueLines = requireAtLeast(1, maximumValueLines, "maximum number of value lines");
             this.traceNamesPerEnd = requireAtLeast(1, traceNamesPerEnd, "number of trace names per end");
             this.maximumTraceNames = requireAtLeast(
-                    2 * traceNamesPerEnd,
+                    (int) Math.min(2L * traceNamesPerEnd, Integer.MAX_VALUE),
                     maximumTraceNames,
                     "maximum number of trace names (twice the names per end)"
             );

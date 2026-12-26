@@ -10,6 +10,14 @@ public sealed interface ZealConfiguration permits DefaultZealConfiguration {
         return DefaultZealConfiguration.DEFAULTS;
     }
 
+    static ZealConfiguration current() {
+        return SharedConfiguration.INSTANCE.current();
+    }
+
+    static void update(final UnaryOperator<ZealConfiguration> change) {
+        SharedConfiguration.INSTANCE.update(change);
+    }
+
     EvaluationConfiguration evaluation();
 
     EvaluationFormatter evaluationFormatter();
