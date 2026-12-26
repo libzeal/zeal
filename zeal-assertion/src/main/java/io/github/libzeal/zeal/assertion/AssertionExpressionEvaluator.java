@@ -29,10 +29,10 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
     @SuppressWarnings("java:S1214")
     interface Messages {
         String NULL_EXPRESSION = "Cannot evaluate null expression";
+        String NULL_REPORT = "Formatter returned a null report";
         String NULL_MESSAGE_SUPPLIER = "Cannot create message from null supplier";
     }
 
-    private final EvaluationFormatter formatter;
     private final ExceptionSupplier<N> onNullExceptionFunc;
     private final ExceptionSupplier<F> onFailExceptionFunc;
 
@@ -61,10 +61,9 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         Any of the supplied arguments are {@code null}.
      */
     AssertionExpressionEvaluator(
-            final EvaluationFormatter formatter, final ExceptionSupplier<N> onNullExceptionFunc,
+            final ExceptionSupplier<N> onNullExceptionFunc,
             final ExceptionSupplier<F> onFailExceptionFunc
     ) {
-        this.formatter = requireNonNull(formatter);
         this.onNullExceptionFunc = requireNonNull(onNullExceptionFunc);
         this.onFailExceptionFunc = requireNonNull(onFailExceptionFunc);
     }
@@ -96,8 +95,12 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         the supplied expression (when calling
      *         {@link UnaryExpression#evaluate}) is {@code null}.
      */
-    public <T> @Nullable T evaluate(final UnaryExpression<T> expression, final @Nullable String message) throws N, F {
-        return evaluate(expression, () -> message);
+    public <T> @Nullable T evaluate(
+            final ZealConfiguration configuration,
+            final UnaryExpression<T> expression,
+            final @Nullable String message
+    ) throws N, F {
+        return evaluate(configuration, expression, () -> message);
     }
 
     /**
@@ -129,11 +132,12 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         {@link UnaryExpression#evaluate}) is {@code null}.
      */
     public <T> @Nullable T evaluate(
+            final ZealConfiguration configuration,
             final UnaryExpression<T> expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
 
-        verify(expression, message);
+        verify(configuration, expression, message);
 
         return expression.subject();
     }
@@ -163,8 +167,12 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The supplied expression is {@code null}, or the evaluation from
      *         the supplied expression is {@code null}.
      */
-    public void evaluate(final Expression expression, final @Nullable String message) throws N, F {
-        evaluate(expression, () -> message);
+    public void evaluate(
+            final ZealConfiguration configuration,
+            final Expression expression,
+            final @Nullable String message
+    ) throws N, F {
+        evaluate(configuration, expression, () -> message);
     }
 
     /**
@@ -194,13 +202,15 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         evaluation from the supplied expression is {@code null}.
      */
     public void evaluate(
+            final ZealConfiguration configuration,
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
-        verify(expression, message);
+        verify(configuration, expression, message);
     }
 
     private void verify(
+            final ZealConfiguration configuration,
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
@@ -208,39 +218,49 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
-        final Evaluation evaluation = expression.evaluate(ZealConfiguration.defaults());
+        final Evaluation evaluation = expression.evaluate(configuration);
 
         if (evaluation.isFalse()) {
 
-            final String formatted = formatMessage(formatter, message.get(), evaluation);
+            final String suppliedMessage = message.get();
+            final Report report = Report.of(evaluation, configuration.evaluationFormatter());
+            final String formatted = formatMessage(suppliedMessage, report.text());
 
             switch (expression) {
                 case final UnaryExpression<?> unary when unary.subject() == null ->
-                        throw onNullExceptionFunc.create(formatted);
-                default -> throw onFailExceptionFunc.create(formatted);
+                        throw report.attachFailureTo(onNullExceptionFunc.create(formatted));
+                default -> throw report.attachFailureTo(onFailExceptionFunc.create(formatted));
             }
         }
     }
 
-    static String formatMessage(
-            final EvaluationFormatter formatter, final @Nullable String message,
-            final Evaluation evaluation
-    ) {
-
-        final String formattedSuppliedMessage = message == null ? "" : message;
-
-        return formattedSuppliedMessage + "\n\n" + formatter.format(evaluation) + "\n\nStack trace:";
+    static String formatMessage(final @Nullable String suppliedMessage, final String report) {
+        return (suppliedMessage == null ? "" : suppliedMessage) + "\n\n" + report + "\n\nStack trace:";
     }
 
-    /**
-     * A function that consumes a message and creates a {@link Throwable}.
-     *
-     * @param <T>
-     *         The type of the exception.
-     *
-     * @author Justin Albano
-     * @since 0.2.0
-     */
+    private record Report(String text, @Nullable Exception failure) {
+
+        private static Report of(final Evaluation evaluation, final EvaluationFormatter formatter) {
+
+            try {
+                return new Report(requireNonNull(formatter.format(evaluation), Messages.NULL_REPORT), null);
+            }
+            catch (final Exception e) {
+                // A broken formatter must not hide the failed assertion
+                return new Report(ZealConfiguration.defaults().evaluationFormatter().format(evaluation), e);
+            }
+        }
+
+        private <T extends Throwable> T attachFailureTo(final T thrown) {
+
+            if (failure != null) {
+                thrown.addSuppressed(failure);
+            }
+
+            return thrown;
+        }
+    }
+
     @FunctionalInterface
     public interface ExceptionSupplier<T extends Throwable> {
 

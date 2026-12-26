@@ -45,11 +45,9 @@ public class AssertionTestCases {
 
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                                formatter,
-                                defaultMessage,
-                                testData.evaluation()
-                        )
-                );
+                        defaultMessage,
+                        formatter.format(testData.evaluation())
+                ));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -68,11 +66,9 @@ public class AssertionTestCases {
 
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                                formatter,
-                                message,
-                                testData.evaluation()
-                        )
-                );
+                        message,
+                        formatter.format(testData.evaluation())
+                ));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -89,11 +85,9 @@ public class AssertionTestCases {
 
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                                formatter,
-                                "",
-                                testData.evaluation()
-                        )
-                );
+                        "",
+                        formatter.format(testData.evaluation())
+                ));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -361,7 +355,10 @@ public class AssertionTestCases {
         public String expectedMessage(final EvaluationFormatter formatter, final String suppliedMessage) {
             return message != null
                     ? message
-                    : AssertionExpressionEvaluator.formatMessage(formatter, suppliedMessage, expression.evaluate(defaults()));
+                    : AssertionExpressionEvaluator.formatMessage(
+                            suppliedMessage,
+                            formatter.format(expression.evaluate(defaults()))
+                    );
         }
 
         @Override

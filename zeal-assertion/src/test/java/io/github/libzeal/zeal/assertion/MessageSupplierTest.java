@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -19,18 +20,19 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 class MessageSupplierTest {
 
     private static final Object SUBJECT = "Frodo";
+    private static final ConfiguredAssertions CONFIGURED = Assertions.using(ZealConfiguration.defaults());
 
     static Stream<Arguments> actions() {
         return Stream.of(
-                unary("Requirement", Requirement.create()::require),
-                unary("Confirmation", Confirmation.create()::confirm),
-                unary("Assurance", Assurance.create()::ensure),
+                unary("ConfiguredAssertions.require", CONFIGURED::require),
+                unary("ConfiguredAssertions.confirm", CONFIGURED::confirm),
+                unary("ConfiguredAssertions.ensure", CONFIGURED::ensure),
                 unary("Assertions.require", Assertions::require),
                 unary("Assertions.confirm", Assertions::confirm),
                 unary("Assertions.ensure", Assertions::ensure),
-                any("Requirement", Requirement.create()::require),
-                any("Confirmation", Confirmation.create()::confirm),
-                any("Assurance", Assurance.create()::ensure),
+                any("ConfiguredAssertions.require", CONFIGURED::require),
+                any("ConfiguredAssertions.confirm", CONFIGURED::confirm),
+                any("ConfiguredAssertions.ensure", CONFIGURED::ensure),
                 any("Assertions.require", Assertions::require),
                 any("Assertions.confirm", Assertions::confirm),
                 any("Assertions.ensure", Assertions::ensure)

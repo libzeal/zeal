@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.jspecify.annotations.NonNull;
@@ -20,6 +21,14 @@ import java.util.function.Supplier;
 public final class Assertions {
 
     private Assertions() {
+    }
+
+    public static ConfiguredAssertions using(final ZealConfiguration configuration) {
+        return new ConfiguredAssertions(configuration);
+    }
+
+    private static ConfiguredAssertions usingCurrent() {
+        return using(ZealConfiguration.current());
     }
 
     /**
@@ -48,11 +57,11 @@ public final class Assertions {
      * @throws PreconditionFailedException
      *         The supplied expression evaluates to false and the subject of the
      *         expression is not {@code null}.
-     * @see Requirement#require(UnaryExpression)
+     * @see ConfiguredAssertions#require(UnaryExpression)
      */
     @NullUnmarked
     public static <T> T require(final @NonNull UnaryExpression<@NonNull T> expression) {
-        return Requirement.create().require(expression);
+        return usingCurrent().require(expression);
     }
 
     /**
@@ -83,14 +92,14 @@ public final class Assertions {
      * @throws PreconditionFailedException
      *         The supplied expression evaluates to false and the subject of the
      *         expression is not {@code null}.
-     * @see Requirement#require(UnaryExpression, String)
+     * @see ConfiguredAssertions#require(UnaryExpression, String)
      */
     @NullUnmarked
     public static <T> T require(
             final @NonNull UnaryExpression<@NonNull T> expression,
             final @Nullable String message
     ) {
-        return Requirement.create().require(expression, message);
+        return usingCurrent().require(expression, message);
     }
 
     /**
@@ -124,14 +133,14 @@ public final class Assertions {
      * @throws PreconditionFailedException
      *         The supplied expression evaluates to false and the subject of the
      *         expression is not {@code null}.
-     * @see Requirement#require(UnaryExpression, Supplier)
+     * @see ConfiguredAssertions#require(UnaryExpression, Supplier)
      */
     @NullUnmarked
     public static <T> T require(
             final @NonNull UnaryExpression<@NonNull T> expression,
             final @NonNull Supplier<? extends @Nullable String> message
     ) {
-        return Requirement.create().require(expression, message);
+        return usingCurrent().require(expression, message);
     }
 
     /**
@@ -163,10 +172,10 @@ public final class Assertions {
      *             <li>A {@link UnaryExpression} with a subject that is not
      *             {@code null}</li>
      *         </ol>
-     * @see Requirement#require(Expression)
+     * @see ConfiguredAssertions#require(Expression)
      */
     public static void require(final Expression expression) {
-        Requirement.create().require(expression);
+        usingCurrent().require(expression);
     }
 
     /**
@@ -200,13 +209,13 @@ public final class Assertions {
      *             <li>A {@link UnaryExpression} with a subject that is not
      *             {@code null}</li>
      *         </ol>
-     * @see Requirement#require(Expression, String)
+     * @see ConfiguredAssertions#require(Expression, String)
      */
     public static void require(
             final Expression expression,
             final @Nullable String message
     ) {
-        Requirement.create().require(expression, message);
+        usingCurrent().require(expression, message);
     }
 
     /**
@@ -243,13 +252,13 @@ public final class Assertions {
      *             <li>A {@link UnaryExpression} with a subject that is not
      *             {@code null}</li>
      *         </ol>
-     * @see Requirement#require(Expression, Supplier)
+     * @see ConfiguredAssertions#require(Expression, Supplier)
      */
     public static void require(
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) {
-        Requirement.create().require(expression, message);
+        usingCurrent().require(expression, message);
     }
 
     /**
@@ -275,11 +284,11 @@ public final class Assertions {
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
-     * @see Confirmation#confirm(UnaryExpression)
+     * @see ConfiguredAssertions#confirm(UnaryExpression)
      */
     @NullUnmarked
     public static <T> T confirm(final @NonNull UnaryExpression<@NonNull T> expression) {
-        return Confirmation.create().confirm(expression);
+        return usingCurrent().confirm(expression);
     }
 
     /**
@@ -307,14 +316,14 @@ public final class Assertions {
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
-     * @see Confirmation#confirm(UnaryExpression, String)
+     * @see ConfiguredAssertions#confirm(UnaryExpression, String)
      */
     @NullUnmarked
     public static <T> T confirm(
             final @NonNull UnaryExpression<@NonNull T> expression,
             final @Nullable String message
     ) {
-        return Confirmation.create().confirm(expression, message);
+        return usingCurrent().confirm(expression, message);
     }
 
     /**
@@ -345,14 +354,14 @@ public final class Assertions {
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
-     * @see Confirmation#confirm(UnaryExpression, Supplier)
+     * @see ConfiguredAssertions#confirm(UnaryExpression, Supplier)
      */
     @NullUnmarked
     public static <T> T confirm(
             final @NonNull UnaryExpression<@NonNull T> expression,
             final @NonNull Supplier<? extends @Nullable String> message
     ) {
-        return Confirmation.create().confirm(expression, message);
+        return usingCurrent().confirm(expression, message);
     }
 
     /**
@@ -376,10 +385,10 @@ public final class Assertions {
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
-     * @see Confirmation#confirm(Expression)
+     * @see ConfiguredAssertions#confirm(Expression)
      */
     public static void confirm(final Expression expression) {
-        Confirmation.create().confirm(expression);
+        usingCurrent().confirm(expression);
     }
 
     /**
@@ -405,13 +414,13 @@ public final class Assertions {
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
-     * @see Confirmation#confirm(Expression, String)
+     * @see ConfiguredAssertions#confirm(Expression, String)
      */
     public static void confirm(
             final Expression expression,
             final @Nullable String message
     ) {
-        Confirmation.create().confirm(expression, message);
+        usingCurrent().confirm(expression, message);
     }
 
     /**
@@ -440,13 +449,13 @@ public final class Assertions {
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
-     * @see Confirmation#confirm(Expression, Supplier)
+     * @see ConfiguredAssertions#confirm(Expression, Supplier)
      */
     public static void confirm(
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) {
-        Confirmation.create().confirm(expression, message);
+        usingCurrent().confirm(expression, message);
     }
 
     /**
@@ -472,11 +481,11 @@ public final class Assertions {
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
-     * @see Assurance#ensure(UnaryExpression)
+     * @see ConfiguredAssertions#ensure(UnaryExpression)
      */
     @NullUnmarked
     public static <T> T ensure(final @NonNull UnaryExpression<@NonNull T> expression) {
-        return Assurance.create().ensure(expression);
+        return usingCurrent().ensure(expression);
     }
 
     /**
@@ -504,14 +513,14 @@ public final class Assertions {
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
-     * @see Assurance#ensure(UnaryExpression, String)
+     * @see ConfiguredAssertions#ensure(UnaryExpression, String)
      */
     @NullUnmarked
     public static <T> T ensure(
             final @NonNull UnaryExpression<@NonNull T> expression,
             final @Nullable String message
     ) {
-        return Assurance.create().ensure(expression, message);
+        return usingCurrent().ensure(expression, message);
     }
 
     /**
@@ -542,14 +551,14 @@ public final class Assertions {
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
-     * @see Assurance#ensure(UnaryExpression, Supplier)
+     * @see ConfiguredAssertions#ensure(UnaryExpression, Supplier)
      */
     @NullUnmarked
     public static <T> T ensure(
             final @NonNull UnaryExpression<@NonNull T> expression,
             final @NonNull Supplier<? extends @Nullable String> message
     ) {
-        return Assurance.create().ensure(expression, message);
+        return usingCurrent().ensure(expression, message);
     }
 
     /**
@@ -573,10 +582,10 @@ public final class Assertions {
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
-     * @see Assurance#ensure(Expression)
+     * @see ConfiguredAssertions#ensure(Expression)
      */
     public static void ensure(final Expression expression) {
-        Assurance.create().ensure(expression);
+        usingCurrent().ensure(expression);
     }
 
     /**
@@ -602,13 +611,13 @@ public final class Assertions {
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
-     * @see Assurance#ensure(Expression, String)
+     * @see ConfiguredAssertions#ensure(Expression, String)
      */
     public static void ensure(
             final Expression expression,
             final @Nullable String message
     ) {
-        Assurance.create().ensure(expression, message);
+        usingCurrent().ensure(expression, message);
     }
 
     /**
@@ -637,12 +646,12 @@ public final class Assertions {
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
-     * @see Assurance#ensure(Expression, Supplier)
+     * @see ConfiguredAssertions#ensure(Expression, Supplier)
      */
     public static void ensure(
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) {
-        Assurance.create().ensure(expression, message);
+        usingCurrent().ensure(expression, message);
     }
 }

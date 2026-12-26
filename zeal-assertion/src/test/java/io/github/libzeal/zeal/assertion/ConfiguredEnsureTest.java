@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
-import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
+import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -16,106 +17,106 @@ import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 
 @SuppressWarnings("java:S2699")
-class RequirementTest {
+class ConfiguredEnsureTest {
 
-    private Requirement requirement;
+    private ConfiguredAssertions assertions;
     private AssertionTestCases helper;
 
     @BeforeEach
     void setUp() {
-        requirement = Requirement.create();
+        assertions = Assertions.using(ZealConfiguration.defaults());
         helper = new AssertionTestCases(new DetailedTextEvaluationFormatter());
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(RequirementTest.ExceptionThrownArgumentsProvider.class)
-    void whenRequire(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @ArgumentsSource(ExceptionThrownArgumentsProvider.class)
+    void whenEnsure(final ExceptionTestCaseData testData) {
         helper.whenCall_thenExceptionThrown(
                 testData,
-                requirement::require,
-                Requirement.DEFAULT_MESSAGE
+                assertions::ensure,
+                ConfiguredAssertions.POSTCONDITION_MESSAGE
         );
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(RequirementTest.ExceptionThrownArgumentsProvider.class)
-    void whenRequireWithMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @ArgumentsSource(ExceptionThrownArgumentsProvider.class)
+    void whenEnsureWithMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(RequirementTest.ExceptionThrownArgumentsProvider.class)
-    void whenRequireWithMissingMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @ArgumentsSource(ExceptionThrownArgumentsProvider.class)
+    void whenEnsureWithMissingMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(SubjectReturnedArgumentsProvider.class)
-    void whenRequire_thenSubjectReturned(final SubjectReturnedDataSet testData) {
+    void whenEnsure_thenSubjectReturned(final SubjectReturnedDataSet testData) {
         helper.whenCall_thenSubjectReturned(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(SubjectReturnedArgumentsProvider.class)
-    void whenRequireWithMessage_thenSubjectReturned(final SubjectReturnedDataSet testData) throws Throwable {
+    void whenEnsureWithMessage_thenSubjectReturned(final SubjectReturnedDataSet testData) throws Throwable {
         helper.whenCallWithMessage_thenSubjectReturned(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(ExpressionFailureArgumentsProvider.class)
-    void whenRequireExpression(final ExpressionExceptionTestCaseData testData) {
+    void whenEnsureExpression(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
-                requirement::require,
-                Requirement.DEFAULT_MESSAGE
+                assertions::ensure,
+                ConfiguredAssertions.POSTCONDITION_MESSAGE
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(ExpressionFailureArgumentsProvider.class)
-    void whenRequireExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
+    void whenEnsureExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(ExpressionFailureArgumentsProvider.class)
-    void whenRequireExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
+    void whenEnsureExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(PassingExpressionArgumentsProvider.class)
-    void whenRequireExpression_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
+    void whenEnsureExpression_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpression_thenNoExceptionThrown(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @ArgumentsSource(PassingExpressionArgumentsProvider.class)
-    void whenRequireExpressionWithMessage_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
+    void whenEnsureExpressionWithMessage_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenNoExceptionThrown(
                 testData,
-                requirement::require
+                assertions::ensure
         );
     }
 
@@ -123,7 +124,7 @@ class RequirementTest {
 
         @Override
         public Stream<? extends Arguments> provideArguments(final ExtensionContext extensionContext) {
-            return expressionFailureCases(NullPointerException.class, PreconditionFailedException.class);
+            return expressionFailureCases(PostconditionFailedException.class, PostconditionFailedException.class);
         }
     }
 
@@ -144,14 +145,14 @@ class RequirementTest {
                             new ExceptionTestCaseData(
                                     "Failed evaluation and null subject",
                                     expression(false, null),
-                                    NullPointerException.class
+                                    PostconditionFailedException.class
                             )
                     ),
                     Arguments.of(
                             new ExceptionTestCaseData(
                                     "Failed evaluation and non-null subject",
                                     expression(false, new Object()),
-                                    PreconditionFailedException.class
+                                    PostconditionFailedException.class
                             )
                     )
             );

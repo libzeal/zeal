@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -16,14 +17,14 @@ import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 
 @SuppressWarnings("java:S2699")
-class ConfirmationTest {
+class ConfiguredConfirmTest {
 
-    private Confirmation confirmation;
+    private ConfiguredAssertions assertions;
     private AssertionTestCases helper;
 
     @BeforeEach
     void setUp() {
-        confirmation = Confirmation.create();
+        assertions = Assertions.using(ZealConfiguration.defaults());
         helper = new AssertionTestCases(new DetailedTextEvaluationFormatter());
     }
 
@@ -32,8 +33,8 @@ class ConfirmationTest {
     void whenConfirm(final AssertionTestCases.ExceptionTestCaseData testData) {
         helper.whenCall_thenExceptionThrown(
                 testData,
-                confirmation::confirm,
-                Confirmation.DEFAULT_MESSAGE
+                assertions::confirm,
+                ConfiguredAssertions.ASSERTION_MESSAGE
         );
     }
 
@@ -42,7 +43,7 @@ class ConfirmationTest {
     void whenConfirmWithMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -51,7 +52,7 @@ class ConfirmationTest {
     void whenConfirmWithMissingMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -60,7 +61,7 @@ class ConfirmationTest {
     void whenConfirm_thenSubjectReturned(final SubjectReturnedDataSet testData) {
         helper.whenCall_thenSubjectReturned(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -69,7 +70,7 @@ class ConfirmationTest {
     void whenConfirmWithMessage_thenSubjectReturned(final SubjectReturnedDataSet testData) throws Throwable {
         helper.whenCallWithMessage_thenSubjectReturned(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -78,8 +79,8 @@ class ConfirmationTest {
     void whenConfirmExpression(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
-                confirmation::confirm,
-                Confirmation.DEFAULT_MESSAGE
+                assertions::confirm,
+                ConfiguredAssertions.ASSERTION_MESSAGE
         );
     }
 
@@ -88,7 +89,7 @@ class ConfirmationTest {
     void whenConfirmExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -97,7 +98,7 @@ class ConfirmationTest {
     void whenConfirmExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -106,7 +107,7 @@ class ConfirmationTest {
     void whenConfirmExpression_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpression_thenNoExceptionThrown(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
@@ -115,7 +116,7 @@ class ConfirmationTest {
     void whenConfirmExpressionWithMessage_thenNoExceptionThrown(final PassingExpressionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenNoExceptionThrown(
                 testData,
-                confirmation::confirm
+                assertions::confirm
         );
     }
 
