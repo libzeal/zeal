@@ -34,7 +34,7 @@ class ConfiguredRequireTest {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 assertions::require,
-                ConfiguredAssertions.PRECONDITION_MESSAGE
+                ConfiguredAssertions.Messages.PRECONDITION_FAILED
         );
     }
 
@@ -80,7 +80,7 @@ class ConfiguredRequireTest {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
                 assertions::require,
-                ConfiguredAssertions.PRECONDITION_MESSAGE
+                ConfiguredAssertions.Messages.PRECONDITION_FAILED
         );
     }
 

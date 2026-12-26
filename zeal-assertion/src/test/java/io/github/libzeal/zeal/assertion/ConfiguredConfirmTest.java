@@ -34,7 +34,7 @@ class ConfiguredConfirmTest {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 assertions::confirm,
-                ConfiguredAssertions.ASSERTION_MESSAGE
+                ConfiguredAssertions.Messages.ASSERTION_FAILED
         );
     }
 
@@ -80,7 +80,7 @@ class ConfiguredConfirmTest {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
                 assertions::confirm,
-                ConfiguredAssertions.ASSERTION_MESSAGE
+                ConfiguredAssertions.Messages.ASSERTION_FAILED
         );
     }
 

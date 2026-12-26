@@ -18,7 +18,8 @@ import java.util.Map;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.logic.config.ConfigurationKey.*;
+import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Evaluation.TIMING;
+import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -63,7 +64,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenVariable_whenApply_thenReplacesCode() {
 
-        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
+        variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
         final ZealConfiguration code = withText(TextConfiguration.defaults().withMaximumLineWidth(100));
 
@@ -73,8 +74,8 @@ class ExternalZealConfigurationTest {
     @Test
     void givenPropertyAndVariable_whenApply_thenPropertyUsed() {
 
-        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
-        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
+        properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
+        variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
         assertEquals(80, textOf(applyToDefaults()).maximumLineWidth());
     }
@@ -82,12 +83,12 @@ class ExternalZealConfigurationTest {
     @Test
     void givenInvalidProperty_whenApply_thenVariableUsedWithWarning() {
 
-        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "wide");
-        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
+        properties.put(MAXIMUM_LINE_WIDTH.property(), "wide");
+        variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
         assertEquals(90, textOf(applyToDefaults()).maximumLineWidth());
         assertEquals(
-                List.of("Ignoring zeal.text.maximum-line-width: Expected a whole number, but was 'wide'"),
+                List.of("Ignoring zeal.text-formatter.maximum-line-width: Expected a whole number, but was 'wide'"),
                 warnings
         );
     }
@@ -95,13 +96,14 @@ class ExternalZealConfigurationTest {
     @Test
     void givenVariableOutOfRange_whenApply_thenCodeUsedWithWarning() {
 
-        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "0");
+        variables.put(MAXIMUM_LINE_WIDTH.variable(), "0");
 
         final ZealConfiguration code = withText(TextConfiguration.defaults().withMaximumLineWidth(100));
 
         assertSame(code, applyTo(code));
         assertEquals(
-                List.of("Ignoring ZEAL_TEXT_MAXIMUM_LINE_WIDTH: The maximum line width must be at least 1, but was 0"),
+                List.of("Ignoring ZEAL_TEXT_FORMATTER_MAXIMUM_LINE_WIDTH: "
+                        + "The maximum line width must be at least 1, but was 0"),
                 warnings
         );
     }
@@ -109,7 +111,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenAppliedTwice_whenInvalid_thenWarnedOnce() {
 
-        properties.put(EVALUATION_TIMING.property(), "yes");
+        properties.put(TIMING.property(), "yes");
 
         final ExternalZealConfiguration external =
                 new ExternalZealConfiguration(new TestEnvironment(properties, variables, warnings));
@@ -127,7 +129,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenTimingTrue_whenApply_thenTimingOn() {
 
-        properties.put(EVALUATION_TIMING.property(), "true");
+        properties.put(TIMING.property(), "true");
 
         assertTrue(applyToDefaults().evaluation().isTimingOn());
     }
@@ -135,7 +137,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenTimingFalse_whenApplyToTimingOn_thenTimingOff() {
 
-        variables.put(EVALUATION_TIMING.variable(), "false");
+        variables.put(TIMING.variable(), "false");
 
         final ZealConfiguration code = ZealConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
 
@@ -146,7 +148,7 @@ class ExternalZealConfigurationTest {
     @ValueSource(strings = { "", "yes", "TRUE", "ture", "1", " true" })
     void givenInvalidTiming_whenApply_thenIgnoredWithWarning(final String value) {
 
-        properties.put(EVALUATION_TIMING.property(), value);
+        properties.put(TIMING.property(), value);
 
         assertFalse(applyToDefaults().evaluation().isTimingOn());
         assertEquals(
@@ -161,16 +163,16 @@ class ExternalZealConfigurationTest {
 
     static Stream<Arguments> numbers() {
         return Stream.of(
-                number(TEXT_MAXIMUM_LINE_WIDTH, TextConfiguration::maximumLineWidth),
-                number(TEXT_ROOT_CAUSES_MAXIMUM_LISTED, text -> text.rootCauses().maximumListed()),
-                number(TEXT_ROOT_CAUSES_MAXIMUM_VALUE_WIDTH, text -> text.rootCauses().maximumValueWidth()),
-                number(TEXT_ROOT_CAUSES_MAXIMUM_VALUE_LINES, text -> text.rootCauses().maximumValueLines()),
-                number(TEXT_ROOT_CAUSES_MAXIMUM_TRACE_NAMES, text -> text.rootCauses().maximumTraceNames()),
-                number(TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END, text -> text.rootCauses().traceNamesPerEnd()),
-                number(TEXT_TREE_MAXIMUM_CHILDREN, text -> text.tree().maximumChildren()),
-                number(TEXT_TREE_MAXIMUM_LINES, text -> text.tree().maximumLines()),
-                number(TEXT_TREE_MAXIMUM_DEPTH, text -> text.tree().maximumDepth()),
-                number(TEXT_TREE_MAXIMUM_EXPANDED_DEPTH, text -> text.tree().maximumExpandedDepth())
+                number(MAXIMUM_LINE_WIDTH, TextConfiguration::maximumLineWidth),
+                number(ROOT_CAUSES_MAXIMUM_LISTED, text -> text.rootCauses().maximumListed()),
+                number(ROOT_CAUSES_MAXIMUM_VALUE_WIDTH, text -> text.rootCauses().maximumValueWidth()),
+                number(ROOT_CAUSES_MAXIMUM_VALUE_LINES, text -> text.rootCauses().maximumValueLines()),
+                number(ROOT_CAUSES_MAXIMUM_TRACE_NAMES, text -> text.rootCauses().maximumTraceNames()),
+                number(ROOT_CAUSES_TRACE_NAMES_PER_END, text -> text.rootCauses().traceNamesPerEnd()),
+                number(TREE_MAXIMUM_CHILDREN, text -> text.tree().maximumChildren()),
+                number(TREE_MAXIMUM_LINES, text -> text.tree().maximumLines()),
+                number(TREE_MAXIMUM_DEPTH, text -> text.tree().maximumDepth()),
+                number(TREE_MAXIMUM_EXPANDED_DEPTH, text -> text.tree().maximumExpandedDepth())
         );
     }
 
@@ -220,8 +222,8 @@ class ExternalZealConfigurationTest {
     }
 
     @Test
-    void whenNumbersAndTiming_thenEveryKeyIsCovered() {
-        assertEquals(ConfigurationKey.values().length, numbers().count() + 1);
+    void whenNumbers_thenEveryTextFormatterKeyIsCovered() {
+        assertEquals(ConfigurationKeys.TextFormatter.values().length, numbers().count());
     }
 
     @Test
@@ -229,7 +231,7 @@ class ExternalZealConfigurationTest {
 
         final TreeStyle style = new DefaultTreeStyle();
 
-        properties.put(TEXT_TREE_MAXIMUM_CHILDREN.property(), "4");
+        properties.put(TREE_MAXIMUM_CHILDREN.property(), "4");
 
         final ZealConfiguration code = withText(TextConfiguration.defaults().withTree(tree -> tree.withStyle(style)));
 
@@ -241,8 +243,8 @@ class ExternalZealConfigurationTest {
 
         final EvaluationFormatter custom = evaluation -> "Mellon";
 
-        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
-        properties.put(EVALUATION_TIMING.property(), "true");
+        properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
+        properties.put(TIMING.property(), "true");
 
         final ZealConfiguration changed = applyTo(ZealConfiguration.defaults().withEvaluationFormatter(custom));
 
@@ -257,8 +259,8 @@ class ExternalZealConfigurationTest {
     @Test
     void givenTraceNamesFromDifferentSources_whenApply_thenCombined() {
 
-        variables.put(TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END.variable(), "8");
-        properties.put(TEXT_ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "20");
+        variables.put(ROOT_CAUSES_TRACE_NAMES_PER_END.variable(), "8");
+        properties.put(ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "20");
 
         final TextConfiguration text = textOf(applyToDefaults());
 
@@ -270,17 +272,18 @@ class ExternalZealConfigurationTest {
     @Test
     void givenTraceNamesThatDoNotFit_whenApply_thenBothIgnoredWithWarning() {
 
-        properties.put(TEXT_ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "5");
-        properties.put(TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END.property(), "3");
+        properties.put(ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "5");
+        properties.put(ROOT_CAUSES_TRACE_NAMES_PER_END.property(), "3");
 
         final TextConfiguration text = textOf(applyToDefaults());
 
         assertEquals(10, text.rootCauses().maximumTraceNames());
         assertEquals(2, text.rootCauses().traceNamesPerEnd());
         assertEquals(
-                List.of("Ignoring zeal.text.root-causes.maximum-trace-names "
-                        + "(ZEAL_TEXT_ROOT_CAUSES_MAXIMUM_TRACE_NAMES) and "
-                        + "zeal.text.root-causes.trace-names-per-end (ZEAL_TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END): "
+                List.of("Ignoring zeal.text-formatter.root-causes.maximum-trace-names "
+                        + "(ZEAL_TEXT_FORMATTER_ROOT_CAUSES_MAXIMUM_TRACE_NAMES) and "
+                        + "zeal.text-formatter.root-causes.trace-names-per-end "
+                        + "(ZEAL_TEXT_FORMATTER_ROOT_CAUSES_TRACE_NAMES_PER_END): "
                         + "The maximum number of trace names (twice the names per end) must be at least 6, but was 5"),
                 warnings
         );
@@ -289,7 +292,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenTraceNamesPerEndThatDoesNotFitCode_whenApply_thenIgnoredWithWarning() {
 
-        variables.put(TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END.variable(), "6");
+        variables.put(ROOT_CAUSES_TRACE_NAMES_PER_END.variable(), "6");
 
         assertEquals(2, textOf(applyToDefaults()).rootCauses().traceNamesPerEnd());
         assertEquals(1, warnings.size());

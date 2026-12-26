@@ -12,69 +12,69 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import static io.github.libzeal.zeal.logic.config.ConfigurationKey.EVALUATION_TIMING;
+import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Evaluation.TIMING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class SharedConfigurationTest {
+class ImplicitZealConfigurationTest {
 
     private static final EvaluationFormatter FORMATTER = evaluation -> "Mellon";
 
-    private static SharedConfiguration shared(final Map<String, String> properties) {
-        return new SharedConfiguration(
+    private static ImplicitZealConfiguration implicit(final Map<String, String> properties) {
+        return new ImplicitZealConfiguration(
                 new ExternalZealConfiguration(new TestEnvironment(properties, Map.of(), new ArrayList<>()))
         );
     }
 
     @Test
     void givenNoUpdate_whenCurrent_thenDefaults() {
-        assertSame(ZealConfiguration.defaults(), shared(Map.of()).current());
+        assertSame(ZealConfiguration.defaults(), implicit(Map.of()).current());
     }
 
     @Test
     void givenUpdates_whenCurrent_thenEveryChangeKept() {
 
-        final SharedConfiguration shared = shared(Map.of());
+        final ImplicitZealConfiguration implicit = implicit(Map.of());
 
-        shared.update(c -> c.withEvaluation(e -> e.withTimingOn()));
-        shared.update(c -> c.withEvaluationFormatter(FORMATTER));
+        implicit.update(c -> c.withEvaluation(e -> e.withTimingOn()));
+        implicit.update(c -> c.withEvaluationFormatter(FORMATTER));
 
-        assertTrue(shared.current().evaluation().isTimingOn());
-        assertSame(FORMATTER, shared.current().evaluationFormatter());
+        assertTrue(implicit.current().evaluation().isTimingOn());
+        assertSame(FORMATTER, implicit.current().evaluationFormatter());
     }
 
     @Test
     void givenUpdateToDefaults_whenCurrent_thenDefaults() {
 
-        final SharedConfiguration shared = shared(Map.of());
+        final ImplicitZealConfiguration implicit = implicit(Map.of());
 
-        shared.update(c -> c.withEvaluationFormatter(FORMATTER));
-        shared.update(c -> ZealConfiguration.defaults());
+        implicit.update(c -> c.withEvaluationFormatter(FORMATTER));
+        implicit.update(c -> ZealConfiguration.defaults());
 
-        assertSame(ZealConfiguration.defaults(), shared.current());
+        assertSame(ZealConfiguration.defaults(), implicit.current());
     }
 
     @Test
     void givenExternalSetting_whenUpdate_thenExternalSettingWins() {
 
-        final SharedConfiguration shared = shared(Map.of(EVALUATION_TIMING.property(), "true"));
+        final ImplicitZealConfiguration implicit = implicit(Map.of(TIMING.property(), "true"));
 
-        assertTrue(shared.current().evaluation().isTimingOn());
+        assertTrue(implicit.current().evaluation().isTimingOn());
 
-        shared.update(c -> c.withEvaluation(e -> e.withTimingOff()));
+        implicit.update(c -> c.withEvaluation(e -> e.withTimingOff()));
 
-        assertTrue(shared.current().evaluation().isTimingOn());
+        assertTrue(implicit.current().evaluation().isTimingOn());
     }
 
     @Test
     void givenExternalSetting_whenUpdate_thenChangeReceivesOnlyCodeSettings() {
 
-        final SharedConfiguration shared = shared(Map.of(EVALUATION_TIMING.property(), "true"));
+        final ImplicitZealConfiguration implicit = implicit(Map.of(TIMING.property(), "true"));
 
-        shared.update(c -> {
+        implicit.update(c -> {
 
             assertFalse(c.evaluation().isTimingOn());
 
@@ -85,17 +85,17 @@ class SharedConfigurationTest {
     @Test
     void givenChangeThatFails_whenUpdate_thenNothingChanged() {
 
-        final SharedConfiguration shared = shared(Map.of());
+        final ImplicitZealConfiguration implicit = implicit(Map.of());
 
-        shared.update(c -> c.withEvaluationFormatter(FORMATTER));
+        implicit.update(c -> c.withEvaluationFormatter(FORMATTER));
 
-        final ZealConfiguration before = shared.current();
+        final ZealConfiguration before = implicit.current();
 
-        assertThrows(NullPointerException.class, () -> shared.update(c -> null));
-        assertThrows(IllegalStateException.class, () -> shared.update(c -> {
+        assertThrows(NullPointerException.class, () -> implicit.update(c -> null));
+        assertThrows(IllegalStateException.class, () -> implicit.update(c -> {
             throw new IllegalStateException();
         }));
-        assertSame(before, shared.current());
+        assertSame(before, implicit.current());
     }
 
     @Test
@@ -103,10 +103,10 @@ class SharedConfigurationTest {
 
         final int threads = 8;
         final int updates = 500;
-        final SharedConfiguration shared = shared(Map.of());
+        final ImplicitZealConfiguration implicit = implicit(Map.of());
         final CountDownLatch start = new CountDownLatch(1);
 
-        shared.update(c -> c.withEvaluationFormatter(new CountingFormatter(0)));
+        implicit.update(c -> c.withEvaluationFormatter(new CountingFormatter(0)));
 
         try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
 
@@ -118,7 +118,7 @@ class SharedConfigurationTest {
                     start.await();
 
                     for (int j = 0; j < updates; j++) {
-                        shared.update(c -> c.withEvaluationFormatter(
+                        implicit.update(c -> c.withEvaluationFormatter(
                                 ((CountingFormatter) c.evaluationFormatter()).next()
                         ));
                     }
@@ -134,7 +134,7 @@ class SharedConfigurationTest {
             }
         }
 
-        assertEquals(new CountingFormatter(threads * updates), shared.current().evaluationFormatter());
+        assertEquals(new CountingFormatter(threads * updates), implicit.current().evaluationFormatter());
     }
 
     private record CountingFormatter(int count) implements EvaluationFormatter {

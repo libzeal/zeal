@@ -7,28 +7,41 @@ import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
-record DefaultZealConfiguration(
+/**
+ * An immutable representation of {@link ZealConfiguration}.
+ *
+ * @param evaluation
+ *         The configuration for evaluating expressions.
+ * @param evaluationFormatter
+ *         The formatter that creates the report of a failed assertion.
+ *
+ * @author Justin Albano
+ */
+record ImmutableZealConfiguration(
         EvaluationConfiguration evaluation,
         EvaluationFormatter evaluationFormatter
 ) implements ZealConfiguration {
 
-    static final ZealConfiguration DEFAULTS = new DefaultZealConfiguration(
+    static final ZealConfiguration DEFAULTS = new ImmutableZealConfiguration(
             EvaluationConfiguration.defaults(),
             new DetailedTextEvaluationFormatter()
     );
 
-    DefaultZealConfiguration {
+    ImmutableZealConfiguration {
         requireNonNull(evaluation);
         requireNonNull(evaluationFormatter);
     }
 
     @Override
     public ZealConfiguration withEvaluation(final UnaryOperator<EvaluationConfiguration> change) {
-        return new DefaultZealConfiguration(change.apply(evaluation), evaluationFormatter);
+
+        final EvaluationConfiguration changed = change.apply(evaluation);
+
+        return new ImmutableZealConfiguration(changed, evaluationFormatter);
     }
 
     @Override
     public ZealConfiguration withEvaluationFormatter(final EvaluationFormatter evaluationFormatter) {
-        return new DefaultZealConfiguration(evaluation, evaluationFormatter);
+        return new ImmutableZealConfiguration(evaluation, evaluationFormatter);
     }
 }

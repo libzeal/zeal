@@ -1,65 +1,33 @@
 package io.github.libzeal.zeal.logic.config;
 
-public enum ConfigurationKey {
+/**
+ * A setting that can be changed from outside the code. Each one has a JVM
+ * property and an environment variable. For example, the maximum line width can
+ * be set using either of the following:
+ * <pre>{@code
+ * java -Dzeal.text-formatter.maximum-line-width=100 ...
+ * export ZEAL_TEXT_FORMATTER_MAXIMUM_LINE_WIDTH=100
+ * }</pre>
+ * See {@link ZealConfiguration} for the order of precedence and how JVM
+ * properties, environment variables, and other forms of settings are combined
+ * to form the resulting configuration. See {@link ConfigurationKeys} for a
+ * complete list of every setting.
+ *
+ * @author Justin Albano
+ */
+public sealed interface ConfigurationKey permits ConfigurationKeys.Evaluation, ConfigurationKeys.TextFormatter {
 
-    EVALUATION_TIMING(
-            "zeal.evaluation.timing",
-            "ZEAL_EVALUATION_TIMING"
-    ),
-    TEXT_MAXIMUM_LINE_WIDTH(
-            "zeal.text.maximum-line-width",
-            "ZEAL_TEXT_MAXIMUM_LINE_WIDTH"
-    ),
-    TEXT_ROOT_CAUSES_MAXIMUM_LISTED(
-            "zeal.text.root-causes.maximum-listed",
-            "ZEAL_TEXT_ROOT_CAUSES_MAXIMUM_LISTED"
-    ),
-    TEXT_ROOT_CAUSES_MAXIMUM_VALUE_WIDTH(
-            "zeal.text.root-causes.maximum-value-width",
-            "ZEAL_TEXT_ROOT_CAUSES_MAXIMUM_VALUE_WIDTH"
-    ),
-    TEXT_ROOT_CAUSES_MAXIMUM_VALUE_LINES(
-            "zeal.text.root-causes.maximum-value-lines",
-            "ZEAL_TEXT_ROOT_CAUSES_MAXIMUM_VALUE_LINES"
-    ),
-    TEXT_ROOT_CAUSES_MAXIMUM_TRACE_NAMES(
-            "zeal.text.root-causes.maximum-trace-names",
-            "ZEAL_TEXT_ROOT_CAUSES_MAXIMUM_TRACE_NAMES"
-    ),
-    TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END(
-            "zeal.text.root-causes.trace-names-per-end",
-            "ZEAL_TEXT_ROOT_CAUSES_TRACE_NAMES_PER_END"
-    ),
-    TEXT_TREE_MAXIMUM_CHILDREN(
-            "zeal.text.tree.maximum-children",
-            "ZEAL_TEXT_TREE_MAXIMUM_CHILDREN"
-    ),
-    TEXT_TREE_MAXIMUM_LINES(
-            "zeal.text.tree.maximum-lines",
-            "ZEAL_TEXT_TREE_MAXIMUM_LINES"
-    ),
-    TEXT_TREE_MAXIMUM_DEPTH(
-            "zeal.text.tree.maximum-depth",
-            "ZEAL_TEXT_TREE_MAXIMUM_DEPTH"
-    ),
-    TEXT_TREE_MAXIMUM_EXPANDED_DEPTH(
-            "zeal.text.tree.maximum-expanded-depth",
-            "ZEAL_TEXT_TREE_MAXIMUM_EXPANDED_DEPTH"
-    );
+    /**
+     * Obtains the name of the JVM property.
+     *
+     * @return The name of the JVM property.
+     */
+    String property();
 
-    private final String property;
-    private final String variable;
-
-    ConfigurationKey(final String property, final String variable) {
-        this.property = property;
-        this.variable = variable;
-    }
-
-    public String property() {
-        return property;
-    }
-
-    public String variable() {
-        return variable;
-    }
+    /**
+     * Obtains the name of the environment variable.
+     *
+     * @return The name of the environment variable.
+     */
+    String variable();
 }

@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.time.Duration;
@@ -69,16 +70,16 @@ public sealed interface Evaluation permits TerminalEvaluation, CompoundEvaluatio
 
     /**
      * Obtains the duration of the evaluation (how long the evaluation took to
-     * complete).
+     * complete). Evaluations are only timed if the configuration has timing on
+     * (see {@link EvaluationConfiguration#withTimingOn()}).
      * <p>
      * <strong>Note</strong>: An evaluation of a secret, such as a password,
      * has no duration, since how long a condition takes to evaluate can reveal
      * something about the secret (such as how many of its characters match).
      *
      * @return An {@link Optional} populated with the duration of the evaluation
-     * is the evaluation has a recorded duration; an empty {@link Optional}
-     * otherwise (such as when a duration is hidden in a secret value's
-     * evaluation).
+     * if the evaluation has a recorded duration; an empty {@link Optional}
+     * otherwise (such as when timing is off or the evaluation is of a secret).
      */
     Optional<Duration> duration();
 

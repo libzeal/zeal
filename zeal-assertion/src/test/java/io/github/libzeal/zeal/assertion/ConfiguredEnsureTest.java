@@ -34,7 +34,7 @@ class ConfiguredEnsureTest {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 assertions::ensure,
-                ConfiguredAssertions.POSTCONDITION_MESSAGE
+                ConfiguredAssertions.Messages.POSTCONDITION_FAILED
         );
     }
 
@@ -80,7 +80,7 @@ class ConfiguredEnsureTest {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
                 assertions::ensure,
-                ConfiguredAssertions.POSTCONDITION_MESSAGE
+                ConfiguredAssertions.Messages.POSTCONDITION_FAILED
         );
     }
 

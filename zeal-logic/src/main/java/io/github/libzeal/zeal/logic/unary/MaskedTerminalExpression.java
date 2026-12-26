@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
@@ -49,13 +48,7 @@ record MaskedTerminalExpression<S>(
 
     @Override
     public Description name() {
-
-        try {
-            return delegate.name().masked();
-        }
-        catch (final Throwable thrown) {
-            throw Masking.replace(thrown, Expression.DEFAULT_NAME);
-        }
+        return delegate.name().masked();
     }
 
     @Override

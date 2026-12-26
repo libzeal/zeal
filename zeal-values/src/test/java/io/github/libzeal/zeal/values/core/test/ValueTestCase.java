@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.values.core.test;
 
 import io.github.libzeal.zeal.values.ObjectValue;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public record ValueTestCase<S, V extends ObjectValue<S, V>>(

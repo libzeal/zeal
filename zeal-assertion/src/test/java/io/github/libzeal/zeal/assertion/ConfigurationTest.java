@@ -145,7 +145,7 @@ class ConfigurationTest {
 
         final Throwable thrown = assertThrows(NullPointerException.class, () -> assertions.require(expression));
 
-        assertTrue(thrown.getMessage().startsWith(ConfiguredAssertions.PRECONDITION_MESSAGE));
+        assertTrue(thrown.getMessage().startsWith(ConfiguredAssertions.Messages.PRECONDITION_FAILED));
         assertEquals("Formatter returned a null report", thrown.getSuppressed()[0].getMessage());
     }
 

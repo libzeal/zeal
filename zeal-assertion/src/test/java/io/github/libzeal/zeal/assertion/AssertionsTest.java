@@ -27,7 +27,7 @@ class AssertionsTest {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 Assertions::require,
-                ConfiguredAssertions.PRECONDITION_MESSAGE
+                ConfiguredAssertions.Messages.PRECONDITION_FAILED
         );
     }
 
@@ -77,7 +77,7 @@ class AssertionsTest {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
                 Assertions::require,
-                ConfiguredAssertions.PRECONDITION_MESSAGE
+                ConfiguredAssertions.Messages.PRECONDITION_FAILED
         );
     }
 
@@ -127,7 +127,7 @@ class AssertionsTest {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 Assertions::confirm,
-                ConfiguredAssertions.ASSERTION_MESSAGE
+                ConfiguredAssertions.Messages.ASSERTION_FAILED
         );
     }
 
@@ -177,7 +177,7 @@ class AssertionsTest {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
                 Assertions::confirm,
-                ConfiguredAssertions.ASSERTION_MESSAGE
+                ConfiguredAssertions.Messages.ASSERTION_FAILED
         );
     }
 
@@ -227,7 +227,7 @@ class AssertionsTest {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
                 Assertions::ensure,
-                ConfiguredAssertions.POSTCONDITION_MESSAGE
+                ConfiguredAssertions.Messages.POSTCONDITION_FAILED
         );
     }
 
@@ -277,7 +277,7 @@ class AssertionsTest {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 Assertions::ensure,
-                ConfiguredAssertions.POSTCONDITION_MESSAGE
+                ConfiguredAssertions.Messages.POSTCONDITION_FAILED
         );
     }
 

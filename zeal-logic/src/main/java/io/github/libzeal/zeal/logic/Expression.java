@@ -35,10 +35,17 @@ public sealed interface Expression
     }
 
     /**
-     * Evaluates the expression.
+     * Evaluates the expression using the supplied configuration.
+     *
+     * @param configuration
+     *         The configuration to use, such as
+     *         {@link ZealConfiguration#defaults()}.
      *
      * @return The evaluated expression. This evaluation must not be
      * {@code null}.
+     *
+     * @throws NullPointerException
+     *         The supplied configuration is {@code null}.
      */
     Evaluation evaluate(ZealConfiguration configuration);
 

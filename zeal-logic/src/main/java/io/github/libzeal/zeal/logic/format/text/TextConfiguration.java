@@ -17,10 +17,9 @@ import static java.util.Objects.requireNonNull;
  * a single setting changed, so a configuration is created by starting from the
  * defaults. For example:
  * <pre>{@code
- * final TextConfiguration defaults = TextConfiguration.defaults();
- * final TextConfiguration configuration = defaults
+ * final TextConfiguration configuration = TextConfiguration.defaults()
  *         .withMaximumLineWidth(80)
- *         .withTree(defaults.tree().withMaximumChildren(9));
+ *         .withTree(t -> t.withMaximumChildren(9));
  * }</pre>
  *
  * @author Justin Albano
@@ -111,6 +110,21 @@ public final class TextConfiguration {
         return new TextConfiguration(maximumLineWidth, rootCauses, tree);
     }
 
+    /**
+     * Creates a copy of this configuration with changed settings for the root
+     * causes section. For example:
+     * <pre>{@code
+     * TextConfiguration.defaults().withRootCauses(r -> r.withMaximumListed(5));
+     * }</pre>
+     *
+     * @param change
+     *         Creates the new settings from the current ones.
+     *
+     * @return The copy of this configuration.
+     *
+     * @throws NullPointerException
+     *         The supplied function or its result is {@code null}.
+     */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
         return withRootCauses(change.apply(rootCauses));
     }
@@ -140,6 +154,21 @@ public final class TextConfiguration {
         return new TextConfiguration(maximumLineWidth, rootCauses, tree);
     }
 
+    /**
+     * Creates a copy of this configuration with changed settings for the
+     * evaluation tree. For example:
+     * <pre>{@code
+     * TextConfiguration.defaults().withTree(t -> t.withMaximumChildren(20));
+     * }</pre>
+     *
+     * @param change
+     *         Creates the new settings from the current ones.
+     *
+     * @return The copy of this configuration.
+     *
+     * @throws NullPointerException
+     *         The supplied function or its result is {@code null}.
+     */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
         return withTree(change.apply(tree));
     }

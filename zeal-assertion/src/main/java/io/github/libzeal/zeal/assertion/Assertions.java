@@ -5,7 +5,6 @@ import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.config.ZealConfiguration;
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullUnmarked;
@@ -14,7 +13,10 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Supplier;
 
 /**
- * Basic assertions that verify expressions.
+ * Basic assertions that verify expressions. The static assertions use the
+ * implicit configuration ({@link ZealConfiguration#current()}), which is read
+ * each time an assertion is called. See {@link #using(ZealConfiguration)} to
+ * use an explicit configuration.
  *
  * @author Justin Albano
  */
@@ -23,12 +25,44 @@ public final class Assertions {
     private Assertions() {
     }
 
+    /**
+     * Creates assertions that use the supplied configuration instead of the
+     * implicit one. For example:
+     * <pre>{@code
+     * private static final ConfiguredAssertions ASSERTIONS = Assertions.using(
+     *         ZealConfiguration.defaults().withEvaluation(e -> e.withTimingOn())
+     * );
+     *
+     * void enlist(String name) {
+     *     ASSERTIONS.require(value(name).isNotBlank());
+     * }
+     * }</pre>
+     * <p>
+     * The configuration is used exactly as supplied. Standard Zeal environment
+     * variables, JVM properties, and later updates to the implicit
+     * configuration do not affect it.
+     * <p>
+     * To use the settings of the application with some exceptions, start from
+     * {@link ZealConfiguration#current()} instead. For example, the following
+     * assertions are never timed, even if an environment variable turns timing
+     * on, but otherwise use the settings that the application has at that
+     * moment:
+     * <pre>{@code
+     * final ConfiguredAssertions untimed = Assertions.using(
+     *         ZealConfiguration.current().withEvaluation(e -> e.withTimingOff())
+     * );
+     * }</pre>
+     *
+     * @param configuration
+     *         The configuration to use.
+     *
+     * @return The assertions that use the supplied configuration.
+     *
+     * @throws NullPointerException
+     *         The supplied configuration is {@code null}.
+     */
     public static ConfiguredAssertions using(final ZealConfiguration configuration) {
         return new ConfiguredAssertions(configuration);
-    }
-
-    private static ConfiguredAssertions usingCurrent() {
-        return using(ZealConfiguration.current());
     }
 
     /**
@@ -49,8 +83,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *             <li>The supplied expression evaluates to false and the
      *             subject of the expression is {@code null}</li>
      *         </ol>
@@ -62,6 +94,10 @@ public final class Assertions {
     @NullUnmarked
     public static <T> T require(final @NonNull UnaryExpression<@NonNull T> expression) {
         return usingCurrent().require(expression);
+    }
+
+    private static ConfiguredAssertions usingCurrent() {
+        return using(ZealConfiguration.current());
     }
 
     /**
@@ -84,8 +120,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *             <li>The supplied expression evaluates to false and the
      *             subject of the expression is {@code null}</li>
      *         </ol>
@@ -125,8 +159,6 @@ public final class Assertions {
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
      *             <li>The supplier of the message was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *             <li>The supplied expression evaluates to false and the
      *             subject of the expression is {@code null}</li>
      *         </ol>
@@ -159,8 +191,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *             <li>The supplied expression is a {@link UnaryExpression} that
      *             evaluates to false and the subject of the expression is
      *             {@code null}</li>
@@ -196,8 +226,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *             <li>The supplied expression is a {@link UnaryExpression} that
      *             evaluates to false and the subject of the expression is
      *             {@code null}</li>
@@ -239,8 +267,6 @@ public final class Assertions {
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
      *             <li>The supplier of the message was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *             <li>The supplied expression is a {@link UnaryExpression} that
      *             evaluates to false and the subject of the expression is
      *             {@code null}</li>
@@ -279,8 +305,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
@@ -311,8 +335,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
@@ -349,8 +371,6 @@ public final class Assertions {
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
      *             <li>The supplier of the message was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
@@ -380,8 +400,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
@@ -409,8 +427,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
@@ -444,8 +460,6 @@ public final class Assertions {
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
      *             <li>The supplier of the message was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws AssertionFailedError
      *         The supplied expression evaluates to false.
@@ -476,8 +490,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
@@ -508,8 +520,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
@@ -546,8 +556,6 @@ public final class Assertions {
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
      *             <li>The supplier of the message was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
@@ -577,8 +585,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
@@ -606,8 +612,6 @@ public final class Assertions {
      *         One of the following conditions occurred:
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
@@ -641,8 +645,6 @@ public final class Assertions {
      *         <ol>
      *             <li>The supplied expression was {@code null}</li>
      *             <li>The supplier of the message was {@code null}</li>
-     *             <li>The supplied expression evaluates to {@code null} (a
-     *             {@code null} {@link Evaluation})</li>
      *         </ol>
      * @throws PostconditionFailedException
      *         The supplied expression evaluates to false.
