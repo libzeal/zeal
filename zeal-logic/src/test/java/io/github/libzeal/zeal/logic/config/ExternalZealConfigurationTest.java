@@ -32,7 +32,7 @@ class ExternalZealConfigurationTest {
     private final List<String> warnings = new ArrayList<>();
 
     private ZealConfiguration applyTo(final ZealConfiguration code) {
-        return new ExternalZealConfiguration(properties::get, variables::get, warnings::add).applyTo(code);
+        return new ExternalZealConfiguration(new TestEnvironment(properties, variables, warnings)).applyTo(code);
     }
 
     private ZealConfiguration applyToDefaults() {
@@ -112,7 +112,7 @@ class ExternalZealConfigurationTest {
         properties.put(EVALUATION_TIMING.property(), "yes");
 
         final ExternalZealConfiguration external =
-                new ExternalZealConfiguration(properties::get, variables::get, warnings::add);
+                new ExternalZealConfiguration(new TestEnvironment(properties, variables, warnings));
 
         external.applyTo(ZealConfiguration.defaults());
         external.applyTo(ZealConfiguration.defaults());

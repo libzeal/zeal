@@ -25,7 +25,7 @@ class SharedConfigurationTest {
 
     private static SharedConfiguration shared(final Map<String, String> properties) {
         return new SharedConfiguration(
-                new ExternalZealConfiguration(properties::get, name -> null, warning -> {})
+                new ExternalZealConfiguration(new TestEnvironment(properties, Map.of(), new ArrayList<>()))
         );
     }
 
