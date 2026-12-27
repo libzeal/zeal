@@ -59,7 +59,7 @@ public interface DiffFormatter {
      *             Table.Row.unlabeled(part.content()));
      * }
      * }</pre>
-     * With the {@link GitBracketDiffFormatter}, a diff is then displayed as:
+     * With the {@link SplitDiffFormatter}, a diff is then displayed as:
      * <pre>
      * Expected : "Not all those who w[-a-]nder are lost."
      * Actual   : "Not all those who w{+o+}nder are lost."

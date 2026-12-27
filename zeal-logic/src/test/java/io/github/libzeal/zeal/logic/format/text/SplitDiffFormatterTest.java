@@ -10,9 +10,9 @@ import java.util.List;
 import static io.github.libzeal.zeal.logic.format.text.FormatFixtures.renderDiff;
 import static org.junit.jupiter.api.Assertions.*;
 
-class GitBracketDiffFormatterTest {
+class SplitDiffFormatterTest {
 
-    private static final DiffFormatter FORMATTER = new GitBracketDiffFormatter();
+    private static final DiffFormatter FORMATTER = new SplitDiffFormatter();
     private static final String START = "The quick brown fox jumps over the lazy dog ";
 
     private static Lines format(final String expected, final String actual) {
@@ -175,7 +175,7 @@ class GitBracketDiffFormatterTest {
                         "Actual   : \"... dog {+low+}The q...\"",
                         "Changes  : ~3"
                 ),
-                format(new GitBracketDiffFormatter(5), START + "far" + START, START + "low" + START, 100, 5)
+                format(new SplitDiffFormatter(5), START + "far" + START, START + "low" + START, 100, 5)
         );
     }
 
@@ -187,14 +187,14 @@ class GitBracketDiffFormatterTest {
                         "Actual   : \"...{+low+}...\"",
                         "Changes  : ~3"
                 ),
-                format(new GitBracketDiffFormatter(0), START + "far" + START, START + "low" + START, 100, 5)
+                format(new SplitDiffFormatter(0), START + "far" + START, START + "low" + START, 100, 5)
         );
     }
 
     @Test
     void givenContextLargerThanUnchangedText_whenFormat_thenUnchangedTextShownWhole() {
 
-        final Lines lines = format(new GitBracketDiffFormatter(1_000), START + "far" + START, START + "low" + START, 200, 5);
+        final Lines lines = format(new SplitDiffFormatter(1_000), START + "far" + START, START + "low" + START, 200, 5);
 
         assertEquals("Expected : \"" + START + "[-far-]" + START + "\"", lines.toString().lines().findFirst().orElseThrow());
     }
@@ -382,6 +382,6 @@ class GitBracketDiffFormatterTest {
 
     @Test
     void givenNegativeContext_whenCreate_thenIllegalArgumentExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new GitBracketDiffFormatter(-1));
+        assertThrows(IllegalArgumentException.class, () -> new SplitDiffFormatter(-1));
     }
 }

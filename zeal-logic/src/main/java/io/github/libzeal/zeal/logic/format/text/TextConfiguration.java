@@ -164,7 +164,7 @@ public final class TextConfiguration {
                 5,
                 10,
                 2,
-                new GitBracketDiffFormatter()
+                new SplitDiffFormatter()
         );
 
         private final int maximumListed;

@@ -13,9 +13,10 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The theme decides how changes are marked
+// TODO - Updated documentation: The strings are shown separately, and the theme decides how changes are marked
 /**
- * Formats a difference by marking each change inline. Changed text has the role
+ * Formats a difference by showing the expected and actual strings separately,
+ * with each change marked where it occurs. Changed text has the role
  * {@link Role#REMOVED} in the expected string and {@link Role#ADDED} in the
  * actual string, and the {@link Theme} decides how each one looks.
  * <p>
@@ -38,25 +39,27 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public final class GitBracketDiffFormatter implements DiffFormatter {
+public final class SplitDiffFormatter implements DiffFormatter {
 
     private static final String QUOTE = "\"";
 
     private final int context;
 
+    // TODO - Updated documentation: Renamed
     /**
-     * Creates a new Git bracket diff formatter that shows
+     * Creates a new split diff formatter that shows
      * {@value DiffContext#DEFAULT_CONTEXT} unchanged characters on each side of
      * a change.
      */
-    public GitBracketDiffFormatter() {
+    public SplitDiffFormatter() {
         this(DiffContext.DEFAULT_CONTEXT);
     }
 
+    // TODO - Updated documentation: Renamed
     /**
-     * Creates a new Git bracket diff formatter that shows the supplied number
-     * of unchanged characters on each side of a change. Longer unchanged text
-     * is left out and replaced by an ellipsis, unless only a few characters
+     * Creates a new split diff formatter that shows the supplied number of
+     * unchanged characters on each side of a change. Longer unchanged text is
+     * left out and replaced by an ellipsis, unless only a few characters
      * would be left out.
      *
      * @param context
@@ -66,7 +69,7 @@ public final class GitBracketDiffFormatter implements DiffFormatter {
      * @throws IllegalArgumentException
      *         The supplied context is negative.
      */
-    public GitBracketDiffFormatter(final int context) {
+    public SplitDiffFormatter(final int context) {
 
         if (context < 0) {
             throw new IllegalArgumentException("Context must not be negative. Was: " + context);
