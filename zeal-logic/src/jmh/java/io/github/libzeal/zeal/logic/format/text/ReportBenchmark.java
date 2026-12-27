@@ -81,6 +81,11 @@ public class ReportBenchmark {
     }
 
     @Benchmark
+    public String failingInColor() {
+        return formatter.format(failing, OutputConfiguration.defaults().withColorOn());
+    }
+
+    @Benchmark
     public String secret() {
         return formatter.format(secret, OutputConfiguration.defaults());
     }
