@@ -109,13 +109,13 @@ class TextLayoutTest {
 
     @Test
     void givenNotTruncated_whenLines_thenOnlyLines() {
-        assertEquals(Lines.of("abc", "def"), Paragraph.of("abc def").render(3));
+        assertEquals(Lines.of("abc", "def"), Paragraph.of("abc def").render(Space.of(3)));
     }
 
     @Test
     void givenTruncated_whenLines_thenHiddenCharactersCounted() {
-        assertEquals(Lines.of("abcdefg...", "(+13 characters)"), Paragraph.of("abcdefghijklmnopqrst").maximumLines(1).render(10));
-        assertEquals(Lines.of("abc...", "(+1 character)"), Paragraph.of(Run.text("abc"), Run.omitted(1)).render(10));
+        assertEquals(Lines.of("abcdefg...", "(+13 characters)"), Paragraph.of("abcdefghijklmnopqrst").maximumLines(1).render(Space.of(10)));
+        assertEquals(Lines.of("abc...", "(+1 character)"), Paragraph.of(Run.text("abc"), Run.omitted(1)).render(Space.of(10)));
     }
 
     // ------------------------------------------------------------------------
@@ -185,12 +185,12 @@ class TextLayoutTest {
 
     @Test
     void givenHiddenItems_whenLines_thenHiddenItemsCounted() {
-        assertEquals(Lines.of("[a, ...]", "(+3 more)"), items(List.of("a", "b", "c", "d"), 0).maximumLines(1).render(10));
+        assertEquals(Lines.of("[a, ...]", "(+3 more)"), items(List.of("a", "b", "c", "d"), 0).maximumLines(1).render(Space.of(10)));
     }
 
     @Test
     void givenNoHiddenItems_whenLines_thenOnlyLines() {
-        assertEquals(Lines.of("[a]"), items(List.of("a"), 0).render(10));
+        assertEquals(Lines.of("[a]"), items(List.of("a"), 0).render(Space.of(10)));
     }
 
     @Test
@@ -378,7 +378,7 @@ class TextLayoutTest {
 
     private static Wrapped wrap(final String text, final int width, final int maxLines) {
 
-        final List<String> lines = new ArrayList<>(Paragraph.of(text).maximumLines(maxLines).render(width).asList());
+        final List<String> lines = new ArrayList<>(Paragraph.of(text).maximumLines(maxLines).render(Space.of(width)).asList());
         final int hidden = removeCaption(lines);
 
         return new Wrapped(lines, hidden);
@@ -394,7 +394,7 @@ class TextLayoutTest {
     ) {
 
         final Paragraph paragraph = items(items, open, close, omitted).maximumLines(maxLines);
-        final List<String> lines = new ArrayList<>(paragraph.render(width).asList());
+        final List<String> lines = new ArrayList<>(paragraph.render(Space.of(width)).asList());
         final int hidden = removeCaption(lines);
 
         return new WrappedItems(lines, hidden);

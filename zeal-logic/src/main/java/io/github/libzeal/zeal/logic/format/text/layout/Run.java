@@ -118,6 +118,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new GroupRun(runs, Roles.of(roles));
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a run of ordinary text, such as a message or a name. Lines break
      * at its spaces, and the spaces at a break are dropped, as in prose.
@@ -126,7 +127,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * <pre>{@code
      * Paragraph.of(
      *         Run.text("Not all those who wander are lost")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * result in:
      * <pre>{@code
@@ -158,7 +159,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         Run.shortened("Samwise Gamgee"),
      *         Run.text(" and "),
      *         Run.shortened("Frodo")
-     * ).render(10);
+     * ).render(Space.of(10));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -178,6 +179,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, false, text.length(), true, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a run of text in which every space matters, such as a string that
      * is compared exactly. Lines break at its spaces, but the spaces at a break
@@ -186,7 +188,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * <pre>{@code
      * Paragraph.of(
      *         Run.exact("Not all those who  wander")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -206,6 +208,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, true, text.length(), false, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a run that is kept whole (should not be broken if possible), such
      * as a change in a diff. It is moved to the next line rather than broken,
@@ -215,7 +218,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * Paragraph.of(
      *         Run.text("Bilbo met "),
      *         Run.whole("Gollum under the")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -235,6 +238,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new WholeRun(text, true, text.length(), Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates an item of a list, which is kept whole (see
      * {@link #whole(String)}) and counts as one, so that a paragraph counting
@@ -253,7 +257,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         .counting("more")
      *         .build()
      *         .maximumLines(1)
-     *         .render(12);
+     *         .render(Space.of(12));
      * }</pre>
      * results is:
      * <pre>{@code
@@ -273,6 +277,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new WholeRun(text, false, 1, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a separator between the items of a list, such as {@code ", "}.
      * Lines break at its spaces, which are dropped, and it counts nothing. If a
@@ -283,7 +288,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         Run.item("Frodo"),
      *         Run.separator(", "),
      *         Run.item("Sam")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -302,6 +307,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, false, 0, false, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a decoration that comes before the text it belongs to, such as an
      * opening quote or the marker before a change. It is kept with the text
@@ -313,7 +319,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         Run.opening("{+"),
      *         Run.whole("Samwise"),
      *         Run.closing("+}")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -336,6 +342,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FixedRun(text, 0, false, true, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a decoration that comes after the text it belongs to, such as a
      * closing quote or the marker after a change. It is kept with the text
@@ -347,7 +354,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         Run.opening("{+"),
      *         Run.whole("Samwise"),
      *         Run.closing("+}")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -370,6 +377,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FixedRun(text, 0, false, false, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates an ellipsis that stands for what was left out of the value before
      * it was formatted, such as the characters of a long string that were not
@@ -379,7 +387,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * Paragraph.of(
      *         Run.text("Not all those who"),
      *         Run.omitted(240)
-     * ).render(40);
+     * ).render(Space.of(40));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -400,6 +408,7 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FixedRun(Truncation.ELLIPSIS, count, true, false, Roles.of());
     }
 
+    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates an ellipsis that stands for part of the value that is shown in
      * short, such as unchanged text far from a change in a diff. The paragraph
@@ -409,7 +418,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * Paragraph.of(
      *         Run.elided(240),
      *         Run.exact("the old that is strong")
-     * ).render(40);
+     * ).render(Space.of(40));
      * }</pre>
      * results in:
      * <pre>{@code

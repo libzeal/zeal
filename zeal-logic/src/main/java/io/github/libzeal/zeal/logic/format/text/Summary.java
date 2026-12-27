@@ -8,7 +8,7 @@ import io.github.libzeal.zeal.logic.format.text.layout.Line;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -106,13 +106,8 @@ public final class Summary implements Block {
      * width.
      */
     @Override
-    public Lines render(final int width) {
-        return line().render(width);
-    }
-
-    @Override
-    public Block mark(final Symbols symbols) {
-        return line().mark(symbols);
+    public Lines render(final Space space) {
+        return line().render(space);
     }
 
     private Block line() {

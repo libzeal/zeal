@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Colors;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
 // TODO Review generated documentation
@@ -11,7 +12,7 @@ import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
  * of displaying a report (see {@link #display(Block, int)}):
  * <ul>
  *     <li><strong>Symbols</strong> are text, such as the markers around a
- *     change, so they are added before the report is fitted to its
+ *     change, so they are added to text before it is fitted to its
  *     width</li>
  *     <li><strong>Colors</strong> have no width, so they are added last</li>
  * </ul>
@@ -82,8 +83,8 @@ public interface Theme {
 
     // TODO Review generated documentation
     /**
-     * Displays a report using this theme. The symbols are added first, then the
-     * report is fitted to the supplied width, and the result is colored.
+     * Displays a report using this theme. The report is fitted to the supplied
+     * width, including the symbols of its text, and the result is colored.
      *
      * @param report
      *         The report.
@@ -95,8 +96,7 @@ public interface Theme {
      */
     default String display(final Block report, final int width) {
         return report
-                .mark(symbols())
-                .render(width)
+                .render(new Space(width, symbols()))
                 .toText(colors());
     }
 }

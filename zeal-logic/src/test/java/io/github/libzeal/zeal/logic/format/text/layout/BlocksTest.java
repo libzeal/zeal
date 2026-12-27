@@ -17,18 +17,7 @@ class BlocksTest {
     @Test
     void givenBlocks_whenRender_thenStackedInOrderWithFullWidth() {
 
-        final Block width = new Block() {
-
-            @Override
-            public Lines render(final int available) {
-                return Lines.of(String.valueOf(available));
-            }
-
-            @Override
-            public Block mark(final Symbols symbols) {
-                return this;
-            }
-        };
+        final Block width = space -> Lines.of(String.valueOf(space.width()));
 
         assertEquals(
                 Lines.of("a", "40", "b", "c"),
@@ -36,7 +25,7 @@ class BlocksTest {
                         .add(Line.of("a"))
                         .add(width)
                         .addAll(List.of(Line.of("b"), Line.of("c")))
-                        .render(40)
+                        .render(Space.of(40))
         );
     }
 
@@ -47,13 +36,13 @@ class BlocksTest {
                 Blocks.stacked()
                         .addIf(true, () -> Line.of("a"))
                         .addIf(false, () -> fail("The block should not be created"))
-                        .render(40)
+                        .render(Space.of(40))
         );
     }
 
     @Test
     void givenNoBlocks_whenRender_thenEmpty() {
-        assertEquals(Lines.empty(), Blocks.stacked().render(40));
+        assertEquals(Lines.empty(), Blocks.stacked().render(Space.of(40)));
     }
 
     @Test
@@ -74,7 +63,7 @@ class BlocksTest {
                 .heading("Root Cause:")
                 .spaceAbove(1)
                 .spaceBelow(1)
-                .render(120)
+                .render(Space.of(120))
                 .toString();
 
         assertTrue(detailed.contains("\n" + rebuilt + "\n"), detailed);

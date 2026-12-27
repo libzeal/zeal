@@ -6,6 +6,7 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block with an optional heading above it and optional blank lines around it.
  * For example:
@@ -13,7 +14,7 @@ import static java.util.Objects.requireNonNull;
  * Section.of(Paragraph.of("Not all those who wander are lost"))
  *         .heading("The Riddle of Strider:")
  *         .spaceAbove(1)
- *         .render(25);
+ *         .render(Space.of(25));
  * }</pre>
  * This creates a blank line followed by:
  * <pre>{@code
@@ -138,26 +139,14 @@ public final class Section implements Block {
     }
 
     @Override
-    public Section mark(final Symbols symbols) {
+    public Lines render(final Space space) {
 
-        final Section marked = new Section(content.mark(symbols));
-
-        marked.heading = heading == null ? null : heading.mark(symbols);
-        marked.spaceAbove = spaceAbove;
-        marked.spaceBelow = spaceBelow;
-
-        return marked;
-    }
-
-    @Override
-    public Lines render(final int width) {
-
-        final Lines top = heading == null ? Lines.empty() : heading.render(width);
+        final Lines top = heading == null ? Lines.empty() : heading.render(space);
 
         return Lines.stack(List.of(
                 Lines.blank(spaceAbove),
                 top,
-                content.render(width),
+                content.render(space),
                 Lines.blank(spaceBelow)
         ));
     }

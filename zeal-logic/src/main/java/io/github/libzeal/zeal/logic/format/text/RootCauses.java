@@ -15,7 +15,7 @@ import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.format.text.layout.Section;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import io.github.libzeal.zeal.logic.format.text.layout.Table;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
@@ -129,13 +129,8 @@ public final class RootCauses implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
-        return section().render(width);
-    }
-
-    @Override
-    public Block mark(final Symbols symbols) {
-        return section().mark(symbols);
+    public Lines render(final Space space) {
+        return section().render(space);
     }
 
     private Section section() {

@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import org.junit.jupiter.api.Test;
@@ -494,7 +495,7 @@ class RootCausesTest {
     // The lines of the section, without the blank line above it
     private static List<String> lines(final RootCauses rootCauses) {
 
-        final List<String> lines = rootCauses.mark(Theme.plain().symbols()).render(MAXIMUM_WIDTH).toString().lines().toList();
+        final List<String> lines = rootCauses.render(new Space(MAXIMUM_WIDTH, Theme.plain().symbols())).toString().lines().toList();
 
         assertEquals("", lines.getFirst());
 
@@ -503,7 +504,7 @@ class RootCausesTest {
 
     // The lines of a single root cause, as indented when it is the only one
     private static List<String> lines(final RootCauses.RootCause rootCause) {
-        return rootCause.block(CONFIGURATION).mark(Theme.plain().symbols()).render(MAXIMUM_WIDTH).indent(2).toString().lines().toList();
+        return rootCause.block(CONFIGURATION).render(new Space(MAXIMUM_WIDTH, Theme.plain().symbols())).indent(2).toString().lines().toList();
     }
 
     @Test

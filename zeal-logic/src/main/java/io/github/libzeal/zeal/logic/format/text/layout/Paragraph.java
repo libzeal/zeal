@@ -40,7 +40,6 @@ public final class Paragraph implements Block {
     private final int runsExpected;
     private int maximumLines = Integer.MAX_VALUE;
     private Set<Role> roles = Roles.of();
-    private Marker marker = Marker.NONE;
 
     private Paragraph(final Part[] parts, final List<Run> closing, final String unit, final String units) {
 
@@ -168,18 +167,24 @@ public final class Paragraph implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final Space space) {
 
-        final int available = Block.width(width);
-        final List<SingleRun> endings = endings();
+        final int width = Block.width(space.width());
+        final Marker marker = Marker.of(space.symbols());
+        final List<SingleRun> endings = endings(marker);
 
-        return Flow.lines(reach -> collect(reach, available, endings), endings, available, maximumLines, this::caption);
+        return Flow.lines(
+                reach -> collect(reach, width, marker, endings),
+                endings,
+                width,
+                maximumLines,
+                hidden -> caption(hidden, space)
+        );
     }
 
-    private Lines caption(final long hidden) {
+    private Lines caption(final long hidden, final Space space) {
         return Line.of(Run.text(Truncation.caption(hidden, unit, units)).as(Role.CAPTION))
-                .mark(marker.symbols())
-                .render(Block.MAXIMUM_WIDTH);
+                .render(space.withWidth(Block.MAXIMUM_WIDTH));
     }
 
     // TODO Review generated documentation
@@ -202,55 +207,27 @@ public final class Paragraph implements Block {
         return this;
     }
 
-    @Override
-    public Paragraph mark(final Symbols symbols) {
+    private List<SingleRun> endings(final Marker marker) {
 
-        final Marker added = Marker.of(symbols);
+        final List<SingleRun> marked = marker.within(roles).marked(closing);
 
-        if (!added.hasSymbols(roles) && !changes(added)) {
-            return this;
+        if (!marker.hasSymbols(roles)) {
+            return marked;
         }
 
-        final Paragraph marked = new Paragraph(parts, closing, unit, units);
-
-        marked.maximumLines = maximumLines;
-        marked.roles = roles;
-        marked.marker = added;
-
-        return marked;
-    }
-
-    private boolean changes(final Marker added) {
-
-        if (added.hasSymbols(Roles.of(Role.CAPTION))) {
-            return true;
-        }
-
-        for (final Part part : parts) {
-            if (part.changes(added)) {
-                return true;
-            }
-        }
-
-        for (int i = 0; i < closing.size(); i++) {
-            if (added.changes(closing.get(i))) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private List<SingleRun> endings() {
-
-        final List<SingleRun> endings = marker.within(roles).marked(closing);
+        final List<SingleRun> endings = new ArrayList<>(marked);
 
         marker.close(roles, endings::add);
 
         return endings;
     }
 
-    private RunText collect(final long reach, final int width, final List<SingleRun> endings) {
+    private RunText collect(
+            final long reach,
+            final int width,
+            final Marker marker,
+            final List<SingleRun> endings
+    ) {
 
         // The runs past the reach are counted, but not made
         final RunText.Builder text = RunText.builder(reach, runsExpected);
@@ -328,6 +305,7 @@ public final class Paragraph implements Block {
             return this;
         }
 
+        // TODO - Updated documentation: The example is rendered within a Space
         /**
          * Adds a run for each of the supplied items, with the supplied
          * separator between them, after the runs added so far. The run of an
@@ -347,7 +325,7 @@ public final class Paragraph implements Block {
          *         .counting("more")
          *         .build()
          *         .maximumLines(1)
-         *         .render(12);
+         *         .render(Space.of(12));
          * }</pre>
          * <pre>{@code
          * [Frodo, ...]
@@ -494,8 +472,6 @@ public final class Paragraph implements Block {
          * @return The sum of the counts.
          */
         long countFrom(int index);
-
-        boolean changes(Marker marker);
     }
 
     private record Runs(Object[] runs) implements Part {
@@ -519,18 +495,6 @@ public final class Paragraph implements Block {
         @Override
         public Run run(final int index) {
             return (Run) runs[index];
-        }
-
-        @Override
-        public boolean changes(final Marker marker) {
-
-            for (final Object run : runs) {
-                if (marker.changes((Run) run)) {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         @Override
@@ -569,12 +533,6 @@ public final class Paragraph implements Block {
         @Override
         public Run run(final int index) {
             return index % 2 == 1 ? separator : requireNonNull(run.apply(items.get(index / 2)));
-        }
-
-        @Override
-        public boolean changes(final Marker marker) {
-            // The runs of the items are not known until they are read
-            return true;
         }
 
         @Override

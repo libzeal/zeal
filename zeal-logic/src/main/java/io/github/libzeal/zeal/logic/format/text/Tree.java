@@ -7,13 +7,14 @@ import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfigurat
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block that displays an evaluation as a tree, with one line for each
  * evaluation that is shown. The tree decides which evaluations are shown: root
@@ -23,7 +24,7 @@ import static java.util.Objects.requireNonNull;
  * the {@link TreeStyle} of the configuration. For example, with the
  * {@link DefaultTreeStyle}:
  * <pre>{@code
- * Tree.of(evaluation, TextConfiguration.defaults().tree()).render(120);
+ * Tree.of(evaluation, TextConfiguration.defaults().tree()).render(Space.of(120));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -80,13 +81,8 @@ public final class Tree implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
-        return lines().render(width);
-    }
-
-    @Override
-    public Block mark(final Symbols symbols) {
-        return lines().mark(symbols);
+    public Lines render(final Space space) {
+        return lines().render(space);
     }
 
     private Block lines() {
@@ -109,14 +105,13 @@ public final class Tree implements Block {
      *         The entry.
      * @param style
      *         The style of the tree.
-     * @param width
-     *         The width of the line, including the indentation.
+     * @param space
+     *         The space of the line, including the indentation.
      *
      * @return The rendered entry.
      */
-    static Lines render(final Entry entry, final TreeStyle style, final int width) {
-
-        return Blocks.beside(indent(style, entry.depth(), new ArrayList<>()), entry.content(style)).render(width);
+    static Lines render(final Entry entry, final TreeStyle style, final Space space) {
+        return Blocks.beside(indent(style, entry.depth(), new ArrayList<>()), entry.content(style)).render(space);
     }
 
     /**

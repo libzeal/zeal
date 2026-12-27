@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The example is rendered within a Space
 /**
  * Arranges blocks relative to one another. For example, the following stacks
  * three lines, where the last is only included if it is needed:
@@ -17,7 +18,7 @@ import static java.util.Objects.requireNonNull;
  *         .add(Line.of("Meals:"))
  *         .add(Line.of("- Breakfast"))
  *         .addIf(isHobbit, () -> Line.of("- Second breakfast"))
- *         .render(120)
+ *         .render(Space.of(120))
  *         .toString();
  * }</pre>
  * This creates:
@@ -58,7 +59,10 @@ public final class Blocks {
      *         The supplied lines are {@code null}.
      */
     public static Block fixed(final Lines lines) {
-        return new Fixed(lines);
+
+        requireNonNull(lines);
+
+        return space -> lines;
     }
 
     // TODO Review generated documentation
@@ -77,7 +81,10 @@ public final class Blocks {
      *         The supplied content is {@code null}.
      */
     public static Block indented(final int spaces, final Block content) {
-        return new Indented(spaces, content);
+
+        requireNonNull(content);
+
+        return space -> content.render(space.narrowedBy(spaces)).indent(spaces);
     }
 
     // TODO Review generated documentation
@@ -96,7 +103,11 @@ public final class Blocks {
      *         Either of the supplied arguments is {@code null}.
      */
     public static Block beside(final Lines left, final Block content) {
-        return new Beside(left, content);
+
+        requireNonNull(left);
+        requireNonNull(content);
+
+        return space -> left.beside(content.render(space.narrowedBy(left.width())));
     }
 
     // TODO Review generated documentation
@@ -120,91 +131,15 @@ public final class Blocks {
      *         The minimum width is greater than the maximum width.
      */
     public static Block bounded(final int minimumWidth, final int maximumWidth, final Block content) {
-        return new Bounded(minimumWidth, maximumWidth, content);
-    }
 
-    private record Fixed(Lines lines) implements Block {
+        requireNonNull(content);
 
-        private Fixed {
-            requireNonNull(lines);
+        if (minimumWidth > maximumWidth) {
+            throw new IllegalArgumentException("The minimum width must not be greater than the maximum width ("
+                    + maximumWidth + "), but was " + minimumWidth);
         }
 
-        @Override
-        public Lines render(final int width) {
-            return lines;
-        }
-
-        @Override
-        public Block mark(final Symbols symbols) {
-            return this;
-        }
-    }
-
-    private record Indented(int spaces, Block content) implements Block {
-
-        private Indented {
-            requireNonNull(content);
-        }
-
-        @Override
-        public Lines render(final int width) {
-            return content.render(width - spaces).indent(spaces);
-        }
-
-        @Override
-        public Block mark(final Symbols symbols) {
-
-            final Block marked = content.mark(symbols);
-
-            return marked == content ? this : new Indented(spaces, marked);
-        }
-    }
-
-    private record Beside(Lines left, Block content) implements Block {
-
-        private Beside {
-            requireNonNull(left);
-            requireNonNull(content);
-        }
-
-        @Override
-        public Lines render(final int width) {
-            return left.beside(content.render(width - left.width()));
-        }
-
-        @Override
-        public Block mark(final Symbols symbols) {
-
-            final Block marked = content.mark(symbols);
-
-            return marked == content ? this : new Beside(left, marked);
-        }
-    }
-
-    private record Bounded(int minimumWidth, int maximumWidth, Block content) implements Block {
-
-        private Bounded {
-
-            requireNonNull(content);
-
-            if (minimumWidth > maximumWidth) {
-                throw new IllegalArgumentException("The minimum width must not be greater than the maximum width ("
-                        + maximumWidth + "), but was " + minimumWidth);
-            }
-        }
-
-        @Override
-        public Lines render(final int width) {
-            return content.render(Math.clamp(width, minimumWidth, maximumWidth));
-        }
-
-        @Override
-        public Block mark(final Symbols symbols) {
-
-            final Block marked = content.mark(symbols);
-
-            return marked == content ? this : new Bounded(minimumWidth, maximumWidth, marked);
-        }
+        return space -> content.render(space.withWidth(Math.clamp(space.width(), minimumWidth, maximumWidth)));
     }
 
     /**
@@ -276,38 +211,12 @@ public final class Blocks {
         }
 
         @Override
-        public Block mark(final Symbols symbols) {
+        public Lines render(final Space space) {
 
-            // Most blocks have no symbols, so the blocks are only copied from
-            // the first that does
-            for (int i = 0; i < blocks.size(); i++) {
-
-                final Block block = blocks.get(i).mark(symbols);
-
-                if (block != blocks.get(i)) {
-
-                    final Stacked marked = new Stacked();
-
-                    marked.blocks.addAll(blocks.subList(0, i));
-                    marked.add(block);
-
-                    for (int next = i + 1; next < blocks.size(); next++) {
-                        marked.add(blocks.get(next).mark(symbols));
-                    }
-
-                    return marked;
-                }
-            }
-
-            return this;
-        }
-
-        @Override
-        public Lines render(final int width) {
             final List<Lines> rendered = new ArrayList<>(blocks.size());
 
             for (final Block block : blocks) {
-                rendered.add(block.render(width));
+                rendered.add(block.render(space));
             }
 
             return Lines.stack(rendered);

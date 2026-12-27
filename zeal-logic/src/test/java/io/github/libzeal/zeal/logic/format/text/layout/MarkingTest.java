@@ -25,11 +25,11 @@ class MarkingTest {
             roles.stream().map(Role::name).collect(Collectors.joining("+")) + "(" + text + ")";
 
     private static String marked(final Block block, final int width) {
-        return block.mark(SYMBOLS).render(width).toString();
+        return block.render(new Space(width, SYMBOLS)).toString();
     }
 
     private static String roles(final Block block, final int width) {
-        return block.render(width).toText(ROLES);
+        return block.render(Space.of(width)).toText(ROLES);
     }
 
     // ------------------------------------------------------------------------
@@ -37,17 +37,17 @@ class MarkingTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenRunWithRole_whenMark_thenSymbolsAroundText() {
+    void givenRunWithRole_whenRenderWithSymbols_thenSymbolsAroundText() {
         assertEquals("Bilbo {Baggins}", marked(Paragraph.of(Run.text("Bilbo "), Run.text("Baggins").as(Role.ADDED)), 40));
     }
 
     @Test
     void givenNoSymbols_whenRender_thenOnlyTextShown() {
-        assertEquals("Baggins", Paragraph.of(Run.text("Baggins").as(Role.ADDED)).render(40).toString());
+        assertEquals("Baggins", Paragraph.of(Run.text("Baggins").as(Role.ADDED)).render(Space.of(40)).toString());
     }
 
     @Test
-    void givenGroup_whenMark_thenSymbolsAroundWholeGroupOnce() {
+    void givenGroup_whenRenderWithSymbols_thenSymbolsAroundWholeGroupOnce() {
 
         final Run group = Run.group(List.of(Run.text("Merry"), Run.text(" and "), Run.text("Pippin")), Role.ADDED);
 
@@ -55,17 +55,17 @@ class MarkingTest {
     }
 
     @Test
-    void givenEmptyGroup_whenMark_thenOnlySymbolsShown() {
+    void givenEmptyGroup_whenRenderWithSymbols_thenOnlySymbolsShown() {
         assertEquals("a{}b", marked(Paragraph.of(Run.text("a"), Run.group(List.of(), Role.ADDED), Run.text("b")), 40));
     }
 
     @Test
-    void givenMultipleRoles_whenMark_thenSymbolsNested() {
+    void givenMultipleRoles_whenRenderWithSymbols_thenSymbolsNested() {
         assertEquals("{<Sam>}", marked(Paragraph.of(Run.text("Sam").as(Role.DECISIVE, Role.ADDED)), 40));
     }
 
     @Test
-    void givenGroupInParagraphWithRole_whenMark_thenRolesOfBothApply() {
+    void givenGroupInParagraphWithRole_whenRenderWithSymbols_thenRolesOfBothApply() {
 
         final Paragraph paragraph = Paragraph.of(Run.group(List.of(Run.text("Sam")), Role.ADDED)).as(Role.DECISIVE);
 
@@ -73,7 +73,7 @@ class MarkingTest {
         assertEquals("ADDED+DECISIVE(Sam)", roles(paragraph, 40));
         assertEquals(
                 "DECISIVE+SYMBOL(<)ADDED+DECISIVE+SYMBOL({)ADDED+DECISIVE(Sam)ADDED+DECISIVE+SYMBOL(})DECISIVE+SYMBOL(>)",
-                roles(paragraph.mark(SYMBOLS), 40)
+                paragraph.render(new Space(40, SYMBOLS)).toText(ROLES)
         );
     }
 
@@ -82,7 +82,7 @@ class MarkingTest {
 
         final Paragraph paragraph = Paragraph.of(Run.text("Frodo "), Run.whole("Sam").as(Role.ADDED));
 
-        assertEquals("Frodo Sam", paragraph.render(9).toString());
+        assertEquals("Frodo Sam", paragraph.render(Space.of(9)).toString());
         assertEquals("Frodo\n{Sam}", marked(paragraph, 9));
     }
 
@@ -95,7 +95,7 @@ class MarkingTest {
     }
 
     @Test
-    void givenTextCut_whenMark_thenClosingSymbolAndCaptionShown() {
+    void givenTextCut_whenRenderWithSymbols_thenClosingSymbolAndCaptionShown() {
 
         final Paragraph paragraph = Paragraph.of("Not all those who wander").as(Role.ADDED).maximumLines(1);
 
@@ -104,7 +104,7 @@ class MarkingTest {
     }
 
     @Test
-    void givenItems_whenMark_thenEachItemMarked() {
+    void givenItems_whenRenderWithSymbols_thenEachItemMarked() {
 
         final Paragraph names = Paragraph.builder()
                 .addAll(List.of("Merry", "Pippin"), name -> Run.item(name).as(Role.ADDED), Run.separator(", "))
@@ -118,7 +118,7 @@ class MarkingTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenLine_whenMark_thenPrefixTextAndSuffixMarked() {
+    void givenLine_whenRenderWithSymbols_thenPrefixTextAndSuffixMarked() {
 
         final Line line = Line.of(Run.text("Frodo").as(Role.DECISIVE))
                 .prefix(Run.text("a").as(Role.ADDED), Run.text(" "))
@@ -129,7 +129,7 @@ class MarkingTest {
     }
 
     @Test
-    void givenLineTooLong_whenMark_thenClosingSymbolAfterEllipsis() {
+    void givenLineTooLong_whenRenderWithSymbols_thenClosingSymbolAfterEllipsis() {
         assertEquals("<The Road...>", marked(Line.of(Run.text("The Road goes ever on").as(Role.DECISIVE)), 13));
     }
 
@@ -142,19 +142,11 @@ class MarkingTest {
     }
 
     @Test
-    void givenLineWithoutSymbols_whenMark_thenSameLine() {
-
-        final Line line = Line.of(Run.text("Frodo").as(Role.LABEL));
-
-        assertSame(line, line.mark(SYMBOLS));
-    }
-
-    @Test
     void givenShorterLine_whenRender_thenUsedOnlyIfTextDoesNotFitWithSymbols() {
 
         final Block line = Line.of(Run.text("Samwise").as(Role.ADDED)).orElse(Line.of("Sam"));
 
-        assertEquals("Samwise", line.render(7).toString());
+        assertEquals("Samwise", line.render(Space.of(7)).toString());
         assertEquals("Sam", marked(line, 8));
         assertEquals("{Samwise}", marked(line, 9));
     }
@@ -164,7 +156,7 @@ class MarkingTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenHeading_whenMark_thenRuleAsWideAsMarkedTitle() {
+    void givenHeading_whenRenderWithSymbols_thenRuleAsWideAsMarkedTitle() {
         assertEquals("Hobbits:\n--------", marked(Heading.of("Hobbits").ruleBelow(Rule.matching("-")), 40));
     }
 
@@ -188,7 +180,7 @@ class MarkingTest {
     }
 
     @Test
-    void givenStack_whenMark_thenOriginalNotChanged() {
+    void givenStack_whenRenderWithSymbols_thenOnlyMarkedTextHasThem() {
 
         final Block stack = Blocks.stacked()
                 .add(Line.of("Frodo"))
@@ -196,11 +188,11 @@ class MarkingTest {
                 .add(Line.of("Merry"));
 
         assertEquals("Frodo\n{Sam}\nMerry", marked(stack, 40));
-        assertEquals("Frodo\nSam\nMerry", stack.render(40).toString());
+        assertEquals("Frodo\nSam\nMerry", stack.render(Space.of(40)).toString());
     }
 
     @Test
-    void givenBesideAndBounded_whenMark_thenContentMarked() {
+    void givenBesideAndBounded_whenRenderWithSymbols_thenContentMarked() {
 
         final Block sam = Line.of(Run.text("Samwise").as(Role.ADDED));
 
@@ -250,11 +242,20 @@ class MarkingTest {
     }
 
     @Test
-    void givenSymbolThatMustBeEscaped_whenMark_thenExceptionThrown() {
+    void givenSymbolThatMustBeEscaped_whenRenderWithSymbols_thenExceptionThrown() {
 
         final Symbols symbols = role -> new Symbols.Pair("\n", "");
         final Line line = Line.of(Run.text("Sam").as(Role.ADDED));
 
-        assertThrows(IllegalArgumentException.class, () -> line.mark(symbols));
+        assertThrows(IllegalArgumentException.class, () -> line.render(new Space(40, symbols)));
+    }
+
+    @Test
+    void givenLambda_whenRenderWithSymbols_thenSymbolsPassedOn() {
+
+        final Block sam = Line.of(Run.text("Samwise").as(Role.ADDED));
+        final Block indented = space -> sam.render(space.narrowedBy(2)).indent(2);
+
+        assertEquals("  {Sam...}", marked(indented, 10));
     }
 }

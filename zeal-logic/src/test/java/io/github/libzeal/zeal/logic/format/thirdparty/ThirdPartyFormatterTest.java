@@ -10,6 +10,7 @@ import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.*;
 import io.github.libzeal.zeal.logic.format.text.layout.*;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import org.junit.jupiter.api.Test;
@@ -124,7 +125,7 @@ class ThirdPartyFormatterTest {
                                 .row("Actual", DescribedValue.of(Description.of(List.of("Sam", "Gollum"))))
                 ).heading(Heading.of("Details")).spaceAbove(1))
                 .add(Section.of(Tree.of(evaluation, configuration.tree())).heading("Evaluation:").spaceAbove(1))
-                .render(60)
+                .render(Space.of(60))
                 .toString();
 
         final String text = formatter.format(failedDiff("Frodo", "Gollum"), OutputConfiguration.defaults());

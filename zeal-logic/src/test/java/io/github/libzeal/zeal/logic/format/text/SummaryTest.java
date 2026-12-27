@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -75,8 +76,8 @@ class SummaryTest {
         final Summary summary = new Summary(Names.of("bar"), false, rootCause, 1);
         final String whole = "bar failed: expected Frodo\\nSam, actual Merry";
 
-        assertEquals(Lines.of("bar failed: expected Frodo\nSam, actual Merry"), summary.render(whole.length()));
-        assertEquals(Lines.of("bar failed"), summary.render(whole.length() - 1));
+        assertEquals(Lines.of("bar failed: expected Frodo\nSam, actual Merry"), summary.render(Space.of(whole.length())));
+        assertEquals(Lines.of("bar failed"), summary.render(Space.of(whole.length() - 1)));
     }
 
     @Test
@@ -181,7 +182,7 @@ class SummaryTest {
 
     private static String lineOf(final Summary summary) {
 
-        final Lines lines = summary.render(WIDTH);
+        final Lines lines = summary.render(Space.of(WIDTH));
 
         assertEquals(1, lines.height());
 

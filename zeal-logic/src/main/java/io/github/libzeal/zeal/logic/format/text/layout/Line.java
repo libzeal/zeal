@@ -7,6 +7,7 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The example is rendered within a Space
 /**
  * Text that is kept on a single line. If the line is too wide, the text is cut
  * and ends with an ellipsis, while its prefix and suffix are always shown in
@@ -15,7 +16,7 @@ import static java.util.Objects.requireNonNull;
  * Line.of("The Road goes ever on and on")
  *         .prefix("Bilbo: ")
  *         .suffix(" (song)")
- *         .render(30);
+ *         .render(Space.of(30));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -170,7 +171,7 @@ public final class Line implements Block {
      * <pre>{@code
      * Line.of("Frodo failed: expected Sam, actual Gollum")
      *         .orElse(Line.of("Frodo failed"))
-     *         .render(20);
+     *         .render(Space.of(20));
      * }</pre>
      *
      * @param shorter
@@ -183,44 +184,24 @@ public final class Line implements Block {
      *         The supplied line is {@code null}.
      */
     public Block orElse(final Line shorter) {
-        return new Preferred(this, requireNonNull(shorter));
+
+        requireNonNull(shorter);
+
+        return space -> {
+
+            final Lines whole = whole(space);
+
+            return whole == null ? shorter.render(space) : whole;
+        };
     }
 
     @Override
-    public Line mark(final Symbols symbols) {
+    public Lines render(final Space space) {
 
-        final Marker marker = Marker.of(symbols);
-
-        if (!changes(marker, text) && !changes(marker, prefix) && !changes(marker, suffix)) {
-            return this;
-        }
-
-        final Line marked = new Line(List.copyOf(marker.marked(text)));
-
-        marked.prefix = List.copyOf(marker.marked(prefix));
-        marked.suffix = List.copyOf(marker.marked(suffix));
-        marked.minimumWidth = minimumWidth;
-
-        return marked;
-    }
-
-    private static boolean changes(final Marker marker, final List<Run> runs) {
-
-        for (int i = 0; i < runs.size(); i++) {
-            if (marker.changes(runs.get(i))) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    @Override
-    public Lines render(final int width) {
-
-        final int available = Block.width(width);
-        final List<SingleRun> before = single(prefix);
-        final List<SingleRun> after = single(suffix);
+        final int available = Block.width(space.width());
+        final Marker marker = Marker.of(space.symbols());
+        final List<SingleRun> before = marker.marked(prefix);
+        final List<SingleRun> after = marker.marked(suffix);
         final LineText line = new LineText(before.size() + text.size() + after.size());
         int suffixLength = 0;
 
@@ -232,7 +213,7 @@ public final class Line implements Block {
             suffixLength += Escaper.escapedLength(after.get(i).text(), Integer.MAX_VALUE);
         }
 
-        line.addShortened(single(text), Math.max(minimumWidth, available - line.length() - suffixLength));
+        line.addShortened(marker.marked(text), Math.max(minimumWidth, available - line.length() - suffixLength));
 
         for (int i = 0; i < after.size(); i++) {
             line.add(after.get(i));
@@ -241,20 +222,9 @@ public final class Line implements Block {
         return Lines.of(line.build());
     }
 
-    @SuppressWarnings("unchecked")
-    private static List<SingleRun> single(final List<? extends Run> runs) {
+    private @Nullable Lines whole(final Space space) {
 
-        for (int i = 0; i < runs.size(); i++) {
-            if (!(runs.get(i) instanceof SingleRun)) {
-                return Marker.NONE.marked(runs);
-            }
-        }
-
-        return (List<SingleRun>) runs;
-    }
-
-    private @Nullable Lines whole(final int available) {
-
+        final int available = Block.width(space.width());
         long length = 0;
 
         // Escaping never shortens text, so text that is too long is not escaped
@@ -266,25 +236,9 @@ public final class Line implements Block {
             return null;
         }
 
-        final Lines whole = render(Block.MAXIMUM_WIDTH);
+        final Lines whole = render(space.withWidth(Block.MAXIMUM_WIDTH));
 
         return whole.width() <= available ? whole : null;
-    }
-
-    private record Preferred(Line line, Line shorter) implements Block {
-
-        @Override
-        public Lines render(final int width) {
-
-            final Lines whole = line.whole(Block.width(width));
-
-            return whole == null ? shorter.render(width) : whole;
-        }
-
-        @Override
-        public Block mark(final Symbols symbols) {
-            return new Preferred(line.mark(symbols), shorter.mark(symbols));
-        }
     }
 
     private static final class LineText {

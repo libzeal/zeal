@@ -4,7 +4,7 @@ import java.util.Set;
 
 // TODO Review generated documentation
 /**
- * A run that is not a group. Only these runs are left once a block is marked
+ * A run that is not a group. Only these runs are left once text is marked
  * (see {@link Marker}), so the rest of the layout never handles groups.
  *
  * @author Justin Albano

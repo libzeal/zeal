@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -355,11 +356,11 @@ class GitBracketDiffFormatterTest {
 
         final Diff.Pair pair = Diff.between("x".repeat(15_000), "y".repeat(15_000));
         final List<DiffPart> parts = FORMATTER.format(pair.expected(), pair.actual(), 100, 200);
-        final String expected = parts.getFirst().content().mark(Theme.plain().symbols()).render(100).toString().replace("\n", "");
+        final String expected = parts.getFirst().content().render(new Space(100, Theme.plain().symbols())).toString().replace("\n", "");
 
         assertTrue(expected.startsWith("\"[-xxx"), expected);
         assertTrue(expected.endsWith("x...-]\""), expected);
-        assertEquals(Lines.of("~15000"), parts.getLast().content().render(100));
+        assertEquals(Lines.of("~15000"), parts.getLast().content().render(Space.of(100)));
     }
 
     @Test

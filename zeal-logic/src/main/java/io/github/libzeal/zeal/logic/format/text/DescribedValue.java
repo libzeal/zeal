@@ -6,10 +6,11 @@ import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block that shows a described value, such as the expected or actual value of
  * a root cause. Text is wrapped between words, while sequences and maps are
@@ -25,7 +26,7 @@ import static java.util.Objects.requireNonNull;
  *         )
  * )
  * .maximumLines(1)
- * .render(20);
+ * .render(Space.of(20));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -90,8 +91,8 @@ public final class DescribedValue implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
-        return block(description, "", "").render(width);
+    public Lines render(final Space space) {
+        return block(description, "", "").render(space);
     }
 
     // TODO Review generated documentation
@@ -108,11 +109,6 @@ public final class DescribedValue implements Block {
         this.roles = roles.clone();
 
         return this;
-    }
-
-    @Override
-    public Block mark(final Symbols symbols) {
-        return block(description, "", "").mark(symbols);
     }
 
     /**
@@ -138,7 +134,7 @@ public final class DescribedValue implements Block {
             case final Description.Negated negated ->
                     block(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close);
             case final Description.Phrase phrase ->
-                    new DescribedPhrase(phrase, open, close, maximumLines, roles, Symbols.none());
+                    new DescribedPhrase(phrase, open, close, maximumLines, roles);
             default ->
                     paragraph(ValueOutline.of(description).enclosedBy(open, close))
                             .maximumLines(maximumLines)

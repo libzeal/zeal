@@ -20,8 +20,6 @@ import java.util.function.Consumer;
  */
 record Marker(Symbols symbols, Set<Role> inherited) {
 
-    static final Marker NONE = new Marker(Symbols.none(), Roles.of());
-
     // TODO Review generated documentation
     /**
      * Creates a marker for runs that are not enclosed by anything.
@@ -51,15 +49,14 @@ record Marker(Symbols symbols, Set<Role> inherited) {
 
     // TODO Review generated documentation
     /**
-     * Checks if marking the supplied run changes it. If no run of a block
-     * changes, the block does not need to be copied.
+     * Checks if marking the supplied run changes it.
      *
      * @param run
      *         The run.
      *
      * @return True if the run changes; false otherwise.
      */
-    boolean changes(final Run run) {
+    private boolean changes(final Run run) {
         return run instanceof GroupRun || hasSymbols(run.roles());
     }
 
@@ -183,7 +180,13 @@ record Marker(Symbols symbols, Set<Role> inherited) {
      *
      * @return The symbols and runs, in order.
      */
+    @SuppressWarnings("unchecked")
     List<SingleRun> marked(final List<? extends Run> runs) {
+
+        // Most runs are not changed, so they are only copied if one is
+        if (inherited.isEmpty() && !changesAny(runs)) {
+            return (List<SingleRun>) runs;
+        }
 
         final List<SingleRun> marked = new ArrayList<>(runs.size());
 
@@ -192,5 +195,16 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         }
 
         return marked;
+    }
+
+    private boolean changesAny(final List<? extends Run> runs) {
+
+        for (int i = 0; i < runs.size(); i++) {
+            if (changes(runs.get(i))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

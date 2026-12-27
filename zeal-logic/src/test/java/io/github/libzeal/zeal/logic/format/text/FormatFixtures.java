@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.text.layout.Divider;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import io.github.libzeal.zeal.logic.format.text.layout.Table;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 
@@ -106,7 +107,7 @@ final class FormatFixtures {
                     Table.Row.unlabeled(part.content()));
         }
 
-        return table.mark(Theme.plain().symbols()).render(200);
+        return table.render(new Space(200, Theme.plain().symbols()));
     }
 
     // Removes the elapsed times, which vary between runs

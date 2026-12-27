@@ -70,7 +70,7 @@ class RunTest {
     void givenTruncatedExample_whenRender_thenOnlyLongNameCut() {
         assertEquals(
                 Lines.of("Samwise... and Frodo"),
-                Paragraph.of(((FlowingRun) Run.shortened("Samwise Gamgee")).shortenedTo(10), Run.text(" and "), ((FlowingRun) Run.shortened("Frodo")).shortenedTo(10)).render(40)
+                Paragraph.of(((FlowingRun) Run.shortened("Samwise Gamgee")).shortenedTo(10), Run.text(" and "), ((FlowingRun) Run.shortened("Frodo")).shortenedTo(10)).render(Space.of(40))
         );
     }
 
@@ -89,7 +89,7 @@ class RunTest {
 
     @Test
     void givenEscapeSequence_whenOpeningOrClosing_thenShownAsGiven() {
-        assertEquals("\\n", Paragraph.of(Run.closing("\\n")).render(10).toString());
+        assertEquals("\\n", Paragraph.of(Run.closing("\\n")).render(Space.of(10)).toString());
     }
 
     @Test
@@ -107,7 +107,7 @@ class RunTest {
     void givenTextExample_whenRender_thenSpacesDroppedAtBreak() {
         assertEquals(
                 Lines.of("Not all those who", "wander are lost"),
-                Paragraph.of(Run.text("Not all those who wander are lost")).render(20)
+                Paragraph.of(Run.text("Not all those who wander are lost")).render(Space.of(20))
         );
     }
 
@@ -115,7 +115,7 @@ class RunTest {
     void givenExactExample_whenRender_thenSpacesStartNextLine() {
         assertEquals(
                 Lines.of("Not all those who", "  wander"),
-                Paragraph.of(Run.exact("Not all those who  wander")).render(20)
+                Paragraph.of(Run.exact("Not all those who  wander")).render(Space.of(20))
         );
     }
 
@@ -123,7 +123,7 @@ class RunTest {
     void givenWholeExample_whenRender_thenMovedToNextLineWhole() {
         assertEquals(
                 Lines.of("Bilbo met", "Gollum under the"),
-                Paragraph.of(Run.text("Bilbo met "), Run.whole("Gollum under the")).render(20)
+                Paragraph.of(Run.text("Bilbo met "), Run.whole("Gollum under the")).render(Space.of(20))
         );
     }
 
@@ -138,7 +138,7 @@ class RunTest {
                         .counting("more")
                         .build()
                         .maximumLines(1)
-                        .render(12)
+                        .render(Space.of(12))
         );
     }
 
@@ -146,7 +146,7 @@ class RunTest {
     void givenSeparatorExample_whenRender_thenItemsSeparated() {
         assertEquals(
                 Lines.of("Frodo, Sam"),
-                Paragraph.of(Run.item("Frodo"), Run.separator(", "), Run.item("Sam")).render(20)
+                Paragraph.of(Run.item("Frodo"), Run.separator(", "), Run.item("Sam")).render(Space.of(20))
         );
     }
 
@@ -154,7 +154,7 @@ class RunTest {
     void givenDecorationExamples_whenRender_thenShownAsGiven() {
         assertEquals(
                 Lines.of("{+Samwise+}"),
-                Paragraph.of(Run.opening("{+"), Run.whole("Samwise"), Run.closing("+}")).render(20)
+                Paragraph.of(Run.opening("{+"), Run.whole("Samwise"), Run.closing("+}")).render(Space.of(20))
         );
     }
 
@@ -162,7 +162,7 @@ class RunTest {
     void givenOmittedExample_whenRender_thenOmittedCounted() {
         assertEquals(
                 Lines.of("Not all those who...", "(+240 characters)"),
-                Paragraph.of(Run.text("Not all those who"), Run.omitted(240)).render(40)
+                Paragraph.of(Run.text("Not all those who"), Run.omitted(240)).render(Space.of(40))
         );
     }
 
@@ -170,7 +170,7 @@ class RunTest {
     void givenElidedExample_whenRender_thenElidedNotCounted() {
         assertEquals(
                 Lines.of("...the old that is strong"),
-                Paragraph.of(Run.elided(240), Run.exact("the old that is strong")).render(40)
+                Paragraph.of(Run.elided(240), Run.exact("the old that is strong")).render(Space.of(40))
         );
     }
 }

@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A title on a single line, with an optional {@link Rule} above and below it.
  * For example:
@@ -11,7 +12,7 @@ import static java.util.Objects.requireNonNull;
  * Heading.of("The Red Book of Westmarch")
  *         .ruleAbove(Rule.full("="))
  *         .ruleBelow(Rule.matching("-"))
- *         .render(30);
+ *         .render(Space.of(30));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -87,24 +88,14 @@ public final class Heading implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final Space space) {
 
-        final Lines rendered = title.render(width);
+        final int width = space.width();
+        final Lines rendered = title.render(space);
 
         return render(ruleAbove, rendered.width(), width)
                 .above(rendered)
                 .above(render(ruleBelow, rendered.width(), width));
-    }
-
-    @Override
-    public Heading mark(final Symbols symbols) {
-
-        final Heading marked = new Heading(title.mark(symbols));
-
-        marked.ruleAbove = ruleAbove;
-        marked.ruleBelow = ruleBelow;
-
-        return marked;
     }
 
     private static Lines render(
