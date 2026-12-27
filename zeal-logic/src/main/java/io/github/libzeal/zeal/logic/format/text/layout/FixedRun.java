@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import java.util.Set;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -24,8 +25,9 @@ record FixedRun(
         String text,
         long count,
         boolean isAlwaysCounted,
-        boolean isOpening
-) implements Run {
+        boolean isOpening,
+        Set<Role> roles
+) implements SingleRun {
 
     FixedRun {
 
@@ -39,5 +41,15 @@ record FixedRun(
             throw new IllegalArgumentException(
                     "Fixed text must not hold a character that is escaped: " + text);
         }
+    }
+
+    @Override
+    public Run as(final Role... roles) {
+        return withRoles(Roles.of(roles));
+    }
+
+    @Override
+    public FixedRun withRoles(final Set<Role> roles) {
+        return new FixedRun(text, count, isAlwaysCounted, isOpening, roles);
     }
 }

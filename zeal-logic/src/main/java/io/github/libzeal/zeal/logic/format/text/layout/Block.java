@@ -15,7 +15,6 @@ package io.github.libzeal.zeal.logic.format.text.layout;
  *
  * @author Justin Albano
  */
-@FunctionalInterface
 public interface Block {
 
     /**
@@ -63,4 +62,6 @@ public interface Block {
      * @return The rendered lines.
      */
     Lines render(int width);
+
+    Block mark(Symbols symbols);
 }

@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import java.util.List;
+import java.util.Set;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 /**
@@ -39,7 +41,7 @@ import io.github.libzeal.zeal.logic.util.Truncation;
  *
  * @author Justin Albano
  */
-public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
+public sealed interface Run permits SingleRun, GroupRun {
 
     /**
      * Obtains the text of this run, before it is escaped.
@@ -58,6 +60,14 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * @return The count of this run.
      */
     long count();
+
+    Set<Role> roles();
+
+    Run as(Role... roles);
+
+    static Run group(final List<Run> runs, final Role... roles) {
+        return new GroupRun(runs, Roles.of(roles));
+    }
 
     /**
      * Creates a run of ordinary text, such as a message or a name. Lines break
@@ -84,41 +94,11 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run text(final String text) {
-        return new FlowingRun(text, false, text.length());
+        return new FlowingRun(text, false, text.length(), false, Roles.of());
     }
 
-    /**
-     * Creates a run of ordinary text, as {@link #text(String)} does, but cuts
-     * the text at the end if it is wider than the supplied maximum width. Text
-     * that fits is left as it is. The width is that of the text once it is
-     * escaped, and the ellipsis that marks the cut is counted in the width. The
-     * characters that are cut are not counted by the paragraph, since the
-     * ellipsis stands for them. For example:
-     * <pre>{@code
-     * Paragraph.of(
-     *         Run.truncated("Samwise Gamgee", 10),
-     *         Run.text(" and "),
-     *         Run.truncated("Frodo", 10)
-     * ).render(40);
-     * }</pre>
-     * results in:
-     * <pre>{@code
-     * Samwise... and Frodo
-     * }</pre>
-     *
-     * @param text
-     *         The text.
-     * @param maximumWidth
-     *         The maximum width of the text, which is brought within the widths
-     *         that blocks are rendered to (see {@link Block#width(int)}).
-     *
-     * @return The run.
-     *
-     * @throws NullPointerException
-     *         The supplied text is {@code null}.
-     */
-    static Run truncated(final String text, final int maximumWidth) {
-        return text(TextLayout.fitUnescaped(text, maximumWidth));
+    static Run shortened(final String text) {
+        return new FlowingRun(text, false, text.length(), true, Roles.of());
     }
 
     /**
@@ -146,7 +126,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run exact(final String text) {
-        return new FlowingRun(text, true, text.length());
+        return new FlowingRun(text, true, text.length(), false, Roles.of());
     }
 
     /**
@@ -175,7 +155,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run whole(final String text) {
-        return new WholeRun(text, true, text.length());
+        return new WholeRun(text, true, text.length(), Roles.of());
     }
 
     /**
@@ -213,7 +193,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run item(final String text) {
-        return new WholeRun(text, false, 1);
+        return new WholeRun(text, false, 1, Roles.of());
     }
 
     /**
@@ -242,7 +222,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run separator(final String text) {
-        return new FlowingRun(text, false, 0);
+        return new FlowingRun(text, false, 0, false, Roles.of());
     }
 
     /**
@@ -276,7 +256,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text holds a character that is escaped.
      */
     static Run opening(final String text) {
-        return new FixedRun(text, 0, false, true);
+        return new FixedRun(text, 0, false, true, Roles.of());
     }
 
     /**
@@ -310,7 +290,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text holds a character that is escaped.
      */
     static Run closing(final String text) {
-        return new FixedRun(text, 0, false, false);
+        return new FixedRun(text, 0, false, false, Roles.of());
     }
 
     /**
@@ -340,7 +320,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied count is negative.
      */
     static Run omitted(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, true, false);
+        return new FixedRun(Truncation.ELLIPSIS, count, true, false, Roles.of());
     }
 
     /**
@@ -368,6 +348,6 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied count is negative.
      */
     static Run elided(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, false, false);
+        return new FixedRun(Truncation.ELLIPSIS, count, false, false, Roles.of());
     }
 }

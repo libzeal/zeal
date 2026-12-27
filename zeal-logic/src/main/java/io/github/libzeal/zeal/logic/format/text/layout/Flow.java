@@ -76,21 +76,18 @@ final class Flow {
      * @param maximumLines
      *         The maximum number of lines, not counting the caption. A maximum
      *         less than 1 is treated as 1.
-     * @param unit
-     *         The unit that the caption counts, if it counts one.
-     * @param units
-     *         The unit that the caption counts, if it counts more than one.
+     * @param caption
+     *         Creates the caption from the count of what is hidden.
      *
      * @return The lines. Runs without text are placed onto a single, empty
      * line.
      */
     static Lines lines(
             final LongFunction<RunText> collect,
-            final List<Run> closing,
+            final List<SingleRun> closing,
             final int width,
             final int maximumLines,
-            final String unit,
-            final String units
+            final LongFunction<Lines> caption
     ) {
 
         final int lineWidth = Math.max(1, width);
@@ -108,13 +105,16 @@ final class Flow {
 
             // Text that fits on a single line is shown as it is
             if (runs.isComplete() && runs.length() <= lineWidth) {
-                return withCaption(List.of(runs.text()), runs.hiddenFrom(runs.length()), unit, units);
+
+                final ArrangedLine line = new ArrangedLine(runs.text(), runs.spans(0, runs.length()));
+
+                return withCaption(List.of(line), runs.hiddenFrom(runs.length()), caption);
             }
 
             final Flow flow = new Flow(runs, lineWidth, lines);
 
             if (!flow.isOverrun || reach == MOST_REACHED) {
-                return flow.render(closing, unit, units);
+                return flow.render(closing, caption);
             }
 
             reach = Math.min(MOST_REACHED, 2 * reach);
@@ -122,32 +122,28 @@ final class Flow {
     }
 
     private static Lines withCaption(
-            final List<String> lines,
+            final List<ArrangedLine> lines,
             final long hidden,
-            final String unit,
-            final String units
+            final LongFunction<Lines> caption
     ) {
 
-        // The lines were escaped when the runs were collected, and the caption
-        // only holds a count and a label, so both are trusted as escaped
-        final EscapedLinedBuilder builder = Lines.builder(lines.size() + 1);
+        // The lines were escaped when the runs were collected
+        final EscapedLinedBuilder builder = Lines.builder(lines.size());
 
-        for (final String line : lines) {
-            builder.add(Escaped.trusted(line));
+        for (final ArrangedLine line : lines) {
+            builder.add(line);
         }
 
-        if (hidden > 0) {
-            builder.add(Escaped.trusted(Truncation.caption(hidden, unit, units)));
-        }
+        final Lines shown = builder.build();
 
-        return builder.build();
+        return hidden > 0 ? shown.above(caption.apply(hidden)) : shown;
     }
 
-    private static boolean isSeparator(final Run run) {
+    private static boolean isSeparator(final SingleRun run) {
         return run instanceof final FlowingRun flowing && flowing.count() == 0;
     }
 
-    private static boolean dropsSpaces(final Run run) {
+    private static boolean dropsSpaces(final SingleRun run) {
         return switch (run) {
             case final FlowingRun flowing -> !flowing.keepsSpaces();
             case final WholeRun whole -> !whole.keepsSpaces();
@@ -212,16 +208,16 @@ final class Flow {
         lineCount++;
     }
 
-    private Lines render(final List<Run> closing, final String unit, final String units) {
+    private Lines render(final List<SingleRun> closing, final LongFunction<Lines> caption) {
 
-        final List<String> lines = new ArrayList<>(Math.max(1, lineCount));
+        final List<ArrangedLine> lines = new ArrayList<>(Math.max(1, lineCount));
 
         for (int i = 0; i < lineCount; i++) {
-            lines.add(text.substring(starts[i], ends[i]));
+            lines.add(new ArrangedLine(text.substring(starts[i], ends[i]), runs.spans(starts[i], ends[i])));
         }
 
         if (!isCut) {
-            return withCaption(lines, runs.hiddenFrom(remaining), unit, units);
+            return withCaption(lines, runs.hiddenFrom(remaining), caption);
         }
 
         // Text remains, so the maximum number of lines was reached, which is
@@ -232,7 +228,10 @@ final class Flow {
         final int cutEnd = cutEnd(lineStart, ends[last], width - ending.width());
         final int shownEnd = beforeClosing(cutEnd, closing.size());
 
-        lines.set(last, text.substring(lineStart, shownEnd) + ending.text());
+        lines.set(last, new ArrangedLine(
+                text.substring(lineStart, shownEnd) + ending.text(),
+                Span.join(runs.spans(lineStart, shownEnd), ending.spans(), shownEnd - lineStart)
+        ));
 
         // Nothing of the last line is shown if not even a character fits
         // before the ending, in which case the gap before it is not shown
@@ -241,7 +240,7 @@ final class Flow {
         final int countedFrom = shownEnd == lineStart && last > 0 ? ends[last - 1] : shownEnd;
         final long hidden = Math.max(0, runs.hiddenFrom(countedFrom) - ending.uncounted());
 
-        return withCaption(lines, hidden, unit, units);
+        return withCaption(lines, hidden, caption);
     }
 
     private boolean isEnd(final int position) {
@@ -285,7 +284,7 @@ final class Flow {
         return runStart > start ? runStart : runs.end(run);
     }
 
-    private int lastBreak(final int start, final int limit, final Class<? extends Run> kind) {
+    private int lastBreak(final int start, final int limit, final Class<? extends SingleRun> kind) {
 
         require(limit + ELLIPSIS.length() + 1L);
 
@@ -538,14 +537,17 @@ final class Flow {
      *         The count of the closing runs that is not counted, since they are
      *         shown in the ending.
      */
-    private record Ending(String text, int width, long uncounted) {
+    private record Ending(String text, int width, long uncounted, List<Span> spans) {
 
-        private static Ending of(final List<Run> closing) {
+        private static Ending of(final List<SingleRun> closing) {
 
             final StringBuilder text = new StringBuilder(ELLIPSIS);
+            final List<Span> spans = new ArrayList<>(0);
             long uncounted = 0;
 
-            for (final Run run : closing) {
+            for (final SingleRun run : closing) {
+
+                final int start = text.length();
 
                 if (run instanceof final FixedRun fixed) {
                     text.append(fixed.text());
@@ -555,9 +557,13 @@ final class Flow {
                     text.append(Escaper.escape(run.text()));
                     uncounted += run.count();
                 }
+
+                if (!run.roles().isEmpty()) {
+                    spans.add(new Span(start, text.length(), run.roles()));
+                }
             }
 
-            return new Ending(text.toString(), text.length(), uncounted);
+            return new Ending(text.toString(), text.length(), uncounted, spans);
         }
     }
 }

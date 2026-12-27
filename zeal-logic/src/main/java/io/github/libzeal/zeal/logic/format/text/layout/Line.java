@@ -1,5 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -21,13 +26,13 @@ import static java.util.Objects.requireNonNull;
  */
 public final class Line implements Block {
 
-    private final String text;
-    private Escaped prefix = Escaped.empty();
-    private Escaped suffix = Escaped.empty();
+    private final List<Run> text;
+    private List<Run> prefix = List.of();
+    private List<Run> suffix = List.of();
     private int minimumWidth = Block.MINIMUM_WIDTH;
 
-    private Line(final String text) {
-        this.text = requireNonNull(text);
+    private Line(final List<Run> text) {
+        this.text = text;
     }
 
     /**
@@ -44,7 +49,11 @@ public final class Line implements Block {
      *         The supplied text is {@code null}.
      */
     public static Line of(final String text) {
-        return new Line(text);
+        return of(Run.text(text));
+    }
+
+    public static Line of(final Run... text) {
+        return new Line(List.of(text));
     }
 
     /**
@@ -59,8 +68,12 @@ public final class Line implements Block {
      *         The supplied prefix is {@code null}.
      */
     public Line prefix(final String prefix) {
+        return prefix(Run.text(prefix));
+    }
 
-        this.prefix = Escaped.of(prefix);
+    public Line prefix(final Run... prefix) {
+
+        this.prefix = List.of(prefix);
 
         return this;
     }
@@ -77,8 +90,12 @@ public final class Line implements Block {
      *         The supplied suffix is {@code null}.
      */
     public Line suffix(final String suffix) {
+        return suffix(Run.text(suffix));
+    }
 
-        this.suffix = Escaped.of(suffix);
+    public Line suffix(final Run... suffix) {
+
+        this.suffix = List.of(suffix);
 
         return this;
     }
@@ -104,13 +121,195 @@ public final class Line implements Block {
         return this;
     }
 
+    public Block orElse(final Line shorter) {
+        return new Preferred(this, requireNonNull(shorter));
+    }
+
+    @Override
+    public Line mark(final Symbols symbols) {
+
+        final Marker marker = Marker.of(symbols);
+
+        if (!changes(marker, text) && !changes(marker, prefix) && !changes(marker, suffix)) {
+            return this;
+        }
+
+        final Line marked = new Line(List.copyOf(marker.marked(text)));
+
+        marked.prefix = List.copyOf(marker.marked(prefix));
+        marked.suffix = List.copyOf(marker.marked(suffix));
+        marked.minimumWidth = minimumWidth;
+
+        return marked;
+    }
+
+    private static boolean changes(final Marker marker, final List<Run> runs) {
+
+        for (int i = 0; i < runs.size(); i++) {
+            if (marker.changes(runs.get(i))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     @Override
     public Lines render(final int width) {
 
         final int available = Block.width(width);
-        final int leftForText = available - prefix.length() - suffix.length();
-        final int textWidth = Math.max(minimumWidth, leftForText);
+        final List<SingleRun> before = single(prefix);
+        final List<SingleRun> after = single(suffix);
+        final LineText line = new LineText(before.size() + text.size() + after.size());
+        int suffixLength = 0;
 
-        return Lines.of(Escaped.join(prefix, TextLayout.fit(text, textWidth), suffix));
+        for (int i = 0; i < before.size(); i++) {
+            line.add(before.get(i));
+        }
+
+        for (int i = 0; i < after.size(); i++) {
+            suffixLength += Escaper.escapedLength(after.get(i).text(), Integer.MAX_VALUE);
+        }
+
+        line.addShortened(single(text), Math.max(minimumWidth, available - line.length() - suffixLength));
+
+        for (int i = 0; i < after.size(); i++) {
+            line.add(after.get(i));
+        }
+
+        return Lines.of(line.build());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<SingleRun> single(final List<? extends Run> runs) {
+
+        for (int i = 0; i < runs.size(); i++) {
+            if (!(runs.get(i) instanceof SingleRun)) {
+                return Marker.NONE.marked(runs);
+            }
+        }
+
+        return (List<SingleRun>) runs;
+    }
+
+    private @Nullable Lines whole(final int available) {
+
+        long length = 0;
+
+        // Escaping never shortens text, so text that is too long is not escaped
+        for (final Run run : text) {
+            length += run.text().length();
+        }
+
+        if (length > available) {
+            return null;
+        }
+
+        final Lines whole = render(Block.MAXIMUM_WIDTH);
+
+        return whole.width() <= available ? whole : null;
+    }
+
+    private record Preferred(Line line, Line shorter) implements Block {
+
+        @Override
+        public Lines render(final int width) {
+
+            final Lines whole = line.whole(Block.width(width));
+
+            return whole == null ? shorter.render(width) : whole;
+        }
+
+        @Override
+        public Block mark(final Symbols symbols) {
+            return new Preferred(line.mark(symbols), shorter.mark(symbols));
+        }
+    }
+
+    private static final class LineText {
+
+        private final StringBuilder text = new StringBuilder(64);
+        private final int runs;
+        private List<Span> spans = List.of();
+
+        private LineText(final int runs) {
+            this.runs = runs;
+        }
+
+        int length() {
+            return text.length();
+        }
+
+        void add(final Run run) {
+            add(Escaper.escape(run.text()), run);
+        }
+
+        private void add(final String escaped, final Run run) {
+
+            final int start = text.length();
+
+            text.append(escaped);
+
+            if (!run.roles().isEmpty() && !escaped.isEmpty()) {
+
+                if (spans.isEmpty()) {
+                    spans = new ArrayList<>(runs);
+                }
+
+                spans.add(new Span(start, text.length(), run.roles()));
+            }
+        }
+
+        void addShortened(final List<SingleRun> runs, final int width) {
+
+            final int start = text.length();
+            final int available = Block.width(width);
+
+            // Only as much of the text is escaped as can be shown
+            for (final SingleRun run : runs) {
+                if (text.length() - start <= available) {
+                    add(Escaper.escapeStart(run.text(), available - (text.length() - start)), run);
+                }
+            }
+
+            if (text.length() - start <= available) {
+                return;
+            }
+
+            // The symbols that close the text are kept after the ellipsis
+            final LineText closing = new LineText(1);
+
+            closingSymbols(runs).forEach(closing::add);
+
+            final String line = text.substring(start);
+            final int kept = available - TextLayout.ELLIPSIS.length() - closing.length();
+            final int end = start + TextBreaks.cut(line, Math.max(0, kept)).stripTrailing().length();
+
+            text.setLength(end);
+            spans = new ArrayList<>(spans);
+            spans.removeIf(span -> span.start() >= end);
+            spans.replaceAll(span -> new Span(span.start(), Math.min(span.end(), end), span.roles()));
+            text.append(TextLayout.ELLIPSIS);
+
+            final int closingStart = text.length();
+
+            text.append(closing.text);
+            spans.addAll(Span.moved(closing.spans, closingStart));
+        }
+
+        private static List<SingleRun> closingSymbols(final List<SingleRun> runs) {
+
+            int first = runs.size();
+
+            while (first > 0 && runs.get(first - 1) instanceof FixedRun) {
+                first--;
+            }
+
+            return runs.subList(first, runs.size());
+        }
+
+        ArrangedLine build() {
+            return new ArrangedLine(text.toString(), spans);
+        }
     }
 }

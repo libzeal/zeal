@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
@@ -44,6 +46,8 @@ final class DescribedPhrase implements Block {
     private final String open;
     private final String close;
     private final int maximumLines;
+    private final Role[] roles;
+    private final Symbols symbols;
 
     /**
      * Creates a block that shows the supplied phrase between the supplied
@@ -65,10 +69,30 @@ final class DescribedPhrase implements Block {
      *         The supplied phrase or either marker is {@code null}.
      */
     DescribedPhrase(final Phrase phrase, final String open, final String close, final int maximumLines) {
+        this(phrase, open, close, maximumLines, new Role[0], Symbols.none());
+    }
+
+    DescribedPhrase(
+            final Phrase phrase,
+            final String open,
+            final String close,
+            final int maximumLines,
+            final Role[] roles,
+            final Symbols symbols
+    ) {
         this.phrase = requireNonNull(phrase);
         this.open = requireNonNull(open);
         this.close = requireNonNull(close);
         this.maximumLines = maximumLines;
+        this.roles = roles;
+        this.symbols = symbols;
+    }
+
+    // The values are shortened to fit, so the symbols are kept until the
+    // width is known, and then counted as part of the text
+    @Override
+    public Block mark(final Symbols symbols) {
+        return new DescribedPhrase(phrase, open, close, maximumLines, roles, symbols);
     }
 
     @Override
@@ -84,7 +108,7 @@ final class DescribedPhrase implements Block {
         final Lines withoutValues = fitted(0, width);
 
         return withoutValues == null ?
-                Paragraph.of(open + phrase.text() + close).maximumLines(maximumLines).render(width) :
+                Paragraph.of(open + phrase.text() + close).maximumLines(maximumLines).as(roles).mark(symbols).render(width) :
                 shortened(withoutValues, width);
     }
 
@@ -147,6 +171,8 @@ final class DescribedPhrase implements Block {
 
         final Lines lines = paragraph(valueLength)
                 .maximumLines(enoughLines)
+                .as(roles)
+                .mark(symbols)
                 .render(width);
 
         return lines.height() > maximumLines ? null : lines;

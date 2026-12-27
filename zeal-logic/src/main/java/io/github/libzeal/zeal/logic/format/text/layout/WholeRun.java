@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import java.util.Set;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -16,9 +17,19 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-record WholeRun(String text, boolean keepsSpaces, long count) implements Run {
+record WholeRun(String text, boolean keepsSpaces, long count, Set<Role> roles) implements SingleRun {
 
     WholeRun {
         requireNonNull(text);
+    }
+
+    @Override
+    public Run as(final Role... roles) {
+        return withRoles(Roles.of(roles));
+    }
+
+    @Override
+    public WholeRun withRoles(final Set<Role> roles) {
+        return new WholeRun(text, keepsSpaces, count, roles);
     }
 }

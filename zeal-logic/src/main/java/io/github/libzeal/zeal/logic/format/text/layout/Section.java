@@ -136,6 +136,18 @@ public final class Section implements Block {
     }
 
     @Override
+    public Section mark(final Symbols symbols) {
+
+        final Section marked = new Section(content.mark(symbols));
+
+        marked.heading = heading == null ? null : heading.mark(symbols);
+        marked.spaceAbove = spaceAbove;
+        marked.spaceBelow = spaceBelow;
+
+        return marked;
+    }
+
+    @Override
     public Lines render(final int width) {
 
         final Lines top = heading == null ? Lines.empty() : heading.render(width);

@@ -1,5 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import org.jspecify.annotations.Nullable;
+import java.util.Arrays;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -38,13 +42,18 @@ public class DefaultTreeStyle implements TreeStyle {
 
     private static final String ROOT_CAUSE = "Root cause";
     private static final String DECIDED_BY = "Decided by";
-    private static final String MARK_ARROW = "  <-- ";
-    private static final String SKIPPED_SUFFIX = " (skipped)";
+    private static final String MARK_ARROW = "<-- ";
 
-    private static final String PASSED = bracketed("T");
-    private static final String FAILED = bracketed("F");
-    private static final String SKIPPED = bracketed("-");
-    private static final String UNDER_NAME = " ".repeat(PASSED.length());
+    private static final Run PASSED = Run.text("[T]");
+    private static final Run FAILED = Run.text("[F]");
+    private static final Tags RELATED = Tags.of();
+    private static final Tags DECISIVE = Tags.of(Role.DECISIVE);
+    private static final Tags UNRELATED = Tags.of(Role.UNRELATED);
+    private static final Run SKIPPED = Run.text("[-]").as(Role.UNRELATED);
+    private static final Run SPACE = Run.text(" ");
+    private static final Run GAP = Run.text("  ");
+    private static final Run SKIPPED_SUFFIX = Run.text("(skipped)").as(Role.UNRELATED);
+    private static final String UNDER_NAME = " ".repeat(PASSED.text().length() + 1);
 
     private final String indent;
     private final int maximumIndentDepth;
@@ -57,10 +66,6 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     public DefaultTreeStyle() {
         this(4, 10, 10);
-    }
-
-    private static String bracketed(final String symbol) {
-        return "[" + symbol + "] ";
     }
 
     /**
@@ -127,7 +132,12 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block evaluation(final Description name, final Evaluation evaluation) {
-        return completed(name, evaluation, "");
+        return completed(name, evaluation, RELATED, null);
+    }
+
+    @Override
+    public Block unrelatedEvaluation(final Description name, final Evaluation evaluation) {
+        return completed(name, evaluation, UNRELATED, null);
     }
 
     /**
@@ -137,7 +147,7 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block decidingEvaluation(final Description name, final Evaluation evaluation) {
-        return completed(name, evaluation, MARK_ARROW + DECIDED_BY);
+        return completed(name, evaluation, DECISIVE, Run.text(MARK_ARROW + DECIDED_BY).as(Role.PASSED, Role.DECISIVE));
     }
 
     /**
@@ -152,7 +162,7 @@ public class DefaultTreeStyle implements TreeStyle {
 
         final String mark = total == 1 ? ROOT_CAUSE : ROOT_CAUSE + " " + number;
 
-        return completed(name, evaluation, MARK_ARROW + mark);
+        return completed(name, evaluation, DECISIVE, Run.text(MARK_ARROW + mark).as(Role.FAILED, Role.DECISIVE));
     }
 
     /**
@@ -162,9 +172,9 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-        return Line.of(name.text())
-                .prefix(SKIPPED)
-                .suffix(SKIPPED_SUFFIX)
+        return Line.of(Run.text(name.text()).as(Role.UNRELATED))
+                .prefix(SKIPPED, SPACE)
+                .suffix(SPACE, SKIPPED_SUFFIX)
                 .minimumWidth(minimumNameWidth);
     }
 
@@ -238,19 +248,54 @@ public class DefaultTreeStyle implements TreeStyle {
         return indent.repeat(maximumIndentDepth) + "+" + (depth - maximumIndentDepth) + " ";
     }
 
-    private Block completed(final Description name, final Evaluation evaluation, final String mark) {
+    private Block completed(
+            final Description name,
+            final Evaluation evaluation,
+            final Tags tags,
+            final @Nullable Run mark
+    ) {
 
-        final String duration = evaluation.duration()
-                .map(elapsed -> " (" + DurationFormatter.format(elapsed) + ")")
-                .orElse("");
-
-        return Line.of(name.text())
-                .prefix(evaluation.isTrue() ? PASSED : FAILED)
-                .suffix(duration + mark)
+        final Line line = Line.of(tags.name(name.text()))
+                .prefix(evaluation.isTrue() ? tags.passed : tags.failed, SPACE)
                 .minimumWidth(minimumNameWidth);
+        final List<Run> suffix = new ArrayList<>(4);
+
+        evaluation.duration().ifPresent(elapsed -> {
+            suffix.add(SPACE);
+            suffix.add(tags.name("(" + DurationFormatter.format(elapsed) + ")"));
+        });
+
+        if (mark != null) {
+            suffix.add(GAP);
+            suffix.add(mark);
+        }
+
+        return line.suffix(suffix.toArray(Run[]::new));
+    }
+
+    private record Tags(Run passed, Run failed, Role... roles) {
+
+        private static Tags of(final Role... roles) {
+            return new Tags(with(PASSED, Role.PASSED, roles), with(FAILED, Role.FAILED, roles), roles);
+        }
+
+        private static Run with(final Run tag, final Role result, final Role... roles) {
+
+            final Role[] all = Arrays.copyOf(roles, roles.length + 1);
+
+            all[roles.length] = result;
+
+            return tag.as(all);
+        }
+
+        private Run name(final String text) {
+            return roles.length == 0 ? Run.text(text) : Run.text(text).as(roles);
+        }
     }
 
     private static Block underName(final String text) {
-        return width -> Lines.of(UNDER_NAME + text);
+        return Line.of(Run.text(text).as(Role.CAPTION))
+                .prefix(UNDER_NAME)
+                .minimumWidth(Block.MAXIMUM_WIDTH);
     }
 }

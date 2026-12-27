@@ -17,7 +17,18 @@ class BlocksTest {
     @Test
     void givenBlocks_whenRender_thenStackedInOrderWithFullWidth() {
 
-        final Block width = available -> Lines.of(String.valueOf(available));
+        final Block width = new Block() {
+
+            @Override
+            public Lines render(final int available) {
+                return Lines.of(String.valueOf(available));
+            }
+
+            @Override
+            public Block mark(final Symbols symbols) {
+                return this;
+            }
+        };
 
         assertEquals(
                 Lines.of("a", "40", "b", "c"),
@@ -59,7 +70,7 @@ class BlocksTest {
                 .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow().text())))
                 .row("Cause trace", Paragraph.of(trace.toString()));
 
-        final String rebuilt = Section.of(width -> rootCause.render(width - 2).indent(2))
+        final String rebuilt = Section.of(Blocks.indented(2, rootCause))
                 .heading("Root Cause:")
                 .spaceAbove(1)
                 .spaceBelow(1)

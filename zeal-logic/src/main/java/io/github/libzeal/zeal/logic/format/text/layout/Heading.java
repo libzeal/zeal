@@ -45,7 +45,7 @@ public final class Heading implements Block {
      *         The supplied title is {@code null}.
      */
     public static Heading of(final String title) {
-        return new Heading(Line.of(title));
+        return new Heading(Line.of(Run.text(title).as(Role.HEADING)));
     }
 
     /**
@@ -92,6 +92,17 @@ public final class Heading implements Block {
         return render(ruleAbove, rendered.width(), width)
                 .above(rendered)
                 .above(render(ruleBelow, rendered.width(), width));
+    }
+
+    @Override
+    public Heading mark(final Symbols symbols) {
+
+        final Heading marked = new Heading(title.mark(symbols));
+
+        marked.ruleAbove = ruleAbove;
+        marked.ruleBelow = ruleBelow;
+
+        return marked;
     }
 
     private static Lines render(

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import java.util.Set;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -19,10 +20,29 @@ import static java.util.Objects.requireNonNull;
 record FlowingRun(
         String text,
         boolean keepsSpaces,
-        long count
-) implements Run {
+        long count,
+        boolean isShortened,
+        Set<Role> roles
+) implements SingleRun {
 
     FlowingRun {
         requireNonNull(text);
+    }
+
+    @Override
+    public Run as(final Role... roles) {
+        return withRoles(Roles.of(roles));
+    }
+
+    @Override
+    public FlowingRun withRoles(final Set<Role> roles) {
+        return new FlowingRun(text, keepsSpaces, count, isShortened, roles);
+    }
+
+    FlowingRun shortenedTo(final int width) {
+
+        final String fitted = TextLayout.fitUnescaped(text, width);
+
+        return new FlowingRun(fitted, keepsSpaces, fitted.length(), false, roles);
     }
 }

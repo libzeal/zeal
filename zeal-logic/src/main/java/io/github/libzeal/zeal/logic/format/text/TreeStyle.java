@@ -48,6 +48,10 @@ public interface TreeStyle {
      */
     Block evaluation(Description name, Evaluation evaluation);
 
+    default Block unrelatedEvaluation(final Description name, final Evaluation evaluation) {
+        return evaluation(name, evaluation);
+    }
+
     /**
      * Creates the content of an evaluation that decided the result of a passing
      * evaluation (the root cause of a passing result).

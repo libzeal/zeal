@@ -33,6 +33,8 @@ import static java.util.Objects.requireNonNull;
  */
 public final class Table implements Block {
 
+    private static final ArrangedLine EMPTY = new ArrangedLine("");
+
     private final Divider divider;
     private final List<Row> rows = new ArrayList<>();
 
@@ -215,11 +217,10 @@ public final class Table implements Block {
         }
 
         final Divider divider = dividerOf(row);
-        final IntFunction<String> dividers = i -> i == 0 ? divider.firstLine() : divider.remainingLines();
-        final StringBuilder[] lines = new StringBuilder[height];
+        final LineBuilder[] lines = new LineBuilder[height];
 
         for (int i = 0; i < height; i++) {
-            lines[i] = new StringBuilder(Math.max(0, width));
+            lines[i] = new LineBuilder(Math.max(0, width));
         }
 
         // Each part starts in the same column on every line, just after the
@@ -229,51 +230,87 @@ public final class Table implements Block {
 
         for (int column = 0; column < leading.size(); column++) {
 
-            final List<String> cell = leading.get(column).asList();
+            final List<ArrangedLine> cell = leading.get(column).arranged();
 
-            start = append(lines, start, i -> i < cell.size() ? cell.get(i) : "", columnWidths[column], height);
-            start = append(lines, start, dividers, dividerWidths[column], height);
+            start = append(lines, start, i -> i < cell.size() ? cell.get(i) : EMPTY, columnWidths[column]);
+            start = append(lines, start, divider::line, dividerWidths[column]);
         }
-
-        final List<String> lastLines = last.asList();
 
         // Lines without anything to their right are not padded
-        for (int i = 0; i < lastLines.size(); i++) {
-            pad(lines[i], start).append(lastLines.get(i));
+        for (int i = 0; i < last.height(); i++) {
+            lines[i].pad(start).append(last.arranged().get(i));
         }
 
-        // The cells, dividers, and padding are escaped, so their lines joined
-        // side by side are escaped as well
         final EscapedLinedBuilder rendered = Lines.builder(height);
 
-        for (final StringBuilder line : lines) {
-            rendered.add(Escaped.trusted(line.toString()));
+        for (final LineBuilder line : lines) {
+            rendered.add(line.build());
         }
 
         return rendered.build();
     }
 
     private static int append(
-            final StringBuilder[] lines,
+            final LineBuilder[] lines,
             final int start,
-            final IntFunction<String> part,
-            final int width,
-            final int height
+            final IntFunction<ArrangedLine> part,
+            final int width
     ) {
 
         int end = 0;
 
-        for (int i = 0; i < height; i++) {
-            pad(pad(lines[i], start).append(part.apply(i)), start + width);
-            end = Math.max(end, lines[i].length());
+        for (int i = 0; i < lines.length; i++) {
+            lines[i].pad(start).append(part.apply(i)).pad(start + width);
+            end = Math.max(end, lines[i].text.length());
         }
 
         return end;
     }
 
-    private static StringBuilder pad(final StringBuilder line, final int width) {
+    @Override
+    public Table mark(final Symbols symbols) {
 
-        return line.length() < width ? line.repeat(' ', width - line.length()) : line;
+        final Table marked = new Table(divider);
+        boolean isChanged = false;
+
+        for (final Row row : rows) {
+
+            final Row markedRow = row.mark(symbols);
+
+            isChanged |= markedRow != row;
+            marked.rows.add(markedRow);
+        }
+
+        return isChanged ? marked : this;
+    }
+
+    private static final class LineBuilder {
+
+        private final StringBuilder text;
+        private List<Span> spans = List.of();
+
+        private LineBuilder(final int capacity) {
+            this.text = new StringBuilder(capacity);
+        }
+
+        private LineBuilder pad(final int width) {
+
+            text.repeat(' ', Math.max(0, width - text.length()));
+
+            return this;
+        }
+
+        private LineBuilder append(final ArrangedLine part) {
+
+            spans = Span.join(spans, part.spans(), text.length());
+            text.append(part.text());
+
+            return this;
+        }
+
+        private ArrangedLine build() {
+            return new ArrangedLine(text.toString(), spans);
+        }
     }
 
     /**
@@ -369,6 +406,17 @@ public final class Table implements Block {
          */
         public Row dividedBy(final Divider divider) {
             return new Row(cells, requireNonNull(divider));
+        }
+
+        private Row mark(final Symbols symbols) {
+
+            final List<Block> marked = new ArrayList<>(cells.size());
+
+            for (final Block cell : cells) {
+                marked.add(cell.mark(symbols));
+            }
+
+            return marked.equals(cells) ? this : new Row(marked, divider);
         }
 
         private List<Lines> renderLeading(final int width) {

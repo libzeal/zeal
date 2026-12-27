@@ -355,7 +355,7 @@ class GitBracketDiffFormatterTest {
 
         final Diff.Pair pair = Diff.between("x".repeat(15_000), "y".repeat(15_000));
         final List<DiffPart> parts = FORMATTER.format(pair.expected(), pair.actual(), 100, 200);
-        final String expected = parts.getFirst().content().render(100).toString().replace("\n", "");
+        final String expected = parts.getFirst().content().mark(Theme.plain().symbols()).render(100).toString().replace("\n", "");
 
         assertTrue(expected.startsWith("\"[-xxx"), expected);
         assertTrue(expected.endsWith("x...-]\""), expected);

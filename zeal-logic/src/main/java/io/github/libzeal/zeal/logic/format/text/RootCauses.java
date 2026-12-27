@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
@@ -128,20 +130,27 @@ public final class RootCauses implements Block {
 
     @Override
     public Lines render(final int width) {
+        return section().render(width);
+    }
+
+    @Override
+    public Block mark(final Symbols symbols) {
+        return section().mark(symbols);
+    }
+
+    private Section section() {
 
         // A single root cause is indented rather than numbered
         final Section section = total == 1 ?
-                Section.of(single()).heading("Root Cause:") :
-                Section.of(numbered()).heading("Root Causes (" + total + "):");
+                Section.of(single()).heading("Root Cause") :
+                Section.of(numbered()).heading("Root Causes (" + total + ")");
 
-        return section.spaceAbove(1).render(width);
+        return section.spaceAbove(1);
     }
 
     private Block single() {
 
-        final Block rootCause = listed.getFirst().block(configuration);
-
-        return width -> rootCause.render(width - SINGLE_INDENT).indent(SINGLE_INDENT);
+        return Blocks.indented(SINGLE_INDENT, listed.getFirst().block(configuration));
     }
 
     private Block numbered() {
@@ -156,7 +165,9 @@ public final class RootCauses implements Block {
 
         return Blocks.stacked()
                 .add(table)
-                .addIf(hidden > 0, () -> Line.of(Truncation.caption(hidden, "more root cause", "more root causes")));
+                .addIf(hidden > 0, () -> Line.of(
+                        Run.text(Truncation.caption(hidden, "more root cause", "more root causes")).as(Role.CAPTION)
+                ));
     }
 
     /**
@@ -171,7 +182,7 @@ public final class RootCauses implements Block {
     static final class RootCause {
 
         private static final String DIVIDER_TEXT = " : ";
-        private static final Divider DIVIDER = Divider.onlyFirstLine(DIVIDER_TEXT);
+        private static final Divider DIVIDER = Divider.onlyFirstLine(DIVIDER_TEXT).as(Role.LABEL);
         private static final String TRACE_LABEL = "Cause trace";
 
         /**
@@ -280,15 +291,14 @@ public final class RootCauses implements Block {
         Block block(
                 final RootCausesConfiguration configuration
         ) {
-            return width -> {
 
-                final int valueWidth = Math.max(
-                        NARROWEST_VALUE,
-                        Math.min(configuration.maximumValueWidth(), width - LABEL_WIDTH)
-                );
+            final int valueWidth = Math.clamp(configuration.maximumValueWidth(), NARROWEST_VALUE, Block.MAXIMUM_WIDTH);
 
-                return table(configuration, valueWidth).render(LABEL_WIDTH + valueWidth);
-            };
+            return Blocks.bounded(
+                    LABEL_WIDTH + NARROWEST_VALUE,
+                    LABEL_WIDTH + valueWidth,
+                    table(configuration, valueWidth)
+            );
         }
 
         private Table table(
@@ -298,7 +308,7 @@ public final class RootCauses implements Block {
 
             final int maximumLines = configuration.maximumValueLines();
             final Table table = Table.dividedBy(DIVIDER)
-                    .row("Expression", DescribedValue.of(expression).maximumLines(maximumLines));
+                    .row(row("Expression", DescribedValue.of(expression).as(Role.DECISIVE).maximumLines(maximumLines)));
 
             // A diff is only formatted as such if both of its sides are shown
             // and there is something to point out
@@ -310,42 +320,54 @@ public final class RootCauses implements Block {
                 addDiff(table, configuration.diffFormatter().format(expectedDiff, actualDiff, valueWidth, maximumLines));
             }
             else {
-                table.row("Expected", DescribedValue.of(expected).maximumLines(maximumLines));
-                table.row("Actual", DescribedValue.of(actual).maximumLines(maximumLines));
+                table.row(row("Expected", DescribedValue.of(expected).maximumLines(maximumLines)));
+                table.row(row("Actual", DescribedValue.of(actual).maximumLines(maximumLines)));
             }
 
             if (hint != null) {
-                table.row("Hint", DescribedValue.of(hint).maximumLines(maximumLines));
+                table.row(row("Hint", DescribedValue.of(hint).maximumLines(maximumLines)));
             }
 
             // The trace is never cut short, since its names are already fitted
             // and its middle is left out if it is long
-            return table.row(TRACE_LABEL, trace(configuration, valueWidth));
+            return table.row(row(TRACE_LABEL, trace(configuration)));
         }
 
-        private Paragraph trace(final RootCausesConfiguration configuration, final int nameWidth) {
+        private Paragraph trace(final RootCausesConfiguration configuration) {
 
             // Only abnormally long names are cut
-            final Function<Description, Run> toRun = name -> Run.truncated(name.text(), nameWidth);
+            final Function<Description, Run> toRun = name -> Run.shortened(name.text());
+            final Run rootCause = Run.shortened(trace.getLast().text()).as(Role.DECISIVE);
 
-            if (trace.size() <= configuration.maximumTraceNames()) {
-                return Paragraph.builder().addAll(trace, toRun, TRACE_SEPARATOR).build();
-            }
+            final Paragraph.Builder names = Paragraph.builder();
+            int start = 0;
 
             // The start of a long trace (where the evaluation began) and its
             // end (the root cause) are kept, and the names between them are
             // counted
-            final int perEnd = configuration.traceNamesPerEnd();
-            final int endStart = trace.size() - perEnd;
-            final int hidden = endStart - perEnd;
+            if (trace.size() > configuration.maximumTraceNames()) {
 
-            return Paragraph.builder()
-                    .addAll(trace.subList(0, perEnd), toRun, TRACE_SEPARATOR)
-                    .add(TRACE_SEPARATOR)
-                    .add(Run.text(Truncation.ELLIPSIS + " " + Truncation.caption(hidden)))
-                    .add(TRACE_SEPARATOR)
-                    .addAll(trace.subList(endStart, trace.size()), toRun, TRACE_SEPARATOR)
-                    .build();
+                final int perEnd = configuration.traceNamesPerEnd();
+
+                start = trace.size() - perEnd;
+
+                names.addAll(trace.subList(0, perEnd), toRun, TRACE_SEPARATOR)
+                        .add(TRACE_SEPARATOR)
+                        .add(Run.text(Truncation.ELLIPSIS + " " + Truncation.caption(start - perEnd)).as(Role.CAPTION))
+                        .add(TRACE_SEPARATOR);
+            }
+
+            final List<Description> parents = trace.subList(start, trace.size() - 1);
+
+            if (!parents.isEmpty()) {
+                names.addAll(parents, toRun, TRACE_SEPARATOR).add(TRACE_SEPARATOR);
+            }
+
+            return names.add(rootCause).build();
+        }
+
+        private static Table.Row row(final String label, final Block value) {
+            return Table.Row.of(Line.of(Run.text(label).as(Role.LABEL)), value);
         }
 
         private static void addDiff(final Table table, final List<DiffPart> parts) {
@@ -363,7 +385,7 @@ public final class RootCauses implements Block {
 
                 // Only the first part of each type is labeled
                 table.row(labeled.add(label) ?
-                        Table.Row.of(label, part.content()) :
+                        row(label, part.content()) :
                         Table.Row.unlabeled(part.content()));
             }
         }

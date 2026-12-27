@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
@@ -202,7 +203,7 @@ class TreeTest {
     @Test
     void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
 
-        final Completed entry = new Completed(12, Names.of("a"), FAILED);
+        final Completed entry = new Completed(12, Names.of("a"), FAILED, true);
 
         assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", lineOf(entry));
     }
@@ -405,7 +406,7 @@ class TreeTest {
 
             @Override
             public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-                return width -> Lines.of(name.text(), "(skipped)");
+                return Blocks.fixed(Lines.of(name.text(), "(skipped)"));
             }
         };
 
@@ -518,7 +519,7 @@ class TreeTest {
 
             @Override
             public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-                return width -> Lines.empty();
+                return Blocks.fixed(Lines.empty());
             }
         };
 

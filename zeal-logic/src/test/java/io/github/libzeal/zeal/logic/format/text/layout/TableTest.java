@@ -30,7 +30,7 @@ class TableTest {
     void givenEveryLineDivider_whenRender_thenDividerOnEveryLine() {
         assertEquals(
                 Lines.of("a | 1", "  | 2"),
-                Table.dividedBy(Divider.everyLine(" | ")).row("a", width -> Lines.of("1", "2")).render(30)
+                Table.dividedBy(Divider.everyLine(" | ")).row("a", Blocks.fixed(Lines.of("1", "2"))).render(30)
         );
     }
 
@@ -65,7 +65,7 @@ class TableTest {
                 Lines.of("a : 1", "  : 2"),
                 Table.dividedBy(COLON)
                         .row("a", Line.of("1"))
-                        .row(Table.Row.of(width -> Lines.empty(), Line.of("2")))
+                        .row(Table.Row.of(Blocks.fixed(Lines.empty()), Line.of("2")))
                         .render(30)
         );
     }

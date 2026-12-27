@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
@@ -79,15 +81,24 @@ public final class Tree implements Block {
 
     @Override
     public Lines render(final int width) {
+        return lines().render(width);
+    }
 
-        final List<Lines> lines = new ArrayList<>(entries.size());
+    @Override
+    public Block mark(final Symbols symbols) {
+        return lines().mark(symbols);
+    }
+
+    private Block lines() {
+
+        final Blocks.Stacked lines = Blocks.stacked();
         final List<Lines> indents = new ArrayList<>();
 
         for (final Entry entry : entries) {
-            lines.add(render(entry, style, width, indents));
+            lines.add(Blocks.beside(indent(style, entry.depth(), indents), entry.content(style)));
         }
 
-        return Lines.stack(lines);
+        return lines;
     }
 
     /**
@@ -105,7 +116,7 @@ public final class Tree implements Block {
      */
     static Lines render(final Entry entry, final TreeStyle style, final int width) {
 
-        return render(entry, style, width, new ArrayList<>());
+        return Blocks.beside(indent(style, entry.depth(), new ArrayList<>()), entry.content(style)).render(width);
     }
 
     /**
@@ -139,19 +150,6 @@ public final class Tree implements Block {
         }
 
         return indent;
-    }
-
-    private static Lines render(
-            final Entry entry,
-            final TreeStyle style,
-            final int width,
-            final List<Lines> indents
-    ) {
-
-        final Lines indent = indent(style, entry.depth(), indents);
-        final Lines content = entry.content(style).render(width - indent.width());
-
-        return indent.beside(content);
     }
 
     /**
@@ -194,7 +192,7 @@ public final class Tree implements Block {
      *         The evaluation.
      */
     record Completed(
-            int depth, Description name, Evaluation evaluation
+            int depth, Description name, Evaluation evaluation, boolean isRelated
     ) implements Entry {
 
         /**
@@ -217,7 +215,7 @@ public final class Tree implements Block {
 
         @Override
         public Block content(final TreeStyle style) {
-            return style.evaluation(name, evaluation);
+            return isRelated ? style.evaluation(name, evaluation) : style.unrelatedEvaluation(name, evaluation);
         }
     }
 

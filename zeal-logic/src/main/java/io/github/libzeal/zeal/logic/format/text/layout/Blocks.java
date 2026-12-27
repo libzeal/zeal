@@ -44,6 +44,106 @@ public final class Blocks {
         return new Stacked();
     }
 
+    public static Block fixed(final Lines lines) {
+        return new Fixed(lines);
+    }
+
+    public static Block indented(final int spaces, final Block content) {
+        return new Indented(spaces, content);
+    }
+
+    public static Block beside(final Lines left, final Block content) {
+        return new Beside(left, content);
+    }
+
+    public static Block bounded(final int minimumWidth, final int maximumWidth, final Block content) {
+        return new Bounded(minimumWidth, maximumWidth, content);
+    }
+
+    private record Fixed(Lines lines) implements Block {
+
+        private Fixed {
+            requireNonNull(lines);
+        }
+
+        @Override
+        public Lines render(final int width) {
+            return lines;
+        }
+
+        @Override
+        public Block mark(final Symbols symbols) {
+            return this;
+        }
+    }
+
+    private record Indented(int spaces, Block content) implements Block {
+
+        private Indented {
+            requireNonNull(content);
+        }
+
+        @Override
+        public Lines render(final int width) {
+            return content.render(width - spaces).indent(spaces);
+        }
+
+        @Override
+        public Block mark(final Symbols symbols) {
+
+            final Block marked = content.mark(symbols);
+
+            return marked == content ? this : new Indented(spaces, marked);
+        }
+    }
+
+    private record Beside(Lines left, Block content) implements Block {
+
+        private Beside {
+            requireNonNull(left);
+            requireNonNull(content);
+        }
+
+        @Override
+        public Lines render(final int width) {
+            return left.beside(content.render(width - left.width()));
+        }
+
+        @Override
+        public Block mark(final Symbols symbols) {
+
+            final Block marked = content.mark(symbols);
+
+            return marked == content ? this : new Beside(left, marked);
+        }
+    }
+
+    private record Bounded(int minimumWidth, int maximumWidth, Block content) implements Block {
+
+        private Bounded {
+
+            requireNonNull(content);
+
+            if (minimumWidth > maximumWidth) {
+                throw new IllegalArgumentException("The minimum width must not be greater than the maximum width ("
+                        + maximumWidth + "), but was " + minimumWidth);
+            }
+        }
+
+        @Override
+        public Lines render(final int width) {
+            return content.render(Math.clamp(width, minimumWidth, maximumWidth));
+        }
+
+        @Override
+        public Block mark(final Symbols symbols) {
+
+            final Block marked = content.mark(symbols);
+
+            return marked == content ? this : new Bounded(minimumWidth, maximumWidth, marked);
+        }
+    }
+
     /**
      * Blocks that are stacked on top of one another, with the first at the top.
      * Each block is rendered with the full width of the stack.
@@ -108,6 +208,33 @@ public final class Blocks {
         public Stacked addAll(final Collection<? extends Block> blocks) {
 
             blocks.forEach(this::add);
+
+            return this;
+        }
+
+        @Override
+        public Block mark(final Symbols symbols) {
+
+            // Most blocks have no symbols, so the blocks are only copied from
+            // the first that does
+            for (int i = 0; i < blocks.size(); i++) {
+
+                final Block block = blocks.get(i).mark(symbols);
+
+                if (block != blocks.get(i)) {
+
+                    final Stacked marked = new Stacked();
+
+                    marked.blocks.addAll(blocks.subList(0, i));
+                    marked.add(block);
+
+                    for (int next = i + 1; next < blocks.size(); next++) {
+                        marked.add(blocks.get(next).mark(symbols));
+                    }
+
+                    return marked;
+                }
+            }
 
             return this;
         }

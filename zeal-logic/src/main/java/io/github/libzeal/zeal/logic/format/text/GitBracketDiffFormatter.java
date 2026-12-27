@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.format.text.DiffContext.Markers;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
@@ -35,8 +35,6 @@ import static java.util.Objects.requireNonNull;
 public final class GitBracketDiffFormatter implements DiffFormatter {
 
     private static final String QUOTE = "\"";
-    private static final Markers REMOVED = new Markers("[-", "-]");
-    private static final Markers ADDED = new Markers("{+", "+}");
 
     private final int context;
 
@@ -96,8 +94,6 @@ public final class GitBracketDiffFormatter implements DiffFormatter {
                 expected,
                 actual,
                 context,
-                REMOVED,
-                ADDED,
                 QUOTE,
                 (int) Math.min(Integer.MAX_VALUE / 2, reach)
         );
@@ -127,7 +123,7 @@ public final class GitBracketDiffFormatter implements DiffFormatter {
     ) {
         final Paragraph paragraph = Paragraph.of(runs).maximumLines(Math.max(1, maximumLines));
 
-        return width -> paragraph.render(Math.min(width, maximumWidth));
+        return Blocks.bounded(Block.MINIMUM_WIDTH, Block.width(maximumWidth), paragraph);
     }
 
     private static String summary(final Diff.Changes changes) {

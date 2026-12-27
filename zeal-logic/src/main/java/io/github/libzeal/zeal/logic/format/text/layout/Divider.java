@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import java.util.Set;
+import java.util.List;
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses
@@ -25,7 +27,7 @@ package io.github.libzeal.zeal.logic.format.text.layout;
  *
  * @author Justin Albano
  */
-public record Divider(String firstLine, String remainingLines) {
+public record Divider(String firstLine, String remainingLines, Set<Role> roles) {
 
     /**
      * Creates a new divider.
@@ -40,12 +42,18 @@ public record Divider(String firstLine, String remainingLines) {
      */
     public Divider {
 
+        roles = Roles.copyOf(roles);
+
         final String first = Escaper.escape(firstLine);
         final String remaining = Escaper.escape(remainingLines);
         final int width = Math.max(first.length(), remaining.length());
 
         firstLine = first + " ".repeat(width - first.length());
         remainingLines = remaining + " ".repeat(width - remaining.length());
+    }
+
+    public Divider(final String firstLine, final String remainingLines) {
+        this(firstLine, remainingLines, Roles.of());
     }
 
     /**
@@ -78,6 +86,19 @@ public record Divider(String firstLine, String remainingLines) {
      */
     public static Divider everyLine(final String text) {
         return new Divider(text, text);
+    }
+
+    public Divider as(final Role... roles) {
+        return new Divider(firstLine, remainingLines, Roles.of(roles));
+    }
+
+    ArrangedLine line(final int line) {
+
+        final String text = line == 0 ? firstLine : remainingLines;
+
+        return roles.isEmpty() || text.isBlank() ?
+                new ArrangedLine(text) :
+                new ArrangedLine(text, List.of(new Span(0, text.length(), roles)));
     }
 
     int width() {

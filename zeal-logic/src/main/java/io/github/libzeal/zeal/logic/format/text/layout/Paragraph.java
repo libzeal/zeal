@@ -1,5 +1,8 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import java.util.function.Consumer;
+import java.util.Set;
+import io.github.libzeal.zeal.logic.util.Truncation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -35,6 +38,8 @@ public final class Paragraph implements Block {
     private final String units;
     private final int runsExpected;
     private int maximumLines = Integer.MAX_VALUE;
+    private Set<Role> roles = Roles.of();
+    private Marker marker = Marker.NONE;
 
     private Paragraph(final Part[] parts, final List<Run> closing, final String unit, final String units) {
 
@@ -163,13 +168,82 @@ public final class Paragraph implements Block {
 
     @Override
     public Lines render(final int width) {
-        return Flow.lines(this::collect, closing, Block.width(width), maximumLines, unit, units);
+
+        final int available = Block.width(width);
+        final List<SingleRun> endings = endings();
+
+        return Flow.lines(reach -> collect(reach, available, endings), endings, available, maximumLines, this::caption);
     }
 
-    private RunText collect(final long reach) {
+    private Lines caption(final long hidden) {
+        return Line.of(Run.text(Truncation.caption(hidden, unit, units)).as(Role.CAPTION))
+                .mark(marker.symbols())
+                .render(Block.MAXIMUM_WIDTH);
+    }
+
+    public Paragraph as(final Role... roles) {
+
+        this.roles = Roles.of(roles);
+
+        return this;
+    }
+
+    @Override
+    public Paragraph mark(final Symbols symbols) {
+
+        final Marker added = Marker.of(symbols);
+
+        if (!added.hasSymbols(roles) && !changes(added)) {
+            return this;
+        }
+
+        final Paragraph marked = new Paragraph(parts, closing, unit, units);
+
+        marked.maximumLines = maximumLines;
+        marked.roles = roles;
+        marked.marker = added;
+
+        return marked;
+    }
+
+    private boolean changes(final Marker added) {
+
+        if (added.hasSymbols(Roles.of(Role.CAPTION))) {
+            return true;
+        }
+
+        for (final Part part : parts) {
+            if (part.changes(added)) {
+                return true;
+            }
+        }
+
+        for (int i = 0; i < closing.size(); i++) {
+            if (added.changes(closing.get(i))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private List<SingleRun> endings() {
+
+        final List<SingleRun> endings = marker.within(roles).marked(closing);
+
+        marker.close(roles, endings::add);
+
+        return endings;
+    }
+
+    private RunText collect(final long reach, final int width, final List<SingleRun> endings) {
 
         // The runs past the reach are counted, but not made
         final RunText.Builder text = RunText.builder(reach, runsExpected);
+        final Marker within = marker.within(roles);
+        final Consumer<SingleRun> add = run -> text.add(shortened(run, width));
+
+        marker.open(roles, add);
 
         for (final Part part : parts) {
 
@@ -177,7 +251,7 @@ public final class Paragraph implements Block {
             int index = 0;
 
             while (index < size && !text.isFull()) {
-                text.add(part.run(index++));
+                within.mark(part.run(index++), add);
             }
 
             if (index < size) {
@@ -185,7 +259,23 @@ public final class Paragraph implements Block {
             }
         }
 
+        // The closing runs are read after the others, like any other runs
+        for (final SingleRun run : endings) {
+            if (text.isFull()) {
+                text.skip(run.count());
+            }
+            else {
+                text.add(run);
+            }
+        }
+
         return text.build();
+    }
+
+    private static SingleRun shortened(final SingleRun run, final int width) {
+        return run instanceof final FlowingRun flowing && flowing.isShortened() ?
+                flowing.shortenedTo(width) :
+                run;
     }
 
     /**
@@ -359,14 +449,7 @@ public final class Paragraph implements Block {
 
             addRuns();
 
-            // The closing runs are read after the others, like any other runs
-            final List<Part> all = new ArrayList<>(parts);
-
-            if (!closing.isEmpty()) {
-                all.add(new Runs(closing));
-            }
-
-            return new Paragraph(all.toArray(new Part[0]), List.copyOf(closing), unit, units);
+            return new Paragraph(parts.toArray(new Part[0]), List.copyOf(closing), unit, units);
         }
 
         private void addRuns() {
@@ -397,6 +480,8 @@ public final class Paragraph implements Block {
          * @return The sum of the counts.
          */
         long countFrom(int index);
+
+        boolean changes(Marker marker);
     }
 
     private record Runs(Object[] runs) implements Part {
@@ -420,6 +505,18 @@ public final class Paragraph implements Block {
         @Override
         public Run run(final int index) {
             return (Run) runs[index];
+        }
+
+        @Override
+        public boolean changes(final Marker marker) {
+
+            for (final Object run : runs) {
+                if (marker.changes((Run) run)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         @Override
@@ -458,6 +555,12 @@ public final class Paragraph implements Block {
         @Override
         public Run run(final int index) {
             return index % 2 == 1 ? separator : requireNonNull(run.apply(items.get(index / 2)));
+        }
+
+        @Override
+        public boolean changes(final Marker marker) {
+            // The runs of the items are not known until they are read
+            return true;
         }
 
         @Override

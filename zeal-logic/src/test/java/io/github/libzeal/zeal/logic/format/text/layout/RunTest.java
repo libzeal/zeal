@@ -10,67 +10,67 @@ class RunTest {
 
     @Test
     void givenText_whenText_thenFlowingRunDroppingSpacesCountingCharacters() {
-        assertEquals(new FlowingRun("Frodo", false, 5), Run.text("Frodo"));
+        assertEquals(new FlowingRun("Frodo", false, 5, false, Roles.of()), Run.text("Frodo"));
     }
 
     @Test
     void givenText_whenExact_thenFlowingRunKeepingSpacesCountingCharacters() {
-        assertEquals(new FlowingRun("Frodo", true, 5), Run.exact("Frodo"));
+        assertEquals(new FlowingRun("Frodo", true, 5, false, Roles.of()), Run.exact("Frodo"));
     }
 
     @Test
     void givenText_whenWhole_thenWholeRunKeepingSpacesCountingCharacters() {
-        assertEquals(new WholeRun("Frodo", true, 5), Run.whole("Frodo"));
+        assertEquals(new WholeRun("Frodo", true, 5, Roles.of()), Run.whole("Frodo"));
     }
 
     @Test
     void givenText_whenItem_thenWholeRunDroppingSpacesCountingOne() {
-        assertEquals(new WholeRun("Frodo", false, 1), Run.item("Frodo"));
+        assertEquals(new WholeRun("Frodo", false, 1, Roles.of()), Run.item("Frodo"));
     }
 
     @Test
     void givenText_whenSeparator_thenFlowingRunCountingNothing() {
-        assertEquals(new FlowingRun(", ", false, 0), Run.separator(", "));
+        assertEquals(new FlowingRun(", ", false, 0, false, Roles.of()), Run.separator(", "));
     }
 
     @Test
     void givenText_whenOpeningOrClosing_thenFixedRunCountingNothing() {
-        assertEquals(new FixedRun("{+", 0, false, true), Run.opening("{+"));
-        assertEquals(new FixedRun("+}", 0, false, false), Run.closing("+}"));
+        assertEquals(new FixedRun("{+", 0, false, true, Roles.of()), Run.opening("{+"));
+        assertEquals(new FixedRun("+}", 0, false, false, Roles.of()), Run.closing("+}"));
     }
 
     @Test
     void givenCount_whenOmitted_thenEllipsisAlwaysCounted() {
-        assertEquals(new FixedRun("...", 240, true, false), Run.omitted(240));
+        assertEquals(new FixedRun("...", 240, true, false, Roles.of()), Run.omitted(240));
     }
 
     @Test
     void givenCount_whenElided_thenEllipsisCountedOnlyIfHidden() {
-        assertEquals(new FixedRun("...", 240, false, false), Run.elided(240));
+        assertEquals(new FixedRun("...", 240, false, false, Roles.of()), Run.elided(240));
     }
 
     @Test
     void givenTextThatFits_whenTruncated_thenSameAsText() {
-        assertEquals(Run.text("Frodo"), Run.truncated("Frodo", 5));
-        assertEquals(Run.text("a\nb"), Run.truncated("a\nb", 4));
+        assertEquals(Run.text("Frodo"), ((FlowingRun) Run.shortened("Frodo")).shortenedTo(5));
+        assertEquals(Run.text("a\nb"), ((FlowingRun) Run.shortened("a\nb")).shortenedTo(4));
     }
 
     @Test
     void givenTextTooWide_whenTruncated_thenCutBeforeEllipsis() {
-        assertEquals(Run.text("a".repeat(47) + "..."), Run.truncated("a".repeat(60), 50));
-        assertEquals(Run.text("Samwise..."), Run.truncated("Samwise Gamgee", 11));
+        assertEquals(Run.text("a".repeat(47) + "..."), ((FlowingRun) Run.shortened("a".repeat(60))).shortenedTo(50));
+        assertEquals(Run.text("Samwise..."), ((FlowingRun) Run.shortened("Samwise Gamgee")).shortenedTo(11));
     }
 
     @Test
     void givenEscapedCharacters_whenTruncated_thenCutByEscapedWidthWithoutEscaping() {
-        assertEquals(Run.text("a\n" + "b".repeat(44) + "..."), Run.truncated("a\n" + "b".repeat(60), 50));
+        assertEquals(Run.text("a\n" + "b".repeat(44) + "..."), ((FlowingRun) Run.shortened("a\n" + "b".repeat(60))).shortenedTo(50));
     }
 
     @Test
     void givenTruncatedExample_whenRender_thenOnlyLongNameCut() {
         assertEquals(
                 Lines.of("Samwise... and Frodo"),
-                Paragraph.of(Run.truncated("Samwise Gamgee", 10), Run.text(" and "), Run.truncated("Frodo", 10)).render(40)
+                Paragraph.of(((FlowingRun) Run.shortened("Samwise Gamgee")).shortenedTo(10), Run.text(" and "), ((FlowingRun) Run.shortened("Frodo")).shortenedTo(10)).render(40)
         );
     }
 
@@ -94,9 +94,9 @@ class RunTest {
 
     @Test
     void givenNullText_whenCreated_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new FlowingRun(null, false, 0));
-        assertThrows(NullPointerException.class, () -> new WholeRun(null, false, 0));
-        assertThrows(NullPointerException.class, () -> new FixedRun(null, 0, false, false));
+        assertThrows(NullPointerException.class, () -> new FlowingRun(null, false, 0, false, Roles.of()));
+        assertThrows(NullPointerException.class, () -> new WholeRun(null, false, 0, Roles.of()));
+        assertThrows(NullPointerException.class, () -> new FixedRun(null, 0, false, false, Roles.of()));
     }
 
     // ------------------------------------------------------------------------

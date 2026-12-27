@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -57,7 +58,7 @@ final class TreePlanner {
         final Context context = new Context(configuration, traces, root.isTrue());
 
         mark(context, root, traces);
-        addEvaluation(context, root, root.name(), 0);
+        addEvaluation(context, root, root.name(), 0, true);
 
         return context.entries;
     }
@@ -88,13 +89,14 @@ final class TreePlanner {
             final Context context,
             final Evaluation evaluation,
             final Description name,
-            final int depth
+            final int depth,
+            final boolean isRelated
     ) {
 
         final Integer number = context.rootCauseNumbers.get(evaluation);
 
         if (number == null) {
-            return new Completed(depth, name, evaluation);
+            return new Completed(depth, name, evaluation, isRelated);
         }
         else if (context.isDecided) {
             return new Deciding(depth, name, evaluation);
@@ -108,14 +110,15 @@ final class TreePlanner {
             final Context context,
             final Evaluation evaluation,
             final Description name,
-            final int depth
+            final int depth,
+            final boolean isRelated
     ) {
 
-        context.add(completed(context, evaluation, name, depth));
+        context.add(completed(context, evaluation, name, depth, isRelated));
 
         if (evaluation instanceof final CompoundEvaluation compound) {
             if (depth < context.configuration.maximumDepth()) {
-                addChildren(context, compound, depth);
+                addChildren(context, compound, depth, isRelated);
             }
             else {
                 addBelowMaximumDepth(context, compound, depth);
@@ -153,7 +156,7 @@ final class TreePlanner {
                 context.add(new Elided(depth + 1, elided));
             }
 
-            context.add(completed(context, rootCause, rootCause.name(), depth + 1 + elided.size()));
+            context.add(completed(context, rootCause, rootCause.name(), depth + 1 + elided.size(), true));
         }
 
         if (shown.isEmpty()) {
@@ -187,9 +190,11 @@ final class TreePlanner {
     private static void addChildren(
             final Context context,
             final CompoundEvaluation compound,
-            final int depth
+            final int depth,
+            final boolean isRelated
     ) {
 
+        final Set<Evaluation> contributors = isRelated ? contributorsOf(compound) : Set.of();
         final List<SkippableEvaluation> children = compound.children();
         final List<Description> childNames = DisplayNames.ofChildren(compound);
         final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumExpandedDepth();
@@ -216,13 +221,33 @@ final class TreePlanner {
 
             switch (child) {
                 case Evaluated(Evaluation evaluation) ->
-                        addEvaluation(context, evaluation, childNames.get(i), depth + 1);
+                        addEvaluation(context, evaluation, childNames.get(i), depth + 1, contributors.contains(evaluation));
                 case SkippableEvaluation.Skipped skipped ->
                         addSkipped(context, skipped, childNames.get(i), depth + 1);
             }
         }
 
         context.addCollapsed(depth + 1, collapsed);
+    }
+
+    private static Set<Evaluation> contributorsOf(final CompoundEvaluation compound) {
+
+        final Set<Evaluation> contributors = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        switch (compound.cause().direct()) {
+            case DirectCause.Self() -> {
+
+                // The children caused the result together
+                for (final SkippableEvaluation child : compound.children()) {
+                    if (child instanceof Evaluated(Evaluation evaluation)) {
+                        contributors.add(evaluation);
+                    }
+                }
+            }
+            case DirectCause.Delegated(final List<Evaluation> delegates) -> contributors.addAll(delegates);
+        }
+
+        return contributors;
     }
 
     private static void addSkipped(

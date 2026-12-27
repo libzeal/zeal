@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
@@ -40,6 +42,7 @@ public final class DescribedValue implements Block {
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
+    private Role[] roles = {};
 
     private DescribedValue(final Description description) {
         this.description = requireNonNull(description);
@@ -91,6 +94,18 @@ public final class DescribedValue implements Block {
         return block(description, "", "").render(width);
     }
 
+    public DescribedValue as(final Role... roles) {
+
+        this.roles = roles.clone();
+
+        return this;
+    }
+
+    @Override
+    public Block mark(final Symbols symbols) {
+        return block(description, "", "").mark(symbols);
+    }
+
     /**
      * Makes the block of the supplied description between the supplied markers,
      * which enclose a negated description (such as {@code not[} and {@code ]}).
@@ -114,10 +129,11 @@ public final class DescribedValue implements Block {
             case final Description.Negated negated ->
                     block(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close);
             case final Description.Phrase phrase ->
-                    new DescribedPhrase(phrase, open, close, maximumLines);
+                    new DescribedPhrase(phrase, open, close, maximumLines, roles, Symbols.none());
             default ->
                     paragraph(ValueOutline.of(description).enclosedBy(open, close))
-                            .maximumLines(maximumLines);
+                            .maximumLines(maximumLines)
+                            .as(roles);
         };
     }
 

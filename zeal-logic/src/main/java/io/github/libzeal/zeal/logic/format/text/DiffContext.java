@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
@@ -129,15 +130,13 @@ final class DiffContext {
             final Diff expected,
             final Diff actual,
             final int context,
-            final Markers removed,
-            final Markers added,
             final String quote,
             final int reach
     ) {
 
         final boolean[] changed = changedStretches(expected, actual);
-        final RunsOutput expectedRuns = new RunsOutput(removed, quote, reach);
-        final RunsOutput actualRuns = new RunsOutput(added, quote, reach);
+        final RunsOutput expectedRuns = new RunsOutput(Role.REMOVED, quote, reach);
+        final RunsOutput actualRuns = new RunsOutput(Role.ADDED, quote, reach);
 
         write(expected, changed, context, expectedRuns);
         write(actual, changed, context, actualRuns);
@@ -189,17 +188,6 @@ final class DiffContext {
      *         The runs of the actual diff.
      */
     record MarkedRuns(List<Run> expected, List<Run> actual) {
-    }
-
-    /**
-     * The markers that enclose a change, such as {@code [-} and {@code -]}.
-     *
-     * @param open
-     *         The marker before a change.
-     * @param close
-     *         The marker after a change.
-     */
-    record Markers(String open, String close) {
     }
 
     /**
@@ -469,21 +457,18 @@ final class DiffContext {
 
     private static final class RunsOutput implements Output {
 
-        private final Markers markers;
-        private final Run open;
-        private final Run close;
+        private final Role role;
         private final Run closingQuote;
         private final int reach;
         private final List<Run> runs = new ArrayList<>(32);
+        private List<Run> current = runs;
         private int length = 0;
         private boolean isOpen = false;
         private boolean isCut = false;
         private long charactersCut = 0;
 
-        private RunsOutput(final Markers markers, final String quote, final int reach) {
-            this.markers = markers;
-            this.open = Run.opening(markers.open());
-            this.close = Run.closing(markers.close());
+        private RunsOutput(final Role role, final String quote, final int reach) {
+            this.role = role;
             this.closingQuote = Run.closing(quote);
             this.reach = reach;
             add(Run.opening(quote), quote.length());
@@ -525,7 +510,7 @@ final class DiffContext {
             else {
                 // The characters are left out next to the last ellipsis, which
                 // stands for them as well
-                runs.set(runs.size() - 1, Run.elided(runs.getLast().count() + count));
+                current.set(current.size() - 1, Run.elided(current.getLast().count() + count));
             }
         }
 
@@ -533,7 +518,7 @@ final class DiffContext {
         public boolean open() {
 
             if (!isCut) {
-                add(open, markers.open().length());
+                current = new ArrayList<>(2);
                 isOpen = true;
             }
 
@@ -544,17 +529,26 @@ final class DiffContext {
         public void close() {
 
             if (!isCut) {
-                add(close, markers.close().length());
-                isOpen = false;
+                closeGroup();
             }
         }
 
         private void add(final Run run, final int textLength) {
-            runs.add(run);
+            current.add(run);
             length += textLength;
         }
 
+        private void closeGroup() {
+            runs.add(Run.group(current, role));
+            current = runs;
+            isOpen = false;
+        }
+
         private List<Run> runs() {
+            if (isOpen) {
+                closeGroup();
+            }
+
             runs.add(isCut ? Run.elided(charactersCut) : closingQuote);
             return runs;
         }
