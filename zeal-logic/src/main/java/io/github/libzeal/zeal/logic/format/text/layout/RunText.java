@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

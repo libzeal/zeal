@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.format.text.layout;
+package io.github.libzeal.zeal.logic.util;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
+import io.github.libzeal.zeal.logic.util.TextBreaks;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
