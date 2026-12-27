@@ -6,7 +6,11 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.logic.format.text.Tree.*;
+import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
+import io.github.libzeal.zeal.logic.format.text.Tree.RootCause;
+import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
@@ -413,7 +417,7 @@ class TreeTest {
 
         assertEquals(
                 Lines.of("    b", "    (skipped)"),
-                Tree.render(new Skipped(1, Names.of("b"), skipped()), style, Space.of(WIDTH))
+                new Tree(List.of(new Skipped(1, Names.of("b"), skipped())), style).render(Space.of(WIDTH))
         );
     }
 
@@ -464,7 +468,7 @@ class TreeTest {
     }
 
     private static String lineOf(final Tree.Entry entry) {
-        return Tree.render(entry, CONFIGURATION.style(), Space.of(WIDTH)).toString();
+        return new Tree(List.of(entry), CONFIGURATION.style()).render(Space.of(WIDTH)).toString();
     }
 
     private static List<String> lines(final Tree tree) {
@@ -524,7 +528,7 @@ class TreeTest {
             }
         };
 
-        assertEquals(Lines.of("    "), Tree.render(new Skipped(1, Names.of("b"), skipped()), style, Space.of(WIDTH)));
+        assertEquals(Lines.of("    "), new Tree(List.of(new Skipped(1, Names.of("b"), skipped())), style).render(Space.of(WIDTH)));
     }
 
     @Test

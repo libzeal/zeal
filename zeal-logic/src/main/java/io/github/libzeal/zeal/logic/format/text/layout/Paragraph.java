@@ -166,6 +166,26 @@ public final class Paragraph implements Block {
         return this;
     }
 
+    // TODO Review generated documentation
+    /**
+     * Sets the roles of the whole paragraph, which each of its runs has in
+     * addition to its own. Any symbols are added once around the paragraph.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return This paragraph (fluent interface).
+     *
+     * @throws NullPointerException
+     *         Any of the supplied roles are {@code null}.
+     */
+    public Paragraph as(final Role... roles) {
+
+        this.roles = Roles.of(roles);
+
+        return this;
+    }
+
     @Override
     public Lines render(final Space space) {
 
@@ -185,26 +205,6 @@ public final class Paragraph implements Block {
     private Lines caption(final long hidden, final Space space) {
         return Line.of(Run.text(Truncation.caption(hidden, unit, units)).as(Role.CAPTION))
                 .render(space.withWidth(Block.MAXIMUM_WIDTH));
-    }
-
-    // TODO Review generated documentation
-    /**
-     * Sets the roles of the whole paragraph, which each of its runs has in
-     * addition to its own. Any symbols are added once around the paragraph.
-     *
-     * @param roles
-     *         The roles.
-     *
-     * @return This paragraph (fluent interface).
-     *
-     * @throws NullPointerException
-     *         Any of the supplied roles are {@code null}.
-     */
-    public Paragraph as(final Role... roles) {
-
-        this.roles = Roles.of(roles);
-
-        return this;
     }
 
     private List<SingleRun> endings(final Marker marker) {
@@ -474,27 +474,20 @@ public final class Paragraph implements Block {
         long countFrom(int index);
     }
 
-    private record Runs(Object[] runs) implements Part {
+    private record Runs(List<Run> runs) implements Part {
 
-        private Runs(final List<Run> runs) {
-
-            // The runs are copied without checking their type, which is
-            // slower, since the list already holds only runs
-            this(runs.toArray());
-
-            for (final Object run : this.runs) {
-                requireNonNull(run);
-            }
+        private Runs {
+            runs = List.copyOf(runs);
         }
 
         @Override
         public int size() {
-            return runs.length;
+            return runs.size();
         }
 
         @Override
         public Run run(final int index) {
-            return (Run) runs[index];
+            return runs.get(index);
         }
 
         @Override
@@ -502,8 +495,8 @@ public final class Paragraph implements Block {
 
             long count = 0;
 
-            for (int i = index; i < runs.length; i++) {
-                count += run(i).count();
+            for (int i = index; i < runs.size(); i++) {
+                count += runs.get(i).count();
             }
 
             return count;

@@ -22,4 +22,9 @@ sealed interface SingleRun extends Run permits FlowingRun, WholeRun, FixedRun {
      * @return The copy.
      */
     SingleRun withRoles(Set<Role> roles);
+
+    @Override
+    default Run as(final Role... roles) {
+        return withRoles(Roles.of(roles));
+    }
 }

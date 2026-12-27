@@ -43,7 +43,7 @@ public final class Tree implements Block {
     private final List<Entry> entries;
     private final TreeStyle style;
 
-    private Tree(final List<Entry> entries, final TreeStyle style) {
+    Tree(final List<Entry> entries, final TreeStyle style) {
         this.entries = List.copyOf(entries);
         this.style = style;
     }
@@ -95,23 +95,6 @@ public final class Tree implements Block {
         }
 
         return lines;
-    }
-
-    /**
-     * Renders a single entry with the supplied style, placing its content
-     * beside its indentation.
-     *
-     * @param entry
-     *         The entry.
-     * @param style
-     *         The style of the tree.
-     * @param space
-     *         The space of the line, including the indentation.
-     *
-     * @return The rendered entry.
-     */
-    static Lines render(final Entry entry, final TreeStyle style, final Space space) {
-        return Blocks.beside(indent(style, entry.depth(), new ArrayList<>()), entry.content(style)).render(space);
     }
 
     /**

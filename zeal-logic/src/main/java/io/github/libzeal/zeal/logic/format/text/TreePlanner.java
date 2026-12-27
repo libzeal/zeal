@@ -10,7 +10,13 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.logic.format.text.Tree.*;
+import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Deciding;
+import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
+import io.github.libzeal.zeal.logic.format.text.Tree.Entry;
+import io.github.libzeal.zeal.logic.format.text.Tree.RootCause;
+import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 
 import java.util.*;
 

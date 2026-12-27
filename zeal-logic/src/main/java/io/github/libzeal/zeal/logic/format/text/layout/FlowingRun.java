@@ -41,11 +41,6 @@ record FlowingRun(
     }
 
     @Override
-    public Run as(final Role... roles) {
-        return withRoles(Roles.of(roles));
-    }
-
-    @Override
     public FlowingRun withRoles(final Set<Role> roles) {
         return new FlowingRun(text, keepsSpaces, count, isShortened, roles);
     }

@@ -44,7 +44,7 @@ public final class Summary implements Block {
 
     private final Description name;
     private final boolean passed;
-    private final RootCauses.@Nullable RootCause firstRootCause;
+    private final @Nullable RootCause firstRootCause;
     private final int rootCauseCount;
 
     /**
@@ -66,7 +66,7 @@ public final class Summary implements Block {
     Summary(
             final Description name,
             final boolean passed,
-            final RootCauses.@Nullable RootCause firstRootCause,
+            final @Nullable RootCause firstRootCause,
             final int rootCauseCount
     ) {
         this.name = requireNonNull(name);
@@ -96,7 +96,7 @@ public final class Summary implements Block {
         // A failed evaluation always has at least one trace
         final List<Cause.Trace> traces = evaluation.cause().traces();
 
-        return new Summary(evaluation.name(), false, RootCauses.RootCause.of(traces.getFirst()), traces.size());
+        return new Summary(evaluation.name(), false, RootCause.of(traces.getFirst()), traces.size());
     }
 
     /**

@@ -50,11 +50,6 @@ record FixedRun(
     }
 
     @Override
-    public Run as(final Role... roles) {
-        return withRoles(Roles.of(roles));
-    }
-
-    @Override
     public FixedRun withRoles(final Set<Role> roles) {
         return new FixedRun(text, count, isAlwaysCounted, isOpening, roles);
     }

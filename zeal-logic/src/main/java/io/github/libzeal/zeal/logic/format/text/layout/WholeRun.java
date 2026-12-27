@@ -28,11 +28,6 @@ record WholeRun(String text, boolean keepsSpaces, long count, Set<Role> roles) i
     }
 
     @Override
-    public Run as(final Role... roles) {
-        return withRoles(Roles.of(roles));
-    }
-
-    @Override
     public WholeRun withRoles(final Set<Role> roles) {
         return new WholeRun(text, keepsSpaces, count, roles);
     }
