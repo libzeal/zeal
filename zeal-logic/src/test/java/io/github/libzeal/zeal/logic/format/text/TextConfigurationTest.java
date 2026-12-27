@@ -1,9 +1,16 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
+import io.github.libzeal.zeal.logic.format.text.layout.Colors;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TextConfigurationTest {
@@ -28,6 +35,8 @@ class TextConfigurationTest {
         assertEquals(50, tree.maximumDepth());
         assertEquals(10, tree.maximumExpandedDepth());
         assertInstanceOf(DefaultTreeStyle.class, tree.style());
+        assertSame(Theme.plain(), DEFAULTS.plainTheme());
+        assertSame(Theme.color(), DEFAULTS.colorTheme());
     }
 
     @Test
@@ -39,6 +48,48 @@ class TextConfigurationTest {
         assertSame(DEFAULTS.rootCauses(), configuration.rootCauses());
         assertSame(DEFAULTS.tree(), configuration.tree());
         assertEquals(120, DEFAULTS.maximumLineWidth());
+    }
+
+    @Test
+    void givenThemes_whenOtherSettingsChanged_thenThemesKept() {
+
+        final Theme plain = new TestTheme("* ", Colors.none());
+        final Theme color = new TestTheme("", (roles, text) -> text);
+        final TextConfiguration configuration = DEFAULTS
+                .withPlainTheme(plain)
+                .withColorTheme(color)
+                .withMaximumLineWidth(80)
+                .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
+                .withTree(tree -> tree.withMaximumChildren(4));
+
+        assertSame(plain, configuration.plainTheme());
+        assertSame(color, configuration.colorTheme());
+        assertEquals(80, configuration.maximumLineWidth());
+        assertEquals(3, configuration.rootCauses().maximumListed());
+        assertEquals(4, configuration.tree().maximumChildren());
+    }
+
+    @Test
+    void givenThemes_whenFormat_thenColorSettingDecidesWhichIsUsed() {
+
+        final TextConfiguration configuration = DEFAULTS
+                .withPlainTheme(new TestTheme("* ", Colors.none()))
+                .withColorTheme(new TestTheme("", (roles, text) ->
+                        roles.contains(Role.HEADING) ? "<" + text + ">" : text));
+        final DetailedTextEvaluationFormatter formatter = new DetailedTextEvaluationFormatter(configuration);
+        final Evaluation evaluation = t("t").evaluate(ZealConfiguration.defaults());
+        final OutputConfiguration output = OutputConfiguration.defaults();
+
+        assertTrue(formatter.format(evaluation, output).contains("\n* Evaluation\n"));
+        assertTrue(formatter.format(evaluation, output.withColorOn()).contains("\n<Evaluation>\n"));
+    }
+
+    private record TestTheme(String headingStart, Colors colors) implements Theme {
+
+        @Override
+        public Symbols symbols() {
+            return role -> role == Role.HEADING ? new Symbols.Pair(headingStart, "") : Symbols.Pair.NONE;
+        }
     }
 
     @Test

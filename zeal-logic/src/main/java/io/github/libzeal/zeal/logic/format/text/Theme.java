@@ -36,6 +36,12 @@ import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
  *     }
  * }
  * }</pre>
+ * The theme of a report is chosen in its configuration. There is one for output
+ * without color and one for output with color, so that turning color on or off
+ * also works with custom themes:
+ * <pre>{@code
+ * TextConfiguration.defaults().withPlainTheme(new StarTheme());
+ * }</pre>
  *
  * @author Justin Albano
  */

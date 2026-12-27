@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
@@ -29,21 +30,29 @@ public final class TextConfiguration {
     private static final TextConfiguration DEFAULTS = new TextConfiguration(
             120,
             RootCausesConfiguration.DEFAULTS,
-            TreeConfiguration.DEFAULTS
+            TreeConfiguration.DEFAULTS,
+            Theme.plain(),
+            Theme.color()
     );
 
     private final int maximumLineWidth;
     private final RootCausesConfiguration rootCauses;
     private final TreeConfiguration tree;
+    private final Theme plainTheme;
+    private final Theme colorTheme;
 
     private TextConfiguration(
             final int maximumLineWidth,
             final RootCausesConfiguration rootCauses,
-            final TreeConfiguration tree
+            final TreeConfiguration tree,
+            final Theme plainTheme,
+            final Theme colorTheme
     ) {
         this.maximumLineWidth = requireAtLeast(1, maximumLineWidth, "maximum line width");
         this.rootCauses = requireNonNull(rootCauses);
         this.tree = requireNonNull(tree);
+        this.plainTheme = requireNonNull(plainTheme);
+        this.colorTheme = requireNonNull(colorTheme);
     }
 
     /**
@@ -82,7 +91,7 @@ public final class TextConfiguration {
      *         The supplied width is less than 1.
      */
     public TextConfiguration withMaximumLineWidth(final int maximumLineWidth) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree);
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainTheme, colorTheme);
     }
 
     /**
@@ -110,7 +119,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree);
+        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, plainTheme, colorTheme);
     }
 
     /**
@@ -138,7 +147,63 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree));
+        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), plainTheme, colorTheme);
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Obtains the theme that is used when color is off.
+     *
+     * @return The plain theme.
+     */
+    public Theme plainTheme() {
+        return plainTheme;
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Creates a copy of this configuration with the supplied theme for output
+     * without color. It should not have any colors, since it is used where
+     * color codes may not be supported, such as in a file.
+     *
+     * @param plainTheme
+     *         The theme. The default is {@link Theme#plain()}.
+     *
+     * @return The copy of this configuration.
+     *
+     * @throws NullPointerException
+     *         The supplied theme is {@code null}.
+     */
+    public TextConfiguration withPlainTheme(final Theme plainTheme) {
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainTheme, colorTheme);
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Obtains the theme that is used when color is on.
+     *
+     * @return The color theme.
+     */
+    public Theme colorTheme() {
+        return colorTheme;
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Creates a copy of this configuration with the supplied theme for output
+     * with color. This does not turn color on (see
+     * {@link OutputConfiguration#withColorOn()}).
+     *
+     * @param colorTheme
+     *         The theme. The default is {@link Theme#color()}.
+     *
+     * @return The copy of this configuration.
+     *
+     * @throws NullPointerException
+     *         The supplied theme is {@code null}.
+     */
+    public TextConfiguration withColorTheme(final Theme colorTheme) {
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainTheme, colorTheme);
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {
