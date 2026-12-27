@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -297,14 +298,14 @@ public final class Line implements Block {
             closingSymbols(runs).forEach(closing::add);
 
             final String line = text.substring(start);
-            final int kept = available - TextLayout.ELLIPSIS.length() - closing.length();
+            final int kept = available - Truncation.ELLIPSIS.length() - closing.length();
             final int end = start + TextBreaks.cut(line, Math.max(0, kept)).stripTrailing().length();
 
             text.setLength(end);
             spans = new ArrayList<>(spans);
             spans.removeIf(span -> span.start() >= end);
             spans.replaceAll(span -> new Span(span.start(), Math.min(span.end(), end), span.roles()));
-            text.append(TextLayout.ELLIPSIS);
+            text.append(Truncation.ELLIPSIS);
 
             final int closingStart = text.length();
 

@@ -115,6 +115,6 @@ public final class Heading implements Block {
         // rule may be just as wide
         final int maximum = Math.max(titleWidth, available);
 
-        return Lines.of(Escaped.trusted(text.length() <= maximum ? text : TextBreaks.cut(text, maximum)));
+        return Lines.of(new ArrangedLine(text.length() <= maximum ? text : TextBreaks.cut(text, maximum)));
     }
 }

@@ -9,42 +9,10 @@ import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class TextLayoutTest {
+class ParagraphWrappingTest {
 
     // ------------------------------------------------------------------------
-    // TextLayout#fit
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenShortText_whenFit_thenUnchanged() {
-        assertEquals("abc", TextLayout.fit("abc", 10).toString());
-    }
-
-    @Test
-    void givenNewline_whenFit_thenEscaped() {
-        assertEquals("a\\nb", TextLayout.fit("a\nb", 10).toString());
-    }
-
-    @Test
-    void givenLongText_whenFit_thenShortenedToWidth() {
-        assertEquals("a".repeat(7) + "...", TextLayout.fit("a".repeat(20), 10).toString());
-    }
-
-    @Test
-    void givenLongName_whenFit_thenCutAtEndWithoutClosingBrackets() {
-        assertEquals(
-                "Object value: Order[id=1, st...",
-                TextLayout.fit("Object value: Order[id=1, status=CLOSED, ...]", 31).toString()
-        );
-    }
-
-    @Test
-    void givenCutAfterSpace_whenFit_thenSpaceRemovedBeforeEllipsis() {
-        assertEquals("abc...", TextLayout.fit("abc def ghi", 7).toString());
-    }
-
-    // ------------------------------------------------------------------------
-    // TextLayout#lines with text
+    // Text
     // ------------------------------------------------------------------------
 
     @Test
@@ -104,7 +72,7 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout#lines captions
+    // Captions
     // ------------------------------------------------------------------------
 
     @Test
@@ -119,7 +87,7 @@ class TextLayoutTest {
     }
 
     // ------------------------------------------------------------------------
-    // TextLayout#lines with items
+    // Items
     // ------------------------------------------------------------------------
 
     @Test

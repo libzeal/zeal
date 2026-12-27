@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.util.Truncation;
+
 import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
@@ -58,8 +60,24 @@ record FlowingRun(
      */
     FlowingRun shortenedTo(final int width) {
 
-        final String fitted = TextLayout.fitUnescaped(text, width);
+        final String fitted = fitted(width);
 
         return new FlowingRun(fitted, keepsSpaces, fitted.length(), false, roles);
+    }
+
+    private String fitted(final int width) {
+
+        final int available = Block.width(width);
+
+        if (Escaper.escapedLength(text, available) <= available) {
+            return text;
+        }
+
+        // The text is cut where its escaped form is cut, so that it is shown
+        // the same way once it is escaped
+        final String escaped = Escaper.escapeStart(text, available);
+        final String kept = TextBreaks.cut(escaped, available - Truncation.ELLIPSIS.length()).stripTrailing();
+
+        return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Truncation.ELLIPSIS;
     }
 }

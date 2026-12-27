@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-import io.github.libzeal.zeal.logic.format.text.layout.Lines.EscapedLinedBuilder;
 import io.github.libzeal.zeal.logic.util.Cuts;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
@@ -127,14 +126,7 @@ final class Flow {
             final LongFunction<Lines> caption
     ) {
 
-        // The lines were escaped when the runs were collected
-        final EscapedLinedBuilder builder = Lines.builder(lines.size());
-
-        for (final ArrangedLine line : lines) {
-            builder.add(line);
-        }
-
-        final Lines shown = builder.build();
+        final Lines shown = new Lines(lines);
 
         return hidden > 0 ? shown.above(caption.apply(hidden)) : shown;
     }

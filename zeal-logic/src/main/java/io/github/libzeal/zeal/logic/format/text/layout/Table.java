@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-import io.github.libzeal.zeal.logic.format.text.layout.Lines.EscapedLinedBuilder;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -241,13 +240,13 @@ public final class Table implements Block {
             lines[i].pad(start).append(last.arranged().get(i));
         }
 
-        final EscapedLinedBuilder rendered = Lines.builder(height);
+        final List<ArrangedLine> rendered = new ArrayList<>(height);
 
         for (final LineBuilder line : lines) {
             rendered.add(line.build());
         }
 
-        return rendered.build();
+        return new Lines(rendered);
     }
 
     private static int append(

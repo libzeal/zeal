@@ -108,4 +108,9 @@ class LinesTest {
     void givenDifferentLines_whenEquals_thenNotEqual() {
         assertNotEquals(Lines.of("Frodo"), Lines.of("Sam"));
     }
+
+    @Test
+    void givenUnescapedText_whenArranged_thenAssertionFails() {
+        assertThrows(AssertionError.class, () -> new ArrangedLine("Not all\nthose who wander"));
+    }
 }

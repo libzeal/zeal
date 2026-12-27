@@ -30,7 +30,7 @@ public final class Lines {
      * @param lines
      *         The initial set of lines.
      */
-    private Lines(final List<ArrangedLine> lines) {
+    Lines(final List<ArrangedLine> lines) {
         this.lines = lines;
     }
 
@@ -89,24 +89,6 @@ public final class Lines {
         return new Lines(Collections.unmodifiableList(escaped));
     }
 
-    /**
-     * Creates a single line from text that is already escaped, without escaping
-     * it again. This is intended as a performance enhancement so multiple
-     * escaping passes aren't taken over the same string (especially lengthy
-     * strings).
-     *
-     * @param line
-     *         The escaped line.
-     *
-     * @return The lines.
-     *
-     * @throws NullPointerException
-     *         The supplied line is {@code null}.
-     */
-    static Lines of(final Escaped line) {
-        return of(new ArrangedLine(line.toString()));
-    }
-
     // TODO Review generated documentation
     /**
      * Creates a single line that is already arranged.
@@ -118,20 +100,6 @@ public final class Lines {
      */
     static Lines of(final ArrangedLine line) {
         return new Lines(List.of(line));
-    }
-
-    /**
-     * Creates a builder of lines that are already escaped, so that lines can be
-     * added one at a time without escaping them again.
-     *
-     * @param expectedHeight
-     *         The number of lines expected, which is only used to size the
-     *         builder.
-     *
-     * @return The builder.
-     */
-    static EscapedLinedBuilder builder(final int expectedHeight) {
-        return new EscapedLinedBuilder(expectedHeight);
     }
 
     // TODO - Updated documentation: This is no longer a view
@@ -364,60 +332,5 @@ public final class Lines {
         }
 
         return text.toString();
-    }
-
-    /**
-     * A builder of lines that are already escaped (see
-     * {@link Lines#builder(int)}).
-     */
-    static final class EscapedLinedBuilder {
-
-        private final List<ArrangedLine> lines;
-
-        private EscapedLinedBuilder(final int expectedHeight) {
-            this.lines = new ArrayList<>(Math.max(0, expectedHeight));
-        }
-
-        /**
-         * Adds a line below the lines added so far.
-         *
-         * @param line
-         *         The escaped line.
-         *
-         * @return This builder.
-         *
-         * @throws NullPointerException
-         *         The supplied line is {@code null}.
-         */
-        EscapedLinedBuilder add(final Escaped line) {
-
-            return add(new ArrangedLine(line.toString()));
-        }
-
-        // TODO Review generated documentation
-        /**
-         * Adds a line that is already arranged.
-         *
-         * @param line
-         *         The line.
-         *
-         * @return This builder (fluent interface).
-         */
-        EscapedLinedBuilder add(final ArrangedLine line) {
-
-            lines.add(line);
-
-            return this;
-        }
-
-        /**
-         * Creates the lines that were added. The builder must not be used
-         * afterward.
-         *
-         * @return The lines.
-         */
-        Lines build() {
-            return new Lines(Collections.unmodifiableList(lines));
-        }
     }
 }

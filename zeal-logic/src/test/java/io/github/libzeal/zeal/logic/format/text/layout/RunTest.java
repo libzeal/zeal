@@ -173,4 +173,20 @@ class RunTest {
                 Paragraph.of(Run.elided(240), Run.exact("the old that is strong")).render(Space.of(40))
         );
     }
+
+    @Test
+    void givenTextCutAfterSpace_whenShortenedTo_thenSpaceRemovedBeforeEllipsis() {
+        assertEquals("abc...", shortened("abc def ghi", 7));
+    }
+
+    @Test
+    void givenEscapedText_whenShortenedTo_thenEscapedWidthUsedButTextNotEscaped() {
+        assertEquals("a\nb", shortened("a\nb", 4));
+        assertEquals("a\n...", shortened("a\nbcdef", 6));
+        assertEquals("a...", shortened("a\nbcdef", 5));
+    }
+
+    private static String shortened(final String text, final int width) {
+        return ((FlowingRun) Run.shortened(text)).shortenedTo(width).text();
+    }
 }

@@ -17,6 +17,10 @@ import java.util.List;
  */
 record ArrangedLine(String text, List<Span> spans) {
 
+    ArrangedLine {
+        assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
+    }
+
     // TODO Review generated documentation
     /**
      * Creates a line without any roles.
