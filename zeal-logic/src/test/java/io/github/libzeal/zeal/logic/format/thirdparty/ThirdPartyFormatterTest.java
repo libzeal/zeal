@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.thirdparty;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
@@ -84,7 +85,7 @@ class ThirdPartyFormatterTest {
                 .withRootCauses(rootCauses -> rootCauses.withDiffFormatter(new InlineDiffFormatter()));
 
         final String text = new DetailedTextEvaluationFormatter(configuration)
-                .format(failedDiff("Not all those who wander", "Not all those who wonder"));
+                .format(failedDiff("Not all those who wander", "Not all those who wonder"), OutputConfiguration.defaults());
 
         assertTrue(text.contains("Difference  : Not all those who w[-a-]nder => Not all those who w{+o+}nder"), text);
     }
@@ -106,7 +107,7 @@ class ThirdPartyFormatterTest {
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Gollum")
         ).evaluate(defaults());
 
-        final String text = new DetailedTextEvaluationFormatter(configuration).format(evaluation);
+        final String text = new DetailedTextEvaluationFormatter(configuration).format(evaluation, OutputConfiguration.defaults());
 
         assertTrue(text.contains("[F] isEqualTo[Frodo] #2  <-- You shall not pass!"), text);
     }
@@ -115,7 +116,7 @@ class ThirdPartyFormatterTest {
     void givenThirdPartyEvaluationFormatter_whenFormat_thenComposedFromPublicBlocks() {
 
         final TextConfiguration configuration = TextConfiguration.defaults();
-        final EvaluationFormatter formatter = evaluation -> Blocks.stacked()
+        final EvaluationFormatter formatter = (evaluation, output) -> Blocks.stacked()
                 .add(Summary.of(evaluation))
                 .add(Section.of(
                         Table.dividedBy(Divider.onlyFirstLine(" = "))
@@ -126,7 +127,7 @@ class ThirdPartyFormatterTest {
                 .render(60)
                 .toString();
 
-        final String text = formatter.format(failedDiff("Frodo", "Gollum"));
+        final String text = formatter.format(failedDiff("Frodo", "Gollum"), OutputConfiguration.defaults());
 
         assertEquals(
                 String.join("\n",

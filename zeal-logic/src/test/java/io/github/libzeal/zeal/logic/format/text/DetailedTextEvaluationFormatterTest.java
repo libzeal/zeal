@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
@@ -32,14 +33,14 @@ class DetailedTextEvaluationFormatterTest {
     void givenNullEvaluation_whenFormat_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> formatter.format(null)
+                () -> formatter.format(null, OutputConfiguration.defaults())
         );
     }
 
     @Test
     void givenDiffValues_whenFormatWithDefaults_thenChangesMarkedInlineAndCounted() {
 
-        final String result = formatter.format(diffEvaluation());
+        final String result = formatter.format(diffEvaluation(), OutputConfiguration.defaults());
 
         assertTrue(result.contains(
                 "  Expected    : \"the cat s[-a-]t\"\n"
@@ -72,7 +73,7 @@ class DetailedTextEvaluationFormatterTest {
                 EVALUATION_HEADING +
                 "[T] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
-        final String result = formatter.format(evaluation);
+        final String result = formatter.format(evaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }
@@ -97,7 +98,7 @@ class DetailedTextEvaluationFormatterTest {
                         EVALUATION_HEADING +
                         "[F] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
-        final String result = formatter.format(evaluation);
+        final String result = formatter.format(evaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }
@@ -128,7 +129,7 @@ class DetailedTextEvaluationFormatterTest {
                         "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
                         "    [F] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
-        final String result = formatter.format(parentEvaluation);
+        final String result = formatter.format(parentEvaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }
@@ -161,7 +162,7 @@ class DetailedTextEvaluationFormatterTest {
                         "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
                         "    [T] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
-        final String result = formatter.format(parentEvaluation);
+        final String result = formatter.format(parentEvaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }
@@ -199,7 +200,7 @@ class DetailedTextEvaluationFormatterTest {
                         "    [F] first (10ms)  <-- Root cause 1\n" +
                         "    [F] second (10ms)  <-- Root cause 2";
 
-        final String result = formatter.format(parentEvaluation);
+        final String result = formatter.format(parentEvaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }
@@ -231,7 +232,7 @@ class DetailedTextEvaluationFormatterTest {
                         "    [F] decider (10ms)  <-- Root cause\n" +
                         "    [-] next (skipped)";
 
-        final String result = formatter.format(parentEvaluation);
+        final String result = formatter.format(parentEvaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }
@@ -263,7 +264,7 @@ class DetailedTextEvaluationFormatterTest {
                         "        [-] NOT (skipped)\n" +
                         "            [-] t2 (skipped)";
 
-        final String result = formatter.format(parentEvaluation);
+        final String result = formatter.format(parentEvaluation, OutputConfiguration.defaults());
 
         assertEquals(expected, result);
     }

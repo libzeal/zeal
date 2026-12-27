@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -446,7 +447,7 @@ class SecretChecksTest {
             return null;
         }
 
-        final String report = new DetailedTextEvaluationFormatter().format(evaluation);
+        final String report = new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults());
 
         assertHidden(evaluation);
         assertHidden(report, secrets);

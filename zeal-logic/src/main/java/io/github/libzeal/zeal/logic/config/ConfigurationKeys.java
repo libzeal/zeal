@@ -58,6 +58,32 @@ public final class ConfigurationKeys {
         }
     }
 
+    public enum Output implements ConfigurationKey {
+
+        COLOR(
+                "zeal.output.color",
+                "ZEAL_OUTPUT_COLOR"
+        );
+
+        private final String property;
+        private final String variable;
+
+        Output(final String property, final String variable) {
+            this.property = property;
+            this.variable = variable;
+        }
+
+        @Override
+        public String property() {
+            return property;
+        }
+
+        @Override
+        public String variable() {
+            return variable;
+        }
+    }
+
     /**
      * The settings of the {@link DetailedTextEvaluationFormatter}. These
      * settings do not apply to any other formatter. For example, if the default

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
@@ -41,9 +42,10 @@ public record DetailedTextEvaluationFormatter(
     }
 
     @Override
-    public String format(final Evaluation evaluation) {
+    public String format(final Evaluation evaluation, final OutputConfiguration output) {
 
         requireNonNull(evaluation);
+        requireNonNull(output);
 
         return Blocks.stacked()
                 .add(Summary.of(evaluation))

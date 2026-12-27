@@ -145,6 +145,8 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      */
     EvaluationConfiguration evaluation();
 
+    OutputConfiguration output();
+
     /**
      * Obtains the formatter that creates the report of a failed assertion.
      *
@@ -168,6 +170,8 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     ZealConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
+
+    ZealConfiguration withOutput(UnaryOperator<OutputConfiguration> change);
 
     /**
      * Creates a copy of this configuration with the supplied formatter.

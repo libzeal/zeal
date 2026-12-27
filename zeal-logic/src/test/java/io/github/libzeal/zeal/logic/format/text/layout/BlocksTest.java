@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
@@ -49,7 +50,7 @@ class BlocksTest {
 
         final Evaluation evaluation = and("AND", t("first"), f("second")).evaluate(defaults());
         final Cause.Trace trace = evaluation.cause().traces().getFirst();
-        final String detailed = new DetailedTextEvaluationFormatter().format(evaluation);
+        final String detailed = new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults());
 
         final Table rootCause = Table.dividedBy(Divider.onlyFirstLine(" : "))
                 .row("Expression", Paragraph.of(trace.rootCause().name().text()))

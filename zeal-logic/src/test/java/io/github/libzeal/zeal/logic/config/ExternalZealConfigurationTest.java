@@ -19,6 +19,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Evaluation.TIMING;
+import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Output.COLOR;
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -158,6 +159,63 @@ class ExternalZealConfigurationTest {
     }
 
     // ------------------------------------------------------------------------
+    // Color
+    // ------------------------------------------------------------------------
+
+    static Stream<Arguments> colors() {
+        return Stream.of(
+                // property, ZEAL_OUTPUT_COLOR, NO_COLOR, code, result
+                Arguments.of(null, null, null, false, false),
+                Arguments.of(null, null, null, true, true),
+                Arguments.of(null, null, "1", true, false),
+                Arguments.of(null, null, "false", true, false),
+                Arguments.of(null, null, "", true, true),
+                Arguments.of(null, null, "1", false, false),
+                Arguments.of(null, null, "", false, false),
+                Arguments.of(null, "true", "1", false, true),
+                Arguments.of(null, "false", null, true, false),
+                Arguments.of("true", "false", "1", false, true),
+                Arguments.of("false", "true", null, true, false)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("colors")
+    void givenColorSettings_whenApply_thenMostSpecificUsed(
+            final String property,
+            final String variable,
+            final String noColor,
+            final boolean isOnInCode,
+            final boolean expected
+    ) {
+
+        properties.put(COLOR.property(), property);
+        variables.put(COLOR.variable(), variable);
+        variables.put(ExternalZealConfiguration.NO_COLOR, noColor);
+
+        final ZealConfiguration code = ZealConfiguration.defaults()
+                .withOutput(output -> isOnInCode ? output.withColorOn() : output.withColorOff());
+
+        assertEquals(expected, applyTo(code).output().isColorOn());
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    void givenInvalidColorAndNoColor_whenApply_thenColorOffWithWarning() {
+
+        variables.put(COLOR.variable(), "always");
+        variables.put(ExternalZealConfiguration.NO_COLOR, "1");
+
+        final ZealConfiguration code = ZealConfiguration.defaults().withOutput(output -> output.withColorOn());
+
+        assertFalse(applyTo(code).output().isColorOn());
+        assertEquals(
+                List.of("Ignoring ZEAL_OUTPUT_COLOR: Expected true or false, but was 'always'"),
+                warnings
+        );
+    }
+
+    // ------------------------------------------------------------------------
     // Text
     // ------------------------------------------------------------------------
 
@@ -241,7 +299,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenCustomFormatter_whenApply_thenFormatterKept() {
 
-        final EvaluationFormatter custom = evaluation -> "Mellon";
+        final EvaluationFormatter custom = (evaluation, output) -> "Mellon";
 
         properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(TIMING.property(), "true");

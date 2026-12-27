@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
@@ -62,7 +63,7 @@ class MaskingTest {
 
         final Evaluation evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
 
-        assertFalse(new DetailedTextEvaluationFormatter().format(evaluation).contains(SECRET));
+        assertFalse(new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults()).contains(SECRET));
         assertFalse(expression.toString().contains(SECRET));
         assertFalse(evaluation.toString().contains(SECRET));
         assertEquals(Optional.empty(), evaluation.duration());

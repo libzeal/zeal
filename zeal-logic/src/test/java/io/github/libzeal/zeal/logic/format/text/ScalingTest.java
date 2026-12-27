@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
@@ -46,7 +47,7 @@ class ScalingTest {
     private static String formatted(final Supplier<Evaluation> evaluation) {
         return assertTimeoutPreemptively(TIME_LIMIT, () -> {
 
-            final String text = FORMATTER.format(evaluation.get());
+            final String text = FORMATTER.format(evaluation.get(), OutputConfiguration.defaults());
 
             assertBounded(text);
 

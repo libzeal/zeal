@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -71,36 +72,36 @@ public class ReportBenchmark {
 
     @Benchmark
     public String passing() {
-        return formatter.format(passing);
+        return formatter.format(passing, OutputConfiguration.defaults());
     }
 
     @Benchmark
     public String failing() {
-        return formatter.format(failing);
+        return formatter.format(failing, OutputConfiguration.defaults());
     }
 
     @Benchmark
     public String secret() {
-        return formatter.format(secret);
+        return formatter.format(secret, OutputConfiguration.defaults());
     }
 
     @Benchmark
     public String strings() {
-        return formatter.format(strings);
+        return formatter.format(strings, OutputConfiguration.defaults());
     }
 
     @Benchmark
     public String longList() {
-        return formatter.format(longList);
+        return formatter.format(longList, OutputConfiguration.defaults());
     }
 
     @Benchmark
     public String manyChildren() {
-        return formatter.format(manyChildren);
+        return formatter.format(manyChildren, OutputConfiguration.defaults());
     }
 
     @Benchmark
     public String deepest() {
-        return formatter.format(deepest);
+        return formatter.format(deepest, OutputConfiguration.defaults());
     }
 }

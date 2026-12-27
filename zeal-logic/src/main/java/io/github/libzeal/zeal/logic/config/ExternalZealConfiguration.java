@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Output.COLOR;
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_MAXIMUM_TRACE_NAMES;
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_TRACE_NAMES_PER_END;
 
@@ -45,6 +46,8 @@ import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatte
  */
 final class ExternalZealConfiguration {
 
+    static final String NO_COLOR = "NO_COLOR";
+
     private final Environment environment;
     private final Map<ConfigurationKey, String> values = new LinkedHashMap<>();
 
@@ -59,7 +62,20 @@ final class ExternalZealConfiguration {
         this.environment = environment;
 
         readAll(ConfigurationKeys.Evaluation.values());
+        readAll(ConfigurationKeys.Output.values());
         readAll(ConfigurationKeys.TextFormatter.values());
+        readNoColor();
+    }
+
+    private void readNoColor() {
+
+        // See https://no-color.org: Any value turns color off, except an empty
+        // one. Zeal's own settings are more specific, so they come first.
+        final String noColor = environment.variable(NO_COLOR);
+
+        if (noColor != null && !noColor.isEmpty()) {
+            values.putIfAbsent(COLOR, "false");
+        }
     }
 
     private void readAll(final ConfigurationKey... keys) {
@@ -167,6 +183,8 @@ final class ExternalZealConfiguration {
         return switch (key) {
             case final ConfigurationKeys.Evaluation evaluation ->
                     configuration.withEvaluation(settings -> apply(settings, evaluation, value));
+            case final ConfigurationKeys.Output output ->
+                    configuration.withOutput(settings -> apply(settings, output, value));
             case final ConfigurationKeys.TextFormatter textFormatter ->
                     configuration.evaluationFormatter() instanceof final DetailedTextEvaluationFormatter formatter
                             ? withText(configuration, apply(formatter.configuration(), textFormatter, value))
@@ -186,6 +204,17 @@ final class ExternalZealConfiguration {
         return switch (key) {
             case TIMING ->
                     parseBoolean(value) ? evaluation.withTimingOn() : evaluation.withTimingOff();
+        };
+    }
+
+    private static OutputConfiguration apply(
+            final OutputConfiguration output,
+            final ConfigurationKeys.Output key,
+            final String value
+    ) {
+        return switch (key) {
+            case COLOR ->
+                    parseBoolean(value) ? output.withColorOn() : output.withColorOff();
         };
     }
 

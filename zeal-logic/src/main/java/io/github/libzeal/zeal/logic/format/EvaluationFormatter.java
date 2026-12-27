@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 
 /**
@@ -20,5 +21,5 @@ public interface EvaluationFormatter {
      * @throws NullPointerException
      *         The supplied evaluation is {@code null}.
      */
-    String format(Evaluation evaluation);
+    String format(Evaluation evaluation, OutputConfiguration output);
 }
