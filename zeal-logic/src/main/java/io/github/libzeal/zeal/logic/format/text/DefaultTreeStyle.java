@@ -1,9 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import org.jspecify.annotations.Nullable;
-import java.util.Arrays;
-import io.github.libzeal.zeal.logic.format.text.layout.Role;
-import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
@@ -12,9 +8,13 @@ import io.github.libzeal.zeal.logic.format.DurationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.util.Truncation;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**

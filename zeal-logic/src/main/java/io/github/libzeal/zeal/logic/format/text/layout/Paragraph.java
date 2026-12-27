@@ -1,10 +1,11 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-import java.util.function.Consumer;
-import java.util.Set;
 import io.github.libzeal.zeal.logic.util.Truncation;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;

@@ -1,8 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.util.Truncation;
+
 import java.util.List;
 import java.util.Set;
-import io.github.libzeal.zeal.logic.util.Truncation;
 
 /**
  * A piece of the text of a {@link Paragraph}, along with how the paragraph

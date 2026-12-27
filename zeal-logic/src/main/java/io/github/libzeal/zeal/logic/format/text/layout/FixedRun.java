@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
 import java.util.Set;
+
 import static java.util.Objects.requireNonNull;
 
 /**

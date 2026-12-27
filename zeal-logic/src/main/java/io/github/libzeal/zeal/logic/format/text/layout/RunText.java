@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-import java.util.ArrayList;
-import java.util.List;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The text of the runs of a paragraph, escaped and joined, as far as a render

@@ -2,8 +2,8 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.format.text.layout.Colors;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 import io.github.libzeal.zeal.logic.format.text.layout.Symbols.Pair;
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
 final class PlainTheme implements Theme {
 

@@ -1,7 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
-import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
@@ -14,8 +12,10 @@ import io.github.libzeal.zeal.logic.format.text.layout.Divider;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.format.text.layout.Section;
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 import io.github.libzeal.zeal.logic.format.text.layout.Table;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;

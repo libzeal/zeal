@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses
