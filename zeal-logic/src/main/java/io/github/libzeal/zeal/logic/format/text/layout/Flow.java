@@ -219,13 +219,15 @@ final class Flow {
         final int last = lineCount - 1;
         final int lineStart = starts[last];
         final Ending ending = Ending.of(closing);
-        final int cutEnd = cutEnd(lineStart, ends[last], width - ending.width());
+        final int cutEnd = cutEnd(lineStart, ends[last], width - ending.line().width());
         final int shownEnd = beforeClosing(cutEnd, closing.size());
 
-        lines.set(last, new ArrangedLine(
-                text.substring(lineStart, shownEnd) + ending.text(),
-                Span.join(runs.spans(lineStart, shownEnd), ending.spans(), shownEnd - lineStart)
-        ));
+        final ArrangedLine kept = new ArrangedLine(
+                text.substring(lineStart, shownEnd),
+                runs.spans(lineStart, shownEnd)
+        );
+
+        lines.set(last, kept.beside(kept.width(), ending.line()));
 
         // Nothing of the last line is shown if not even a character fits
         // before the ending, in which case the gap before it is not shown
@@ -519,45 +521,30 @@ final class Flow {
         return Math.min(position, runs.start(runs.runCount() - closing));
     }
 
+    // TODO - Updated documentation: The text and its width are now a line
     /**
-     * The text that ends a line that is cut short: an ellipsis, followed by the
-     * closing runs.
+     * The end of a line that is cut short: an ellipsis, followed by the closing
+     * runs.
      *
-     * @param text
-     *         The text of the ending.
-     * @param width
-     *         The number of columns that the ending takes up.
+     * @param line
+     *         The ellipsis and the closing runs.
      * @param uncounted
      *         The count of the closing runs that is not counted, since they are
      *         shown in the ending.
      */
-    private record Ending(String text, int width, long uncounted, List<Span> spans) {
+    private record Ending(ArrangedLine line, long uncounted) {
 
         private static Ending of(final List<SingleRun> closing) {
 
-            final StringBuilder text = new StringBuilder(ELLIPSIS);
-            final List<Span> spans = new ArrayList<>(0);
+            final ArrangedLine.Builder line = new ArrangedLine.Builder(16).add(ELLIPSIS, Roles.of());
             long uncounted = 0;
 
             for (final SingleRun run : closing) {
-
-                final int start = text.length();
-
-                if (run instanceof final FixedRun fixed) {
-                    text.append(fixed.text());
-                    uncounted += fixed.isAlwaysCounted() ? 0 : fixed.count();
-                }
-                else {
-                    text.append(Escaper.escape(run.text()));
-                    uncounted += run.count();
-                }
-
-                if (!run.roles().isEmpty()) {
-                    spans.add(new Span(start, text.length(), run.roles()));
-                }
+                line.add(Escaper.escape(run.text()), run.roles());
+                uncounted += run instanceof final FixedRun fixed && fixed.isAlwaysCounted() ? 0 : run.count();
             }
 
-            return new Ending(text.toString(), text.length(), uncounted, spans);
+            return new Ending(line.build(), uncounted);
         }
     }
 }

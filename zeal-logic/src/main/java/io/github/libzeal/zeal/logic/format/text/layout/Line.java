@@ -5,7 +5,6 @@ import io.github.libzeal.zeal.logic.util.TextBreaks;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -205,24 +204,28 @@ public final class Line implements Block {
         final Marker marker = Marker.of(space.symbols());
         final List<SingleRun> before = marker.marked(prefix);
         final List<SingleRun> after = marker.marked(suffix);
-        final LineText line = new LineText(before.size() + text.size() + after.size());
+        final ArrangedLine.Builder line = new ArrangedLine.Builder(64);
         int suffixLength = 0;
 
         for (int i = 0; i < before.size(); i++) {
-            line.add(before.get(i));
+            add(line, before.get(i));
         }
 
         for (int i = 0; i < after.size(); i++) {
             suffixLength += Escaper.escapedLength(after.get(i).text(), Integer.MAX_VALUE);
         }
 
-        line.addShortened(marker.marked(text), Math.max(minimumWidth, available - line.length() - suffixLength));
+        addShortened(line, marker.marked(text), Math.max(minimumWidth, available - line.width() - suffixLength));
 
         for (int i = 0; i < after.size(); i++) {
-            line.add(after.get(i));
+            add(line, after.get(i));
         }
 
         return Lines.of(line.build());
+    }
+
+    private static void add(final ArrangedLine.Builder line, final SingleRun run) {
+        line.add(Escaper.escape(run.text()), run.roles());
     }
 
     private @Nullable Lines whole(final Space space) {
@@ -244,90 +247,46 @@ public final class Line implements Block {
         return whole.width() <= available ? whole : null;
     }
 
-    private static final class LineText {
+    private static void addShortened(final ArrangedLine.Builder line, final List<SingleRun> runs, final int width) {
 
-        private final StringBuilder text = new StringBuilder(64);
-        private final int runs;
-        private List<Span> spans = List.of();
+        final int start = line.width();
+        final int end = start + Block.width(width);
 
-        private LineText(final int runs) {
-            this.runs = runs;
-        }
-
-        int length() {
-            return text.length();
-        }
-
-        void add(final Run run) {
-            add(Escaper.escape(run.text()), run);
-        }
-
-        private void add(final String escaped, final Run run) {
-
-            final int start = text.length();
-
-            text.append(escaped);
-
-            if (!run.roles().isEmpty() && !escaped.isEmpty()) {
-
-                if (spans.isEmpty()) {
-                    spans = new ArrayList<>(runs);
-                }
-
-                spans.add(new Span(start, text.length(), run.roles()));
+        // Only as much of the text is escaped as can be shown
+        for (final SingleRun run : runs) {
+            if (line.width() <= end) {
+                line.add(Escaper.escapeStart(run.text(), end - line.width()), run.roles());
             }
         }
 
-        void addShortened(final List<SingleRun> runs, final int width) {
-
-            final int start = text.length();
-            final int available = Block.width(width);
-
-            // Only as much of the text is escaped as can be shown
-            for (final SingleRun run : runs) {
-                if (text.length() - start <= available) {
-                    add(Escaper.escapeStart(run.text(), available - (text.length() - start)), run);
-                }
-            }
-
-            if (text.length() - start <= available) {
-                return;
-            }
-
-            // The symbols that close the text are kept after the ellipsis
-            final LineText closing = new LineText(1);
-
-            closingSymbols(runs).forEach(closing::add);
-
-            final String line = text.substring(start);
-            final int kept = available - Truncation.ELLIPSIS.length() - closing.length();
-            final int end = start + TextBreaks.cut(line, Math.max(0, kept)).stripTrailing().length();
-
-            text.setLength(end);
-            spans = new ArrayList<>(spans);
-            spans.removeIf(span -> span.start() >= end);
-            spans.replaceAll(span -> new Span(span.start(), Math.min(span.end(), end), span.roles()));
-            text.append(Truncation.ELLIPSIS);
-
-            final int closingStart = text.length();
-
-            text.append(closing.text);
-            spans.addAll(Span.moved(closing.spans, closingStart));
+        if (line.width() <= end) {
+            return;
         }
 
-        private static List<SingleRun> closingSymbols(final List<SingleRun> runs) {
+        // The symbols that close the text are kept after the ellipsis
+        final ArrangedLine.Builder closing = new ArrangedLine.Builder(0);
 
-            int first = runs.size();
-
-            while (first > 0 && runs.get(first - 1) instanceof FixedRun) {
-                first--;
-            }
-
-            return runs.subList(first, runs.size());
+        for (final SingleRun symbol : closingSymbols(runs)) {
+            add(closing, symbol);
         }
 
-        ArrangedLine build() {
-            return new ArrangedLine(text.toString(), spans);
+        final int furthest = Math.max(start, end - Truncation.ELLIPSIS.length() - closing.width());
+
+        final String kept = TextBreaks.cut(line.textFrom(start), furthest - start).stripTrailing();
+
+        line.cutTo(start + kept.length())
+                .add(Truncation.ELLIPSIS, Roles.of())
+                .add(closing.build());
+    }
+
+    private static List<SingleRun> closingSymbols(final List<SingleRun> runs) {
+
+        int first = runs.size();
+
+        while (first > 0 && runs.get(first - 1) instanceof FixedRun) {
+            first--;
         }
+
+        return runs.subList(first, runs.size());
     }
 }

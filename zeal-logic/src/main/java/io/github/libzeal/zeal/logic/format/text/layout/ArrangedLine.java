@@ -2,7 +2,9 @@ package io.github.libzeal.zeal.logic.format.text.layout;
 
 import io.github.libzeal.zeal.logic.util.Escaper;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 // TODO Review generated documentation
 /**
@@ -103,5 +105,114 @@ record ArrangedLine(String text, List<Span> spans) {
         }
 
         colored.append(text, position, text.length());
+    }
+
+    // TODO Review generated documentation
+    /**
+     * Builds a line one part at a time, keeping track of which parts have
+     * roles.
+     */
+    static final class Builder {
+
+        private final StringBuilder text;
+        private final List<Span> spans = new ArrayList<>();
+
+        Builder(final int expectedWidth) {
+            this.text = new StringBuilder(expectedWidth);
+        }
+
+        int width() {
+            return text.length();
+        }
+
+        String textFrom(final int start) {
+            return text.substring(start);
+        }
+
+        // TODO Review generated documentation
+        /**
+         * Adds text to the end of the line.
+         *
+         * @param escaped
+         *         The text, which is already escaped.
+         * @param roles
+         *         The roles of the text.
+         *
+         * @return This builder (fluent interface).
+         */
+        Builder add(final String escaped, final Set<Role> roles) {
+
+            final int start = text.length();
+
+            text.append(escaped);
+
+            if (!roles.isEmpty() && !escaped.isEmpty()) {
+                spans.add(new Span(start, text.length(), roles));
+            }
+
+            return this;
+        }
+
+        // TODO Review generated documentation
+        /**
+         * Adds another line to the end of the line.
+         *
+         * @param line
+         *         The other line.
+         *
+         * @return This builder (fluent interface).
+         */
+        Builder add(final ArrangedLine line) {
+
+            spans.addAll(Span.moved(line.spans, text.length()));
+            text.append(line.text);
+
+            return this;
+        }
+
+        // TODO Review generated documentation
+        /**
+         * Adds spaces until the line has the supplied width. A line that is
+         * already as wide is not changed.
+         *
+         * @param width
+         *         The width.
+         *
+         * @return This builder (fluent interface).
+         */
+        Builder padTo(final int width) {
+
+            text.repeat(' ', Math.max(0, width - text.length()));
+
+            return this;
+        }
+
+        // TODO Review generated documentation
+        /**
+         * Removes the end of the line.
+         *
+         * @param width
+         *         The width to keep, which is at most the width of the line.
+         *
+         * @return This builder (fluent interface).
+         */
+        Builder cutTo(final int width) {
+
+            text.setLength(width);
+            spans.removeIf(span -> span.start() >= width);
+            spans.replaceAll(span -> new Span(span.start(), Math.min(span.end(), width), span.roles()));
+
+            return this;
+        }
+
+        // TODO Review generated documentation
+        /**
+         * Creates the line. The builder must not be used afterward.
+         *
+         * @return The line.
+         */
+        ArrangedLine build() {
+            return new ArrangedLine(text.toString(), spans);
+        }
     }
 }

@@ -216,10 +216,10 @@ public final class Table implements Block {
         }
 
         final Divider divider = dividerOf(row);
-        final LineBuilder[] lines = new LineBuilder[height];
+        final ArrangedLine.Builder[] lines = new ArrangedLine.Builder[height];
 
         for (int i = 0; i < height; i++) {
-            lines[i] = new LineBuilder(space.width());
+            lines[i] = new ArrangedLine.Builder(space.width());
         }
 
         // Each part starts in the same column on every line, just after the
@@ -237,12 +237,12 @@ public final class Table implements Block {
 
         // Lines without anything to their right are not padded
         for (int i = 0; i < last.height(); i++) {
-            lines[i].pad(start).append(last.arranged().get(i));
+            lines[i].padTo(start).add(last.arranged().get(i));
         }
 
         final List<ArrangedLine> rendered = new ArrayList<>(height);
 
-        for (final LineBuilder line : lines) {
+        for (final ArrangedLine.Builder line : lines) {
             rendered.add(line.build());
         }
 
@@ -250,7 +250,7 @@ public final class Table implements Block {
     }
 
     private static int append(
-            final LineBuilder[] lines,
+            final ArrangedLine.Builder[] lines,
             final int start,
             final IntFunction<ArrangedLine> part,
             final int width
@@ -259,40 +259,11 @@ public final class Table implements Block {
         int end = 0;
 
         for (int i = 0; i < lines.length; i++) {
-            lines[i].pad(start).append(part.apply(i)).pad(start + width);
-            end = Math.max(end, lines[i].text.length());
+            lines[i].padTo(start).add(part.apply(i)).padTo(start + width);
+            end = Math.max(end, lines[i].width());
         }
 
         return end;
-    }
-
-    private static final class LineBuilder {
-
-        private final StringBuilder text;
-        private List<Span> spans = List.of();
-
-        private LineBuilder(final int capacity) {
-            this.text = new StringBuilder(capacity);
-        }
-
-        private LineBuilder pad(final int width) {
-
-            text.repeat(' ', Math.max(0, width - text.length()));
-
-            return this;
-        }
-
-        private LineBuilder append(final ArrangedLine part) {
-
-            spans = Span.join(spans, part.spans(), text.length());
-            text.append(part.text());
-
-            return this;
-        }
-
-        private ArrangedLine build() {
-            return new ArrangedLine(text.toString(), spans);
-        }
     }
 
     /**
