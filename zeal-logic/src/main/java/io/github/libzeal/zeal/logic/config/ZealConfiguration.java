@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 
 import java.util.function.UnaryOperator;
 
+// TODO - Updated documentation: Added NO_COLOR to the order of precedence
 /**
  * The settings that Zeal uses to evaluate expressions and to report failed
  * assertions. This is the starting point for all of Zeal's configuration.
@@ -20,6 +21,9 @@ import java.util.function.UnaryOperator;
  * <ol>
  *     <li>The defaults (see {@link #defaults()})</li>
  *     <li>The changes made by code (see {@link #update(UnaryOperator)})</li>
+ *     <li>The {@code NO_COLOR} environment variable, which turns color off if
+ *     it has any value except an empty one (see
+ *     <a href="https://no-color.org">no-color.org</a>)</li>
  *     <li>Environment variables, such as
  *     {@code ZEAL_TEXT_FORMATTER_MAXIMUM_LINE_WIDTH=100}</li>
  *     <li>JVM properties, such as
@@ -72,6 +76,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
         return ImplicitZealConfiguration.INSTANCE.current();
     }
 
+    // TODO - Updated documentation: The formatter examples receive the output settings
     /**
      * Changes the implicit configuration. For example:
      * <pre>{@code
@@ -108,7 +113,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *     );
      *
      *     return c.withEvaluationFormatter(
-     *             evaluation -> evaluation.name().text()
+     *             (evaluation, output) -> evaluation.name().text()
      *     );
      * });
      * }</pre>
@@ -117,7 +122,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * ZealConfiguration.update(c -> c
      *         .withEvaluation(e -> e.withTimingOn())
      *         .withEvaluationFormatter(
-     *                 evaluation -> evaluation.name().text()
+     *                 (evaluation, output) -> evaluation.name().text()
      *         )
      * );
      * }</pre>
@@ -145,6 +150,13 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      */
     EvaluationConfiguration evaluation();
 
+    // TODO Review generated documentation
+    /**
+     * Obtains the settings for everything that is written, such as the report
+     * of a failed assertion.
+     *
+     * @return The settings for everything that is written.
+     */
     OutputConfiguration output();
 
     /**
@@ -171,6 +183,22 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      */
     ZealConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
 
+    // TODO Review generated documentation
+    /**
+     * Creates a copy of this configuration with changed settings for everything
+     * that is written. For example:
+     * <pre>{@code
+     * configuration.withOutput(o -> o.withColorOn());
+     * }</pre>
+     *
+     * @param change
+     *         Creates the new settings from the current ones.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied function or its result is {@code null}.
+     */
     ZealConfiguration withOutput(UnaryOperator<OutputConfiguration> change);
 
     /**

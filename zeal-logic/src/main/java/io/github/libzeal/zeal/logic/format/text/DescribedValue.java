@@ -94,6 +94,15 @@ public final class DescribedValue implements Block {
         return block(description, "", "").render(width);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Sets the roles of the value.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return This block (fluent interface).
+     */
     public DescribedValue as(final Role... roles) {
 
         this.roles = roles.clone();

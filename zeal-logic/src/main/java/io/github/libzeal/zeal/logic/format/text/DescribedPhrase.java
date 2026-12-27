@@ -72,6 +72,29 @@ final class DescribedPhrase implements Block {
         this(phrase, open, close, maximumLines, new Role[0], Symbols.none());
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a block that shows the supplied phrase between the supplied
+     * markers, along with the roles and symbols of its text.
+     *
+     * @param phrase
+     *         The phrase.
+     * @param open
+     *         What is shown before the phrase, or an empty string if nothing
+     *         is.
+     * @param close
+     *         What is shown after the phrase, or an empty string if nothing is.
+     * @param maximumLines
+     *         The maximum number of lines.
+     * @param roles
+     *         The roles of the whole phrase.
+     * @param symbols
+     *         The symbols of the roles. They are added once the width is known,
+     *         since the values are shortened to leave room for them.
+     *
+     * @throws NullPointerException
+     *         The supplied phrase or either marker is {@code null}.
+     */
     DescribedPhrase(
             final Phrase phrase,
             final String open,

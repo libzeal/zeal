@@ -154,6 +154,17 @@ final class RunText {
         return hidden;
     }
 
+    // TODO Review generated documentation
+    /**
+     * Obtains which parts of a line have roles.
+     *
+     * @param lineStart
+     *         Where the line starts in this text.
+     * @param lineEnd
+     *         Where the line ends in this text (exclusive).
+     *
+     * @return The parts that have roles, relative to the start of the line.
+     */
     List<Span> spans(final int lineStart, final int lineEnd) {
 
         if (!hasRoles || lineStart >= lineEnd) {

@@ -58,8 +58,22 @@ public final class ConfigurationKeys {
         }
     }
 
+    // TODO Review generated documentation
+    /**
+     * The settings for everything that Zeal writes, regardless of the
+     * formatter.
+     *
+     * @see OutputConfiguration
+     */
     public enum Output implements ConfigurationKey {
 
+        // TODO Review generated documentation
+        /**
+         * Updates whether output is colored ({@code true} or {@code false}).
+         * This takes priority over the {@code NO_COLOR} environment variable.
+         *
+         * @see OutputConfiguration#isColorOn()
+         */
         COLOR(
                 "zeal.output.color",
                 "ZEAL_OUTPUT_COLOR"

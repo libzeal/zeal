@@ -51,11 +51,13 @@ public final class Section implements Block {
         return new Section(content);
     }
 
+    // TODO - Updated documentation: The theme adds the punctuation
     /**
      * Sets the heading, which is shown on a single line above the content.
      *
      * @param heading
-     *         The heading, including any punctuation (e.g., "Evaluation:").
+     *         The heading (e.g., "Evaluation"). A theme can add punctuation to
+     *         it, such as a colon.
      *
      * @return This section (fluent interface).
      *

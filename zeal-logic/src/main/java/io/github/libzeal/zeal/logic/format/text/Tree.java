@@ -180,6 +180,7 @@ public final class Tree implements Block {
         Block content(TreeStyle style);
     }
 
+    // TODO - Updated documentation: Added isRelated
     /**
      * An entry for a completed (non-skipped) evaluation that is shown without a
      * mark.
@@ -190,11 +191,15 @@ public final class Tree implements Block {
      *         The display name of the evaluation.
      * @param evaluation
      *         The evaluation.
+     * @param isRelated
+     *         True if the evaluation contributed to the result; false
+     *         otherwise.
      */
     record Completed(
             int depth, Description name, Evaluation evaluation, boolean isRelated
     ) implements Entry {
 
+        // TODO - Updated documentation: Added isRelated
         /**
          * Creates an entry for an evaluation that is shown without a mark.
          *
@@ -204,6 +209,9 @@ public final class Tree implements Block {
          *         The display name of the evaluation.
          * @param evaluation
          *         The evaluation.
+         * @param isRelated
+         *         True if the evaluation contributed to the result; false
+         *         otherwise.
          *
          * @throws NullPointerException
          *         The supplied name or evaluation is {@code null}.

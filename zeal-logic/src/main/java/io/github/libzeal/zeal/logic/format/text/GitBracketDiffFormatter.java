@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
@@ -12,15 +13,20 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: The theme decides how changes are marked
 /**
- * Formats a difference by marking each change inline with the markers of git's
- * word diff: changed text is enclosed in {@code [-} and {@code -]} in the
- * expected string, and in <code>&#123;+</code> and <code>+&#125;</code> in the
- * actual string. Where one string has text that the other does not, the other
- * string holds empty markers.
+ * Formats a difference by marking each change inline. Changed text has the role
+ * {@link Role#REMOVED} in the expected string and {@link Role#ADDED} in the
+ * actual string, and the {@link Theme} decides how each one looks.
  * <p>
- * Since the markers are part of the text, the diff reads the same in any font,
- * in logs, and in text that holds brackets of its own, such as JSON. The diff
+ * Without color, changes are enclosed in the markers of git's word diff:
+ * {@code [-} and {@code -]} in the expected string, and <code>&#123;+</code>
+ * and <code>+&#125;</code> in the actual string. Where one string has text that
+ * the other does not, the other string holds empty markers. Since the markers
+ * are part of the text, the diff reads the same in any font, in logs, and in
+ * text that holds brackets of its own, such as JSON.
+ * <p>
+ * With color, the color replaces the markers. In either case, the diff
  * is followed by a summary that counts the changed ({@code ~}), added
  * ({@code +}), and removed ({@code -}) characters (see
  * {@link Diff#changes(Diff, Diff)}). For example:

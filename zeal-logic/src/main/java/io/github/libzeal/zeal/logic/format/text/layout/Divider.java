@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.format.text.layout;
 
 import java.util.List;
 import java.util.Set;
+// TODO - Updated documentation: Added the roles
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses
@@ -24,11 +25,15 @@ import java.util.Set;
  *         around it. Both dividers are escaped (e.g., a tab becomes
  *         {@code \t}), and the shorter of the two is padded with spaces, so
  *         that both have the same width.
+ * @param roles
+ *         The roles of the divider. Any symbols of these roles are not added to
+ *         it, since the divider must keep its width.
  *
  * @author Justin Albano
  */
 public record Divider(String firstLine, String remainingLines, Set<Role> roles) {
 
+    // TODO - Updated documentation: Added the roles
     /**
      * Creates a new divider.
      *
@@ -36,9 +41,11 @@ public record Divider(String firstLine, String remainingLines, Set<Role> roles) 
      *         The divider on the first line of a row.
      * @param remainingLines
      *         The divider on every line after the first.
+     * @param roles
+     *         The roles of the divider.
      *
      * @throws NullPointerException
-     *         Either of the supplied dividers is {@code null}.
+     *         Any of the supplied arguments is {@code null}.
      */
     public Divider {
 
@@ -52,6 +59,18 @@ public record Divider(String firstLine, String remainingLines, Set<Role> roles) 
         remainingLines = remaining + " ".repeat(width - remaining.length());
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a divider without any roles.
+     *
+     * @param firstLine
+     *         The divider on the first line of a row.
+     * @param remainingLines
+     *         The divider on every line after the first.
+     *
+     * @throws NullPointerException
+     *         Either of the supplied dividers is {@code null}.
+     */
     public Divider(final String firstLine, final String remainingLines) {
         this(firstLine, remainingLines, Roles.of());
     }
@@ -88,6 +107,19 @@ public record Divider(String firstLine, String remainingLines, Set<Role> roles) 
         return new Divider(text, text);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a copy of this divider with the supplied roles, which replace any
+     * that it already has.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return The copy.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied roles are {@code null}.
+     */
     public Divider as(final Role... roles) {
         return new Divider(firstLine, remainingLines, Roles.of(roles));
     }

@@ -52,6 +52,21 @@ public final class Line implements Block {
         return of(Run.text(text));
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a line whose text is made of the supplied runs, so that parts of
+     * it can have different roles. If the line is too wide, it is cut at its
+     * end, regardless of how many runs it has. A line is never wrapped, so how
+     * the runs are wrapped does not matter.
+     *
+     * @param text
+     *         The runs.
+     *
+     * @return The line.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied runs are {@code null}.
+     */
     public static Line of(final Run... text) {
         return new Line(List.of(text));
     }
@@ -71,6 +86,19 @@ public final class Line implements Block {
         return prefix(Run.text(prefix));
     }
 
+    // TODO Review generated documentation
+    /**
+     * Sets what is shown before the text, which is never cut.
+     *
+     * @param prefix
+     *         The runs of the prefix, including any space between it and the
+     *         text.
+     *
+     * @return This line (fluent interface).
+     *
+     * @throws NullPointerException
+     *         Any of the supplied runs are {@code null}.
+     */
     public Line prefix(final Run... prefix) {
 
         this.prefix = List.of(prefix);
@@ -93,6 +121,19 @@ public final class Line implements Block {
         return suffix(Run.text(suffix));
     }
 
+    // TODO Review generated documentation
+    /**
+     * Sets what is shown after the text, which is never cut.
+     *
+     * @param suffix
+     *         The runs of the suffix, including any space between it and the
+     *         text.
+     *
+     * @return This line (fluent interface).
+     *
+     * @throws NullPointerException
+     *         Any of the supplied runs are {@code null}.
+     */
     public Line suffix(final Run... suffix) {
 
         this.suffix = List.of(suffix);
@@ -121,6 +162,26 @@ public final class Line implements Block {
         return this;
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a block that shows this line if it fits whole, and the supplied
+     * line if it does not. For example, details can be left out completely
+     * rather than being cut:
+     * <pre>{@code
+     * Line.of("Frodo failed: expected Sam, actual Gollum")
+     *         .orElse(Line.of("Frodo failed"))
+     *         .render(20);
+     * }</pre>
+     *
+     * @param shorter
+     *         The line that is shown if this one does not fit. It is cut if it
+     *         does not fit either.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied line is {@code null}.
+     */
     public Block orElse(final Line shorter) {
         return new Preferred(this, requireNonNull(shorter));
     }

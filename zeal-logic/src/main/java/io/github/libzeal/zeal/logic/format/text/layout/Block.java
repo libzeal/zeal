@@ -1,16 +1,19 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+// TODO - Updated documentation: A block has two methods, so it can no longer be a lambda
 /**
  * A rectangular piece of formatted text, such as a paragraph, a table, or an
  * entire section. Blocks are composed to create larger blocks: a block that
  * contains other blocks decides how wide each one may be and then arranges the
  * lines that they render.
  * <p>
- * Since a block has a single method, a custom block can be written as a
- * lambda:
+ * A block is displayed in two steps: {@link #mark(Symbols)} adds the symbols of
+ * a theme to its text, and {@link #render(int)} fits the result to a width.
+ * Most custom blocks do not need to implement either step, since they can be
+ * composed from others using {@link Blocks}:
  * <pre>{@code
  * final Block quote = Paragraph.of("Not all those who wander are lost");
- * final Block indented = width -> quote.render(width - 2).indent(2);
+ * final Block indented = Blocks.indented(2, quote);
  * }</pre>
  *
  * @author Justin Albano
@@ -63,5 +66,16 @@ public interface Block {
      */
     Lines render(int width);
 
+    // TODO Review generated documentation
+    /**
+     * Adds the supplied symbols around the text of this block. A block that
+     * contains other blocks marks each of them, and a block without any symbols
+     * to add can return itself. This block is not changed.
+     *
+     * @param symbols
+     *         The symbols to add.
+     *
+     * @return The marked block.
+     */
     Block mark(Symbols symbols);
 }

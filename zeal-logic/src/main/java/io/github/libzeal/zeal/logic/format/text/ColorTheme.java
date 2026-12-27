@@ -6,6 +6,18 @@ import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
 import java.util.Set;
 
+// TODO Review generated documentation
+/**
+ * A theme that marks text using only ANSI color codes. The colors are readable
+ * on both light and dark backgrounds.
+ * <p>
+ * Each role sets part of a style, and the styles of all the roles of the text
+ * are combined. For example, {@link Role#FAILED} is red and
+ * {@link Role#DECISIVE} is bold, so the root cause of a failure is bold and
+ * red.
+ *
+ * @author Justin Albano
+ */
 final class ColorTheme implements Theme {
 
     static final Theme INSTANCE = new ColorTheme();
@@ -50,6 +62,17 @@ final class ColorTheme implements Theme {
         };
     }
 
+    // TODO Review generated documentation
+    /**
+     * The appearance of text.
+     *
+     * @param color
+     *         The color of the text.
+     * @param isBold
+     *         True if the text is bold; false otherwise.
+     * @param isMuted
+     *         True if the muted version of the color is used; false otherwise.
+     */
     private record Style(Color color, boolean isBold, boolean isMuted) {
 
         private static final Style NONE = new Style(Color.NONE, false, false);
@@ -60,6 +83,16 @@ final class ColorTheme implements Theme {
         private static final Style BOLD = new Style(Color.NONE, true, false);
         private static final Style MUTED = new Style(Color.NONE, false, true);
 
+        // TODO Review generated documentation
+        /**
+         * Combines this style with another. The color of the other style
+         * replaces the color of this one, unless it has none.
+         *
+         * @param other
+         *         The other style.
+         *
+         * @return The combined style.
+         */
         private Style with(final Style other) {
             return new Style(
                     other.color == Color.NONE ? color : other.color,
@@ -80,6 +113,15 @@ final class ColorTheme implements Theme {
         }
     }
 
+    // TODO Review generated documentation
+    /**
+     * The codes of a color.
+     *
+     * @param normal
+     *         The code of the color, or an empty string for the default color.
+     * @param muted
+     *         The code of the softer version of the color.
+     */
     private record Color(String normal, String muted) {
 
         // Text without a color is gray when it is muted

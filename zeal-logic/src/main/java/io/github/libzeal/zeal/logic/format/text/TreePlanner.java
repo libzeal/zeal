@@ -230,6 +230,17 @@ final class TreePlanner {
         context.addCollapsed(depth + 1, collapsed);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Finds the children that contributed to the result of the supplied
+     * evaluation. If no child decided the result by itself, all of the
+     * evaluated children did so together.
+     *
+     * @param compound
+     *         The evaluation.
+     *
+     * @return The children, compared by identity.
+     */
     private static Set<Evaluation> contributorsOf(final CompoundEvaluation compound) {
 
         final Set<Evaluation> contributors = Collections.newSetFromMap(new IdentityHashMap<>());

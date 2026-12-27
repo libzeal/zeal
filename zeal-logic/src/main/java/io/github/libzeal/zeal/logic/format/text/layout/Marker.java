@@ -5,22 +5,73 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
+// TODO Review generated documentation
+/**
+ * Adds {@link Symbols} around runs. Marking also replaces each {@link GroupRun}
+ * with the runs that it holds, which receive the roles of the group.
+ *
+ * @param symbols
+ *         The symbols to add.
+ * @param inherited
+ *         The roles of what encloses the runs, such as a group, which every run
+ *         receives.
+ *
+ * @author Justin Albano
+ */
 record Marker(Symbols symbols, Set<Role> inherited) {
 
     static final Marker NONE = new Marker(Symbols.none(), Roles.of());
 
+    // TODO Review generated documentation
+    /**
+     * Creates a marker for runs that are not enclosed by anything.
+     *
+     * @param symbols
+     *         The symbols to add.
+     *
+     * @return The marker.
+     */
     static Marker of(final Symbols symbols) {
         return new Marker(symbols, Roles.of());
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a marker for runs that are enclosed by something with the
+     * supplied roles.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return The marker.
+     */
     Marker within(final Set<Role> roles) {
         return roles.isEmpty() ? this : new Marker(symbols, Roles.join(inherited, roles));
     }
 
+    // TODO Review generated documentation
+    /**
+     * Checks if marking the supplied run changes it. If no run of a block
+     * changes, the block does not need to be copied.
+     *
+     * @param run
+     *         The run.
+     *
+     * @return True if the run changes; false otherwise.
+     */
     boolean changes(final Run run) {
         return run instanceof GroupRun || hasSymbols(run.roles());
     }
 
+    // TODO Review generated documentation
+    /**
+     * Checks if any of the supplied roles has a symbol.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return True if at least one role has a symbol; false otherwise.
+     */
     boolean hasSymbols(final Set<Role> roles) {
 
         if (roles.isEmpty()) {
@@ -38,6 +89,15 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return false;
     }
 
+    // TODO Review generated documentation
+    /**
+     * Marks the supplied run.
+     *
+     * @param run
+     *         The run.
+     * @param marked
+     *         Receives the symbols and runs, in order.
+     */
     void mark(final Run run, final Consumer<SingleRun> marked) {
 
         final Set<Role> roles = run.roles();
@@ -69,6 +129,15 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         }
     }
 
+    // TODO Review generated documentation
+    /**
+     * Adds the symbols that come before text with the supplied roles.
+     *
+     * @param roles
+     *         The roles.
+     * @param marked
+     *         Receives the symbols, in order.
+     */
     void open(final Set<Role> roles, final Consumer<SingleRun> marked) {
         for (final Role role : roles) {
 
@@ -80,6 +149,16 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         }
     }
 
+    // TODO Review generated documentation
+    /**
+     * Adds the symbols that come after text with the supplied roles, in the
+     * opposite order of the symbols before it, so that they are nested.
+     *
+     * @param roles
+     *         The roles.
+     * @param marked
+     *         Receives the symbols, in order.
+     */
     void close(final Set<Role> roles, final Consumer<SingleRun> marked) {
         for (final Role role : ((Roles) roles).ordered().reversed()) {
 
@@ -95,6 +174,15 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return Roles.join(Roles.join(inherited, roles), Roles.of(Role.SYMBOL));
     }
 
+    // TODO Review generated documentation
+    /**
+     * Marks each of the supplied runs.
+     *
+     * @param runs
+     *         The runs.
+     *
+     * @return The symbols and runs, in order.
+     */
     List<SingleRun> marked(final List<? extends Run> runs) {
 
         final List<SingleRun> marked = new ArrayList<>(runs.size());

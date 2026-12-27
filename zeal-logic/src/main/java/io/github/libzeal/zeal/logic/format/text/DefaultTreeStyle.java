@@ -273,6 +273,18 @@ public class DefaultTreeStyle implements TreeStyle {
         return line.suffix(suffix.toArray(Run[]::new));
     }
 
+    // TODO Review generated documentation
+    /**
+     * The tags and name of evaluations that contributed to the result in the
+     * same way, which are created once for all of them.
+     *
+     * @param passed
+     *         The tag of an evaluation that passed.
+     * @param failed
+     *         The tag of an evaluation that failed.
+     * @param roles
+     *         The roles of the name.
+     */
     private record Tags(Run passed, Run failed, Role... roles) {
 
         private static Tags of(final Role... roles) {

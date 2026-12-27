@@ -34,8 +34,10 @@ import java.util.List;
  */
 public interface TreeStyle {
 
+    // TODO - Updated documentation: An unrelated evaluation has its own method
     /**
-     * Creates the content of an evaluation that is shown without a mark.
+     * Creates the content of an evaluation that is shown without a mark. It may
+     * have contributed to the result without being the root cause of it.
      *
      * @param name
      *         The display name of the evaluation, which can differ from
@@ -48,6 +50,21 @@ public interface TreeStyle {
      */
     Block evaluation(Description name, Evaluation evaluation);
 
+    // TODO Review generated documentation
+    /**
+     * Creates the content of an evaluation that did not contribute to the
+     * result, such as one that passed within an {@code AND} that failed. By
+     * default, it is shown in the same way as an evaluation that did (see
+     * {@link #evaluation(Description, Evaluation)}).
+     *
+     * @param name
+     *         The display name of the evaluation (see
+     *         {@link #evaluation(Description, Evaluation)}).
+     * @param evaluation
+     *         The evaluation.
+     *
+     * @return The content of the line.
+     */
     default Block unrelatedEvaluation(final Description name, final Evaluation evaluation) {
         return evaluation(name, evaluation);
     }

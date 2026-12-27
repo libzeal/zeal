@@ -95,11 +95,13 @@ final class DiffContext {
         return new Texts(text(expected), text(actual));
     }
 
+    // TODO - Updated documentation: Changes have roles instead of markers
     /**
      * Obtains the runs of the supplied pair of diffs, cut as
      * {@link #texts(Description, Description)} cuts them, but with the supplied
-     * context, with each stretch that holds a change enclosed in the supplied
-     * markers, and with each string enclosed in the supplied quote.
+     * context, with each stretch that holds a change grouped by its role
+     * ({@link Role#REMOVED} for the expected diff and {@link Role#ADDED} for
+     * the actual diff), and with each string enclosed in the supplied quote.
      * <p>
      * Unchanged text is exact (see {@link Run#exact(String)}), changes are kept
      * whole (see {@link Run#whole(String)}), and unchanged text that is left
@@ -114,15 +116,11 @@ final class DiffContext {
      * @param context
      *         The number of unchanged characters shown on each side of a
      *         change.
-     * @param removed
-     *         The markers of a change in the expected diff.
-     * @param added
-     *         The markers of a change in the actual diff.
      * @param quote
      *         The quote before and after each string.
      * @param reach
-     *         The number of characters of each string, including its markers,
-     *         past which no text is shown.
+     *         The number of characters of each string past which no text is
+     *         shown.
      *
      * @return The runs of the expected and actual diffs.
      */

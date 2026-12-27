@@ -4,6 +4,7 @@ import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: Added the roles
 /**
  * Text that is shown exactly as given, never escaped or broken. It counts all
  * of its count if it is not shown, and nothing if it is, unless it is always
@@ -19,6 +20,8 @@ import static java.util.Objects.requireNonNull;
  * @param isOpening
  *         True if the run is kept with the text after it; false if it is kept
  *         with the text before it.
+ * @param roles
+ *         The roles of the text.
  *
  * @author Justin Albano
  */

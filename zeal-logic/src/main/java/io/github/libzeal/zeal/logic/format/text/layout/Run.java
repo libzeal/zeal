@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.util.Truncation;
 import java.util.List;
 import java.util.Set;
 
+// TODO - Updated documentation: The change in the example is marked by its role
 /**
  * A piece of the text of a {@link Paragraph}, along with how the paragraph
  * wraps it and how much of the value it stands for. A paragraph is made by
@@ -13,7 +14,7 @@ import java.util.Set;
  * Paragraph.of(
  *         Run.opening("\""),
  *         Run.exact("Frodo "),
- *         Run.opening("{+"), Run.whole("Baggins"), Run.closing("+}"),
+ *         Run.whole("Baggins").as(Role.ADDED),
  *         Run.exact(" of the Shire"),
  *         Run.closing("\"")
  * );
@@ -39,6 +40,9 @@ import java.util.Set;
  *     {@link #omitted(long)}, or only if the ellipsis itself is hidden, if it is
  *     made by {@link #elided(long)}.</li>
  * </ul>
+ * <p>
+ * A run can have {@link Role roles}, which say what its text is for. They only
+ * affect how the text looks (see {@link Symbols} and {@link Colors}).
  *
  * @author Justin Albano
  */
@@ -62,10 +66,54 @@ public sealed interface Run permits SingleRun, GroupRun {
      */
     long count();
 
+    // TODO Review generated documentation
+    /**
+     * Obtains the roles of this run, in the order that they are declared.
+     *
+     * @return The roles, or an empty set if it has none.
+     */
     Set<Role> roles();
 
+    // TODO Review generated documentation
+    /**
+     * Creates a copy of this run with the supplied roles, which replace any
+     * that it already has.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return The copy.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied roles are {@code null}.
+     */
     Run as(Role... roles);
 
+    // TODO Review generated documentation
+    /**
+     * Creates a run that holds other runs, which have the supplied roles
+     * together. Any symbols are added once around the whole group, rather than
+     * around each run. For example:
+     * <pre>{@code
+     * Run.group(
+     *         List.of(Run.whole("Baggins"), Run.elided(12)),
+     *         Role.ADDED
+     * );
+     * }</pre>
+     * If additions are enclosed in <code>&#123;+</code> and
+     * <code>+&#125;</code>, this results in
+     * <code>&#123;+Baggins...+&#125;</code>.
+     *
+     * @param runs
+     *         The runs. If there are none, only the symbols are shown.
+     * @param roles
+     *         The roles, which each run has in addition to its own.
+     *
+     * @return The run.
+     *
+     * @throws NullPointerException
+     *         The supplied list, or any of the runs or roles, is {@code null}.
+     */
     static Run group(final List<Run> runs, final Role... roles) {
         return new GroupRun(runs, Roles.of(roles));
     }
@@ -98,6 +146,34 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, false, text.length(), false, Roles.of());
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a run of ordinary text, as {@link #text(String)} does, but cuts
+     * the text at the end if it is wider than a line of the paragraph. The
+     * width is that of the text once it is escaped, including the ellipsis that
+     * marks the cut. The characters that are cut are not counted by the
+     * paragraph, since the ellipsis stands for them. For example:
+     * <pre>{@code
+     * Paragraph.of(
+     *         Run.shortened("Samwise Gamgee"),
+     *         Run.text(" and "),
+     *         Run.shortened("Frodo")
+     * ).render(10);
+     * }</pre>
+     * results in:
+     * <pre>{@code
+     * Samwise...
+     * and Frodo
+     * }</pre>
+     *
+     * @param text
+     *         The text.
+     *
+     * @return The run.
+     *
+     * @throws NullPointerException
+     *         The supplied text is {@code null}.
+     */
     static Run shortened(final String text) {
         return new FlowingRun(text, false, text.length(), true, Roles.of());
     }

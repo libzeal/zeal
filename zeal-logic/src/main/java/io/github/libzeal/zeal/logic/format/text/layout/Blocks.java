@@ -44,18 +44,81 @@ public final class Blocks {
         return new Stacked();
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a block that always shows the supplied lines, regardless of its
+     * width.
+     *
+     * @param lines
+     *         The lines.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied lines are {@code null}.
+     */
     public static Block fixed(final Lines lines) {
         return new Fixed(lines);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a block that shows other content after an indentation, which is
+     * taken from the width available to the content.
+     *
+     * @param spaces
+     *         The number of spaces before each line.
+     * @param content
+     *         The content.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied content is {@code null}.
+     */
     public static Block indented(final int spaces, final Block content) {
         return new Indented(spaces, content);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a block that shows other content to the right of fixed lines,
+     * which are taken from the width available to the content.
+     *
+     * @param left
+     *         The lines on the left.
+     * @param content
+     *         The content on the right.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         Either of the supplied arguments is {@code null}.
+     */
     public static Block beside(final Lines left, final Block content) {
         return new Beside(left, content);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a block that keeps the width available to other content between
+     * the supplied widths.
+     *
+     * @param minimumWidth
+     *         The minimum width. The content uses at least this width, even if
+     *         less is available.
+     * @param maximumWidth
+     *         The maximum width.
+     * @param content
+     *         The content.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied content is {@code null}.
+     * @throws IllegalArgumentException
+     *         The minimum width is greater than the maximum width.
+     */
     public static Block bounded(final int minimumWidth, final int maximumWidth, final Block content) {
         return new Bounded(minimumWidth, maximumWidth, content);
     }

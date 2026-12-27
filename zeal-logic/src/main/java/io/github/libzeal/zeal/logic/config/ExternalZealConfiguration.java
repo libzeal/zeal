@@ -11,6 +11,7 @@ import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Output.COLOR
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_MAXIMUM_TRACE_NAMES;
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_TRACE_NAMES_PER_END;
 
+// TODO - Updated documentation: Added NO_COLOR
 /**
  * The settings that are made outside the code, using JVM properties and
  * environment variables.
@@ -19,7 +20,9 @@ import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatte
  * created. For each of the {@link ConfigurationKeys}, the JVM property is tried
  * first, followed by the environment variable. The first valid value is kept,
  * which gives JVM properties priority over environment variables. An invalid
- * value is treated as if it was not set and results in a warning.
+ * value is treated as if it was not set and results in a warning. If neither
+ * one sets the color, the {@code NO_COLOR} environment variable is read as
+ * well, which can only turn color off.
  * <p>
  * <strong>Applying</strong>: The settings that were found are applied to the
  * configuration made by code (see {@link #applyTo(ZealConfiguration)}), which
@@ -46,6 +49,10 @@ import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatte
  */
 final class ExternalZealConfiguration {
 
+    // TODO Review generated documentation
+    /**
+     * The environment variable that turns color off in many applications.
+     */
     static final String NO_COLOR = "NO_COLOR";
 
     private final Environment environment;

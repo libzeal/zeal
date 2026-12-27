@@ -107,6 +107,15 @@ public final class Lines {
         return of(new ArrangedLine(line.toString()));
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates a single line that is already arranged.
+     *
+     * @param line
+     *         The line.
+     *
+     * @return The line.
+     */
     static Lines of(final ArrangedLine line) {
         return new Lines(List.of(line));
     }
@@ -125,16 +134,23 @@ public final class Lines {
         return new EscapedLinedBuilder(expectedHeight);
     }
 
+    // TODO - Updated documentation: This is no longer a view
     /**
      * Obtains these lines, for the blocks in this package that combine lines
      * directly.
      *
-     * @return An unmodifiable view of these lines.
+     * @return An unmodifiable list of the text of these lines.
      */
     List<String> asList() {
         return lines.stream().map(ArrangedLine::text).toList();
     }
 
+    // TODO Review generated documentation
+    /**
+     * Obtains these lines along with which parts of them have roles.
+     *
+     * @return The lines, which must not be modified.
+     */
     List<ArrangedLine> arranged() {
         return lines;
     }
@@ -313,6 +329,16 @@ public final class Lines {
         return toText(Colors.none());
     }
 
+    // TODO Review generated documentation
+    /**
+     * Joins the lines into a single string, separated by newlines, with each
+     * part that has roles colored.
+     *
+     * @param colors
+     *         The colors.
+     *
+     * @return The joined lines, without a newline after the last one.
+     */
     public String toText(final Colors colors) {
 
         int length = 0;
@@ -368,6 +394,15 @@ public final class Lines {
             return add(new ArrangedLine(line.toString()));
         }
 
+        // TODO Review generated documentation
+        /**
+         * Adds a line that is already arranged.
+         *
+         * @param line
+         *         The line.
+         *
+         * @return This builder (fluent interface).
+         */
         EscapedLinedBuilder add(final ArrangedLine line) {
 
             lines.add(line);

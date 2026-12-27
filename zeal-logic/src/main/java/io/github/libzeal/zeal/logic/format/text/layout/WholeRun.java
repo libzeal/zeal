@@ -4,6 +4,7 @@ import java.util.Set;
 
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: Added the roles
 /**
  * Text that is kept whole, and broken only if it is wider than a line. Its text
  * is escaped.
@@ -15,6 +16,8 @@ import static java.util.Objects.requireNonNull;
  *         dropped.
  * @param count
  *         How much of the value the run stands for.
+ * @param roles
+ *         The roles of the text.
  *
  * @author Justin Albano
  */

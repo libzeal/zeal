@@ -182,6 +182,19 @@ public final class Paragraph implements Block {
                 .render(Block.MAXIMUM_WIDTH);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Sets the roles of the whole paragraph, which each of its runs has in
+     * addition to its own. Any symbols are added once around the paragraph.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return This paragraph (fluent interface).
+     *
+     * @throws NullPointerException
+     *         Any of the supplied roles are {@code null}.
+     */
     public Paragraph as(final Role... roles) {
 
         this.roles = Roles.of(roles);

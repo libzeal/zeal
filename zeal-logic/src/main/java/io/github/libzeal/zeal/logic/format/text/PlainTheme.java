@@ -5,6 +5,13 @@ import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Symbols.Pair;
 import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
+// TODO Review generated documentation
+/**
+ * A theme that marks text using only symbols, so that it reads the same
+ * anywhere, such as in a log file.
+ *
+ * @author Justin Albano
+ */
 final class PlainTheme implements Theme {
 
     static final Theme INSTANCE = new PlainTheme();

@@ -32,12 +32,14 @@ public final class Heading implements Block {
         this.title = title;
     }
 
+    // TODO - Updated documentation: The theme adds the punctuation
     /**
      * Creates a heading with the supplied title, without any rules.
      *
      * @param title
-     *         The title, including any punctuation (e.g., "Evaluation:"). The
-     *         title is shortened if it is too wide.
+     *         The title (e.g., "Evaluation"), which has the role
+     *         {@link Role#HEADING}. A theme can add punctuation to it, such as
+     *         a colon. The title is shortened if it is too wide.
      *
      * @return The heading.
      *
