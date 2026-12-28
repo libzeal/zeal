@@ -16,7 +16,8 @@ import java.util.Set;
  *         : text;
  * }</pre>
  * To add visible characters, such as brackets, use {@link Symbols}, which are
- * added before the text is fitted to its width.
+ * added before the text is fitted to its width. To change only some of the
+ * default colors, use a {@link Palette}.
  *
  * @author Justin Albano
  */

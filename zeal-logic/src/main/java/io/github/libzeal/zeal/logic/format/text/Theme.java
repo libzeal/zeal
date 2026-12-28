@@ -21,17 +21,14 @@ import io.github.libzeal.zeal.logic.format.text.layout.*;
  * Both are chosen by the {@link Role} of the text. The blocks of a report only
  * give their text roles and never decide how it looks. Each method uses the
  * default look unless it is overridden, so a theme only contains what it
- * changes. For example, this theme shows failures in red and leaves everything
- * else without a color, and the report looks the same as usual when color is
- * off:
+ * changes. For example, this theme shows failures in yellow and keeps the
+ * other colors, and the report looks the same as usual when color is off:
  * <pre>{@code
  * final class MordorTheme implements Theme {
  *
  *     @Override
  *     public Colors colors() {
- *         return (roles, text) -> roles.contains(Role.FAILED)
- *                 ? "\033[31m" + text + "\033[0m"
- *                 : text;
+ *         return Palette.defaults().with(Role.FAILED, Style.color("33"));
  *     }
  * }
  * }</pre>
