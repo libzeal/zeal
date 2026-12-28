@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.text.theme.Role;
+
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;

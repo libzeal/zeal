@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
-import io.github.libzeal.zeal.report.text.Theme;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Divider;
 import io.github.libzeal.zeal.report.text.block.Lines;
@@ -14,6 +13,7 @@ import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.block.Table;
 import io.github.libzeal.zeal.report.text.layout.DiffFormatter;
 import io.github.libzeal.zeal.report.text.layout.DiffPart;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 
 import org.jspecify.annotations.Nullable;
 

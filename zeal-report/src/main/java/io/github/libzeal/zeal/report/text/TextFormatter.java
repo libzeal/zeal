@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
 import io.github.libzeal.zeal.report.text.layout.Layout;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 
 import static java.util.Objects.requireNonNull;
 

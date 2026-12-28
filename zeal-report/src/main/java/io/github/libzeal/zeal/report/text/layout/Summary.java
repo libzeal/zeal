@@ -5,11 +5,10 @@ import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
-import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
+import io.github.libzeal.zeal.report.text.theme.Role;
 
 import java.util.List;
-
 
 /**
  * Summarizes an evaluation on a single line. A passing evaluation

@@ -2,12 +2,12 @@ package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.util.Truncation;
-import io.github.libzeal.zeal.report.text.Theme;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
-import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
+import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,12 +1,10 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.theme;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
-import io.github.libzeal.zeal.report.text.block.Colors;
-import io.github.libzeal.zeal.report.text.block.Role;
-import io.github.libzeal.zeal.report.text.block.Symbols;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.Test;
 
 import static io.github.libzeal.zeal.report.test.NamedExpressions.t;

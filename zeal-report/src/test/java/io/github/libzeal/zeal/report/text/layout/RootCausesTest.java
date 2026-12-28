@@ -7,11 +7,11 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
-import io.github.libzeal.zeal.report.text.Theme;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

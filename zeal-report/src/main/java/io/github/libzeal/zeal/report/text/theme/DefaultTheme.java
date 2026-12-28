@@ -1,10 +1,6 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.theme;
 
-import io.github.libzeal.zeal.report.text.block.Colors;
-import io.github.libzeal.zeal.report.text.block.Palette;
-import io.github.libzeal.zeal.report.text.block.Role;
-import io.github.libzeal.zeal.report.text.block.Symbols;
-import io.github.libzeal.zeal.report.text.block.Symbols.Pair;
+import io.github.libzeal.zeal.report.text.theme.Symbols.Pair;
 
 /**
  * The default theme. Without color, text is marked using only symbols, so that

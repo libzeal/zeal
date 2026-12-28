@@ -1,5 +1,8 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.text.theme.Symbols;
+
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;

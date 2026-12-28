@@ -10,10 +10,10 @@ import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Divider;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
-import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.block.Table;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;

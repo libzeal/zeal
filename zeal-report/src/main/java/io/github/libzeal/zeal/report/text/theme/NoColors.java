@@ -1,4 +1,6 @@
-package io.github.libzeal.zeal.report.text.block;
+package io.github.libzeal.zeal.report.text.theme;
+
+import io.github.libzeal.zeal.report.text.block.Lines;
 
 import java.util.Set;
 

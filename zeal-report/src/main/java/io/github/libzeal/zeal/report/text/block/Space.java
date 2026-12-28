@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.text.theme.Symbols;
+
 import static java.util.Objects.requireNonNull;
 
 /**

@@ -1,8 +1,10 @@
-package io.github.libzeal.zeal.report.text.block;
+package io.github.libzeal.zeal.report.text.theme;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,7 +14,7 @@ class PaletteTest {
     private static final Style YELLOW = Style.color("33").withMuted("38;5;136");
 
     private static String colored(final Palette palette, final Role... roles) {
-        return palette.color(Roles.of(roles), "Frodo").replace("\u001B", "ESC");
+        return palette.color(Set.of(roles), "Frodo").replace("\u001B", "ESC");
     }
 
     @Test

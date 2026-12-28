@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

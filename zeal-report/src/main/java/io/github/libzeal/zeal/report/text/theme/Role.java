@@ -1,4 +1,6 @@
-package io.github.libzeal.zeal.report.text.block;
+package io.github.libzeal.zeal.report.text.theme;
+
+import io.github.libzeal.zeal.report.text.block.Blocks;
 
 /**
  * The purpose of a piece of text. Blocks give their text roles, and the

@@ -10,8 +10,8 @@ import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.Line;
-import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

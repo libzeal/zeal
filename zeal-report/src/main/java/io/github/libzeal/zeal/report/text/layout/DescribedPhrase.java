@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.text.block.*;
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;

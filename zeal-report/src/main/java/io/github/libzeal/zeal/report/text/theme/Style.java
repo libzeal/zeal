@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text.block;
+package io.github.libzeal.zeal.report.text.theme;
 
 import static java.util.Objects.requireNonNull;
 

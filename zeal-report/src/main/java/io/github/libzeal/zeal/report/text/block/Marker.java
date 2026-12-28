@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
+import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.text.theme.Symbols;
 
 import java.util.ArrayList;
 import java.util.List;

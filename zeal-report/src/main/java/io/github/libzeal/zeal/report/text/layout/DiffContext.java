@@ -7,8 +7,8 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import io.github.libzeal.zeal.logic.util.Cuts;
 import io.github.libzeal.zeal.logic.util.Truncation;
-import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

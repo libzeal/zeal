@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.report.text.Theme;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

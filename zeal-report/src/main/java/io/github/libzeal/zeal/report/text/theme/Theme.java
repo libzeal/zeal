@@ -1,7 +1,7 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.theme;
 
 import io.github.libzeal.zeal.report.TextReportConfiguration;
-import io.github.libzeal.zeal.report.text.block.*;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 
 /**
  * An interface responsible for how a report looks, both with and without color.

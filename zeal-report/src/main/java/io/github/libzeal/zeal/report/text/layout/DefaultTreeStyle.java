@@ -8,8 +8,8 @@ import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.DurationFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
-import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

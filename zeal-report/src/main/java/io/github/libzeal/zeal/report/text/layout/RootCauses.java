@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
+import io.github.libzeal.zeal.report.text.theme.Role;
 
 import java.util.List;
 

@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.text.theme.Role;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
