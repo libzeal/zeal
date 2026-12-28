@@ -32,9 +32,9 @@ import io.github.libzeal.zeal.report.text.block.*;
  *     }
  * }
  * }</pre>
- * The theme of a report is chosen in its configuration:
+ * The theme of a report is chosen by its formatter:
  * <pre>{@code
- * TextConfiguration.defaults().withTheme(new MordorTheme());
+ * new TextFormatter(new MordorTheme());
  * }</pre>
  *
  * @author Justin Albano

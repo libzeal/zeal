@@ -35,7 +35,8 @@ import java.util.Set;
  * placed to the left of the line, such as an indentation.
  *
  * @param text
- *         The text of the line, which is already escaped.
+ *         The text of the line, which is already escaped unless it is shown
+ *         exactly as written.
  * @param spans
  *         The parts of the line that have roles, in order and without
  *         overlaps.
@@ -44,10 +45,6 @@ import java.util.Set;
  */
 record ArrangedLine(String text, List<Span> spans) {
 
-    ArrangedLine {
-        assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
-    }
-
     /**
      * Creates a line without any roles.
      *
@@ -55,7 +52,21 @@ record ArrangedLine(String text, List<Span> spans) {
      *         The text of the line, which is already escaped.
      */
     ArrangedLine(final String text) {
+
         this(text, List.of());
+
+        assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
+    }
+
+    static ArrangedLine escaped(final String text, final List<Span> spans) {
+
+        assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
+
+        return new ArrangedLine(text, spans);
+    }
+
+    static ArrangedLine verbatim(final String text) {
+        return new ArrangedLine(text, List.of());
     }
 
     /**
@@ -238,7 +249,7 @@ record ArrangedLine(String text, List<Span> spans) {
          * @return The line.
          */
         ArrangedLine build() {
-            return new ArrangedLine(text.toString(), spans);
+            return ArrangedLine.escaped(text.toString(), spans);
         }
     }
 }

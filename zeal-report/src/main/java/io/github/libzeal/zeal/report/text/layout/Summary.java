@@ -1,22 +1,18 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
-import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
-import io.github.libzeal.zeal.report.text.block.Space;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-import static java.util.Objects.requireNonNull;
 
 /**
- * A block that summarizes an evaluation on a single line. A passing evaluation
+ * Summarizes an evaluation on a single line. A passing evaluation
  * is summarized as passed, while a failing evaluation is summarized by its
  * first root cause, preceded by the number of root causes if there is more than
  * one. The expected and actual values of the root cause are included only if
@@ -34,7 +30,7 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public final class Summary implements Block {
+public final class Summary {
 
     private static final String EXPECTED = ": expected ";
     private static final String ACTUAL = ", actual ";
@@ -42,37 +38,7 @@ public final class Summary implements Block {
     private static final Run PASSED = Run.text("passed").as(Role.PASSED, Role.DECISIVE);
     private static final Run FAILED = Run.text("failed").as(Role.FAILED, Role.DECISIVE);
 
-    private final Description name;
-    private final boolean passed;
-    private final @Nullable RootCause firstRootCause;
-    private final int rootCauseCount;
-
-    /**
-     * Creates a summary.
-     *
-     * @param name
-     *         The name of the evaluation.
-     * @param passed
-     *         Flag denoting if the evaluation passed.
-     * @param firstRootCause
-     *         The first root cause of a failing evaluation, or {@code null} if
-     *         the evaluation passed or has no root causes.
-     * @param rootCauseCount
-     *         The total number of root causes of the evaluation.
-     *
-     * @throws NullPointerException
-     *         The supplied name is {@code null}.
-     */
-    Summary(
-            final Description name,
-            final boolean passed,
-            final @Nullable RootCause firstRootCause,
-            final int rootCauseCount
-    ) {
-        this.name = requireNonNull(name);
-        this.passed = passed;
-        this.firstRootCause = firstRootCause;
-        this.rootCauseCount = rootCauseCount;
+    private Summary() {
     }
 
     /**
@@ -81,40 +47,35 @@ public final class Summary implements Block {
      * @param evaluation
      *         The evaluation.
      *
-     * @return A summary of the supplied evaluation, naming its first root cause
-     * if it failed and has any.
+     * @return A single line that summarizes the supplied evaluation, naming its
+     * first root cause if it failed.
      *
      * @throws NullPointerException
      *         The supplied evaluation is {@code null}.
      */
-    public static Summary of(final Evaluation evaluation) {
+    public static Block of(final Evaluation evaluation) {
 
         if (evaluation.isTrue()) {
-            return new Summary(evaluation.name(), true, null, 0);
+            return Line.of(name(evaluation.name()), SPACE, PASSED);
         }
 
         // A failed evaluation always has at least one trace
         final List<Cause.Trace> traces = evaluation.cause().traces();
 
-        return new Summary(evaluation.name(), false, RootCause.of(traces.getFirst()), traces.size());
+        return of(RootCause.of(traces.getFirst()), traces.size());
     }
 
     /**
-     * {@inheritDoc}
-     * <p>
-     * The summary is always a single line, which fits within the supplied
-     * width.
+     * Creates a summary of a failed evaluation.
+     *
+     * @param firstRootCause
+     *         The first root cause of the evaluation.
+     * @param rootCauseCount
+     *         The total number of root causes of the evaluation.
+     *
+     * @return A single line that summarizes the evaluation.
      */
-    @Override
-    public Lines render(final Space space) {
-        return line().render(space);
-    }
-
-    private Block line() {
-
-        if (firstRootCause == null) {
-            return Line.of(name(name), SPACE, passed ? PASSED : FAILED);
-        }
+    static Block of(final RootCause firstRootCause, final int rootCauseCount) {
 
         final Run prefix = Run.text(rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "");
         final Run rootCause = name(firstRootCause.expression());

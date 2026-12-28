@@ -1,22 +1,14 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
-import io.github.libzeal.zeal.report.text.TextConfiguration.RootCausesConfiguration;
-import io.github.libzeal.zeal.report.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.report.text.block.Colors;
-import io.github.libzeal.zeal.report.text.block.Role;
-import io.github.libzeal.zeal.report.text.block.Symbols;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.report.test.NamedExpressions.t;
 import static org.junit.jupiter.api.Assertions.*;
 
-class TextConfigurationTest {
+class DetailedLayoutTest {
 
-    private static final TextConfiguration DEFAULTS = TextConfiguration.defaults();
+    private static final DetailedLayout DEFAULTS = DetailedLayout.defaults();
 
     @Test
     void givenDefaults_whenAccessed_thenDefaultValues() {
@@ -35,95 +27,6 @@ class TextConfigurationTest {
         assertEquals(50, tree.maximumDepth());
         assertEquals(10, tree.maximumExpandedDepth());
         assertInstanceOf(DefaultTreeStyle.class, tree.style());
-        assertSame(Theme.defaults(), DEFAULTS.theme());
-    }
-
-    @Test
-    void givenTheme_whenOtherSettingsChanged_thenThemeKept() {
-
-        final Theme theme = new HeadingTheme();
-        final TextConfiguration configuration = DEFAULTS
-                .withTheme(theme)
-                .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
-                .withTree(tree -> tree.withMaximumChildren(4));
-
-        assertSame(theme, configuration.theme());
-        assertEquals(3, configuration.rootCauses().maximumListed());
-        assertEquals(4, configuration.tree().maximumChildren());
-    }
-
-    private static String formatted(final Theme theme, final ReportConfiguration output) {
-
-        final Evaluation evaluation = t("t").evaluate(EvaluationConfiguration.defaults());
-
-        return new DetailedTextEvaluationFormatter(DEFAULTS.withTheme(theme)).format(evaluation, output);
-    }
-
-    @Test
-    void givenTheme_whenFormat_thenColorSettingDecidesWhichPartsAreUsed() {
-
-        final Theme theme = new HeadingTheme();
-        final ReportConfiguration output = ReportConfiguration.defaults();
-
-        assertTrue(formatted(theme, output).contains("\n* Evaluation\n"));
-        assertTrue(formatted(theme, output.withText(text -> text.withColorOn())).contains("\n<> ><Evaluation>\n"));
-    }
-
-    @Test
-    void givenThemeWithoutOverrides_whenFormat_thenSameAsDefault() {
-
-        final Theme theme = new Theme() {};
-        final ReportConfiguration plain = ReportConfiguration.defaults();
-        final ReportConfiguration color = plain.withText(text -> text.withColorOn());
-
-        assertEquals(formatted(Theme.defaults(), plain), formatted(theme, plain));
-        assertEquals(formatted(Theme.defaults(), color), formatted(theme, color));
-    }
-
-    @Test
-    void givenThemeWithOnlyColors_whenColorOff_thenDefaultSymbolsWithoutColors() {
-
-        final Theme theme = new Theme() {
-
-            @Override
-            public Colors colors() {
-                return (roles, text) -> "<" + text + ">";
-            }
-        };
-        final ReportConfiguration output = ReportConfiguration.defaults();
-
-        assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
-    }
-
-    @Test
-    void givenColorSetting_whenSymbolsForAndColorsFor_thenMatchingPartsOfTheme() {
-
-        final Theme theme = Theme.defaults();
-        final TextReportConfiguration plain = TextReportConfiguration.defaults();
-        final TextReportConfiguration color = plain.withColorOn();
-
-        assertEquals("[-", theme.symbolsFor(plain).around(Role.REMOVED).opening());
-        assertSame(Colors.none(), theme.colorsFor(plain));
-        assertSame(theme.colorSymbols(), theme.symbolsFor(color));
-        assertSame(theme.colors(), theme.colorsFor(color));
-    }
-
-    private static final class HeadingTheme implements Theme {
-
-        @Override
-        public Symbols plainSymbols() {
-            return role -> role == Role.HEADING ? new Symbols.Pair("* ", "") : Symbols.Pair.NONE;
-        }
-
-        @Override
-        public Symbols colorSymbols() {
-            return role -> role == Role.HEADING ? new Symbols.Pair("> ", "") : Symbols.Pair.NONE;
-        }
-
-        @Override
-        public Colors colors() {
-            return (roles, text) -> roles.contains(Role.HEADING) ? "<" + text + ">" : text;
-        }
     }
 
     @Test
@@ -194,14 +97,14 @@ class TextConfigurationTest {
     @Test
     void givenChanges_whenWithRootCausesAndWithTree_thenAppliedToCurrentSettings() {
 
-        final TextConfiguration configuration = DEFAULTS
+        final DetailedLayout layout = DEFAULTS
                 .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
                 .withRootCauses(rootCauses -> rootCauses.withMaximumValueLines(2))
                 .withTree(tree -> tree.withMaximumChildren(4));
 
-        assertEquals(3, configuration.rootCauses().maximumListed());
-        assertEquals(2, configuration.rootCauses().maximumValueLines());
-        assertEquals(4, configuration.tree().maximumChildren());
+        assertEquals(3, layout.rootCauses().maximumListed());
+        assertEquals(2, layout.rootCauses().maximumValueLines());
+        assertEquals(4, layout.tree().maximumChildren());
     }
 
     @Test

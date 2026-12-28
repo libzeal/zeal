@@ -1,8 +1,9 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.test.FormatFixtures;
+import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import org.junit.jupiter.api.Test;
@@ -10,8 +11,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
+import static io.github.libzeal.zeal.report.test.FormatFixtures.traceOf;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.*;
-import static io.github.libzeal.zeal.report.text.FormatFixtures.traceOf;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SummaryTest {
@@ -47,17 +48,12 @@ class SummaryTest {
     }
 
     // ------------------------------------------------------------------------
-    // Summary#lines
+    // Summary#of (root cause)
     // ------------------------------------------------------------------------
 
     @Test
     void givenPassed_whenLines_thenPassed() {
-        assertEquals("foo passed", lineOf(new Summary(Names.of("foo"), true, null, 0)));
-    }
-
-    @Test
-    void givenFailedWithoutRootCause_whenLines_thenFailed() {
-        assertEquals("foo failed", lineOf(new Summary(Names.of("foo"), false, null, 0)));
+        assertEquals("foo passed", lineOf(t("foo").evaluate(defaults())));
     }
 
     @Test
@@ -66,7 +62,7 @@ class SummaryTest {
         final RootCause rootCause = RootCause.of(traceOf("OPEN", "CLOSED", null, "foo", "bar"));
 
         assertEquals(
-                "bar failed: expected OPEN, actual CLOSED", lineOf(new Summary(Names.of("foo"), false, rootCause, 1))
+                "bar failed: expected OPEN, actual CLOSED", lineOf(Summary.of(rootCause, 1))
         );
     }
 
@@ -74,7 +70,7 @@ class SummaryTest {
     void givenValuesTooLongOnlyOnceEscaped_whenLines_thenValuesLeftOut() {
 
         final RootCause rootCause = RootCause.of(traceOf("Frodo\nSam", "Merry", null, "bar"));
-        final Summary summary = new Summary(Names.of("bar"), false, rootCause, 1);
+        final Block summary = Summary.of(rootCause, 1);
         final String whole = "bar failed: expected Frodo\\nSam, actual Merry";
 
         assertEquals(Lines.of("bar failed: expected Frodo\nSam, actual Merry"), summary.render(Space.of(whole.length())));
@@ -88,7 +84,7 @@ class SummaryTest {
 
         assertEquals(
                 List.of("3 root causes; first: bar failed: expected OPEN, actual CLOSED"),
-                List.of(lineOf(new Summary(Names.of("foo"), false, rootCause, 3)))
+                List.of(lineOf(Summary.of(rootCause, 3)))
         );
     }
 
@@ -98,7 +94,7 @@ class SummaryTest {
         final RootCause rootCause = RootCause.of(traceOf("a\nb", "c\nd", null, "bar"));
 
         assertEquals(
-                "bar failed: expected a\\nb, actual c\\nd", lineOf(new Summary(Names.of("foo"), false, rootCause, 1))
+                "bar failed: expected a\\nb, actual c\\nd", lineOf(Summary.of(rootCause, 1))
         );
     }
 
@@ -112,7 +108,7 @@ class SummaryTest {
                 "isEqualTo[Order[id=2]]"
         ));
 
-        assertEquals("isEqualTo[Order[id=2]] failed", lineOf(new Summary(Names.of("foo"), false, rootCause, 1)));
+        assertEquals("isEqualTo[Order[id=2]] failed", lineOf(Summary.of(rootCause, 1)));
     }
 
     @Test
@@ -123,7 +119,7 @@ class SummaryTest {
         final String expected = "x".repeat(WIDTH - start.length() - end.length());
         final RootCause rootCause = RootCause.of(traceOf(expected, "a", null, "e"));
 
-        assertEquals(start + expected + end, lineOf(new Summary(Names.of("foo"), false, rootCause, 1)));
+        assertEquals(start + expected + end, lineOf(Summary.of(rootCause, 1)));
     }
 
     @Test
@@ -131,7 +127,7 @@ class SummaryTest {
 
         final RootCause rootCause = RootCause.of(traceOf("v".repeat(300), "w".repeat(300), null, "n".repeat(300)));
 
-        final String line = lineOf(new Summary(Names.of("foo"), false, rootCause, 12));
+        final String line = lineOf(Summary.of(rootCause, 12));
 
         assertTrue(line.length() <= 120, line);
         assertTrue(line.startsWith("12 root causes; first: nnn"), line);
@@ -140,7 +136,7 @@ class SummaryTest {
     @Test
     void givenVeryLongPassingName_whenLines_thenWithinMaxWidth() {
 
-        final String line = lineOf(new Summary(Names.of("n".repeat(300)), true, null, 0));
+        final String line = lineOf(t("n".repeat(300)).evaluate(defaults()));
 
         assertEquals("n".repeat(117) + "...", line);
     }
@@ -181,7 +177,7 @@ class SummaryTest {
         return lineOf(Summary.of(evaluation));
     }
 
-    private static String lineOf(final Summary summary) {
+    private static String lineOf(final Block summary) {
 
         final Lines lines = summary.render(Space.of(WIDTH));
 

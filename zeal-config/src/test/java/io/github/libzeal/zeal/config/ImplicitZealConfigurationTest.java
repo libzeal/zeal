@@ -1,7 +1,9 @@
 package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.FailedAssertion;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ImplicitZealConfigurationTest {
 
-    private static final EvaluationFormatter FORMATTER = (evaluation, configuration) -> "Mellon";
+    private static final Formatter FORMATTER = new FixedFormatter("Mellon");
 
     private static ImplicitZealConfiguration implicit(final Map<String, String> properties) {
         return new ImplicitZealConfiguration(
@@ -41,10 +43,10 @@ class ImplicitZealConfigurationTest {
         final ImplicitZealConfiguration implicit = implicit(Map.of());
 
         implicit.update(c -> c.withEvaluation(e -> e.withTimingOn()));
-        implicit.update(c -> c.withEvaluationFormatter(FORMATTER));
+        implicit.update(c -> c.withFormatter(FORMATTER));
 
         assertTrue(implicit.current().evaluation().isTimingOn());
-        assertSame(FORMATTER, implicit.current().evaluationFormatter());
+        assertSame(FORMATTER, implicit.current().formatter());
     }
 
     @Test
@@ -52,7 +54,7 @@ class ImplicitZealConfigurationTest {
 
         final ImplicitZealConfiguration implicit = implicit(Map.of());
 
-        implicit.update(c -> c.withEvaluationFormatter(FORMATTER));
+        implicit.update(c -> c.withFormatter(FORMATTER));
         implicit.update(c -> ZealConfiguration.defaults());
 
         assertSame(ZealConfiguration.defaults(), implicit.current());
@@ -88,7 +90,7 @@ class ImplicitZealConfigurationTest {
 
         final ImplicitZealConfiguration implicit = implicit(Map.of());
 
-        implicit.update(c -> c.withEvaluationFormatter(FORMATTER));
+        implicit.update(c -> c.withFormatter(FORMATTER));
 
         final ZealConfiguration before = implicit.current();
 
@@ -107,7 +109,7 @@ class ImplicitZealConfigurationTest {
         final ImplicitZealConfiguration implicit = implicit(Map.of());
         final CountDownLatch start = new CountDownLatch(1);
 
-        implicit.update(c -> c.withEvaluationFormatter(new CountingFormatter(0)));
+        implicit.update(c -> c.withFormatter(new CountingFormatter(0)));
 
         try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
 
@@ -119,8 +121,8 @@ class ImplicitZealConfigurationTest {
                     start.await();
 
                     for (int j = 0; j < updates; j++) {
-                        implicit.update(c -> c.withEvaluationFormatter(
-                                ((CountingFormatter) c.evaluationFormatter()).next()
+                        implicit.update(c -> c.withFormatter(
+                                ((CountingFormatter) c.formatter()).next()
                         ));
                     }
 
@@ -135,18 +137,23 @@ class ImplicitZealConfigurationTest {
             }
         }
 
-        assertEquals(new CountingFormatter(threads * updates), implicit.current().evaluationFormatter());
+        assertEquals(new CountingFormatter(threads * updates), implicit.current().formatter());
     }
 
-    private record CountingFormatter(int count) implements EvaluationFormatter {
+    private record CountingFormatter(int count) implements Formatter {
 
         private CountingFormatter next() {
             return new CountingFormatter(count + 1);
         }
 
         @Override
-        public String format(final Evaluation evaluation, final ReportConfiguration configuration) {
-            return "";
+        public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+            return Report.of("");
+        }
+
+        @Override
+        public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+            return Report.of("");
         }
     }
 }

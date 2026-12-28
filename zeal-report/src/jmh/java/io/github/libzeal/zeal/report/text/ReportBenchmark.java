@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -35,7 +36,7 @@ public class ReportBenchmark {
     private static final int CHILDREN = 1_000;
     private static final int ELEMENTS = 10_000;
 
-    private final DetailedTextEvaluationFormatter formatter = new DetailedTextEvaluationFormatter();
+    private final TextFormatter formatter = new TextFormatter();
 
     private Evaluation passing = canonical("Frodo").evaluate(defaults());
     private Evaluation failing = canonical("Sam").evaluate(defaults());
@@ -71,42 +72,42 @@ public class ReportBenchmark {
     }
 
     @Benchmark
-    public String passing() {
+    public Report passing() {
         return formatter.format(passing, ReportConfiguration.defaults());
     }
 
     @Benchmark
-    public String failing() {
+    public Report failing() {
         return formatter.format(failing, ReportConfiguration.defaults());
     }
 
     @Benchmark
-    public String failingInColor() {
+    public Report failingInColor() {
         return formatter.format(failing, ReportConfiguration.defaults().withText(text -> text.withColorOn()));
     }
 
     @Benchmark
-    public String secret() {
+    public Report secret() {
         return formatter.format(secret, ReportConfiguration.defaults());
     }
 
     @Benchmark
-    public String strings() {
+    public Report strings() {
         return formatter.format(strings, ReportConfiguration.defaults());
     }
 
     @Benchmark
-    public String longList() {
+    public Report longList() {
         return formatter.format(longList, ReportConfiguration.defaults());
     }
 
     @Benchmark
-    public String manyChildren() {
+    public Report manyChildren() {
         return formatter.format(manyChildren, ReportConfiguration.defaults());
     }
 
     @Benchmark
-    public String deepest() {
+    public Report deepest() {
         return formatter.format(deepest, ReportConfiguration.defaults());
     }
 }

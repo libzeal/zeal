@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.report.text.block;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -50,7 +50,7 @@ class BlocksTest {
 
         final Evaluation evaluation = and("AND", t("first"), f("second")).evaluate(defaults());
         final Cause.Trace trace = evaluation.cause().traces().getFirst();
-        final String detailed = new DetailedTextEvaluationFormatter().format(evaluation, ReportConfiguration.defaults());
+        final String detailed = new TextFormatter().format(evaluation, ReportConfiguration.defaults()).text();
 
         final Table rootCause = Table.dividedBy(Divider.onlyFirstLine(" : "))
                 .row("Expression", Paragraph.of(trace.rootCause().name().text()))

@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
@@ -7,9 +7,11 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
-import io.github.libzeal.zeal.report.text.TextConfiguration.RootCausesConfiguration;
+import io.github.libzeal.zeal.report.text.Theme;
+import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Space;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -17,14 +19,14 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
+import static io.github.libzeal.zeal.report.test.FormatFixtures.*;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.*;
 import static io.github.libzeal.zeal.report.test.Rationales.rationale;
-import static io.github.libzeal.zeal.report.text.FormatFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RootCausesTest {
 
-    private static final RootCausesConfiguration CONFIGURATION = TextConfiguration.defaults().rootCauses();
+    private static final RootCausesConfiguration CONFIGURATION = DetailedLayout.defaults().rootCauses();
     private static final int MAXIMUM_WIDTH = TextReportConfiguration.defaults().maximumLineWidth();
 
     // ------------------------------------------------------------------------
@@ -298,10 +300,10 @@ class RootCausesTest {
     @Test
     void givenMoreRootCausesThanMax_whenOf_thenOnlyMaxListed() {
 
-        final RootCauses rootCauses = rootCausesOf(failingParentWithRootCauses(12));
+        final List<String> lines = lines(rootCausesOf(failingParentWithRootCauses(12)));
 
-        assertEquals(CONFIGURATION.maximumListed(), rootCauses.listed().size());
-        assertEquals(12, rootCauses.total());
+        assertEquals("Root Causes (12):", lines.getFirst());
+        assertEquals(CONFIGURATION.maximumListed(), listedIn(lines));
     }
 
     @Test
@@ -310,10 +312,10 @@ class RootCausesTest {
         final Evaluation evaluation = failingParentWithRootCauses(5);
         final RootCausesConfiguration configuration = CONFIGURATION.withMaximumListed(2);
 
-        final RootCauses rootCauses = RootCauses.of(evaluation, configuration);
+        final List<String> lines = lines(RootCauses.of(evaluation, configuration));
 
-        assertEquals(2, rootCauses.listed().size());
-        assertTrue(lines(rootCauses).getLast().contains("3 more root causes"), lines(rootCauses).getLast());
+        assertEquals(2, listedIn(lines));
+        assertTrue(lines.getLast().contains("3 more root causes"), lines.getLast());
     }
 
     @Test
@@ -323,7 +325,7 @@ class RootCausesTest {
         final Evaluation child = new TerminalEvaluation(true, Names.of("child"), rationale, Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(child), child);
 
-        final RootCause rootCause = rootCausesOf(parent).listed().getFirst();
+        final RootCause rootCause = RootCause.of(parent.cause().traces().getFirst());
 
         assertEquals(rationale.negatedExpected(), rootCause.expected());
         assertEquals(rationale.negatedHint().orElseThrow().text(), rootCause.hint().orElseThrow().text());
@@ -485,7 +487,11 @@ class RootCausesTest {
         assertEquals(expected, formatted(evaluation));
     }
 
-    private static RootCauses rootCausesOf(final Evaluation evaluation) {
+    private static long listedIn(final List<String> lines) {
+        return lines.stream().filter(line -> line.contains("Expression  : ")).count();
+    }
+
+    private static Block rootCausesOf(final Evaluation evaluation) {
         return RootCauses.of(evaluation.cause().traces(), CONFIGURATION);
     }
 
@@ -494,7 +500,7 @@ class RootCausesTest {
     }
 
     // The lines of the section, without the blank line above it
-    private static List<String> lines(final RootCauses rootCauses) {
+    private static List<String> lines(final Block rootCauses) {
 
         final List<String> lines = rootCauses.render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).toString().lines().toList();
 

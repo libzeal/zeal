@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.config.ZealConfiguration;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,7 +25,7 @@ class ConfiguredEnsureTest {
     @BeforeEach
     void setUp() {
         assertions = Assertions.using(ZealConfiguration.defaults());
-        helper = new AssertionTestCases(new DetailedTextEvaluationFormatter());
+        helper = new AssertionTestCases(new TextFormatter());
     }
 
     @ParameterizedTest(name = "{0}")

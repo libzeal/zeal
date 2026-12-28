@@ -2,9 +2,9 @@ package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 
 import java.util.function.UnaryOperator;
 
@@ -54,9 +54,8 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
 
     /**
      * Obtains the default configuration, which does not time evaluations and
-     * formats them using a {@link DetailedTextEvaluationFormatter} with its
-     * default settings. Environment variables and JVM properties do not affect
-     * it.
+     * creates reports using a {@link TextFormatter} with its default layout and
+     * theme. Environment variables and JVM properties do not affect it.
      *
      * @return The default configuration.
      */
@@ -111,18 +110,14 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *             inner -> inner.withEvaluation(e -> e.withTimingOn())
      *     );
      *
-     *     return c.withEvaluationFormatter(
-     *             (evaluation, configuration) -> evaluation.name().text()
-     *     );
+     *     return c.withReport(r -> r.withText(t -> t.withColorOn()));
      * });
      * }</pre>
      * Instead, both changes should be made in a single update:
      * <pre>{@code
      * ZealConfiguration.update(c -> c
      *         .withEvaluation(e -> e.withTimingOn())
-     *         .withEvaluationFormatter(
-     *                 (evaluation, configuration) -> evaluation.name().text()
-     *         )
+     *         .withReport(r -> r.withText(t -> t.withColorOn()))
      * );
      * }</pre>
      * <p>
@@ -162,7 +157,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *
      * @return The formatter that creates the report of a failed assertion.
      */
-    EvaluationFormatter evaluationFormatter();
+    Formatter formatter();
 
     /**
      * Creates a copy of this configuration with changed settings for evaluating
@@ -199,13 +194,19 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
     ZealConfiguration withReport(UnaryOperator<ReportConfiguration> change);
 
     /**
-     * Creates a copy of this configuration with the supplied formatter.
-     * <p>
+     * Creates a copy of this configuration with the supplied formatter. For
+     * example:
+     * <pre>{@code
+     * final DetailedLayout layout = DetailedLayout.defaults()
+     *         .withTree(t -> t.withMaximumChildren(20));
+     *
+     * configuration.withFormatter(new TextFormatter(layout));
+     * }</pre>
      * If the supplied formatter throws an exception or returns {@code null}, a
      * failed assertion uses the default formatter instead and includes the
      * exception as a suppressed exception.
      *
-     * @param evaluationFormatter
+     * @param formatter
      *         The formatter that creates the report of a failed assertion.
      *
      * @return The changed copy.
@@ -213,5 +214,5 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * @throws NullPointerException
      *         The supplied formatter is {@code null}.
      */
-    ZealConfiguration withEvaluationFormatter(EvaluationFormatter evaluationFormatter);
+    ZealConfiguration withFormatter(Formatter formatter);
 }

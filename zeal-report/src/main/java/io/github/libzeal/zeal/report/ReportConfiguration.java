@@ -4,7 +4,7 @@ import java.util.function.UnaryOperator;
 
 /**
  * The settings for all reports, such as the report of a failed assertion. These
- * settings are not specific to a formatter: Every {@link EvaluationFormatter}
+ * settings are not specific to a formatter: Every {@link Formatter}
  * receives them and is expected to follow the ones that apply to its reports.
  * <p>
  * A report configuration is immutable. Each {@code with} method returns a

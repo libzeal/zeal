@@ -1,13 +1,14 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.report.text.Theme;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static io.github.libzeal.zeal.report.text.FormatFixtures.renderDiff;
+import static io.github.libzeal.zeal.report.test.FormatFixtures.renderDiff;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SplitDiffFormatterTest {

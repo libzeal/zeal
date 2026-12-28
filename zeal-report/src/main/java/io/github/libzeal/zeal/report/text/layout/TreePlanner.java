@@ -1,13 +1,13 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.report.DisplayNames;
-import io.github.libzeal.zeal.report.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.report.text.Tree.*;
-import io.github.libzeal.zeal.report.text.Tree.RootCause;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
+import io.github.libzeal.zeal.report.text.layout.Tree.*;
+import io.github.libzeal.zeal.report.text.layout.Tree.RootCause;
 
 import java.util.*;
 

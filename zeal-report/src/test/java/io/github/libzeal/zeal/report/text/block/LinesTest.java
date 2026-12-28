@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +31,18 @@ class LinesTest {
     @Test
     void givenLineBreaksAndTabs_whenOf_thenEscaped() {
         assertEquals("a\\r\\n\\tb", Lines.of("a\r\n\tb").toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "\n", "Frodo", "Frodo\nSam", "Frodo\r\nSam\n", "C:\\Shire\\new", "\tSam", "Sam  ", "a\n\n\nb", "\u200B\u00A0" })
+    void givenText_whenVerbatim_thenShownExactlyAsWritten(final String text) {
+        assertEquals(text, Lines.verbatim(text).toString());
+    }
+
+    @Test
+    void givenVerbatimLines_whenArranged_thenNotEscaped() {
+        assertEquals("  a\tb\n  c", Lines.verbatim("a\tb\nc").indent(2).toString());
+        assertEquals("Name: a\tb", Lines.of("Name: ").beside(Lines.verbatim("a\tb")).toString());
     }
 
     @Test

@@ -131,7 +131,7 @@ public record Divider(
 
         return roles.isEmpty() || text.isBlank() ?
                 new ArrangedLine(text) :
-                new ArrangedLine(text, List.of(new Span(0, text.length(), roles)));
+                ArrangedLine.escaped(text, List.of(new Span(0, text.length(), roles)));
     }
 
     int width() {

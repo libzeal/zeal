@@ -7,8 +7,8 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -17,19 +17,19 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.List;
 
+import static io.github.libzeal.zeal.report.test.FormatFixtures.displayed;
+import static io.github.libzeal.zeal.report.test.FormatFixtures.failingParentWithRootCauses;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.and;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.f;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.or;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.t;
-import static io.github.libzeal.zeal.report.text.FormatFixtures.displayed;
-import static io.github.libzeal.zeal.report.text.FormatFixtures.failingParentWithRootCauses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ColorTest {
 
-    private static final DetailedTextEvaluationFormatter FORMATTER = new DetailedTextEvaluationFormatter();
+    private static final TextFormatter FORMATTER = new TextFormatter();
     private static final ReportConfiguration COLOR = ReportConfiguration.defaults().withText(text -> text.withColorOn());
 
     // Shows color codes as readable tags, such as <red>[F]</>
@@ -53,7 +53,7 @@ class ColorTest {
     }
 
     private static String report(final Evaluation evaluation) {
-        return tagged(FORMATTER.format(evaluation, COLOR));
+        return tagged(FORMATTER.format(evaluation, COLOR).text());
     }
 
     private static String treeOf(final Expression expression) {
@@ -135,7 +135,7 @@ class ColorTest {
 
         final Evaluation evaluation = and("all", t("t"), f("f")).evaluate(EvaluationConfiguration.defaults());
 
-        assertFalse(FORMATTER.format(evaluation, ReportConfiguration.defaults()).contains("\u001B"));
+        assertFalse(FORMATTER.format(evaluation, ReportConfiguration.defaults()).text().contains("\u001B"));
     }
 
     // ------------------------------------------------------------------------

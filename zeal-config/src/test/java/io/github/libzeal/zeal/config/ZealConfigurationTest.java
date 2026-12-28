@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.config;
 
-import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ZealConfigurationTest {
 
-    private static final EvaluationFormatter FORMATTER = (evaluation, configuration) -> "Mellon";
+    private static final Formatter FORMATTER = new FixedFormatter("Mellon");
 
     @AfterEach
     void tearDown() {
@@ -25,33 +25,33 @@ class ZealConfigurationTest {
     @Test
     void givenUpdate_whenCurrent_thenChanged() {
 
-        ZealConfiguration.update(configuration -> configuration.withEvaluationFormatter(FORMATTER));
+        ZealConfiguration.update(configuration -> configuration.withFormatter(FORMATTER));
 
-        assertSame(FORMATTER, ZealConfiguration.current().evaluationFormatter());
+        assertSame(FORMATTER, ZealConfiguration.current().formatter());
     }
 
     @Test
-    void whenDefaults_thenDetailedTextFormatterUsed() {
-        assertInstanceOf(DetailedTextEvaluationFormatter.class, ZealConfiguration.defaults().evaluationFormatter());
+    void whenDefaults_thenTextFormatterUsed() {
+        assertInstanceOf(TextFormatter.class, ZealConfiguration.defaults().formatter());
     }
 
     @Test
-    void givenFormatter_whenWithEvaluationFormatter_thenOnlyCopyIsChanged() {
+    void givenFormatter_whenWithFormatter_thenOnlyCopyIsChanged() {
 
         final ZealConfiguration defaults = ZealConfiguration.defaults();
-        final ZealConfiguration changed = defaults.withEvaluationFormatter(FORMATTER);
+        final ZealConfiguration changed = defaults.withFormatter(FORMATTER);
 
-        assertSame(FORMATTER, changed.evaluationFormatter());
-        assertNotSame(FORMATTER, defaults.evaluationFormatter());
+        assertSame(FORMATTER, changed.formatter());
+        assertNotSame(FORMATTER, defaults.formatter());
         assertSame(defaults, ZealConfiguration.defaults());
     }
 
     @Test
-    void givenNullFormatter_whenWithEvaluationFormatter_thenExceptionThrown() {
+    void givenNullFormatter_whenWithFormatter_thenExceptionThrown() {
 
         final ZealConfiguration defaults = ZealConfiguration.defaults();
 
-        assertThrows(NullPointerException.class, () -> defaults.withEvaluationFormatter(null));
+        assertThrows(NullPointerException.class, () -> defaults.withFormatter(null));
     }
 
     @Test
@@ -61,18 +61,18 @@ class ZealConfigurationTest {
         final ZealConfiguration changed = defaults.withEvaluation(evaluation -> evaluation.withTimingOn());
 
         assertTrue(changed.evaluation().isTimingOn());
-        assertSame(defaults.evaluationFormatter(), changed.evaluationFormatter());
+        assertSame(defaults.formatter(), changed.formatter());
         assertFalse(defaults.evaluation().isTimingOn());
     }
 
     @Test
     void givenChange_whenWithReport_thenOnlyReportIsChanged() {
 
-        final ZealConfiguration defaults = ZealConfiguration.defaults().withEvaluationFormatter(FORMATTER);
+        final ZealConfiguration defaults = ZealConfiguration.defaults().withFormatter(FORMATTER);
         final ZealConfiguration changed = defaults.withReport(report -> report.withText(text -> text.withColorOn()));
 
         assertTrue(changed.report().text().isColorOn());
-        assertSame(FORMATTER, changed.evaluationFormatter());
+        assertSame(FORMATTER, changed.formatter());
         assertEquals(defaults.evaluation(), changed.evaluation());
         assertFalse(defaults.report().text().isColorOn());
     }
@@ -83,7 +83,7 @@ class ZealConfigurationTest {
         final ZealConfiguration colored = ZealConfiguration.defaults().withReport(report -> report.withText(text -> text.withColorOn()));
 
         assertTrue(colored.withEvaluation(evaluation -> evaluation.withTimingOn()).report().text().isColorOn());
-        assertTrue(colored.withEvaluationFormatter(FORMATTER).report().text().isColorOn());
+        assertTrue(colored.withFormatter(FORMATTER).report().text().isColorOn());
     }
 
     @Test

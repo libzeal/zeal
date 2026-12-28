@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.test;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -6,11 +6,14 @@ import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.text.Theme;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Divider;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.block.Table;
+import io.github.libzeal.zeal.report.text.layout.DiffFormatter;
+import io.github.libzeal.zeal.report.text.layout.DiffPart;
 
 import org.jspecify.annotations.Nullable;
 
@@ -24,12 +27,12 @@ import java.util.stream.IntStream;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.t;
 import static io.github.libzeal.zeal.report.test.Rationales.rationale;
 
-final class FormatFixtures {
+public final class FormatFixtures {
 
     private FormatFixtures() {
     }
 
-    static Evaluation parent(final Duration elapsedTime, final DirectCause cause, final Evaluation... children) {
+    public static Evaluation parent(final Duration elapsedTime, final DirectCause cause, final Evaluation... children) {
         return parentOf(
                 elapsedTime, cause, Arrays.stream(children)
                         .map(Evaluated::new)
@@ -37,7 +40,7 @@ final class FormatFixtures {
         );
     }
 
-    static Evaluation parentOf(
+    public static Evaluation parentOf(
             final Duration elapsedTime, final DirectCause cause,
             final SkippableEvaluation... children
     ) {
@@ -53,7 +56,7 @@ final class FormatFixtures {
         );
     }
 
-    static Evaluation failingParentWithRootCauses(final int count) {
+    public static Evaluation failingParentWithRootCauses(final int count) {
 
         final Rationale rationale = new SimpleRationale("expected", "actual");
         final List<Evaluation> children = IntStream.rangeClosed(1, count)
@@ -67,7 +70,7 @@ final class FormatFixtures {
     // down to a failing root cause with the last name and the supplied values.
     // Each evaluation has a single child, so the names are never numbered, and
     // each fails, so the trace is not negated
-    static Cause.Trace traceOf(
+    public static Cause.Trace traceOf(
             final String expected,
             final String actual,
             final @Nullable String hint,
@@ -90,7 +93,7 @@ final class FormatFixtures {
     }
 
     // Displays the parts of a diff as suggested by DiffFormatter#format
-    static Lines renderDiff(final List<DiffPart> parts) {
+    public static Lines renderDiff(final List<DiffPart> parts) {
 
         final Table table = Table.dividedBy(Divider.onlyFirstLine(" : "));
         final Set<String> labeled = new HashSet<>();
@@ -113,7 +116,7 @@ final class FormatFixtures {
     }
 
     // Displays a block with the default theme, in the same way as a report
-    static String displayed(final Block block, final TextReportConfiguration configuration) {
+    public static String displayed(final Block block, final TextReportConfiguration configuration) {
 
         final Theme theme = Theme.defaults();
 
@@ -123,7 +126,7 @@ final class FormatFixtures {
     }
 
     // Removes the elapsed times, which vary between runs
-    static String withoutDurations(final String text) {
+    public static String withoutDurations(final String text) {
         return text.replaceAll(" \\(\\d[^)]*\\)", "");
     }
 }

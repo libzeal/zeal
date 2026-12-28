@@ -1,0 +1,20 @@
+package io.github.libzeal.zeal.config;
+
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.report.FailedAssertion;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.Report;
+import io.github.libzeal.zeal.report.ReportConfiguration;
+
+record FixedFormatter(String text) implements Formatter {
+
+    @Override
+    public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+        return Report.of(text);
+    }
+
+    @Override
+    public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+        return Report.of(text);
+    }
+}

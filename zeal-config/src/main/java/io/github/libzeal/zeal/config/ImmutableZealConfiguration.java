@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.UnaryOperator;
@@ -26,7 +26,7 @@ import static java.util.Objects.requireNonNull;
 record ImmutableZealConfiguration(
         EvaluationConfiguration evaluation,
         ReportConfiguration report,
-        @Nullable EvaluationFormatter customFormatter
+        @Nullable Formatter customFormatter
 ) implements ZealConfiguration {
 
     static final ZealConfiguration DEFAULTS = new ImmutableZealConfiguration(
@@ -41,7 +41,7 @@ record ImmutableZealConfiguration(
     }
 
     @Override
-    public EvaluationFormatter evaluationFormatter() {
+    public Formatter formatter() {
         return customFormatter == null ? DefaultFormatter.INSTANCE : customFormatter;
     }
 
@@ -62,14 +62,14 @@ record ImmutableZealConfiguration(
     }
 
     @Override
-    public ZealConfiguration withEvaluationFormatter(final EvaluationFormatter evaluationFormatter) {
-        return new ImmutableZealConfiguration(evaluation, report, requireNonNull(evaluationFormatter));
+    public ZealConfiguration withFormatter(final Formatter formatter) {
+        return new ImmutableZealConfiguration(evaluation, report, requireNonNull(formatter));
     }
 
     private static final class DefaultFormatter {
 
         // Only loaded when a report is needed, since the formatter uses many
         // classes that slow down the first assertion
-        private static final EvaluationFormatter INSTANCE = new DetailedTextEvaluationFormatter();
+        private static final Formatter INSTANCE = new TextFormatter();
     }
 }

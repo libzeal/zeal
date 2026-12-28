@@ -1,11 +1,10 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.DisplayNames;
-import io.github.libzeal.zeal.report.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Divider;
@@ -14,6 +13,7 @@ import io.github.libzeal.zeal.report.text.block.Paragraph;
 import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.block.Table;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;

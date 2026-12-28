@@ -110,7 +110,7 @@ final class Flow {
             // Text that fits on a single line is shown as it is
             if (runs.isComplete() && runs.length() <= lineWidth) {
 
-                final ArrangedLine line = new ArrangedLine(runs.text(), runs.spans(0, runs.length()));
+                final ArrangedLine line = ArrangedLine.escaped(runs.text(), runs.spans(0, runs.length()));
 
                 return withCaption(List.of(line), runs.hiddenFrom(runs.length()), caption);
             }
@@ -210,7 +210,7 @@ final class Flow {
         final List<ArrangedLine> lines = new ArrayList<>(Math.max(1, lineCount));
 
         for (int i = 0; i < lineCount; i++) {
-            lines.add(new ArrangedLine(text.substring(starts[i], ends[i]), runs.spans(starts[i], ends[i])));
+            lines.add(ArrangedLine.escaped(text.substring(starts[i], ends[i]), runs.spans(starts[i], ends[i])));
         }
 
         if (!isCut) {
@@ -225,7 +225,7 @@ final class Flow {
         final int cutEnd = cutEnd(lineStart, ends[last], width - ending.line().width());
         final int shownEnd = beforeClosing(cutEnd, closing.size());
 
-        final ArrangedLine kept = new ArrangedLine(
+        final ArrangedLine kept = ArrangedLine.escaped(
                 text.substring(lineStart, shownEnd),
                 runs.spans(lineStart, shownEnd)
         );

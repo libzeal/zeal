@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.report.text.block;
 import io.github.libzeal.zeal.report.util.Escaper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -89,6 +90,14 @@ public final class Lines {
         }
 
         return new Lines(Collections.unmodifiableList(escaped));
+    }
+
+    public static Lines verbatim(final String text) {
+        return new Lines(
+                Arrays.stream(text.split("\n", -1))
+                        .map(ArrangedLine::verbatim)
+                        .toList()
+        );
     }
 
     /**

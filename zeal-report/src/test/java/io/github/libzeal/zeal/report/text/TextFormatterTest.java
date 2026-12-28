@@ -13,32 +13,34 @@ import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
+import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.report.test.FormatFixtures.parent;
+import static io.github.libzeal.zeal.report.test.FormatFixtures.parentOf;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.*;
 import static io.github.libzeal.zeal.report.test.Rationales.rationale;
-import static io.github.libzeal.zeal.report.text.FormatFixtures.parent;
-import static io.github.libzeal.zeal.report.text.FormatFixtures.parentOf;
 import static org.junit.jupiter.api.Assertions.*;
 
-class DetailedTextEvaluationFormatterTest {
+class TextFormatterTest {
 
     private static final String EVALUATION_HEADING = "Evaluation:\n";
     private static final String ROOT_CAUSE_HEADING = "Root Cause:\n";
-    private DetailedTextEvaluationFormatter formatter;
+    private TextFormatter formatter;
 
     @BeforeEach
     void setUp() {
-        formatter = new DetailedTextEvaluationFormatter();
+        formatter = new TextFormatter();
     }
 
     @Test
@@ -47,12 +49,89 @@ class DetailedTextEvaluationFormatterTest {
                 NullPointerException.class,
                 () -> formatter.format(null, ReportConfiguration.defaults())
         );
+        assertThrows(
+                NullPointerException.class,
+                () -> formatter.formatFailure(null, ReportConfiguration.defaults())
+        );
+    }
+
+    // ------------------------------------------------------------------------
+    // Failed assertions
+    // ------------------------------------------------------------------------
+
+    private static Evaluation failing() {
+        return f("isRingBearer").evaluate(EvaluationConfiguration.defaults());
+    }
+
+    private static final String FAILING_REPORT = """
+            isRingBearer failed: expected true, actual false
+
+            Root Cause:
+              Expression  : isRingBearer
+              Expected    : true
+              Actual      : false
+              Cause trace : isRingBearer
+
+            Evaluation:
+            [F] isRingBearer""";
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            "Only the Ring-bearer may enter",
+            "First line\nSecond line\r\n",
+            "C:\\Shire\\new\\table",
+            "Name:\tFrodo  ",
+            "A message that is far wider than the maximum line width"
+    })
+    void givenMessage_whenFormatFailure_thenShownExactlyAsWrittenAboveReport(final String message) {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), message, List::of);
+        final ReportConfiguration narrow = ReportConfiguration.defaults()
+                .withText(text -> text.withMaximumLineWidth(50));
+
+        assertEquals(
+                message + "\n\n" + FAILING_REPORT + "\n\nStack trace:",
+                formatter.formatFailure(failure, narrow).text()
+        );
+    }
+
+    @Test
+    void givenNoMessage_whenFormatFailure_thenReportStillBelowEmptyMessage() {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), null, List::of);
+
+        assertEquals(
+                "\n\n" + FAILING_REPORT + "\n\nStack trace:",
+                formatter.formatFailure(failure, ReportConfiguration.defaults()).text()
+        );
+    }
+
+    @Test
+    void givenVeryNarrowWidth_whenFormatFailure_thenStackTraceHeadingNotCut() {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), "Mellon", List::of);
+        final ReportConfiguration narrow = ReportConfiguration.defaults()
+                .withText(text -> text.withMaximumLineWidth(1));
+
+        final String report = formatter.formatFailure(failure, narrow).text();
+
+        assertTrue(report.startsWith("Mellon\n\n"), report);
+        assertTrue(report.endsWith("\n\nStack trace:"), report);
+    }
+
+    @Test
+    void whenFormatFailure_thenStackTraceNotCaptured() {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), null, () -> fail("Captured the stack trace"));
+
+        assertDoesNotThrow(() -> formatter.formatFailure(failure, ReportConfiguration.defaults()));
     }
 
     @Test
     void givenDiffValues_whenFormatWithDefaults_thenChangesMarkedInlineAndCounted() {
 
-        final String result = formatter.format(diffEvaluation(), ReportConfiguration.defaults());
+        final String result = formatter.format(diffEvaluation(), ReportConfiguration.defaults()).text();
 
         assertTrue(result.contains(
                 "  Expected    : \"the cat s[-a-]t\"\n"
@@ -80,7 +159,7 @@ class DetailedTextEvaluationFormatterTest {
                 .build()
                 .bind("Hello, wrld!")
                 .evaluate(EvaluationConfiguration.defaults());
-        final String output = formatter.format(evaluation, ReportConfiguration.defaults());
+        final String output = formatter.format(evaluation, ReportConfiguration.defaults()).text();
 
         // The character that is missing from the actual value is marked in
         // both values
@@ -101,7 +180,7 @@ class DetailedTextEvaluationFormatterTest {
 
         final Evaluation evaluation = expression.evaluate(EvaluationConfiguration.defaults());
 
-        assertDoesNotThrow(() -> formatter.format(evaluation, ReportConfiguration.defaults()));
+        assertDoesNotThrow(() -> formatter.format(evaluation, ReportConfiguration.defaults())).text();
     }
 
     static Stream<Condition<String>> secretConditions() {
@@ -131,7 +210,7 @@ class DetailedTextEvaluationFormatterTest {
     void givenMaskedCondition_whenFormat_thenSubjectHidden(final Condition<String> condition) {
 
         final Evaluation evaluation = condition.masked().bind("mellon").evaluate(EvaluationConfiguration.defaults().withTimingOn());
-        final String output = formatter.format(evaluation, ReportConfiguration.defaults());
+        final String output = formatter.format(evaluation, ReportConfiguration.defaults()).text();
 
         assertFalse(output.contains("mellon"), output);
         assertTrue(output.contains("(secret)"), output);
@@ -149,7 +228,7 @@ class DetailedTextEvaluationFormatterTest {
                 EVALUATION_HEADING +
                 "[T] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
-        final String result = formatter.format(evaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(evaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -174,7 +253,7 @@ class DetailedTextEvaluationFormatterTest {
                         EVALUATION_HEADING +
                         "[F] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
-        final String result = formatter.format(evaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(evaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -205,7 +284,7 @@ class DetailedTextEvaluationFormatterTest {
                         "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
                         "    [F] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -238,7 +317,7 @@ class DetailedTextEvaluationFormatterTest {
                         "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
                         "    [T] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -276,7 +355,7 @@ class DetailedTextEvaluationFormatterTest {
                         "    [F] first (10ms)  <-- Root cause 1\n" +
                         "    [F] second (10ms)  <-- Root cause 2";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -308,7 +387,7 @@ class DetailedTextEvaluationFormatterTest {
                         "    [F] decider (10ms)  <-- Root cause\n" +
                         "    [-] next (skipped)";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -340,7 +419,7 @@ class DetailedTextEvaluationFormatterTest {
                         "        [-] NOT (skipped)\n" +
                         "            [-] t2 (skipped)";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults());
+        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }

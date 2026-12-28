@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.config;
 
-import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.Formatter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -227,14 +227,14 @@ class ExternalZealConfigurationTest {
     @Test
     void givenCustomFormatter_whenApply_thenFormatterKeptAndSettingsApplied() {
 
-        final EvaluationFormatter custom = (evaluation, configuration) -> "Mellon";
+        final Formatter custom = new FixedFormatter("Mellon");
 
         properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(TIMING.property(), "true");
 
-        final ZealConfiguration changed = applyTo(ZealConfiguration.defaults().withEvaluationFormatter(custom));
+        final ZealConfiguration changed = applyTo(ZealConfiguration.defaults().withFormatter(custom));
 
-        assertSame(custom, changed.evaluationFormatter());
+        assertSame(custom, changed.formatter());
         assertEquals(80, lineWidthOf(changed));
         assertTrue(changed.evaluation().isTimingOn());
     }

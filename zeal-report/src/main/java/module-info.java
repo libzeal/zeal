@@ -9,4 +9,5 @@ module zeal.report {
     exports io.github.libzeal.zeal.report;
     exports io.github.libzeal.zeal.report.text;
     exports io.github.libzeal.zeal.report.text.block;
+    exports io.github.libzeal.zeal.report.text.layout;
 }

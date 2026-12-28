@@ -1,13 +1,13 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
-import io.github.libzeal.zeal.report.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,15 +15,15 @@ import java.util.List;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A block that displays an evaluation as a tree, with one line for each
- * evaluation that is shown. The tree decides which evaluations are shown: root
- * causes (or the evaluations that decided a passing result) and the path to
- * them are always shown, while the rest are shown only within the limits of its
- * configuration and are otherwise counted. How each line looks is decided by
- * the {@link TreeStyle} of the configuration. For example, with the
+ * Displays an evaluation as a tree, with one line for each evaluation that is
+ * shown. The tree decides which evaluations are shown: root causes (or the
+ * evaluations that decided a passing result) and the path to them are always
+ * shown, while the rest are shown only within the limits of its configuration
+ * and are otherwise counted. How each line looks is decided by the
+ * {@link TreeStyle} of the configuration. For example, with the
  * {@link DefaultTreeStyle}:
  * <pre>{@code
- * Tree.of(evaluation, TextConfiguration.defaults().tree())
+ * Tree.of(evaluation, DetailedLayout.defaults().tree())
  *         .render(Space.of(120));
  * }</pre>
  * This creates:
@@ -36,16 +36,11 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public final class Tree implements Block {
+public final class Tree {
 
     private static final TreePlanner PLANNER = new TreePlanner();
 
-    private final List<Entry> entries;
-    private final TreeStyle style;
-
-    Tree(final List<Entry> entries, final TreeStyle style) {
-        this.entries = List.copyOf(entries);
-        this.style = style;
+    private Tree() {
     }
 
     /**
@@ -62,30 +57,26 @@ public final class Tree implements Block {
      * @throws NullPointerException
      *         The supplied evaluation or configuration is {@code null}.
      */
-    public static Tree of(final Evaluation evaluation, final TreeConfiguration configuration) {
+    public static Block of(final Evaluation evaluation, final TreeConfiguration configuration) {
 
         requireNonNull(evaluation);
         requireNonNull(configuration);
 
-        return new Tree(PLANNER.plan(evaluation, evaluation.cause().traces(), configuration), configuration.style());
+        return of(PLANNER.plan(evaluation, evaluation.cause().traces(), configuration), configuration.style());
     }
 
     /**
-     * Obtains the entries of the tree, in the order in which they are
-     * displayed.
+     * Creates a tree of the supplied entries.
      *
-     * @return The entries of the tree.
+     * @param entries
+     *         The entries of the tree, in the order in which they are
+     *         displayed.
+     * @param style
+     *         The style of the tree.
+     *
+     * @return A tree of the supplied entries.
      */
-    List<Entry> entries() {
-        return entries;
-    }
-
-    @Override
-    public Lines render(final Space space) {
-        return lines().render(space);
-    }
-
-    private Block lines() {
+    static Block of(final List<Entry> entries, final TreeStyle style) {
 
         final Blocks.Stacked lines = Blocks.stacked();
         final List<Lines> indents = new ArrayList<>();

@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static io.github.libzeal.zeal.report.text.FormatFixtures.displayed;
+import static io.github.libzeal.zeal.report.test.FormatFixtures.displayed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DiffContextTest {

@@ -8,11 +8,21 @@ import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
-import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.FailedAssertion;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.*;
 import io.github.libzeal.zeal.report.text.block.*;
-import io.github.libzeal.zeal.report.text.block.Space;
+import io.github.libzeal.zeal.report.text.layout.DefaultTreeStyle;
+import io.github.libzeal.zeal.report.text.layout.DescribedValue;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
+import io.github.libzeal.zeal.report.text.layout.DiffFormatter;
+import io.github.libzeal.zeal.report.text.layout.DiffPart;
+import io.github.libzeal.zeal.report.text.layout.Layout;
+import io.github.libzeal.zeal.report.text.layout.Summary;
+import io.github.libzeal.zeal.report.text.layout.Tree;
+import io.github.libzeal.zeal.report.text.layout.TreeStyle;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -82,11 +92,11 @@ class ThirdPartyFormatterTest {
     @Test
     void givenThirdPartyDiffFormatter_whenFormat_thenItsPartsShown() {
 
-        final TextConfiguration configuration = TextConfiguration.defaults()
+        final DetailedLayout configuration = DetailedLayout.defaults()
                 .withRootCauses(rootCauses -> rootCauses.withDiffFormatter(new InlineDiffFormatter()));
 
-        final String text = new DetailedTextEvaluationFormatter(configuration)
-                .format(failedDiff("Not all those who wander", "Not all those who wonder"), ReportConfiguration.defaults());
+        final String text = new TextFormatter(configuration)
+                .format(failedDiff("Not all those who wander", "Not all those who wonder"), ReportConfiguration.defaults()).text();
 
         assertTrue(text.contains("Difference  : Not all those who w[-a-]nder => Not all those who w{+o+}nder"), text);
     }
@@ -101,40 +111,99 @@ class ThirdPartyFormatterTest {
                 return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
             }
         };
-        final TextConfiguration configuration = TextConfiguration.defaults().withTree(tree -> tree.withStyle(style));
+        final DetailedLayout configuration = DetailedLayout.defaults().withTree(tree -> tree.withStyle(style));
 
         final Evaluation evaluation = Operators.and(
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Frodo"),
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Gollum")
         ).evaluate(defaults());
 
-        final String text = new DetailedTextEvaluationFormatter(configuration).format(evaluation, ReportConfiguration.defaults());
+        final String text = new TextFormatter(configuration).format(evaluation, ReportConfiguration.defaults()).text();
 
         assertTrue(text.contains("[F] isEqualTo[Frodo] #2  <-- You shall not pass!"), text);
     }
 
+    private static final class ComparisonLayout implements Layout {
+
+        @Override
+        public Block arrange(final Evaluation evaluation) {
+            return Blocks.stacked()
+                    .add(Summary.of(evaluation))
+                    .add(Section.of(
+                            Table.dividedBy(Divider.onlyFirstLine(" = "))
+                                    .row("Expected", DescribedValue.of(Description.of("Frodo")))
+                                    .row("Actual", DescribedValue.of(Description.of(List.of("Sam", "Gollum"))))
+                    ).heading(Heading.of("Details")).spaceAbove(1))
+                    .add(Section.of(Tree.of(evaluation, DetailedLayout.defaults().tree())).heading("Evaluation").spaceAbove(1));
+        }
+
+        @Override
+        public Block arrangeFailure(final FailedAssertion failure) {
+            return Blocks.stacked()
+                    .add(Line.of(failure.message().orElse("You shall not pass!")))
+                    .add(arrange(failure.evaluation()));
+        }
+    }
+
     @Test
-    void givenThirdPartyEvaluationFormatter_whenFormat_thenComposedFromPublicBlocks() {
+    void givenThirdPartyLayout_whenFormatFailure_thenItDecidesWholeMessage() {
 
-        final TextConfiguration configuration = TextConfiguration.defaults();
-        final EvaluationFormatter formatter = (evaluation, report) -> Blocks.stacked()
-                .add(Summary.of(evaluation))
-                .add(Section.of(
-                        Table.dividedBy(Divider.onlyFirstLine(" = "))
-                                .row("Expected", DescribedValue.of(Description.of("Frodo")))
-                                .row("Actual", DescribedValue.of(Description.of(List.of("Sam", "Gollum"))))
-                ).heading(Heading.of("Details")).spaceAbove(1))
-                .add(Section.of(Tree.of(evaluation, configuration.tree())).heading("Evaluation:").spaceAbove(1))
-                .render(Space.of(60))
-                .toString();
+        final Formatter formatter = new TextFormatter(new ComparisonLayout());
+        final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), null, List::of);
 
-        final String text = formatter.format(failedDiff("Frodo", "Gollum"), ReportConfiguration.defaults());
+        assertEquals(
+                "You shall not pass!\n" + formatter.format(failure.evaluation(), ReportConfiguration.defaults()).text(),
+                formatter.formatFailure(failure, ReportConfiguration.defaults()).text()
+        );
+    }
+
+    /**
+     * A formatter that does not create text from blocks and includes the stack
+     * trace in its reports.
+     */
+    private static final class XmlFormatter implements Formatter {
+
+        @Override
+        public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+            return Report.of("<evaluation passed='" + evaluation.isTrue() + "'/>");
+        }
+
+        @Override
+        public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+
+            final StringBuilder xml = new StringBuilder("<failure>");
+
+            failure.message().ifPresent(message -> xml.append("<message>").append(message).append("</message>"));
+            xml.append(format(failure.evaluation(), configuration));
+            failure.stackTrace().forEach(frame -> xml.append("<frame>").append(frame.getMethodName()).append("</frame>"));
+
+            return Report.of(xml.append("</failure>").toString());
+        }
+    }
+
+    @Test
+    void givenThirdPartyFormatter_whenFormatFailure_thenComposedFromEveryPart() {
+
+        final StackTraceElement frame = new StackTraceElement("Moria", "enter", "Moria.java", 1);
+        final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), "Mellon", () -> List.of(frame));
+
+        assertEquals(
+                "<failure><message>Mellon</message><evaluation passed='false'/><frame>enter</frame></failure>",
+                new XmlFormatter().formatFailure(failure, ReportConfiguration.defaults()).text()
+        );
+    }
+
+    @Test
+    void givenThirdPartyLayout_whenFormat_thenComposedFromPublicBlocks() {
+
+        final Formatter formatter = new TextFormatter(new ComparisonLayout());
+        final String text = formatter.format(failedDiff("Frodo", "Gollum"), ReportConfiguration.defaults()).text();
 
         assertEquals(
                 String.join("\n",
                         "isEqualTo failed: expected Frodo, actual Gollum",
                         "",
-                        "Details",
+                        "Details:",
                         "Expected = Frodo",
                         "Actual   = [Sam, Gollum]",
                         "",

@@ -1,58 +1,55 @@
-package io.github.libzeal.zeal.report.text;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.text.block.Block;
+import io.github.libzeal.zeal.report.text.block.Blocks;
+import io.github.libzeal.zeal.report.text.block.Lines;
+import io.github.libzeal.zeal.report.text.block.Section;
 
 import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
 /**
- * The configuration of text-based {@link EvaluationFormatter}s. The limits keep
- * the output readable, and only take effect for very large or abnormally long
- * content, so that typical output is shown in full.
+ * The default layout, which provides a summary of an evaluation, information
+ * about the root causes if it failed, and a tree-based view of the evaluation.
+ * The limits keep a report readable, and only take effect for very large or
+ * abnormally long content, so that typical content is shown in full.
  * <p>
- * This configuration is immutable. Each {@code with} method returns a copy with
- * a single setting changed, so a configuration is created by starting from the
+ * This layout is immutable. Each {@code with} method returns a copy with some
+ * of its settings changed, so a layout is created by starting from the
  * defaults. For example:
  * <pre>{@code
- * final TextConfiguration configuration = TextConfiguration.defaults()
+ * final DetailedLayout layout = DetailedLayout.defaults()
  *         .withRootCauses(r -> r.withMaximumListed(5))
  *         .withTree(t -> t.withMaximumChildren(9));
  * }</pre>
  *
  * @author Justin Albano
  */
-public final class TextConfiguration {
+public final class DetailedLayout implements Layout {
 
-    private static final TextConfiguration DEFAULTS = new TextConfiguration(
+    private static final DetailedLayout DEFAULTS = new DetailedLayout(
             RootCausesConfiguration.DEFAULTS,
-            TreeConfiguration.DEFAULTS,
-            Theme.defaults()
+            TreeConfiguration.DEFAULTS
     );
 
     private final RootCausesConfiguration rootCauses;
     private final TreeConfiguration tree;
-    private final Theme theme;
 
-    private TextConfiguration(
-            final RootCausesConfiguration rootCauses,
-            final TreeConfiguration tree,
-            final Theme theme
-    ) {
+    private DetailedLayout(final RootCausesConfiguration rootCauses, final TreeConfiguration tree) {
         this.rootCauses = requireNonNull(rootCauses);
         this.tree = requireNonNull(tree);
-        this.theme = requireNonNull(theme);
     }
 
     /**
-     * Obtains the default configuration.
+     * Obtains the default layout.
      *
-     * @return The default configuration.
+     * @return The default layout.
      */
-    public static TextConfiguration defaults() {
+    public static DetailedLayout defaults() {
         return DEFAULTS;
     }
 
@@ -66,22 +63,22 @@ public final class TextConfiguration {
     }
 
     /**
-     * Creates a copy of this configuration with changed settings for the root
+     * Creates a copy of this layout with changed settings for the root
      * causes section. For example:
      * <pre>{@code
-     * TextConfiguration.defaults().withRootCauses(r -> r.withMaximumListed(5));
+     * DetailedLayout.defaults().withRootCauses(r -> r.withMaximumListed(5));
      * }</pre>
      *
      * @param change
      *         Creates the new settings from the current ones.
      *
-     * @return The copy of this configuration.
+     * @return The copy of this layout.
      *
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return new TextConfiguration(change.apply(rootCauses), tree, theme);
+    public DetailedLayout withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
+        return new DetailedLayout(change.apply(rootCauses), tree);
     }
 
     /**
@@ -94,49 +91,39 @@ public final class TextConfiguration {
     }
 
     /**
-     * Creates a copy of this configuration with changed settings for the
+     * Creates a copy of this layout with changed settings for the
      * evaluation tree. For example:
      * <pre>{@code
-     * TextConfiguration.defaults().withTree(t -> t.withMaximumChildren(20));
+     * DetailedLayout.defaults().withTree(t -> t.withMaximumChildren(20));
      * }</pre>
      *
      * @param change
      *         Creates the new settings from the current ones.
      *
-     * @return The copy of this configuration.
+     * @return The copy of this layout.
      *
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return new TextConfiguration(rootCauses, change.apply(tree), theme);
+    public DetailedLayout withTree(final UnaryOperator<TreeConfiguration> change) {
+        return new DetailedLayout(rootCauses, change.apply(tree));
     }
 
-    /**
-     * Obtains the theme, which decides how the report looks with and without
-     * color.
-     *
-     * @return The theme.
-     */
-    public Theme theme() {
-        return theme;
+    @Override
+    public Block arrange(final Evaluation evaluation) {
+        return Blocks.stacked()
+                .add(Summary.of(evaluation))
+                .addIf(!evaluation.isTrue(), () -> RootCauses.of(evaluation, rootCauses))
+                .add(Section.of(Tree.of(evaluation, tree)).heading("Evaluation").spaceAbove(1));
     }
 
-    /**
-     * Creates a copy of this configuration with the supplied theme. The theme
-     * is used both with and without color, but it does not turn color on (use
-     * {@link TextReportConfiguration#withColorOn()} to turn color on).
-     *
-     * @param theme
-     *         The theme. The default is {@link Theme#defaults()}.
-     *
-     * @return The copy of this configuration.
-     *
-     * @throws NullPointerException
-     *         The supplied theme is {@code null}.
-     */
-    public TextConfiguration withTheme(final Theme theme) {
-        return new TextConfiguration(rootCauses, tree, theme);
+    @Override
+    public Block arrangeFailure(final FailedAssertion failure) {
+        return Blocks.stacked()
+                .add(Blocks.fixed(Lines.verbatim(failure.message().orElse(""))))
+                .add(Section.of(arrange(failure.evaluation())).spaceAbove(1).spaceBelow(1))
+                // Java prints the stack trace right after the message
+                .add(Blocks.fixed(Lines.of("Stack trace:")));
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {
