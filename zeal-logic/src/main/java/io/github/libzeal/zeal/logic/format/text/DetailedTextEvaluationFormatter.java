@@ -48,14 +48,11 @@ public record DetailedTextEvaluationFormatter(
         requireNonNull(evaluation);
         requireNonNull(output);
 
-        final Theme theme = output.isColorOn() ?
-                configuration.colorTheme() :
-                new PlainTheme(configuration.plainSymbols());
         final Block report = Blocks.stacked()
                 .add(Summary.of(evaluation))
                 .addIf(!evaluation.isTrue(), () -> RootCauses.of(evaluation, configuration.rootCauses()))
                 .add(Section.of(Tree.of(evaluation, configuration.tree())).heading("Evaluation").spaceAbove(1));
 
-        return theme.display(report, configuration.maximumLineWidth());
+        return configuration.theme().display(report, configuration.maximumLineWidth(), output);
     }
 }

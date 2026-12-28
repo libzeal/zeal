@@ -35,8 +35,7 @@ class TextConfigurationTest {
         assertEquals(50, tree.maximumDepth());
         assertEquals(10, tree.maximumExpandedDepth());
         assertInstanceOf(DefaultTreeStyle.class, tree.style());
-        assertSame(Theme.plain().symbols(), DEFAULTS.plainSymbols());
-        assertSame(Theme.color(), DEFAULTS.colorTheme());
+        assertSame(Theme.defaults(), DEFAULTS.theme());
     }
 
     @Test
@@ -51,43 +50,74 @@ class TextConfigurationTest {
     }
 
     @Test
-    void givenThemes_whenOtherSettingsChanged_thenThemesKept() {
+    void givenTheme_whenOtherSettingsChanged_thenThemeKept() {
 
-        final Symbols plain = role -> Symbols.Pair.NONE;
-        final Theme color = new HeadingTheme();
+        final Theme theme = new HeadingTheme();
         final TextConfiguration configuration = DEFAULTS
-                .withPlainSymbols(plain)
-                .withColorTheme(color)
+                .withTheme(theme)
                 .withMaximumLineWidth(80)
                 .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
                 .withTree(tree -> tree.withMaximumChildren(4));
 
-        assertSame(plain, configuration.plainSymbols());
-        assertSame(color, configuration.colorTheme());
+        assertSame(theme, configuration.theme());
         assertEquals(80, configuration.maximumLineWidth());
         assertEquals(3, configuration.rootCauses().maximumListed());
         assertEquals(4, configuration.tree().maximumChildren());
     }
 
-    @Test
-    void givenThemes_whenFormat_thenColorSettingDecidesWhichIsUsed() {
+    private static String formatted(final Theme theme, final OutputConfiguration output) {
 
-        final TextConfiguration configuration = DEFAULTS
-                .withPlainSymbols(role -> role == Role.HEADING ? new Symbols.Pair("* ", "") : Symbols.Pair.NONE)
-                .withColorTheme(new HeadingTheme());
-        final DetailedTextEvaluationFormatter formatter = new DetailedTextEvaluationFormatter(configuration);
         final Evaluation evaluation = t("t").evaluate(ZealConfiguration.defaults());
+
+        return new DetailedTextEvaluationFormatter(DEFAULTS.withTheme(theme)).format(evaluation, output);
+    }
+
+    @Test
+    void givenTheme_whenFormat_thenColorSettingDecidesWhichPartsAreUsed() {
+
+        final Theme theme = new HeadingTheme();
         final OutputConfiguration output = OutputConfiguration.defaults();
 
-        assertTrue(formatter.format(evaluation, output).contains("\n* Evaluation\n"));
-        assertTrue(formatter.format(evaluation, output.withColorOn()).contains("\n<Evaluation>\n"));
+        assertTrue(formatted(theme, output).contains("\n* Evaluation\n"));
+        assertTrue(formatted(theme, output.withColorOn()).contains("\n<> ><Evaluation>\n"));
+    }
+
+    @Test
+    void givenThemeWithoutOverrides_whenFormat_thenSameAsDefault() {
+
+        final Theme theme = new Theme() {};
+        final OutputConfiguration plain = OutputConfiguration.defaults();
+        final OutputConfiguration color = plain.withColorOn();
+
+        assertEquals(formatted(Theme.defaults(), plain), formatted(theme, plain));
+        assertEquals(formatted(Theme.defaults(), color), formatted(theme, color));
+    }
+
+    @Test
+    void givenThemeWithOnlyColors_whenColorOff_thenDefaultSymbolsWithoutColors() {
+
+        final Theme theme = new Theme() {
+
+            @Override
+            public Colors colors() {
+                return (roles, text) -> "<" + text + ">";
+            }
+        };
+        final OutputConfiguration output = OutputConfiguration.defaults();
+
+        assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
     }
 
     private static final class HeadingTheme implements Theme {
 
         @Override
-        public Symbols symbols() {
-            return Symbols.none();
+        public Symbols plainSymbols() {
+            return role -> role == Role.HEADING ? new Symbols.Pair("* ", "") : Symbols.Pair.NONE;
+        }
+
+        @Override
+        public Symbols colorSymbols() {
+            return role -> role == Role.HEADING ? new Symbols.Pair("> ", "") : Symbols.Pair.NONE;
         }
 
         @Override

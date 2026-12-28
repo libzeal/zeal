@@ -495,7 +495,7 @@ class RootCausesTest {
     // The lines of the section, without the blank line above it
     private static List<String> lines(final RootCauses rootCauses) {
 
-        final List<String> lines = rootCauses.render(new Space(MAXIMUM_WIDTH, Theme.plain().symbols())).toString().lines().toList();
+        final List<String> lines = rootCauses.render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).toString().lines().toList();
 
         assertEquals("", lines.getFirst());
 
@@ -504,7 +504,7 @@ class RootCausesTest {
 
     // The lines of a single root cause, as indented when it is the only one
     private static List<String> lines(final RootCause rootCause) {
-        return rootCause.block(CONFIGURATION).render(new Space(MAXIMUM_WIDTH, Theme.plain().symbols())).indent(2).toString().lines().toList();
+        return rootCause.block(CONFIGURATION).render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).indent(2).toString().lines().toList();
     }
 
     @Test

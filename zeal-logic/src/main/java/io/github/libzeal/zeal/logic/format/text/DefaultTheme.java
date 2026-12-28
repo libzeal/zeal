@@ -3,12 +3,16 @@ package io.github.libzeal.zeal.logic.format.text;
 import io.github.libzeal.zeal.logic.format.text.layout.Colors;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols.Pair;
 
 import java.util.Set;
 
+// TODO Review generated documentation
 /**
- * A theme that marks text using only ANSI color codes. The colors are readable
- * on both light and dark backgrounds.
+ * The default theme. Without color, text is marked using only symbols, so that
+ * it reads the same anywhere, such as in a log file. With color, text is marked
+ * using only ANSI color codes, which are readable on both light and dark
+ * backgrounds.
  * <p>
  * Each role sets part of a style, and the styles of all the roles of the text
  * are combined. For example, {@link Role#FAILED} is red and
@@ -17,21 +21,40 @@ import java.util.Set;
  *
  * @author Justin Albano
  */
-final class DefaultColorTheme implements Theme {
+final class DefaultTheme implements Theme {
 
-    static final Theme INSTANCE = new DefaultColorTheme();
+    static final Theme INSTANCE = new DefaultTheme();
+
+    private static final Pair REMOVED = new Pair("[-", "-]");
+    private static final Pair ADDED = new Pair("{+", "+}");
+    private static final Pair HEADING = new Pair("", ":");
 
     private static final String START = "\u001B[";
     private static final String RESET = START + "0m";
 
     @Override
-    public Symbols symbols() {
+    public Symbols plainSymbols() {
+        return DefaultTheme::plainSymbolsOf;
+    }
+
+    @Override
+    public Symbols colorSymbols() {
         return Symbols.none();
     }
 
     @Override
     public Colors colors() {
-        return DefaultColorTheme::color;
+        return DefaultTheme::color;
+    }
+
+    private static Pair plainSymbolsOf(final Role role) {
+        return switch (role) {
+            case REMOVED -> REMOVED;
+            case ADDED -> ADDED;
+            case HEADING -> HEADING;
+            case LABEL, CAPTION, PASSED, FAILED, DECISIVE, NONCONTRIBUTOR,
+                 SYMBOL -> Pair.NONE;
+        };
     }
 
     private static String color(final Set<Role> roles, final String text) {

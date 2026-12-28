@@ -1,30 +1,31 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.format.text.layout.*;
 
 /**
- * An interface responsible for how a report looks. A theme has two parts, which
- * are used at different stages of displaying a report (see
- * {@link #display(Block, int)}):
+ * An interface responsible for how a report looks, both with and without color.
+ * The output configuration decides if color is on, and the theme decides what
+ * the report looks like in each case:
  * <ul>
- *     <li><strong>Symbols</strong> are text, such as the markers around a
- *     change, so they are added to text before it is fitted to its
- *     width</li>
- *     <li><strong>Colors</strong> have no width, so they are added last</li>
+ *     <li>Without color, only the {@link #plainSymbols()} are used, so the
+ *     report can never have color codes</li>
+ *     <li>With color, the {@link #colors()} are used, along with the
+ *     {@link #colorSymbols()}</li>
  * </ul>
  * <p>
+ * Symbols are text, such as the markers around a change, so they are added to
+ * text before it is fitted to its width. Colors have no width, so they are
+ * added last.
+ * <p>
  * Both are chosen by the {@link Role} of the text. The blocks of a report only
- * give their text roles and never decide how it looks. For example, this theme
- * encloses headings in stars and shows failures in red:
+ * give their text roles and never decide how it looks. Each method uses the
+ * default look unless it is overridden, so a theme only contains what it
+ * changes. For example, this theme shows failures in red and leaves everything
+ * else without a color, and the report looks the same as usual when color is
+ * off:
  * <pre>{@code
  * final class MordorTheme implements Theme {
- *
- *     @Override
- *     public Symbols symbols() {
- *         return role -> role == Role.HEADING
- *                 ? new Symbols.Pair("* ", " *")
- *                 : Symbols.Pair.NONE;
- *     }
  *
  *     @Override
  *     public Colors colors() {
@@ -34,15 +35,9 @@ import io.github.libzeal.zeal.logic.format.text.layout.*;
  *     }
  * }
  * }</pre>
- * The look of a report is chosen in its configuration. Output with color uses a
- * theme, but output without color only uses symbols, so it can never have
- * colors:
+ * The theme of a report is chosen in its configuration:
  * <pre>{@code
- * TextConfiguration.defaults()
- *         .withColorTheme(new MordorTheme())
- *         .withPlainSymbols(role -> role == Role.HEADING
- *                 ? new Symbols.Pair("* ", " *")
- *                 : Symbols.Pair.NONE);
+ * TextConfiguration.defaults().withTheme(new MordorTheme());
  * }</pre>
  *
  * @author Justin Albano
@@ -50,54 +45,66 @@ import io.github.libzeal.zeal.logic.format.text.layout.*;
 public interface Theme {
 
     /**
-     * Obtains the symbols that are added around text.
+     * Obtains the symbols that are added around text when color is off.
      *
      * @return The symbols.
      */
-    Symbols symbols();
-
-    /**
-     * Obtains the colors of text, including the color of the symbols, which
-     * have the role {@link Role#SYMBOL}.
-     *
-     * @return The colors.
-     */
-    Colors colors();
-
-    /**
-     * Obtains the theme for output without color.
-     *
-     * @return The plain theme.
-     */
-    static Theme plain() {
-        return PlainTheme.DEFAULT;
+    default Symbols plainSymbols() {
+        return defaults().plainSymbols();
     }
 
     /**
-     * Obtains the theme for output with color. It has no symbols, since color
-     * replaces them.
+     * Obtains the symbols that are added around text when color is on. By
+     * default, there are none, since color replaces them.
      *
-     * @return The color theme.
+     * @return The symbols.
      */
-    static Theme color() {
-        return DefaultColorTheme.INSTANCE;
+    default Symbols colorSymbols() {
+        return defaults().colorSymbols();
+    }
+
+    /**
+     * Obtains the colors of text when color is on, including the color of the
+     * symbols, which have the role {@link Role#SYMBOL}.
+     *
+     * @return The colors.
+     */
+    default Colors colors() {
+        return defaults().colors();
+    }
+
+    /**
+     * Obtains the default theme.
+     *
+     * @return The default theme.
+     */
+    static Theme defaults() {
+        return DefaultTheme.INSTANCE;
     }
 
     /**
      * Displays a report using this theme. The report is fitted to the supplied
-     * width, including the symbols of its text, and the result is colored.
+     * width, including the symbols of its text, and the result is colored if
+     * color is on.
      *
      * @param report
      *         The report.
      * @param width
      *         The width available to the report. Color codes do not count
      *         toward it.
+     * @param output
+     *         The output configuration, which decides if color is on.
      *
      * @return The text of the report.
      */
-    default String display(final Block report, final int width) {
+    default String display(final Block report, final int width, final OutputConfiguration output) {
+
+        final boolean isColorOn = output.isColorOn();
+        final Symbols symbols = isColorOn ? colorSymbols() : plainSymbols();
+        final Colors colors = isColorOn ? colors() : Colors.none();
+
         return report
-                .render(new Space(width, symbols()))
-                .toText(colors());
+                .render(new Space(width, symbols))
+                .toText(colors);
     }
 }

@@ -166,7 +166,7 @@ class ColorTest {
     // ------------------------------------------------------------------------
 
     private static String colored(final Role... roles) {
-        return tagged(Theme.color().display(Line.of(Run.text("Frodo").as(roles)), 40));
+        return tagged(Theme.defaults().display(Line.of(Run.text("Frodo").as(roles)), 40, OutputConfiguration.defaults().withColorOn()));
     }
 
     @Test
@@ -196,6 +196,6 @@ class ColorTest {
                 Run.group(List.of(Run.text("Sam")), Role.ADDED)
         );
 
-        assertEquals("[-Frodo-]{+Sam+}", Theme.plain().display(line, 40));
+        assertEquals("[-Frodo-]{+Sam+}", Theme.defaults().display(line, 40, OutputConfiguration.defaults()));
     }
 }

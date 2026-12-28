@@ -4,7 +4,6 @@ import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
 import java.util.function.UnaryOperator;
 
@@ -32,28 +31,24 @@ public final class TextConfiguration {
             120,
             RootCausesConfiguration.DEFAULTS,
             TreeConfiguration.DEFAULTS,
-            Theme.plain().symbols(),
-            Theme.color()
+            Theme.defaults()
     );
 
     private final int maximumLineWidth;
     private final RootCausesConfiguration rootCauses;
     private final TreeConfiguration tree;
-    private final Symbols plainSymbols;
-    private final Theme colorTheme;
+    private final Theme theme;
 
     private TextConfiguration(
             final int maximumLineWidth,
             final RootCausesConfiguration rootCauses,
             final TreeConfiguration tree,
-            final Symbols plainSymbols,
-            final Theme colorTheme
+            final Theme theme
     ) {
         this.maximumLineWidth = requireAtLeast(1, maximumLineWidth, "maximum line width");
         this.rootCauses = requireNonNull(rootCauses);
         this.tree = requireNonNull(tree);
-        this.plainSymbols = requireNonNull(plainSymbols);
-        this.colorTheme = requireNonNull(colorTheme);
+        this.theme = requireNonNull(theme);
     }
 
     /**
@@ -92,7 +87,7 @@ public final class TextConfiguration {
      *         The supplied width is less than 1.
      */
     public TextConfiguration withMaximumLineWidth(final int maximumLineWidth) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainSymbols, colorTheme);
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, theme);
     }
 
     /**
@@ -120,7 +115,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, plainSymbols, colorTheme);
+        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, theme);
     }
 
     /**
@@ -148,69 +143,34 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), plainSymbols, colorTheme);
+        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), theme);
     }
 
     /**
-     * Obtains the symbols that are used when color is off.
+     * Obtains the theme, which decides how the report looks with and without
+     * color.
      *
-     * @return The symbols.
+     * @return The theme.
      */
-    public Symbols plainSymbols() {
-        return plainSymbols;
+    public Theme theme() {
+        return theme;
     }
 
     /**
-     * Creates a copy of this configuration with the supplied symbols for output
-     * without color. They replace all of the default symbols, so a role that
-     * they leave out has none. For example:
-     * <pre>{@code
-     * TextConfiguration.defaults().withPlainSymbols(role -> switch (role) {
-     *     case REMOVED -> new Symbols.Pair("<", ">");
-     *     case ADDED -> new Symbols.Pair("(", ")");
-     *     default -> Symbols.Pair.NONE;
-     * });
-     * }</pre>
-     * Output with color uses the symbols of its theme instead (see
-     * {@link #withColorTheme(Theme)}).
-     *
-     * @param plainSymbols
-     *         The symbols. The default is the symbols of
-     *         {@link Theme#plain()}.
-     *
-     * @return The copy of this configuration.
-     *
-     * @throws NullPointerException
-     *         The supplied symbols are {@code null}.
-     */
-    public TextConfiguration withPlainSymbols(final Symbols plainSymbols) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainSymbols, colorTheme);
-    }
-
-    /**
-     * Obtains the theme that is used when color is on.
-     *
-     * @return The color theme.
-     */
-    public Theme colorTheme() {
-        return colorTheme;
-    }
-
-    /**
-     * Creates a copy of this configuration with the supplied theme for output
-     * with color. This does not turn color on (use
+     * Creates a copy of this configuration with the supplied theme. The theme
+     * is used both with and without color, but it does not turn color on (use
      * {@link OutputConfiguration#withColorOn()} to turn color on).
      *
-     * @param colorTheme
-     *         The theme. The default is {@link Theme#color()}.
+     * @param theme
+     *         The theme. The default is {@link Theme#defaults()}.
      *
      * @return The copy of this configuration.
      *
      * @throws NullPointerException
      *         The supplied theme is {@code null}.
      */
-    public TextConfiguration withColorTheme(final Theme colorTheme) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainSymbols, colorTheme);
+    public TextConfiguration withTheme(final Theme theme) {
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, theme);
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {

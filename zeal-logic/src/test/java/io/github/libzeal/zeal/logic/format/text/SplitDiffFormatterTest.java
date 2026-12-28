@@ -356,7 +356,7 @@ class SplitDiffFormatterTest {
 
         final Diff.Pair pair = Diff.between("x".repeat(15_000), "y".repeat(15_000));
         final List<DiffPart> parts = FORMATTER.format(pair.expected(), pair.actual(), 100, 200);
-        final String expected = parts.getFirst().content().render(new Space(100, Theme.plain().symbols())).toString().replace("\n", "");
+        final String expected = parts.getFirst().content().render(new Space(100, Theme.defaults().plainSymbols())).toString().replace("\n", "");
 
         assertTrue(expected.startsWith("\"[-xxx"), expected);
         assertTrue(expected.endsWith("x...-]\""), expected);

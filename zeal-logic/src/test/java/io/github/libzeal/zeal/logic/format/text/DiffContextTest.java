@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
@@ -240,6 +241,6 @@ class DiffContextTest {
     }
 
     private static String textOf(final List<Run> runs) {
-        return Theme.plain().display(Paragraph.of(runs), 5_000);
+        return Theme.defaults().display(Paragraph.of(runs), 5_000, OutputConfiguration.defaults());
     }
 }

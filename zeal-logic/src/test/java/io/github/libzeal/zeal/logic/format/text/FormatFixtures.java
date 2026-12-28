@@ -107,7 +107,7 @@ final class FormatFixtures {
                     Table.Row.unlabeled(part.content()));
         }
 
-        return table.render(new Space(200, Theme.plain().symbols()));
+        return table.render(new Space(200, Theme.defaults().plainSymbols()));
     }
 
     // Removes the elapsed times, which vary between runs
