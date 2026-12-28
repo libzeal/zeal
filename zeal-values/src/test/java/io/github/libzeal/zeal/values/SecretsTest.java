@@ -1,13 +1,13 @@
 package io.github.libzeal.zeal.values;
 
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.values.core.StringValue;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.PatternSyntaxException;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.values.Secrets.secret;
 import static io.github.libzeal.zeal.values.Values.value;
 import static org.junit.jupiter.api.Assertions.*;
@@ -103,7 +103,7 @@ class SecretsTest {
         final CompoundEvaluation evaluation = Operators.and(
                 value("Frodo").isNotBlank(),
                 secret(value(PASSWORD)).isNotBlank()
-        ).evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
+        ).evaluate(defaults().withTimingOn());
 
         assertEquals(Optional.empty(), evaluation.duration());
         assertTrue(evaluation.evaluated().get(0).duration().isPresent());

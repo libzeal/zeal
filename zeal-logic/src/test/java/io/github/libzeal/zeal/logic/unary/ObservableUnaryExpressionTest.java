@@ -1,13 +1,13 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ObservableUnaryExpressionTest {

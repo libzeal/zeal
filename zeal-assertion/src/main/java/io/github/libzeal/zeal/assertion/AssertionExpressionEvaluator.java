@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.assertion;
 
+import io.github.libzeal.zeal.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import io.github.libzeal.zeal.report.EvaluationFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -228,7 +228,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
-        final Evaluation evaluation = expression.evaluate(configuration);
+        final Evaluation evaluation = expression.evaluate(configuration.evaluation());
 
         if (evaluation.isFalse()) {
 

@@ -1,12 +1,12 @@
 package io.github.libzeal.zeal.logic.util;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.Optional;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -26,7 +26,7 @@ class StopWatchTest {
     @Test
     void givenTimingOn_whenStop_thenElapsedTimeMeasured() {
 
-        final ZealConfiguration timed = defaults().withEvaluation(evaluation -> evaluation.withTimingOn());
+        final EvaluationConfiguration timed = defaults().withTimingOn();
         final StopWatch stopWatch = StopWatch.started(timed);
 
         final Duration first = stopWatch.stop().orElseThrow();

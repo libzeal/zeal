@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 
 /**
@@ -39,7 +39,7 @@ public sealed interface Expression
      *
      * @param configuration
      *         The configuration to use, such as
-     *         {@link ZealConfiguration#defaults()}.
+     *         {@link EvaluationConfiguration#defaults()}.
      *
      * @return The evaluated expression. This evaluation must not be
      * {@code null}.
@@ -47,7 +47,7 @@ public sealed interface Expression
      * @throws NullPointerException
      *         The supplied configuration is {@code null}.
      */
-    Evaluation evaluate(ZealConfiguration configuration);
+    Evaluation evaluate(EvaluationConfiguration configuration);
 
     /**
      * Obtains the depth of the expression.

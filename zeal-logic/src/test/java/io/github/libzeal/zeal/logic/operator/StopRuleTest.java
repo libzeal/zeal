@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Optional;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.StopRule.never;
 import static io.github.libzeal.zeal.logic.operator.StopRule.when;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.f;

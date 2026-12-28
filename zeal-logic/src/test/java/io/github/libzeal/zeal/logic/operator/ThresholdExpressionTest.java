@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;

@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
@@ -116,7 +116,7 @@ record ObservableUnaryExpression<S, O>(
     }
 
     @Override
-    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
+    public TerminalEvaluation evaluate(final EvaluationConfiguration configuration) {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
 

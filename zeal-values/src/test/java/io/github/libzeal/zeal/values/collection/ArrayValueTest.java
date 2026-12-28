@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.values.collection;
 import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
-
 class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
     implements OrderedSequenceValueTest<String[], ArrayValue<String>> {
 

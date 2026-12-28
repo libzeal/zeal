@@ -1,19 +1,17 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StringEqualityBuilderTest {
@@ -270,21 +268,6 @@ class StringEqualityBuilderTest {
         builder.ignoringCase();
 
         assertFalse(condition.bind("FOO").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenDifferentStrings_whenFormat_thenChangesMarkedInline() {
-
-        final String output = new DetailedTextEvaluationFormatter().format(
-                StringEqualityBuilder.equalTo("Hello, world!").build().bind("Hello, wrld!").evaluate(defaults()), OutputConfiguration.defaults()
-        );
-
-        // The character that is missing from the actual value is marked in
-        // both values
-        assertTrue(output.contains("\"Hello, w[-o-]rld!\""), output);
-        assertTrue(output.contains("\"Hello, w{++}rld!\""), output);
-        assertTrue(output.contains("Changes     : -1"), output);
-        assertTrue(output.contains("(first difference at index 8)"), output);
     }
 
     private static void assertPlain(final String expected, final String actual, final Rationale rationale) {

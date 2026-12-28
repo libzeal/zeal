@@ -7,8 +7,8 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NorExpression;
 import io.github.libzeal.zeal.logic.operator.OrExpression;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;

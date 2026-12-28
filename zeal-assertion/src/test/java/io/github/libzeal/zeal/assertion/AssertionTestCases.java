@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.OutputConfiguration;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
@@ -20,7 +20,7 @@ import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpressi
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -305,7 +305,7 @@ public class AssertionTestCases {
         }
 
         public Evaluation evaluation() {
-            return expression.evaluate(defaults());
+            return expression.evaluate(defaults().evaluation());
         }
 
         @Override
@@ -358,7 +358,7 @@ public class AssertionTestCases {
                     ? message
                     : AssertionExpressionEvaluator.formatMessage(
                             suppliedMessage,
-                            formatter.format(expression.evaluate(defaults()), OutputConfiguration.defaults())
+                            formatter.format(expression.evaluate(defaults().evaluation()), OutputConfiguration.defaults())
                     );
         }
 

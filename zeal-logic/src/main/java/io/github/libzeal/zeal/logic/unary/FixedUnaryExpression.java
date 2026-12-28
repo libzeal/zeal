@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import org.jspecify.annotations.Nullable;
@@ -50,7 +50,7 @@ record FixedUnaryExpression<S>(
     }
 
     @Override
-    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
+    public TerminalEvaluation evaluate(final EvaluationConfiguration configuration) {
 
         final Phrase hint = Phrase.of(reason);
         final SimpleRationale rationale = new SimpleRationale(
@@ -61,7 +61,7 @@ record FixedUnaryExpression<S>(
                 hint
         );
 
-        final @Nullable Duration elapsedTime = configuration.evaluation().isTimingOn() ? Duration.ZERO : null;
+        final @Nullable Duration elapsedTime = configuration.isTimingOn() ? Duration.ZERO : null;
 
         return new TerminalEvaluation(result, name, rationale, elapsedTime);
     }

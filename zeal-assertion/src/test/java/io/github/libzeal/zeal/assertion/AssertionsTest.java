@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.assertion;
 
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ArgumentsSource;

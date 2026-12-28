@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.TerminalExpression;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import org.jspecify.annotations.Nullable;
 
@@ -16,7 +16,7 @@ record UnaryTerminalAdapter<T>(
     }
 
     @Override
-    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
+    public TerminalEvaluation evaluate(final EvaluationConfiguration configuration) {
         return delegate.evaluate(configuration);
     }
 }

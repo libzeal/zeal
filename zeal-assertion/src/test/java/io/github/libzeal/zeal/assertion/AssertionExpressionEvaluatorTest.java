@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.report.EvaluationFormatter;
+import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings("java:S2699")

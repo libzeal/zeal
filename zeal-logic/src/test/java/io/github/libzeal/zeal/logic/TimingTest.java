@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.Operators.and;
 import static io.github.libzeal.zeal.logic.operator.Operators.ifThenElse;
 import static io.github.libzeal.zeal.logic.operator.Operators.not;
@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TimingTest {
 
-    private static final ZealConfiguration TIMED = defaults().withEvaluation(evaluation -> evaluation.withTimingOn());
+    private static final EvaluationConfiguration TIMED = defaults().withTimingOn();
 
     static Stream<Expression> expressions() {
 

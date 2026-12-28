@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.values.ObjectValueTest;
 import io.github.libzeal.zeal.values.Values;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

@@ -7,7 +7,6 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.List;
 
-
 class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, SimpleCollectionValue<String>>
     implements SequenceValueTest<Collection<String>, SimpleCollectionValue<String>> {
 

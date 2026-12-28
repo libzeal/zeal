@@ -1,15 +1,15 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.Optional;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FixedUnaryExpressionTest {
@@ -67,7 +67,7 @@ class FixedUnaryExpressionTest {
     @Test
     void givenTimingOn_whenEvaluate_thenNoTimeElapsed() {
 
-        final ZealConfiguration timed = defaults().withEvaluation(e -> e.withTimingOn());
+        final EvaluationConfiguration timed = defaults().withTimingOn();
         final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), "foo", true, REASON).evaluate(timed);
 
         assertEquals(Optional.of(Duration.ZERO), evaluation.duration());

@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SimpleRationaleTest {
 

@@ -1,0 +1,48 @@
+package io.github.libzeal.zeal.report;
+
+/**
+ * The settings for all output, such as the report of a failed assertion. These
+ * settings are not specific to a formatter: Every {@link EvaluationFormatter}
+ * receives them and is expected to follow them.
+ * <p>
+ * An output configuration is immutable. Each {@code with} method returns a
+ * changed copy, so ignoring its result has no effect.
+ *
+ * @author Justin Albano
+ */
+public sealed interface OutputConfiguration permits ImmutableOutputConfiguration {
+
+    /**
+     * Obtains the default settings, which do not use color.
+     *
+     * @return The default settings.
+     */
+    static OutputConfiguration defaults() {
+        return ImmutableOutputConfiguration.DEFAULTS;
+    }
+
+    /**
+     * Checks if output is colored.
+     *
+     * @return True if output is colored; false otherwise.
+     */
+    boolean isColorOn();
+
+    /**
+     * Creates a copy of these settings that colors output, using ANSI color
+     * codes. Support for color (such as in a console or terminal) is not
+     * checked, so color is off by default. In a file or a log viewer that does
+     * not support them, the color codes are shown as text.
+     *
+     * @return The changed copy.
+     */
+    OutputConfiguration withColorOn();
+
+    /**
+     * Creates a copy of these settings that does not color output (color is off
+     * by default).
+     *
+     * @return The changed copy.
+     */
+    OutputConfiguration withColorOff();
+}

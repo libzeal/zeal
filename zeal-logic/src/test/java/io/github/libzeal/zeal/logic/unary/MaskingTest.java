@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -13,7 +12,6 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NotExpression;
 import io.github.libzeal.zeal.logic.operator.OrExpression;
@@ -34,7 +32,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MaskingTest {
@@ -61,9 +59,8 @@ class MaskingTest {
 
     private static void assertHidden(final Expression expression) {
 
-        final Evaluation evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
+        final Evaluation evaluation = expression.evaluate(defaults().withTimingOn());
 
-        assertFalse(new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults()).contains(SECRET));
         assertFalse(expression.toString().contains(SECRET));
         assertFalse(evaluation.toString().contains(SECRET));
         assertEquals(Optional.empty(), evaluation.duration());

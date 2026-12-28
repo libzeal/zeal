@@ -97,7 +97,7 @@ public interface Condition<T> {
      * Conditions.<String>equalTo("friend")
      *         .masked()
      *         .bind("mellon")
-     *         .evaluate(ZealConfiguration.defaults());
+     *         .evaluate(EvaluationConfiguration.defaults());
      * }</pre>
      * The evaluation only shows which conditions were evaluated and whether
      * each one passed, including in the children of a compound condition:

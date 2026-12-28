@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.values.core;
 import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
-
 @SuppressWarnings("java:S2187")
 abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, SimpleEnumValue<T>> {
 

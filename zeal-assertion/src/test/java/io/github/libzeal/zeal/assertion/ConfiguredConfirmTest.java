@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.config.ZealConfiguration;
+import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.ParameterizedTest;

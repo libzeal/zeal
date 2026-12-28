@@ -2,10 +2,10 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.StopRule.Progress;
@@ -71,7 +71,7 @@ final class CompoundEvaluator {
      */
     static CompoundEvaluation evaluate(
             final CompoundExpression expression,
-            final ZealConfiguration configuration,
+            final EvaluationConfiguration configuration,
             final String expected,
             final String negatedExpected,
             final StopRule stopRule,

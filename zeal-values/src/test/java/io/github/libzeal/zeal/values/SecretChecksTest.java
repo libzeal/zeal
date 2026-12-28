@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -12,9 +11,10 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -438,7 +438,7 @@ class SecretChecksTest {
             assertHidden(withoutHashCodes(expression.toString()), secrets);
             assertHidden(expression.name().text(), secrets);
 
-            evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
+            evaluation = expression.evaluate(defaults().withTimingOn());
         }
         catch (final SecretEvaluationException e) {
 

@@ -10,7 +10,9 @@ import org.jspecify.annotations.NullMarked;
 module zeal.assertion {
 
     requires static transitive org.jspecify;
+    requires transitive zeal.config;
     requires transitive zeal.logic;
+    requires transitive zeal.report;
 
     exports io.github.libzeal.zeal.assertion;
     exports io.github.libzeal.zeal.assertion.error;

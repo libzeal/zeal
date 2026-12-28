@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.LongFunction;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OccurrencesTest {
