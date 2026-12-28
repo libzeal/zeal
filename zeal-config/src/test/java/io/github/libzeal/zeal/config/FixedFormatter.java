@@ -10,11 +10,11 @@ record FixedFormatter(String text) implements Formatter {
 
     @Override
     public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
-        return Report.of(text);
+        return new Report(text);
     }
 
     @Override
     public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
-        return Report.of(text);
+        return new Report(text);
     }
 }

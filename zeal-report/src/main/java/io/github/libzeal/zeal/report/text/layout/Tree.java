@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Lines;
-import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
 
 import java.util.ArrayList;

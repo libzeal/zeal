@@ -281,7 +281,9 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The exception thrown by the formatter, which is attached to the
      *         exception of the assertion, or {@code null} if it did not fail.
      */
-    private record FormattedFailure(String message, @Nullable Exception formatterException) {
+    private record FormattedFailure(
+            String message, @Nullable Exception formatterException
+    ) {
 
         private static FormattedFailure of(final FailedAssertion failure, final ZealConfiguration configuration) {
             try {

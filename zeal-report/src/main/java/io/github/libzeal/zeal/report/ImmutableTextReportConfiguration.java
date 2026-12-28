@@ -1,5 +1,16 @@
 package io.github.libzeal.zeal.report;
 
+/**
+ * An immutable representation of the values of a
+ * {@link TextReportConfiguration}.
+ *
+ * @param isColorOn
+ *         True if reports are colored; false otherwise.
+ * @param maximumLineWidth
+ *         The maximum width of a line.
+ *
+ * @author Justin Albano
+ */
 record ImmutableTextReportConfiguration(
         boolean isColorOn,
         int maximumLineWidth

@@ -46,7 +46,7 @@ public final class RootCauses {
     /**
      * Creates a section of root causes based on the supplied traces, with one
      * root cause for each trace. Root causes are left out after the configured
-     * maximum.
+     * maximum root cause count.
      *
      * @param traces
      *         The traces whose root causes are desired.

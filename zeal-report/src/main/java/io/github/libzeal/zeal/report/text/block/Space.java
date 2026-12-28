@@ -5,9 +5,9 @@ import io.github.libzeal.zeal.report.text.theme.Symbols;
 import static java.util.Objects.requireNonNull;
 
 /**
- * What a {@link Block} is given to render itself: the width available to it, and
- * the symbols to add around its text. A block that contains other blocks passes
- * its space on to them, usually with a smaller width:
+ * What a {@link Block} is given to render itself: the width available to it,
+ * and the symbols to add around its text. A block that contains other blocks
+ * passes its space on to them, usually with a smaller width:
  * <pre>{@code
  * final Block quote = Paragraph.of("Not all those who wander are lost");
  * final Block indented = space -> quote.render(space.narrowedBy(2)).indent(2);

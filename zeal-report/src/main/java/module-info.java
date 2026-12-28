@@ -1,5 +1,11 @@
 import org.jspecify.annotations.NullMarked;
 
+/**
+ * Module containing the formatters that create reports of evaluations and
+ * failed assertions.
+ *
+ * @author Justin Albano
+ */
 @NullMarked
 module zeal.report {
 

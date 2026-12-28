@@ -165,7 +165,7 @@ class ThirdPartyFormatterTest {
 
         @Override
         public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
-            return Report.of("<evaluation passed='" + evaluation.isTrue() + "'/>");
+            return new Report("<evaluation passed='" + evaluation.isTrue() + "'/>");
         }
 
         @Override
@@ -177,7 +177,7 @@ class ThirdPartyFormatterTest {
             xml.append(format(failure.evaluation(), configuration));
             failure.stackTrace().forEach(frame -> xml.append("<frame>").append(frame.getMethodName()).append("</frame>"));
 
-            return Report.of(xml.append("</failure>").toString());
+            return new Report(xml.append("</failure>").toString());
         }
     }
 

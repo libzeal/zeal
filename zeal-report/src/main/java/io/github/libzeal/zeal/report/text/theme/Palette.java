@@ -9,9 +9,9 @@ import static java.util.Objects.requireNonNull;
 /**
  * Colors that give each {@link Role} a {@link Style}, using ANSI color codes.
  * <p>
- * If text has several roles, their styles are combined. For example, by default,
- * {@link Role#FAILED} is red and {@link Role#DECISIVE} is bold, so the root
- * cause of a failure is bold and red.
+ * If text has several roles, their styles are combined. For example, by
+ * default, {@link Role#FAILED} is red and {@link Role#DECISIVE} is bold, so the
+ * root cause of a failure is bold and red.
  * <p>
  * A palette starts with the default styles, and each of them can be replaced
  * without changing the others. For example, this shows failures in yellow, so

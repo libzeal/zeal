@@ -56,8 +56,7 @@ public final class ConfigurationKeys {
     }
 
     /**
-     * The settings for text reports. They apply to every formatter that creates
-     * text and follows them, including the default formatter.
+     * The settings for text reports.
      *
      * @see TextReportConfiguration
      */

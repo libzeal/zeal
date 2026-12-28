@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
+import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
@@ -11,11 +12,11 @@ import io.github.libzeal.zeal.report.text.theme.Role;
 import java.util.List;
 
 /**
- * Summarizes an evaluation on a single line. A passing evaluation
- * is summarized as passed, while a failing evaluation is summarized by its
- * first root cause, preceded by the number of root causes if there is more than
- * one. The expected and actual values of the root cause are included only if
- * the whole line fits within the width, so that they are never cut short.
+ * Summarizes an evaluation on a single line. A passing evaluation is summarized
+ * as passed, while a failing evaluation is summarized by its first root cause,
+ * preceded by the number of root causes if there is more than one. The expected
+ * and actual values of the root cause are included only if the whole line fits
+ * within the width, so that they are never cut short.
  * <p>
  * For example:
  * <pre>{@code
@@ -60,8 +61,10 @@ public final class Summary {
 
         // A failed evaluation always has at least one trace
         final List<Cause.Trace> traces = evaluation.cause().traces();
+        final Trace firstTrace = traces.getFirst();
+        final RootCause firstRootCause = RootCause.of(firstTrace);
 
-        return of(RootCause.of(traces.getFirst()), traces.size());
+        return of(firstRootCause, traces.size());
     }
 
     /**
@@ -78,7 +81,11 @@ public final class Summary {
 
         final Run prefix = Run.text(rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "");
         final Run rootCause = name(firstRootCause.expression());
-        final DiffContext.Texts texts = DiffContext.texts(firstRootCause.expected(), firstRootCause.actual());
+
+        final Description expected = firstRootCause.expected();
+        final Description actual = firstRootCause.actual();
+        final DiffContext.Texts texts = DiffContext.texts(expected, actual);
+
         final Run values = Run.text(EXPECTED + texts.expected() + ACTUAL + texts.actual());
 
         // The expected and actual values are only included if they fit whole,

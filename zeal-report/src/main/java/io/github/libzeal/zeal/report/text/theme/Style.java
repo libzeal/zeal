@@ -61,13 +61,13 @@ public final class Style {
     }
 
     /**
-     * Creates a style that sets the color of text. The color is the same when it
-     * is muted, unless {@link #withMuted(String)} is used.
+     * Creates a style that sets the color of text. The color is the same when
+     * it is muted, unless {@link #withMuted(String)} is used.
      *
      * @param code
-     *         The ANSI code of the color, without the characters around it. For
-     *         example, {@code 33} is yellow, and {@code 38;5;217;48;5;52} is
-     *         light red on a dark red background.
+     *         The ANSI code of the color, without the surrounding characters.
+     *         For example, {@code 33} is yellow, and {@code 38;5;217;48;5;52}
+     *         is light red on a dark red background.
      *
      * @return The style.
      *
@@ -85,8 +85,8 @@ public final class Style {
     }
 
     /**
-     * Creates a copy of this style with the supplied muted version of its color.
-     * For example, this is yellow, or a softer yellow when it is muted:
+     * Creates a copy of this style with the supplied muted version of its
+     * color. For example, this is yellow, or a softer yellow when it is muted:
      * <pre>{@code
      * Style.color("33").withMuted("38;5;136");
      * }</pre>
@@ -109,7 +109,8 @@ public final class Style {
         requireCode(code);
 
         if (color == Color.NONE) {
-            throw new IllegalStateException("Cannot set the muted color of a style without a color");
+            throw new IllegalStateException(
+                    "Cannot set the muted color of a style without a color");
         }
 
         return new Style(new Color(color.normal(), code), isBold, isMuted);

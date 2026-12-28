@@ -28,6 +28,8 @@ import static java.util.Objects.requireNonNull;
  * [Frodo, Sam, ...]
  * (+2 more)
  * }</pre>
+ * This is a block of its own, rather than one made from other blocks, since
+ * what it shows depends on the width that is available.
  *
  * @author Justin Albano
  */

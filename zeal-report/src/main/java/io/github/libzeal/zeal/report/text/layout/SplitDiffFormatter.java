@@ -27,10 +27,10 @@ import static java.util.Objects.requireNonNull;
  * are part of the text, the diff reads the same in any font, in logs, and in
  * text that holds brackets of its own, such as JSON.
  * <p>
- * With color, the color replaces the markers. In either case, the diff
- * is followed by a summary that counts the changed ({@code ~}), added
- * ({@code +}), and removed ({@code -}) characters (see
- * {@link Diff#changes(Diff, Diff)}). For example:
+ * With color, the color replaces the markers. In either case, the diff is
+ * followed by a summary that counts the changed ({@code ~}), added ({@code +}),
+ * and removed ({@code -}) characters (see {@link Diff#changes(Diff, Diff)}).
+ * For example:
  * <pre>
  * Expected : "Not all who w[-o-]nder are [-l-]ost."
  * Actual   : "Not all who w{++}nder are {+L+}ost."
@@ -57,8 +57,8 @@ public final class SplitDiffFormatter implements DiffFormatter {
     /**
      * Creates a new split diff formatter that shows the supplied number of
      * unchanged characters on each side of a change. Longer unchanged text is
-     * left out and replaced by an ellipsis, unless only a few characters
-     * would be left out.
+     * left out and replaced by an ellipsis, unless only a few characters would
+     * be left out.
      *
      * @param context
      *         The number of unchanged characters shown on each side of a

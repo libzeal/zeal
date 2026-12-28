@@ -3,18 +3,25 @@ package io.github.libzeal.zeal.report;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ReportTest {
 
     @Test
-    void givenText_whenOf_thenTextObtained() {
-        assertEquals("Mellon", Report.of("Mellon").text());
-        assertEquals("Mellon", Report.of("Mellon").toString());
+    void givenText_whenCreate_thenTextObtained() {
+        assertEquals("Mellon", new Report("Mellon").text());
+        assertEquals("Mellon", new Report("Mellon").toString());
     }
 
     @Test
-    void givenNullText_whenOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Report.of(null));
+    void givenSameText_whenEquals_thenEqual() {
+        assertEquals(new Report("Mellon"), new Report("Mellon"));
+        assertNotEquals(new Report("Mellon"), new Report("Balrog"));
+    }
+
+    @Test
+    void givenNullText_whenCreate_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Report(null));
     }
 }

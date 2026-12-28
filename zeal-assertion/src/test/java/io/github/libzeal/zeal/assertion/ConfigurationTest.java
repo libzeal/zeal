@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConfigurationTest {
 
     private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");
-    private static final ZealConfiguration CUSTOM = withFormatter((failure, configuration) -> Report.of("Mellon"));
+    private static final ZealConfiguration CUSTOM = withFormatter((failure, configuration) -> new Report("Mellon"));
 
     private static ZealConfiguration withFormatter(final FailureFormatter formatter) {
         return ZealConfiguration.defaults().withFormatter(formatter);
@@ -95,7 +95,7 @@ class ConfigurationTest {
 
         final ConfiguredAssertions assertions = using(CUSTOM);
 
-        ZealConfiguration.update(current -> withFormatter((failure, configuration) -> Report.of("Balrog")));
+        ZealConfiguration.update(current -> withFormatter((failure, configuration) -> new Report("Balrog")));
 
         final Throwable thrown = assertThrows(Throwable.class, () -> configured.accept(assertions, FAILING));
 
@@ -167,7 +167,7 @@ class ConfigurationTest {
     void givenColorOn_whenRequire_thenFormatterReceivesReportSettings() {
 
         final ConfiguredAssertions assertions = using(
-                withFormatter((failure, configuration) -> Report.of("color: " + configuration.text().isColorOn()))
+                withFormatter((failure, configuration) -> new Report("color: " + configuration.text().isColorOn()))
                         .withReport(report -> report.withText(text -> text.withColorOn()))
         );
 
@@ -183,7 +183,7 @@ class ConfigurationTest {
     void givenMessage_whenRequire_thenFormatterReceivesFailedAssertion() {
 
         final ConfiguredAssertions assertions = using(withFormatter(
-                (failure, configuration) -> Report.of(
+                (failure, configuration) -> new Report(
                         failure.message().orElse("(none)") + ", " + failure.evaluation().isFalse()
                 )
         ));
@@ -212,7 +212,7 @@ class ConfigurationTest {
 
             captured.set(failure.stackTrace());
 
-            return Report.of("Mellon");
+            return new Report("Mellon");
         }));
 
         final List<StackTraceElement> thrown = List.of(assertThrows(Throwable.class, assertion::run).getStackTrace());

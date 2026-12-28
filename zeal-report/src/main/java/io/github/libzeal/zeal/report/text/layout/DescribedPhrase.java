@@ -32,6 +32,9 @@ import static java.util.Objects.requireNonNull;
  * }</pre>
  * If the literal text does not fit even without the values, the phrase is cut
  * at its end, in the same way as any other text.
+ * <p>
+ * This is a block of its own, rather than one made from other blocks, since
+ * what it shows depends on the width that is available.
  */
 final class DescribedPhrase implements Block {
 

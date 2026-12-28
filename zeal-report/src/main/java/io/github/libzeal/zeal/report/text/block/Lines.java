@@ -93,6 +93,24 @@ public final class Lines {
         return new Lines(Collections.unmodifiableList(escaped));
     }
 
+    /**
+     * Creates lines that show the supplied text exactly as written. Unlike the
+     * other methods, nothing is escaped, so line breaks start new lines. For
+     * example, this creates two lines:
+     * <pre>{@code
+     * Lines.verbatim("Speak friend\nand enter");
+     * }</pre>
+     * This is for text that is already meant to be read, such as the message
+     * supplied to an assertion. Use {@link #of(String...)} for values.
+     *
+     * @param text
+     *         The text.
+     *
+     * @return The lines, with one for each line of the text.
+     *
+     * @throws NullPointerException
+     *         The supplied text is {@code null}.
+     */
     public static Lines verbatim(final String text) {
         return new Lines(
                 Arrays.stream(text.split("\n", -1))

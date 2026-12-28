@@ -1,9 +1,25 @@
 package io.github.libzeal.zeal.report;
 
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 
+/**
+ * The settings for reports that are text, such as the ones created by a
+ * {@link TextFormatter}. Other formatters that create text are expected to
+ * follow the settings that apply to them.
+ * <p>
+ * A text report configuration is immutable. Each {@code with} method returns a
+ * changed copy, so ignoring its result has no effect.
+ *
+ * @author Justin Albano
+ */
 public sealed interface TextReportConfiguration permits ImmutableTextReportConfiguration {
 
+    /**
+     * Obtains the default settings, which do not use color.
+     *
+     * @return The default settings.
+     */
     static TextReportConfiguration defaults() {
         return ImmutableTextReportConfiguration.DEFAULTS;
     }

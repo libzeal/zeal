@@ -148,12 +148,12 @@ class ImplicitZealConfigurationTest {
 
         @Override
         public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
-            return Report.of("");
+            return new Report("");
         }
 
         @Override
         public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
-            return Report.of("");
+            return new Report("");
         }
     }
 }

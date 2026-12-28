@@ -60,6 +60,17 @@ record ArrangedLine(String text, List<Span> spans) {
         assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
     }
 
+    /**
+     * Creates a line of text that is already escaped.
+     *
+     * @param text
+     *         The text of the line, which is already escaped.
+     * @param spans
+     *         The parts of the line that have roles, in order and without
+     *         overlaps.
+     *
+     * @return The line.
+     */
     static ArrangedLine escaped(final String text, final List<Span> spans) {
 
         assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
@@ -67,17 +78,16 @@ record ArrangedLine(String text, List<Span> spans) {
         return new ArrangedLine(text, spans);
     }
 
+    /**
+     * Creates a line that shows the supplied text exactly as written.
+     *
+     * @param text
+     *         The text of the line, which is not escaped.
+     *
+     * @return The line, which does not have any roles.
+     */
     static ArrangedLine verbatim(final String text) {
         return new ArrangedLine(text, List.of());
-    }
-
-    /**
-     * Obtains the width of the line.
-     *
-     * @return The width of the line.
-     */
-    int width() {
-        return text.length();
     }
 
     /**
@@ -110,6 +120,15 @@ record ArrangedLine(String text, List<Span> spans) {
      */
     ArrangedLine indentedBy(final String indent) {
         return new ArrangedLine(indent + text, Span.moved(spans, indent.length()));
+    }
+
+    /**
+     * Obtains the width of the line.
+     *
+     * @return The width of the line.
+     */
+    int width() {
+        return text.length();
     }
 
     /**
