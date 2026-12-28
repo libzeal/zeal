@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
 import java.util.Set;
 
-// TODO Review generated documentation
 /**
  * A theme that marks text using only ANSI color codes. The colors are readable
  * on both light and dark backgrounds.
@@ -18,9 +17,9 @@ import java.util.Set;
  *
  * @author Justin Albano
  */
-final class ColorTheme implements Theme {
+final class DefaultColorTheme implements Theme {
 
-    static final Theme INSTANCE = new ColorTheme();
+    static final Theme INSTANCE = new DefaultColorTheme();
 
     private static final String START = "\u001B[";
     private static final String RESET = START + "0m";
@@ -32,7 +31,7 @@ final class ColorTheme implements Theme {
 
     @Override
     public Colors colors() {
-        return ColorTheme::color;
+        return DefaultColorTheme::color;
     }
 
     private static String color(final Set<Role> roles, final String text) {
@@ -55,14 +54,13 @@ final class ColorTheme implements Theme {
             case PASSED -> Style.GREEN;
             case FAILED -> Style.RED;
             case HEADING, DECISIVE -> Style.BOLD;
-            case LABEL, CAPTION, UNRELATED -> Style.MUTED;
+            case LABEL, CAPTION, NONCONTRIBUTOR -> Style.MUTED;
             case REMOVED -> Style.REMOVED;
             case ADDED -> Style.ADDED;
             case SYMBOL -> Style.NONE;
         };
     }
 
-    // TODO Review generated documentation
     /**
      * The appearance of text.
      *
@@ -83,7 +81,6 @@ final class ColorTheme implements Theme {
         private static final Style BOLD = new Style(Color.NONE, true, false);
         private static final Style MUTED = new Style(Color.NONE, false, true);
 
-        // TODO Review generated documentation
         /**
          * Combines this style with another. The color of the other style
          * replaces the color of this one, unless it has none.
@@ -113,7 +110,6 @@ final class ColorTheme implements Theme {
         }
     }
 
-    // TODO Review generated documentation
     /**
      * The codes of a color.
      *

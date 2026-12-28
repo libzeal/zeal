@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
-import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.util.Cuts;
@@ -95,7 +95,6 @@ final class DiffContext {
         return new Texts(text(expected), text(actual));
     }
 
-    // TODO - Updated documentation: Changes have roles instead of markers
     /**
      * Obtains the runs of the supplied pair of diffs, cut as
      * {@link #texts(Description, Description)} cuts them, but with the supplied
@@ -105,7 +104,7 @@ final class DiffContext {
      * <p>
      * Unchanged text is exact (see {@link Run#exact(String)}), changes are kept
      * whole (see {@link Run#whole(String)}), and unchanged text that is left
-     * out is an ellipsis (see {@link Run#elided(int)}). Runs are made only up
+     * out is an ellipsis (see {@link Run#elided(long)}). Runs are made only up
      * to the supplied reach, since text past it is never shown, so the text
      * past it is counted by a single ellipsis that is never shown.
      *

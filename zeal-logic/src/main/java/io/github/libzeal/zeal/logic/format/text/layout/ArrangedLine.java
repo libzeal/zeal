@@ -6,16 +6,39 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-// TODO Review generated documentation
 /**
  * A line that has been fitted to its width, along with which parts of it have
- * roles. The spans are relative to the line, so lines can be stacked without
- * changing them.
+ * roles.
+ * <p>
+ * Each part that has roles is a <em>span</em>: where the part starts, where it
+ * ends (exclusive), and its {@link Role roles}. For example, this line of an
+ * evaluation tree has two spans:
+ * <pre>{@code
+ * [F] isEqualTo[Frodo]
+ * }</pre>
+ * <ul>
+ *     <li>{@code [F]} is from 0 to 3, and is {@link Role#FAILED} and
+ *     {@link Role#DECISIVE}</li>
+ *     <li>{@code isEqualTo[Frodo]} is from 4 to 20, and is
+ *     {@link Role#DECISIVE}</li>
+ * </ul>
+ * The space between them has no roles, so it is not in a span, and is never
+ * colored.
+ * <p>
+ * Spans are kept apart from the text because color codes take up no room on the
+ * screen. The text holds only what is shown, so its length is its width, and
+ * the codes are added once the line is complete (see
+ * {@link #colorTo(StringBuilder, Colors)}).
+ * <p>
+ * Positions are counted from the start of the line. Lines can therefore be
+ * stacked without changing their spans, but the spans move if anything is
+ * placed to the left of the line, such as an indentation.
  *
  * @param text
  *         The text of the line, which is already escaped.
  * @param spans
- *         The parts of the line that have roles, in order and without overlaps.
+ *         The parts of the line that have roles, in order and without
+ *         overlaps.
  *
  * @author Justin Albano
  */
@@ -25,7 +48,6 @@ record ArrangedLine(String text, List<Span> spans) {
         assert Escaper.isEscaped(text) : "Text is not escaped: " + text;
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a line without any roles.
      *
@@ -36,11 +58,15 @@ record ArrangedLine(String text, List<Span> spans) {
         this(text, List.of());
     }
 
+    /**
+     * Obtains the width of the line.
+     *
+     * @return The width of the line.
+     */
     int width() {
         return text.length();
     }
 
-    // TODO Review generated documentation
     /**
      * Places another line to the right of this one.
      *
@@ -61,7 +87,6 @@ record ArrangedLine(String text, List<Span> spans) {
         return new ArrangedLine(left + right.text, Span.join(spans, right.spans, left.length()));
     }
 
-    // TODO Review generated documentation
     /**
      * Places spaces before this line.
      *
@@ -74,7 +99,6 @@ record ArrangedLine(String text, List<Span> spans) {
         return new ArrangedLine(indent + text, Span.moved(spans, indent.length()));
     }
 
-    // TODO Review generated documentation
     /**
      * Adds this line to the supplied text, with each part that has roles
      * colored.
@@ -107,7 +131,6 @@ record ArrangedLine(String text, List<Span> spans) {
         colored.append(text, position, text.length());
     }
 
-    // TODO Review generated documentation
     /**
      * Builds a line one part at a time, keeping track of which parts have
      * roles.
@@ -125,11 +148,18 @@ record ArrangedLine(String text, List<Span> spans) {
             return text.length();
         }
 
+        /**
+         * Obtains a substring of the text starting at the supplied index.
+         *
+         * @param start
+         *         The starting index of the substring.
+         *
+         * @return A substring of the text starting at the supplied index.
+         */
         String textFrom(final int start) {
             return text.substring(start);
         }
 
-        // TODO Review generated documentation
         /**
          * Adds text to the end of the line.
          *
@@ -153,7 +183,6 @@ record ArrangedLine(String text, List<Span> spans) {
             return this;
         }
 
-        // TODO Review generated documentation
         /**
          * Adds another line to the end of the line.
          *
@@ -170,7 +199,6 @@ record ArrangedLine(String text, List<Span> spans) {
             return this;
         }
 
-        // TODO Review generated documentation
         /**
          * Adds spaces until the line has the supplied width. A line that is
          * already as wide is not changed.
@@ -187,7 +215,6 @@ record ArrangedLine(String text, List<Span> spans) {
             return this;
         }
 
-        // TODO Review generated documentation
         /**
          * Removes the end of the line.
          *
@@ -205,7 +232,6 @@ record ArrangedLine(String text, List<Span> spans) {
             return this;
         }
 
-        // TODO Review generated documentation
         /**
          * Creates the line. The builder must not be used afterward.
          *

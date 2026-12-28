@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-// TODO - Updated documentation: A block is rendered within a Space
 /**
  * A rectangular piece of formatted text, such as a paragraph, a table, or an
  * entire section. Blocks are composed to create larger blocks: a block that
@@ -21,8 +20,8 @@ public interface Block {
 
     /**
      * The narrowest width that blocks are rendered to: enough for one character
-     * and an ellipsis. A width narrower than {@code MINIMUM_WIDTH} is treated as
-     * {@code MINIMUM_WIDTH} (see {@link #width(int)}).
+     * and an ellipsis. A width narrower than {@code MINIMUM_WIDTH} is treated
+     * as {@code MINIMUM_WIDTH} (see {@link #width(int)}).
      */
     int MINIMUM_WIDTH = 4;
 
@@ -50,19 +49,26 @@ public interface Block {
         return Math.clamp(width, MINIMUM_WIDTH, MAXIMUM_WIDTH);
     }
 
-    // TODO - Updated documentation: The width is part of the space, along with the symbols
     /**
      * Renders the block within the supplied space.
+     * <p>
+     * The width can be any number. For example, it is negative if a block is
+     * indented by more than the width that was left. A block should therefore
+     * never fail because of the width, and should use {@link #width(int)} to
+     * bring it within the supported range. If the width is too narrow to show
+     * anything useful, the lines may be wider than it.
+     * <p>
+     * If a block contains another block, it should pass on the space that it
+     * was given, rather than create a new one. To give the inner block a
+     * different width, change the width of that space:
+     * <pre>{@code
+     * inner.render(space.narrowedBy(2));           // Keeps the symbols
+     * inner.render(Space.of(space.width() - 2));   // Loses the symbols
+     * }</pre>
      *
      * @param space
-     *         The width available to the block and the symbols to add around its
-     *         text. A block should keep its lines within the width, but may
-     *         exceed it if the width is too narrow to show anything useful. A
-     *         block should never fail because of the width, since it may be
-     *         nested within other blocks (thus constraining space); the blocks
-     *         of this package bring any width within the supported widths using
-     *         {@link #width(int)}. A block that contains other blocks passes
-     *         the symbols on to them, which count toward the width.
+     *         The width available to the block, and the symbols to add around
+     *         its text. The symbols take up part of the width.
      *
      * @return The rendered lines.
      */

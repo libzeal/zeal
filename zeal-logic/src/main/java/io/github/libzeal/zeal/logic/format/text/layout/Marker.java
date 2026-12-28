@@ -1,11 +1,12 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-// TODO Review generated documentation
 /**
  * Adds {@link Symbols} around runs. Marking also replaces each {@link GroupRun}
  * with the runs that it holds, which receive the roles of the group.
@@ -20,7 +21,6 @@ import java.util.function.Consumer;
  */
 record Marker(Symbols symbols, Set<Role> inherited) {
 
-    // TODO Review generated documentation
     /**
      * Creates a marker for runs that are not enclosed by anything.
      *
@@ -33,7 +33,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return new Marker(symbols, Roles.of());
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a marker for runs that are enclosed by something with the
      * supplied roles.
@@ -47,7 +46,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return roles.isEmpty() ? this : new Marker(symbols, Roles.join(inherited, roles));
     }
 
-    // TODO Review generated documentation
     /**
      * Checks if marking the supplied run changes it.
      *
@@ -60,7 +58,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return run instanceof GroupRun || hasSymbols(run.roles());
     }
 
-    // TODO Review generated documentation
     /**
      * Checks if any of the supplied roles has a symbol.
      *
@@ -71,14 +68,13 @@ record Marker(Symbols symbols, Set<Role> inherited) {
      */
     boolean hasSymbols(final Set<Role> roles) {
 
+        // Most text has no roles
         if (roles.isEmpty()) {
             return false;
         }
 
-        final List<Role> ordered = ((Roles) roles).ordered();
-
-        for (int i = 0; i < ordered.size(); i++) {
-            if (!symbols.around(ordered.get(i)).equals(Symbols.Pair.NONE)) {
+        for (final Role role : roles) {
+            if (!symbols.around(role).equals(Symbols.Pair.NONE)) {
                 return true;
             }
         }
@@ -86,7 +82,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return false;
     }
 
-    // TODO Review generated documentation
     /**
      * Marks the supplied run.
      *
@@ -126,7 +121,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         }
     }
 
-    // TODO Review generated documentation
     /**
      * Adds the symbols that come before text with the supplied roles.
      *
@@ -146,7 +140,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         }
     }
 
-    // TODO Review generated documentation
     /**
      * Adds the symbols that come after text with the supplied roles, in the
      * opposite order of the symbols before it, so that they are nested.
@@ -157,7 +150,7 @@ record Marker(Symbols symbols, Set<Role> inherited) {
      *         Receives the symbols, in order.
      */
     void close(final Set<Role> roles, final Consumer<SingleRun> marked) {
-        for (final Role role : ((Roles) roles).ordered().reversed()) {
+        for (final Role role : List.copyOf(roles).reversed()) {
 
             final String closing = symbols.around(role).closing();
 
@@ -171,7 +164,6 @@ record Marker(Symbols symbols, Set<Role> inherited) {
         return Roles.join(Roles.join(inherited, roles), Roles.of(Role.SYMBOL));
     }
 
-    // TODO Review generated documentation
     /**
      * Marks each of the supplied runs.
      *

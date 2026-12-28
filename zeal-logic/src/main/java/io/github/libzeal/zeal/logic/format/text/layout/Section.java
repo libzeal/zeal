@@ -6,7 +6,6 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block with an optional heading above it and optional blank lines around it.
  * For example:
@@ -52,13 +51,11 @@ public final class Section implements Block {
         return new Section(content);
     }
 
-    // TODO - Updated documentation: The theme adds the punctuation
     /**
      * Sets the heading, which is shown on a single line above the content.
      *
      * @param heading
-     *         The heading (e.g., "Evaluation"). A theme can add punctuation to
-     *         it, such as a colon.
+     *         The heading (e.g., "Evaluation").
      *
      * @return This section (fluent interface).
      *

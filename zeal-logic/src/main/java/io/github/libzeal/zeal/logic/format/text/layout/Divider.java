@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.util.Escaper;
 
 import java.util.List;
 import java.util.Set;
-// TODO - Updated documentation: Added the roles
+
 /**
  * The text between two columns of a {@link Table}. The first line of a row can
  * have a different divider than its remaining lines. For example, this row uses
@@ -33,9 +33,10 @@ import java.util.Set;
  *
  * @author Justin Albano
  */
-public record Divider(String firstLine, String remainingLines, Set<Role> roles) {
+public record Divider(
+        String firstLine, String remainingLines, Set<Role> roles
+) {
 
-    // TODO - Updated documentation: Added the roles
     /**
      * Creates a new divider.
      *
@@ -61,7 +62,6 @@ public record Divider(String firstLine, String remainingLines, Set<Role> roles) 
         remainingLines = remaining + " ".repeat(width - remaining.length());
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a divider without any roles.
      *
@@ -109,7 +109,6 @@ public record Divider(String firstLine, String remainingLines, Set<Role> roles) 
         return new Divider(text, text);
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a copy of this divider with the supplied roles, which replace any
      * that it already has.

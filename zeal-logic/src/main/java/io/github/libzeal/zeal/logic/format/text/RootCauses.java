@@ -1,19 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
-import io.github.libzeal.zeal.logic.format.text.layout.Block;
-import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
-import io.github.libzeal.zeal.logic.format.text.layout.Divider;
-import io.github.libzeal.zeal.logic.format.text.layout.Line;
-import io.github.libzeal.zeal.logic.format.text.layout.Lines;
-import io.github.libzeal.zeal.logic.format.text.layout.Role;
-import io.github.libzeal.zeal.logic.format.text.layout.Run;
-import io.github.libzeal.zeal.logic.format.text.layout.Section;
-import io.github.libzeal.zeal.logic.format.text.layout.Space;
-import io.github.libzeal.zeal.logic.format.text.layout.Table;
+import io.github.libzeal.zeal.logic.format.text.layout.*;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.List;
@@ -108,7 +98,6 @@ public final class RootCauses implements Block {
         return listed;
     }
 
-    // TODO - Updated documentation: Corrected the wording
     /**
      * Obtains the total number of root causes. This number is higher than the
      * number of root causes in {@link #listed()} if some are not listed.
@@ -151,8 +140,10 @@ public final class RootCauses implements Block {
 
         return Blocks.stacked()
                 .add(table)
-                .addIf(hidden > 0, () -> Line.of(
-                        Run.text(Truncation.caption(hidden, "more root cause", "more root causes")).as(Role.CAPTION)
-                ));
+                .addIf(
+                        hidden > 0, () -> Line.of(
+                                Run.text(Truncation.caption(hidden, "more root cause", "more root causes")).as(Role.CAPTION)
+                        )
+                );
     }
 }

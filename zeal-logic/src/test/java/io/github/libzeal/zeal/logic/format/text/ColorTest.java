@@ -172,7 +172,7 @@ class ColorTest {
     @Test
     void givenMultipleRoles_whenColor_thenCombined() {
         assertEquals("<bold red>Frodo</>", colored(Role.FAILED, Role.DECISIVE));
-        assertEquals("<soft red>Frodo</>", colored(Role.FAILED, Role.UNRELATED));
+        assertEquals("<soft red>Frodo</>", colored(Role.FAILED, Role.NONCONTRIBUTOR));
         assertEquals("<green>Frodo</>", colored(Role.PASSED));
         assertEquals("<gray>Frodo</>", colored(Role.CAPTION));
     }

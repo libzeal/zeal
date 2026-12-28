@@ -7,7 +7,6 @@ import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * Arranges blocks relative to one another. For example, the following stacks
  * three lines, where the last is only included if it is needed:
@@ -45,7 +44,6 @@ public final class Blocks {
         return new Stacked();
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a block that always shows the supplied lines, regardless of its
      * width.
@@ -65,7 +63,6 @@ public final class Blocks {
         return space -> lines;
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a block that shows other content after an indentation, which is
      * taken from the width available to the content.
@@ -87,7 +84,6 @@ public final class Blocks {
         return space -> content.render(space.narrowedBy(spaces)).indent(spaces);
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a block that shows other content to the right of fixed lines,
      * which are taken from the width available to the content.
@@ -110,7 +106,6 @@ public final class Blocks {
         return space -> left.beside(content.render(space.narrowedBy(left.width())));
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a block that keeps the width available to other content between
      * the supplied widths.

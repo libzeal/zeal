@@ -11,7 +11,6 @@ import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.Output.COLOR
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_MAXIMUM_TRACE_NAMES;
 import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_TRACE_NAMES_PER_END;
 
-// TODO - Updated documentation: Added NO_COLOR
 /**
  * The settings that are made outside the code, using JVM properties and
  * environment variables.
@@ -49,9 +48,8 @@ import static io.github.libzeal.zeal.logic.config.ConfigurationKeys.TextFormatte
  */
 final class ExternalZealConfiguration {
 
-    // TODO Review generated documentation
     /**
-     * The environment variable that turns color off in many applications.
+     * The standard environment variable to turn off color.
      */
     static final String NO_COLOR = "NO_COLOR";
 

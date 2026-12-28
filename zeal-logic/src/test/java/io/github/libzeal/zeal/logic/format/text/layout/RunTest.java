@@ -1,5 +1,8 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FlowingRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.WholeRun;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

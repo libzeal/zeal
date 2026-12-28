@@ -14,7 +14,6 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block that displays an evaluation as a tree, with one line for each
  * evaluation that is shown. The tree decides which evaluations are shown: root
@@ -24,7 +23,8 @@ import static java.util.Objects.requireNonNull;
  * the {@link TreeStyle} of the configuration. For example, with the
  * {@link DefaultTreeStyle}:
  * <pre>{@code
- * Tree.of(evaluation, TextConfiguration.defaults().tree()).render(Space.of(120));
+ * Tree.of(evaluation, TextConfiguration.defaults().tree())
+ *         .render(Space.of(120));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -158,7 +158,6 @@ public final class Tree implements Block {
         Block content(TreeStyle style);
     }
 
-    // TODO - Updated documentation: Added isRelated
     /**
      * An entry for a completed (non-skipped) evaluation that is shown without a
      * mark.
@@ -169,15 +168,15 @@ public final class Tree implements Block {
      *         The display name of the evaluation.
      * @param evaluation
      *         The evaluation.
-     * @param isRelated
+     * @param isContributor
      *         True if the evaluation contributed to the result; false
      *         otherwise.
      */
     record Completed(
-            int depth, Description name, Evaluation evaluation, boolean isRelated
+            int depth, Description name, Evaluation evaluation,
+            boolean isContributor
     ) implements Entry {
 
-        // TODO - Updated documentation: Added isRelated
         /**
          * Creates an entry for an evaluation that is shown without a mark.
          *
@@ -187,7 +186,7 @@ public final class Tree implements Block {
          *         The display name of the evaluation.
          * @param evaluation
          *         The evaluation.
-         * @param isRelated
+         * @param isContributor
          *         True if the evaluation contributed to the result; false
          *         otherwise.
          *
@@ -201,7 +200,7 @@ public final class Tree implements Block {
 
         @Override
         public Block content(final TreeStyle style) {
-            return isRelated ? style.evaluation(name, evaluation) : style.unrelatedEvaluation(name, evaluation);
+            return isContributor ? style.evaluation(name, evaluation) : style.noncontributor(name, evaluation);
         }
     }
 
@@ -260,7 +259,8 @@ public final class Tree implements Block {
      *         The total number of root causes.
      */
     record RootCause(
-            int depth, Description name, Evaluation evaluation, int number, int total
+            int depth, Description name, Evaluation evaluation, int number,
+            int total
     ) implements Entry {
 
         /**

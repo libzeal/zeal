@@ -48,7 +48,9 @@ public record DetailedTextEvaluationFormatter(
         requireNonNull(evaluation);
         requireNonNull(output);
 
-        final Theme theme = output.isColorOn() ? configuration.colorTheme() : configuration.plainTheme();
+        final Theme theme = output.isColorOn() ?
+                configuration.colorTheme() :
+                new PlainTheme(configuration.plainSymbols());
         final Block report = Blocks.stacked()
                 .add(Summary.of(evaluation))
                 .addIf(!evaluation.isTrue(), () -> RootCauses.of(evaluation, configuration.rootCauses()))

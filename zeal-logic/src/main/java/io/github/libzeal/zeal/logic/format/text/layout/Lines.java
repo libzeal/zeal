@@ -91,7 +91,6 @@ public final class Lines {
         return new Lines(Collections.unmodifiableList(escaped));
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a single line that is already arranged.
      *
@@ -104,7 +103,6 @@ public final class Lines {
         return new Lines(List.of(line));
     }
 
-    // TODO - Updated documentation: This is no longer a view
     /**
      * Obtains these lines, for the blocks in this package that combine lines
      * directly.
@@ -112,10 +110,11 @@ public final class Lines {
      * @return An unmodifiable list of the text of these lines.
      */
     List<String> asList() {
-        return lines.stream().map(ArrangedLine::text).toList();
+        return lines.stream()
+                .map(ArrangedLine::text)
+                .toList();
     }
 
-    // TODO Review generated documentation
     /**
      * Obtains these lines along with which parts of them have roles.
      *
@@ -299,7 +298,6 @@ public final class Lines {
         return toText(Colors.none());
     }
 
-    // TODO Review generated documentation
     /**
      * Joins the lines into a single string, separated by newlines, with each
      * part that has roles colored.

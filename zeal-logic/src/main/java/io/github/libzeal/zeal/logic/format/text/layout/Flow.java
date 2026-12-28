@@ -1,5 +1,8 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FlowingRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.WholeRun;
 import io.github.libzeal.zeal.logic.util.Cuts;
 import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.TextBreaks;
@@ -521,7 +524,6 @@ final class Flow {
         return Math.min(position, runs.start(runs.runCount() - closing));
     }
 
-    // TODO - Updated documentation: The text and its width are now a line
     /**
      * The end of a line that is cut short: an ellipsis, followed by the closing
      * runs.

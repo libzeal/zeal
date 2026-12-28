@@ -8,14 +8,13 @@ import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: Added the output settings
 /**
  * An immutable representation of {@link ZealConfiguration}.
  *
  * @param evaluation
  *         The configuration for evaluating expressions.
  * @param output
- *         The configuration for everything that is written.
+ *         The configuration for all output (such as logs and console output).
  * @param customFormatter
  *         The formatter that creates the report of a failed assertion, or
  *         {@code null} to use the default formatter.

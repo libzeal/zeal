@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// TODO Review generated documentation
 /**
  * Runs that have roles together, such as a change that includes an ellipsis.
  * Symbols are added once around the whole group.

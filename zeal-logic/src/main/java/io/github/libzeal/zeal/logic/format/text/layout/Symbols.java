@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.logic.format.text.layout;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO Review generated documentation
 /**
  * The symbols that are added around text because of its {@link Role}, such as
  * the brackets around a change. Symbols are added before the text is fitted to
@@ -17,7 +16,6 @@ import static java.util.Objects.requireNonNull;
 @FunctionalInterface
 public interface Symbols {
 
-    // TODO Review generated documentation
     /**
      * Obtains the symbols around text with the supplied role. If text has
      * several roles, the symbols of the role that is declared first are the
@@ -30,7 +28,6 @@ public interface Symbols {
      */
     Pair around(Role role);
 
-    // TODO Review generated documentation
     /**
      * Obtains symbols that add nothing.
      *
@@ -40,7 +37,6 @@ public interface Symbols {
         return role -> Pair.NONE;
     }
 
-    // TODO Review generated documentation
     /**
      * The symbols before and after a piece of text.
      *
@@ -54,13 +50,11 @@ public interface Symbols {
      */
     record Pair(String opening, String closing) {
 
-        // TODO Review generated documentation
         /**
          * No symbols.
          */
         public static final Pair NONE = new Pair("", "");
 
-        // TODO Review generated documentation
         /**
          * Creates a pair of symbols.
          *

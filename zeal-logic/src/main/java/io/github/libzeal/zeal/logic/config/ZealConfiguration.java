@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 
 import java.util.function.UnaryOperator;
 
-// TODO - Updated documentation: Added NO_COLOR to the order of precedence
 /**
  * The settings that Zeal uses to evaluate expressions and to report failed
  * assertions. This is the starting point for all of Zeal's configuration.
@@ -76,7 +75,6 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
         return ImplicitZealConfiguration.INSTANCE.current();
     }
 
-    // TODO - Updated documentation: The formatter examples receive the output settings
     /**
      * Changes the implicit configuration. For example:
      * <pre>{@code
@@ -150,7 +148,6 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      */
     EvaluationConfiguration evaluation();
 
-    // TODO Review generated documentation
     /**
      * Obtains the settings for everything that is written, such as the report
      * of a failed assertion.
@@ -183,7 +180,6 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      */
     ZealConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
 
-    // TODO Review generated documentation
     /**
      * Creates a copy of this configuration with changed settings for everything
      * that is written. For example:

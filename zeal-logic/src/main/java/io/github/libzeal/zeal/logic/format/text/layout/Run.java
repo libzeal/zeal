@@ -1,11 +1,13 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FlowingRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.WholeRun;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.List;
 import java.util.Set;
 
-// TODO - Updated documentation: The change in the example is marked by its role
 /**
  * A piece of the text of a {@link Paragraph}, along with how the paragraph
  * wraps it and how much of the value it stands for. A paragraph is made by
@@ -37,8 +39,8 @@ import java.util.Set;
  *     nothing if any of it is shown.</li>
  *     <li>A decoration or a separator never counts.</li>
  *     <li>An ellipsis counts what it stands for: always, if it is made by
- *     {@link #omitted(long)}, or only if the ellipsis itself is hidden, if it is
- *     made by {@link #elided(long)}.</li>
+ *     {@link #omitted(long)}, or only if the ellipsis itself is hidden, if it
+ *     is made by {@link #elided(long)}.</li>
  * </ul>
  * <p>
  * A run can have {@link Role roles}, which say what its text is for. They only
@@ -66,7 +68,6 @@ public sealed interface Run permits SingleRun, GroupRun {
      */
     long count();
 
-    // TODO Review generated documentation
     /**
      * Obtains the roles of this run, in the order that they are declared.
      *
@@ -74,7 +75,6 @@ public sealed interface Run permits SingleRun, GroupRun {
      */
     Set<Role> roles();
 
-    // TODO Review generated documentation
     /**
      * Creates a copy of this run with the supplied roles, which replace any
      * that it already has.
@@ -89,7 +89,6 @@ public sealed interface Run permits SingleRun, GroupRun {
      */
     Run as(Role... roles);
 
-    // TODO Review generated documentation
     /**
      * Creates a run that holds other runs, which have the supplied roles
      * together. Any symbols are added once around the whole group, rather than
@@ -118,7 +117,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new GroupRun(runs, Roles.of(roles));
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a run of ordinary text, such as a message or a name. Lines break
      * at its spaces, and the spaces at a break are dropped, as in prose.
@@ -147,7 +145,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, false, text.length(), false, Roles.of());
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a run of ordinary text, as {@link #text(String)} does, but cuts
      * the text at the end if it is wider than a line of the paragraph. The
@@ -179,7 +176,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, false, text.length(), true, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a run of text in which every space matters, such as a string that
      * is compared exactly. Lines break at its spaces, but the spaces at a break
@@ -208,7 +204,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, true, text.length(), false, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a run that is kept whole (should not be broken if possible), such
      * as a change in a diff. It is moved to the next line rather than broken,
@@ -238,7 +233,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new WholeRun(text, true, text.length(), Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates an item of a list, which is kept whole (see
      * {@link #whole(String)}) and counts as one, so that a paragraph counting
@@ -277,7 +271,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new WholeRun(text, false, 1, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a separator between the items of a list, such as {@code ", "}.
      * Lines break at its spaces, which are dropped, and it counts nothing. If a
@@ -307,7 +300,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FlowingRun(text, false, 0, false, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a decoration that comes before the text it belongs to, such as an
      * opening quote or the marker before a change. It is kept with the text
@@ -342,7 +334,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FixedRun(text, 0, false, true, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates a decoration that comes after the text it belongs to, such as a
      * closing quote or the marker after a change. It is kept with the text
@@ -377,7 +368,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FixedRun(text, 0, false, false, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates an ellipsis that stands for what was left out of the value before
      * it was formatted, such as the characters of a long string that were not
@@ -408,7 +398,6 @@ public sealed interface Run permits SingleRun, GroupRun {
         return new FixedRun(Truncation.ELLIPSIS, count, true, false, Roles.of());
     }
 
-    // TODO - Updated documentation: The example is rendered within a Space
     /**
      * Creates an ellipsis that stands for part of the value that is shown in
      * short, such as unchanged text far from a change in a diff. The paragraph

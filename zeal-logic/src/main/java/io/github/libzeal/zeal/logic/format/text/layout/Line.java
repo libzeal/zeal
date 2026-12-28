@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
 import io.github.libzeal.zeal.logic.util.Escaper;
 import io.github.libzeal.zeal.logic.util.TextBreaks;
 import io.github.libzeal.zeal.logic.util.Truncation;
@@ -9,7 +10,6 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * Text that is kept on a single line. If the line is too wide, the text is cut
  * and ends with an ellipsis, while its prefix and suffix are always shown in
@@ -55,7 +55,6 @@ public final class Line implements Block {
         return of(Run.text(text));
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a line whose text is made of the supplied runs, so that parts of
      * it can have different roles. If the line is too wide, it is cut at its
@@ -89,7 +88,6 @@ public final class Line implements Block {
         return prefix(Run.text(prefix));
     }
 
-    // TODO Review generated documentation
     /**
      * Sets what is shown before the text, which is never cut.
      *
@@ -124,7 +122,6 @@ public final class Line implements Block {
         return suffix(Run.text(suffix));
     }
 
-    // TODO Review generated documentation
     /**
      * Sets what is shown after the text, which is never cut.
      *
@@ -165,7 +162,6 @@ public final class Line implements Block {
         return this;
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a block that shows this line if it fits whole, and the supplied
      * line if it does not. For example, details can be left out completely

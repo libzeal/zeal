@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-// TODO Review generated documentation
 /**
  * A part of a line that has roles.
  *
@@ -19,7 +18,6 @@ import java.util.Set;
  */
 record Span(int start, int end, Set<Role> roles) {
 
-    // TODO Review generated documentation
     /**
      * Checks if this span directly follows another one with the same roles, in
      * which case both are colored together.
@@ -35,9 +33,9 @@ record Span(int start, int end, Set<Role> roles) {
         return start == previousEnd && roles.equals(previousRoles);
     }
 
-    // TODO Review generated documentation
     /**
-     * Moves spans to the right, which is needed when text is added before them.
+     * Moves spans to the right, which is needed when text is added before
+     * them.
      *
      * @param spans
      *         The spans.
@@ -61,7 +59,6 @@ record Span(int start, int end, Set<Role> roles) {
         return moved;
     }
 
-    // TODO Review generated documentation
     /**
      * Joins the spans of two pieces of text that are placed side by side.
      *

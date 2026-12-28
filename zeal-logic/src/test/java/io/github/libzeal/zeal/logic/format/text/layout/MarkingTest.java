@@ -222,14 +222,31 @@ class MarkingTest {
     }
 
     @Test
-    void whenRoles_thenOrderedAsDeclaredAndReused() {
+    void whenRoles_thenOrderedAsDeclaredAndUnmodifiable() {
 
         final Set<Role> roles = Roles.of(Role.SYMBOL, Role.HEADING, Role.ADDED);
 
         assertEquals(List.of(Role.HEADING, Role.ADDED, Role.SYMBOL), List.copyOf(roles));
-        assertSame(roles, Roles.join(Roles.of(Role.HEADING), Roles.of(Role.ADDED, Role.SYMBOL)));
         assertEquals(Set.of(Role.HEADING, Role.ADDED, Role.SYMBOL), roles);
         assertThrows(UnsupportedOperationException.class, () -> roles.add(Role.LABEL));
+    }
+
+    @Test
+    void givenAnyKindOfSet_whenJoin_thenOrderedAsDeclaredAndUnmodifiable() {
+
+        final Set<Role> joined = Roles.join(Set.of(Role.SYMBOL), Set.of(Role.HEADING, Role.ADDED));
+
+        assertEquals(List.of(Role.HEADING, Role.ADDED, Role.SYMBOL), List.copyOf(joined));
+        assertThrows(UnsupportedOperationException.class, () -> joined.add(Role.LABEL));
+    }
+
+    @Test
+    void givenEmptySet_whenJoin_thenOtherSetReused() {
+
+        final Set<Role> roles = Roles.of(Role.HEADING);
+
+        assertSame(roles, Roles.join(Roles.of(), roles));
+        assertSame(roles, Roles.join(roles, Roles.of()));
     }
 
     @Test

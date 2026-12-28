@@ -1,22 +1,13 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.evaluation.Cause;
-import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.DirectCause;
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.logic.format.DisplayNames;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
-import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
-import io.github.libzeal.zeal.logic.format.text.Tree.Deciding;
-import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
-import io.github.libzeal.zeal.logic.format.text.Tree.Entry;
+import io.github.libzeal.zeal.logic.format.text.Tree.*;
 import io.github.libzeal.zeal.logic.format.text.Tree.RootCause;
-import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 
 import java.util.*;
 
@@ -96,13 +87,13 @@ final class TreePlanner {
             final Evaluation evaluation,
             final Description name,
             final int depth,
-            final boolean isRelated
+            final boolean isContributor
     ) {
 
         final Integer number = context.rootCauseNumbers.get(evaluation);
 
         if (number == null) {
-            return new Completed(depth, name, evaluation, isRelated);
+            return new Completed(depth, name, evaluation, isContributor);
         }
         else if (context.isDecided) {
             return new Deciding(depth, name, evaluation);
@@ -117,14 +108,14 @@ final class TreePlanner {
             final Evaluation evaluation,
             final Description name,
             final int depth,
-            final boolean isRelated
+            final boolean isContributor
     ) {
 
-        context.add(completed(context, evaluation, name, depth, isRelated));
+        context.add(completed(context, evaluation, name, depth, isContributor));
 
         if (evaluation instanceof final CompoundEvaluation compound) {
             if (depth < context.configuration.maximumDepth()) {
-                addChildren(context, compound, depth, isRelated);
+                addChildren(context, compound, depth, isContributor);
             }
             else {
                 addBelowMaximumDepth(context, compound, depth);
@@ -197,10 +188,10 @@ final class TreePlanner {
             final Context context,
             final CompoundEvaluation compound,
             final int depth,
-            final boolean isRelated
+            final boolean isContributor
     ) {
 
-        final Set<Evaluation> contributors = isRelated ? contributorsOf(compound) : Set.of();
+        final Set<Evaluation> contributors = isContributor ? contributorsOf(compound) : Set.of();
         final List<SkippableEvaluation> children = compound.children();
         final List<Description> childNames = DisplayNames.ofChildren(compound);
         final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumExpandedDepth();
@@ -236,7 +227,6 @@ final class TreePlanner {
         context.addCollapsed(depth + 1, collapsed);
     }
 
-    // TODO Review generated documentation
     /**
      * Finds the children that contributed to the result of the supplied
      * evaluation. If no child decided the result by itself, all of the
@@ -261,7 +251,8 @@ final class TreePlanner {
                     }
                 }
             }
-            case DirectCause.Delegated(final List<Evaluation> delegates) -> contributors.addAll(delegates);
+            case DirectCause.Delegated(final List<Evaluation> delegates) ->
+                    contributors.addAll(delegates);
         }
 
         return contributors;

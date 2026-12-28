@@ -4,12 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
-import io.github.libzeal.zeal.logic.format.text.layout.Block;
-import io.github.libzeal.zeal.logic.format.text.layout.Lines;
-import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
-import io.github.libzeal.zeal.logic.format.text.layout.Role;
-import io.github.libzeal.zeal.logic.format.text.layout.Run;
-import io.github.libzeal.zeal.logic.format.text.layout.Space;
+import io.github.libzeal.zeal.logic.format.text.layout.*;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +14,6 @@ import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block that shows a phrase. The whole phrase is shown if it fits in the
  * maximum number of lines. Otherwise, each of its values is shortened and
@@ -72,7 +66,6 @@ final class DescribedPhrase implements Block {
         this(phrase, open, close, maximumLines, new Role[0]);
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a block that shows the supplied phrase between the supplied
      * markers, along with the roles of its text.
@@ -83,7 +76,8 @@ final class DescribedPhrase implements Block {
      *         What is shown before the phrase, or an empty string if nothing
      *         is.
      * @param close
-     *         What is shown after the phrase, or an empty string if nothing is.
+     *         What is shown after the phrase, or an empty string if nothing
+     *         is.
      * @param maximumLines
      *         The maximum number of lines.
      * @param roles

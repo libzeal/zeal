@@ -34,7 +34,6 @@ import java.util.List;
  */
 public interface TreeStyle {
 
-    // TODO - Updated documentation: An unrelated evaluation has its own method
     /**
      * Creates the content of an evaluation that is shown without a mark. It may
      * have contributed to the result without being the root cause of it.
@@ -50,7 +49,6 @@ public interface TreeStyle {
      */
     Block evaluation(Description name, Evaluation evaluation);
 
-    // TODO Review generated documentation
     /**
      * Creates the content of an evaluation that did not contribute to the
      * result, such as one that passed within an {@code AND} that failed. By
@@ -65,7 +63,7 @@ public interface TreeStyle {
      *
      * @return The content of the line.
      */
-    default Block unrelatedEvaluation(final Description name, final Evaluation evaluation) {
+    default Block noncontributor(final Description name, final Evaluation evaluation) {
         return evaluation(name, evaluation);
     }
 

@@ -35,7 +35,7 @@ class TextConfigurationTest {
         assertEquals(50, tree.maximumDepth());
         assertEquals(10, tree.maximumExpandedDepth());
         assertInstanceOf(DefaultTreeStyle.class, tree.style());
-        assertSame(Theme.plain(), DEFAULTS.plainTheme());
+        assertSame(Theme.plain().symbols(), DEFAULTS.plainSymbols());
         assertSame(Theme.color(), DEFAULTS.colorTheme());
     }
 
@@ -53,16 +53,16 @@ class TextConfigurationTest {
     @Test
     void givenThemes_whenOtherSettingsChanged_thenThemesKept() {
 
-        final Theme plain = new TestTheme("* ", Colors.none());
-        final Theme color = new TestTheme("", (roles, text) -> text);
+        final Symbols plain = role -> Symbols.Pair.NONE;
+        final Theme color = new HeadingTheme();
         final TextConfiguration configuration = DEFAULTS
-                .withPlainTheme(plain)
+                .withPlainSymbols(plain)
                 .withColorTheme(color)
                 .withMaximumLineWidth(80)
                 .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
                 .withTree(tree -> tree.withMaximumChildren(4));
 
-        assertSame(plain, configuration.plainTheme());
+        assertSame(plain, configuration.plainSymbols());
         assertSame(color, configuration.colorTheme());
         assertEquals(80, configuration.maximumLineWidth());
         assertEquals(3, configuration.rootCauses().maximumListed());
@@ -73,9 +73,8 @@ class TextConfigurationTest {
     void givenThemes_whenFormat_thenColorSettingDecidesWhichIsUsed() {
 
         final TextConfiguration configuration = DEFAULTS
-                .withPlainTheme(new TestTheme("* ", Colors.none()))
-                .withColorTheme(new TestTheme("", (roles, text) ->
-                        roles.contains(Role.HEADING) ? "<" + text + ">" : text));
+                .withPlainSymbols(role -> role == Role.HEADING ? new Symbols.Pair("* ", "") : Symbols.Pair.NONE)
+                .withColorTheme(new HeadingTheme());
         final DetailedTextEvaluationFormatter formatter = new DetailedTextEvaluationFormatter(configuration);
         final Evaluation evaluation = t("t").evaluate(ZealConfiguration.defaults());
         final OutputConfiguration output = OutputConfiguration.defaults();
@@ -84,11 +83,16 @@ class TextConfigurationTest {
         assertTrue(formatter.format(evaluation, output.withColorOn()).contains("\n<Evaluation>\n"));
     }
 
-    private record TestTheme(String headingStart, Colors colors) implements Theme {
+    private static final class HeadingTheme implements Theme {
 
         @Override
         public Symbols symbols() {
-            return role -> role == Role.HEADING ? new Symbols.Pair(headingStart, "") : Symbols.Pair.NONE;
+            return Symbols.none();
+        }
+
+        @Override
+        public Colors colors() {
+            return (roles, text) -> roles.contains(Role.HEADING) ? "<" + text + ">" : text;
         }
     }
 

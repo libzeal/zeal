@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 
 import java.util.function.UnaryOperator;
 
@@ -31,27 +32,27 @@ public final class TextConfiguration {
             120,
             RootCausesConfiguration.DEFAULTS,
             TreeConfiguration.DEFAULTS,
-            Theme.plain(),
+            Theme.plain().symbols(),
             Theme.color()
     );
 
     private final int maximumLineWidth;
     private final RootCausesConfiguration rootCauses;
     private final TreeConfiguration tree;
-    private final Theme plainTheme;
+    private final Symbols plainSymbols;
     private final Theme colorTheme;
 
     private TextConfiguration(
             final int maximumLineWidth,
             final RootCausesConfiguration rootCauses,
             final TreeConfiguration tree,
-            final Theme plainTheme,
+            final Symbols plainSymbols,
             final Theme colorTheme
     ) {
         this.maximumLineWidth = requireAtLeast(1, maximumLineWidth, "maximum line width");
         this.rootCauses = requireNonNull(rootCauses);
         this.tree = requireNonNull(tree);
-        this.plainTheme = requireNonNull(plainTheme);
+        this.plainSymbols = requireNonNull(plainSymbols);
         this.colorTheme = requireNonNull(colorTheme);
     }
 
@@ -91,7 +92,7 @@ public final class TextConfiguration {
      *         The supplied width is less than 1.
      */
     public TextConfiguration withMaximumLineWidth(final int maximumLineWidth) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainTheme, colorTheme);
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainSymbols, colorTheme);
     }
 
     /**
@@ -119,7 +120,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, plainTheme, colorTheme);
+        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, plainSymbols, colorTheme);
     }
 
     /**
@@ -147,38 +148,45 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), plainTheme, colorTheme);
+        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), plainSymbols, colorTheme);
     }
 
-    // TODO Review generated documentation
     /**
-     * Obtains the theme that is used when color is off.
+     * Obtains the symbols that are used when color is off.
      *
-     * @return The plain theme.
+     * @return The symbols.
      */
-    public Theme plainTheme() {
-        return plainTheme;
+    public Symbols plainSymbols() {
+        return plainSymbols;
     }
 
-    // TODO Review generated documentation
     /**
-     * Creates a copy of this configuration with the supplied theme for output
-     * without color. It should not have any colors, since it is used where
-     * color codes may not be supported, such as in a file.
+     * Creates a copy of this configuration with the supplied symbols for output
+     * without color. They replace all of the default symbols, so a role that
+     * they leave out has none. For example:
+     * <pre>{@code
+     * TextConfiguration.defaults().withPlainSymbols(role -> switch (role) {
+     *     case REMOVED -> new Symbols.Pair("<", ">");
+     *     case ADDED -> new Symbols.Pair("(", ")");
+     *     default -> Symbols.Pair.NONE;
+     * });
+     * }</pre>
+     * Output with color uses the symbols of its theme instead (see
+     * {@link #withColorTheme(Theme)}).
      *
-     * @param plainTheme
-     *         The theme. The default is {@link Theme#plain()}.
+     * @param plainSymbols
+     *         The symbols. The default is the symbols of
+     *         {@link Theme#plain()}.
      *
      * @return The copy of this configuration.
      *
      * @throws NullPointerException
-     *         The supplied theme is {@code null}.
+     *         The supplied symbols are {@code null}.
      */
-    public TextConfiguration withPlainTheme(final Theme plainTheme) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainTheme, colorTheme);
+    public TextConfiguration withPlainSymbols(final Symbols plainSymbols) {
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainSymbols, colorTheme);
     }
 
-    // TODO Review generated documentation
     /**
      * Obtains the theme that is used when color is on.
      *
@@ -188,11 +196,10 @@ public final class TextConfiguration {
         return colorTheme;
     }
 
-    // TODO Review generated documentation
     /**
      * Creates a copy of this configuration with the supplied theme for output
-     * with color. This does not turn color on (see
-     * {@link OutputConfiguration#withColorOn()}).
+     * with color. This does not turn color on (use
+     * {@link OutputConfiguration#withColorOn()} to turn color on).
      *
      * @param colorTheme
      *         The theme. The default is {@link Theme#color()}.
@@ -203,7 +210,7 @@ public final class TextConfiguration {
      *         The supplied theme is {@code null}.
      */
     public TextConfiguration withColorTheme(final Theme colorTheme) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainTheme, colorTheme);
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, plainSymbols, colorTheme);
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {

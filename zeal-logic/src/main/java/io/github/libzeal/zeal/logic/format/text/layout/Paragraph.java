@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FlowingRun;
 import io.github.libzeal.zeal.logic.util.Truncation;
 
 import java.util.ArrayList;
@@ -166,7 +167,6 @@ public final class Paragraph implements Block {
         return this;
     }
 
-    // TODO Review generated documentation
     /**
      * Sets the roles of the whole paragraph, which each of its runs has in
      * addition to its own. Any symbols are added once around the paragraph.
@@ -305,7 +305,6 @@ public final class Paragraph implements Block {
             return this;
         }
 
-        // TODO - Updated documentation: The example is rendered within a Space
         /**
          * Adds a run for each of the supplied items, with the supplied
          * separator between them, after the runs added so far. The run of an

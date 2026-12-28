@@ -1,16 +1,10 @@
 package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.format.text.layout.Block;
-import io.github.libzeal.zeal.logic.format.text.layout.Lines;
-import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
-import io.github.libzeal.zeal.logic.format.text.layout.Role;
-import io.github.libzeal.zeal.logic.format.text.layout.Run;
-import io.github.libzeal.zeal.logic.format.text.layout.Space;
+import io.github.libzeal.zeal.logic.format.text.layout.*;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A block that shows a described value, such as the expected or actual value of
  * a root cause. Text is wrapped between words, while sequences and maps are
@@ -95,7 +89,6 @@ public final class DescribedValue implements Block {
         return block(description, "", "").render(space);
     }
 
-    // TODO Review generated documentation
     /**
      * Sets the roles of the value.
      *

@@ -10,7 +10,6 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
  */
 public interface EvaluationFormatter {
 
-    // TODO - Updated documentation: Added the output settings
     /**
      * Formats the supplied evaluation.
      *

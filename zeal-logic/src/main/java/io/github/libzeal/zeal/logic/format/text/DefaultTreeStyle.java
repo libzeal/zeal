@@ -2,12 +2,11 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.DurationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
-import io.github.libzeal.zeal.logic.format.text.layout.Lines;
 import io.github.libzeal.zeal.logic.format.text.layout.Role;
 import io.github.libzeal.zeal.logic.format.text.layout.Run;
 import io.github.libzeal.zeal.logic.util.Truncation;
@@ -46,13 +45,13 @@ public class DefaultTreeStyle implements TreeStyle {
 
     private static final Run PASSED = Run.text("[T]");
     private static final Run FAILED = Run.text("[F]");
-    private static final Tags RELATED = Tags.of();
+    private static final Tags CONTRIBUTOR = Tags.of();
     private static final Tags DECISIVE = Tags.of(Role.DECISIVE);
-    private static final Tags UNRELATED = Tags.of(Role.UNRELATED);
-    private static final Run SKIPPED = Run.text("[-]").as(Role.UNRELATED);
+    private static final Tags NONCONTRIBUTOR = Tags.of(Role.NONCONTRIBUTOR);
+    private static final Run SKIPPED = Run.text("[-]").as(Role.NONCONTRIBUTOR);
     private static final Run SPACE = Run.text(" ");
     private static final Run GAP = Run.text("  ");
-    private static final Run SKIPPED_SUFFIX = Run.text("(skipped)").as(Role.UNRELATED);
+    private static final Run SKIPPED_SUFFIX = Run.text("(skipped)").as(Role.NONCONTRIBUTOR);
     private static final String UNDER_NAME = " ".repeat(PASSED.text().length() + 1);
 
     private final String indent;
@@ -132,12 +131,12 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block evaluation(final Description name, final Evaluation evaluation) {
-        return completed(name, evaluation, RELATED, null);
+        return completed(name, evaluation, CONTRIBUTOR, null);
     }
 
     @Override
-    public Block unrelatedEvaluation(final Description name, final Evaluation evaluation) {
-        return completed(name, evaluation, UNRELATED, null);
+    public Block noncontributor(final Description name, final Evaluation evaluation) {
+        return completed(name, evaluation, NONCONTRIBUTOR, null);
     }
 
     /**
@@ -172,7 +171,7 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-        return Line.of(Run.text(name.text()).as(Role.UNRELATED))
+        return Line.of(Run.text(name.text()).as(Role.NONCONTRIBUTOR))
                 .prefix(SKIPPED, SPACE)
                 .suffix(SPACE, SKIPPED_SUFFIX)
                 .minimumWidth(minimumNameWidth);
@@ -273,7 +272,6 @@ public class DefaultTreeStyle implements TreeStyle {
         return line.suffix(suffix.toArray(Run[]::new));
     }
 
-    // TODO Review generated documentation
     /**
      * The tags and name of evaluations that contributed to the result in the
      * same way, which are created once for all of them.

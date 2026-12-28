@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * Rows of blocks whose columns line up. Each column is as wide as its widest
  * cell, except that the last cell of each row uses the rest of the width. For

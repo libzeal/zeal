@@ -2,17 +2,27 @@ package io.github.libzeal.zeal.logic.format.text.layout;
 
 import java.util.Set;
 
-// TODO Review generated documentation
 /**
- * The colors of text, chosen by its {@link Role roles}. Colors are added after
- * the text is fitted to its width, so they must not change what is shown.
+ * The colors of text, chosen by its {@link Role roles}.
+ * <p>
+ * Colors are added last, after lines are wrapped and columns are lined up, so
+ * they may only add codes that are invisible, such as ANSI color codes. The
+ * visible text must stay the same, since adding, removing, or replacing a
+ * character could make a line too wide or move the columns after it. For
+ * example, a failure can be shown in red:
+ * <pre>{@code
+ * final Colors colors = (roles, text) -> roles.contains(Role.FAILED)
+ *         ? "\033[31m" + text + "\033[0m"
+ *         : text;
+ * }</pre>
+ * To add visible characters, such as brackets, use {@link Symbols}, which are
+ * added before the text is fitted to its width.
  *
  * @author Justin Albano
  */
 @FunctionalInterface
 public interface Colors {
 
-    // TODO Review generated documentation
     /**
      * Colors a piece of text, which is always on a single line.
      *
@@ -22,11 +32,10 @@ public interface Colors {
      * @param text
      *         The text.
      *
-     * @return The text, including any color codes.
+     * @return The same text, with any color codes around it.
      */
     String color(Set<Role> roles, String text);
 
-    // TODO Review generated documentation
     /**
      * Obtains colors that leave text as it is.
      *

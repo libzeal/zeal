@@ -1,15 +1,11 @@
 package io.github.libzeal.zeal.logic.format.text;
 
-import io.github.libzeal.zeal.logic.format.text.layout.Block;
-import io.github.libzeal.zeal.logic.format.text.layout.Colors;
-import io.github.libzeal.zeal.logic.format.text.layout.Role;
-import io.github.libzeal.zeal.logic.format.text.layout.Space;
-import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
+import io.github.libzeal.zeal.logic.format.text.layout.*;
 
-// TODO Review generated documentation
 /**
- * How a report looks. A theme has two parts, which are used at different stages
- * of displaying a report (see {@link #display(Block, int)}):
+ * An interface responsible for how a report looks. A theme has two parts, which
+ * are used at different stages of displaying a report (see
+ * {@link #display(Block, int)}):
  * <ul>
  *     <li><strong>Symbols</strong> are text, such as the markers around a
  *     change, so they are added to text before it is fitted to its
@@ -19,9 +15,9 @@ import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
  * <p>
  * Both are chosen by the {@link Role} of the text. The blocks of a report only
  * give their text roles and never decide how it looks. For example, this theme
- * encloses headings in stars and has no colors:
+ * encloses headings in stars and shows failures in red:
  * <pre>{@code
- * final class StarTheme implements Theme {
+ * final class MordorTheme implements Theme {
  *
  *     @Override
  *     public Symbols symbols() {
@@ -32,22 +28,27 @@ import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
  *
  *     @Override
  *     public Colors colors() {
- *         return Colors.none();
+ *         return (roles, text) -> roles.contains(Role.FAILED)
+ *                 ? "\033[31m" + text + "\033[0m"
+ *                 : text;
  *     }
  * }
  * }</pre>
- * The theme of a report is chosen in its configuration. There is one for output
- * without color and one for output with color, so that turning color on or off
- * also works with custom themes:
+ * The look of a report is chosen in its configuration. Output with color uses a
+ * theme, but output without color only uses symbols, so it can never have
+ * colors:
  * <pre>{@code
- * TextConfiguration.defaults().withPlainTheme(new StarTheme());
+ * TextConfiguration.defaults()
+ *         .withColorTheme(new MordorTheme())
+ *         .withPlainSymbols(role -> role == Role.HEADING
+ *                 ? new Symbols.Pair("* ", " *")
+ *                 : Symbols.Pair.NONE);
  * }</pre>
  *
  * @author Justin Albano
  */
 public interface Theme {
 
-    // TODO Review generated documentation
     /**
      * Obtains the symbols that are added around text.
      *
@@ -55,7 +56,6 @@ public interface Theme {
      */
     Symbols symbols();
 
-    // TODO Review generated documentation
     /**
      * Obtains the colors of text, including the color of the symbols, which
      * have the role {@link Role#SYMBOL}.
@@ -64,30 +64,25 @@ public interface Theme {
      */
     Colors colors();
 
-    // TODO Review generated documentation
     /**
-     * Obtains the theme for output without color. Changes are enclosed in
-     * {@code [-} and {@code -]} or <code>&#123;+</code> and
-     * <code>+&#125;</code>, and headings end with a colon.
+     * Obtains the theme for output without color.
      *
      * @return The plain theme.
      */
     static Theme plain() {
-        return PlainTheme.INSTANCE;
+        return PlainTheme.DEFAULT;
     }
 
-    // TODO Review generated documentation
     /**
-     * Obtains the theme for output with color, which uses ANSI color codes. It
-     * has no symbols, since color replaces them.
+     * Obtains the theme for output with color. It has no symbols, since color
+     * replaces them.
      *
      * @return The color theme.
      */
     static Theme color() {
-        return ColorTheme.INSTANCE;
+        return DefaultColorTheme.INSTANCE;
     }
 
-    // TODO Review generated documentation
     /**
      * Displays a report using this theme. The report is fitted to the supplied
      * width, including the symbols of its text, and the result is colored.

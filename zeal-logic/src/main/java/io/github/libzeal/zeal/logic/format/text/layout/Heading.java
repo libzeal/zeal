@@ -6,7 +6,6 @@ import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: The example is rendered within a Space
 /**
  * A title on a single line, with an optional {@link Rule} above and below it.
  * For example:
@@ -35,14 +34,12 @@ public final class Heading implements Block {
         this.title = title;
     }
 
-    // TODO - Updated documentation: The theme adds the punctuation
     /**
      * Creates a heading with the supplied title, without any rules.
      *
      * @param title
      *         The title (e.g., "Evaluation"), which has the role
-     *         {@link Role#HEADING}. A theme can add punctuation to it, such as
-     *         a colon. The title is shortened if it is too wide.
+     *         {@link Role#HEADING}. The title is shortened if it is too wide.
      *
      * @return The heading.
      *

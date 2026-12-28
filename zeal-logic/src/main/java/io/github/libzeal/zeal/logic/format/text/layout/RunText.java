@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
 import io.github.libzeal.zeal.logic.util.Escaper;
 import org.jspecify.annotations.Nullable;
 
@@ -155,7 +156,6 @@ final class RunText {
         return hidden;
     }
 
-    // TODO Review generated documentation
     /**
      * Obtains which parts of a line have roles.
      *
