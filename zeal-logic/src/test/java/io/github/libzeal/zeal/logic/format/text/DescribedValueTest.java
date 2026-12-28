@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.logic.format.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,7 +18,7 @@ class DescribedValueTest {
     void givenText_whenRender_thenWrappedBetweenWords() {
         assertEquals(
                 Lines.of("Not all those", "who wander"),
-                DescribedValue.of(Description.Text.of("Not all those who wander")).render(14)
+                DescribedValue.of(Description.Text.of("Not all those who wander")).render(Space.of(14))
         );
     }
 
@@ -25,51 +26,51 @@ class DescribedValueTest {
     void givenTextWithOmittedCharacters_whenRender_thenOmittedCharactersCounted() {
         assertEquals(
                 Lines.of("Not all...", "(+7 characters)"),
-                DescribedValue.of(new Description.Text("Not all", 7)).render(20)
+                DescribedValue.of(new Description.Text("Not all", 7)).render(Space.of(20))
         );
     }
 
     @Test
     void givenSequence_whenRender_thenWrappedBetweenElements() {
-        assertEquals(Lines.of("[Frodo, Sam,", "Merry, Pippin]"), DescribedValue.of(HOBBITS).render(15));
+        assertEquals(Lines.of("[Frodo, Sam,", "Merry, Pippin]"), DescribedValue.of(HOBBITS).render(Space.of(15)));
     }
 
     @Test
     void givenMaximumLines_whenRender_thenRestCounted() {
         assertEquals(
                 Lines.of("[Frodo, Sam, ...]", "(+2 more)"),
-                DescribedValue.of(HOBBITS).maximumLines(1).render(20)
+                DescribedValue.of(HOBBITS).maximumLines(1).render(Space.of(20))
         );
     }
 
     @Test
     void givenMap_whenRender_thenShownInBraces() {
-        assertEquals(Lines.of("{Frodo=1}"), DescribedValue.of(Description.of(Map.of("Frodo", 1))).render(20));
+        assertEquals(Lines.of("{Frodo=1}"), DescribedValue.of(Description.of(Map.of("Frodo", 1))).render(Space.of(20)));
     }
 
     @Test
     void givenDiff_whenRender_thenShownAsText() {
         assertEquals(
                 Lines.of("wander"),
-                DescribedValue.of(Description.Diff.between("wander", "wonder").expected()).render(20)
+                DescribedValue.of(Description.Diff.between("wander", "wonder").expected()).render(Space.of(20))
         );
     }
 
     @Test
     void givenSecret_whenRender_thenSecretPlaceholderShown() {
-        assertEquals(Lines.of("(secret)"), DescribedValue.of(new Description.Secret()).render(20));
+        assertEquals(Lines.of("(secret)"), DescribedValue.of(new Description.Secret()).render(Space.of(20)));
     }
 
     @Test
     void givenNull_whenRender_thenNullPlaceholderShown() {
-        assertEquals(Lines.of("(null)"), DescribedValue.of(new Description.Null()).render(20));
+        assertEquals(Lines.of("(null)"), DescribedValue.of(new Description.Null()).render(Space.of(20)));
     }
 
     @Test
     void givenNegatedText_whenRender_thenWrappedInNot() {
         assertEquals(
                 Lines.of("not[Mordor]"),
-                DescribedValue.of(new Description.Negated(Description.Text.of("Mordor"))).render(20)
+                DescribedValue.of(new Description.Negated(Description.Text.of("Mordor"))).render(Space.of(20))
         );
     }
 
@@ -77,7 +78,7 @@ class DescribedValueTest {
     void givenNegatedSequence_whenRender_thenWrappedBetweenElementsInNot() {
         assertEquals(
                 Lines.of("not[[Frodo, Sam,", "Merry, Pippin]]"),
-                DescribedValue.of(new Description.Negated(HOBBITS)).render(17)
+                DescribedValue.of(new Description.Negated(HOBBITS)).render(Space.of(17))
         );
     }
 
@@ -85,7 +86,7 @@ class DescribedValueTest {
     void givenNegatedSequenceWithMaximumLines_whenRender_thenRestCounted() {
         assertEquals(
                 Lines.of("not[[Frodo, Sam, ...]]", "(+2 more)"),
-                DescribedValue.of(new Description.Negated(HOBBITS)).maximumLines(1).render(25)
+                DescribedValue.of(new Description.Negated(HOBBITS)).maximumLines(1).render(Space.of(25))
         );
     }
 
@@ -93,7 +94,7 @@ class DescribedValueTest {
     void givenNegatedMap_whenRender_thenShownInBracesInNot() {
         assertEquals(
                 Lines.of("not[{Frodo=1}]"),
-                DescribedValue.of(new Description.Negated(Description.of(Map.of("Frodo", 1)))).render(20)
+                DescribedValue.of(new Description.Negated(Description.of(Map.of("Frodo", 1)))).render(Space.of(20))
         );
     }
 
@@ -101,7 +102,7 @@ class DescribedValueTest {
     void givenNegatedTextWithOmittedCharacters_whenRender_thenEllipsisInsideNot() {
         assertEquals(
                 Lines.of("not[Not all...]", "(+7 characters)"),
-                DescribedValue.of(new Description.Negated(new Description.Text("Not all", 7))).render(20)
+                DescribedValue.of(new Description.Negated(new Description.Text("Not all", 7))).render(Space.of(20))
         );
     }
 
@@ -114,7 +115,7 @@ class DescribedValueTest {
                 Lines.of("not[Not all...]", "(+17 characters)"),
                 DescribedValue.of(new Description.Negated(Description.Text.of("Not all those who wander")))
                         .maximumLines(1)
-                        .render(15)
+                        .render(Space.of(15))
         );
     }
 
@@ -123,7 +124,7 @@ class DescribedValueTest {
         assertEquals(
                 Lines.of("not[not[Mordor]]"),
                 DescribedValue.of(new Description.Negated(new Description.Negated(Description.Text.of("Mordor"))))
-                        .render(20)
+                        .render(Space.of(20))
         );
     }
 
@@ -133,8 +134,8 @@ class DescribedValueTest {
 
             final int narrow = width;
 
-            assertDoesNotThrow(() -> DescribedValue.of(HOBBITS).render(narrow));
-            assertDoesNotThrow(() -> DescribedValue.of(HOBBITS).maximumLines(1).render(narrow));
+            assertDoesNotThrow(() -> DescribedValue.of(HOBBITS).render(Space.of(narrow)));
+            assertDoesNotThrow(() -> DescribedValue.of(HOBBITS).maximumLines(1).render(Space.of(narrow)));
         }
     }
 
@@ -149,7 +150,7 @@ class DescribedValueTest {
     @Test
     void givenLongCapturedText_whenRender_thenOnlyCharactersOfValueCountedAsHidden() {
 
-        final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).maximumLines(1).render(20);
+        final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).maximumLines(1).render(Space.of(20));
 
         assertEquals(Lines.of("a".repeat(17) + "...", "(+19983 characters)"), lines);
     }
@@ -157,7 +158,7 @@ class DescribedValueTest {
     @Test
     void givenLongCapturedTextShownWhole_whenRender_thenEllipsisKeptWithText() {
 
-        final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).render(Integer.MAX_VALUE);
+        final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).render(Space.of(Integer.MAX_VALUE));
 
         assertEquals(Lines.of("a".repeat(9_997), "aaa...", "(+10000 characters)"), lines);
     }
@@ -167,7 +168,7 @@ class DescribedValueTest {
 
         final Lines lines = DescribedValue.of(new Description.Text("Frodo Baggins", Integer.MAX_VALUE))
                 .maximumLines(1)
-                .render(8);
+                .render(Space.of(8));
 
         assertEquals(Lines.of("Frodo...", "(+" + (Integer.MAX_VALUE + 8L) + " characters)"), lines);
     }
@@ -177,13 +178,13 @@ class DescribedValueTest {
 
         final Lines lines = DescribedValue.of(new Description.Sequence(List.of(Description.of("Frodo"), Description.of("Sam")), Integer.MAX_VALUE))
                 .maximumLines(1)
-                .render(12);
+                .render(Space.of(12));
 
         assertEquals(Lines.of("[Frodo, ...]", "(+" + (Integer.MAX_VALUE + 1L) + " more)"), lines);
     }
 
     @Test
     void givenOnlyOmittedElements_whenRender_thenEllipsisInBrackets() {
-        assertEquals(Lines.of("[...]", "(+5 more)"), DescribedValue.of(new Description.Sequence(List.of(), 5)).render(20));
+        assertEquals(Lines.of("[...]", "(+5 more)"), DescribedValue.of(new Description.Sequence(List.of(), 5)).render(Space.of(20)));
     }
 }

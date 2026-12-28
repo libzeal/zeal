@@ -13,7 +13,7 @@ import static java.util.Objects.requireNonNull;
  * Section.of(Paragraph.of("Not all those who wander are lost"))
  *         .heading("The Riddle of Strider:")
  *         .spaceAbove(1)
- *         .render(25);
+ *         .render(Space.of(25));
  * }</pre>
  * This creates a blank line followed by:
  * <pre>{@code
@@ -55,7 +55,7 @@ public final class Section implements Block {
      * Sets the heading, which is shown on a single line above the content.
      *
      * @param heading
-     *         The heading, including any punctuation (e.g., "Evaluation:").
+     *         The heading (e.g., "Evaluation").
      *
      * @return This section (fluent interface).
      *
@@ -136,14 +136,14 @@ public final class Section implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final Space space) {
 
-        final Lines top = heading == null ? Lines.empty() : heading.render(width);
+        final Lines top = heading == null ? Lines.empty() : heading.render(space);
 
         return Lines.stack(List.of(
                 Lines.blank(spaceAbove),
                 top,
-                content.render(width),
+                content.render(space),
                 Lines.blank(spaceBelow)
         ));
     }

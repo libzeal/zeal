@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
@@ -81,7 +82,7 @@ class CompoundLogicalExpressionTest {
 
         assertEquals(MAXIMUM_DEPTH, expression.depth());
         assertEquals(MAXIMUM_DEPTH, evaluation.depth());
-        assertDoesNotThrow(() -> new DetailedTextEvaluationFormatter().format(evaluation));
+        assertDoesNotThrow(() -> new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults()));
     }
 
     @Test

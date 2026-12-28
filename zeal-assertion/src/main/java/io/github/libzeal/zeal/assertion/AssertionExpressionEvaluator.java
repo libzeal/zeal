@@ -233,7 +233,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         if (evaluation.isFalse()) {
 
             final String suppliedMessage = message.get();
-            final Report report = Report.of(evaluation, configuration.evaluationFormatter());
+            final Report report = Report.of(evaluation, configuration);
             final String formatted = formatMessage(suppliedMessage, report.text());
 
             if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
@@ -269,10 +269,11 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
 
         private static Report of(
                 final Evaluation evaluation,
-                final EvaluationFormatter formatter
+                final ZealConfiguration configuration
         ) {
             try {
-                final String formatted = formatter.format(evaluation);
+                final String formatted = configuration.evaluationFormatter()
+                        .format(evaluation, configuration.output());
 
                 return new Report(
                         requireNonNull(formatted, Messages.NULL_REPORT),
@@ -284,7 +285,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
                 final EvaluationFormatter defaultFormatter = ZealConfiguration.defaults()
                         .evaluationFormatter();
 
-                return new Report(defaultFormatter.format(evaluation), e);
+                return new Report(defaultFormatter.format(evaluation, configuration.output()), e);
             }
         }
 

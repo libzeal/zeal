@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ImplicitZealConfigurationTest {
 
-    private static final EvaluationFormatter FORMATTER = evaluation -> "Mellon";
+    private static final EvaluationFormatter FORMATTER = (evaluation, output) -> "Mellon";
 
     private static ImplicitZealConfiguration implicit(final Map<String, String> properties) {
         return new ImplicitZealConfiguration(
@@ -144,7 +144,7 @@ class ImplicitZealConfigurationTest {
         }
 
         @Override
-        public String format(final Evaluation evaluation) {
+        public String format(final Evaluation evaluation, final OutputConfiguration output) {
             return "";
         }
     }

@@ -13,6 +13,8 @@ import static java.util.Objects.requireNonNull;
  *
  * @param evaluation
  *         The configuration for evaluating expressions.
+ * @param output
+ *         The configuration for all output (such as logs and console output).
  * @param customFormatter
  *         The formatter that creates the report of a failed assertion, or
  *         {@code null} to use the default formatter.
@@ -21,16 +23,19 @@ import static java.util.Objects.requireNonNull;
  */
 record ImmutableZealConfiguration(
         EvaluationConfiguration evaluation,
+        OutputConfiguration output,
         @Nullable EvaluationFormatter customFormatter
 ) implements ZealConfiguration {
 
     static final ZealConfiguration DEFAULTS = new ImmutableZealConfiguration(
             EvaluationConfiguration.defaults(),
+            OutputConfiguration.defaults(),
             null
     );
 
     ImmutableZealConfiguration {
         requireNonNull(evaluation);
+        requireNonNull(output);
     }
 
     @Override
@@ -43,12 +48,20 @@ record ImmutableZealConfiguration(
 
         final EvaluationConfiguration changed = change.apply(evaluation);
 
-        return new ImmutableZealConfiguration(changed, customFormatter);
+        return new ImmutableZealConfiguration(changed, output, customFormatter);
+    }
+
+    @Override
+    public ZealConfiguration withOutput(final UnaryOperator<OutputConfiguration> change) {
+
+        final OutputConfiguration changed = change.apply(output);
+
+        return new ImmutableZealConfiguration(evaluation, changed, customFormatter);
     }
 
     @Override
     public ZealConfiguration withEvaluationFormatter(final EvaluationFormatter evaluationFormatter) {
-        return new ImmutableZealConfiguration(evaluation, requireNonNull(evaluationFormatter));
+        return new ImmutableZealConfiguration(evaluation, output, requireNonNull(evaluationFormatter));
     }
 
     private static final class DefaultFormatter {

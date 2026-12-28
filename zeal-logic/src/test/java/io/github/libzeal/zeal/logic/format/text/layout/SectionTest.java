@@ -10,14 +10,14 @@ class SectionTest {
 
     @Test
     void givenNothingSet_whenRender_thenOnlyContent() {
-        assertEquals(Lines.of("content"), Section.of(CONTENT).render(20));
+        assertEquals(Lines.of("content"), Section.of(CONTENT).render(Space.of(20)));
     }
 
     @Test
     void givenHeadingAndSpace_whenRender_thenAroundContent() {
         assertEquals(
                 Lines.of("", "Heading:", "content", "", ""),
-                Section.of(CONTENT).heading("Heading:").spaceAbove(1).spaceBelow(2).render(20)
+                Section.of(CONTENT).heading("Heading:").spaceAbove(1).spaceBelow(2).render(Space.of(20))
         );
     }
 
@@ -28,7 +28,7 @@ class SectionTest {
                 Section.of(CONTENT)
                         .heading(Heading.of("Title").ruleAbove(Rule.full("=")).ruleBelow(Rule.matching("-")))
                         .spaceAbove(1)
-                        .render(10)
+                        .render(Space.of(10))
         );
     }
 
@@ -47,7 +47,7 @@ class SectionTest {
         final Lines lines = Section.of(Line.of("a"))
                 .spaceAbove(Integer.MAX_VALUE)
                 .spaceBelow(Integer.MAX_VALUE)
-                .render(80);
+                .render(Space.of(80));
 
         assertEquals(2 * Lines.MAXIMUM_BLANK_LINES + 1, lines.height());
     }

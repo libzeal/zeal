@@ -6,6 +6,9 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
+import io.github.libzeal.zeal.logic.format.text.layout.Run;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -35,10 +38,13 @@ public final class Summary implements Block {
 
     private static final String EXPECTED = ": expected ";
     private static final String ACTUAL = ", actual ";
+    private static final Run SPACE = Run.text(" ");
+    private static final Run PASSED = Run.text("passed").as(Role.PASSED, Role.DECISIVE);
+    private static final Run FAILED = Run.text("failed").as(Role.FAILED, Role.DECISIVE);
 
     private final Description name;
     private final boolean passed;
-    private final RootCauses.@Nullable RootCause firstRootCause;
+    private final @Nullable RootCause firstRootCause;
     private final int rootCauseCount;
 
     /**
@@ -60,7 +66,7 @@ public final class Summary implements Block {
     Summary(
             final Description name,
             final boolean passed,
-            final RootCauses.@Nullable RootCause firstRootCause,
+            final @Nullable RootCause firstRootCause,
             final int rootCauseCount
     ) {
         this.name = requireNonNull(name);
@@ -90,7 +96,7 @@ public final class Summary implements Block {
         // A failed evaluation always has at least one trace
         final List<Cause.Trace> traces = evaluation.cause().traces();
 
-        return new Summary(evaluation.name(), false, RootCauses.RootCause.of(traces.getFirst()), traces.size());
+        return new Summary(evaluation.name(), false, RootCause.of(traces.getFirst()), traces.size());
     }
 
     /**
@@ -100,37 +106,28 @@ public final class Summary implements Block {
      * width.
      */
     @Override
-    public Lines render(final int width) {
-        return Line.of(text(Block.width(width))).render(width);
+    public Lines render(final Space space) {
+        return line().render(space);
     }
 
-    private String text(final int width) {
+    private Block line() {
 
-        if (passed) {
-            return name.text() + " passed";
-        }
-        else if (firstRootCause == null) {
-            return name.text() + " failed";
+        if (firstRootCause == null) {
+            return Line.of(name(name), SPACE, passed ? PASSED : FAILED);
         }
 
-        final String prefix = rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "";
-        final String failed = prefix + firstRootCause.expression().text() + " failed";
+        final Run prefix = Run.text(rootCauseCount > 1 ? rootCauseCount + " root causes; first: " : "");
+        final Run rootCause = name(firstRootCause.expression());
         final DiffContext.Texts texts = DiffContext.texts(firstRootCause.expected(), firstRootCause.actual());
-        final String expected = texts.expected();
-        final String actual = texts.actual();
+        final Run values = Run.text(EXPECTED + texts.expected() + ACTUAL + texts.actual());
 
         // The expected and actual values are only included if they fit whole,
-        // since the root causes section shows them in full anyway. Escaping
-        // never shortens text, so values that are too long, which can be very
-        // long, are left out without escaping them.
-        final long shortest = (long) failed.length() + EXPECTED.length() + expected.length() + ACTUAL.length() + actual.length();
+        // since the root causes section shows them in full anyway
+        return Line.of(prefix, rootCause, SPACE, FAILED, values)
+                .orElse(Line.of(prefix, rootCause, SPACE, FAILED));
+    }
 
-        if (shortest > width) {
-            return failed;
-        }
-
-        final String whole = failed + EXPECTED + expected + ACTUAL + actual;
-
-        return Lines.of(whole).width() <= width ? whole : failed;
+    private static Run name(final Description name) {
+        return Run.text(name.text()).as(Role.DECISIVE);
     }
 }

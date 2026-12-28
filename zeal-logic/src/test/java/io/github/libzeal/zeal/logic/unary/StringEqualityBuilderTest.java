@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
@@ -275,7 +276,7 @@ class StringEqualityBuilderTest {
     void givenDifferentStrings_whenFormat_thenChangesMarkedInline() {
 
         final String output = new DetailedTextEvaluationFormatter().format(
-                StringEqualityBuilder.equalTo("Hello, world!").build().bind("Hello, wrld!").evaluate(defaults())
+                StringEqualityBuilder.equalTo("Hello, world!").build().bind("Hello, wrld!").evaluate(defaults()), OutputConfiguration.defaults()
         );
 
         // The character that is missing from the actual value is marked in

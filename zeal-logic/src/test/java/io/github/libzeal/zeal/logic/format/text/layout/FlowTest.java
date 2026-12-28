@@ -65,7 +65,7 @@ class FlowTest {
                 reach -> {
                     reaches.add(reach);
                     return collect(reach, runs);
-                }, List.of(), 20, 3, "character", "characters"
+                }, List.of(), 20, 3, hidden -> Lines.of("(+" + hidden + " characters)")
         );
 
         assertEquals(1, reaches.size());
@@ -80,7 +80,7 @@ class FlowTest {
                 reach -> {
                     reaches.add(reach);
                     return collect(reach, runs);
-                }, List.of(), 5, 2, "character", "characters"
+                }, List.of(), 5, 2, hidden -> Lines.of("(+" + hidden + " characters)")
         );
 
         assertEquals(Lines.of("Frodo", "Sam"), lines);
@@ -93,10 +93,10 @@ class FlowTest {
         final Lines lines = Flow.lines(
                 reach -> {
                     final RunText.Builder text = RunText.builder(reach, 1);
-                    text.add(Run.text("Frodo"));
+                    text.add((SingleRun) Run.text("Frodo"));
                     text.skip(3);
                     return text.build();
-                }, List.of(), 5, 2, "character", "characters"
+                }, List.of(), 5, 2, hidden -> Lines.of("(+" + hidden + " characters)")
         );
 
         assertEquals(Lines.of("Frodo", "(+3 characters)"), lines);
@@ -111,7 +111,7 @@ class FlowTest {
     }
 
     private static List<String> lines(final int width, final int maximumLines, final Run... runs) {
-        return Flow.lines(reach -> collect(reach, runs), List.of(), width, maximumLines, "character", "characters")
+        return Flow.lines(reach -> collect(reach, runs), List.of(), width, maximumLines, hidden -> Lines.of("(+" + hidden + " characters)"))
                 .asList();
     }
 
@@ -121,7 +121,7 @@ class FlowTest {
         int index = 0;
 
         while (index < runs.length && !text.isFull()) {
-            text.add(runs[index++]);
+            text.add((SingleRun) runs[index++]);
         }
 
         for (; index < runs.length; index++) {

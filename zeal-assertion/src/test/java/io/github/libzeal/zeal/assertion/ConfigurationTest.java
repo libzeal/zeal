@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConfigurationTest {
 
     private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");
-    private static final ZealConfiguration CUSTOM = withFormatter(evaluation -> "Mellon");
+    private static final ZealConfiguration CUSTOM = withFormatter((evaluation, output) -> "Mellon");
 
     private static ZealConfiguration withFormatter(final EvaluationFormatter formatter) {
         return ZealConfiguration.defaults().withEvaluationFormatter(formatter);
@@ -81,7 +81,7 @@ class ConfigurationTest {
 
         final ConfiguredAssertions assertions = using(CUSTOM);
 
-        ZealConfiguration.update(configuration -> withFormatter(evaluation -> "Balrog"));
+        ZealConfiguration.update(configuration -> withFormatter((evaluation, output) -> "Balrog"));
 
         final Throwable thrown = assertThrows(Throwable.class, () -> configured.accept(assertions, FAILING));
 
@@ -126,7 +126,7 @@ class ConfigurationTest {
     void givenFormatterThatThrows_whenRequire_thenDefaultReportWithFailureAttached() {
 
         final IllegalStateException failure = new IllegalStateException("The quill broke");
-        final ConfiguredAssertions assertions = using(withFormatter(evaluation -> {
+        final ConfiguredAssertions assertions = using(withFormatter((evaluation, output) -> {
             throw failure;
         }));
 
@@ -140,13 +140,29 @@ class ConfigurationTest {
     @Test
     void givenFormatterThatReturnsNull_whenRequireNullSubject_thenDefaultReportWithFailureAttached() {
 
-        final ConfiguredAssertions assertions = using(withFormatter(evaluation -> null));
+        final ConfiguredAssertions assertions = using(withFormatter((evaluation, output) -> null));
         final UnaryExpression<Object> expression = expression(false, null);
 
         final Throwable thrown = assertThrows(NullPointerException.class, () -> assertions.require(expression));
 
         assertTrue(thrown.getMessage().startsWith(ConfiguredAssertions.Messages.PRECONDITION_FAILED));
         assertEquals("Formatter returned a null report", thrown.getSuppressed()[0].getMessage());
+    }
+
+    @Test
+    void givenColorOn_whenRequire_thenFormatterReceivesOutputSettings() {
+
+        final ConfiguredAssertions assertions = using(
+                withFormatter((evaluation, output) -> "color: " + output.isColorOn())
+                        .withOutput(output -> output.withColorOn())
+        );
+
+        final PreconditionFailedException thrown = assertThrows(
+                PreconditionFailedException.class,
+                () -> assertions.require(FAILING)
+        );
+
+        assertTrue(thrown.getMessage().contains("color: true"), thrown.getMessage());
     }
 
     @Test

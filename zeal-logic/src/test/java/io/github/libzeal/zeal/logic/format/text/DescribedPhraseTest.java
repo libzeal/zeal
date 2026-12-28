@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Negated;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,7 +20,7 @@ class DescribedPhraseTest {
     private static final List<Integer> NUMBERS = IntStream.rangeClosed(1, 400).boxed().toList();
 
     private static String render(final Description description, final int maximumLines, final int width) {
-        return DescribedValue.of(description).maximumLines(maximumLines).render(width).toString();
+        return DescribedValue.of(description).maximumLines(maximumLines).render(Space.of(width)).toString();
     }
 
     @Test
@@ -49,7 +50,7 @@ class DescribedPhraseTest {
                 .literal("");
 
         assertEquals(phrase.text(), render(phrase, 1, 200));
-        assertEquals(phrase.text(), DescribedValue.of(phrase).render(200).toString());
+        assertEquals(phrase.text(), DescribedValue.of(phrase).render(Space.of(200)).toString());
     }
 
     @Test
@@ -180,8 +181,8 @@ class DescribedPhraseTest {
         final Phrase phrase = Phrase.of("Not all those who wander are lost ").value(List.of("Strider"));
 
         assertEquals(
-                DescribedValue.of(Description.of(phrase.text())).maximumLines(1).render(20),
-                DescribedValue.of(phrase).maximumLines(1).render(20)
+                DescribedValue.of(Description.of(phrase.text())).maximumLines(1).render(Space.of(20)),
+                DescribedValue.of(phrase).maximumLines(1).render(Space.of(20))
         );
     }
 }

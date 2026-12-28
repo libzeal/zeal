@@ -1,7 +1,4 @@
-package io.github.libzeal.zeal.logic.format.text.layout;
-
-import io.github.libzeal.zeal.logic.util.Cuts;
-import io.github.libzeal.zeal.logic.util.Truncation;
+package io.github.libzeal.zeal.logic.util;
 
 import java.util.function.IntPredicate;
 
@@ -18,7 +15,7 @@ import java.util.function.IntPredicate;
  *
  * @author Justin Albano
  */
-final class TextBreaks {
+public final class TextBreaks {
 
     private static final String ELLIPSIS = Truncation.ELLIPSIS;
 
@@ -40,7 +37,7 @@ final class TextBreaks {
      * or just after a semicolon; or -1 if the text cannot break between the
      * supplied positions.
      */
-    static int lastBreak(final String text, final int start, final int limit) {
+    public static int lastBreak(final String text, final int start, final int limit) {
 
         // A space or semicolon that joins with the character after it, such as
         // a combining accent, is part of that character, so the line does not
@@ -92,7 +89,7 @@ final class TextBreaks {
      *
      * @return The end of the line.
      */
-    static int lineEnd(final String escaped, final int start, final int limit) {
+    public static int lineEnd(final String escaped, final int start, final int limit) {
         return Cuts.lineEnd(isAllowed(escaped, start, limit), start, limit, escaped.length());
     }
 
@@ -110,7 +107,7 @@ final class TextBreaks {
      * @return The start of the escaped text, which is empty if its first
      * character is longer than {@code end}.
      */
-    static String cut(final String escaped, final int end) {
+    public static String cut(final String escaped, final int end) {
         return escaped.substring(0, cutEnd(escaped, 0, end));
     }
 
@@ -130,7 +127,7 @@ final class TextBreaks {
      * @return The position at which to cut, which is the supplied start if the
      * first character after it ends past the supplied end.
      */
-    static int cutEnd(final String escaped, final int start, final int end) {
+    public static int cutEnd(final String escaped, final int start, final int end) {
 
         final int last = Math.clamp(end, start, escaped.length());
 
@@ -185,7 +182,7 @@ final class TextBreaks {
      * @return The end of the run, which is the supplied position if there is no
      * space there.
      */
-    static int spacesEnd(final CharSequence text, final int position, final int end) {
+    public static int spacesEnd(final CharSequence text, final int position, final int end) {
 
         // A space that joins with the character after it, such as a combining
         // accent, is part of that character, so it is kept

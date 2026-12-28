@@ -12,15 +12,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ConfigurationKeysTest {
 
     static Stream<ConfigurationKey> keys() {
-        return Stream.concat(
-                Stream.of(ConfigurationKeys.Evaluation.values()),
-                Stream.of(ConfigurationKeys.TextFormatter.values())
-        );
+        return Stream.<ConfigurationKey[]>of(
+                ConfigurationKeys.Evaluation.values(),
+                ConfigurationKeys.Output.values(),
+                ConfigurationKeys.TextFormatter.values()
+        ).flatMap(Stream::of);
     }
 
     private static String nameOf(final ConfigurationKey key) {
         return switch (key) {
             case final ConfigurationKeys.Evaluation evaluation -> "EVALUATION_" + evaluation.name();
+            case final ConfigurationKeys.Output output -> "OUTPUT_" + output.name();
             case final ConfigurationKeys.TextFormatter textFormatter -> "TEXT_FORMATTER_" + textFormatter.name();
         };
     }

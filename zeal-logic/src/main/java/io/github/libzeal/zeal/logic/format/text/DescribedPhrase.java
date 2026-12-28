@@ -4,10 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
-import io.github.libzeal.zeal.logic.format.text.layout.Block;
-import io.github.libzeal.zeal.logic.format.text.layout.Lines;
-import io.github.libzeal.zeal.logic.format.text.layout.Paragraph;
-import io.github.libzeal.zeal.logic.format.text.layout.Run;
+import io.github.libzeal.zeal.logic.format.text.layout.*;
 import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
@@ -26,7 +23,7 @@ import static java.util.Objects.requireNonNull;
  * final Phrase phrase = Phrase.of("Found ")
  *         .value(List.of("Frodo", "Sam", "Merry", "Pippin"))
  *         .literal(" in the Shire");
- * new DescribedPhrase(phrase, "", "", 1).render(45);
+ * new DescribedPhrase(phrase, "", "", 1).render(Space.of(45));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -44,6 +41,7 @@ final class DescribedPhrase implements Block {
     private final String open;
     private final String close;
     private final int maximumLines;
+    private final Role[] roles;
 
     /**
      * Creates a block that shows the supplied phrase between the supplied
@@ -65,27 +63,58 @@ final class DescribedPhrase implements Block {
      *         The supplied phrase or either marker is {@code null}.
      */
     DescribedPhrase(final Phrase phrase, final String open, final String close, final int maximumLines) {
+        this(phrase, open, close, maximumLines, new Role[0]);
+    }
+
+    /**
+     * Creates a block that shows the supplied phrase between the supplied
+     * markers, along with the roles of its text.
+     *
+     * @param phrase
+     *         The phrase.
+     * @param open
+     *         What is shown before the phrase, or an empty string if nothing
+     *         is.
+     * @param close
+     *         What is shown after the phrase, or an empty string if nothing
+     *         is.
+     * @param maximumLines
+     *         The maximum number of lines.
+     * @param roles
+     *         The roles of the whole phrase.
+     *
+     * @throws NullPointerException
+     *         The supplied phrase or either marker is {@code null}.
+     */
+    DescribedPhrase(
+            final Phrase phrase,
+            final String open,
+            final String close,
+            final int maximumLines,
+            final Role[] roles
+    ) {
         this.phrase = requireNonNull(phrase);
         this.open = requireNonNull(open);
         this.close = requireNonNull(close);
         this.maximumLines = maximumLines;
+        this.roles = roles;
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final Space space) {
 
-        final Lines whole = fitted(Integer.MAX_VALUE, width);
+        final Lines whole = fitted(Integer.MAX_VALUE, space);
 
         if (whole != null) {
             return whole;
         }
 
         // The literal text is only kept whole if it fits without the values
-        final Lines withoutValues = fitted(0, width);
+        final Lines withoutValues = fitted(0, space);
 
         return withoutValues == null ?
-                Paragraph.of(open + phrase.text() + close).maximumLines(maximumLines).render(width) :
-                shortened(withoutValues, width);
+                Paragraph.of(open + phrase.text() + close).maximumLines(maximumLines).as(roles).render(space) :
+                shortened(withoutValues, space);
     }
 
     /**
@@ -95,24 +124,24 @@ final class DescribedPhrase implements Block {
      * @param withoutValues
      *         The lines of the phrase with nothing shown of its values, which
      *         are used if no longer length fits.
-     * @param width
-     *         The maximum width of each line, in columns.
+     * @param space
+     *         The space of the phrase.
      *
      * @return The lines of the shortened phrase.
      */
-    private Lines shortened(final Lines withoutValues, final int width) {
+    private Lines shortened(final Lines withoutValues, final Space space) {
 
         // Finds the longest that each value can be. Values that are shorter
         // leave the rest of their space to the longer ones.
-        final long space = (long) Block.width(width) * maximumLines;
+        final long longestPossible = (long) Block.width(space.width()) * maximumLines;
         Lines longest = withoutValues;
         int fits = 0;
-        int exceeds = Math.clamp(space + 1, 1, Integer.MAX_VALUE);
+        int exceeds = Math.clamp(longestPossible + 1, 1, Integer.MAX_VALUE);
 
         while (exceeds - fits > 1) {
 
             final int length = fits + (exceeds - fits) / 2;
-            final Lines lines = fitted(length, width);
+            final Lines lines = fitted(length, space);
 
             if (lines == null) {
                 exceeds = length;
@@ -132,12 +161,12 @@ final class DescribedPhrase implements Block {
      *
      * @param valueLength
      *         The maximum length of each value, in characters.
-     * @param width
-     *         The maximum width of each line, in columns.
+     * @param space
+     *         The space of the phrase.
      *
      * @return The lines of the phrase, or {@code null} if they do not fit.
      */
-    private @Nullable Lines fitted(final int valueLength, final int width) {
+    private @Nullable Lines fitted(final int valueLength, final Space space) {
 
         // One more line than the maximum is enough to know that the phrase does
         // not fit
@@ -147,7 +176,8 @@ final class DescribedPhrase implements Block {
 
         final Lines lines = paragraph(valueLength)
                 .maximumLines(enoughLines)
-                .render(width);
+                .as(roles)
+                .render(space);
 
         return lines.height() > maximumLines ? null : lines;
     }

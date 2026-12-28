@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
-import io.github.libzeal.zeal.logic.format.text.layout.Lines.EscapedLinedBuilder;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -19,7 +18,7 @@ import static java.util.Objects.requireNonNull;
  * Table.dividedBy(Divider.onlyFirstLine(" : "))
  *         .row("Expected", Paragraph.of("Not all those who wander are lost"))
  *         .row("Hint", Paragraph.of("Compare the first word"))
- *         .render(30);
+ *         .render(Space.of(30));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -32,6 +31,8 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public final class Table implements Block {
+
+    private static final ArrangedLine EMPTY = new ArrangedLine("");
 
     private final Divider divider;
     private final List<Row> rows = new ArrayList<>();
@@ -129,25 +130,24 @@ public final class Table implements Block {
     }
 
     @Override
-    public Lines render(final int requestedWidth) {
+    public Lines render(final Space requested) {
 
-        final int width = Block.width(requestedWidth);
+        final Space space = requested.withWidth(Block.width(requested.width()));
 
         // Every cell but the last in each row is rendered first, since the
         // widths of the columns depend on them
         final List<List<Lines>> leading = new ArrayList<>(rows.size());
 
         for (final Row row : rows) {
-            leading.add(row.renderLeading(width));
+            leading.add(row.renderLeading(space));
         }
-
 
         final int[] columnWidths = columnWidths(leading);
         final int[] dividerWidths = dividerWidths();
         final List<Lines> rendered = new ArrayList<>(rows.size());
 
         for (int i = 0; i < rows.size(); i++) {
-            rendered.add(render(rows.get(i), leading.get(i), columnWidths, dividerWidths, width));
+            rendered.add(render(rows.get(i), leading.get(i), columnWidths, dividerWidths, space));
         }
 
         return Lines.stack(rendered);
@@ -198,16 +198,16 @@ public final class Table implements Block {
             final List<Lines> leading,
             final int[] columnWidths,
             final int[] dividerWidths,
-            final int width
+            final Space space
     ) {
 
-        int remainingWidth = width;
+        int remainingWidth = space.width();
 
         for (int column = 0; column < leading.size(); column++) {
             remainingWidth -= columnWidths[column] + dividerWidths[column];
         }
 
-        final Lines last = row.cells.getLast().render(Math.max(1, remainingWidth));
+        final Lines last = row.cells.getLast().render(space.withWidth(Math.max(1, remainingWidth)));
         int height = last.height();
 
         for (final Lines cell : leading) {
@@ -215,11 +215,10 @@ public final class Table implements Block {
         }
 
         final Divider divider = dividerOf(row);
-        final IntFunction<String> dividers = i -> i == 0 ? divider.firstLine() : divider.remainingLines();
-        final StringBuilder[] lines = new StringBuilder[height];
+        final ArrangedLine.Builder[] lines = new ArrangedLine.Builder[height];
 
         for (int i = 0; i < height; i++) {
-            lines[i] = new StringBuilder(Math.max(0, width));
+            lines[i] = new ArrangedLine.Builder(space.width());
         }
 
         // Each part starts in the same column on every line, just after the
@@ -229,51 +228,41 @@ public final class Table implements Block {
 
         for (int column = 0; column < leading.size(); column++) {
 
-            final List<String> cell = leading.get(column).asList();
+            final List<ArrangedLine> cell = leading.get(column).arranged();
 
-            start = append(lines, start, i -> i < cell.size() ? cell.get(i) : "", columnWidths[column], height);
-            start = append(lines, start, dividers, dividerWidths[column], height);
+            start = append(lines, start, i -> i < cell.size() ? cell.get(i) : EMPTY, columnWidths[column]);
+            start = append(lines, start, divider::line, dividerWidths[column]);
         }
-
-        final List<String> lastLines = last.asList();
 
         // Lines without anything to their right are not padded
-        for (int i = 0; i < lastLines.size(); i++) {
-            pad(lines[i], start).append(lastLines.get(i));
+        for (int i = 0; i < last.height(); i++) {
+            lines[i].padTo(start).add(last.arranged().get(i));
         }
 
-        // The cells, dividers, and padding are escaped, so their lines joined
-        // side by side are escaped as well
-        final EscapedLinedBuilder rendered = Lines.builder(height);
+        final List<ArrangedLine> rendered = new ArrayList<>(height);
 
-        for (final StringBuilder line : lines) {
-            rendered.add(Escaped.trusted(line.toString()));
+        for (final ArrangedLine.Builder line : lines) {
+            rendered.add(line.build());
         }
 
-        return rendered.build();
+        return new Lines(rendered);
     }
 
     private static int append(
-            final StringBuilder[] lines,
+            final ArrangedLine.Builder[] lines,
             final int start,
-            final IntFunction<String> part,
-            final int width,
-            final int height
+            final IntFunction<ArrangedLine> part,
+            final int width
     ) {
 
         int end = 0;
 
-        for (int i = 0; i < height; i++) {
-            pad(pad(lines[i], start).append(part.apply(i)), start + width);
-            end = Math.max(end, lines[i].length());
+        for (int i = 0; i < lines.length; i++) {
+            lines[i].padTo(start).add(part.apply(i)).padTo(start + width);
+            end = Math.max(end, lines[i].width());
         }
 
         return end;
-    }
-
-    private static StringBuilder pad(final StringBuilder line, final int width) {
-
-        return line.length() < width ? line.repeat(' ', width - line.length()) : line;
     }
 
     /**
@@ -371,11 +360,12 @@ public final class Table implements Block {
             return new Row(cells, requireNonNull(divider));
         }
 
-        private List<Lines> renderLeading(final int width) {
+        private List<Lines> renderLeading(final Space space) {
+
             final List<Lines> leading = new ArrayList<>(cells.size() - 1);
 
             for (int i = 0; i < cells.size() - 1; i++) {
-                leading.add(cells.get(i).render(width));
+                leading.add(cells.get(i).render(space));
             }
 
             return leading;

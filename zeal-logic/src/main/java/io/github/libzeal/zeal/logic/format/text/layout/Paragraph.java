@@ -1,7 +1,12 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FlowingRun;
+import io.github.libzeal.zeal.logic.util.Truncation;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;
@@ -35,6 +40,7 @@ public final class Paragraph implements Block {
     private final String units;
     private final int runsExpected;
     private int maximumLines = Integer.MAX_VALUE;
+    private Set<Role> roles = Roles.of();
 
     private Paragraph(final Part[] parts, final List<Run> closing, final String unit, final String units) {
 
@@ -161,15 +167,74 @@ public final class Paragraph implements Block {
         return this;
     }
 
-    @Override
-    public Lines render(final int width) {
-        return Flow.lines(this::collect, closing, Block.width(width), maximumLines, unit, units);
+    /**
+     * Sets the roles of the whole paragraph, which each of its runs has in
+     * addition to its own. Any symbols are added once around the paragraph.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return This paragraph (fluent interface).
+     *
+     * @throws NullPointerException
+     *         Any of the supplied roles are {@code null}.
+     */
+    public Paragraph as(final Role... roles) {
+
+        this.roles = Roles.of(roles);
+
+        return this;
     }
 
-    private RunText collect(final long reach) {
+    @Override
+    public Lines render(final Space space) {
+
+        final int width = Block.width(space.width());
+        final Marker marker = Marker.of(space.symbols());
+        final List<SingleRun> endings = endings(marker);
+
+        return Flow.lines(
+                reach -> collect(reach, width, marker, endings),
+                endings,
+                width,
+                maximumLines,
+                hidden -> caption(hidden, space)
+        );
+    }
+
+    private Lines caption(final long hidden, final Space space) {
+        return Line.of(Run.text(Truncation.caption(hidden, unit, units)).as(Role.CAPTION))
+                .render(space.withWidth(Block.MAXIMUM_WIDTH));
+    }
+
+    private List<SingleRun> endings(final Marker marker) {
+
+        final List<SingleRun> marked = marker.within(roles).marked(closing);
+
+        if (!marker.hasSymbols(roles)) {
+            return marked;
+        }
+
+        final List<SingleRun> endings = new ArrayList<>(marked);
+
+        marker.close(roles, endings::add);
+
+        return endings;
+    }
+
+    private RunText collect(
+            final long reach,
+            final int width,
+            final Marker marker,
+            final List<SingleRun> endings
+    ) {
 
         // The runs past the reach are counted, but not made
         final RunText.Builder text = RunText.builder(reach, runsExpected);
+        final Marker within = marker.within(roles);
+        final Consumer<SingleRun> add = run -> text.add(shortened(run, width));
+
+        marker.open(roles, add);
 
         for (final Part part : parts) {
 
@@ -177,7 +242,7 @@ public final class Paragraph implements Block {
             int index = 0;
 
             while (index < size && !text.isFull()) {
-                text.add(part.run(index++));
+                within.mark(part.run(index++), add);
             }
 
             if (index < size) {
@@ -185,7 +250,23 @@ public final class Paragraph implements Block {
             }
         }
 
+        // The closing runs are read after the others, like any other runs
+        for (final SingleRun run : endings) {
+            if (text.isFull()) {
+                text.skip(run.count());
+            }
+            else {
+                text.add(run);
+            }
+        }
+
         return text.build();
+    }
+
+    private static SingleRun shortened(final SingleRun run, final int width) {
+        return run instanceof final FlowingRun flowing && flowing.isShortened() ?
+                flowing.shortenedTo(width) :
+                run;
     }
 
     /**
@@ -243,7 +324,7 @@ public final class Paragraph implements Block {
          *         .counting("more")
          *         .build()
          *         .maximumLines(1)
-         *         .render(12);
+         *         .render(Space.of(12));
          * }</pre>
          * <pre>{@code
          * [Frodo, ...]
@@ -359,14 +440,7 @@ public final class Paragraph implements Block {
 
             addRuns();
 
-            // The closing runs are read after the others, like any other runs
-            final List<Part> all = new ArrayList<>(parts);
-
-            if (!closing.isEmpty()) {
-                all.add(new Runs(closing));
-            }
-
-            return new Paragraph(all.toArray(new Part[0]), List.copyOf(closing), unit, units);
+            return new Paragraph(parts.toArray(new Part[0]), List.copyOf(closing), unit, units);
         }
 
         private void addRuns() {
@@ -399,27 +473,20 @@ public final class Paragraph implements Block {
         long countFrom(int index);
     }
 
-    private record Runs(Object[] runs) implements Part {
+    private record Runs(List<Run> runs) implements Part {
 
-        private Runs(final List<Run> runs) {
-
-            // The runs are copied without checking their type, which is
-            // slower, since the list already holds only runs
-            this(runs.toArray());
-
-            for (final Object run : this.runs) {
-                requireNonNull(run);
-            }
+        private Runs {
+            runs = List.copyOf(runs);
         }
 
         @Override
         public int size() {
-            return runs.length;
+            return runs.size();
         }
 
         @Override
         public Run run(final int index) {
-            return (Run) runs[index];
+            return runs.get(index);
         }
 
         @Override
@@ -427,8 +494,8 @@ public final class Paragraph implements Block {
 
             long count = 0;
 
-            for (int i = index; i < runs.length; i++) {
-                count += run(i).count();
+            for (int i = index; i < runs.size(); i++) {
+                count += runs.get(i).count();
             }
 
             return count;

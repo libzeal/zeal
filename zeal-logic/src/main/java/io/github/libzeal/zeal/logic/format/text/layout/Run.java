@@ -1,6 +1,12 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FlowingRun;
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.WholeRun;
 import io.github.libzeal.zeal.logic.util.Truncation;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * A piece of the text of a {@link Paragraph}, along with how the paragraph
@@ -10,7 +16,7 @@ import io.github.libzeal.zeal.logic.util.Truncation;
  * Paragraph.of(
  *         Run.opening("\""),
  *         Run.exact("Frodo "),
- *         Run.opening("{+"), Run.whole("Baggins"), Run.closing("+}"),
+ *         Run.whole("Baggins").as(Role.ADDED),
  *         Run.exact(" of the Shire"),
  *         Run.closing("\"")
  * );
@@ -33,13 +39,16 @@ import io.github.libzeal.zeal.logic.util.Truncation;
  *     nothing if any of it is shown.</li>
  *     <li>A decoration or a separator never counts.</li>
  *     <li>An ellipsis counts what it stands for: always, if it is made by
- *     {@link #omitted(long)}, or only if the ellipsis itself is hidden, if it is
- *     made by {@link #elided(long)}.</li>
+ *     {@link #omitted(long)}, or only if the ellipsis itself is hidden, if it
+ *     is made by {@link #elided(long)}.</li>
  * </ul>
+ * <p>
+ * A run can have {@link Role roles}, which say what its text is for. They only
+ * affect how the text looks (see {@link Symbols} and {@link Colors}).
  *
  * @author Justin Albano
  */
-public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
+public sealed interface Run permits SingleRun, GroupRun {
 
     /**
      * Obtains the text of this run, before it is escaped.
@@ -60,6 +69,55 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
     long count();
 
     /**
+     * Obtains the roles of this run, in the order that they are declared.
+     *
+     * @return The roles, or an empty set if it has none.
+     */
+    Set<Role> roles();
+
+    /**
+     * Creates a copy of this run with the supplied roles, which replace any
+     * that it already has.
+     *
+     * @param roles
+     *         The roles.
+     *
+     * @return The copy.
+     *
+     * @throws NullPointerException
+     *         Any of the supplied roles are {@code null}.
+     */
+    Run as(Role... roles);
+
+    /**
+     * Creates a run that holds other runs, which have the supplied roles
+     * together. Any symbols are added once around the whole group, rather than
+     * around each run. For example:
+     * <pre>{@code
+     * Run.group(
+     *         List.of(Run.whole("Baggins"), Run.elided(12)),
+     *         Role.ADDED
+     * );
+     * }</pre>
+     * If additions are enclosed in <code>&#123;+</code> and
+     * <code>+&#125;</code>, this results in
+     * <code>&#123;+Baggins...+&#125;</code>.
+     *
+     * @param runs
+     *         The runs. If there are none, only the symbols are shown.
+     * @param roles
+     *         The roles, which each run has in addition to its own.
+     *
+     * @return The run.
+     *
+     * @throws NullPointerException
+     *         The supplied list, or any of the runs or roles, is {@code null}.
+     */
+    static Run group(final List<Run> runs, final Role... roles) {
+        return new GroupRun(runs, Roles.of(roles));
+    }
+
+    /**
      * Creates a run of ordinary text, such as a message or a name. Lines break
      * at its spaces, and the spaces at a break are dropped, as in prose.
      * Invisible characters, such as line breaks, are escaped. The run counts
@@ -67,7 +125,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * <pre>{@code
      * Paragraph.of(
      *         Run.text("Not all those who wander are lost")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * result in:
      * <pre>{@code
@@ -84,41 +142,38 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run text(final String text) {
-        return new FlowingRun(text, false, text.length());
+        return new FlowingRun(text, false, text.length(), false, Roles.of());
     }
 
     /**
      * Creates a run of ordinary text, as {@link #text(String)} does, but cuts
-     * the text at the end if it is wider than the supplied maximum width. Text
-     * that fits is left as it is. The width is that of the text once it is
-     * escaped, and the ellipsis that marks the cut is counted in the width. The
-     * characters that are cut are not counted by the paragraph, since the
-     * ellipsis stands for them. For example:
+     * the text at the end if it is wider than a line of the paragraph. The
+     * width is that of the text once it is escaped, including the ellipsis that
+     * marks the cut. The characters that are cut are not counted by the
+     * paragraph, since the ellipsis stands for them. For example:
      * <pre>{@code
      * Paragraph.of(
-     *         Run.truncated("Samwise Gamgee", 10),
+     *         Run.shortened("Samwise Gamgee"),
      *         Run.text(" and "),
-     *         Run.truncated("Frodo", 10)
-     * ).render(40);
+     *         Run.shortened("Frodo")
+     * ).render(Space.of(10));
      * }</pre>
      * results in:
      * <pre>{@code
-     * Samwise... and Frodo
+     * Samwise...
+     * and Frodo
      * }</pre>
      *
      * @param text
      *         The text.
-     * @param maximumWidth
-     *         The maximum width of the text, which is brought within the widths
-     *         that blocks are rendered to (see {@link Block#width(int)}).
      *
      * @return The run.
      *
      * @throws NullPointerException
      *         The supplied text is {@code null}.
      */
-    static Run truncated(final String text, final int maximumWidth) {
-        return text(TextLayout.fitUnescaped(text, maximumWidth));
+    static Run shortened(final String text) {
+        return new FlowingRun(text, false, text.length(), true, Roles.of());
     }
 
     /**
@@ -129,7 +184,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * <pre>{@code
      * Paragraph.of(
      *         Run.exact("Not all those who  wander")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -146,7 +201,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run exact(final String text) {
-        return new FlowingRun(text, true, text.length());
+        return new FlowingRun(text, true, text.length(), false, Roles.of());
     }
 
     /**
@@ -158,7 +213,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * Paragraph.of(
      *         Run.text("Bilbo met "),
      *         Run.whole("Gollum under the")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -175,7 +230,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run whole(final String text) {
-        return new WholeRun(text, true, text.length());
+        return new WholeRun(text, true, text.length(), Roles.of());
     }
 
     /**
@@ -196,7 +251,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         .counting("more")
      *         .build()
      *         .maximumLines(1)
-     *         .render(12);
+     *         .render(Space.of(12));
      * }</pre>
      * results is:
      * <pre>{@code
@@ -213,7 +268,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run item(final String text) {
-        return new WholeRun(text, false, 1);
+        return new WholeRun(text, false, 1, Roles.of());
     }
 
     /**
@@ -226,7 +281,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         Run.item("Frodo"),
      *         Run.separator(", "),
      *         Run.item("Sam")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -242,7 +297,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text is {@code null}.
      */
     static Run separator(final String text) {
-        return new FlowingRun(text, false, 0);
+        return new FlowingRun(text, false, 0, false, Roles.of());
     }
 
     /**
@@ -256,7 +311,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         Run.opening("{+"),
      *         Run.whole("Samwise"),
      *         Run.closing("+}")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -276,7 +331,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text holds a character that is escaped.
      */
     static Run opening(final String text) {
-        return new FixedRun(text, 0, false, true);
+        return new FixedRun(text, 0, false, true, Roles.of());
     }
 
     /**
@@ -290,7 +345,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         Run.opening("{+"),
      *         Run.whole("Samwise"),
      *         Run.closing("+}")
-     * ).render(20);
+     * ).render(Space.of(20));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -310,7 +365,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied text holds a character that is escaped.
      */
     static Run closing(final String text) {
-        return new FixedRun(text, 0, false, false);
+        return new FixedRun(text, 0, false, false, Roles.of());
     }
 
     /**
@@ -322,7 +377,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * Paragraph.of(
      *         Run.text("Not all those who"),
      *         Run.omitted(240)
-     * ).render(40);
+     * ).render(Space.of(40));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -340,7 +395,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied count is negative.
      */
     static Run omitted(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, true, false);
+        return new FixedRun(Truncation.ELLIPSIS, count, true, false, Roles.of());
     }
 
     /**
@@ -352,7 +407,7 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      * Paragraph.of(
      *         Run.elided(240),
      *         Run.exact("the old that is strong")
-     * ).render(40);
+     * ).render(Space.of(40));
      * }</pre>
      * results in:
      * <pre>{@code
@@ -368,6 +423,6 @@ public sealed interface Run permits FlowingRun, WholeRun, FixedRun {
      *         The supplied count is negative.
      */
     static Run elided(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, false, false);
+        return new FixedRun(Truncation.ELLIPSIS, count, false, false, Roles.of());
     }
 }

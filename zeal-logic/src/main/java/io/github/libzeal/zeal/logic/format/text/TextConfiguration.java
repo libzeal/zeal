@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
@@ -29,21 +30,25 @@ public final class TextConfiguration {
     private static final TextConfiguration DEFAULTS = new TextConfiguration(
             120,
             RootCausesConfiguration.DEFAULTS,
-            TreeConfiguration.DEFAULTS
+            TreeConfiguration.DEFAULTS,
+            Theme.defaults()
     );
 
     private final int maximumLineWidth;
     private final RootCausesConfiguration rootCauses;
     private final TreeConfiguration tree;
+    private final Theme theme;
 
     private TextConfiguration(
             final int maximumLineWidth,
             final RootCausesConfiguration rootCauses,
-            final TreeConfiguration tree
+            final TreeConfiguration tree,
+            final Theme theme
     ) {
         this.maximumLineWidth = requireAtLeast(1, maximumLineWidth, "maximum line width");
         this.rootCauses = requireNonNull(rootCauses);
         this.tree = requireNonNull(tree);
+        this.theme = requireNonNull(theme);
     }
 
     /**
@@ -82,7 +87,7 @@ public final class TextConfiguration {
      *         The supplied width is less than 1.
      */
     public TextConfiguration withMaximumLineWidth(final int maximumLineWidth) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree);
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, theme);
     }
 
     /**
@@ -110,7 +115,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree);
+        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, theme);
     }
 
     /**
@@ -138,7 +143,34 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree));
+        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), theme);
+    }
+
+    /**
+     * Obtains the theme, which decides how the report looks with and without
+     * color.
+     *
+     * @return The theme.
+     */
+    public Theme theme() {
+        return theme;
+    }
+
+    /**
+     * Creates a copy of this configuration with the supplied theme. The theme
+     * is used both with and without color, but it does not turn color on (use
+     * {@link OutputConfiguration#withColorOn()} to turn color on).
+     *
+     * @param theme
+     *         The theme. The default is {@link Theme#defaults()}.
+     *
+     * @return The copy of this configuration.
+     *
+     * @throws NullPointerException
+     *         The supplied theme is {@code null}.
+     */
+    public TextConfiguration withTheme(final Theme theme) {
+        return new TextConfiguration(maximumLineWidth, rootCauses, tree, theme);
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {
@@ -164,7 +196,7 @@ public final class TextConfiguration {
                 5,
                 10,
                 2,
-                new GitBracketDiffFormatter()
+                new SplitDiffFormatter()
         );
 
         private final int maximumListed;

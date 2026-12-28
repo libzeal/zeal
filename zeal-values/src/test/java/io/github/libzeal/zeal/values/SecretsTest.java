@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -24,7 +25,7 @@ class SecretsTest {
     private static final String PASSWORD = "mellon";
 
     private static String format(final Evaluation evaluation) {
-        return new DetailedTextEvaluationFormatter().format(evaluation);
+        return new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults());
     }
 
     // ------------------------------------------------------------------------

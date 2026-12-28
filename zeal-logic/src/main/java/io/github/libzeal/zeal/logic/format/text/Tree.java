@@ -5,7 +5,9 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +23,8 @@ import static java.util.Objects.requireNonNull;
  * the {@link TreeStyle} of the configuration. For example, with the
  * {@link DefaultTreeStyle}:
  * <pre>{@code
- * Tree.of(evaluation, TextConfiguration.defaults().tree()).render(120);
+ * Tree.of(evaluation, TextConfiguration.defaults().tree())
+ *         .render(Space.of(120));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -40,7 +43,7 @@ public final class Tree implements Block {
     private final List<Entry> entries;
     private final TreeStyle style;
 
-    private Tree(final List<Entry> entries, final TreeStyle style) {
+    Tree(final List<Entry> entries, final TreeStyle style) {
         this.entries = List.copyOf(entries);
         this.style = style;
     }
@@ -78,34 +81,20 @@ public final class Tree implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final Space space) {
+        return lines().render(space);
+    }
 
-        final List<Lines> lines = new ArrayList<>(entries.size());
+    private Block lines() {
+
+        final Blocks.Stacked lines = Blocks.stacked();
         final List<Lines> indents = new ArrayList<>();
 
         for (final Entry entry : entries) {
-            lines.add(render(entry, style, width, indents));
+            lines.add(Blocks.beside(indent(style, entry.depth(), indents), entry.content(style)));
         }
 
-        return Lines.stack(lines);
-    }
-
-    /**
-     * Renders a single entry with the supplied style, placing its content
-     * beside its indentation.
-     *
-     * @param entry
-     *         The entry.
-     * @param style
-     *         The style of the tree.
-     * @param width
-     *         The width of the line, including the indentation.
-     *
-     * @return The rendered entry.
-     */
-    static Lines render(final Entry entry, final TreeStyle style, final int width) {
-
-        return render(entry, style, width, new ArrayList<>());
+        return lines;
     }
 
     /**
@@ -139,19 +128,6 @@ public final class Tree implements Block {
         }
 
         return indent;
-    }
-
-    private static Lines render(
-            final Entry entry,
-            final TreeStyle style,
-            final int width,
-            final List<Lines> indents
-    ) {
-
-        final Lines indent = indent(style, entry.depth(), indents);
-        final Lines content = entry.content(style).render(width - indent.width());
-
-        return indent.beside(content);
     }
 
     /**
@@ -192,9 +168,13 @@ public final class Tree implements Block {
      *         The display name of the evaluation.
      * @param evaluation
      *         The evaluation.
+     * @param isContributor
+     *         True if the evaluation contributed to the result; false
+     *         otherwise.
      */
     record Completed(
-            int depth, Description name, Evaluation evaluation
+            int depth, Description name, Evaluation evaluation,
+            boolean isContributor
     ) implements Entry {
 
         /**
@@ -206,6 +186,9 @@ public final class Tree implements Block {
          *         The display name of the evaluation.
          * @param evaluation
          *         The evaluation.
+         * @param isContributor
+         *         True if the evaluation contributed to the result; false
+         *         otherwise.
          *
          * @throws NullPointerException
          *         The supplied name or evaluation is {@code null}.
@@ -217,7 +200,7 @@ public final class Tree implements Block {
 
         @Override
         public Block content(final TreeStyle style) {
-            return style.evaluation(name, evaluation);
+            return isContributor ? style.evaluation(name, evaluation) : style.noncontributor(name, evaluation);
         }
     }
 
@@ -276,7 +259,8 @@ public final class Tree implements Block {
      *         The total number of root causes.
      */
     record RootCause(
-            int depth, Description name, Evaluation evaluation, int number, int total
+            int depth, Description name, Evaluation evaluation, int number,
+            int total
     ) implements Entry {
 
         /**

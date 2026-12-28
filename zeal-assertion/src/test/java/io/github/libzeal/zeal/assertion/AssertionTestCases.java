@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
@@ -46,7 +47,7 @@ public class AssertionTestCases {
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
                         defaultMessage,
-                        formatter.format(testData.evaluation())
+                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
                 ));
 
         assertEquals(expectedMessage, caught.getMessage());
@@ -67,7 +68,7 @@ public class AssertionTestCases {
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
                         message,
-                        formatter.format(testData.evaluation())
+                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
                 ));
 
         assertEquals(expectedMessage, caught.getMessage());
@@ -86,7 +87,7 @@ public class AssertionTestCases {
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
                         "",
-                        formatter.format(testData.evaluation())
+                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
                 ));
 
         assertEquals(expectedMessage, caught.getMessage());
@@ -357,7 +358,7 @@ public class AssertionTestCases {
                     ? message
                     : AssertionExpressionEvaluator.formatMessage(
                             suppliedMessage,
-                            formatter.format(expression.evaluate(defaults()))
+                            formatter.format(expression.evaluate(defaults()), OutputConfiguration.defaults())
                     );
         }
 

@@ -20,6 +20,9 @@ import java.util.function.UnaryOperator;
  * <ol>
  *     <li>The defaults (see {@link #defaults()})</li>
  *     <li>The changes made by code (see {@link #update(UnaryOperator)})</li>
+ *     <li>The {@code NO_COLOR} environment variable, which turns color off if
+ *     it has any value except an empty one (see
+ *     <a href="https://no-color.org">no-color.org</a>)</li>
  *     <li>Environment variables, such as
  *     {@code ZEAL_TEXT_FORMATTER_MAXIMUM_LINE_WIDTH=100}</li>
  *     <li>JVM properties, such as
@@ -108,7 +111,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *     );
      *
      *     return c.withEvaluationFormatter(
-     *             evaluation -> evaluation.name().text()
+     *             (evaluation, output) -> evaluation.name().text()
      *     );
      * });
      * }</pre>
@@ -117,7 +120,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * ZealConfiguration.update(c -> c
      *         .withEvaluation(e -> e.withTimingOn())
      *         .withEvaluationFormatter(
-     *                 evaluation -> evaluation.name().text()
+     *                 (evaluation, output) -> evaluation.name().text()
      *         )
      * );
      * }</pre>
@@ -146,6 +149,14 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
     EvaluationConfiguration evaluation();
 
     /**
+     * Obtains the settings for everything that is written, such as the report
+     * of a failed assertion.
+     *
+     * @return The settings for everything that is written.
+     */
+    OutputConfiguration output();
+
+    /**
      * Obtains the formatter that creates the report of a failed assertion.
      *
      * @return The formatter that creates the report of a failed assertion.
@@ -168,6 +179,23 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     ZealConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
+
+    /**
+     * Creates a copy of this configuration with changed settings for everything
+     * that is written. For example:
+     * <pre>{@code
+     * configuration.withOutput(o -> o.withColorOn());
+     * }</pre>
+     *
+     * @param change
+     *         Creates the new settings from the current ones.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied function or its result is {@code null}.
+     */
+    ZealConfiguration withOutput(UnaryOperator<OutputConfiguration> change);
 
     /**
      * Creates a copy of this configuration with the supplied formatter.

@@ -6,10 +6,16 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
-import io.github.libzeal.zeal.logic.format.text.Tree.*;
+import io.github.libzeal.zeal.logic.format.text.Tree.Collapsed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Completed;
+import io.github.libzeal.zeal.logic.format.text.Tree.Elided;
+import io.github.libzeal.zeal.logic.format.text.Tree.RootCause;
+import io.github.libzeal.zeal.logic.format.text.Tree.Skipped;
 import io.github.libzeal.zeal.logic.format.text.layout.Block;
+import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Line;
 import io.github.libzeal.zeal.logic.format.text.layout.Lines;
+import io.github.libzeal.zeal.logic.format.text.layout.Space;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -202,7 +208,7 @@ class TreeTest {
     @Test
     void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
 
-        final Completed entry = new Completed(12, Names.of("a"), FAILED);
+        final Completed entry = new Completed(12, Names.of("a"), FAILED, true);
 
         assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", lineOf(entry));
     }
@@ -394,7 +400,7 @@ class TreeTest {
                 "[F] AND\n" +
                         "  [F] balrog  <-- You shall not pass!\n" +
                         "  [-] gandalf (skipped)",
-                withoutDurations(tree.render(WIDTH).toString())
+                withoutDurations(tree.render(Space.of(WIDTH)).toString())
         );
     }
 
@@ -405,13 +411,13 @@ class TreeTest {
 
             @Override
             public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-                return width -> Lines.of(name.text(), "(skipped)");
+                return Blocks.fixed(Lines.of(name.text(), "(skipped)"));
             }
         };
 
         assertEquals(
                 Lines.of("    b", "    (skipped)"),
-                Tree.render(new Skipped(1, Names.of("b"), skipped()), style, WIDTH)
+                new Tree(List.of(new Skipped(1, Names.of("b"), skipped())), style).render(Space.of(WIDTH))
         );
     }
 
@@ -462,11 +468,11 @@ class TreeTest {
     }
 
     private static String lineOf(final Tree.Entry entry) {
-        return Tree.render(entry, CONFIGURATION.style(), WIDTH).toString();
+        return new Tree(List.of(entry), CONFIGURATION.style()).render(Space.of(WIDTH)).toString();
     }
 
     private static List<String> lines(final Tree tree) {
-        return tree.render(WIDTH).toString().lines().toList();
+        return tree.render(Space.of(WIDTH)).toString().lines().toList();
     }
 
     private static Expression[] repeat(final int count, final java.util.function.Supplier<Expression> expression) {
@@ -518,11 +524,11 @@ class TreeTest {
 
             @Override
             public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-                return width -> Lines.empty();
+                return Blocks.fixed(Lines.empty());
             }
         };
 
-        assertEquals(Lines.of("    "), Tree.render(new Skipped(1, Names.of("b"), skipped()), style, WIDTH));
+        assertEquals(Lines.of("    "), new Tree(List.of(new Skipped(1, Names.of("b"), skipped())), style).render(Space.of(WIDTH)));
     }
 
     @Test
@@ -550,7 +556,7 @@ class TreeTest {
                         "            (+1 level)\n" +
                         "            [F] y  <-- Root cause 2\n" +
                         "    [-] z (skipped)",
-                withoutDurations(Tree.of(evaluation, configuration).render(WIDTH).toString())
+                withoutDurations(Tree.of(evaluation, configuration).render(Space.of(WIDTH)).toString())
         );
     }
 
@@ -563,7 +569,7 @@ class TreeTest {
         assertEquals(
                 "[F] AND\n" +
                         "    [F] OR  <-- Root cause",
-                withoutDurations(Tree.of(evaluation, configuration).render(WIDTH).toString())
+                withoutDurations(Tree.of(evaluation, configuration).render(Space.of(WIDTH)).toString())
         );
     }
 
@@ -578,7 +584,7 @@ class TreeTest {
                         "    [F] x  <-- Root cause\n" +
                         "    [-] B (skipped)\n" +
                         "            (+2 more: 2 skipped)",
-                withoutDurations(Tree.of(evaluation, configuration).render(WIDTH).toString())
+                withoutDurations(Tree.of(evaluation, configuration).render(Space.of(WIDTH)).toString())
         );
     }
 

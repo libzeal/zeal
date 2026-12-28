@@ -17,7 +17,7 @@ import static java.util.Objects.requireNonNull;
  *     <li>{@link Changes}: summarizes the changes</li>
  * </ul>
  * A diff is made of one or more parts, in the order in which they are
- * displayed. For example, the {@link GitBracketDiffFormatter} returns an
+ * displayed. For example, the {@link SplitDiffFormatter} returns an
  * {@code Expected}, an {@code Actual}, and a {@code Changes} part:
  * <pre>
  * Expected:  "Not all those who w[-a-]nder are lost."
@@ -142,7 +142,7 @@ public sealed interface DiffPart {
     /**
      * A part that summarizes the changes between the strings, such as the
      * number of changed characters. For example, the
-     * {@link GitBracketDiffFormatter} counts the changed, added, and removed
+     * {@link SplitDiffFormatter} counts the changed, added, and removed
      * characters:
      * <pre>{@code
      * ~4, +1

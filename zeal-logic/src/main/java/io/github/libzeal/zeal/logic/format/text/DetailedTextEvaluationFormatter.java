@@ -1,7 +1,9 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
+import io.github.libzeal.zeal.logic.format.text.layout.Block;
 import io.github.libzeal.zeal.logic.format.text.layout.Blocks;
 import io.github.libzeal.zeal.logic.format.text.layout.Section;
 
@@ -41,15 +43,16 @@ public record DetailedTextEvaluationFormatter(
     }
 
     @Override
-    public String format(final Evaluation evaluation) {
+    public String format(final Evaluation evaluation, final OutputConfiguration output) {
 
         requireNonNull(evaluation);
+        requireNonNull(output);
 
-        return Blocks.stacked()
+        final Block report = Blocks.stacked()
                 .add(Summary.of(evaluation))
                 .addIf(!evaluation.isTrue(), () -> RootCauses.of(evaluation, configuration.rootCauses()))
-                .add(Section.of(Tree.of(evaluation, configuration.tree())).heading("Evaluation:").spaceAbove(1))
-                .render(configuration.maximumLineWidth())
-                .toString();
+                .add(Section.of(Tree.of(evaluation, configuration.tree())).heading("Evaluation").spaceAbove(1));
+
+        return configuration.theme().display(report, configuration.maximumLineWidth(), output);
     }
 }

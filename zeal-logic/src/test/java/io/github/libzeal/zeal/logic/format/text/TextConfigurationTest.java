@@ -1,9 +1,16 @@
 package io.github.libzeal.zeal.logic.format.text;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
+import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.logic.format.text.TextConfiguration.TreeConfiguration;
+import io.github.libzeal.zeal.logic.format.text.layout.Colors;
+import io.github.libzeal.zeal.logic.format.text.layout.Role;
+import io.github.libzeal.zeal.logic.format.text.layout.Symbols;
 import org.junit.jupiter.api.Test;
 
+import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TextConfigurationTest {
@@ -22,12 +29,13 @@ class TextConfigurationTest {
         assertEquals(5, rootCauses.maximumValueLines());
         assertEquals(10, rootCauses.maximumTraceNames());
         assertEquals(2, rootCauses.traceNamesPerEnd());
-        assertInstanceOf(GitBracketDiffFormatter.class, rootCauses.diffFormatter());
+        assertInstanceOf(SplitDiffFormatter.class, rootCauses.diffFormatter());
         assertEquals(10, tree.maximumChildren());
         assertEquals(200, tree.maximumLines());
         assertEquals(50, tree.maximumDepth());
         assertEquals(10, tree.maximumExpandedDepth());
         assertInstanceOf(DefaultTreeStyle.class, tree.style());
+        assertSame(Theme.defaults(), DEFAULTS.theme());
     }
 
     @Test
@@ -42,22 +50,99 @@ class TextConfigurationTest {
     }
 
     @Test
+    void givenTheme_whenOtherSettingsChanged_thenThemeKept() {
+
+        final Theme theme = new HeadingTheme();
+        final TextConfiguration configuration = DEFAULTS
+                .withTheme(theme)
+                .withMaximumLineWidth(80)
+                .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
+                .withTree(tree -> tree.withMaximumChildren(4));
+
+        assertSame(theme, configuration.theme());
+        assertEquals(80, configuration.maximumLineWidth());
+        assertEquals(3, configuration.rootCauses().maximumListed());
+        assertEquals(4, configuration.tree().maximumChildren());
+    }
+
+    private static String formatted(final Theme theme, final OutputConfiguration output) {
+
+        final Evaluation evaluation = t("t").evaluate(ZealConfiguration.defaults());
+
+        return new DetailedTextEvaluationFormatter(DEFAULTS.withTheme(theme)).format(evaluation, output);
+    }
+
+    @Test
+    void givenTheme_whenFormat_thenColorSettingDecidesWhichPartsAreUsed() {
+
+        final Theme theme = new HeadingTheme();
+        final OutputConfiguration output = OutputConfiguration.defaults();
+
+        assertTrue(formatted(theme, output).contains("\n* Evaluation\n"));
+        assertTrue(formatted(theme, output.withColorOn()).contains("\n<> ><Evaluation>\n"));
+    }
+
+    @Test
+    void givenThemeWithoutOverrides_whenFormat_thenSameAsDefault() {
+
+        final Theme theme = new Theme() {};
+        final OutputConfiguration plain = OutputConfiguration.defaults();
+        final OutputConfiguration color = plain.withColorOn();
+
+        assertEquals(formatted(Theme.defaults(), plain), formatted(theme, plain));
+        assertEquals(formatted(Theme.defaults(), color), formatted(theme, color));
+    }
+
+    @Test
+    void givenThemeWithOnlyColors_whenColorOff_thenDefaultSymbolsWithoutColors() {
+
+        final Theme theme = new Theme() {
+
+            @Override
+            public Colors colors() {
+                return (roles, text) -> "<" + text + ">";
+            }
+        };
+        final OutputConfiguration output = OutputConfiguration.defaults();
+
+        assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
+    }
+
+    private static final class HeadingTheme implements Theme {
+
+        @Override
+        public Symbols plainSymbols() {
+            return role -> role == Role.HEADING ? new Symbols.Pair("* ", "") : Symbols.Pair.NONE;
+        }
+
+        @Override
+        public Symbols colorSymbols() {
+            return role -> role == Role.HEADING ? new Symbols.Pair("> ", "") : Symbols.Pair.NONE;
+        }
+
+        @Override
+        public Colors colors() {
+            return (roles, text) -> roles.contains(Role.HEADING) ? "<" + text + ">" : text;
+        }
+    }
+
+    @Test
     void givenRootCausesWithers_whenAccessed_thenOnlyThoseSettingsChanged() {
 
-        final DiffFormatter brackets = new GitBracketDiffFormatter(5);
+        final DiffFormatter diffFormatter = new SplitDiffFormatter(5);
         final RootCausesConfiguration configuration = DEFAULTS.rootCauses()
                 .withMaximumListed(3)
                 .withMaximumValueWidth(40)
                 .withMaximumValueLines(2)
                 .withTraceNames(4, 1)
-                .withDiffFormatter(brackets);
+                .withDiffFormatter(diffFormatter);
 
         assertEquals(3, configuration.maximumListed());
         assertEquals(40, configuration.maximumValueWidth());
         assertEquals(2, configuration.maximumValueLines());
         assertEquals(4, configuration.maximumTraceNames());
         assertEquals(1, configuration.traceNamesPerEnd());
-        assertSame(brackets, configuration.diffFormatter());
+        assertSame(diffFormatter, configuration.diffFormatter());
         assertEquals(9, DEFAULTS.rootCauses().maximumListed());
     }
 

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
@@ -16,7 +17,7 @@ class BlocksTest {
     @Test
     void givenBlocks_whenRender_thenStackedInOrderWithFullWidth() {
 
-        final Block width = available -> Lines.of(String.valueOf(available));
+        final Block width = space -> Lines.of(String.valueOf(space.width()));
 
         assertEquals(
                 Lines.of("a", "40", "b", "c"),
@@ -24,7 +25,7 @@ class BlocksTest {
                         .add(Line.of("a"))
                         .add(width)
                         .addAll(List.of(Line.of("b"), Line.of("c")))
-                        .render(40)
+                        .render(Space.of(40))
         );
     }
 
@@ -35,13 +36,13 @@ class BlocksTest {
                 Blocks.stacked()
                         .addIf(true, () -> Line.of("a"))
                         .addIf(false, () -> fail("The block should not be created"))
-                        .render(40)
+                        .render(Space.of(40))
         );
     }
 
     @Test
     void givenNoBlocks_whenRender_thenEmpty() {
-        assertEquals(Lines.empty(), Blocks.stacked().render(40));
+        assertEquals(Lines.empty(), Blocks.stacked().render(Space.of(40)));
     }
 
     @Test
@@ -49,7 +50,7 @@ class BlocksTest {
 
         final Evaluation evaluation = and("AND", t("first"), f("second")).evaluate(defaults());
         final Cause.Trace trace = evaluation.cause().traces().getFirst();
-        final String detailed = new DetailedTextEvaluationFormatter().format(evaluation);
+        final String detailed = new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults());
 
         final Table rootCause = Table.dividedBy(Divider.onlyFirstLine(" : "))
                 .row("Expression", Paragraph.of(trace.rootCause().name().text()))
@@ -58,11 +59,11 @@ class BlocksTest {
                 .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow().text())))
                 .row("Cause trace", Paragraph.of(trace.toString()));
 
-        final String rebuilt = Section.of(width -> rootCause.render(width - 2).indent(2))
+        final String rebuilt = Section.of(Blocks.indented(2, rootCause))
                 .heading("Root Cause:")
                 .spaceAbove(1)
                 .spaceBelow(1)
-                .render(120)
+                .render(Space.of(120))
                 .toString();
 
         assertTrue(detailed.contains("\n" + rebuilt + "\n"), detailed);

@@ -15,7 +15,10 @@ package io.github.libzeal.zeal.logic.config;
  *
  * @author Justin Albano
  */
-public sealed interface ConfigurationKey permits ConfigurationKeys.Evaluation, ConfigurationKeys.TextFormatter {
+public sealed interface ConfigurationKey permits
+        ConfigurationKeys.Evaluation,
+        ConfigurationKeys.Output,
+        ConfigurationKeys.TextFormatter {
 
     /**
      * Obtains the name of the JVM property.

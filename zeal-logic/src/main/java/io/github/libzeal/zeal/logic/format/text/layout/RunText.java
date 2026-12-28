@@ -1,8 +1,12 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.format.text.layout.SingleRun.FixedRun;
+import io.github.libzeal.zeal.logic.util.Escaper;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The text of the runs of a paragraph, escaped and joined, as far as a render
@@ -23,11 +27,12 @@ final class RunText {
     private static final int JOINED_AT_FIRST = 256;
 
     private final String text;
-    private final Run[] runs;
+    private final SingleRun[] runs;
     private final int[] starts;
     private final int count;
     private final long hiddenAfter;
     private final boolean isComplete;
+    private final boolean hasRoles;
 
     private RunText(final Builder builder) {
         this.text = builder.joined != null ? builder.joined.toString() : builder.text;
@@ -36,6 +41,7 @@ final class RunText {
         this.count = builder.count;
         this.hiddenAfter = builder.hiddenAfter;
         this.isComplete = builder.isComplete;
+        this.hasRoles = builder.hasRoles;
     }
 
     /**
@@ -74,7 +80,7 @@ final class RunText {
         return count;
     }
 
-    Run run(final int run) {
+    SingleRun run(final int run) {
         return runs[run];
     }
 
@@ -130,7 +136,7 @@ final class RunText {
 
         for (int run = 0; run < count; run++) {
 
-            final Run current = runs[run];
+            final SingleRun current = runs[run];
 
             if (end(run) <= position) {
                 if (current instanceof final FixedRun fixed && fixed.isAlwaysCounted()) {
@@ -151,6 +157,37 @@ final class RunText {
     }
 
     /**
+     * Obtains which parts of a line have roles.
+     *
+     * @param lineStart
+     *         Where the line starts in this text.
+     * @param lineEnd
+     *         Where the line ends in this text (exclusive).
+     *
+     * @return The parts that have roles, relative to the start of the line.
+     */
+    List<Span> spans(final int lineStart, final int lineEnd) {
+
+        if (!hasRoles || lineStart >= lineEnd) {
+            return List.of();
+        }
+
+        final List<Span> spans = new ArrayList<>();
+
+        for (int run = runAt(lineStart); run < count && starts[run] < lineEnd; run++) {
+
+            final int start = Math.max(starts[run], lineStart);
+            final int end = Math.min(end(run), lineEnd);
+
+            if (start < end && !runs[run].roles().isEmpty()) {
+                spans.add(new Span(start - lineStart, end - lineStart, runs[run].roles()));
+            }
+        }
+
+        return spans;
+    }
+
+    /**
      * A builder of the text of runs, which escapes each run as it is added,
      * until the text reaches past the position that a render can reach.
      */
@@ -159,15 +196,16 @@ final class RunText {
         private final long reach;
         private String text = "";
         private @Nullable StringBuilder joined = null;
-        private Run[] runs;
+        private SingleRun[] runs;
         private int[] starts;
         private int count = 0;
         private long hiddenAfter = 0;
         private boolean isComplete = true;
+        private boolean hasRoles = false;
 
         private Builder(final long reach, final int capacity) {
             this.reach = Math.min(MOST_ESCAPED, reach);
-            this.runs = new Run[Math.max(1, capacity)];
+            this.runs = new SingleRun[Math.max(1, capacity)];
             this.starts = new int[Math.max(1, capacity)];
         }
 
@@ -189,7 +227,7 @@ final class RunText {
          * @param run
          *         The run.
          */
-        void add(final Run run) {
+        void add(final SingleRun run) {
 
             if (count == runs.length) {
                 runs = Arrays.copyOf(runs, 2 * count);
@@ -201,6 +239,7 @@ final class RunText {
             runs[count] = run;
             starts[count] = start;
             count++;
+            hasRoles |= !run.roles().isEmpty();
 
             if (run instanceof final FixedRun fixed) {
                 append(fixed.text());

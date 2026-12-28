@@ -17,7 +17,7 @@ import static java.util.Objects.requireNonNull;
  *         .add(Line.of("Meals:"))
  *         .add(Line.of("- Breakfast"))
  *         .addIf(isHobbit, () -> Line.of("- Second breakfast"))
- *         .render(120)
+ *         .render(Space.of(120))
  *         .toString();
  * }</pre>
  * This creates:
@@ -42,6 +42,99 @@ public final class Blocks {
      */
     public static Stacked stacked() {
         return new Stacked();
+    }
+
+    /**
+     * Creates a block that always shows the supplied lines, regardless of its
+     * width.
+     *
+     * @param lines
+     *         The lines.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied lines are {@code null}.
+     */
+    public static Block fixed(final Lines lines) {
+
+        requireNonNull(lines);
+
+        return space -> lines;
+    }
+
+    /**
+     * Creates a block that shows other content after an indentation, which is
+     * taken from the width available to the content.
+     *
+     * @param spaces
+     *         The number of spaces before each line.
+     * @param content
+     *         The content.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied content is {@code null}.
+     */
+    public static Block indented(final int spaces, final Block content) {
+
+        requireNonNull(content);
+
+        return space -> content.render(space.narrowedBy(spaces)).indent(spaces);
+    }
+
+    /**
+     * Creates a block that shows other content to the right of fixed lines,
+     * which are taken from the width available to the content.
+     *
+     * @param left
+     *         The lines on the left.
+     * @param content
+     *         The content on the right.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         Either of the supplied arguments is {@code null}.
+     */
+    public static Block beside(final Lines left, final Block content) {
+
+        requireNonNull(left);
+        requireNonNull(content);
+
+        return space -> left.beside(content.render(space.narrowedBy(left.width())));
+    }
+
+    /**
+     * Creates a block that keeps the width available to other content between
+     * the supplied widths.
+     *
+     * @param minimumWidth
+     *         The minimum width. The content uses at least this width, even if
+     *         less is available.
+     * @param maximumWidth
+     *         The maximum width.
+     * @param content
+     *         The content.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied content is {@code null}.
+     * @throws IllegalArgumentException
+     *         The minimum width is greater than the maximum width.
+     */
+    public static Block bounded(final int minimumWidth, final int maximumWidth, final Block content) {
+
+        requireNonNull(content);
+
+        if (minimumWidth > maximumWidth) {
+            throw new IllegalArgumentException("The minimum width must not be greater than the maximum width ("
+                    + maximumWidth + "), but was " + minimumWidth);
+        }
+
+        return space -> content.render(space.withWidth(Math.clamp(space.width(), minimumWidth, maximumWidth)));
     }
 
     /**
@@ -113,11 +206,12 @@ public final class Blocks {
         }
 
         @Override
-        public Lines render(final int width) {
+        public Lines render(final Space space) {
+
             final List<Lines> rendered = new ArrayList<>(blocks.size());
 
             for (final Block block : blocks) {
-                rendered.add(block.render(width));
+                rendered.add(block.render(space));
             }
 
             return Lines.stack(rendered);

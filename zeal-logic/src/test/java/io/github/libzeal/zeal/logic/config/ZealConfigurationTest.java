@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ZealConfigurationTest {
 
-    private static final EvaluationFormatter FORMATTER = evaluation -> "Mellon";
+    private static final EvaluationFormatter FORMATTER = (evaluation, output) -> "Mellon";
 
     @AfterEach
     void tearDown() {
@@ -62,6 +63,35 @@ class ZealConfigurationTest {
         assertTrue(changed.evaluation().isTimingOn());
         assertSame(defaults.evaluationFormatter(), changed.evaluationFormatter());
         assertFalse(defaults.evaluation().isTimingOn());
+    }
+
+    @Test
+    void givenChange_whenWithOutput_thenOnlyOutputIsChanged() {
+
+        final ZealConfiguration defaults = ZealConfiguration.defaults().withEvaluationFormatter(FORMATTER);
+        final ZealConfiguration changed = defaults.withOutput(output -> output.withColorOn());
+
+        assertTrue(changed.output().isColorOn());
+        assertSame(FORMATTER, changed.evaluationFormatter());
+        assertEquals(defaults.evaluation(), changed.evaluation());
+        assertFalse(defaults.output().isColorOn());
+    }
+
+    @Test
+    void givenOutput_whenOtherSettingsChanged_thenOutputKept() {
+
+        final ZealConfiguration colored = ZealConfiguration.defaults().withOutput(output -> output.withColorOn());
+
+        assertTrue(colored.withEvaluation(evaluation -> evaluation.withTimingOn()).output().isColorOn());
+        assertTrue(colored.withEvaluationFormatter(FORMATTER).output().isColorOn());
+    }
+
+    @Test
+    void givenChangeThatReturnsNull_whenWithOutput_thenExceptionThrown() {
+
+        final ZealConfiguration defaults = ZealConfiguration.defaults();
+
+        assertThrows(NullPointerException.class, () -> defaults.withOutput(output -> null));
     }
 
     @Test

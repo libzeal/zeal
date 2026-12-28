@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.format.text.layout;
 
+import io.github.libzeal.zeal.logic.util.Escaper;
+import io.github.libzeal.zeal.logic.util.TextBreaks;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
@@ -11,7 +13,7 @@ import static java.util.Objects.requireNonNull;
  * Heading.of("The Red Book of Westmarch")
  *         .ruleAbove(Rule.full("="))
  *         .ruleBelow(Rule.matching("-"))
- *         .render(30);
+ *         .render(Space.of(30));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -36,8 +38,8 @@ public final class Heading implements Block {
      * Creates a heading with the supplied title, without any rules.
      *
      * @param title
-     *         The title, including any punctuation (e.g., "Evaluation:"). The
-     *         title is shortened if it is too wide.
+     *         The title (e.g., "Evaluation"), which has the role
+     *         {@link Role#HEADING}. The title is shortened if it is too wide.
      *
      * @return The heading.
      *
@@ -45,7 +47,7 @@ public final class Heading implements Block {
      *         The supplied title is {@code null}.
      */
     public static Heading of(final String title) {
-        return new Heading(Line.of(title));
+        return new Heading(Line.of(Run.text(title).as(Role.HEADING)));
     }
 
     /**
@@ -85,9 +87,10 @@ public final class Heading implements Block {
     }
 
     @Override
-    public Lines render(final int width) {
+    public Lines render(final Space space) {
 
-        final Lines rendered = title.render(width);
+        final int width = space.width();
+        final Lines rendered = title.render(space);
 
         return render(ruleAbove, rendered.width(), width)
                 .above(rendered)
@@ -111,6 +114,6 @@ public final class Heading implements Block {
         // rule may be just as wide
         final int maximum = Math.max(titleWidth, available);
 
-        return Lines.of(Escaped.trusted(text.length() <= maximum ? text : TextBreaks.cut(text, maximum)));
+        return Lines.of(new ArrangedLine(text.length() <= maximum ? text : TextBreaks.cut(text, maximum)));
     }
 }
