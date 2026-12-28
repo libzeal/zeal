@@ -79,27 +79,11 @@ public interface Theme {
         return DefaultTheme.INSTANCE;
     }
 
-    /**
-     * Displays a report using this theme. The report is fitted to the maximum
-     * line width, including the symbols of its text, and the result is colored
-     * if color is on. Color codes do not count toward the width.
-     *
-     * @param report
-     *         The report.
-     * @param configuration
-     *         The settings for text reports, which decide the maximum line
-     *         width and if color is on.
-     *
-     * @return The text of the report.
-     */
-    default String display(final Block report, final TextReportConfiguration configuration) {
+    default Symbols symbolsFor(final TextReportConfiguration configuration) {
+        return configuration.isColorOn() ? colorSymbols() : plainSymbols();
+    }
 
-        final boolean isColorOn = configuration.isColorOn();
-        final Symbols symbols = isColorOn ? colorSymbols() : plainSymbols();
-        final Colors colors = isColorOn ? colors() : Colors.none();
-
-        return report
-                .render(new Space(configuration.maximumLineWidth(), symbols))
-                .toText(colors);
+    default Colors colorsFor(final TextReportConfiguration configuration) {
+        return configuration.isColorOn() ? colors() : Colors.none();
     }
 }

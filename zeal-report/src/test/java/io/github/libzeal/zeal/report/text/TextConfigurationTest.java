@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.report.text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.report.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.report.text.block.Colors;
@@ -92,6 +93,19 @@ class TextConfigurationTest {
         final ReportConfiguration output = ReportConfiguration.defaults();
 
         assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
+    }
+
+    @Test
+    void givenColorSetting_whenSymbolsForAndColorsFor_thenMatchingPartsOfTheme() {
+
+        final Theme theme = Theme.defaults();
+        final TextReportConfiguration plain = TextReportConfiguration.defaults();
+        final TextReportConfiguration color = plain.withColorOn();
+
+        assertEquals("[-", theme.symbolsFor(plain).around(Role.REMOVED).opening());
+        assertSame(Colors.none(), theme.colorsFor(plain));
+        assertSame(theme.colorSymbols(), theme.symbolsFor(color));
+        assertSame(theme.colors(), theme.colorsFor(color));
     }
 
     private static final class HeadingTheme implements Theme {

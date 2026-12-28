@@ -21,6 +21,7 @@ import static io.github.libzeal.zeal.report.test.NamedExpressions.and;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.f;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.or;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.t;
+import static io.github.libzeal.zeal.report.text.FormatFixtures.displayed;
 import static io.github.libzeal.zeal.report.text.FormatFixtures.failingParentWithRootCauses;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -167,7 +168,7 @@ class ColorTest {
     // ------------------------------------------------------------------------
 
     private static String colored(final Role... roles) {
-        return tagged(Theme.defaults().display(Line.of(Run.text("Frodo").as(roles)), TextReportConfiguration.defaults().withColorOn()));
+        return tagged(displayed(Line.of(Run.text("Frodo").as(roles)), TextReportConfiguration.defaults().withColorOn()));
     }
 
     @Test
@@ -197,6 +198,6 @@ class ColorTest {
                 Run.group(List.of(Run.text("Sam")), Role.ADDED)
         );
 
-        assertEquals("[-Frodo-]{+Sam+}", Theme.defaults().display(line, TextReportConfiguration.defaults()));
+        assertEquals("[-Frodo-]{+Sam+}", displayed(line, TextReportConfiguration.defaults()));
     }
 }

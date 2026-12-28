@@ -3,9 +3,12 @@ package io.github.libzeal.zeal.report.text;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.EvaluationFormatter;
 import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
+import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Section;
+import io.github.libzeal.zeal.report.text.block.Space;
 
 import static java.util.Objects.requireNonNull;
 
@@ -48,11 +51,22 @@ public record DetailedTextEvaluationFormatter(
         requireNonNull(evaluation);
         requireNonNull(configuration);
 
-        final Block report = Blocks.stacked()
+        return display(arrange(evaluation), configuration.text());
+    }
+
+    private Block arrange(final Evaluation evaluation) {
+        return Blocks.stacked()
                 .add(Summary.of(evaluation))
                 .addIf(!evaluation.isTrue(), () -> RootCauses.of(evaluation, text.rootCauses()))
                 .add(Section.of(Tree.of(evaluation, text.tree())).heading("Evaluation").spaceAbove(1));
+    }
 
-        return text.theme().display(report, configuration.text());
+    private String display(final Block report, final TextReportConfiguration configuration) {
+
+        final Theme theme = text.theme();
+        final Space space = new Space(configuration.maximumLineWidth(), theme.symbolsFor(configuration));
+        final Lines lines = report.render(space);
+
+        return lines.toText(theme.colorsFor(configuration));
     }
 }

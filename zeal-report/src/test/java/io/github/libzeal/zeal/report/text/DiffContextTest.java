@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.github.libzeal.zeal.report.text.FormatFixtures.displayed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DiffContextTest {
@@ -241,6 +242,6 @@ class DiffContextTest {
     }
 
     private static String textOf(final List<Run> runs) {
-        return Theme.defaults().display(Paragraph.of(runs), TextReportConfiguration.defaults().withMaximumLineWidth(5_000));
+        return displayed(Paragraph.of(runs), TextReportConfiguration.defaults().withMaximumLineWidth(5_000));
     }
 }
