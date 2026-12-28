@@ -1,17 +1,13 @@
 package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.OutputConfiguration;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
-import io.github.libzeal.zeal.report.text.TextConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static io.github.libzeal.zeal.config.ConfigurationKeys.Output.COLOR;
-import static io.github.libzeal.zeal.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_MAXIMUM_TRACE_NAMES;
-import static io.github.libzeal.zeal.config.ConfigurationKeys.TextFormatter.ROOT_CAUSES_TRACE_NAMES_PER_END;
+import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.COLOR;
 
 /**
  * The settings that are made outside the code, using JVM properties and
@@ -30,21 +26,12 @@ import static io.github.libzeal.zeal.config.ConfigurationKeys.TextFormatter.ROOT
  * gives them priority over the code. Settings that were not found are left as
  * they are. For example:
  * <pre>{@code
- *                        Line width   Children   Timing
- * Code                   100          20         off
- * Environment variable   90                      on
+ *                        Line width   Color   Timing
+ * Code                   100          on      off
+ * Environment variable   90                   on
  * JVM property           80
- * Result                 80           20         on
+ * Result                 80           on      on
  * }</pre>
- * <p>
- * Text formatter settings only apply to a
- * {@link DetailedTextEvaluationFormatter}, since the settings of other
- * formatters are not known.
- * <p>
- * The number of trace names and the number of trace names per end must fit each
- * other, and one of them may be set by code. They are therefore checked
- * together each time the settings are applied. If they do not fit, neither is
- * applied and a warning is logged.
  *
  * @author Justin Albano
  */
@@ -69,8 +56,7 @@ final class ExternalZealConfiguration {
         this.environment = environment;
 
         readAll(ConfigurationKeys.Evaluation.values());
-        readAll(ConfigurationKeys.Output.values());
-        readAll(ConfigurationKeys.TextFormatter.values());
+        readAll(ConfigurationKeys.TextReport.values());
         readNoColor();
     }
 
@@ -138,48 +124,10 @@ final class ExternalZealConfiguration {
         ZealConfiguration configuration = code;
 
         for (final Map.Entry<ConfigurationKey, String> entry : values.entrySet()) {
-            if (!isTraceNames(entry.getKey())) {
-                configuration = apply(configuration, entry.getKey(), entry.getValue());
-            }
+            configuration = apply(configuration, entry.getKey(), entry.getValue());
         }
 
-        return applyTraceNames(configuration);
-    }
-
-    private static boolean isTraceNames(final ConfigurationKey key) {
-        return key == ROOT_CAUSES_MAXIMUM_TRACE_NAMES || key == ROOT_CAUSES_TRACE_NAMES_PER_END;
-    }
-
-    private ZealConfiguration applyTraceNames(final ZealConfiguration configuration) {
-
-        final String maximum = values.get(ROOT_CAUSES_MAXIMUM_TRACE_NAMES);
-        final String perEnd = values.get(ROOT_CAUSES_TRACE_NAMES_PER_END);
-
-        if ((maximum == null && perEnd == null)
-                || !(configuration.evaluationFormatter() instanceof final DetailedTextEvaluationFormatter formatter)) {
-            return configuration;
-        }
-
-        try {
-            // Each number must fit the other, which the code may have set
-            final TextConfiguration text = formatter.configuration().withRootCauses(causes -> causes.withTraceNames(
-                    maximum == null ? causes.maximumTraceNames() : parseNumber(maximum),
-                    perEnd == null ? causes.traceNamesPerEnd() : parseNumber(perEnd)
-            ));
-
-            return withText(configuration, text);
-        }
-        catch (final IllegalArgumentException e) {
-
-            environment.warn("Ignoring " + describe(ROOT_CAUSES_MAXIMUM_TRACE_NAMES) + " and "
-                    + describe(ROOT_CAUSES_TRACE_NAMES_PER_END) + ": " + e.getMessage());
-
-            return configuration;
-        }
-    }
-
-    private static String describe(final ConfigurationKey key) {
-        return key.property() + " (" + key.variable() + ")";
+        return configuration;
     }
 
     private static ZealConfiguration apply(
@@ -190,17 +138,9 @@ final class ExternalZealConfiguration {
         return switch (key) {
             case final ConfigurationKeys.Evaluation evaluation ->
                     configuration.withEvaluation(settings -> apply(settings, evaluation, value));
-            case final ConfigurationKeys.Output output ->
-                    configuration.withOutput(settings -> apply(settings, output, value));
-            case final ConfigurationKeys.TextFormatter textFormatter ->
-                    configuration.evaluationFormatter() instanceof final DetailedTextEvaluationFormatter formatter
-                            ? withText(configuration, apply(formatter.configuration(), textFormatter, value))
-                            : configuration;
+            case final ConfigurationKeys.TextReport text ->
+                    configuration.withReport(report -> report.withText(settings -> apply(settings, text, value)));
         };
-    }
-
-    private static ZealConfiguration withText(final ZealConfiguration configuration, final TextConfiguration text) {
-        return configuration.withEvaluationFormatter(new DetailedTextEvaluationFormatter(text));
     }
 
     private static EvaluationConfiguration apply(
@@ -214,44 +154,16 @@ final class ExternalZealConfiguration {
         };
     }
 
-    private static OutputConfiguration apply(
-            final OutputConfiguration output,
-            final ConfigurationKeys.Output key,
+    private static TextReportConfiguration apply(
+            final TextReportConfiguration text,
+            final ConfigurationKeys.TextReport key,
             final String value
     ) {
         return switch (key) {
             case COLOR ->
-                    parseBoolean(value) ? output.withColorOn() : output.withColorOff();
-        };
-    }
-
-    private static TextConfiguration apply(
-            final TextConfiguration text,
-            final ConfigurationKeys.TextFormatter key,
-            final String value
-    ) {
-        return switch (key) {
+                    parseBoolean(value) ? text.withColorOn() : text.withColorOff();
             case MAXIMUM_LINE_WIDTH ->
                     text.withMaximumLineWidth(parseNumber(value));
-            case ROOT_CAUSES_MAXIMUM_LISTED ->
-                    text.withRootCauses(causes -> causes.withMaximumListed(parseNumber(value)));
-            case ROOT_CAUSES_MAXIMUM_VALUE_WIDTH ->
-                    text.withRootCauses(causes -> causes.withMaximumValueWidth(parseNumber(value)));
-            case ROOT_CAUSES_MAXIMUM_VALUE_LINES ->
-                    text.withRootCauses(causes -> causes.withMaximumValueLines(parseNumber(value)));
-            // The other trace name number is replaced by one that always fits
-            case ROOT_CAUSES_MAXIMUM_TRACE_NAMES ->
-                    text.withRootCauses(causes -> causes.withTraceNames(parseNumber(value), 1));
-            case ROOT_CAUSES_TRACE_NAMES_PER_END ->
-                    text.withRootCauses(causes -> causes.withTraceNames(Integer.MAX_VALUE, parseNumber(value)));
-            case TREE_MAXIMUM_CHILDREN ->
-                    text.withTree(tree -> tree.withMaximumChildren(parseNumber(value)));
-            case TREE_MAXIMUM_LINES ->
-                    text.withTree(tree -> tree.withMaximumLines(parseNumber(value)));
-            case TREE_MAXIMUM_DEPTH ->
-                    text.withTree(tree -> tree.withMaximumDepth(parseNumber(value)));
-            case TREE_MAXIMUM_EXPANDED_DEPTH ->
-                    text.withTree(tree -> tree.withMaximumExpandedDepth(parseNumber(value)));
         };
     }
 

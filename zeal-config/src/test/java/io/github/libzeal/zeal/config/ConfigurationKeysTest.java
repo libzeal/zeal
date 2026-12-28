@@ -14,16 +14,14 @@ class ConfigurationKeysTest {
     static Stream<ConfigurationKey> keys() {
         return Stream.<ConfigurationKey[]>of(
                 ConfigurationKeys.Evaluation.values(),
-                ConfigurationKeys.Output.values(),
-                ConfigurationKeys.TextFormatter.values()
+                ConfigurationKeys.TextReport.values()
         ).flatMap(Stream::of);
     }
 
     private static String nameOf(final ConfigurationKey key) {
         return switch (key) {
             case final ConfigurationKeys.Evaluation evaluation -> "EVALUATION_" + evaluation.name();
-            case final ConfigurationKeys.Output output -> "OUTPUT_" + output.name();
-            case final ConfigurationKeys.TextFormatter textFormatter -> "TEXT_FORMATTER_" + textFormatter.name();
+            case final ConfigurationKeys.TextReport text -> "REPORT_TEXT_" + text.name();
         };
     }
 

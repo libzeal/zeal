@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.report.text;
 
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.*;
 
 /**
  * An interface responsible for how a report looks, both with and without color.
- * The output configuration decides if color is on, and the theme decides what
+ * The report configuration decides if color is on, and the theme decides what
  * the report looks like in each case:
  * <ul>
  *     <li>Without color, only the {@link #plainSymbols()} are used, so the
@@ -80,28 +80,26 @@ public interface Theme {
     }
 
     /**
-     * Displays a report using this theme. The report is fitted to the supplied
-     * width, including the symbols of its text, and the result is colored if
-     * color is on.
+     * Displays a report using this theme. The report is fitted to the maximum
+     * line width, including the symbols of its text, and the result is colored
+     * if color is on. Color codes do not count toward the width.
      *
      * @param report
      *         The report.
-     * @param width
-     *         The width available to the report. Color codes do not count
-     *         toward it.
-     * @param output
-     *         The output configuration, which decides if color is on.
+     * @param configuration
+     *         The settings for text reports, which decide the maximum line
+     *         width and if color is on.
      *
      * @return The text of the report.
      */
-    default String display(final Block report, final int width, final OutputConfiguration output) {
+    default String display(final Block report, final TextReportConfiguration configuration) {
 
-        final boolean isColorOn = output.isColorOn();
+        final boolean isColorOn = configuration.isColorOn();
         final Symbols symbols = isColorOn ? colorSymbols() : plainSymbols();
         final Colors colors = isColorOn ? colors() : Colors.none();
 
         return report
-                .render(new Space(width, symbols))
+                .render(new Space(configuration.maximumLineWidth(), symbols))
                 .toText(colors);
     }
 }

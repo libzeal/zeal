@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.config;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 
 import java.util.function.UnaryOperator;
@@ -26,9 +26,9 @@ import java.util.function.UnaryOperator;
  *     it has any value except an empty one (see
  *     <a href="https://no-color.org">no-color.org</a>)</li>
  *     <li>Environment variables, such as
- *     {@code ZEAL_TEXT_FORMATTER_MAXIMUM_LINE_WIDTH=100}</li>
+ *     {@code ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH=100}</li>
  *     <li>JVM properties, such as
- *     {@code -Dzeal.text-formatter.maximum-line-width=100}</li>
+ *     {@code -Dzeal.report.text.maximum-line-width=100}</li>
  * </ol>
  * See {@link ConfigurationKeys} for every environment variable and JVM
  * property. For example, an application can change the implicit configuration
@@ -36,9 +36,7 @@ import java.util.function.UnaryOperator;
  * <pre>{@code
  * ZealConfiguration.update(c -> c
  *         .withEvaluation(e -> e.withTimingOn())
- *         .withEvaluationFormatter(new DetailedTextEvaluationFormatter(
- *                 TextConfiguration.defaults().withMaximumLineWidth(100)
- *         )));
+ *         .withReport(r -> r.withText(t -> t.withMaximumLineWidth(100))));
  * }</pre>
  * <p>
  * <strong>An explicit configuration</strong> can be created from
@@ -114,7 +112,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *     );
      *
      *     return c.withEvaluationFormatter(
-     *             (evaluation, output) -> evaluation.name().text()
+     *             (evaluation, configuration) -> evaluation.name().text()
      *     );
      * });
      * }</pre>
@@ -123,7 +121,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * ZealConfiguration.update(c -> c
      *         .withEvaluation(e -> e.withTimingOn())
      *         .withEvaluationFormatter(
-     *                 (evaluation, output) -> evaluation.name().text()
+     *                 (evaluation, configuration) -> evaluation.name().text()
      *         )
      * );
      * }</pre>
@@ -152,12 +150,12 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
     EvaluationConfiguration evaluation();
 
     /**
-     * Obtains the settings for everything that is written, such as the report
-     * of a failed assertion.
+     * Obtains the settings for all reports, such as the report of a failed
+     * assertion.
      *
-     * @return The settings for everything that is written.
+     * @return The settings for all reports.
      */
-    OutputConfiguration output();
+    ReportConfiguration report();
 
     /**
      * Obtains the formatter that creates the report of a failed assertion.
@@ -184,10 +182,10 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
     ZealConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
 
     /**
-     * Creates a copy of this configuration with changed settings for everything
-     * that is written. For example:
+     * Creates a copy of this configuration with changed settings for all
+     * reports. For example:
      * <pre>{@code
-     * configuration.withOutput(o -> o.withColorOn());
+     * configuration.withReport(r -> r.withText(t -> t.withColorOn()));
      * }</pre>
      *
      * @param change
@@ -198,16 +196,14 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    ZealConfiguration withOutput(UnaryOperator<OutputConfiguration> change);
+    ZealConfiguration withReport(UnaryOperator<ReportConfiguration> change);
 
     /**
      * Creates a copy of this configuration with the supplied formatter.
      * <p>
-     * Environment variables and JVM properties for text settings only apply to
-     * a {@link DetailedTextEvaluationFormatter}. If the supplied formatter
-     * throws an exception or returns {@code null}, a failed assertion uses the
-     * default formatter instead and includes the exception as a suppressed
-     * exception.
+     * If the supplied formatter throws an exception or returns {@code null}, a
+     * failed assertion uses the default formatter instead and includes the
+     * exception as a suppressed exception.
      *
      * @param evaluationFormatter
      *         The formatter that creates the report of a failed assertion.

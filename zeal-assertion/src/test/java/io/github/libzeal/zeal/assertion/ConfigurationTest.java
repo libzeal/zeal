@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConfigurationTest {
 
     private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");
-    private static final ZealConfiguration CUSTOM = withFormatter((evaluation, output) -> "Mellon");
+    private static final ZealConfiguration CUSTOM = withFormatter((evaluation, configuration) -> "Mellon");
 
     private static ZealConfiguration withFormatter(final EvaluationFormatter formatter) {
         return ZealConfiguration.defaults().withEvaluationFormatter(formatter);
@@ -81,7 +81,7 @@ class ConfigurationTest {
 
         final ConfiguredAssertions assertions = using(CUSTOM);
 
-        ZealConfiguration.update(configuration -> withFormatter((evaluation, output) -> "Balrog"));
+        ZealConfiguration.update(current -> withFormatter((evaluation, configuration) -> "Balrog"));
 
         final Throwable thrown = assertThrows(Throwable.class, () -> configured.accept(assertions, FAILING));
 
@@ -126,7 +126,7 @@ class ConfigurationTest {
     void givenFormatterThatThrows_whenRequire_thenDefaultReportWithFailureAttached() {
 
         final IllegalStateException failure = new IllegalStateException("The quill broke");
-        final ConfiguredAssertions assertions = using(withFormatter((evaluation, output) -> {
+        final ConfiguredAssertions assertions = using(withFormatter((evaluation, configuration) -> {
             throw failure;
         }));
 
@@ -140,7 +140,7 @@ class ConfigurationTest {
     @Test
     void givenFormatterThatReturnsNull_whenRequireNullSubject_thenDefaultReportWithFailureAttached() {
 
-        final ConfiguredAssertions assertions = using(withFormatter((evaluation, output) -> null));
+        final ConfiguredAssertions assertions = using(withFormatter((evaluation, configuration) -> null));
         final UnaryExpression<Object> expression = expression(false, null);
 
         final Throwable thrown = assertThrows(NullPointerException.class, () -> assertions.require(expression));
@@ -153,8 +153,8 @@ class ConfigurationTest {
     void givenColorOn_whenRequire_thenFormatterReceivesOutputSettings() {
 
         final ConfiguredAssertions assertions = using(
-                withFormatter((evaluation, output) -> "color: " + output.isColorOn())
-                        .withOutput(output -> output.withColorOn())
+                withFormatter((evaluation, configuration) -> "color: " + configuration.text().isColorOn())
+                        .withReport(report -> report.withText(text -> text.withColorOn()))
         );
 
         final PreconditionFailedException thrown = assertThrows(

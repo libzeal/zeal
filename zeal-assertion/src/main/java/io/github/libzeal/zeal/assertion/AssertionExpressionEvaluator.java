@@ -273,7 +273,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         ) {
             try {
                 final String formatted = configuration.evaluationFormatter()
-                        .format(evaluation, configuration.output());
+                        .format(evaluation, configuration.report());
 
                 return new Report(
                         requireNonNull(formatted, Messages.NULL_REPORT),
@@ -285,7 +285,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
                 final EvaluationFormatter defaultFormatter = ZealConfiguration.defaults()
                         .evaluationFormatter();
 
-                return new Report(defaultFormatter.format(evaluation, configuration.output()), e);
+                return new Report(defaultFormatter.format(evaluation, configuration.report()), e);
             }
         }
 

@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
 import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -241,6 +241,6 @@ class DiffContextTest {
     }
 
     private static String textOf(final List<Run> runs) {
-        return Theme.defaults().display(Paragraph.of(runs), 5_000, OutputConfiguration.defaults());
+        return Theme.defaults().display(Paragraph.of(runs), TextReportConfiguration.defaults().withMaximumLineWidth(5_000));
     }
 }

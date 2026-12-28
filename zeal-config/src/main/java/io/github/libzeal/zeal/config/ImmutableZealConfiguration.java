@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import org.jspecify.annotations.Nullable;
 
@@ -15,8 +15,8 @@ import static java.util.Objects.requireNonNull;
  *
  * @param evaluation
  *         The configuration for evaluating expressions.
- * @param output
- *         The configuration for all output (such as logs and console output).
+ * @param report
+ *         The configuration for all reports.
  * @param customFormatter
  *         The formatter that creates the report of a failed assertion, or
  *         {@code null} to use the default formatter.
@@ -25,19 +25,19 @@ import static java.util.Objects.requireNonNull;
  */
 record ImmutableZealConfiguration(
         EvaluationConfiguration evaluation,
-        OutputConfiguration output,
+        ReportConfiguration report,
         @Nullable EvaluationFormatter customFormatter
 ) implements ZealConfiguration {
 
     static final ZealConfiguration DEFAULTS = new ImmutableZealConfiguration(
             EvaluationConfiguration.defaults(),
-            OutputConfiguration.defaults(),
+            ReportConfiguration.defaults(),
             null
     );
 
     ImmutableZealConfiguration {
         requireNonNull(evaluation);
-        requireNonNull(output);
+        requireNonNull(report);
     }
 
     @Override
@@ -50,20 +50,20 @@ record ImmutableZealConfiguration(
 
         final EvaluationConfiguration changed = change.apply(evaluation);
 
-        return new ImmutableZealConfiguration(changed, output, customFormatter);
+        return new ImmutableZealConfiguration(changed, report, customFormatter);
     }
 
     @Override
-    public ZealConfiguration withOutput(final UnaryOperator<OutputConfiguration> change) {
+    public ZealConfiguration withReport(final UnaryOperator<ReportConfiguration> change) {
 
-        final OutputConfiguration changed = change.apply(output);
+        final ReportConfiguration changed = change.apply(report);
 
         return new ImmutableZealConfiguration(evaluation, changed, customFormatter);
     }
 
     @Override
     public ZealConfiguration withEvaluationFormatter(final EvaluationFormatter evaluationFormatter) {
-        return new ImmutableZealConfiguration(evaluation, output, requireNonNull(evaluationFormatter));
+        return new ImmutableZealConfiguration(evaluation, report, requireNonNull(evaluationFormatter));
     }
 
     private static final class DefaultFormatter {

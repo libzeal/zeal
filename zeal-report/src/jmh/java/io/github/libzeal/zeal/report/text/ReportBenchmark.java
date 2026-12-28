@@ -6,7 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -72,41 +72,41 @@ public class ReportBenchmark {
 
     @Benchmark
     public String passing() {
-        return formatter.format(passing, OutputConfiguration.defaults());
+        return formatter.format(passing, ReportConfiguration.defaults());
     }
 
     @Benchmark
     public String failing() {
-        return formatter.format(failing, OutputConfiguration.defaults());
+        return formatter.format(failing, ReportConfiguration.defaults());
     }
 
     @Benchmark
     public String failingInColor() {
-        return formatter.format(failing, OutputConfiguration.defaults().withColorOn());
+        return formatter.format(failing, ReportConfiguration.defaults().withText(text -> text.withColorOn()));
     }
 
     @Benchmark
     public String secret() {
-        return formatter.format(secret, OutputConfiguration.defaults());
+        return formatter.format(secret, ReportConfiguration.defaults());
     }
 
     @Benchmark
     public String strings() {
-        return formatter.format(strings, OutputConfiguration.defaults());
+        return formatter.format(strings, ReportConfiguration.defaults());
     }
 
     @Benchmark
     public String longList() {
-        return formatter.format(longList, OutputConfiguration.defaults());
+        return formatter.format(longList, ReportConfiguration.defaults());
     }
 
     @Benchmark
     public String manyChildren() {
-        return formatter.format(manyChildren, OutputConfiguration.defaults());
+        return formatter.format(manyChildren, ReportConfiguration.defaults());
     }
 
     @Benchmark
     public String deepest() {
-        return formatter.format(deepest, OutputConfiguration.defaults());
+        return formatter.format(deepest, ReportConfiguration.defaults());
     }
 }

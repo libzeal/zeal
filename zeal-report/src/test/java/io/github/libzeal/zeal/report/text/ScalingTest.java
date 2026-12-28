@@ -6,7 +6,8 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -30,7 +31,7 @@ class ScalingTest {
     private static final Duration TIME_LIMIT = Duration.ofSeconds(10);
     private static final int MAXIMUM_OUTPUT_LENGTH = 100_000;
     private static final DetailedTextEvaluationFormatter FORMATTER = new DetailedTextEvaluationFormatter();
-    private static final int WIDTH = TextConfiguration.defaults().maximumLineWidth();
+    private static final int WIDTH = TextReportConfiguration.defaults().maximumLineWidth();
 
     private static Expression equal(final String actual, final String expected) {
         return StringEqualityBuilder.equalTo(expected).build().bind(actual);
@@ -47,7 +48,7 @@ class ScalingTest {
     private static String formatted(final Supplier<Evaluation> evaluation) {
         return assertTimeoutPreemptively(TIME_LIMIT, () -> {
 
-            final String text = FORMATTER.format(evaluation.get(), OutputConfiguration.defaults());
+            final String text = FORMATTER.format(evaluation.get(), ReportConfiguration.defaults());
 
             assertBounded(text);
 

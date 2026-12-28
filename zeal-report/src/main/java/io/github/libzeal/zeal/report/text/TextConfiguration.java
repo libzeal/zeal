@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.text;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.Block;
 
 import java.util.function.UnaryOperator;
@@ -19,7 +19,7 @@ import static java.util.Objects.requireNonNull;
  * defaults. For example:
  * <pre>{@code
  * final TextConfiguration configuration = TextConfiguration.defaults()
- *         .withMaximumLineWidth(80)
+ *         .withRootCauses(r -> r.withMaximumListed(5))
  *         .withTree(t -> t.withMaximumChildren(9));
  * }</pre>
  *
@@ -28,24 +28,20 @@ import static java.util.Objects.requireNonNull;
 public final class TextConfiguration {
 
     private static final TextConfiguration DEFAULTS = new TextConfiguration(
-            120,
             RootCausesConfiguration.DEFAULTS,
             TreeConfiguration.DEFAULTS,
             Theme.defaults()
     );
 
-    private final int maximumLineWidth;
     private final RootCausesConfiguration rootCauses;
     private final TreeConfiguration tree;
     private final Theme theme;
 
     private TextConfiguration(
-            final int maximumLineWidth,
             final RootCausesConfiguration rootCauses,
             final TreeConfiguration tree,
             final Theme theme
     ) {
-        this.maximumLineWidth = requireAtLeast(1, maximumLineWidth, "maximum line width");
         this.rootCauses = requireNonNull(rootCauses);
         this.tree = requireNonNull(tree);
         this.theme = requireNonNull(theme);
@@ -58,36 +54,6 @@ public final class TextConfiguration {
      */
     public static TextConfiguration defaults() {
         return DEFAULTS;
-    }
-
-    /**
-     * Obtains the maximum line width (see {@link #withMaximumLineWidth(int)}).
-     *
-     * @return The maximum line width.
-     */
-    public int maximumLineWidth() {
-        return maximumLineWidth;
-    }
-
-    /**
-     * Creates a copy of this configuration with the supplied maximum line
-     * width. Text, such as names and values, is wrapped or cut to fit within
-     * the width. The fixed parts of a line, such as labels, markers, counts,
-     * and indentation, are never cut, so a line can be wider than a width that
-     * is too narrow for them.
-     *
-     * @param maximumLineWidth
-     *         The maximum line width. A width greater than
-     *         {@link Block#MAXIMUM_WIDTH} is treated as
-     *         {@link Block#MAXIMUM_WIDTH}.
-     *
-     * @return The copy of this configuration.
-     *
-     * @throws IllegalArgumentException
-     *         The supplied width is less than 1.
-     */
-    public TextConfiguration withMaximumLineWidth(final int maximumLineWidth) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, theme);
     }
 
     /**
@@ -115,7 +81,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withRootCauses(final UnaryOperator<RootCausesConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, change.apply(rootCauses), tree, theme);
+        return new TextConfiguration(change.apply(rootCauses), tree, theme);
     }
 
     /**
@@ -143,7 +109,7 @@ public final class TextConfiguration {
      *         The supplied function or its result is {@code null}.
      */
     public TextConfiguration withTree(final UnaryOperator<TreeConfiguration> change) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, change.apply(tree), theme);
+        return new TextConfiguration(rootCauses, change.apply(tree), theme);
     }
 
     /**
@@ -159,7 +125,7 @@ public final class TextConfiguration {
     /**
      * Creates a copy of this configuration with the supplied theme. The theme
      * is used both with and without color, but it does not turn color on (use
-     * {@link OutputConfiguration#withColorOn()} to turn color on).
+     * {@link TextReportConfiguration#withColorOn()} to turn color on).
      *
      * @param theme
      *         The theme. The default is {@link Theme#defaults()}.
@@ -170,7 +136,7 @@ public final class TextConfiguration {
      *         The supplied theme is {@code null}.
      */
     public TextConfiguration withTheme(final Theme theme) {
-        return new TextConfiguration(maximumLineWidth, rootCauses, tree, theme);
+        return new TextConfiguration(rootCauses, tree, theme);
     }
 
     private static int requireAtLeast(final int minimum, final int value, final String name) {

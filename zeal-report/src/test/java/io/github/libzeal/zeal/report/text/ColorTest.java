@@ -7,7 +7,8 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Role;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -28,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ColorTest {
 
     private static final DetailedTextEvaluationFormatter FORMATTER = new DetailedTextEvaluationFormatter();
-    private static final OutputConfiguration COLOR = OutputConfiguration.defaults().withColorOn();
+    private static final ReportConfiguration COLOR = ReportConfiguration.defaults().withText(text -> text.withColorOn());
 
     // Shows color codes as readable tags, such as <red>[F]</>
     private static String tagged(final String text) {
@@ -133,7 +134,7 @@ class ColorTest {
 
         final Evaluation evaluation = and("all", t("t"), f("f")).evaluate(EvaluationConfiguration.defaults());
 
-        assertFalse(FORMATTER.format(evaluation, OutputConfiguration.defaults()).contains("\u001B"));
+        assertFalse(FORMATTER.format(evaluation, ReportConfiguration.defaults()).contains("\u001B"));
     }
 
     // ------------------------------------------------------------------------
@@ -166,7 +167,7 @@ class ColorTest {
     // ------------------------------------------------------------------------
 
     private static String colored(final Role... roles) {
-        return tagged(Theme.defaults().display(Line.of(Run.text("Frodo").as(roles)), 40, OutputConfiguration.defaults().withColorOn()));
+        return tagged(Theme.defaults().display(Line.of(Run.text("Frodo").as(roles)), TextReportConfiguration.defaults().withColorOn()));
     }
 
     @Test
@@ -196,6 +197,6 @@ class ColorTest {
                 Run.group(List.of(Run.text("Sam")), Role.ADDED)
         );
 
-        assertEquals("[-Frodo-]{+Sam+}", Theme.defaults().display(line, 40, OutputConfiguration.defaults()));
+        assertEquals("[-Frodo-]{+Sam+}", Theme.defaults().display(line, TextReportConfiguration.defaults()));
     }
 }

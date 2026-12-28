@@ -1,10 +1,6 @@
 package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.text.DefaultTreeStyle;
-import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
-import io.github.libzeal.zeal.report.text.TextConfiguration;
-import io.github.libzeal.zeal.report.text.TreeStyle;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -15,15 +11,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.config.ConfigurationKeys.Evaluation.TIMING;
-import static io.github.libzeal.zeal.config.ConfigurationKeys.Output.COLOR;
-import static io.github.libzeal.zeal.config.ConfigurationKeys.TextFormatter.*;
+import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.COLOR;
+import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.MAXIMUM_LINE_WIDTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,13 +35,12 @@ class ExternalZealConfigurationTest {
         return applyTo(ZealConfiguration.defaults());
     }
 
-    private static TextConfiguration textOf(final ZealConfiguration configuration) {
-        return assertInstanceOf(DetailedTextEvaluationFormatter.class, configuration.evaluationFormatter())
-                .configuration();
+    private static ZealConfiguration withLineWidth(final int width) {
+        return ZealConfiguration.defaults().withReport(report -> report.withText(text -> text.withMaximumLineWidth(width)));
     }
 
-    private static ZealConfiguration withText(final TextConfiguration text) {
-        return ZealConfiguration.defaults().withEvaluationFormatter(new DetailedTextEvaluationFormatter(text));
+    private static int lineWidthOf(final ZealConfiguration configuration) {
+        return configuration.report().text().maximumLineWidth();
     }
 
     // ------------------------------------------------------------------------
@@ -57,7 +50,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenNothingSet_whenApply_thenCodeUnchanged() {
 
-        final ZealConfiguration code = withText(TextConfiguration.defaults().withMaximumLineWidth(100));
+        final ZealConfiguration code = withLineWidth(100);
 
         assertSame(code, applyTo(code));
     }
@@ -67,9 +60,9 @@ class ExternalZealConfigurationTest {
 
         variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
-        final ZealConfiguration code = withText(TextConfiguration.defaults().withMaximumLineWidth(100));
+        final ZealConfiguration code = withLineWidth(100);
 
-        assertEquals(90, textOf(applyTo(code)).maximumLineWidth());
+        assertEquals(90, lineWidthOf(applyTo(code)));
     }
 
     @Test
@@ -78,7 +71,7 @@ class ExternalZealConfigurationTest {
         properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
         variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
-        assertEquals(80, textOf(applyToDefaults()).maximumLineWidth());
+        assertEquals(80, lineWidthOf(applyToDefaults()));
     }
 
     @Test
@@ -87,9 +80,9 @@ class ExternalZealConfigurationTest {
         properties.put(MAXIMUM_LINE_WIDTH.property(), "wide");
         variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
-        assertEquals(90, textOf(applyToDefaults()).maximumLineWidth());
+        assertEquals(90, lineWidthOf(applyToDefaults()));
         assertEquals(
-                List.of("Ignoring zeal.text-formatter.maximum-line-width: Expected a whole number, but was 'wide'"),
+                List.of("Ignoring zeal.report.text.maximum-line-width: Expected a whole number, but was 'wide'"),
                 warnings
         );
     }
@@ -99,11 +92,11 @@ class ExternalZealConfigurationTest {
 
         variables.put(MAXIMUM_LINE_WIDTH.variable(), "0");
 
-        final ZealConfiguration code = withText(TextConfiguration.defaults().withMaximumLineWidth(100));
+        final ZealConfiguration code = withLineWidth(100);
 
         assertSame(code, applyTo(code));
         assertEquals(
-                List.of("Ignoring ZEAL_TEXT_FORMATTER_MAXIMUM_LINE_WIDTH: "
+                List.of("Ignoring ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH: "
                         + "The maximum line width must be at least 1, but was 0"),
                 warnings
         );
@@ -164,7 +157,7 @@ class ExternalZealConfigurationTest {
 
     static Stream<Arguments> colors() {
         return Stream.of(
-                // property, ZEAL_OUTPUT_COLOR, NO_COLOR, code, result
+                // property, ZEAL_REPORT_TEXT_COLOR, NO_COLOR, code, result
                 Arguments.of(null, null, null, false, false),
                 Arguments.of(null, null, null, true, true),
                 Arguments.of(null, null, "1", true, false),
@@ -194,9 +187,9 @@ class ExternalZealConfigurationTest {
         variables.put(ExternalZealConfiguration.NO_COLOR, noColor);
 
         final ZealConfiguration code = ZealConfiguration.defaults()
-                .withOutput(output -> isOnInCode ? output.withColorOn() : output.withColorOff());
+                .withReport(report -> report.withText(text -> isOnInCode ? text.withColorOn() : text.withColorOff()));
 
-        assertEquals(expected, applyTo(code).output().isColorOn());
+        assertEquals(expected, applyTo(code).report().text().isColorOn());
         assertEquals(List.of(), warnings);
     }
 
@@ -206,100 +199,35 @@ class ExternalZealConfigurationTest {
         variables.put(COLOR.variable(), "always");
         variables.put(ExternalZealConfiguration.NO_COLOR, "1");
 
-        final ZealConfiguration code = ZealConfiguration.defaults().withOutput(output -> output.withColorOn());
+        final ZealConfiguration code = ZealConfiguration.defaults().withReport(report -> report.withText(text -> text.withColorOn()));
 
-        assertFalse(applyTo(code).output().isColorOn());
+        assertFalse(applyTo(code).report().text().isColorOn());
         assertEquals(
-                List.of("Ignoring ZEAL_OUTPUT_COLOR: Expected true or false, but was 'always'"),
+                List.of("Ignoring ZEAL_REPORT_TEXT_COLOR: Expected true or false, but was 'always'"),
                 warnings
         );
     }
 
     // ------------------------------------------------------------------------
-    // Text
+    // Line width
     // ------------------------------------------------------------------------
 
-    static Stream<Arguments> numbers() {
-        return Stream.of(
-                number(MAXIMUM_LINE_WIDTH, TextConfiguration::maximumLineWidth),
-                number(ROOT_CAUSES_MAXIMUM_LISTED, text -> text.rootCauses().maximumListed()),
-                number(ROOT_CAUSES_MAXIMUM_VALUE_WIDTH, text -> text.rootCauses().maximumValueWidth()),
-                number(ROOT_CAUSES_MAXIMUM_VALUE_LINES, text -> text.rootCauses().maximumValueLines()),
-                number(ROOT_CAUSES_MAXIMUM_TRACE_NAMES, text -> text.rootCauses().maximumTraceNames()),
-                number(ROOT_CAUSES_TRACE_NAMES_PER_END, text -> text.rootCauses().traceNamesPerEnd()),
-                number(TREE_MAXIMUM_CHILDREN, text -> text.tree().maximumChildren()),
-                number(TREE_MAXIMUM_LINES, text -> text.tree().maximumLines()),
-                number(TREE_MAXIMUM_DEPTH, text -> text.tree().maximumDepth()),
-                number(TREE_MAXIMUM_EXPANDED_DEPTH, text -> text.tree().maximumExpandedDepth())
-        );
-    }
+    @Test
+    void givenLineWidth_whenApply_thenOtherTextSettingsKept() {
 
-    private static Arguments number(final ConfigurationKey key, final ToIntFunction<TextConfiguration> setting) {
-        return Arguments.of(key, setting);
-    }
+        properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
 
-    @ParameterizedTest
-    @MethodSource("numbers")
-    void givenNumber_whenApply_thenOnlyThatSettingChanged(
-            final ConfigurationKey key,
-            final ToIntFunction<TextConfiguration> setting
-    ) {
+        final ZealConfiguration code = ZealConfiguration.defaults()
+                .withReport(report -> report.withText(text -> text.withColorOn()));
 
-        properties.put(key.property(), "4");
-        // Both trace name settings must fit each other
-        final ZealConfiguration code = withText(
-                TextConfiguration.defaults().withRootCauses(causes -> causes.withTraceNames(12, 2))
-        );
-
-        final TextConfiguration changed = textOf(applyTo(code));
-
-        assertEquals(4, setting.applyAsInt(changed));
-
-        numbers().map(Arguments::get)
-                .filter(other -> other[0] != key)
-                .forEach(other -> assertEquals(valueOf(other[1], textOf(code)), valueOf(other[1], changed)));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static int valueOf(final Object setting, final TextConfiguration text) {
-        return ((ToIntFunction<TextConfiguration>) setting).applyAsInt(text);
-    }
-
-    @ParameterizedTest
-    @MethodSource("numbers")
-    void givenNegativeNumber_whenApply_thenIgnoredWithWarning(
-            final ConfigurationKey key,
-            final ToIntFunction<TextConfiguration> setting
-    ) {
-
-        properties.put(key.property(), "-1");
-
-        assertEquals(setting.applyAsInt(TextConfiguration.defaults()), setting.applyAsInt(textOf(applyToDefaults())));
-        assertEquals(1, warnings.size());
-        assertTrue(warnings.getFirst().startsWith("Ignoring " + key.property() + ": "));
+        assertEquals(80, lineWidthOf(applyTo(code)));
+        assertTrue(applyTo(code).report().text().isColorOn());
     }
 
     @Test
-    void whenNumbers_thenEveryTextFormatterKeyIsCovered() {
-        assertEquals(ConfigurationKeys.TextFormatter.values().length, numbers().count());
-    }
+    void givenCustomFormatter_whenApply_thenFormatterKeptAndSettingsApplied() {
 
-    @Test
-    void givenCustomTreeStyle_whenApply_thenStyleKept() {
-
-        final TreeStyle style = new DefaultTreeStyle();
-
-        properties.put(TREE_MAXIMUM_CHILDREN.property(), "4");
-
-        final ZealConfiguration code = withText(TextConfiguration.defaults().withTree(tree -> tree.withStyle(style)));
-
-        assertSame(style, textOf(applyTo(code)).tree().style());
-    }
-
-    @Test
-    void givenCustomFormatter_whenApply_thenFormatterKept() {
-
-        final EvaluationFormatter custom = (evaluation, output) -> "Mellon";
+        final EvaluationFormatter custom = (evaluation, configuration) -> "Mellon";
 
         properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(TIMING.property(), "true");
@@ -307,52 +235,7 @@ class ExternalZealConfigurationTest {
         final ZealConfiguration changed = applyTo(ZealConfiguration.defaults().withEvaluationFormatter(custom));
 
         assertSame(custom, changed.evaluationFormatter());
+        assertEquals(80, lineWidthOf(changed));
         assertTrue(changed.evaluation().isTimingOn());
-    }
-
-    // ------------------------------------------------------------------------
-    // Trace names
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenTraceNamesFromDifferentSources_whenApply_thenCombined() {
-
-        variables.put(ROOT_CAUSES_TRACE_NAMES_PER_END.variable(), "8");
-        properties.put(ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "20");
-
-        final TextConfiguration text = textOf(applyToDefaults());
-
-        assertEquals(20, text.rootCauses().maximumTraceNames());
-        assertEquals(8, text.rootCauses().traceNamesPerEnd());
-        assertEquals(List.of(), warnings);
-    }
-
-    @Test
-    void givenTraceNamesThatDoNotFit_whenApply_thenBothIgnoredWithWarning() {
-
-        properties.put(ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "5");
-        properties.put(ROOT_CAUSES_TRACE_NAMES_PER_END.property(), "3");
-
-        final TextConfiguration text = textOf(applyToDefaults());
-
-        assertEquals(10, text.rootCauses().maximumTraceNames());
-        assertEquals(2, text.rootCauses().traceNamesPerEnd());
-        assertEquals(
-                List.of("Ignoring zeal.text-formatter.root-causes.maximum-trace-names "
-                        + "(ZEAL_TEXT_FORMATTER_ROOT_CAUSES_MAXIMUM_TRACE_NAMES) and "
-                        + "zeal.text-formatter.root-causes.trace-names-per-end "
-                        + "(ZEAL_TEXT_FORMATTER_ROOT_CAUSES_TRACE_NAMES_PER_END): "
-                        + "The maximum number of trace names (twice the names per end) must be at least 6, but was 5"),
-                warnings
-        );
-    }
-
-    @Test
-    void givenTraceNamesPerEndThatDoesNotFitCode_whenApply_thenIgnoredWithWarning() {
-
-        variables.put(ROOT_CAUSES_TRACE_NAMES_PER_END.variable(), "6");
-
-        assertEquals(2, textOf(applyToDefaults()).rootCauses().traceNamesPerEnd());
-        assertEquals(1, warnings.size());
     }
 }

@@ -31,8 +31,8 @@ public class FirstUseBenchmark {
     @Benchmark
     @Fork(value = 20, jvmArgsAppend = {
             "-Dzeal.evaluation.timing=true",
-            "-Dzeal.text-formatter.maximum-line-width=80",
-            "-Dzeal.text-formatter.tree.maximum-children=20"
+            "-Dzeal.report.text.maximum-line-width=80",
+            "-Dzeal.report.text.color=true"
     })
     public Object currentWithSettings() {
         return ZealConfiguration.current();

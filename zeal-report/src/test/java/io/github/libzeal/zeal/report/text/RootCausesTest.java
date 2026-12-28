@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.report.TextReportConfiguration;
 import io.github.libzeal.zeal.report.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Space;
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RootCausesTest {
 
     private static final RootCausesConfiguration CONFIGURATION = TextConfiguration.defaults().rootCauses();
-    private static final int MAXIMUM_WIDTH = TextConfiguration.defaults().maximumLineWidth();
+    private static final int MAXIMUM_WIDTH = TextReportConfiguration.defaults().maximumLineWidth();
 
     // ------------------------------------------------------------------------
     // RootCauses#lines

@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.config;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ImplicitZealConfigurationTest {
 
-    private static final EvaluationFormatter FORMATTER = (evaluation, output) -> "Mellon";
+    private static final EvaluationFormatter FORMATTER = (evaluation, configuration) -> "Mellon";
 
     private static ImplicitZealConfiguration implicit(final Map<String, String> properties) {
         return new ImplicitZealConfiguration(
@@ -145,7 +145,7 @@ class ImplicitZealConfigurationTest {
         }
 
         @Override
-        public String format(final Evaluation evaluation, final OutputConfiguration output) {
+        public String format(final Evaluation evaluation, final ReportConfiguration configuration) {
             return "";
         }
     }

@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.report.EvaluationFormatter;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
@@ -47,7 +47,7 @@ public class AssertionTestCases {
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
                         defaultMessage,
-                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
+                        formatter.format(testData.evaluation(), ReportConfiguration.defaults())
                 ));
 
         assertEquals(expectedMessage, caught.getMessage());
@@ -68,7 +68,7 @@ public class AssertionTestCases {
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
                         message,
-                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
+                        formatter.format(testData.evaluation(), ReportConfiguration.defaults())
                 ));
 
         assertEquals(expectedMessage, caught.getMessage());
@@ -87,7 +87,7 @@ public class AssertionTestCases {
         final String expectedMessage = testData.message()
                 .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
                         "",
-                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
+                        formatter.format(testData.evaluation(), ReportConfiguration.defaults())
                 ));
 
         assertEquals(expectedMessage, caught.getMessage());
@@ -358,7 +358,7 @@ public class AssertionTestCases {
                     ? message
                     : AssertionExpressionEvaluator.formatMessage(
                             suppliedMessage,
-                            formatter.format(expression.evaluate(defaults().evaluation()), OutputConfiguration.defaults())
+                            formatter.format(expression.evaluate(defaults().evaluation()), ReportConfiguration.defaults())
                     );
         }
 

@@ -14,14 +14,15 @@ public interface EvaluationFormatter {
      *
      * @param evaluation
      *         The evaluation to format.
-     * @param output
-     *         The settings for everything that is written, such as whether to
-     *         use color. The formatter is expected to follow them.
+     * @param configuration
+     *         The settings for all reports, such as whether to use color. The
+     *         formatter is expected to follow the ones that apply to its
+     *         reports.
      *
      * @return The formatted evaluation.
      *
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
-    String format(Evaluation evaluation, OutputConfiguration output);
+    String format(Evaluation evaluation, ReportConfiguration configuration);
 }

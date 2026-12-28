@@ -6,7 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.values.core.StringValue;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class SecretsTest {
     private static final String PASSWORD = "mellon";
 
     private static String format(final Evaluation evaluation) {
-        return new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults());
+        return new DetailedTextEvaluationFormatter().format(evaluation, ReportConfiguration.defaults());
     }
 
     // ------------------------------------------------------------------------

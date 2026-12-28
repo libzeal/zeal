@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.text;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.OutputConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.TextConfiguration.RootCausesConfiguration;
 import io.github.libzeal.zeal.report.text.TextConfiguration.TreeConfiguration;
 import io.github.libzeal.zeal.report.text.block.Colors;
@@ -23,7 +23,6 @@ class TextConfigurationTest {
         final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
         final TreeConfiguration tree = DEFAULTS.tree();
 
-        assertEquals(120, DEFAULTS.maximumLineWidth());
         assertEquals(9, rootCauses.maximumListed());
         assertEquals(100, rootCauses.maximumValueWidth());
         assertEquals(5, rootCauses.maximumValueLines());
@@ -39,33 +38,20 @@ class TextConfigurationTest {
     }
 
     @Test
-    void givenWithMaximumLineWidth_whenAccessed_thenOnlyThatSettingChanged() {
-
-        final TextConfiguration configuration = DEFAULTS.withMaximumLineWidth(80);
-
-        assertEquals(80, configuration.maximumLineWidth());
-        assertSame(DEFAULTS.rootCauses(), configuration.rootCauses());
-        assertSame(DEFAULTS.tree(), configuration.tree());
-        assertEquals(120, DEFAULTS.maximumLineWidth());
-    }
-
-    @Test
     void givenTheme_whenOtherSettingsChanged_thenThemeKept() {
 
         final Theme theme = new HeadingTheme();
         final TextConfiguration configuration = DEFAULTS
                 .withTheme(theme)
-                .withMaximumLineWidth(80)
                 .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
                 .withTree(tree -> tree.withMaximumChildren(4));
 
         assertSame(theme, configuration.theme());
-        assertEquals(80, configuration.maximumLineWidth());
         assertEquals(3, configuration.rootCauses().maximumListed());
         assertEquals(4, configuration.tree().maximumChildren());
     }
 
-    private static String formatted(final Theme theme, final OutputConfiguration output) {
+    private static String formatted(final Theme theme, final ReportConfiguration output) {
 
         final Evaluation evaluation = t("t").evaluate(EvaluationConfiguration.defaults());
 
@@ -76,18 +62,18 @@ class TextConfigurationTest {
     void givenTheme_whenFormat_thenColorSettingDecidesWhichPartsAreUsed() {
 
         final Theme theme = new HeadingTheme();
-        final OutputConfiguration output = OutputConfiguration.defaults();
+        final ReportConfiguration output = ReportConfiguration.defaults();
 
         assertTrue(formatted(theme, output).contains("\n* Evaluation\n"));
-        assertTrue(formatted(theme, output.withColorOn()).contains("\n<> ><Evaluation>\n"));
+        assertTrue(formatted(theme, output.withText(text -> text.withColorOn())).contains("\n<> ><Evaluation>\n"));
     }
 
     @Test
     void givenThemeWithoutOverrides_whenFormat_thenSameAsDefault() {
 
         final Theme theme = new Theme() {};
-        final OutputConfiguration plain = OutputConfiguration.defaults();
-        final OutputConfiguration color = plain.withColorOn();
+        final ReportConfiguration plain = ReportConfiguration.defaults();
+        final ReportConfiguration color = plain.withText(text -> text.withColorOn());
 
         assertEquals(formatted(Theme.defaults(), plain), formatted(theme, plain));
         assertEquals(formatted(Theme.defaults(), color), formatted(theme, color));
@@ -103,7 +89,7 @@ class TextConfigurationTest {
                 return (roles, text) -> "<" + text + ">";
             }
         };
-        final OutputConfiguration output = OutputConfiguration.defaults();
+        final ReportConfiguration output = ReportConfiguration.defaults();
 
         assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
     }
@@ -171,7 +157,6 @@ class TextConfigurationTest {
         final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
         final TreeConfiguration tree = DEFAULTS.tree();
 
-        assertThrows(IllegalArgumentException.class, () -> DEFAULTS.withMaximumLineWidth(0));
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withMaximumListed(0));
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withMaximumValueWidth(0));
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withMaximumValueLines(0));
@@ -203,7 +188,6 @@ class TextConfigurationTest {
         assertEquals(3, configuration.rootCauses().maximumListed());
         assertEquals(2, configuration.rootCauses().maximumValueLines());
         assertEquals(4, configuration.tree().maximumChildren());
-        assertEquals(DEFAULTS.maximumLineWidth(), configuration.maximumLineWidth());
     }
 
     @Test

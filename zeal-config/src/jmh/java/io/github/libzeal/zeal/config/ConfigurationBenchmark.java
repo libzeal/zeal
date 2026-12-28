@@ -24,9 +24,8 @@ public class ConfigurationBenchmark {
 
     private static final Map<String, String> PROPERTIES = Map.of(
             ConfigurationKeys.Evaluation.TIMING.property(), "true",
-            ConfigurationKeys.TextFormatter.MAXIMUM_LINE_WIDTH.property(), "80",
-            ConfigurationKeys.TextFormatter.ROOT_CAUSES_MAXIMUM_TRACE_NAMES.property(), "20",
-            ConfigurationKeys.TextFormatter.TREE_MAXIMUM_CHILDREN.property(), "20"
+            ConfigurationKeys.TextReport.MAXIMUM_LINE_WIDTH.property(), "80",
+            ConfigurationKeys.TextReport.COLOR.property(), "true"
     );
 
     private final ImplicitZealConfiguration withoutExternal =
