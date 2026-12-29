@@ -52,7 +52,7 @@ public final class DescriptionText {
             case final Null ignored -> "(null)";
             case final Secret ignored -> "(secret)";
             case final Text text ->
-                    text.isTruncated() ? text.captured() + Notation.ELLIPSIS : text.captured();
+                    text.isTruncated() ? text.captured() + Notation.ellipsis() : text.captured();
             case final Sequence sequence -> {
 
                 final List<String> elements = sequence.elements()
@@ -60,7 +60,7 @@ public final class DescriptionText {
                         .map(DescriptionText::of)
                         .toList();
 
-                yield join(elements, Notation.SEQUENCE, sequence.omitted());
+                yield join(elements, Enclosure.sequence(), sequence.omitted());
             }
             case final Description.Map map -> {
 
@@ -69,12 +69,12 @@ public final class DescriptionText {
                         .map(DescriptionText::of)
                         .toList();
 
-                yield join(entries, Notation.MAP, map.omitted());
+                yield join(entries, Enclosure.map(), map.omitted());
             }
             case final Diff diff -> of(diff);
             case final Phrase phrase -> of(phrase);
             case final Negated negated ->
-                    Notation.NEGATED.around(of(negated.negated()));
+                    Enclosure.negated().around(of(negated.negated()));
         };
     }
 
@@ -87,7 +87,7 @@ public final class DescriptionText {
      * @return The text of the entry.
      */
     private static String of(final Description.Map.Entry entry) {
-        return of(entry.key()) + Notation.KEY_VALUE + of(entry.value());
+        return of(entry.key()) + Notation.keyValue() + of(entry.value());
     }
 
     private static String of(final Diff diff) {
@@ -99,7 +99,7 @@ public final class DescriptionText {
                 case final Diff.Captured captured ->
                         text.append(captured.text());
                 case final Diff.Omitted ignored ->
-                        text.append(Notation.ELLIPSIS);
+                        text.append(Notation.ellipsis());
             }
         }
 
@@ -128,19 +128,19 @@ public final class DescriptionText {
             final int omitted
     ) {
 
-        final StringJoiner joiner = new StringJoiner(Notation.SEPARATOR, enclosure.open(), enclosure.close());
+        final StringJoiner joiner = new StringJoiner(Notation.separator(), enclosure.open(), enclosure.close());
 
         items.forEach(joiner::add);
 
         if (omitted > 0) {
-            joiner.add(Notation.ELLIPSIS);
+            joiner.add(Notation.ellipsis());
         }
 
         final String joined = joiner.toString();
         final String text = joined.length() <= MAXIMUM_LENGTH ?
                 joined :
-                Cuts.cut(joined, MAXIMUM_LENGTH) + Notation.ELLIPSIS;
+                Cuts.cut(joined, MAXIMUM_LENGTH) + Notation.ellipsis();
 
-        return omitted == 0 ? text : text + " " + Notation.count(omitted, Notation.MORE);
+        return omitted == 0 ? text : text + " " + Notation.count(omitted, Notation.more());
     }
 }

@@ -398,7 +398,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         The supplied count is negative.
      */
     static Run omitted(final long count) {
-        return new FixedRun(Notation.ELLIPSIS, count, true, false, Roles.of());
+        return new FixedRun(Notation.ellipsis(), count, true, false, Roles.of());
     }
 
     /**
@@ -426,7 +426,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         The supplied count is negative.
      */
     static Run elided(final long count) {
-        return new FixedRun(Notation.ELLIPSIS, count, false, false, Roles.of());
+        return new FixedRun(Notation.ellipsis(), count, false, false, Roles.of());
     }
 
     /**

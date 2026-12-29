@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
-import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.notation.Notation.Enclosure;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
@@ -11,7 +10,7 @@ import io.github.libzeal.zeal.report.text.theme.Role;
 sealed interface ValueView permits CountedView, PhraseView {
 
     static ValueView of(final Description description) {
-        return of(description, Enclosure.NONE);
+        return of(description, Enclosure.none());
     }
 
     private static ValueView of(final Description description, final Enclosure enclosure) {
@@ -31,7 +30,7 @@ sealed interface ValueView permits CountedView, PhraseView {
             case final Description.Phrase phrase ->
                     new PhraseView(phrase, enclosure);
             case final Description.Negated negated ->
-                    of(negated.negated(), enclosure.around(Notation.NEGATED));
+                    of(negated.negated(), enclosure.around(Enclosure.negated()));
         };
     }
 

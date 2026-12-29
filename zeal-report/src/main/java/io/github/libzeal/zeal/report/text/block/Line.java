@@ -268,7 +268,7 @@ public final class Line implements Block {
         final String kept = Ellipsis.keptBefore(line.textFrom(start), end - start - closing.width());
 
         line.cutTo(start + kept.length())
-                .add(Notation.ELLIPSIS, Roles.of())
+                .add(Notation.ellipsis(), Roles.of())
                 .add(closing.build());
     }
 

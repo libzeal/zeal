@@ -245,6 +245,6 @@ final class TextBreaks {
     }
 
     private static boolean isEllipsisAt(final String text, final int position) {
-        return text.startsWith(Notation.ELLIPSIS, position);
+        return text.startsWith(Notation.ellipsis(), position);
     }
 }

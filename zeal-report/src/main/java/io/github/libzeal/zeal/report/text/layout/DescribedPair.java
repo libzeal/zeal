@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
-import io.github.libzeal.zeal.report.notation.Notation;
+import io.github.libzeal.zeal.report.notation.Notation.Enclosure;
 
 import org.jspecify.annotations.Nullable;
 
@@ -60,7 +60,7 @@ record DescribedPair(String expected, String actual) {
         }
 
         return description instanceof Description.Negated(final Description negated) ?
-                Notation.NEGATED.around(text(negated, excerpt)) :
+                Enclosure.negated().around(text(negated, excerpt)) :
                 excerpt.text();
     }
 }

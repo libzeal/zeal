@@ -12,7 +12,7 @@ import static java.util.Objects.requireNonNull;
 
 final class ItemsView<T> extends CountedView {
 
-    private static final Run SEPARATOR = Run.separator(Notation.SEPARATOR);
+    private static final Run SEPARATOR = Run.separator(Notation.separator());
 
     private final List<T> items;
     private final ItemText<T> text;
@@ -24,7 +24,7 @@ final class ItemsView<T> extends CountedView {
             final int omitted,
             final Enclosure enclosure
     ) {
-        super(enclosure, Notation.MORE);
+        super(enclosure, Notation.more());
         this.items = requireNonNull(items);
         this.text = requireNonNull(text);
         this.omitted = omitted;
@@ -35,7 +35,7 @@ final class ItemsView<T> extends CountedView {
                 sequence.elements(),
                 ItemsView::elementText,
                 sequence.omitted(),
-                enclosure.around(Notation.SEQUENCE)
+                enclosure.around(Enclosure.sequence())
         );
     }
 
@@ -44,7 +44,7 @@ final class ItemsView<T> extends CountedView {
                 map.entries(),
                 ItemsView::entryText,
                 map.omitted(),
-                enclosure.around(Notation.MAP)
+                enclosure.around(Enclosure.map())
         );
     }
 
@@ -100,7 +100,7 @@ final class ItemsView<T> extends CountedView {
                 break;
             }
 
-            remaining -= Notation.SEPARATOR.length();
+            remaining -= Notation.separator().length();
             fitting++;
         }
 
@@ -117,14 +117,14 @@ final class ItemsView<T> extends CountedView {
         final String key = DescriptionText.of(entry.key());
         final int valueLength = length - kept(key, length).length();
 
-        return cut(key, length) + Notation.KEY_VALUE + cut(DescriptionText.of(entry.value()), valueLength);
+        return cut(key, length) + Notation.keyValue() + cut(DescriptionText.of(entry.value()), valueLength);
     }
 
     private static String cut(final String text, final int length) {
 
         final String kept = kept(text, length);
 
-        return kept.length() == text.length() ? text : kept + Notation.ELLIPSIS;
+        return kept.length() == text.length() ? text : kept + Notation.ellipsis();
     }
 
     @FunctionalInterface

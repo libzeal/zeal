@@ -16,7 +16,7 @@ import static java.util.Objects.requireNonNull;
 
 abstract sealed class CountedView implements ValueView permits TextView, ItemsView {
 
-    private static final Run ELLIPSIS = Run.item(Notation.ELLIPSIS);
+    private static final Run ELLIPSIS = Run.item(Notation.ellipsis());
     private static final Run SPACE = Run.separator(" ");
 
     private final Enclosure enclosure;

@@ -98,7 +98,7 @@ final class Flow {
         // gap after it, and is searched up to an ellipsis and a character past
         // its end, so the text up to a line past the last is enough, unless
         // the gaps or characters are very long
-        long reach = Math.min(MOST_REACHED, (lines + 1L) * (lineWidth + 1L) + Notation.ELLIPSIS.length() + 2);
+        long reach = Math.min(MOST_REACHED, (lines + 1L) * (lineWidth + 1L) + Notation.ellipsis().length() + 2);
 
         while (true) {
 
@@ -282,7 +282,7 @@ final class Flow {
 
     private int lastBreak(final int start, final int limit, final Class<? extends SingleRun> kind) {
 
-        require(limit + Notation.ELLIPSIS.length() + 1L);
+        require(limit + Notation.ellipsis().length() + 1L);
 
         // Spaces kept at the start of a line are not a break, since breaking
         // there would leave a line of only spaces
@@ -535,7 +535,7 @@ final class Flow {
 
         private static Ending of(final List<SingleRun> closing) {
 
-            final ArrangedLine.Builder line = new ArrangedLine.Builder(16).add(Notation.ELLIPSIS, Roles.of());
+            final ArrangedLine.Builder line = new ArrangedLine.Builder(16).add(Notation.ellipsis(), Roles.of());
             long uncounted = 0;
 
             for (final SingleRun run : closing) {

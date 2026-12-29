@@ -155,7 +155,7 @@ record DiffExcerpt(List<Piece> pieces) {
                 case LeftOut ignored -> {
 
                     if (!endsWithEllipsis) {
-                        text.append(Notation.ELLIPSIS);
+                        text.append(Notation.ellipsis());
                     }
 
                     yield true;

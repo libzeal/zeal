@@ -30,6 +30,6 @@ final class Ellipsis {
      * ellipsis.
      */
     static String keptBefore(final String escaped, final int width) {
-        return TextBreaks.cut(escaped, width - Notation.ELLIPSIS.length()).stripTrailing();
+        return TextBreaks.cut(escaped, width - Notation.ellipsis().length()).stripTrailing();
     }
 }

@@ -96,7 +96,7 @@ sealed interface SingleRun extends Run {
             final String escaped = Escaper.escapeStart(text, available);
             final String kept = Ellipsis.keptBefore(escaped, available);
 
-            return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Notation.ELLIPSIS;
+            return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Notation.ellipsis();
         }
     }
 

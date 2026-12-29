@@ -215,7 +215,7 @@ final class RootCause {
 
             names.addAll(trace.subList(0, perEnd), toRun, TRACE_SEPARATOR)
                     .add(TRACE_SEPARATOR)
-                    .add(Run.text(Notation.ELLIPSIS + " " + Notation.count(start - perEnd)).as(Role.CAPTION))
+                    .add(Run.text(Notation.ellipsis() + " " + Notation.count(start - perEnd)).as(Role.CAPTION))
                     .add(TRACE_SEPARATOR);
         }
 
