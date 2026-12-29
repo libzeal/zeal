@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.logic.unary;
 
+import io.github.libzeal.zeal.logic.CompoundExpression;
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
@@ -14,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import static io.github.libzeal.zeal.logic.Expression.DEFAULT_NAME;
@@ -364,16 +367,7 @@ public final class Conditions {
     ) {
         requireNonNull(conditions);
 
-        return subject -> {
-            final var collected = conditions.stream()
-                    .map(c -> c.bind(subject))
-                    .toList();
-
-            return new UnaryCompoundAdapter<>(
-                    subject,
-                    OrExpression.named(ANY_OF, collected)
-            );
-        };
+        return group(conditions, bound -> OrExpression.named(ANY_OF, bound));
     }
 
     /**
@@ -416,16 +410,7 @@ public final class Conditions {
     ) {
         requireNonNull(conditions);
 
-        return subject -> {
-            final var collected = conditions.stream()
-                    .map(c -> c.bind(subject))
-                    .toList();
-
-            return new UnaryCompoundAdapter<>(
-                    subject,
-                    AndExpression.named(ALL_OF, collected)
-            );
-        };
+        return group(conditions, bound -> AndExpression.named(ALL_OF, bound));
     }
 
     /**
@@ -468,15 +453,20 @@ public final class Conditions {
     ) {
         requireNonNull(conditions);
 
+        return group(conditions, bound -> NorExpression.named(NONE_OF, bound));
+    }
+
+    private static <T> Condition<T> group(
+            final List<? extends Condition<? super T>> conditions,
+            final Function<List<? extends Expression>, CompoundExpression> operator
+    ) {
         return subject -> {
-            final var collected = conditions.stream()
-                    .map(c -> c.bind(subject))
+
+            final List<? extends Expression> bound = conditions.stream()
+                    .map(condition -> condition.bind(subject))
                     .toList();
 
-            return new UnaryCompoundAdapter<>(
-                    subject,
-                    NorExpression.named(NONE_OF, collected)
-            );
+            return new UnaryCompoundAdapter<>(subject, operator.apply(bound));
         };
     }
 
