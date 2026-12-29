@@ -366,6 +366,14 @@ public final class CompoundEvaluation implements Evaluation {
         return retainEvaluated(children);
     }
 
+    public List<Evaluation> contributors() {
+        return switch (directCause()) {
+            case DirectCause.Self() -> evaluated();
+            case DirectCause.Delegated(final List<Evaluation> evaluations) ->
+                    evaluations;
+        };
+    }
+
     @Override
     public int depth() {
         return depth;

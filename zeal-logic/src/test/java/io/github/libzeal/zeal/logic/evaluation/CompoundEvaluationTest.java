@@ -37,6 +37,42 @@ class CompoundEvaluationTest {
     private static final List<SkippableEvaluation> CHILDREN = List.of(new Evaluated(CHILD));
 
     @Test
+    void givenSelfCause_whenContributors_thenAllEvaluatedChildren() {
+
+        final Evaluation sibling = new TerminalEvaluation(true, Names.of("sibling"), RATIONALE, ELAPSED_TIME);
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), List.of(new Evaluated(CHILD), new Evaluated(sibling))
+        );
+
+        assertEquals(List.of(CHILD, sibling), evaluation.contributors());
+    }
+
+    @Test
+    void givenDelegatedCause_whenContributors_thenOnlyDelegatedChildren() {
+
+        final Evaluation sibling = new TerminalEvaluation(true, Names.of("sibling"), RATIONALE, ELAPSED_TIME);
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.of(sibling), List.of(new Evaluated(CHILD), new Evaluated(sibling))
+        );
+
+        assertEquals(List.of(sibling), evaluation.contributors());
+    }
+
+    @Test
+    void givenSkippedChild_whenContributors_thenSkippedChildNotIncluded() {
+
+        final Skipped skipped = Skipped.of(SIBLING_EXPRESSION, SkipCause.of(CHILD));
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), List.of(new Evaluated(CHILD), skipped)
+        );
+
+        assertEquals(List.of(CHILD), evaluation.contributors());
+    }
+
+    @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,

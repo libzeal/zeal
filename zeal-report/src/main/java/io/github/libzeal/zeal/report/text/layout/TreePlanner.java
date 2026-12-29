@@ -190,10 +190,27 @@ final class TreePlanner {
             final boolean isContributor
     ) {
 
-        final Set<Evaluation> contributors = isContributor ? contributorsOf(compound) : Set.of();
-        final List<SkippableEvaluation> children = compound.children();
-        final List<Description> childNames = DisplayNames.ofChildren(compound);
+        final Set<Evaluation> contributors = Collections.newSetFromMap(new IdentityHashMap<>());
         final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumExpandedDepth();
+
+        if (isContributor) {
+            contributors.addAll(compound.contributors());
+        }
+
+        addChildren(
+                context, compound.children(), DisplayNames.ofChildren(compound), contributors, depth + 1, expandsUnmarked
+        );
+    }
+
+    private static void addChildren(
+            final Context context,
+            final List<? extends SkippableEvaluation> children,
+            final List<Description> names,
+            final Set<Evaluation> contributors,
+            final int depth,
+            final boolean expandsUnmarked
+    ) {
+
         List<SkippableEvaluation> collapsed = new ArrayList<>();
         int shown = 0;
 
@@ -213,48 +230,17 @@ final class TreePlanner {
                 shown++;
             }
 
-            collapsed = context.addCollapsed(depth + 1, collapsed);
+            collapsed = context.addCollapsed(depth, collapsed);
 
             switch (child) {
                 case Evaluated(Evaluation evaluation) ->
-                        addEvaluation(context, evaluation, childNames.get(i), depth + 1, contributors.contains(evaluation));
+                        addEvaluation(context, evaluation, names.get(i), depth, contributors.contains(evaluation));
                 case SkippableEvaluation.Skipped skipped ->
-                        addSkipped(context, skipped, childNames.get(i), depth + 1);
+                        addSkipped(context, skipped, names.get(i), depth);
             }
         }
 
-        context.addCollapsed(depth + 1, collapsed);
-    }
-
-    /**
-     * Finds the children that contributed to the result of the supplied
-     * evaluation. If no child decided the result by itself, all of the
-     * evaluated children did so together.
-     *
-     * @param compound
-     *         The evaluation.
-     *
-     * @return The children, compared by identity.
-     */
-    private static Set<Evaluation> contributorsOf(final CompoundEvaluation compound) {
-
-        final Set<Evaluation> contributors = Collections.newSetFromMap(new IdentityHashMap<>());
-
-        switch (compound.cause().direct()) {
-            case DirectCause.Self() -> {
-
-                // The children caused the result together
-                for (final SkippableEvaluation child : compound.children()) {
-                    if (child instanceof Evaluated(Evaluation evaluation)) {
-                        contributors.add(evaluation);
-                    }
-                }
-            }
-            case DirectCause.Delegated(final List<Evaluation> delegates) ->
-                    contributors.addAll(delegates);
-        }
-
-        return contributors;
+        context.addCollapsed(depth, collapsed);
     }
 
     private static void addSkipped(
@@ -267,35 +253,12 @@ final class TreePlanner {
         context.add(new Skipped(depth, name, skipped));
 
         if (skipped instanceof final SkippedCompound compound) {
-            addSkippedChildren(context, compound, depth);
+
+            final boolean expands = depth < context.configuration.maximumExpandedDepth()
+                    && depth < context.configuration.maximumDepth();
+
+            addChildren(context, compound.children(), DisplayNames.ofChildren(compound), Set.of(), depth + 1, expands);
         }
-    }
-
-    private static void addSkippedChildren(
-            final Context context,
-            final SkippedCompound skipped,
-            final int depth
-    ) {
-
-        final List<SkippableEvaluation.Skipped> children = skipped.children();
-        final List<Description> childNames = DisplayNames.ofChildren(skipped);
-        final boolean expands = depth < context.configuration.maximumExpandedDepth()
-                && depth < context.configuration.maximumDepth();
-        List<SkippableEvaluation> collapsed = new ArrayList<>();
-        int shown = 0;
-
-        for (int i = 0; i < children.size(); i++) {
-            if (context.canShow(expands, shown)) {
-                collapsed = context.addCollapsed(depth + 1, collapsed);
-                shown++;
-                addSkipped(context, children.get(i), childNames.get(i), depth + 1);
-            }
-            else {
-                collapsed.add(children.get(i));
-            }
-        }
-
-        context.addCollapsed(depth + 1, collapsed);
     }
 
     /**
