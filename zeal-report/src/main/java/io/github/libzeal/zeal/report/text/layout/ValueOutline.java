@@ -67,7 +67,7 @@ record ValueOutline(
             case final Description.Null ignored -> text(DescriptionText.of(description), 0);
             case final Description.Secret ignored -> text(DescriptionText.of(description), 0);
             case final Description.Text text -> text(text.captured(), length, text.omitted());
-            case final Description.Diff diff -> text(DiffContext.text(diff), length, 0);
+            case final Description.Diff diff -> text(DiffText.of(diff), length, 0);
             case final Description.Phrase phrase -> text(DescriptionText.of(phrase), length, 0);
             case final Description.Sequence sequence ->
                     items(

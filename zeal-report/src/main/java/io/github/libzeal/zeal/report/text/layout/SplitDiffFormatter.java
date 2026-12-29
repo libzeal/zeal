@@ -46,11 +46,11 @@ public final class SplitDiffFormatter implements DiffFormatter {
 
     /**
      * Creates a new split diff formatter that shows
-     * {@value DiffContext#DEFAULT_CONTEXT} unchanged characters on each side of
+     * {@value DiffExcerpt#DEFAULT_CONTEXT} unchanged characters on each side of
      * a change.
      */
     public SplitDiffFormatter() {
-        this(DiffContext.DEFAULT_CONTEXT);
+        this(DiffExcerpt.DEFAULT_CONTEXT);
     }
 
     /**
@@ -90,23 +90,13 @@ public final class SplitDiffFormatter implements DiffFormatter {
             throw new IllegalArgumentException("The supplied descriptions are not a pair");
         }
 
-        // Each string is wrapped by itself. A line holds at most a character
-        // more than its width, before the gap after it, and the last line is
-        // followed by at most an ellipsis and a character that shows that more
-        // text follows, so no text past that is shown.
-        final long lines = Math.max(1, maximumLines);
-        final long reach = lines * (Block.width(maximumWidth) + 1) + DescriptionText.ELLIPSIS.length() + 2;
-        final DiffContext.MarkedRuns runs = DiffContext.marked(
-                expected,
-                actual,
-                context,
-                QUOTE,
-                (int) Math.min(Integer.MAX_VALUE / 2, reach)
-        );
+        final DiffExcerpt.Pair excerpts = DiffExcerpt.between(expected, actual, context);
+        final List<Run> expectedRuns = runs(excerpts.expected(), Role.REMOVED);
+        final List<Run> actualRuns = runs(excerpts.actual(), Role.ADDED);
         final List<DiffPart> parts = new ArrayList<>(3);
 
-        parts.add(new DiffPart.Expected(wrapped(runs.expected(), maximumWidth, maximumLines)));
-        parts.add(new DiffPart.Actual(wrapped(runs.actual(), maximumWidth, maximumLines)));
+        parts.add(new DiffPart.Expected(wrapped(expectedRuns, maximumWidth, maximumLines)));
+        parts.add(new DiffPart.Actual(wrapped(actualRuns, maximumWidth, maximumLines)));
 
         final String summary = summary(Diff.changes(expected, actual));
 
@@ -115,6 +105,39 @@ public final class SplitDiffFormatter implements DiffFormatter {
         }
 
         return parts;
+    }
+
+    private static List<Run> runs(final DiffExcerpt excerpt, final Role change) {
+
+        final List<Run> runs = new ArrayList<>(excerpt.pieces().size() + 2);
+
+        runs.add(Run.opening(QUOTE));
+
+        for (final DiffExcerpt.Piece piece : excerpt.pieces()) {
+            runs.add(switch (piece) {
+                case DiffExcerpt.Text(final String text) -> Run.exact(text);
+                case DiffExcerpt.LeftOut(final long count) -> Run.elided(count);
+                case DiffExcerpt.Change(final List<DiffExcerpt.Unmarked> changed) -> changed(changed, change);
+            });
+        }
+
+        runs.add(Run.closing(QUOTE));
+
+        return runs;
+    }
+
+    private static Run changed(final List<DiffExcerpt.Unmarked> pieces, final Role change) {
+
+        final List<Run> runs = new ArrayList<>(pieces.size());
+
+        for (final DiffExcerpt.Unmarked piece : pieces) {
+            runs.add(switch (piece) {
+                case DiffExcerpt.Text(final String text) -> Run.whole(text);
+                case DiffExcerpt.LeftOut(final long count) -> Run.elided(count);
+            });
+        }
+
+        return Run.group(runs, change);
     }
 
     /**

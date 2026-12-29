@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.theme.Theme;
@@ -350,6 +351,16 @@ class SplitDiffFormatterTest {
                 ),
                 format(FORMATTER, "Sam", "Sam " + "the ring ".repeat(500), 20, 3)
         );
+    }
+
+    @Test
+    void givenEmojiPastEndOfLine_whenFormat_thenWholeLineUsedBeforeEllipsis() {
+
+        final String family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67";
+        final Diff.Pair pair = Diff.between("Sam" + family + " far", "Sam" + family + " low");
+        final Block expected = FORMATTER.format(pair.expected(), pair.actual(), 5, 1).getFirst().content();
+
+        assertEquals(Lines.of("\"S...", "(+14 characters)"), expected.render(Space.of(5)));
     }
 
     @Test
