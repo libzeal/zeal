@@ -171,7 +171,7 @@ final class ExternalAssertionConfiguration {
             case COLOR ->
                     parseBoolean(value) ? report.withColorOn() : report.withColorOff();
             case TEXT_MAXIMUM_LINE_WIDTH ->
-                    withMaximumLineWidth(report, parseNumber(value));
+                    withTextMaximumLineWidth(report, parseNumber(value));
         };
     }
 
@@ -181,10 +181,7 @@ final class ExternalAssertionConfiguration {
             case "compact" -> withFormatter(report, CompactFormatter.class, CompactFormatter::new);
             case "json" -> withFormatter(report, JsonFormatter.class, JsonFormatter::new);
             case "none" -> withFormatter(report, MessageFormatter.class, MessageFormatter::new);
-            default ->
-                    throw new IllegalArgumentException(
-                            "Expected text, compact, json, or none, but was '" + format + "'"
-                    );
+            default -> throw new UnsupportedFormatException(format);
         };
     }
 
@@ -198,7 +195,7 @@ final class ExternalAssertionConfiguration {
         return type.isInstance(report.formatter()) ? report : report.withFormatter(defaultFormatter.get());
     }
 
-    private static ReportConfiguration withMaximumLineWidth(final ReportConfiguration report, final int width) {
+    private static ReportConfiguration withTextMaximumLineWidth(final ReportConfiguration report, final int width) {
         return report.formatter() instanceof final TextFormatter formatter ?
                 report.withFormatter(formatter.withMaximumLineWidth(width)) :
                 report;
@@ -219,6 +216,13 @@ final class ExternalAssertionConfiguration {
         }
         catch (final NumberFormatException e) {
             throw new IllegalArgumentException("Expected a whole number, but was '" + value + "'", e);
+        }
+    }
+
+    private static final class UnsupportedFormatException extends IllegalArgumentException {
+
+        private UnsupportedFormatException(final String format) {
+            super("Expected text, compact, json, or none, but was '" + format + "'");
         }
     }
 }
