@@ -2,17 +2,17 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 
-import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An expression whose wrapped expression is negated. The NOT expression
@@ -113,11 +113,11 @@ public final class NotExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "NotExpression[name=" + name().text() + ", wrapped=" + wrapped() + "]";
+        return "NotExpression[name=" + name() + ", wrapped=" + wrapped() + "]";
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
         final Evaluation wrappedEvaluation = wrapped().evaluate(configuration);

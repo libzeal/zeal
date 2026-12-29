@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -63,8 +63,8 @@ class NorExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed(List.of()).name().text());
-        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed().name().text());
+        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed(List.of()).name().toString());
+        assertEquals(NorExpression.DEFAULT_NAME, NorExpression.unnamed().name().toString());
     }
 
     @Test
@@ -87,10 +87,10 @@ class NorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("NOR", evaluation.name().text());
-        assertEquals(NorExpression.EXPECTED, rationale.expected().text());
-        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
+        assertEquals("NOR", evaluation.name().toString());
+        assertEquals(Criterion.none().expected(), rationale.expected().toString());
+        assertEquals(Criterion.none().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NOR");
     }
@@ -102,9 +102,9 @@ class NorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NorExpression.EXPECTED, rationale.expected().text());
-        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 2, 0)), rationale.actual().text());
+        assertEquals(Criterion.none().expected(), rationale.expected().toString());
+        assertEquals(Criterion.none().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 2, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NOR");
         assertRootCauses(evaluation, evaluation);
@@ -118,11 +118,11 @@ class NorExpressionTest {
         final Skipped f3 = skipped(evaluation, 2);
 
         assertFalse(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(1, 1, 1)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(1, 1, 1)), evaluation.rationale().actual().toString());
         assertCause(evaluation, t2);
         assertTraces(evaluation, "NOR -> t2");
 
-        assertEquals("f3", f3.name().text());
+        assertEquals("f3", f3.name().toString());
         assertCause(f3, t2);
         assertTraces(f3, "t2");
     }
@@ -180,7 +180,7 @@ class NorExpressionTest {
 
         final NorExpression expression = NorExpression.named("foo", children);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -192,7 +192,7 @@ class NorExpressionTest {
 
         final NorExpression expression = NorExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 

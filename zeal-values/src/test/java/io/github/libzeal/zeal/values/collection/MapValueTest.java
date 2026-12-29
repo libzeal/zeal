@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -453,19 +453,6 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("keys = [a, b]")
             .hint("Desired keys not found: [], unexpected keys: [b]")
             .run();
-    }
-
-    @Test
-    void givenKeysThatOnlyDifferInType_whenHasKeysExactly_thenTypesOfKeysShown() {
-
-        final Rationale rationale = new MapValue<>(Map.<Object, String>of(1, "a"))
-                .hasKeysExactly(List.of(1L))
-                .evaluate(defaults())
-                .cause().rootCauses().getFirst()
-                .rationale();
-
-        assertEquals("keys = [1 (Long)]", rationale.expected().text());
-        assertEquals("keys = [1 (Integer)]", rationale.actual().text());
     }
 
     @Test
@@ -1662,9 +1649,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
                 .rootCause()
                 .rationale();
 
-        assertTrue(rationale.expected().text().endsWith("29, 99]]"));
-        assertTrue(rationale.actual().text().endsWith("29, 30]]"));
-        assertTrue(rationale.hint().orElseThrow().text().endsWith("29, 30]'"));
+        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
+        assertTrue(rationale.hint().orElseThrow().toString().endsWith("29, 30]'"));
     }
 
     @Test
@@ -1680,7 +1667,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
                 .rootCause()
                 .rationale();
 
-        assertTrue(rationale.expected().text().endsWith("29, 99]]"));
-        assertTrue(rationale.actual().text().endsWith("29, 30]]"));
+        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
     }
 }

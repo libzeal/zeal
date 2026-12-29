@@ -2,11 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 import java.util.Objects;
@@ -203,14 +203,8 @@ public final class LimitExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "at most " + CompoundEvaluator.pass(limit),
-                "more than " + limit + " pass",
-                StopRule.atMost(limit),
-                tally -> tally.hasAtMostTrues(limit)
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.atMost(limit));
     }
 
     @Override
@@ -226,6 +220,6 @@ public final class LimitExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "LimitExpression[name=" + name().text() + ", limit=" + limit + ", children=" + children() + "]";
+        return "LimitExpression[name=" + name() + ", limit=" + limit + ", children=" + children() + "]";
     }
 }

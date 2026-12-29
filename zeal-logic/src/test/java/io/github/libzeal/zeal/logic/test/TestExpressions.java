@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.test;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
@@ -53,7 +53,7 @@ public class TestExpressions {
     ) {
 
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> (Expression) Expressions.of(child.name().text(), () -> true))
+                .map(child -> (Expression) Expressions.of(child.name().toString(), () -> true))
                 .toList();
 
         return CompoundEvaluation.of(

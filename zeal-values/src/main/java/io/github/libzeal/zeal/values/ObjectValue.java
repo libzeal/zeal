@@ -64,7 +64,6 @@ import static java.util.Objects.requireNonNull;
  *         {@code new HobbitValue(frodo).isNotNull().isOlderThan(33)}.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryAndExpression<T> {
 
@@ -276,8 +275,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * example, if the chain {@code expression.someFooCheck().isNotNull()} were
      * created, the {@code #isNotNull()} evaluation would be evaluated before
      * the {@code someFooCheck()} evaluation when the expression is evaluated
-     * (using the {@link Expression#evaluate} method), even though it was
-     * second in the chain.
+     * (using the {@link Expression#evaluate} method), even though it was second
+     * in the chain.
      * <p>
      * Note: The precedence of this evaluation is due to the nature of
      * evaluations on objects. Every evaluation, expect for nullity evaluations

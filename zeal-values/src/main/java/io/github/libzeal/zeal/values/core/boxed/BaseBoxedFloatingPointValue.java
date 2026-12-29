@@ -3,8 +3,10 @@ package io.github.libzeal.zeal.values.core.boxed;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-
+import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
         extends BoxedNumberValue<N, V>
@@ -53,6 +55,34 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
      */
     public V isNaN() {
         return append(IS_NAN);
+    }
+
+    /**
+     * Appends a check that the subject is equal to the supplied value within a
+     * delta.
+     *
+     * @param value
+     *         The value to compare to the subject.
+     * @param delta
+     *         The delta.
+     * @param isWithinDelta
+     *         The predicate that checks if a subject is within the delta of the
+     *         value.
+     *
+     * @return This value (fluent interface).
+     */
+    final V appendIsEqualTo(final N value, final N delta, final Predicate<N> isWithinDelta) {
+
+        // Each type compares using its own arithmetic, since widening a float
+        // to a double could change which values are within the delta
+        return append(
+                expression(isWithinDelta)
+                        .name(Names.of("isEqualTo", value, delta))
+                        .expected(Statement.ofValue(value).literal(" +/- ").value(delta))
+                        .hint(Statement.of("Subject is not within ").value(delta).literal(" of ").value(value))
+                        .explanation(Statement.of("Subject is within ").value(delta).literal(" of ").value(value))
+                        .build()
+        );
     }
 
     /**

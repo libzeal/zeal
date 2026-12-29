@@ -2,12 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 
@@ -28,8 +27,6 @@ import java.util.List;
 public final class MinorityExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "Minority";
-    static final String EXPECTED = "fewer than half pass";
-    static final String NEGATED_EXPECTED = "at least half pass";
 
     /**
      * Creates a new minority expression.
@@ -145,13 +142,7 @@ public final class MinorityExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.atMost((children().size() - 1) / 2),
-                Tally::hasFewerThanHalfTrue
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.fewerThanHalf(children().size()));
     }
 }

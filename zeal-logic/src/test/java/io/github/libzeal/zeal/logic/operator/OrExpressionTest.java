@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -99,12 +99,12 @@ class OrExpressionTest {
 
         final Expression defaultNameExpression = OrExpression.unnamed(children);
 
-        assertEquals(OrExpression.DEFAULT_NAME, defaultNameExpression.name().text());
+        assertEquals(OrExpression.DEFAULT_NAME, defaultNameExpression.name().toString());
     }
 
     @Test
     void givenValidName_whenName_thenNameIsCorrect() {
-        assertEquals(name, expression.name().text());
+        assertEquals(name, expression.name().toString());
     }
 
     @Test
@@ -114,10 +114,10 @@ class OrExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name().text());
-        assertEquals(OrExpression.EXPECTED, rationale.expected().text());
-        assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(Criterion.any().expected(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -130,10 +130,10 @@ class OrExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name().text());
-        assertEquals(OrExpression.EXPECTED, rationale.expected().text());
-        assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(1, 0, 0)), rationale.actual().text());
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(Criterion.any().expected(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(1, 0, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -146,10 +146,10 @@ class OrExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(name, evaluation.name().text());
-        assertEquals(OrExpression.EXPECTED, rationale.expected().text());
-        assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 1, 0)), rationale.actual().text());
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(Criterion.any().expected(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -164,10 +164,10 @@ class OrExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name().text());
-        assertEquals(OrExpression.EXPECTED, rationale.expected().text());
-        assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().text());
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(Criterion.any().expected(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(1, failingSubPredicate.count());
     }
@@ -183,10 +183,10 @@ class OrExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(name, evaluation.name().text());
-        assertEquals(OrExpression.EXPECTED, rationale.expected().text());
-        assertEquals(OrExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(1, 0, 1)), rationale.actual().text());
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(Criterion.any().expected(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(1, 0, 1)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(0, failingSubPredicate.count());
     }
@@ -259,7 +259,7 @@ class OrExpressionTest {
         assertCause(evaluation, t2);
         assertTraces(evaluation, "OR -> t2");
 
-        assertEquals("f3", f3.name().text());
+        assertEquals("f3", f3.name().toString());
         assertCause(f3, t2);
         assertTraces(f3, "t2");
     }
@@ -319,7 +319,7 @@ class OrExpressionTest {
 
         final OrExpression expression = OrExpression.named("foo", children);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -331,7 +331,7 @@ class OrExpressionTest {
 
         final OrExpression expression = OrExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 

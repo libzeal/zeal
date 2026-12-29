@@ -22,11 +22,4 @@ class CompoundEvaluatorTest {
     void givenNoChildren_whenFormatActual_thenZeroCountsShown() {
         assertEquals("0 passed, 0 failed", formatActual(new Tally(0, 0, 0)));
     }
-
-    @Test
-    void givenCount_whenPass_thenVerbAgreesWithCount() {
-        assertEquals("0 pass", CompoundEvaluator.pass(0));
-        assertEquals("1 passes", CompoundEvaluator.pass(1));
-        assertEquals("2 pass", CompoundEvaluator.pass(2));
-    }
 }

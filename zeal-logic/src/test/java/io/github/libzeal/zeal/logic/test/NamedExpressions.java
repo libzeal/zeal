@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic.test;
 
-import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.BetweenExpression;
 import io.github.libzeal.zeal.logic.operator.EquivalenceExpression;

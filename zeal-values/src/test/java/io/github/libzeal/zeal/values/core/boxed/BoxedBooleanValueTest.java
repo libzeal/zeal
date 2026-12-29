@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.values.core.boxed;
 import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
-
 public class BoxedBooleanValueTest extends ObjectValueTest<Boolean, BoxedBooleanValue> {
 
     @Override

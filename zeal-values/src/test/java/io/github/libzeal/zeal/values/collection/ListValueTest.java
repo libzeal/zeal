@@ -11,7 +11,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -274,9 +274,9 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
 
             final Evaluation evaluation = check.apply(new ListValue<>(null)).evaluate(defaults()).evaluated().get(0);
 
-            assertFalse(evaluation.isTrue(), evaluation.name().text());
-            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());
-            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().text());
+            assertFalse(evaluation.isTrue(), evaluation.name().toString());
+            assertEquals("(null)", evaluation.rationale().actual().toString(), evaluation.name().toString());
+            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().toString());
         }
     }
 

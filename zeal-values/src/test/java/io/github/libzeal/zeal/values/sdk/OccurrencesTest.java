@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.LongFunction;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OccurrencesTest {
@@ -71,9 +71,9 @@ class OccurrencesTest {
 
         final Evaluation evaluation = evaluate(occurrences().of("a").exactly(2));
 
-        assertEquals("includesExactly[a, 2]", evaluation.name().text());
-        assertEquals("found 'a' 2 times", evaluation.rationale().expected().text());
-        assertEquals("found 'a' 3 times", evaluation.rationale().actual().text());
+        assertEquals("includesExactly[a, 2]", evaluation.name().toString());
+        assertEquals("found 'a' 2 times", evaluation.rationale().expected().toString());
+        assertEquals("found 'a' 3 times", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -103,8 +103,8 @@ class OccurrencesTest {
 
         final Evaluation evaluation = evaluate(condition);
 
-        assertEquals(name, evaluation.name().text());
-        assertEquals(expected, evaluation.rationale().expected().text());
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(expected, evaluation.rationale().expected().toString());
     }
 
     @Test
@@ -112,8 +112,8 @@ class OccurrencesTest {
 
         final Evaluation evaluation = evaluate(occurrences().of("b").exactly(1));
 
-        assertEquals("found 'b' 1 time", evaluation.rationale().expected().text());
-        assertEquals("found 'b' 1 time", evaluation.rationale().actual().text());
+        assertEquals("found 'b' 1 time", evaluation.rationale().expected().toString());
+        assertEquals("found 'b' 1 time", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -122,7 +122,7 @@ class OccurrencesTest {
         final Evaluation evaluation = evaluate(occurrences().of("z").exactly(2));
 
         assertFalse(evaluation.isTrue());
-        assertEquals("found 'z' 0 times", evaluation.rationale().actual().text());
+        assertEquals("found 'z' 0 times", evaluation.rationale().actual().toString());
         assertFalse(evaluation.rationale().hint().isPresent());
     }
 
@@ -133,8 +133,8 @@ class OccurrencesTest {
         final Evaluation evaluation = occurrences().of(null).exactly(1).bind(subject).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals("includesExactly[(null), 1]", evaluation.name().text());
-        assertEquals("found '(null)' 1 time", evaluation.rationale().expected().text());
+        assertEquals("includesExactly[(null), 1]", evaluation.name().toString());
+        assertEquals("found '(null)' 1 time", evaluation.rationale().expected().toString());
     }
 
     @Test
@@ -142,7 +142,7 @@ class OccurrencesTest {
 
         final Occurrences<String, List<String>> occurrences = Occurrences.counting("includesValue", Collections::frequency);
 
-        assertEquals("includesValueMoreThan[a, 1]", evaluate(occurrences.of("a").moreThan(1)).name().text());
+        assertEquals("includesValueMoreThan[a, 1]", evaluate(occurrences.of("a").moreThan(1)).name().toString());
     }
 
     @Test
@@ -154,7 +154,7 @@ class OccurrencesTest {
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("notIncludesExactly[a, 3]", evaluation.name().text());
-        assertEquals("not[found 'a' 3 times]", evaluation.rationale().expected().text());
+        assertEquals("notIncludesExactly[a, 3]", evaluation.name().toString());
+        assertEquals("not[found 'a' 3 times]", evaluation.rationale().expected().toString());
     }
 }

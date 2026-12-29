@@ -2,11 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 import java.util.Objects;
@@ -184,14 +184,8 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "at least " + CompoundEvaluator.pass(threshold),
-                threshold == 1 ? "none pass" : "fewer than " + CompoundEvaluator.pass(threshold),
-                StopRule.atLeast(threshold),
-                tally -> tally.hasAtLeastTrues(threshold)
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.atLeast(threshold));
     }
 
     @Override
@@ -207,6 +201,6 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ThresholdExpression[name=" + name().text() + ", threshold=" + threshold + ", children=" + children() + "]";
+        return "ThresholdExpression[name=" + name() + ", threshold=" + threshold + ", children=" + children() + "]";
     }
 }

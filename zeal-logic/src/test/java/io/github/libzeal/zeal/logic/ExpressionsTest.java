@@ -1,13 +1,13 @@
 package io.github.libzeal.zeal.logic;
 
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertDepthFirstTraversalIsTerminal;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
 import static org.junit.jupiter.api.Assertions.*;
@@ -89,7 +89,7 @@ class ExpressionsTest {
 
         final Evaluation evaluation = Expressions.of("ringIsDestroyed", () -> false).evaluate(defaults());
 
-        assertEquals("ringIsDestroyed", evaluation.name().text());
+        assertEquals("ringIsDestroyed", evaluation.name().toString());
         assertFalse(evaluation.isTrue());
     }
 

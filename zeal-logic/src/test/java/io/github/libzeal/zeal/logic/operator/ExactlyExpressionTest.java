@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
@@ -67,8 +67,8 @@ class ExactlyExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesCount() {
-        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name().text());
-        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name().text());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name().toString());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name().toString());
     }
 
     @Test
@@ -96,7 +96,7 @@ class ExactlyExpressionTest {
 
         final ExactlyExpression expression = ExactlyExpression.named("foo", 1, List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(1, expression.count());
         assertEquals(List.of(child), expression.children());
     }
@@ -109,7 +109,7 @@ class ExactlyExpressionTest {
 
         final ExactlyExpression expression = ExactlyExpression.named("foo", 1, first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(1, expression.count());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -168,8 +168,8 @@ class ExactlyExpressionTest {
 
         final Evaluation evaluation = exactly("E", 2).evaluate(defaults());
 
-        assertEquals("exactly 2 pass", evaluation.rationale().expected().text());
-        assertEquals("fewer than 2 or more than 2 pass", evaluation.rationale().negatedExpected().text());
+        assertEquals("exactly 2 pass", evaluation.rationale().expected().toString());
+        assertEquals("fewer than 2 or more than 2 pass", evaluation.rationale().negatedExpected().toString());
     }
 
     @Test
@@ -215,12 +215,12 @@ class ExactlyExpressionTest {
 
         final Evaluation evaluation = exactly("E", 1).evaluate(defaults());
 
-        assertEquals("exactly 1 passes", evaluation.rationale().expected().text());
-        assertEquals("none or more than 1 pass", evaluation.rationale().negatedExpected().text());
+        assertEquals("exactly 1 passes", evaluation.rationale().expected().toString());
+        assertEquals("none or more than 1 pass", evaluation.rationale().negatedExpected().toString());
     }
 
     @Test
     void givenCountOfZero_whenEvaluate_thenNegatedRationaleIsAtLeastOne() {
-        assertEquals("at least one passes", exactly("E", 0).evaluate(defaults()).rationale().negatedExpected().text());
+        assertEquals("at least one passes", exactly("E", 0).evaluate(defaults()).rationale().negatedExpected().toString());
     }
 }

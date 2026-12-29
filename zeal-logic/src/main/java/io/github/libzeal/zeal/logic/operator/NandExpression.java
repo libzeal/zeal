@@ -2,13 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 
@@ -21,8 +19,6 @@ import java.util.List;
 public final class NandExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "NAND";
-    static final String EXPECTED = "at least one fails";
-    static final String NEGATED_EXPECTED = "all pass";
 
     /**
      * Creates a new NAND expression.
@@ -132,13 +128,7 @@ public final class NandExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.when(Evaluation::isFalse),
-                Tally::hasAtLeastOneFalse
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.notAll());
     }
 }

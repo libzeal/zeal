@@ -12,10 +12,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<String>>
     implements SequenceValueTest<Iterable<String>, IterableValue<String>> {

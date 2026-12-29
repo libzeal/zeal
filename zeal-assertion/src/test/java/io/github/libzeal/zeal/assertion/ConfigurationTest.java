@@ -1,11 +1,14 @@
 package io.github.libzeal.zeal.assertion;
 
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.Report;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -29,15 +32,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConfigurationTest {
 
     private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");
-    private static final ZealConfiguration CUSTOM = withFormatter((evaluation, output) -> "Mellon");
+    private static final AssertionConfiguration CUSTOM = withFormatter((failure, configuration) -> new Report("Mellon"));
 
-    private static ZealConfiguration withFormatter(final EvaluationFormatter formatter) {
-        return ZealConfiguration.defaults().withEvaluationFormatter(formatter);
+    private static AssertionConfiguration withFormatter(final FailureFormatter formatter) {
+        return AssertionConfiguration.defaults().withFormatter(formatter);
+    }
+
+    @FunctionalInterface
+    private interface FailureFormatter extends Formatter {
+
+        @Override
+        default Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+            throw new UnsupportedOperationException("Only failures are formatted");
+        }
     }
 
     @AfterEach
     void tearDown() {
-        ZealConfiguration.update(configuration -> ZealConfiguration.defaults());
+        AssertionConfiguration.update(configuration -> AssertionConfiguration.defaults());
     }
 
     static Stream<Arguments> assertions() {
@@ -62,11 +74,11 @@ class ConfigurationTest {
             final Runnable assertion
     ) {
 
-        ZealConfiguration.update(configuration -> CUSTOM);
+        AssertionConfiguration.update(configuration -> CUSTOM);
 
-        assertTrue(assertThrows(Throwable.class, assertion::run).getMessage().contains("\n\nMellon\n\n"));
+        assertTrue(assertThrows(Throwable.class, assertion::run).getMessage().equals("Mellon"));
 
-        ZealConfiguration.update(configuration -> ZealConfiguration.defaults());
+        AssertionConfiguration.update(configuration -> AssertionConfiguration.defaults());
 
         assertFalse(assertThrows(Throwable.class, assertion::run).getMessage().contains("Mellon"));
     }
@@ -81,23 +93,23 @@ class ConfigurationTest {
 
         final ConfiguredAssertions assertions = using(CUSTOM);
 
-        ZealConfiguration.update(configuration -> withFormatter((evaluation, output) -> "Balrog"));
+        AssertionConfiguration.update(current -> withFormatter((failure, configuration) -> new Report("Balrog")));
 
         final Throwable thrown = assertThrows(Throwable.class, () -> configured.accept(assertions, FAILING));
 
-        assertTrue(thrown.getMessage().contains("\n\nMellon\n\n"));
+        assertEquals("Mellon", thrown.getMessage());
     }
 
     @Test
     void givenTiming_whenUsing_thenOnlyTimedWhenOn() {
 
-        final ZealConfiguration timed = ZealConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
+        final AssertionConfiguration timed = AssertionConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
 
         assertTrue(messageOf(timed).contains("(0ns)"));
-        assertFalse(messageOf(ZealConfiguration.defaults()).contains("(0ns)"));
+        assertFalse(messageOf(AssertionConfiguration.defaults()).contains("(0ns)"));
     }
 
-    private static String messageOf(final ZealConfiguration configuration) {
+    private static String messageOf(final AssertionConfiguration configuration) {
 
         final ConfiguredAssertions assertions = using(configuration);
 
@@ -109,7 +121,7 @@ class ConfigurationTest {
 
         final Expression expression = ConditionBuilder.of(subject -> {
 
-            ZealConfiguration.update(configuration -> CUSTOM);
+            AssertionConfiguration.update(configuration -> CUSTOM);
 
             return false;
         }).build().bind("Frodo");
@@ -126,13 +138,13 @@ class ConfigurationTest {
     void givenFormatterThatThrows_whenRequire_thenDefaultReportWithFailureAttached() {
 
         final IllegalStateException failure = new IllegalStateException("The quill broke");
-        final ConfiguredAssertions assertions = using(withFormatter((evaluation, output) -> {
+        final ConfiguredAssertions assertions = using(withFormatter((failed, configuration) -> {
             throw failure;
         }));
 
         final Throwable thrown = assertThrows(PreconditionFailedException.class, () -> assertions.require(FAILING));
 
-        assertEquals(messageOf(ZealConfiguration.defaults()), thrown.getMessage());
+        assertEquals(messageOf(AssertionConfiguration.defaults()), thrown.getMessage());
         assertEquals(1, thrown.getSuppressed().length);
         assertSame(failure, thrown.getSuppressed()[0]);
     }
@@ -140,7 +152,7 @@ class ConfigurationTest {
     @Test
     void givenFormatterThatReturnsNull_whenRequireNullSubject_thenDefaultReportWithFailureAttached() {
 
-        final ConfiguredAssertions assertions = using(withFormatter((evaluation, output) -> null));
+        final ConfiguredAssertions assertions = using(withFormatter((failure, configuration) -> null));
         final UnaryExpression<Object> expression = expression(false, null);
 
         final Throwable thrown = assertThrows(NullPointerException.class, () -> assertions.require(expression));
@@ -150,11 +162,11 @@ class ConfigurationTest {
     }
 
     @Test
-    void givenColorOn_whenRequire_thenFormatterReceivesOutputSettings() {
+    void givenColorOn_whenRequire_thenFormatterReceivesReportSettings() {
 
         final ConfiguredAssertions assertions = using(
-                withFormatter((evaluation, output) -> "color: " + output.isColorOn())
-                        .withOutput(output -> output.withColorOn())
+                withFormatter((failure, configuration) -> new Report("color: " + configuration.text().isColorOn()))
+                        .withReport(report -> report.withText(text -> text.withColorOn()))
         );
 
         final PreconditionFailedException thrown = assertThrows(
@@ -162,7 +174,26 @@ class ConfigurationTest {
                 () -> assertions.require(FAILING)
         );
 
-        assertTrue(thrown.getMessage().contains("color: true"), thrown.getMessage());
+        assertEquals("color: true", thrown.getMessage());
+    }
+
+    @Test
+    void givenMessage_whenRequire_thenFormatterReceivesFailedAssertion() {
+
+        final ConfiguredAssertions assertions = using(withFormatter(
+                (failure, configuration) -> new Report(
+                        failure.message().orElse("(none)") + ", " + failure.evaluation().isFalse()
+                )
+        ));
+
+        assertEquals(
+                "Speak friend, true",
+                assertThrows(Throwable.class, () -> assertions.require(FAILING, "Speak friend")).getMessage()
+        );
+        assertEquals(
+                "(none), true",
+                assertThrows(Throwable.class, () -> assertions.require(FAILING, (String) null)).getMessage()
+        );
     }
 
     @Test

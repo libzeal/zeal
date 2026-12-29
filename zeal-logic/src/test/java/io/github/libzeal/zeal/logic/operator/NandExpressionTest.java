@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -63,8 +63,8 @@ class NandExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed(List.of()).name().text());
-        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed().name().text());
+        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed(List.of()).name().toString());
+        assertEquals(NandExpression.DEFAULT_NAME, NandExpression.unnamed().name().toString());
     }
 
     @Test
@@ -87,10 +87,10 @@ class NandExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("NAND", evaluation.name().text());
-        assertEquals(NandExpression.EXPECTED, rationale.expected().text());
-        assertEquals(NandExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
+        assertEquals("NAND", evaluation.name().toString());
+        assertEquals(Criterion.notAll().expected(), rationale.expected().toString());
+        assertEquals(Criterion.notAll().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NAND");
     }
@@ -102,9 +102,9 @@ class NandExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NandExpression.EXPECTED, rationale.expected().text());
-        assertEquals(NandExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(2, 0, 0)), rationale.actual().text());
+        assertEquals(Criterion.notAll().expected(), rationale.expected().toString());
+        assertEquals(Criterion.notAll().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(2, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NAND");
         assertRootCauses(evaluation, evaluation);
@@ -118,11 +118,11 @@ class NandExpressionTest {
         final Skipped t3 = skipped(evaluation, 2);
 
         assertTrue(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(1, 1, 1)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(1, 1, 1)), evaluation.rationale().actual().toString());
         assertCause(evaluation, f2);
         assertTraces(evaluation, "NAND -> f2");
 
-        assertEquals("t3", t3.name().text());
+        assertEquals("t3", t3.name().toString());
         assertCause(t3, f2);
         assertTraces(t3, "f2");
     }
@@ -180,7 +180,7 @@ class NandExpressionTest {
 
         final NandExpression expression = NandExpression.named("foo", children);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -192,7 +192,7 @@ class NandExpressionTest {
 
         final NandExpression expression = NandExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 

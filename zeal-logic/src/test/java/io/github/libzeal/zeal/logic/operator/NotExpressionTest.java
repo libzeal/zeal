@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.NotExpression.*;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -39,9 +39,9 @@ class NotExpressionTest {
         final Evaluation wrappedEvaluation = trueExpression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().text());
+        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().toString());
         assertRationaleEquals(rationale, EXPECTED, ACTUAL_PASSED);
-        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().toString());
         assertEquals(DirectCause.of(wrappedEvaluation), evaluation.cause().direct());
         assertEquals(List.of(new Evaluated(wrappedEvaluation)), ((CompoundEvaluation) evaluation).children());
     }
@@ -56,9 +56,9 @@ class NotExpressionTest {
         final Evaluation wrappedEvaluation = falseExpression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().text());
+        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().toString());
         assertRationaleEquals(rationale, EXPECTED, ACTUAL_FAILED);
-        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().toString());
         assertEquals(DirectCause.of(wrappedEvaluation), evaluation.cause().direct());
         assertEquals(List.of(new Evaluated(wrappedEvaluation)), ((CompoundEvaluation) evaluation).children());
     }
@@ -136,7 +136,7 @@ class NotExpressionTest {
 
         final NotExpression expression = NotExpression.named("foo", wrapped);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(wrapped), expression.children());
     }
 

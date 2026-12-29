@@ -2,13 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 
@@ -17,13 +15,10 @@ import java.util.List;
  * the expression evaluates to true.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public final class AndExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "AND";
-    static final String EXPECTED = "all pass";
-    static final String NEGATED_EXPECTED = "at least one fails";
 
     /**
      * Creates a new AND expression.
@@ -139,12 +134,7 @@ public final class AndExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration, EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.when(Evaluation::isFalse),
-                Tally::hasNoFalse
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.all());
     }
 }

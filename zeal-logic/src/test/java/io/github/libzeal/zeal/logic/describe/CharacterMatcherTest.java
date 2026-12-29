@@ -170,8 +170,8 @@ class CharacterMatcherTest {
                 () -> hex(expected) + " and " + hex(actual)
         );
         assertEquals(isDifferent, pair.expected().firstDiffIndex().isPresent(), () -> hex(expected) + " and " + hex(actual));
-        assertEquals(expected, pair.expected().text());
-        assertEquals(actual, pair.actual().text());
+        assertEquals(expected, pair.expected().toString());
+        assertEquals(actual, pair.actual().toString());
     }
 
     private static String hex(final String text) {

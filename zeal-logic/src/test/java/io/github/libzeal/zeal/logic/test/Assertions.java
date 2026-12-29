@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class Assertions {
 
     public static void assertRationaleEquals(final Rationale rationale, final String expected, final String actual) {
-        assertEquals(expected, rationale.expected().text());
-        assertEquals(actual, rationale.actual().text());
+        assertEquals(expected, rationale.expected().toString());
+        assertEquals(actual, rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -24,10 +24,10 @@ public class Assertions {
 
         final Optional<Description> actualHint = rationale.hint();
 
-        assertEquals(expected, rationale.expected().text());
-        assertEquals(actual, rationale.actual().text());
+        assertEquals(expected, rationale.expected().toString());
+        assertEquals(actual, rationale.actual().toString());
         assertTrue(actualHint.isPresent());
-        assertEquals(hint, actualHint.get().text());
+        assertEquals(hint, actualHint.get().toString());
     }
 
     public static void assertDepthFirstTraversalIsTerminal(final Evaluation evaluation) {

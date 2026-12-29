@@ -2,18 +2,18 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 
-import org.jspecify.annotations.Nullable;
 import java.time.Duration;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An expression that chooses between two branches based on a condition (if the
@@ -183,7 +183,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
         final Evaluation condition = condition().evaluate(configuration);
@@ -243,7 +243,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "IfThenElseExpression[name=" + name().text() + ", condition="
+        return "IfThenElseExpression[name=" + name() + ", condition="
                 + condition() + ", then=" + then() + ", otherwise=" + otherwise() + "]";
     }
 }

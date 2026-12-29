@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
-import io.github.libzeal.zeal.logic.TerminalExpression;
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
@@ -67,7 +67,7 @@ class SkippableEvaluationTest {
 
         final Skipped skipped = Skipped.of(EXPRESSION, SkipCause.of(DECIDER));
 
-        assertEquals("skipped", skipped.name().text());
+        assertEquals("skipped", skipped.name().toString());
         assertEquals(List.of(DECIDER), skipped.directCause().decidedBy());
     }
 
@@ -87,7 +87,7 @@ class SkippableEvaluationTest {
 
         final SkippedCompound skipped = assertInstanceOf(SkippedCompound.class, Skipped.of(compound, cause));
 
-        assertEquals("compound", skipped.name().text());
+        assertEquals("compound", skipped.name().toString());
         assertSame(cause, skipped.directCause());
     }
 
@@ -101,7 +101,7 @@ class SkippableEvaluationTest {
 
         children.add(EXPRESSION);
 
-        assertEquals("has1", skipped.name().text());
+        assertEquals("has1", skipped.name().toString());
         assertEquals(1, skipped.children().size());
     }
 
@@ -166,8 +166,8 @@ class SkippableEvaluationTest {
                 Skipped.of(parent, SkipCause.of(DECIDER)).masked(SkipCause.of(other))
         );
 
-        assertEquals("parent[(secret)]", masked.name().text());
-        assertEquals("child[(secret)]", masked.children().getFirst().name().text());
+        assertEquals("parent[(secret)]", masked.name().toString());
+        assertEquals("child[(secret)]", masked.children().getFirst().name().toString());
         assertSame(other, masked.children().getFirst().directCause().decidedBy().getFirst());
     }
 

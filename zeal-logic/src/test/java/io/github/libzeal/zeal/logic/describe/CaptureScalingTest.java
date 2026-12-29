@@ -45,7 +45,7 @@ class CaptureScalingTest {
         final Sequence description = (Sequence) Description.of(collection);
 
         assertEquals(1, collection.read);
-        assertTrue(description.text().length() <= 2 * CaptureLimits.MAX_LENGTH, description::text);
+        assertTrue(description.toString().length() <= 2 * CaptureLimits.MAX_LENGTH, description::toString);
     }
 
     @Test

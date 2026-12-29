@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
-import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
@@ -35,6 +35,42 @@ class CompoundEvaluationTest {
     );
     private static final Evaluation CHILD = new TerminalEvaluation(false, Names.of("child"), RATIONALE, ELAPSED_TIME);
     private static final List<SkippableEvaluation> CHILDREN = List.of(new Evaluated(CHILD));
+
+    @Test
+    void givenSelfCause_whenContributors_thenAllEvaluatedChildren() {
+
+        final Evaluation sibling = new TerminalEvaluation(true, Names.of("sibling"), RATIONALE, ELAPSED_TIME);
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), List.of(new Evaluated(CHILD), new Evaluated(sibling))
+        );
+
+        assertEquals(List.of(CHILD, sibling), evaluation.contributors());
+    }
+
+    @Test
+    void givenDelegatedCause_whenContributors_thenOnlyDelegatedChildren() {
+
+        final Evaluation sibling = new TerminalEvaluation(true, Names.of("sibling"), RATIONALE, ELAPSED_TIME);
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.of(sibling), List.of(new Evaluated(CHILD), new Evaluated(sibling))
+        );
+
+        assertEquals(List.of(sibling), evaluation.contributors());
+    }
+
+    @Test
+    void givenSkippedChild_whenContributors_thenSkippedChildNotIncluded() {
+
+        final Skipped skipped = Skipped.of(SIBLING_EXPRESSION, SkipCause.of(CHILD));
+        final CompoundEvaluation evaluation = new CompoundEvaluation(
+                true, Names.of(NAME), RATIONALE, ELAPSED_TIME,
+                DirectCause.self(), List.of(new Evaluated(CHILD), skipped)
+        );
+
+        assertEquals(List.of(CHILD), evaluation.contributors());
+    }
 
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
@@ -116,7 +152,7 @@ class CompoundEvaluationTest {
         );
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.cause().direct());
@@ -198,8 +234,8 @@ class CompoundEvaluationTest {
         );
 
         assertEquals(
-                "Skipped child '" + parent.name().text() + "' must be caused by an evaluated sibling, " +
-                        "but inherited its cause from '" + parent.name().text() + "'",
+                "Skipped child '" + parent.name().toString() + "' must be caused by an evaluated sibling, " +
+                        "but inherited its cause from '" + parent.name().toString() + "'",
                 exception.getMessage()
         );
     }
@@ -413,7 +449,7 @@ class CompoundEvaluationTest {
 
         assertFalse(evaluation.isTrue());
         assertTrue(evaluation.isFalse());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.cause().direct());
@@ -690,7 +726,7 @@ class CompoundEvaluationTest {
         );
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.directCause());
@@ -833,7 +869,7 @@ class CompoundEvaluationTest {
 
         assertEquals(
                 "CompoundEvaluation[isTrue=false, name=" + NAME + ", children=[" + child + ", " +
-                        "Skipped[name=" + SIBLING_EXPRESSION.name().text() + "]]]",
+                        "Skipped[name=" + SIBLING_EXPRESSION.name().toString() + "]]]",
                 evaluation.toString()
         );
     }
@@ -943,7 +979,7 @@ class CompoundEvaluationTest {
             );
 
             assertEquals(
-                    "Evaluated child '" + repeated.name().text() + "' must not appear more than once",
+                    "Evaluated child '" + repeated.name().toString() + "' must not appear more than once",
                     exception.getMessage()
             );
         }

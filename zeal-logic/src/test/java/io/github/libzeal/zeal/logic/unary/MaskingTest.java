@@ -3,7 +3,6 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -13,7 +12,6 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NotExpression;
 import io.github.libzeal.zeal.logic.operator.OrExpression;
@@ -34,7 +32,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MaskingTest {
@@ -61,9 +59,8 @@ class MaskingTest {
 
     private static void assertHidden(final Expression expression) {
 
-        final Evaluation evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
+        final Evaluation evaluation = expression.evaluate(defaults().withTimingOn());
 
-        assertFalse(new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults()).contains(SECRET));
         assertFalse(expression.toString().contains(SECRET));
         assertFalse(evaluation.toString().contains(SECRET));
         assertEquals(Optional.empty(), evaluation.duration());
@@ -136,10 +133,10 @@ class MaskingTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isFalse());
-        assertEquals("isPassword[(secret)]", evaluation.name().text());
-        assertEquals("isPassword[(secret)]", expression.name().text());
-        assertEquals("is (secret)", rationale.expected().text());
-        assertEquals("not[is (secret)]", rationale.negatedExpected().text());
+        assertEquals("isPassword[(secret)]", evaluation.name().toString());
+        assertEquals("isPassword[(secret)]", expression.name().toString());
+        assertEquals("is (secret)", rationale.expected().toString());
+        assertEquals("not[is (secret)]", rationale.negatedExpected().toString());
         assertEquals(new Description.Secret(), rationale.actual());
         assertEquals(Optional.empty(), rationale.hint());
         assertEquals(Optional.empty(), rationale.negatedHint());
@@ -173,8 +170,8 @@ class MaskingTest {
                 .evaluate(defaults())
                 .rationale();
 
-        assertEquals("Cannot compare to (null)", rationale.hint().orElseThrow().text());
-        assertEquals("Cannot compare to (null)", rationale.negatedHint().orElseThrow().text());
+        assertEquals("Cannot compare to (null)", rationale.hint().orElseThrow().toString());
+        assertEquals("Cannot compare to (null)", rationale.negatedHint().orElseThrow().toString());
         assertEquals(new Description.Secret(), rationale.actual());
     }
 
@@ -218,13 +215,13 @@ class MaskingTest {
         final CompoundEvaluation evaluation = assertInstanceOf(CompoundEvaluation.class, expression.evaluate(defaults()));
         final List<Evaluation> evaluated = evaluation.evaluated();
 
-        assertEquals("all[(secret)]", evaluation.name().text());
-        assertEquals("1 passed, 1 failed, 1 skipped", evaluation.rationale().actual().text());
+        assertEquals("all[(secret)]", evaluation.name().toString());
+        assertEquals("1 passed, 1 failed, 1 skipped", evaluation.rationale().actual().toString());
         assertEquals(2, evaluated.size());
-        assertEquals("any[(secret)]", evaluated.get(1).name().text());
+        assertEquals("any[(secret)]", evaluated.get(1).name().toString());
         assertEquals(
                 List.of("second[(secret)]", "third[(secret)]"),
-                ((CompoundEvaluation) evaluated.get(1)).evaluated().stream().map(child -> child.name().text()).toList()
+                ((CompoundEvaluation) evaluated.get(1)).evaluated().stream().map(child -> child.name().toString()).toList()
         );
         assertHidden(expression);
 
@@ -235,7 +232,7 @@ class MaskingTest {
 
         assertSame(evaluated.get(1), cause.evaluations().getFirst());
         assertSame(evaluated.get(1), skipped.directCause().decidedBy().getFirst());
-        assertEquals("fourth[(secret)]", skipped.name().text());
+        assertEquals("fourth[(secret)]", skipped.name().toString());
         assertInstanceOf(DirectCause.Self.class, evaluated.get(1).cause().direct());
     }
 

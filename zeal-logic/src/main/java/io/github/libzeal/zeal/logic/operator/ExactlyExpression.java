@@ -2,11 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 import java.util.Objects;
@@ -199,23 +199,8 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "exactly " + CompoundEvaluator.pass(count),
-                negatedExpected(count),
-                StopRule.exactly(count),
-                tally -> tally.hasExactlyTrues(count)
-        );
-    }
-
-    private static String negatedExpected(final int count) {
-        return switch (count) {
-            case 0 -> "at least one passes";
-            case 1 -> "none or more than 1 pass";
-            default ->
-                    "fewer than " + count + " or more than " + count + " pass";
-        };
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.exactly(count));
     }
 
     @Override
@@ -231,6 +216,6 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ExactlyExpression[name=" + name().text() + ", count=" + count + ", children=" + children() + "]";
+        return "ExactlyExpression[name=" + name() + ", count=" + count + ", children=" + children() + "]";
     }
 }

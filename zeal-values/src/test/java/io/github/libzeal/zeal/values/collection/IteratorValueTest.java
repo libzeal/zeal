@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-
 class IteratorValueTest extends ObjectValueTest<Iterator<String>, IteratorValue<String>> {
 
     // Iterators use identity for equals, hashCode, and toString, so the same instances must be returned each time

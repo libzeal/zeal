@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.logic.util;
 
-import io.github.libzeal.zeal.logic.config.EvaluationConfiguration;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -24,9 +23,9 @@ public sealed interface StopWatch {
      *
      * @return A started stop watch.
      */
-    static StopWatch started(final ZealConfiguration configuration) {
+    static StopWatch started(final EvaluationConfiguration configuration) {
 
-        if (configuration.evaluation().isTimingOn()) {
+        if (configuration.isTimingOn()) {
             return EnabledStopWatch.started();
         }
         else {

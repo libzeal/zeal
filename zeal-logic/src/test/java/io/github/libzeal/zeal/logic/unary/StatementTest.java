@@ -115,8 +115,8 @@ class StatementTest {
 
         hobbits.add("Sam");
 
-        assertEquals("[Frodo]", before.text());
-        assertEquals("[Frodo, Sam]", statement.describe(Capture.FULL).text());
+        assertEquals("[Frodo]", before.toString());
+        assertEquals("[Frodo, Sam]", statement.describe(Capture.FULL).toString());
     }
 
     @Test

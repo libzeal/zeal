@@ -2,11 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 import java.util.Objects;
@@ -248,7 +248,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
     private static int requireAtLeastMinimum(final Description name, final int minimum, final int maximum) {
 
         if (maximum < minimum) {
-            throw new InvalidExpressionException("Maximum of expression '" + name.text()
+            throw new InvalidExpressionException("Maximum of expression '" + name
                     + "' must not be less than its minimum, but was " + maximum + " (minimum " + minimum + ")");
         }
 
@@ -276,38 +276,8 @@ public final class BetweenExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "between " + minimum + " and " + maximum + " pass (inclusive)",
-                negatedExpected(minimum, maximum),
-                StopRule.between(minimum, maximum),
-                tally -> tally.hasTruesBetween(minimum, maximum)
-        );
-    }
-
-    /**
-     * Creates the negated expected text, which states the failing counts
-     * outright, such as {@code "none or more than 4 pass"}.
-     *
-     * @param minimum
-     *         The minimum number of children that must evaluate to true
-     *         (inclusive).
-     * @param maximum
-     *         The maximum number of children that may evaluate to true
-     *         (inclusive).
-     *
-     * @return The negated expected text.
-     */
-    private static String negatedExpected(final int minimum, final int maximum) {
-
-        final String above = "more than " + maximum + " pass";
-
-        return switch (minimum) {
-            case 0 -> above;
-            case 1 -> "none or " + above;
-            default -> "fewer than " + minimum + " or " + above;
-        };
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.between(minimum, maximum));
     }
 
     @Override
@@ -325,7 +295,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "BetweenExpression[name=" + name().text() + ", minimum=" + minimum
+        return "BetweenExpression[name=" + name() + ", minimum=" + minimum
                 + ", maximum=" + maximum + ", children=" + children() + "]";
     }
 }

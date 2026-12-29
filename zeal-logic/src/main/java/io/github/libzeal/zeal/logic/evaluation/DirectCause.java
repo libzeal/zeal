@@ -14,7 +14,6 @@ import java.util.List;
  * evaluation (or evaluations) that determined the result of the evaluation.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public sealed interface DirectCause {
 

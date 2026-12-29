@@ -13,15 +13,15 @@ public class ValueAssertion<T> {
     }
 
     public void assertStateIs(boolean expected) {
-        Assertions.assertEquals(expected, eval.isTrue(), "Result is incorrect (" + eval.name().text() + ")");
+        Assertions.assertEquals(expected, eval.isTrue(), "Result is incorrect (" + eval.name().toString() + ")");
     }
 
     public void assertNameIs(String name) {
-        Assertions.assertEquals(name, eval.name().text(), "Name is incorrect");
+        Assertions.assertEquals(name, eval.name().toString(), "Name is incorrect");
     }
 
     public void assertExpectedIs(String expected) {
-        Assertions.assertEquals(expected, eval.rationale().expected().text(), "Expected value is incorrect (" + eval.name().text() + ")");
+        Assertions.assertEquals(expected, eval.rationale().expected().toString(), "Expected value is incorrect (" + eval.name().toString() + ")");
     }
 
     public void assertCompoundExpectedValue(final String expected) {
@@ -29,7 +29,7 @@ public class ValueAssertion<T> {
     }
 
     public void assertActualIs(String actual) {
-        Assertions.assertEquals(actual, eval.rationale().actual().text(), "Actual value is incorrect (" + eval.name().text() + ")");
+        Assertions.assertEquals(actual, eval.rationale().actual().toString(), "Actual value is incorrect (" + eval.name().toString() + ")");
     }
 
     public void assertCompoundActualValueIs(final int trueCount, final int falseCount, final int skippedCount) {
@@ -39,6 +39,6 @@ public class ValueAssertion<T> {
     }
 
     public void assertHintIs(final String hint) {
-        Assertions.assertEquals(hint, eval.rationale().hint().map(Description::text).orElse(null));
+        Assertions.assertEquals(hint, eval.rationale().hint().map(Description::toString).orElse(null));
     }
 }

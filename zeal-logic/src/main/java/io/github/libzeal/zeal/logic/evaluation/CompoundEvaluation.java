@@ -114,8 +114,8 @@ public final class CompoundEvaluation implements Evaluation {
         requireCausedByEvaluatedChild(
                 directCause,
                 evaluated,
-                cause -> "Direct cause '" + cause.name().text() +
-                        "' must be an evaluated child of '" + name.text() + "'"
+                cause -> "Direct cause '" + cause.name() +
+                        "' must be an evaluated child of '" + name + "'"
         );
         requireSkippedCausedByEvaluated(this.children, evaluated);
 
@@ -136,11 +136,16 @@ public final class CompoundEvaluation implements Evaluation {
     private static List<Evaluation> retainEvaluated(
             final List<SkippableEvaluation> children
     ) {
-        return children.stream()
-                .filter(Evaluated.class::isInstance)
-                .map(Evaluated.class::cast)
-                .map(Evaluated::evaluation)
-                .toList();
+
+        final List<Evaluation> evaluated = new ArrayList<>(children.size());
+
+        for (final SkippableEvaluation child : children) {
+            if (child instanceof Evaluated(final Evaluation evaluation)) {
+                evaluated.add(evaluation);
+            }
+        }
+
+        return Collections.unmodifiableList(evaluated);
     }
 
     private static void requireSkippedCausedByEvaluated(
@@ -164,17 +169,17 @@ public final class CompoundEvaluation implements Evaluation {
                     requireAllEvaluated(
                             evaluations,
                             evaluated,
-                            cause -> skippedPrefix(skipped) + "was caused by '" + cause.name().text() + "'"
+                            cause -> skippedPrefix(skipped) + "was caused by '" + cause.name() + "'"
                     );
             case SkipCause.Inherited(final Skipped parent) ->
                     throw new InvalidEvaluationException(
-                            skippedPrefix(skipped) + "inherited its cause from '" + parent.name().text() + "'"
+                            skippedPrefix(skipped) + "inherited its cause from '" + parent.name() + "'"
                     );
         }
     }
 
     private static String skippedPrefix(final Skipped skipped) {
-        return "Skipped child '" + skipped.name().text() + "' must be caused by an evaluated sibling, but ";
+        return "Skipped child '" + skipped.name() + "' must be caused by an evaluated sibling, but ";
     }
 
     private static void requireCausedByEvaluatedChild(
@@ -366,6 +371,22 @@ public final class CompoundEvaluation implements Evaluation {
         return retainEvaluated(children);
     }
 
+    /**
+     * Obtains the children that contributed to the result of the evaluation. If
+     * some children decided the result (see {@link DirectCause.Delegated}),
+     * only those children contributed to it. Otherwise, all of the evaluated
+     * children decided it together.
+     *
+     * @return The children that contributed to the result.
+     */
+    public List<Evaluation> contributors() {
+        return switch (directCause()) {
+            case DirectCause.Self() -> evaluated();
+            case DirectCause.Delegated(final List<Evaluation> evaluations) ->
+                    evaluations;
+        };
+    }
+
     @Override
     public int depth() {
         return depth;
@@ -394,7 +415,7 @@ public final class CompoundEvaluation implements Evaluation {
     private static int requireWithinMaximumDepth(final Description name, final int depth) {
 
         if (depth > MAXIMUM_DEPTH) {
-            throw new InvalidEvaluationException("Evaluation '" + name.text()
+            throw new InvalidEvaluationException("Evaluation '" + name
                     + "' exceeds the maximum depth of " + Evaluation.MAXIMUM_DEPTH);
         }
 
@@ -404,7 +425,7 @@ public final class CompoundEvaluation implements Evaluation {
     private static int requireWithinMaximumSize(final Description name, final long size) {
 
         if (size > MAXIMUM_SIZE) {
-            throw new InvalidEvaluationException("Evaluation '" + name.text()
+            throw new InvalidEvaluationException("Evaluation '" + name
                     + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE);
         }
 
@@ -504,7 +525,7 @@ public final class CompoundEvaluation implements Evaluation {
                 .toList();
 
         return "CompoundEvaluation[isTrue=" + isTrue
-                + ", name=" + name.text()
+                + ", name=" + name
                 + ", children=" + childrenString + "]";
     }
 
@@ -512,8 +533,7 @@ public final class CompoundEvaluation implements Evaluation {
         return switch (child) {
             case Evaluated(final Evaluation evaluation) ->
                     evaluation.toString();
-            case Skipped skipped ->
-                    "Skipped[name=" + skipped.name().text() + "]";
+            case Skipped skipped -> "Skipped[name=" + skipped.name() + "]";
         };
     }
 
@@ -628,7 +648,7 @@ public final class CompoundEvaluation implements Evaluation {
         private void add(final Evaluation evaluation) {
 
             if (contains(evaluation)) {
-                throw new InvalidEvaluationException("Evaluated child '" + evaluation.name().text() +
+                throw new InvalidEvaluationException("Evaluated child '" + evaluation.name() +
                         "' must not appear more than once");
             }
 

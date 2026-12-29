@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 
 import java.time.Duration;

@@ -1,13 +1,13 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
+import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Observation;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.RationaleTemplate;
@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ObservableUnaryExpressionTest {
@@ -109,7 +109,7 @@ class ObservableUnaryExpressionTest {
 
     @Test
     void givenExpression_whenName_thenNameIsCorrect() {
-        assertEquals(NAME, expression(new Object(), false, o -> true, HINTS).name().text());
+        assertEquals(NAME, expression(new Object(), false, o -> true, HINTS).name().toString());
     }
 
     @Test
@@ -118,9 +118,9 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertRationaleIsCorrect(evaluation.rationale());
-        assertEquals("explanation", evaluation.rationale().hint().map(Description::text).orElse(null));
+        assertEquals("explanation", evaluation.rationale().hint().map(Description::toString).orElse(null));
     }
 
     @Test
@@ -130,12 +130,12 @@ class ObservableUnaryExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertRationaleIsCorrect(evaluation.rationale());
-        assertEquals("hint", evaluation.rationale().hint().map(Description::text).orElse(null));
+        assertEquals("hint", evaluation.rationale().hint().map(Description::toString).orElse(null));
     }
 
     private static void assertRationaleIsCorrect(final Rationale rationale) {
-        assertEquals("foo", rationale.expected().text());
-        assertEquals("bar", rationale.actual().text());
+        assertEquals("foo", rationale.expected().toString());
+        assertEquals("bar", rationale.actual().toString());
     }
 
     @Test
@@ -160,8 +160,8 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals("length = 3, subject = abc", evaluation.rationale().actual().text());
-        assertEquals("passed: true", evaluation.rationale().hint().map(Description::text).orElse(null));
+        assertEquals("length = 3, subject = abc", evaluation.rationale().actual().toString());
+        assertEquals("passed: true", evaluation.rationale().hint().map(Description::toString).orElse(null));
     }
 
     @Test
@@ -215,7 +215,7 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = expression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("(null)", evaluation.rationale().actual().text());
+        assertEquals("(null)", evaluation.rationale().actual().toString());
         assertFalse(evaluation.rationale().hint().isPresent());
         assertEquals(0, observations.get());
     }
@@ -228,7 +228,7 @@ class ObservableUnaryExpressionTest {
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("not[foo]", evaluation.rationale().expected().text());
+        assertEquals("not[foo]", evaluation.rationale().expected().toString());
     }
 
     @Test
@@ -249,13 +249,13 @@ class ObservableUnaryExpressionTest {
         final Evaluation evaluation = negated.evaluate(defaults());
 
         assertTrue(negated.negated());
-        assertEquals("negated", evaluation.name().text());
+        assertEquals("negated", evaluation.name().toString());
         assertFalse(evaluation.isTrue());
-        assertEquals("not[foo]", evaluation.rationale().expected().text());
-        assertEquals("foo", evaluation.rationale().negatedExpected().text());
-        assertEquals("bar", evaluation.rationale().actual().text());
+        assertEquals("not[foo]", evaluation.rationale().expected().toString());
+        assertEquals("foo", evaluation.rationale().negatedExpected().toString());
+        assertEquals("bar", evaluation.rationale().actual().toString());
         assertFalse(evaluation.rationale().hint().isPresent());
-        assertEquals("explanation", evaluation.rationale().negatedHint().map(Description::text).orElse(null));
+        assertEquals("explanation", evaluation.rationale().negatedHint().map(Description::toString).orElse(null));
     }
 
     @Test
@@ -267,8 +267,8 @@ class ObservableUnaryExpressionTest {
                 .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals("foo", evaluation.rationale().expected().text());
-        assertEquals("explanation", evaluation.rationale().hint().map(Description::text).orElse(null));
+        assertEquals("foo", evaluation.rationale().expected().toString());
+        assertEquals("explanation", evaluation.rationale().hint().map(Description::toString).orElse(null));
     }
 
     private static final Hints<Object, Object> ALL_HINTS = new Hints<>(

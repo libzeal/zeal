@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
@@ -50,8 +50,8 @@ class MajorityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Majority", MajorityExpression.unnamed(List.of()).name().text());
-        assertEquals("Majority", MajorityExpression.unnamed().name().text());
+        assertEquals("Majority", MajorityExpression.unnamed(List.of()).name().toString());
+        assertEquals("Majority", MajorityExpression.unnamed().name().toString());
     }
 
     @Test
@@ -74,7 +74,7 @@ class MajorityExpressionTest {
 
         final MajorityExpression expression = MajorityExpression.named("foo", List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -86,7 +86,7 @@ class MajorityExpressionTest {
 
         final MajorityExpression expression = MajorityExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -110,8 +110,8 @@ class MajorityExpressionTest {
         final Evaluation evaluation = majority("M").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(MajorityExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(MajorityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(Criterion.moreThanHalf(5).expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.moreThanHalf(5).negatedExpected(), evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 
@@ -130,7 +130,7 @@ class MajorityExpressionTest {
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 2), child(evaluation, 3));
         assertCause(e, child(evaluation, 0), child(evaluation, 2), child(evaluation, 3));
-        assertEquals(formatActual(new Tally(3, 1, 1)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(3, 1, 1)), evaluation.rationale().actual().toString());
     }
 
     @Test

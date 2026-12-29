@@ -2,12 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 
@@ -70,8 +69,6 @@ import java.util.List;
 public final class ImplicationExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "Implies";
-    static final String EXPECTED = "if the first passes, the second passes";
-    static final String NEGATED_EXPECTED = "the first passes and the second fails";
 
     /**
      * Creates a new implication expression.
@@ -177,19 +174,13 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.implication(),
-                Tally::isImplied
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.implied());
     }
 
     @Override
     public String toString() {
-        return "ImplicationExpression[name=" + name().text() + ", antecedent="
+        return "ImplicationExpression[name=" + name() + ", antecedent="
                 + antecedent() + ", consequent=" + consequent() + "]";
     }
 }

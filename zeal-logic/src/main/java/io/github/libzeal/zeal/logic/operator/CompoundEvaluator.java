@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
@@ -16,7 +15,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Predicate;
 
 /**
  * A common evaluator used to evaluate {@link CompoundExpression}s.
@@ -37,11 +35,11 @@ final class CompoundEvaluator {
      * Evaluates the children of the supplied expression in order and combines
      * their results into a single evaluation.
      * <p>
-     * After each child is evaluated, the supplied stop rule decides whether the
-     * result is already certain. Once it is, the remaining children are
-     * skipped, with the children that decided the result as the cause of each
-     * skip. The result of the evaluation is then decided by testing the tally
-     * of passed, failed, and skipped children against the supplied predicate.
+     * After each child is evaluated, the stop rule of the supplied criterion
+     * decides whether the result is already certain. Once it is, the remaining
+     * children are skipped, with the children that decided the result as the
+     * cause of each skip. The evaluation is true if the tally of passed,
+     * failed, and skipped children meets the criterion.
      * <p>
      * The direct cause of the evaluation is the children that stopped it early,
      * if any. Otherwise, it is the only evaluated child if there is exactly
@@ -49,18 +47,10 @@ final class CompoundEvaluator {
      *
      * @param expression
      *         The expression to evaluate.
-     * @param expected
-     *         The expected value of the evaluation, such as
-     *         {@code "all pass"}.
-     * @param negatedExpected
-     *         The expected value of the evaluation when it is negated, such as
-     *         {@code "at least one fails"}.
-     * @param stopRule
-     *         The rule that decides, after each child is evaluated, whether the
-     *         remaining children should be skipped.
-     * @param isTrue
-     *         The predicate that decides the result of the evaluation from the
-     *         tally of its children.
+     * @param configuration
+     *         The configuration of the evaluation.
+     * @param criterion
+     *         The criterion that the children must meet.
      *
      * @return The evaluation of the supplied expression.
      *
@@ -71,11 +61,8 @@ final class CompoundEvaluator {
      */
     static CompoundEvaluation evaluate(
             final CompoundExpression expression,
-            final ZealConfiguration configuration,
-            final String expected,
-            final String negatedExpected,
-            final StopRule stopRule,
-            final Predicate<Tally> isTrue
+            final EvaluationConfiguration configuration,
+            final Criterion criterion
     ) {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
@@ -107,14 +94,14 @@ final class CompoundEvaluator {
             final int remaining = expressions.size() - index - 1;
             final Progress progress = new Progress(evaluation, trueView, falseView, remaining);
 
-            decidingCause = stopRule.decide(progress).orElse(null);
+            decidingCause = criterion.stopRule().decide(progress).orElse(null);
         }
 
-        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
+        final Duration elapsedTime = stopWatch.stop().orElse(null);
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
-                Phrase.of(expected),
-                Phrase.of(negatedExpected),
+                Phrase.of(criterion.expected()),
+                Phrase.of(criterion.negatedExpected()),
                 Phrase.of(formatActual(tally)),
                 null,
                 null
@@ -123,7 +110,7 @@ final class CompoundEvaluator {
 
         return CompoundEvaluation.of(
                 expression,
-                isTrue.test(tally),
+                criterion.isMet().test(tally),
                 rationale,
                 elapsedTime,
                 directCauseFinder.find(),
@@ -154,24 +141,11 @@ final class CompoundEvaluator {
     private static int requireWithinMaximumSize(final CompoundExpression expression, final int size) {
 
         if (size > Evaluation.MAXIMUM_SIZE) {
-            throw new InvalidEvaluationException("Evaluation '" + expression.name().text()
+            throw new InvalidEvaluationException("Evaluation '" + expression.name()
                     + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE);
         }
 
         return size;
-    }
-
-    /**
-     * Formats the supplied count of passing children such that the verb agrees
-     * with the count, such as {@code "1 passes"} and {@code "2 pass"}.
-     *
-     * @param count
-     *         The count of passing children.
-     *
-     * @return The count and its agreeing verb.
-     */
-    static String pass(final int count) {
-        return count + (count == 1 ? " passes" : " pass");
     }
 
     static String formatActual(final Tally tally) {
@@ -273,32 +247,8 @@ final class CompoundEvaluator {
             return trueCount % 2 == 1;
         }
 
-        public boolean hasAtLeastTrues(final int count) {
-            return trueCount >= count;
-        }
-
-        public boolean hasAtMostTrues(final int count) {
-            return trueCount <= count;
-        }
-
-        public boolean hasExactlyTrues(final int count) {
-            return trueCount == count;
-        }
-
-        public boolean hasMoreThanHalfTrue() {
-            return 2 * trueCount > total();
-        }
-
-        public boolean hasFewerThanHalfTrue() {
-            return 2 * trueCount < total();
-        }
-
         public boolean isUnanimous() {
             return trueCount == 0 || falseCount == 0;
-        }
-
-        public boolean hasTruesBetween(final int minimum, final int maximum) {
-            return trueCount >= minimum && trueCount <= maximum;
         }
 
         /**
@@ -311,10 +261,6 @@ final class CompoundEvaluator {
          */
         public boolean isImplied() {
             return !(trueCount == 1 && falseCount == 1);
-        }
-
-        private int total() {
-            return trueCount + falseCount + skippedCount;
         }
     }
 }

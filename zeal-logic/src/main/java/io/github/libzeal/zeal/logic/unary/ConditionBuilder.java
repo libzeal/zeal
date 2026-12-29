@@ -32,16 +32,17 @@ import static java.util.Objects.requireNonNull;
  *     described by the builder (see {@link Statement}).
  *     </li>
  * </ul>
- * Text that contains values, such as a hint that lists the missing elements of a
- * collection, is supplied as a {@link Statement}, which keeps the values as
+ * <p>
+ * Text that contains values, such as a hint that lists the missing elements of
+ * a collection, is supplied as a {@link Statement}, which keeps the values as
  * values so that they can be captured once the result is known, and then laid
  * out and shortened by the formatter. If the text depends on the evaluation, it
- * is supplied as a {@link Message}, while a value that depends on the evaluation
- * is supplied as a {@link Value}.
+ * is supplied as a {@link Message}, while a value that depends on the
+ * evaluation is supplied as a {@link Value}.
  * <p>
- * If the check fails, but the expected and actual values look the same, the
- * types that differ are added to the values, such as {@code 1 (Long)} and
- * {@code 1 (Integer)}.
+ * The type of each value is captured along with it, so that a formatter can
+ * show the types if the expected and actual values look the same, such as
+ * {@code 1} and {@code 1L}.
  * <p>
  * Hints should state facts (such as {@code "3 is not one of [1, 2]"}) rather
  * than what should happen (such as {@code "3 should be one of [1, 2]"}). The
@@ -641,30 +642,12 @@ public final class ConditionBuilder<S, O> {
         return new RationaleTemplate<>(
                 expected::describe,
                 negatedExpected,
-                (context, capture) -> compare(expected, actual.compute(context), context, capture),
+                (context, capture) -> new Comparison(
+                        expected.describe(capture),
+                        actual.compute(context).describe(capture)
+                ),
                 hints
         );
-    }
-
-    private static Comparison compare(
-            final Statement expected,
-            final Statement actual,
-            final Context<?, ?> context,
-            final Capture capture
-    ) {
-
-        final Comparison comparison = new Comparison(expected.describe(capture), actual.describe(capture));
-
-        // A reported mismatch is confusing if both values look the same, such
-        // as 1 and 1L, so the types that differ are included
-        if (!context.passed() && capture == Capture.FULL && comparison.looksTheSame()) {
-            return new Comparison(
-                    expected.withTypesUnlike(actual).describe(capture),
-                    actual.withTypesUnlike(expected).describe(capture)
-            );
-        }
-
-        return comparison;
     }
 
     private static <S, O> Message<S, O> constant(final String text) {

@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SimpleRationaleTest {
 
@@ -19,8 +19,8 @@ class SimpleRationaleTest {
 
         Rationale rationale = new SimpleRationale(expected, actual);
 
-        assertEquals(expected, rationale.expected().text());
-        assertEquals(actual, rationale.actual().text());
+        assertEquals(expected, rationale.expected().toString());
+        assertEquals(actual, rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
 
@@ -33,10 +33,10 @@ class SimpleRationaleTest {
 
         Rationale rationale = rationale(expected, actual, hint);
 
-        assertEquals(expected, rationale.expected().text());
-        assertEquals(actual, rationale.actual().text());
+        assertEquals(expected, rationale.expected().toString());
+        assertEquals(actual, rationale.actual().toString());
         assertTrue(rationale.hint().isPresent());
-        assertEquals(hint, rationale.hint().get().text());
+        assertEquals(hint, rationale.hint().get().toString());
     }
 
     @Test
@@ -192,7 +192,7 @@ class SimpleRationaleTest {
         final Rationale rationale = new SimpleRationale(expected, null, Text.of("bar"), null, null);
 
         assertEquals(new Description.Negated(expected), rationale.negatedExpected());
-        assertEquals("not[[1, 2]]", rationale.negatedExpected().text());
+        assertEquals("not[[1, 2]]", rationale.negatedExpected().toString());
     }
 
     @Test
@@ -202,7 +202,7 @@ class SimpleRationaleTest {
         final Rationale rationale = new SimpleRationale(expected, null, Text.of("bar"), null, null);
 
         assertEquals(new Description.Negated(expected), rationale.negatedExpected());
-        assertEquals("not[foo]", rationale.negatedExpected().text());
+        assertEquals("not[foo]", rationale.negatedExpected().toString());
     }
 
     @Test
@@ -210,7 +210,7 @@ class SimpleRationaleTest {
 
         final Rationale rationale = rationale("foo", "bar", "baz");
 
-        assertEquals("not[foo]", rationale.negatedExpected().text());
+        assertEquals("not[foo]", rationale.negatedExpected().toString());
     }
 
     @Test
@@ -234,11 +234,11 @@ class SimpleRationaleTest {
 
         final Rationale rationale = rationale("foo", "notFoo", "bar", "baz", "notBaz");
 
-        assertEquals("foo", rationale.expected().text());
-        assertEquals("bar", rationale.actual().text());
-        assertEquals("baz", rationale.hint().orElseThrow().text());
-        assertEquals("notFoo", rationale.negatedExpected().text());
-        assertEquals("notBaz", rationale.negatedHint().orElseThrow().text());
+        assertEquals("foo", rationale.expected().toString());
+        assertEquals("bar", rationale.actual().toString());
+        assertEquals("baz", rationale.hint().orElseThrow().toString());
+        assertEquals("notFoo", rationale.negatedExpected().toString());
+        assertEquals("notBaz", rationale.negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -247,7 +247,7 @@ class SimpleRationaleTest {
         final Rationale rationale = rationale("foo", null, "bar", null, "notBaz");
 
         assertTrue(rationale.hint().isEmpty());
-        assertEquals("notBaz", rationale.negatedHint().orElseThrow().text());
+        assertEquals("notBaz", rationale.negatedHint().orElseThrow().toString());
     }
 
     @Test

@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
@@ -12,9 +11,10 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +30,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -436,9 +436,9 @@ class SecretChecksTest {
             final Expression expression = supplier.get();
 
             assertHidden(withoutHashCodes(expression.toString()), secrets);
-            assertHidden(expression.name().text(), secrets);
+            assertHidden(expression.name().toString(), secrets);
 
-            evaluation = expression.evaluate(defaults().withEvaluation(e -> e.withTimingOn()));
+            evaluation = expression.evaluate(defaults().withTimingOn());
         }
         catch (final SecretEvaluationException e) {
 
@@ -447,7 +447,7 @@ class SecretChecksTest {
             return null;
         }
 
-        final String report = new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults());
+        final String report = new TextFormatter().format(evaluation, ReportConfiguration.defaults()).text();
 
         assertHidden(evaluation);
         assertHidden(report, secrets);

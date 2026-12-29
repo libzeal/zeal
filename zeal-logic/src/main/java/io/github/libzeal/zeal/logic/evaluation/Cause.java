@@ -280,7 +280,7 @@ public final class Cause {
         @Override
         public String toString() {
             return evaluations.stream()
-                    .map(evaluation -> evaluation.name().text())
+                    .map(evaluation -> evaluation.name().toString())
                     .collect(Collectors.joining(" -> "));
         }
     }

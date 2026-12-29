@@ -1,15 +1,15 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.CountingTest;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,7 +33,7 @@ class IfThenElseExpressionTest {
 
         final IfThenElseExpression expression = IfThenElseExpression.unnamed(C, T, E);
 
-        assertEquals("If-Then-Else", expression.name().text());
+        assertEquals("If-Then-Else", expression.name().toString());
         assertSame(C, expression.condition());
         assertSame(T, expression.then());
         assertSame(E, expression.otherwise());
@@ -44,7 +44,7 @@ class IfThenElseExpressionTest {
 
         final IfThenElseExpression expression = IfThenElseExpression.named("foo", C, T, E);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertSame(C, expression.condition());
         assertSame(T, expression.then());
         assertSame(E, expression.otherwise());
@@ -92,7 +92,7 @@ class IfThenElseExpressionTest {
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 1));
         assertCause(otherwise, child(evaluation, 0));
-        assertEquals("condition passed, then failed", evaluation.rationale().actual().text());
+        assertEquals("condition passed, then failed", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -104,7 +104,7 @@ class IfThenElseExpressionTest {
         assertTrue(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 2));
         assertCause(then, child(evaluation, 0));
-        assertEquals("condition failed, else passed", evaluation.rationale().actual().text());
+        assertEquals("condition failed, else passed", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -112,8 +112,8 @@ class IfThenElseExpressionTest {
 
         final Evaluation evaluation = ifThenElse("ITE", t("c"), t("t"), t("e")).evaluate(defaults());
 
-        assertEquals(IfThenElseExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(IfThenElseExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(IfThenElseExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(IfThenElseExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

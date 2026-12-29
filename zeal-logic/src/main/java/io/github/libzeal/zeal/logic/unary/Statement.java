@@ -231,50 +231,6 @@ public abstract sealed class Statement {
     }
 
     /**
-     * Creates a statement that shows how this statement differs from another
-     * statement that looks the same, by adding types to the values whose types
-     * differ (see {@link TypedDescription}). The parts of the statements are
-     * compared by position.
-     *
-     * @param other
-     *         The statement that looks the same.
-     *
-     * @return A statement with types added, or this statement if the statements
-     * are not made up of the same number of parts.
-     */
-    final Statement withTypesUnlike(final Statement other) {
-
-        if (size != other.size) {
-            return this;
-        }
-
-        final Statement[] others = other.inOrder();
-        Statement typed = null;
-        int index = 0;
-
-        for (final Statement part : inOrder()) {
-            typed = part.partWithTypesUnlike(others[index]).addedTo(typed);
-            index++;
-        }
-
-        return requireNonNull(typed);
-    }
-
-    /**
-     * Creates a statement whose last part is the last part of this statement,
-     * with types added if it is a value that differs from the last part of the
-     * other statement.
-     *
-     * @param other
-     *         The statement to compare to.
-     *
-     * @return The statement with types added.
-     */
-    Statement partWithTypesUnlike(final Statement other) {
-        return this;
-    }
-
-    /**
      * Adds the last part of this statement to the end of another statement.
      *
      * @param previous
@@ -349,13 +305,6 @@ public abstract sealed class Statement {
         @Override
         Statement addedTo(final @Nullable Statement previous) {
             return new Value(previous, value);
-        }
-
-        @Override
-        Statement partWithTypesUnlike(final Statement other) {
-            return other instanceof final Value otherValue ?
-                    Statement.of(TypedDescription.of(value, otherValue.value)) :
-                    this;
         }
 
         @Override

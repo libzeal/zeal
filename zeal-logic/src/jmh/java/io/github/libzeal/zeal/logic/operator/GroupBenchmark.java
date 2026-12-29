@@ -17,7 +17,7 @@ import org.openjdk.jmh.annotations.Warmup;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)

@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
-import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
+import static io.github.libzeal.zeal.logic.test.Rationales.rationale;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CauseTest {
@@ -167,7 +167,7 @@ class CauseTest {
 
         assertEquals(Text.of("expected"), trace.expected());
         assertEquals(Text.of("actual"), trace.actual());
-        assertEquals("hint", trace.hint().orElseThrow().text());
+        assertEquals("hint", trace.hint().orElseThrow().toString());
     }
 
     @Test
@@ -177,7 +177,7 @@ class CauseTest {
 
         assertEquals(Text.of("negated expected"), trace.expected());
         assertEquals(Text.of("actual"), trace.actual());
-        assertEquals("negated hint", trace.hint().orElseThrow().text());
+        assertEquals("negated hint", trace.hint().orElseThrow().toString());
     }
 
     @Test
@@ -189,7 +189,7 @@ class CauseTest {
         final Cause.Trace trace = outer.cause().traces().getFirst();
 
         assertEquals(Text.of("expected"), trace.expected());
-        assertEquals("hint", trace.hint().orElseThrow().text());
+        assertEquals("hint", trace.hint().orElseThrow().toString());
     }
 
     @Test

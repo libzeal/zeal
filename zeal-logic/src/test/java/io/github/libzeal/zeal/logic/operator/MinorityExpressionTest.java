@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Names;
-import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Arguments.listWithSingleNull;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.Combinations.forEachCombination;
@@ -48,8 +48,8 @@ class MinorityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().text());
-        assertEquals("Minority", MinorityExpression.unnamed().name().text());
+        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().toString());
+        assertEquals("Minority", MinorityExpression.unnamed().name().toString());
     }
 
     @Test
@@ -72,7 +72,7 @@ class MinorityExpressionTest {
 
         final MinorityExpression expression = MinorityExpression.named("foo", List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -84,7 +84,7 @@ class MinorityExpressionTest {
 
         final MinorityExpression expression = MinorityExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -108,8 +108,8 @@ class MinorityExpressionTest {
         final Evaluation evaluation = minority("M").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(MinorityExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(MinorityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(Criterion.fewerThanHalf(5).expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.fewerThanHalf(5).negatedExpected(), evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 

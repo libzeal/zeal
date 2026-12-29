@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.operator.CompoundLogicalExpression;
 import io.github.libzeal.zeal.logic.unary.CompoundUnaryExpression;
 
@@ -11,7 +11,6 @@ import java.util.List;
  * An expression composed of sub-expressions.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public sealed interface CompoundExpression extends Expression
         permits CompoundLogicalExpression, CompoundUnaryExpression {
@@ -24,7 +23,7 @@ public sealed interface CompoundExpression extends Expression
     List<Expression> children();
 
     @Override
-    CompoundEvaluation evaluate(ZealConfiguration configuration);
+    CompoundEvaluation evaluate(EvaluationConfiguration configuration);
 
     @Override
     default int depth() {

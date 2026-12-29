@@ -1,13 +1,13 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,7 +29,7 @@ class EquivalenceExpressionTest {
 
         final EquivalenceExpression expression = EquivalenceExpression.unnamed(A, B);
 
-        assertEquals("Iff", expression.name().text());
+        assertEquals("Iff", expression.name().toString());
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
@@ -39,7 +39,7 @@ class EquivalenceExpressionTest {
 
         final EquivalenceExpression expression = EquivalenceExpression.named("foo", A, B);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
@@ -71,8 +71,8 @@ class EquivalenceExpressionTest {
 
         final Evaluation evaluation = iff("E", t("a"), t("b")).evaluate(defaults());
 
-        assertEquals(EquivalenceExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(EquivalenceExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(Criterion.equivalent().expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.equivalent().negatedExpected(), evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

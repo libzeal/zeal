@@ -7,8 +7,8 @@ import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.Occurrences;
 import org.jspecify.annotations.Nullable;
 
-import java.util.AbstractMap.SimpleImmutableEntry;
 import java.util.*;
+import java.util.AbstractMap.SimpleImmutableEntry;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;

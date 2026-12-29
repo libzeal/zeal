@@ -18,7 +18,6 @@ import static java.util.Objects.requireNonNull;
  * evaluation was skipped to be recorded.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public sealed interface SkippableEvaluation {
 
@@ -206,7 +205,7 @@ public sealed interface SkippableEvaluation {
 
         @Override
         public String toString() {
-            return "SkippedCompound[name=" + name().text() + ", directCause=" + directCause + "]";
+            return "SkippedCompound[name=" + name() + ", directCause=" + directCause + "]";
         }
     }
 }

@@ -20,32 +20,32 @@ class NamesTest {
 
     @Test
     void givenMethodOnly_whenOf_thenMethodReturned() {
-        assertEquals("isNull", Names.of("isNull").text());
+        assertEquals("isNull", Names.of("isNull").toString());
     }
 
     @Test
     void givenOneArgument_whenOf_thenArgumentInBrackets() {
-        assertEquals("isEqualTo[5]", Names.of("isEqualTo", 5).text());
+        assertEquals("isEqualTo[5]", Names.of("isEqualTo", 5).toString());
     }
 
     @Test
     void givenTwoArguments_whenOf_thenArgumentsJoinedInBrackets() {
-        assertEquals("hasAtIndex[foo, 2]", Names.of("hasAtIndex", "foo", 2).text());
+        assertEquals("hasAtIndex[foo, 2]", Names.of("hasAtIndex", "foo", 2).toString());
     }
 
     @Test
     void givenNullArgument_whenOf_thenNullDescribed() {
-        assertEquals("isEqualTo[(null)]", Names.of("isEqualTo", null).text());
+        assertEquals("isEqualTo[(null)]", Names.of("isEqualTo", null).toString());
     }
 
     @Test
     void givenNullArguments_whenOf_thenEachNullDescribed() {
-        assertEquals("hasAtIndex[(null), (null)]", Names.of("hasAtIndex", null, null).text());
+        assertEquals("hasAtIndex[(null), (null)]", Names.of("hasAtIndex", null, null).toString());
     }
 
     @Test
     void givenCollectionArgument_whenOf_thenElementsDescribed() {
-        assertEquals("includesAll[[a, b]]", Names.of("includesAll", List.of("a", "b")).text());
+        assertEquals("includesAll[[a, b]]", Names.of("includesAll", List.of("a", "b")).toString());
     }
 
     @Test
@@ -53,7 +53,7 @@ class NamesTest {
 
         final String argument = "x".repeat(10_000);
 
-        assertEquals("isEqualTo[" + argument + "]", Names.of("isEqualTo", argument).text());
+        assertEquals("isEqualTo[" + argument + "]", Names.of("isEqualTo", argument).toString());
     }
 
     @Test
@@ -85,7 +85,7 @@ class NamesTest {
         final Phrase name = Names.ofValue("Hobbit value", "Frodo");
 
         assertEquals(Phrase.of("Hobbit value: ").value("Frodo"), name);
-        assertEquals("Hobbit value: Frodo", name.text());
+        assertEquals("Hobbit value: Frodo", name.toString());
     }
 
     @Test
@@ -99,7 +99,7 @@ class NamesTest {
 
     private static String described(final Object value) {
 
-        final String name = Names.ofValue("Value", value).text();
+        final String name = Names.ofValue("Value", value).toString();
 
         return name.substring("Value: ".length());
     }
@@ -137,9 +137,9 @@ class NamesTest {
     }
 
     @Test
-    void givenLargeCollection_whenOfValue_thenFirstElementsAndRemainderCounted() {
+    void givenLargeCollection_whenOfValue_thenOnlyFirstElementsDescribed() {
         assertEquals(
-                IntStream.rangeClosed(1, 25).boxed().toList().toString().replace("]", ", ...] (+25 more)"),
+                IntStream.rangeClosed(1, 25).boxed().toList().toString().replace("]", ", ...]"),
                 described(IntStream.rangeClosed(1, 50).boxed().toList())
         );
     }
@@ -176,7 +176,7 @@ class NamesTest {
             }
         };
 
-        assertTrue(described(list).endsWith("(+25 more)"));
+        assertTrue(described(list).endsWith("25, ...]"));
     }
 
     @Test
@@ -191,7 +191,7 @@ class NamesTest {
     }
 
     @Test
-    void givenLargeMap_whenOfValue_thenFirstEntriesAndRemainderCounted() {
+    void givenLargeMap_whenOfValue_thenOnlyFirstEntriesDescribed() {
 
         final java.util.Map<Integer, Integer> map = new java.util.LinkedHashMap<>();
 
@@ -200,13 +200,13 @@ class NamesTest {
         }
 
         assertTrue(described(map).startsWith("{0=0, 1=1, "));
-        assertTrue(described(map).endsWith("24=24, ...} (+5 more)"));
+        assertTrue(described(map).endsWith("24=24, ...}"));
     }
 
     @Test
-    void givenLargePrimitiveArray_whenOfValue_thenRemainderCounted() {
+    void givenLargePrimitiveArray_whenOfValue_thenOnlyFirstElementsDescribed() {
         assertEquals(
-                "[" + "0, ".repeat(25) + "...] (+75 more)",
+                "[" + "0, ".repeat(25) + "...]",
                 described(new int[100])
         );
     }
@@ -225,15 +225,15 @@ class NamesTest {
     }
 
     @Test
-    void givenManyVeryLongArrayElements_whenOfValue_thenCappedWithEllipsisAndUndescribedCounted() {
+    void givenManyVeryLongArrayElements_whenOfValue_thenDescribedUntilMaximumLength() {
 
         final String[] elements = IntStream.range(0, 25).mapToObj(i -> "x".repeat(1_000)).toArray(String[]::new);
         final String result = described(elements);
 
         // Elements are only described until the text reaches the maximum
         // length, which takes 10 of them
-        assertEquals(10_000 + "... (+15 more)".length(), result.length());
-        assertTrue(result.endsWith("x... (+15 more)"));
+        assertEquals(("x".repeat(1_000) + ", ").repeat(10), result.substring(1, result.length() - "...]".length()));
+        assertTrue(result.endsWith(", ...]"));
     }
 
     @Test
@@ -264,12 +264,12 @@ class NamesTest {
     }
 
     @Test
-    void givenMoreThanTwentyFiveElements_whenOfValue_thenRemainderCounted() {
+    void givenMoreThanTwentyFiveElements_whenOfValue_thenOnlyFirstElementsDescribed() {
 
         final String first = IntStream.rangeClosed(1, 25).mapToObj(String::valueOf).collect(Collectors.joining(", "));
 
         assertEquals(
-                "[" + first + ", ...] (+25 more)",
+                "[" + first + ", ...]",
                 described(IntStream.rangeClosed(1, 50).boxed().toList())
         );
     }
@@ -305,11 +305,11 @@ class NamesTest {
     }
 
     @Test
-    void givenHugeCollectionsMapsAndArraysAtMaximumDepth_whenOfValue_thenOnlyCounted() {
+    void givenHugeCollectionsMapsAndArraysAtMaximumDepth_whenOfValue_thenElementsLeftOut() {
 
         final Object nested = List.of(List.of(List.of(new DescriptionTest.HugeCollection(), Map.of(1, 2), new int[3], List.of())));
 
-        assertEquals("[[[[...] (+2147483647 more), {...} (+1 more), [...] (+3 more), []]]]", described(nested));
+        assertEquals("[[[[...], {...}, [...], []]]]", described(nested));
     }
 
     @Test
@@ -321,7 +321,6 @@ class NamesTest {
 
         // Each level describes a single element, which is as long as the text
         // can be, rather than all 25
-        assertEquals("[[[" + "z".repeat(CaptureLimits.MAX_LENGTH - 3) + "...", described(outer).substring(0, CaptureLimits.MAX_LENGTH + 3));
-        assertTrue(described(outer).endsWith(" (+24 more)"));
+        assertEquals("[[[" + "z".repeat(CaptureLimits.MAX_LENGTH) + ", ...], ...], ...]", described(outer));
     }
 }

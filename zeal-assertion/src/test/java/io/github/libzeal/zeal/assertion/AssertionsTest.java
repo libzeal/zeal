@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.assertion;
 
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ArgumentsSource;
@@ -14,7 +14,7 @@ class AssertionsTest {
 
     @BeforeEach
     void setUp() {
-        helper = new AssertionTestCases(new DetailedTextEvaluationFormatter());
+        helper = new AssertionTestCases(new TextFormatter());
     }
 
     // ------------------------------------------------------------------------

@@ -1,13 +1,11 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.InvalidEvaluationException;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -16,7 +14,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 
 import static io.github.libzeal.zeal.logic.Expression.MAXIMUM_DEPTH;
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CompoundLogicalExpressionTest {
@@ -74,7 +72,7 @@ class CompoundLogicalExpressionTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenChainAtMaximumDepth_whenEvaluatedAndFormatted_thenSucceeds() {
+    void givenChainAtMaximumDepth_whenEvaluated_thenSucceeds() {
 
         final Expression expression = chain(MAXIMUM_DEPTH, Operators::not);
 
@@ -82,7 +80,6 @@ class CompoundLogicalExpressionTest {
 
         assertEquals(MAXIMUM_DEPTH, expression.depth());
         assertEquals(MAXIMUM_DEPTH, evaluation.depth());
-        assertDoesNotThrow(() -> new DetailedTextEvaluationFormatter().format(evaluation, OutputConfiguration.defaults()));
     }
 
     @Test

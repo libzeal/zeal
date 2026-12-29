@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.config.OutputConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
@@ -16,21 +16,35 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
+import static io.github.libzeal.zeal.assertion.config.AssertionConfiguration.defaults;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class AssertionTestCases {
 
-    private final EvaluationFormatter formatter;
+    private final Formatter formatter;
 
-    public AssertionTestCases(final EvaluationFormatter formatter) {
+    public AssertionTestCases(final Formatter formatter) {
         this.formatter = formatter;
+    }
+
+    private String expectedMessage(final String suppliedMessage, final Evaluation evaluation) {
+        return expectedMessage(formatter, suppliedMessage, evaluation);
+    }
+
+    private static String expectedMessage(
+            final Formatter formatter,
+            final String suppliedMessage,
+            final Evaluation evaluation
+    ) {
+        return suppliedMessage
+                + "\n\n" + formatter.format(evaluation, ReportConfiguration.defaults()).text()
+                + "\n\nStack trace:";
     }
 
     public void whenCall_thenExceptionThrown(
@@ -45,10 +59,7 @@ public class AssertionTestCases {
         );
 
         final String expectedMessage = testData.message()
-                .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                        defaultMessage,
-                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
-                ));
+                .orElseGet(() -> expectedMessage(defaultMessage, testData.evaluation()));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -66,10 +77,7 @@ public class AssertionTestCases {
         );
 
         final String expectedMessage = testData.message()
-                .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                        message,
-                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
-                ));
+                .orElseGet(() -> expectedMessage(message, testData.evaluation()));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -85,10 +93,7 @@ public class AssertionTestCases {
         );
 
         final String expectedMessage = testData.message()
-                .orElseGet(() -> AssertionExpressionEvaluator.formatMessage(
-                        "",
-                        formatter.format(testData.evaluation(), OutputConfiguration.defaults())
-                ));
+                .orElseGet(() -> expectedMessage("", testData.evaluation()));
 
         assertEquals(expectedMessage, caught.getMessage());
     }
@@ -305,7 +310,7 @@ public class AssertionTestCases {
         }
 
         public Evaluation evaluation() {
-            return expression.evaluate(defaults());
+            return expression.evaluate(defaults().evaluation());
         }
 
         @Override
@@ -353,13 +358,10 @@ public class AssertionTestCases {
             this(name, expression, exception, null);
         }
 
-        public String expectedMessage(final EvaluationFormatter formatter, final String suppliedMessage) {
+        public String expectedMessage(final Formatter formatter, final String suppliedMessage) {
             return message != null
                     ? message
-                    : AssertionExpressionEvaluator.formatMessage(
-                            suppliedMessage,
-                            formatter.format(expression.evaluate(defaults()), OutputConfiguration.defaults())
-                    );
+                    : AssertionTestCases.expectedMessage(formatter, suppliedMessage, expression.evaluate(defaults().evaluation()));
         }
 
         @Override

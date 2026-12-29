@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.values.core.boxed;
 
 import org.junit.jupiter.api.Test;
 
-
 public abstract class BoxedWholeNumberValueTest<T extends Number, E extends BoxedWholeNumberValue<T, E>>
     extends BoxedNumberValueTest<T, E> {
 

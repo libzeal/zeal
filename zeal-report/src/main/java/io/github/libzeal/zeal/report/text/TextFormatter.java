@@ -1,0 +1,217 @@
+package io.github.libzeal.zeal.report.text;
+
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.report.*;
+import io.github.libzeal.zeal.report.text.block.Block;
+import io.github.libzeal.zeal.report.text.block.Lines;
+import io.github.libzeal.zeal.report.text.block.Space;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
+import io.github.libzeal.zeal.report.text.layout.Layout;
+import io.github.libzeal.zeal.report.text.theme.Colors;
+import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.text.theme.Symbols;
+import io.github.libzeal.zeal.report.text.theme.Theme;
+
+import static java.util.Objects.requireNonNull;
+
+/**
+ * A formatter that creates text, such as the report of a failed assertion in a
+ * console or a log file. A report is created in three stages:
+ * <table>
+ *     <caption>The stages of creating a report</caption>
+ *     <tr>
+ *         <th>#</th>
+ *         <th>Stage</th>
+ *         <th>Done by</th>
+ *         <th>Result</th>
+ *     </tr>
+ *     <tr>
+ *         <td>1</td>
+ *         <td>Layout</td>
+ *         <td>{@link Layout}</td>
+ *         <td>A {@link Block}, which contains what the report shows. The
+ *         parts of its text have roles, such as {@link Role#FAILED}.</td>
+ *     </tr>
+ *     <tr>
+ *         <td>2</td>
+ *         <td>Render</td>
+ *         <td>{@link Block#render(Space)}</td>
+ *         <td>{@link Lines}, which are fitted to the maximum line width and
+ *         include the {@link Symbols} of the theme.</td>
+ *     </tr>
+ *     <tr>
+ *         <td>3</td>
+ *         <td>Color</td>
+ *         <td>{@link Lines#toText(Colors)}</td>
+ *         <td>The text of the report, which includes the {@link Colors} of the
+ *         theme if color is on.</td>
+ *     </tr>
+ * </table>
+ * For example, this formatter shows more of the evaluation tree and changes the
+ * color of failures:
+ * <pre>{@code
+ * final class MordorTheme implements Theme {
+ *
+ *     @Override
+ *     public Colors colors() {
+ *         return Palette.defaults().with(Role.FAILED, Style.color("33"));
+ *     }
+ * }
+ *
+ * final Layout layout = DetailedLayout.defaults()
+ *         .withTree(t -> t.withMaximumChildren(20));
+ * final Formatter formatter = new TextFormatter(layout, new MordorTheme());
+ * }</pre>
+ *
+ * @param layout
+ *         The layout, which decides what a report contains and how it is
+ *         arranged.
+ * @param theme
+ *         The theme, which decides how a report looks with and without color.
+ *         The theme does not turn color on (see
+ *         {@link TextReportConfiguration#withColorOn()}).
+ *
+ * @author Justin Albano
+ */
+public record TextFormatter(Layout layout, Theme theme) implements Formatter {
+
+    /**
+     * Creates a formatter that uses the default layout and theme.
+     */
+    public TextFormatter() {
+        this(DetailedLayout.defaults(), Theme.defaults());
+    }
+
+    /**
+     * Creates a formatter that uses the supplied layout and the default theme.
+     *
+     * @param layout
+     *         The layout.
+     *
+     * @throws NullPointerException
+     *         The supplied layout is {@code null}.
+     */
+    public TextFormatter(final Layout layout) {
+        this(layout, Theme.defaults());
+    }
+
+    /**
+     * Creates a formatter that uses the supplied theme and the default layout.
+     *
+     * @param theme
+     *         The theme.
+     *
+     * @throws NullPointerException
+     *         The supplied theme is {@code null}.
+     */
+    public TextFormatter(final Theme theme) {
+        this(DetailedLayout.defaults(), theme);
+    }
+
+    /**
+     * Creates a formatter that uses the supplied layout and theme.
+     *
+     * @param layout
+     *         The layout.
+     * @param theme
+     *         The theme.
+     *
+     * @throws NullPointerException
+     *         Either of the supplied arguments is {@code null}.
+     */
+    public TextFormatter {
+        requireNonNull(layout);
+        requireNonNull(theme);
+    }
+
+    @Override
+    public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+
+        requireNonNull(evaluation);
+        requireNonNull(configuration);
+
+        final Block block = layout.arrange(evaluation);
+        final TextReportConfiguration textConfiguration = configuration.text();
+
+        return createReport(block, textConfiguration);
+    }
+
+    @Override
+    public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+
+        requireNonNull(failure);
+        requireNonNull(configuration);
+
+        final Block block = layout.arrangeFailure(failure);
+        final TextReportConfiguration textConfiguration = configuration.text();
+
+        return createReport(block, textConfiguration);
+    }
+
+    /**
+     * Renders and colors the supplied block. This method constitutes the second
+     * and third stages of the rendering pipeline; the supplied block
+     * constitutes the first.
+     * <p>
+     * This method is separated from the layout stage of the pipeline because
+     * the blocks created during the layout stage of the
+     * {@link #format(Evaluation, ReportConfiguration)} and
+     * {@link #formatFailure(FailedAssertion, ReportConfiguration)} methods
+     * differ, but their rendering do not. Therefore, the
+     * {@link #format(Evaluation, ReportConfiguration)} and
+     * {@link #formatFailure(FailedAssertion, ReportConfiguration)} methods
+     * create their respective blocks and then pass them to this method to
+     * perform the render and color stages.
+     *
+     * @param block
+     *         The block to render and color.
+     * @param configuration
+     *         The configuration used during the last two stages of the
+     *         formatting.
+     *
+     * @return The formatted report.
+     */
+    private Report createReport(final Block block, final TextReportConfiguration configuration) {
+
+        final Lines lines = render(block, configuration);
+        final String coloredText = color(lines, configuration);
+
+        return new Report(coloredText);
+    }
+
+    /**
+     * Performs the rendering stage of the pipeline.
+     *
+     * @param block
+     *         The block to render.
+     * @param configuration
+     *         The configuration to use when rendering.
+     *
+     * @return The rendered lines.
+     */
+    private Lines render(final Block block, final TextReportConfiguration configuration) {
+
+        final int width = configuration.maximumLineWidth();
+        final Symbols symbols = theme.symbolsFor(configuration);
+        final Space space = new Space(width, symbols);
+
+        return block.render(space);
+    }
+
+    /**
+     * Performs the coloring stage of the pipeline.
+     *
+     * @param lines
+     *         The lines to color.
+     * @param configuration
+     *         The configuration used during coloring.
+     *
+     * @return The colored text.
+     */
+    private String color(final Lines lines, final TextReportConfiguration configuration) {
+
+        final Colors colors = theme.colorsFor(configuration);
+
+        return lines.toText(colors);
+    }
+}

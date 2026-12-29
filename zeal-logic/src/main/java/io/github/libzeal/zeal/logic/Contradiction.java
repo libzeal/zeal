@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic;
 
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 
@@ -12,7 +12,6 @@ import java.time.Duration;
  * An expression that is always false.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 record Contradiction() implements TerminalExpression {
 
@@ -25,12 +24,12 @@ record Contradiction() implements TerminalExpression {
     }
 
     @Override
-    public TerminalEvaluation evaluate(final ZealConfiguration configuration) {
+    public TerminalEvaluation evaluate(final EvaluationConfiguration configuration) {
         return new TerminalEvaluation(
                 false,
                 NAME,
                 new SimpleRationale(FALSE, FALSE),
-                configuration.evaluation().isTimingOn() ? Duration.ZERO : null
+                configuration.isTimingOn() ? Duration.ZERO : null
         );
     }
 }

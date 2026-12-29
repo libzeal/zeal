@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.assertion;
 
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,8 +24,8 @@ class ConfiguredConfirmTest {
 
     @BeforeEach
     void setUp() {
-        assertions = Assertions.using(ZealConfiguration.defaults());
-        helper = new AssertionTestCases(new DetailedTextEvaluationFormatter());
+        assertions = Assertions.using(AssertionConfiguration.defaults());
+        helper = new AssertionTestCases(new TextFormatter());
     }
 
     @ParameterizedTest(name = "{0}")

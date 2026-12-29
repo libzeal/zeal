@@ -10,14 +10,14 @@ import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.function.Function;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StringValueTest extends ObjectValueTest<String, StringValue> {
 
@@ -919,7 +919,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         );
         assertEquals(
             "Subject is not equal to expected, ignoring case (first difference at index 10)",
-            rationale.hint().map(Description::text).orElse(null)
+            rationale.hint().map(Description::toString).orElse(null)
         );
     }
 
@@ -969,8 +969,8 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .expression(value -> value.isEqualTo(1))
             .result(false)
             .name("isEqualTo[1]")
-            .expected("1 (Integer)")
-            .actual("1 (String)")
+            .expected("1")
+            .actual("1")
             .hint("Subject is not equal to expected (using equals)")
             .run();
     }
@@ -1921,9 +1921,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
 
             final Evaluation evaluation = check.apply(new StringValue(null)).evaluate(defaults()).evaluated().get(0);
 
-            assertFalse(evaluation.isTrue(), evaluation.name().text());
-            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());
-            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().text());
+            assertFalse(evaluation.isTrue(), evaluation.name().toString());
+            assertEquals("(null)", evaluation.rationale().actual().toString(), evaluation.name().toString());
+            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().toString());
         }
     }
 

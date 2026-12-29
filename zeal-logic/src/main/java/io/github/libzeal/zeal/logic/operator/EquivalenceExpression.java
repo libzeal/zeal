@@ -2,12 +2,11 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
 import java.util.List;
 
@@ -32,8 +31,6 @@ import java.util.List;
 public final class EquivalenceExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "Iff";
-    static final String EXPECTED = "both pass or both fail";
-    static final String NEGATED_EXPECTED = "one passes and the other fails";
 
     /**
      * Creates a new equivalence expression.
@@ -146,19 +143,13 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
     }
 
     @Override
-    public CompoundEvaluation evaluate(final ZealConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.unanimous(),
-                Tally::isUnanimous
-        );
+    public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.equivalent());
     }
 
     @Override
     public String toString() {
-        return "EquivalenceExpression[name=" + name().text() + ", left=" + left()
+        return "EquivalenceExpression[name=" + name() + ", left=" + left()
                 + ", right=" + right() + "]";
     }
 }

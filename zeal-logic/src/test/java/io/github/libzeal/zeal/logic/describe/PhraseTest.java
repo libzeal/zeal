@@ -18,14 +18,14 @@ class PhraseTest {
     void givenLiteralsAndValues_whenText_thenPartsJoined() {
         assertEquals(
                 "Key 'Frodo' maps to [Sam, Pippin]",
-                Phrase.of("Key '").value("Frodo").literal("' maps to ").value(List.of("Sam", "Pippin")).text()
+                Phrase.of("Key '").value("Frodo").literal("' maps to ").value(List.of("Sam", "Pippin")).toString()
         );
     }
 
     @Test
     void givenNullValue_whenText_thenNullShown() {
-        assertEquals("(null) found", Phrase.ofValue(null).literal(" found").text());
-        assertEquals("found (null)", Phrase.of("found ").value(null).text());
+        assertEquals("(null) found", Phrase.ofValue(null).literal(" found").toString());
+        assertEquals("found (null)", Phrase.of("found ").value(null).toString());
     }
 
     @Test
@@ -43,7 +43,7 @@ class PhraseTest {
 
         phrase.literal(" and ").value("Sam");
 
-        assertEquals("Frodo", phrase.text());
+        assertEquals("Frodo", phrase.toString());
     }
 
     @Test
@@ -54,7 +54,7 @@ class PhraseTest {
 
         hobbits.add("Sam");
 
-        assertEquals("Found [Frodo]", phrase.text());
+        assertEquals("Found [Frodo]", phrase.toString());
     }
 
     @Test

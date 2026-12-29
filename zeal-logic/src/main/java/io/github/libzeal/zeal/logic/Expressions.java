@@ -10,7 +10,6 @@ import java.util.function.BooleanSupplier;
  * A set of common logical expressions.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public final class Expressions {
 

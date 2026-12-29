@@ -42,7 +42,7 @@ class TerminalEvaluationTest {
 
         assertTrue(evaluation.isTrue());
         assertFalse(evaluation.isFalse());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(DirectCause.self(), evaluation.cause().direct());

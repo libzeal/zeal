@@ -68,6 +68,7 @@
         <module>zeal-assertion</module>
         <module>zeal-assertion-examples</module>
         <module>zeal-logic</module>
+        <module>zeal-report</module>
         <module>zeal-values</module>
     </modules>
 
@@ -86,6 +87,11 @@
             <dependency>
                 <groupId>${project.groupId}</groupId>
                 <artifactId>zeal-logic</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>zeal-report</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

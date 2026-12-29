@@ -1,15 +1,15 @@
 package io.github.libzeal.zeal.logic.operator;
 
-import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.Expressions;
+import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.CountingTest;
 import org.junit.jupiter.api.Test;
 
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.CauseAssertions.*;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,7 +31,7 @@ class ImplicationExpressionTest {
 
         final ImplicationExpression expression = ImplicationExpression.unnamed(A, B);
 
-        assertEquals("Implies", expression.name().text());
+        assertEquals("Implies", expression.name().toString());
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
@@ -41,7 +41,7 @@ class ImplicationExpressionTest {
 
         final ImplicationExpression expression = ImplicationExpression.named("foo", A, B);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
@@ -73,8 +73,8 @@ class ImplicationExpressionTest {
 
         final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate(defaults());
 
-        assertEquals(ImplicationExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(ImplicationExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(Criterion.implied().expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.implied().negatedExpected(), evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

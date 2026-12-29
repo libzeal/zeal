@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.format.EvaluationFormatter;
-import io.github.libzeal.zeal.logic.format.text.DetailedTextEvaluationFormatter;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -17,8 +17,8 @@ import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
+import static io.github.libzeal.zeal.assertion.config.AssertionConfiguration.defaults;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.logic.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings("java:S2699")
@@ -31,7 +31,7 @@ class AssertionExpressionEvaluatorTest {
     @BeforeEach
     void setUp() {
 
-        final EvaluationFormatter formatter = new DetailedTextEvaluationFormatter();
+        final Formatter formatter = new TextFormatter();
 
         evaluator = new AssertionExpressionEvaluator<>(TestRuntimeException::new, TestRuntimeException::new);
         distinctExceptionsEvaluator = new AssertionExpressionEvaluator<>(NullSubjectException::new, FailedException::new);
