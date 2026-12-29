@@ -5,16 +5,16 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
-import io.github.libzeal.zeal.report.FormatConfiguration;
-import io.github.libzeal.zeal.report.text.TextFormatter;
-import io.github.libzeal.zeal.report.text.block.Block;
-import io.github.libzeal.zeal.report.text.block.Divider;
-import io.github.libzeal.zeal.report.text.block.Lines;
-import io.github.libzeal.zeal.report.text.block.Space;
-import io.github.libzeal.zeal.report.text.block.Table;
-import io.github.libzeal.zeal.report.text.layout.DiffFormatter;
-import io.github.libzeal.zeal.report.text.layout.DiffPart;
-import io.github.libzeal.zeal.report.text.theme.Theme;
+import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.text.block.Block;
+import io.github.libzeal.zeal.report.formatter.text.block.Divider;
+import io.github.libzeal.zeal.report.formatter.text.block.Lines;
+import io.github.libzeal.zeal.report.formatter.text.block.Space;
+import io.github.libzeal.zeal.report.formatter.text.block.Table;
+import io.github.libzeal.zeal.report.formatter.text.layout.DiffFormatter;
+import io.github.libzeal.zeal.report.formatter.text.layout.DiffPart;
+import io.github.libzeal.zeal.report.formatter.text.theme.Theme;
 
 import org.jspecify.annotations.Nullable;
 

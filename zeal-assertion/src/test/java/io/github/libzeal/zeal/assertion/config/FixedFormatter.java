@@ -2,9 +2,9 @@ package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.FailedAssertion;
-import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.Report;
-import io.github.libzeal.zeal.report.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
 
 record FixedFormatter(String text) implements Formatter {
 

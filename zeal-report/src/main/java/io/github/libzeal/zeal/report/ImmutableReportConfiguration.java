@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.report;
 
-import io.github.libzeal.zeal.report.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.Formatter;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;

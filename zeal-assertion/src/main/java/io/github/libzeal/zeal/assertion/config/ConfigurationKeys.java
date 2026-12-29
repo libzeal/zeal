@@ -1,12 +1,12 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.json.JsonFormatter;
-import io.github.libzeal.zeal.report.text.CompactFormatter;
-import io.github.libzeal.zeal.report.text.MessageFormatter;
-import io.github.libzeal.zeal.report.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.json.JsonFormatter;
+import io.github.libzeal.zeal.report.formatter.text.CompactFormatter;
+import io.github.libzeal.zeal.report.formatter.text.MessageFormatter;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 
 /**
  * Every setting that can be changed from outside the code, grouped by what it

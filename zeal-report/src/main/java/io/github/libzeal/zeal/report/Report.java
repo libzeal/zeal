@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.report;
 
+import io.github.libzeal.zeal.report.formatter.Formatter;
+
 import static java.util.Objects.requireNonNull;
 
 /**

@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.assertion.config;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 
 import java.util.List;
 import java.util.function.UnaryOperator;
