@@ -1,6 +1,9 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.json.JsonFormatter;
+import io.github.libzeal.zeal.report.text.CompactFormatter;
+import io.github.libzeal.zeal.report.text.MessageFormatter;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
 import io.github.libzeal.zeal.report.text.theme.Theme;
@@ -18,6 +21,7 @@ import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.Evaluation.TIMING;
 import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.COLOR;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.FORMAT;
 import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.TEXT_MAXIMUM_LINE_WIDTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -269,5 +273,94 @@ class ExternalAssertionConfigurationTest {
                 .withFailureListener(failure -> { }, report -> report.withColorOn());
 
         assertEquals(code.failureListener(), applyTo(code).failureListener());
+    }
+
+    // ------------------------------------------------------------------------
+    // Format
+    // ------------------------------------------------------------------------
+
+    private static AssertionConfiguration withFormatter(final Formatter formatter) {
+        return AssertionConfiguration.defaults().withExceptionReport(report -> report.withFormatter(formatter));
+    }
+
+    static Stream<Arguments> formats() {
+        return Stream.of(
+                Arguments.of("text", TextFormatter.class),
+                Arguments.of("compact", CompactFormatter.class),
+                Arguments.of("json", JsonFormatter.class),
+                Arguments.of("none", MessageFormatter.class)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("formats")
+    void givenFormat_whenApply_thenFormatterOfThatKindReplacesCode(
+            final String format,
+            final Class<? extends Formatter> expected
+    ) {
+
+        properties.put(FORMAT.property(), format);
+
+        final AssertionConfiguration changed = applyTo(withFormatter(new FixedFormatter("Mellon")));
+
+        assertInstanceOf(expected, changed.exceptionReport().formatter());
+        assertEquals(List.of(), warnings);
+    }
+
+    static Stream<Arguments> formattersInCode() {
+        return Stream.of(
+                Arguments.of("text", new TextFormatter().withMaximumLineWidth(100)),
+                Arguments.of("compact", new CompactFormatter()),
+                Arguments.of("json", new JsonFormatter().withCauses(causes -> causes.withMaximum(5))),
+                Arguments.of("none", new MessageFormatter())
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("formattersInCode")
+    void givenFormatOfSameKindInCode_whenApply_thenFormatterInCodeKept(final String format, final Formatter formatter) {
+
+        variables.put(FORMAT.variable(), format);
+
+        assertSame(formatter, applyTo(withFormatter(formatter)).exceptionReport().formatter());
+    }
+
+    @Test
+    void givenTextFormatAndOtherSettings_whenApply_thenAllApplied() {
+
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+        properties.put(COLOR.property(), "true");
+        properties.put(FORMAT.property(), "text");
+
+        final AssertionConfiguration changed = applyTo(withFormatter(new JsonFormatter()));
+
+        assertEquals(80, lineWidthOf(changed));
+        assertTrue(changed.exceptionReport().formatConfiguration().isColorOn());
+    }
+
+    @Test
+    void givenLineWidthAndOtherFormat_whenApply_thenLineWidthIgnored() {
+
+        properties.put(FORMAT.property(), "compact");
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+
+        assertInstanceOf(CompactFormatter.class, applyToDefaults().exceptionReport().formatter());
+        assertEquals(List.of(), warnings);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "TEXT", "xml", "io.github.libzeal.zeal.report.json.JsonFormatter" })
+    void givenUnknownFormat_whenApply_thenIgnoredWithWarning(final String format) {
+
+        properties.put(FORMAT.property(), format);
+
+        final AssertionConfiguration code = AssertionConfiguration.defaults();
+
+        assertSame(code, applyTo(code));
+        assertEquals(
+                List.of("Ignoring zeal.report.exception.format: "
+                        + "Expected text, compact, json, or none, but was '" + format + "'"),
+                warnings
+        );
     }
 }

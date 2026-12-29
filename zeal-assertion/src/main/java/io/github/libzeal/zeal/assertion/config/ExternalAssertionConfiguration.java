@@ -1,12 +1,17 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
+import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.json.JsonFormatter;
+import io.github.libzeal.zeal.report.text.CompactFormatter;
+import io.github.libzeal.zeal.report.text.MessageFormatter;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.COLOR;
 
@@ -161,11 +166,36 @@ final class ExternalAssertionConfiguration {
             final String value
     ) {
         return switch (key) {
+            case FORMAT ->
+                    withFormat(report, value);
             case COLOR ->
                     parseBoolean(value) ? report.withColorOn() : report.withColorOff();
             case TEXT_MAXIMUM_LINE_WIDTH ->
                     withMaximumLineWidth(report, parseNumber(value));
         };
+    }
+
+    private static ReportConfiguration withFormat(final ReportConfiguration report, final String format) {
+        return switch (format) {
+            case "text" -> withFormatter(report, TextFormatter.class, TextFormatter::new);
+            case "compact" -> withFormatter(report, CompactFormatter.class, CompactFormatter::new);
+            case "json" -> withFormatter(report, JsonFormatter.class, JsonFormatter::new);
+            case "none" -> withFormatter(report, MessageFormatter.class, MessageFormatter::new);
+            default ->
+                    throw new IllegalArgumentException(
+                            "Expected text, compact, json, or none, but was '" + format + "'"
+                    );
+        };
+    }
+
+    private static <T extends Formatter> ReportConfiguration withFormatter(
+            final ReportConfiguration report,
+            final Class<T> type,
+            final Supplier<T> defaultFormatter
+    ) {
+        // A formatter of the same kind is kept, since code may have changed
+        // its settings
+        return type.isInstance(report.formatter()) ? report : report.withFormatter(defaultFormatter.get());
     }
 
     private static ReportConfiguration withMaximumLineWidth(final ReportConfiguration report, final int width) {

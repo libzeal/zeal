@@ -63,6 +63,11 @@ public final class ConfigurationKeys {
      */
     public enum ExceptionReport implements ConfigurationKey {
 
+        FORMAT(
+                "zeal.report.exception.format",
+                "ZEAL_REPORT_EXCEPTION_FORMAT"
+        ),
+
         /**
          * Updates whether reports are colored ({@code true} or {@code false}).
          * This takes priority over the {@code NO_COLOR} environment variable.
