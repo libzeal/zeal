@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text.layout;
+package io.github.libzeal.zeal.report.tree;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
@@ -8,9 +8,8 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.report.describe.DisplayNames;
-import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
-import io.github.libzeal.zeal.report.text.layout.Tree.*;
-import io.github.libzeal.zeal.report.text.layout.Tree.RootCause;
+import io.github.libzeal.zeal.report.tree.TreeEntry.*;
+import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
 
 import java.util.*;
 
@@ -31,7 +30,7 @@ import java.util.*;
  *
  * @author Justin Albano
  */
-final class TreePlanner {
+public final class TreePlanner {
 
     /**
      * Plans the entries of a tree of the supplied evaluation. The evaluations
@@ -43,19 +42,19 @@ final class TreePlanner {
      *         The evaluation at the root of the tree.
      * @param traces
      *         The cause traces of the supplied evaluation.
-     * @param configuration
-     *         The configuration of the tree.
+     * @param limits
+     *         The limits of the tree.
      *
      * @return The entries of the tree, in the order in which they are
      * displayed.
      */
-    List<Entry> plan(
+    public List<TreeEntry> plan(
             final Evaluation root,
             final List<Cause.Trace> traces,
-            final TreeConfiguration configuration
+            final TreeLimits limits
     ) {
 
-        final Context context = new Context(configuration, traces, root.isTrue());
+        final Context context = new Context(limits, traces, root.isTrue());
 
         mark(context, root, traces);
         addEvaluation(context, root, root.name(), 0, true);
@@ -85,7 +84,7 @@ final class TreePlanner {
         }
     }
 
-    private static Entry completed(
+    private static TreeEntry completed(
             final Context context,
             final Evaluation evaluation,
             final Description name,
@@ -117,7 +116,7 @@ final class TreePlanner {
         context.add(completed(context, evaluation, name, depth, isContributor));
 
         if (evaluation instanceof final CompoundEvaluation compound) {
-            if (depth < context.configuration.maximumDepth()) {
+            if (depth < context.limits.maximumDepth()) {
                 addChildren(context, compound, depth, isContributor);
             }
             else {
@@ -195,7 +194,7 @@ final class TreePlanner {
     ) {
 
         final Set<Evaluation> contributors = Collections.newSetFromMap(new IdentityHashMap<>());
-        final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumExpandedDepth();
+        final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.limits.maximumExpandedDepth();
 
         if (isContributor) {
             contributors.addAll(compound.contributors());
@@ -277,8 +276,8 @@ final class TreePlanner {
 
         if (skipped instanceof final SkippedCompound compound) {
 
-            final boolean expands = depth < context.configuration.maximumExpandedDepth()
-                    && depth < context.configuration.maximumDepth();
+            final boolean expands = depth < context.limits.maximumExpandedDepth()
+                    && depth < context.limits.maximumDepth();
 
             addChildren(context, compound.children(), DisplayNames.ofChildren(compound), Set.of(), depth + 1, expands);
         }
@@ -286,7 +285,7 @@ final class TreePlanner {
 
     /**
      * The state of a single plan, created for each call to
-     * {@link #plan(Evaluation, List, TreeConfiguration)}, so that a planner
+     * {@link #plan(Evaluation, List, TreeLimits)}, so that a planner
      * holds no state of its own and can be reused.
      */
     private static final class Context {
@@ -302,21 +301,21 @@ final class TreePlanner {
         // compare, requiring a CompoundEvaluation to hash its entire tree.
         private final Map<Evaluation, Integer> rootCauseNumbers = new IdentityHashMap<>();
         private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
-        private final List<Entry> entries = new ArrayList<>();
-        private final TreeConfiguration configuration;
+        private final List<TreeEntry> entries = new ArrayList<>();
+        private final TreeLimits limits;
         private final List<Cause.Trace> traces;
         private final boolean isDecided;
-        private int remainingLines;
+        private int remainingEntries;
 
         private Context(
-                final TreeConfiguration configuration,
+                final TreeLimits limits,
                 final List<Cause.Trace> traces,
                 final boolean isDecided
         ) {
-            this.configuration = configuration;
+            this.limits = limits;
             this.traces = traces;
             this.isDecided = isDecided;
-            this.remainingLines = configuration.maximumLines();
+            this.remainingEntries = limits.maximumEntries();
         }
 
         private boolean isMarked(final SkippableEvaluation child) {
@@ -326,12 +325,12 @@ final class TreePlanner {
         }
 
         private boolean canShow(final boolean expands, final int shownSiblings) {
-            return expands && shownSiblings < configuration.maximumChildren() && remainingLines > 0;
+            return expands && shownSiblings < limits.maximumChildren() && remainingEntries > 0;
         }
 
-        private void add(final Entry entry) {
+        private void add(final TreeEntry entry) {
             entries.add(entry);
-            remainingLines--;
+            remainingEntries--;
         }
 
         /**

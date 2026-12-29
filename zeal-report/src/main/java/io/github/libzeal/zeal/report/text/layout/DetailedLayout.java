@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Section;
+import io.github.libzeal.zeal.report.tree.TreeLimits;
 
 import java.util.function.UnaryOperator;
 
@@ -483,6 +484,10 @@ public final class DetailedLayout implements Layout {
          */
         public TreeConfiguration withMaximumExpandedDepth(final int maximumExpandedDepth) {
             return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+        }
+
+        TreeLimits limits() {
+            return new TreeLimits(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth);
         }
 
         /**

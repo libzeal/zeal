@@ -12,11 +12,13 @@ import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
-import io.github.libzeal.zeal.report.text.layout.Tree.Collapsed;
-import io.github.libzeal.zeal.report.text.layout.Tree.Completed;
-import io.github.libzeal.zeal.report.text.layout.Tree.Elided;
-import io.github.libzeal.zeal.report.text.layout.Tree.RootCause;
-import io.github.libzeal.zeal.report.text.layout.Tree.Skipped;
+import io.github.libzeal.zeal.report.tree.TreeEntry;
+import io.github.libzeal.zeal.report.tree.TreePlanner;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Collapsed;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Completed;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Elided;
+import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Skipped;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -87,7 +89,7 @@ class TreeTest {
     @Test
     void givenFailingRootWithoutChildren_whenOf_thenRootNotMarked() {
 
-        final List<Tree.Entry> entries = entriesOf(f("a").evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(f("a").evaluate(defaults()), CONFIGURATION);
 
         assertInstanceOf(Completed.class, entries.getFirst());
     }
@@ -95,7 +97,7 @@ class TreeTest {
     @Test
     void givenShortCircuitedAnd_whenOf_thenRootCauseMarkedAndRestSkipped() {
 
-        final List<Tree.Entry> entries = entriesOf(and("AND", f("a"), t("b")).evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(and("AND", f("a"), t("b")).evaluate(defaults()), CONFIGURATION);
 
         assertEquals(3, entries.size());
         assertInstanceOf(RootCause.class, entries.get(1));
@@ -242,7 +244,7 @@ class TreeTest {
         final TreeConfiguration configuration = CONFIGURATION.withMaximumChildren(2);
         final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, configuration);
+        final List<TreeEntry> entries = entriesOf(evaluation, configuration);
 
         assertCollapsed(1, 0, 2, 0, entries.getLast());
     }
@@ -295,7 +297,7 @@ class TreeTest {
                 )
         ).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(evaluation, CONFIGURATION);
 
         assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= CONFIGURATION.maximumLines());
         assertTrue(entries.stream().anyMatch(Collapsed.class::isInstance));
@@ -304,7 +306,7 @@ class TreeTest {
     @Test
     void givenUnmarkedCompoundBelowIndentLimit_whenOf_thenChildrenCounted() {
 
-        final List<Tree.Entry> entries = entriesOf(orChain(12).evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(orChain(12).evaluate(defaults()), CONFIGURATION);
 
         assertCollapsed(11, 0, 2, 0, entries.getLast());
     }
@@ -339,7 +341,7 @@ class TreeTest {
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(10);
         final Evaluation evaluation = andChain(Evaluation.MAXIMUM_DEPTH).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, configuration);
+        final List<TreeEntry> entries = entriesOf(evaluation, configuration);
 
         final Elided elided = assertInstanceOf(Elided.class, entries.get(entries.size() - 2));
 
@@ -352,7 +354,7 @@ class TreeTest {
     @Test
     void givenRootCauseOneLevelBelowMaximumDepth_whenOf_thenNoLevelsElided() {
 
-        final List<Tree.Entry> entries = entriesOf(andChain(51).evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(andChain(51).evaluate(defaults()), CONFIGURATION);
 
         assertFalse(entries.stream().anyMatch(Elided.class::isInstance));
         assertEquals(51, entries.getLast().depth());
@@ -364,7 +366,7 @@ class TreeTest {
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
         final Evaluation evaluation = or("OR", and("B", t("x"), f("y")), t("a")).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, configuration);
+        final List<TreeEntry> entries = entriesOf(evaluation, configuration);
 
         assertCollapsed(2, 1, 1, 0, entries.get(2));
     }
@@ -448,7 +450,7 @@ class TreeTest {
             final int passed,
             final int failed,
             final int skipped,
-            final Tree.Entry entry
+            final TreeEntry entry
     ) {
 
         final Collapsed collapsed = assertInstanceOf(Collapsed.class, entry);
@@ -468,7 +470,7 @@ class TreeTest {
         };
     }
 
-    private static String lineOf(final Tree.Entry entry) {
+    private static String lineOf(final TreeEntry entry) {
         return Tree.of(List.of(entry), CONFIGURATION.style()).render(Space.of(WIDTH)).toString();
     }
 
@@ -490,8 +492,8 @@ class TreeTest {
         return depth == 0 ? f("leaf") : and("AND" + depth, t("t" + depth), andChain(depth - 1));
     }
 
-    private static List<Tree.Entry> entriesOf(final Evaluation evaluation, final TreeConfiguration configuration) {
-        return new TreePlanner().plan(evaluation, evaluation.cause().traces(), configuration);
+    private static List<TreeEntry> entriesOf(final Evaluation evaluation, final TreeConfiguration configuration) {
+        return new TreePlanner().plan(evaluation, evaluation.cause().traces(), configuration.limits());
     }
 
     private static Block treeOf(final Evaluation evaluation) {
