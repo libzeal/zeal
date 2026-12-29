@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
 import io.github.libzeal.zeal.report.describe.DisplayNames;
+import io.github.libzeal.zeal.report.describe.Outcome;
 
 import java.util.List;
 
@@ -52,7 +53,7 @@ final class JsonCauses {
             json.value(DescriptionText.of(name));
         }
 
-        json.endArray();
+        json.endArray().name("outcome").value(Outcome.of(trace.rootCause()).text());
 
         JsonRationale.write(json, trace.expected(), trace.actual(), trace.hint().orElse(null));
 

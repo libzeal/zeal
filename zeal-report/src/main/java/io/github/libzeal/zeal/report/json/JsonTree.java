@@ -34,10 +34,12 @@ final class JsonTree {
 
     private final JsonWriter json;
     private final Deque<Node> open = new ArrayDeque<>();
+    private final Set<Evaluation> causes;
     private int elidedLevels;
 
-    private JsonTree(final JsonWriter json) {
+    private JsonTree(final JsonWriter json, final Set<Evaluation> causes) {
         this.json = json;
+        this.causes = causes;
     }
 
     /**
@@ -52,16 +54,29 @@ final class JsonTree {
      */
     static void write(final JsonWriter json, final Evaluation evaluation, final TreeLimits limits) {
 
-        final JsonTree tree = new JsonTree(json);
+        final List<Cause.Trace> traces = evaluation.cause().traces();
+        final JsonTree tree = new JsonTree(json, causesOf(traces));
 
         json.name("evaluation");
 
-        for (final TreeEntry entry : PLANNER.plan(evaluation, evaluation.cause().traces(), limits)) {
+        for (final TreeEntry entry : PLANNER.plan(evaluation, traces, limits)) {
             tree.closeNodesFrom(entry.depth());
             tree.write(entry);
         }
 
         tree.closeNodesFrom(0);
+    }
+
+    private static Set<Evaluation> causesOf(final List<Cause.Trace> traces) {
+        // Different evaluations can be equal, so they are compared by identity
+
+        final Set<Evaluation> causes = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        for (final Cause.Trace trace : traces) {
+            causes.add(trace.rootCause());
+        }
+
+        return causes;
     }
 
     private void closeNodesFrom(final int depth) {
@@ -86,7 +101,7 @@ final class JsonTree {
         switch (entry) {
             case TreeEntry.EvaluationEntry evaluated -> {
                 open(entry);
-                writeEvaluated(evaluated.name(), evaluated.evaluation());
+                writeEvaluated(evaluated);
             }
             case TreeEntry.Skipped(
                     int ignored, Description name,
@@ -124,11 +139,17 @@ final class JsonTree {
         return node;
     }
 
-    private void writeEvaluated(final Description name, final Evaluation evaluation) {
+    private void writeEvaluated(final TreeEntry.EvaluationEntry entry) {
 
+        final Evaluation evaluation = entry.evaluation();
         final Rationale rationale = evaluation.rationale();
 
-        writeNameAndOutcome(name, Outcome.of(evaluation));
+        writeNameAndOutcome(entry.name(), Outcome.of(evaluation));
+
+        if (causes.contains(evaluation)) {
+            json.name("cause").value(true);
+        }
+
         evaluation.duration().ifPresent(duration -> json.name("durationNanos").value(duration.toNanos()));
 
         JsonRationale.write(json, rationale.expected(), rationale.actual(), rationale.hint().orElse(null));

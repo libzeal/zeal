@@ -63,7 +63,7 @@ class JsonFormatterTest {
         final String json = FORMATTER.formatFailure(failure, CONFIGURATION).text();
 
         assertTrue(json.startsWith("{\"version\":1,\"message\":\"No \\\"ring\\\"\\n\",\"outcome\":\"failed\","
-                + "\"causes\":[{\"path\":[\"AND\",\"b\"],\"expected\":"), json);
+                + "\"causes\":[{\"path\":[\"AND\",\"b\"],\"outcome\":\"failed\",\"expected\":"), json);
         assertTrue(json.contains("\"evaluation\":{\"name\":\"AND\",\"outcome\":\"failed\",\"expected\":"), json);
         assertEquals(1, json.lines().count());
         assertFalse(json.contains("\"omitted\""));
@@ -83,7 +83,7 @@ class JsonFormatterTest {
     @Test
     void givenPassingEvaluation_whenFormat_thenPassedWithDecidingCause() {
         assertTrue(format(FORMATTER, or("OR", t("a"), f("b")))
-                .startsWith("{\"version\":1,\"outcome\":\"passed\",\"causes\":[{\"path\":[\"OR\",\"a\"],"));
+                .startsWith("{\"version\":1,\"outcome\":\"passed\",\"causes\":[{\"path\":[\"OR\",\"a\"],\"outcome\":\"passed\","));
     }
 
     @Test
@@ -92,7 +92,7 @@ class JsonFormatterTest {
                 "{'name':'AND','outcome':'failed','children':["
                         + "{'name':'OR','outcome':'passed','children':["
                         + "{'name':'a','outcome':'failed'},{'name':'b','outcome':'passed'}]},"
-                        + "{'name':'c','outcome':'failed'},"
+                        + "{'name':'c','outcome':'failed','cause':true},"
                         + "{'name':'NEXT','outcome':'skipped','decidedBy':['c'],'children':["
                         + "{'name':'d','outcome':'skipped'}]},"
                         + "{'name':'e','outcome':'skipped','decidedBy':['c']}]}",
@@ -142,9 +142,37 @@ class JsonFormatterTest {
 
         assertTrue(format(formatter, expression).contains("],\"omitted\":{\"causes\":2},\"evaluation\":"));
         assertEquals(
-                "{'name':'Fellowship','outcome':'failed','children':[{'name':'a','outcome':'passed'},"
-                        + "{'name':'b','outcome':'passed'}],'omitted':{'children':2}}",
+                "{'name':'Fellowship','outcome':'failed','children':["
+                        + "{'name':'a','outcome':'passed','cause':true},"
+                        + "{'name':'b','outcome':'passed','cause':true}],'omitted':{'children':2}}",
                 treeOf(formatter, expression)
+        );
+    }
+
+    @Test
+    void givenTooManyPassed_whenFormat_thenFailedWithPassedCauses() {
+
+        final String json = format(FORMATTER, tooManyPassed(t("a"), t("b")));
+
+        assertTrue(json.startsWith("{\"version\":1,\"outcome\":\"failed\",\"causes\":["
+                + "{\"path\":[\"Fellowship\",\"a\"],\"outcome\":\"passed\","), json);
+    }
+
+    @Test
+    void givenPassingEvaluation_whenFormat_thenDecidingEvaluationIsMarkedInTree() {
+        assertEquals(
+                "{'name':'OR','outcome':'passed','children':[{'name':'a','outcome':'failed'},"
+                        + "{'name':'b','outcome':'passed','cause':true}]}",
+                treeOf(FORMATTER, or("OR", f("a"), t("b")))
+        );
+    }
+
+    @Test
+    void givenRootIsCause_whenFormat_thenRootIsMarkedInTree() {
+        assertEquals(
+                "{'name':'OR','outcome':'failed','cause':true,'children':[{'name':'a','outcome':'failed'},"
+                        + "{'name':'b','outcome':'failed'}]}",
+                treeOf(FORMATTER, or("OR", f("a"), f("b")))
         );
     }
 
@@ -166,12 +194,12 @@ class JsonFormatterTest {
         assertEquals(
                 "{'name':'A','outcome':'failed','children':["
                         + "{'name':'B','outcome':'failed','children':["
-                        + "{'name':'ring','outcome':'failed','omitted':{'levels':1}}]}],'omitted':{'children':1}}",
+                        + "{'name':'ring','outcome':'failed','cause':true,'omitted':{'levels':1}}]}],'omitted':{'children':1}}",
                 treeOf(new JsonFormatter().withTree(t -> t.withMaximumDepth(1).withMaximumChildren(0)), deep)
         );
         assertEquals(
                 "{'name':'AND','outcome':'failed','children':[{'name':'OR','outcome':'passed',"
-                        + "'omitted':{'children':2}},{'name':'ring','outcome':'failed'}],"
+                        + "'omitted':{'children':2}},{'name':'ring','outcome':'failed','cause':true}],"
                         + "'omitted':{'children':1}}",
                 treeOf(
                         new JsonFormatter().withTree(t -> t.withMaximumEvaluations(4).withMaximumExpandedDepth(1)),
@@ -183,7 +211,7 @@ class JsonFormatterTest {
     @Test
     void givenHiddenChildrenInSeveralPlaces_whenFormat_thenOneTotal() {
         assertEquals(
-                "{'name':'AND','outcome':'failed','children':[{'name':'ring','outcome':'failed'}],"
+                "{'name':'AND','outcome':'failed','children':[{'name':'ring','outcome':'failed','cause':true}],"
                         + "'omitted':{'children':3}}",
                 treeOf(
                         new JsonFormatter().withTree(t -> t.withMaximumChildren(0)),
@@ -196,7 +224,7 @@ class JsonFormatterTest {
     void givenCauseBelowMaximumDepthWithSiblings_whenFormat_thenOnlyCauseHasLevels() {
         assertEquals(
                 "{'name':'A','outcome':'failed','children':["
-                        + "{'name':'ring','outcome':'failed','omitted':{'levels':2}}]}",
+                        + "{'name':'ring','outcome':'failed','cause':true,'omitted':{'levels':2}}]}",
                 treeOf(
                         new JsonFormatter().withTree(t -> t.withMaximumDepth(0)),
                         and("A", and("B", t("b"), and("C", f("ring"), t("c"))), t("a"))
