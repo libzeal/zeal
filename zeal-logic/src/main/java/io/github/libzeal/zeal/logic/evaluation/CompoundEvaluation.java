@@ -136,11 +136,16 @@ public final class CompoundEvaluation implements Evaluation {
     private static List<Evaluation> retainEvaluated(
             final List<SkippableEvaluation> children
     ) {
-        return children.stream()
-                .filter(Evaluated.class::isInstance)
-                .map(Evaluated.class::cast)
-                .map(Evaluated::evaluation)
-                .toList();
+
+        final List<Evaluation> evaluated = new ArrayList<>(children.size());
+
+        for (final SkippableEvaluation child : children) {
+            if (child instanceof Evaluated(final Evaluation evaluation)) {
+                evaluated.add(evaluation);
+            }
+        }
+
+        return Collections.unmodifiableList(evaluated);
     }
 
     private static void requireSkippedCausedByEvaluated(
