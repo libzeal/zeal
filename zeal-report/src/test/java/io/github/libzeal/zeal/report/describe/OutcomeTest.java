@@ -7,6 +7,8 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static io.github.libzeal.zeal.report.test.NamedExpressions.f;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.t;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,6 +29,18 @@ class OutcomeTest {
         assertEquals(Outcome.PASSED, Outcome.of(new Evaluated(PASSING)));
         assertEquals(Outcome.FAILED, Outcome.of(new Evaluated(FAILING)));
         assertEquals(Outcome.SKIPPED, Outcome.of(Skipped.of(t("Sam"), SkipCause.of(FAILING))));
+    }
+
+    @Test
+    void givenEvaluations_whenCount_thenOnlyOutcomesPresentInOrder() {
+        assertEquals(
+                "{FAILED=1, SKIPPED=2}",
+                Outcome.count(List.of(
+                        Skipped.of(t("Sam"), SkipCause.of(FAILING)),
+                        new Evaluated(FAILING),
+                        Skipped.of(t("Pippin"), SkipCause.of(FAILING))
+                )).toString()
+        );
     }
 
     @Test

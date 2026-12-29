@@ -14,9 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The default {@link TreeStyle} for all formatters. Each evaluation is shown
@@ -190,15 +188,9 @@ public class DefaultTreeStyle implements TreeStyle {
     @Override
     public Block collapsed(final List<SkippableEvaluation> evaluations) {
 
-        final Map<Outcome, Integer> counts = new EnumMap<>(Outcome.class);
-
-        for (final SkippableEvaluation evaluation : evaluations) {
-            counts.merge(Outcome.of(evaluation), 1, Integer::sum);
-        }
-
         final List<String> results = new ArrayList<>(3);
 
-        counts.forEach((outcome, count) -> results.add(count + " " + outcome.text()));
+        Outcome.count(evaluations).forEach((outcome, count) -> results.add(count + " " + outcome.text()));
 
         return underName(Run.caption(evaluations.size(), "more: " + String.join(", ", results)));
     }

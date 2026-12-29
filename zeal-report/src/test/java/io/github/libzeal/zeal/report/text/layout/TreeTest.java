@@ -669,4 +669,16 @@ class TreeTest {
         // The parent, 100 root causes, and the count of the rest
         assertEquals(102, lines(treeOf(evaluation)).size());
     }
+
+    @Test
+    void givenSameNamesBelowMaximumDepth_whenOf_thenRootCauseIsNumbered() {
+
+        final Evaluation evaluation = and("AND1", and("AND2", t("a"), f("a"))).evaluate(defaults());
+        final Block tree = Tree.of(evaluation, CONFIGURATION.withMaximumDepth(1));
+
+        assertEquals(
+                List.of("[F] AND1", "    [F] AND2", "        [F] a #2  <-- Root cause"),
+                withoutDurations(tree.render(Space.of(WIDTH)).toString()).lines().toList()
+        );
+    }
 }

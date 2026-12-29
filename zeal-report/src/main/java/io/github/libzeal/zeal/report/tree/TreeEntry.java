@@ -25,6 +25,13 @@ public sealed interface TreeEntry {
      */
     int depth();
 
+    sealed interface EvaluationEntry extends TreeEntry permits Completed, Deciding, RootCause {
+
+        Description name();
+
+        Evaluation evaluation();
+    }
+
     /**
      * An entry for a completed (non-skipped) evaluation that is shown without a
      * mark.
@@ -42,7 +49,7 @@ public sealed interface TreeEntry {
     record Completed(
             int depth, Description name, Evaluation evaluation,
             boolean isContributor
-    ) implements TreeEntry {
+    ) implements EvaluationEntry {
 
         /**
          * Creates an entry for an evaluation that is shown without a mark.
@@ -79,7 +86,7 @@ public sealed interface TreeEntry {
      */
     record Deciding(
             int depth, Description name, Evaluation evaluation
-    ) implements TreeEntry {
+    ) implements EvaluationEntry {
 
         /**
          * Creates an entry for an evaluation that decided the result of a
@@ -118,7 +125,7 @@ public sealed interface TreeEntry {
     record RootCause(
             int depth, Description name, Evaluation evaluation, int number,
             int total
-    ) implements TreeEntry {
+    ) implements EvaluationEntry {
 
         /**
          * Creates an entry for an evaluation that is a root cause of a failing

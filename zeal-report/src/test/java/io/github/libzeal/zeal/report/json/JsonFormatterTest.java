@@ -1,0 +1,224 @@
+package io.github.libzeal.zeal.report.json;
+
+import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.evaluation.DirectCause;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
+import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
+import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
+import io.github.libzeal.zeal.report.FailedAssertion;
+import io.github.libzeal.zeal.report.FormatConfiguration;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.stream.IntStream;
+
+import static io.github.libzeal.zeal.report.test.FormatFixtures.parentOf;
+import static io.github.libzeal.zeal.report.test.NamedExpressions.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class JsonFormatterTest {
+
+    private static final FormatConfiguration CONFIGURATION = FormatConfiguration.defaults();
+    private static final JsonFormatter FORMATTER = new JsonFormatter();
+
+    private static Evaluation evaluated(final Expression expression) {
+        return expression.evaluate(EvaluationConfiguration.defaults());
+    }
+
+    private static String format(final JsonFormatter formatter, final Expression expression) {
+        return formatter.format(evaluated(expression), CONFIGURATION).text();
+    }
+
+    // Only the names, outcomes, and structure of the tree
+    private static String treeOf(final JsonFormatter formatter, final Expression expression) {
+
+        final String json = format(formatter, expression);
+
+        return json.substring(json.indexOf("\"evaluation\":") + 13, json.length() - 1)
+                .replaceAll("\"(expected|actual|hint)\":\\{[^{}]*},?", "")
+                .replace(",}", "}")
+                .replace('"', '\'');
+    }
+
+    private static Expression[] passing(final int count) {
+        return IntStream.range(0, count).mapToObj(i -> t("t")).toArray(Expression[]::new);
+    }
+
+    // Fails because one more expression than expected passed, so each one of
+    // them is a root cause
+    private static Expression tooManyPassed(final Expression... passing) {
+        return ExactlyExpression.named("Fellowship", passing.length - 1, passing);
+    }
+
+    @Test
+    void givenFailure_whenFormatFailure_thenMessageCausesAndWholeTreeOnOneLine() {
+
+        final FailedAssertion failure = FailedAssertion.of(evaluated(and("AND", t("a"), f("b"))), "No \"ring\"\n");
+        final String json = FORMATTER.formatFailure(failure, CONFIGURATION).text();
+
+        assertTrue(json.startsWith("{\"version\":1,\"message\":\"No \\\"ring\\\"\\n\",\"outcome\":\"failed\","
+                + "\"causes\":[{\"path\":[\"AND\",\"b\"],\"expected\":"), json);
+        assertTrue(json.contains("\"evaluation\":{\"name\":\"AND\",\"outcome\":\"failed\",\"expected\":"), json);
+        assertEquals(1, json.lines().count());
+        assertFalse(json.contains("omittedCauses"));
+    }
+
+    @Test
+    void givenNoMessage_whenFormatFailure_thenSameAsFormat() {
+
+        final Evaluation evaluation = evaluated(f("a"));
+
+        assertEquals(
+                FORMATTER.format(evaluation, CONFIGURATION),
+                FORMATTER.formatFailure(FailedAssertion.of(evaluation, null), CONFIGURATION)
+        );
+    }
+
+    @Test
+    void givenPassingEvaluation_whenFormat_thenPassedWithDecidingCause() {
+        assertTrue(format(FORMATTER, or("OR", t("a"), f("b")))
+                .startsWith("{\"version\":1,\"outcome\":\"passed\",\"causes\":[{\"path\":[\"OR\",\"a\"],"));
+    }
+
+    @Test
+    void givenNestedAndSkipped_whenFormat_thenTreeIsNested() {
+        assertEquals(
+                "{'name':'AND','outcome':'failed','children':["
+                        + "{'name':'OR','outcome':'passed','children':["
+                        + "{'name':'a','outcome':'failed'},{'name':'b','outcome':'passed'}]},"
+                        + "{'name':'c','outcome':'failed'},"
+                        + "{'name':'NEXT','outcome':'skipped','decidedBy':['c'],'children':["
+                        + "{'name':'d','outcome':'skipped'}]},"
+                        + "{'name':'e','outcome':'skipped','decidedBy':['c']}]}",
+                treeOf(FORMATTER, and("AND", or("OR", f("a"), t("b")), f("c"), or("NEXT", t("d")), t("e")))
+        );
+    }
+
+    @Test
+    void givenSameNames_whenFormat_thenNumberedTheSameEverywhere() {
+
+        final String json = format(FORMATTER, and("AND", t("a"), f("a"), t("b")));
+
+        assertTrue(json.contains("\"path\":[\"AND\",\"a #2\"]"), json);
+        assertTrue(json.contains("{\"name\":\"a #2\",\"outcome\":\"failed\""), json);
+        assertTrue(json.contains("\"decidedBy\":[\"a #2\"]"), json);
+    }
+
+    @Test
+    void givenDuration_whenFormat_thenWrittenInNanoseconds() {
+
+        final Evaluation child = new TerminalEvaluation(
+                false, Names.of("a"), new SimpleRationale("expected", "actual"), Duration.ofMillis(1)
+        );
+        final Evaluation parent = parentOf(Duration.ofMillis(2), DirectCause.of(child), new Evaluated(child));
+
+        assertTrue(FORMATTER.format(parent, CONFIGURATION).text()
+                .contains("\"evaluation\":{\"name\":\"parent\",\"outcome\":\"failed\",\"durationNanos\":2000000,"));
+        assertFalse(format(FORMATTER, f("a")).contains("durationNanos"));
+    }
+
+    @Test
+    void givenColorOn_whenFormat_thenIgnored() {
+
+        final Evaluation evaluation = evaluated(f("a"));
+
+        assertEquals(
+                FORMATTER.format(evaluation, CONFIGURATION),
+                FORMATTER.format(evaluation, CONFIGURATION.withColorOn())
+        );
+    }
+
+    @Test
+    void givenMoreCausesThanMaximum_whenFormat_thenRestAreCounted() {
+
+        final JsonFormatter formatter = new JsonFormatter().withCauses(causes -> causes.withMaximum(2));
+        final Expression expression = tooManyPassed(t("a"), t("b"), t("c"), t("d"));
+
+        assertTrue(format(formatter, expression).contains("],\"omittedCauses\":2,\"evaluation\":"));
+        assertEquals(
+                "{'name':'Fellowship','outcome':'failed','children':[{'name':'a','outcome':'passed'},"
+                        + "{'name':'b','outcome':'passed'},{'collapsed':{'passed':2}}]}",
+                treeOf(formatter, expression)
+        );
+    }
+
+    @Test
+    void givenManyDecidingEvaluations_whenFormat_thenRestAreCounted() {
+
+        final Expression[] passing = passing(16);
+        final String json = format(FORMATTER, ExactlyExpression.named("Fellowship", 14, passing));
+
+        assertTrue(json.contains("\"decidedBy\":[\"t #1\",\"t #2\","), json);
+        assertTrue(json.contains("\"t #10\"],\"omittedDecidedBy\":5}"), json);
+    }
+
+    @Test
+    void givenTreeLimits_whenFormat_thenRestCollapsedAndElided() {
+
+        final Expression deep = and("A", t("a"), and("B", t("b"), and("C", t("c"), f("ring"), t("d"))));
+
+        assertEquals(
+                "{'name':'A','outcome':'failed','children':[{'collapsed':{'passed':1}},"
+                        + "{'name':'B','outcome':'failed','children':[{'elided':{'levels':1},'children':["
+                        + "{'name':'ring','outcome':'failed'}]}]}]}",
+                treeOf(new JsonFormatter().withTree(t -> t.withMaximumDepth(1).withMaximumChildren(0)), deep)
+        );
+        assertEquals(
+                "{'name':'AND','outcome':'failed','children':[{'name':'OR','outcome':'passed','children':["
+                        + "{'collapsed':{'passed':1,'failed':1}}]},{'name':'ring','outcome':'failed'},"
+                        + "{'collapsed':{'skipped':1}}]}",
+                treeOf(
+                        new JsonFormatter().withTree(t -> t.withMaximumEvaluations(4).withMaximumExpandedDepth(1)),
+                        and("AND", or("OR", f("a"), t("b")), f("ring"), t("c"))
+                )
+        );
+    }
+
+    @Test
+    void givenThousandsOfEvaluations_whenFormat_thenWithinDefaultMaximum() {
+
+        final String many = treeOf(FORMATTER, and("AND", passing(5_000)));
+        final String manyCauses = treeOf(FORMATTER, tooManyPassed(passing(5_000)));
+
+        assertEquals(1_000, many.split("'name'", -1).length - 1);
+        assertTrue(many.endsWith("{'collapsed':{'passed':4001}}]}"));
+        assertEquals(101, manyCauses.split("'name'", -1).length - 1);
+    }
+
+    @Test
+    void whenDefaults_thenDefaultLimits() {
+
+        assertEquals(100, FORMATTER.causes().maximum());
+        assertEquals(1_000, FORMATTER.tree().maximumEvaluations());
+        assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumChildren());
+        assertEquals(100, FORMATTER.tree().maximumDepth());
+        assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumExpandedDepth());
+    }
+
+    @Test
+    void givenInvalidLimits_whenWith_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withCauses(c -> c.withMaximum(0)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumEvaluations(-1)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumChildren(-1)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumDepth(-1)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumExpandedDepth(-1)));
+    }
+
+    @Test
+    void givenNull_whenFormat_thenExceptionThrown() {
+
+        final Evaluation evaluation = evaluated(f("a"));
+        final FailedAssertion failure = FailedAssertion.of(evaluation, null);
+
+        assertThrows(NullPointerException.class, () -> FORMATTER.format(null, CONFIGURATION));
+        assertThrows(NullPointerException.class, () -> FORMATTER.format(evaluation, null));
+        assertThrows(NullPointerException.class, () -> FORMATTER.formatFailure(null, CONFIGURATION));
+        assertThrows(NullPointerException.class, () -> FORMATTER.formatFailure(failure, null));
+        assertThrows(NullPointerException.class, () -> FORMATTER.withCauses(c -> null));
+        assertThrows(NullPointerException.class, () -> FORMATTER.withTree(t -> null));
+    }
+}

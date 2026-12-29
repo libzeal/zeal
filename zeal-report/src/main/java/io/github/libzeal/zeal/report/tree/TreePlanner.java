@@ -165,7 +165,9 @@ public final class TreePlanner {
                 context.add(new Elided(depth + 1, elided));
             }
 
-            context.add(completed(context, rootCause, rootCause.name(), depth + 1 + elided.size(), true));
+            final Description name = DisplayNames.ofTrace(trace).getLast();
+
+            context.add(completed(context, rootCause, name, depth + 1 + elided.size(), true));
         }
 
         final boolean isRootCauseShown = found.size() > hidden.size();

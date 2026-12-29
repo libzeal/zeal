@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.report.tree.TreeLimits;
 
 import java.util.function.UnaryOperator;
 
+import static io.github.libzeal.zeal.report.tree.Limits.requireAtLeast;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -125,16 +126,6 @@ public final class DetailedLayout implements Layout {
                 .add(Section.of(arrange(failure.evaluation())).spaceAbove(1).spaceBelow(1))
                 // Java prints the stack trace right after the message
                 .add(Blocks.fixed(Lines.of("Stack trace:")));
-    }
-
-    private static int requireAtLeast(final int minimum, final int value, final String name) {
-
-        if (value < minimum) {
-            throw new IllegalArgumentException(
-                    "The " + name + " must be at least " + minimum + ", but was " + value);
-        }
-
-        return value;
     }
 
     /**
