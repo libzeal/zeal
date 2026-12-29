@@ -129,6 +129,6 @@ public final class NandExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.NOT_ALL);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.notAll());
     }
 }

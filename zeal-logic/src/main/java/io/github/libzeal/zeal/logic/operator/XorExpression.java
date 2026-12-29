@@ -139,6 +139,6 @@ public final class XorExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.ODD);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.odd());
     }
 }

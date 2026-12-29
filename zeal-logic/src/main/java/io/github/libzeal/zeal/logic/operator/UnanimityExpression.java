@@ -147,6 +147,6 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.UNANIMOUS);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.unanimous());
     }
 }

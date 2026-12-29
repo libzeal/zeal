@@ -135,6 +135,6 @@ public final class AndExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.ALL);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.all());
     }
 }

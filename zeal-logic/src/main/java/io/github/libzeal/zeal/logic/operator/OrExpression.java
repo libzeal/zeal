@@ -135,6 +135,6 @@ public final class OrExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.ANY);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.any());
     }
 }

@@ -135,6 +135,6 @@ public final class NorExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.NONE);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.none());
     }
 }

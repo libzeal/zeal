@@ -175,7 +175,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.IMPLIED);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.implied());
     }
 
     @Override

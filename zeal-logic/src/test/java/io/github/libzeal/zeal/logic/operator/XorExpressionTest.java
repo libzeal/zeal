@@ -89,8 +89,8 @@ class XorExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals("XOR", evaluation.name().toString());
-        assertEquals(Criterion.ODD.expected(), rationale.expected().toString());
-        assertEquals(Criterion.ODD.negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.odd().expected(), rationale.expected().toString());
+        assertEquals(Criterion.odd().negatedExpected(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XOR");
@@ -150,7 +150,7 @@ class XorExpressionTest {
         final Evaluation evaluation = xor("XOR", t("t1"), f("f2")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(Criterion.ODD.expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.odd().expected(), evaluation.rationale().expected().toString());
         assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XOR");

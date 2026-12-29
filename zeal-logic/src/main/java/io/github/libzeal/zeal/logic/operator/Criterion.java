@@ -12,60 +12,96 @@ record Criterion(
         Predicate<Tally> isMet
 ) {
 
-    static final Criterion ALL = new Criterion(
+    private static final Criterion ALL = new Criterion(
             "all pass",
             "at least one fails",
             StopRule.when(Evaluation::isFalse),
             Tally::hasNoFalse
     );
-    static final Criterion NOT_ALL = new Criterion(
+    private static final Criterion NOT_ALL = new Criterion(
             "at least one fails",
             "all pass",
             StopRule.when(Evaluation::isFalse),
             Tally::hasAtLeastOneFalse
     );
-    static final Criterion ANY = new Criterion(
+    private static final Criterion ANY = new Criterion(
             "at least one passes",
             "none pass",
             StopRule.when(Evaluation::isTrue),
             Tally::hasAtLeastOneTrue
     );
-    static final Criterion NONE = new Criterion(
+    private static final Criterion NONE = new Criterion(
             "none pass",
             "at least one passes",
             StopRule.when(Evaluation::isTrue),
             Tally::hasNoTrue
     );
-    static final Criterion ODD = new Criterion(
+    private static final Criterion ODD = new Criterion(
             "an odd number pass",
             "an even number pass",
             StopRule.never(),
             Tally::hasOddTrues
     );
-    static final Criterion EVEN = new Criterion(
+    private static final Criterion EVEN = new Criterion(
             "an even number pass",
             "an odd number pass",
             StopRule.never(),
             Tally::hasEvenTrues
     );
-    static final Criterion UNANIMOUS = new Criterion(
+    private static final Criterion UNANIMOUS = new Criterion(
             "all pass or all fail",
             "some pass and some fail",
             StopRule.unanimous(),
             Tally::isUnanimous
     );
-    static final Criterion EQUIVALENT = new Criterion(
+    private static final Criterion EQUIVALENT = new Criterion(
             "both pass or both fail",
             "one passes and the other fails",
             StopRule.unanimous(),
             Tally::isUnanimous
     );
-    static final Criterion IMPLIED = new Criterion(
+    private static final Criterion IMPLIED = new Criterion(
             "if the first passes, the second passes",
             "the first passes and the second fails",
             StopRule.implication(),
             Tally::isImplied
     );
+
+    static Criterion all() {
+        return ALL;
+    }
+
+    static Criterion notAll() {
+        return NOT_ALL;
+    }
+
+    static Criterion any() {
+        return ANY;
+    }
+
+    static Criterion none() {
+        return NONE;
+    }
+
+    static Criterion odd() {
+        return ODD;
+    }
+
+    static Criterion even() {
+        return EVEN;
+    }
+
+    static Criterion unanimous() {
+        return UNANIMOUS;
+    }
+
+    static Criterion equivalent() {
+        return EQUIVALENT;
+    }
+
+    static Criterion implied() {
+        return IMPLIED;
+    }
 
     static Criterion atLeast(final int count) {
         return atLeast(

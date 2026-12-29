@@ -139,6 +139,6 @@ public final class XnorExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.EVEN);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.even());
     }
 }

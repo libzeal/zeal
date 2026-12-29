@@ -144,7 +144,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(this, configuration, Criterion.EQUIVALENT);
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.equivalent());
     }
 
     @Override
