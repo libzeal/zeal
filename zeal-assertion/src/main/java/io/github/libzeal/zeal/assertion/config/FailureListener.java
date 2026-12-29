@@ -15,8 +15,9 @@ package io.github.libzeal.zeal.assertion.config;
  * <p>
  * <strong>Note</strong>: A listener must not use an assertion that can fail
  * with the same configuration, since each failure would call the listener
- * again. Therefore, it is best to avoid using Zeal assertions entirely in a
- * failure listener.
+ * again. If more than one listener does this, the application can hang.
+ * Therefore, it is best to avoid using Zeal assertions entirely in a failure
+ * listener.
  *
  * @author Justin Albano
  */

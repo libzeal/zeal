@@ -84,7 +84,7 @@ public final class ConfigurationKeys {
          * default formatter of that kind. For example, if assertions are
          * configured to use {@link JsonFormatter} and {@code json} is selected,
          * the configured {@link JsonFormatter} is used rather than using a
-         * default {@link JsonFormatter}
+         * default {@link JsonFormatter}.
          *
          * @see ReportConfiguration#withFormatter(Formatter)
          */
