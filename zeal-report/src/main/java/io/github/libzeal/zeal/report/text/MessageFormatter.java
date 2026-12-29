@@ -10,6 +10,9 @@ import static java.util.Objects.requireNonNull;
 
 public final class MessageFormatter implements Formatter {
 
+    public MessageFormatter() {
+    }
+
     @Override
     public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
 

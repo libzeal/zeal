@@ -15,6 +15,9 @@ public final class CompactFormatter implements Formatter {
 
     private static final Formatter FORMATTER = new TextFormatter(new SummaryLayout());
 
+    public CompactFormatter() {
+    }
+
     @Override
     public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
         return FORMATTER.format(evaluation, configuration);
