@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.*;
-import io.github.libzeal.zeal.report.util.Truncation;
+import io.github.libzeal.zeal.report.text.block.Run;
 
 import java.util.List;
 import java.util.StringJoiner;
@@ -27,6 +27,7 @@ public final class DescriptionText {
     static final String NEGATED_CLOSE = "]";
     static final String SEPARATOR = ", ";
     static final String MORE = "more";
+    static final String ELLIPSIS = "...";
 
     private static final int MAXIMUM_LENGTH = 10_000;
 
@@ -60,7 +61,7 @@ public final class DescriptionText {
             case final Null ignored -> "(null)";
             case final Secret ignored -> "(secret)";
             case final Text text ->
-                    text.isTruncated() ? text.captured() + Truncation.ELLIPSIS : text.captured();
+                    text.isTruncated() ? text.captured() + ELLIPSIS : text.captured();
             case final Sequence sequence -> {
 
                 final List<String> elements = sequence.elements()
@@ -107,7 +108,7 @@ public final class DescriptionText {
                 case final Diff.Captured captured ->
                         text.append(captured.text());
                 case final Diff.Omitted ignored ->
-                        text.append(Truncation.ELLIPSIS);
+                        text.append(ELLIPSIS);
             }
         }
 
@@ -142,14 +143,14 @@ public final class DescriptionText {
         items.forEach(joiner::add);
 
         if (omitted > 0) {
-            joiner.add(Truncation.ELLIPSIS);
+            joiner.add(ELLIPSIS);
         }
 
         final String joined = joiner.toString();
         final String text = joined.length() <= MAXIMUM_LENGTH ?
                 joined :
-                Cuts.cut(joined, MAXIMUM_LENGTH) + Truncation.ELLIPSIS;
+                Cuts.cut(joined, MAXIMUM_LENGTH) + ELLIPSIS;
 
-        return omitted == 0 ? text : text + " " + Truncation.caption(omitted, MORE);
+        return omitted == 0 ? text : text + " " + Run.caption(omitted, MORE).text();
     }
 }

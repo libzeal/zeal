@@ -12,7 +12,6 @@ import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.block.Table;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
@@ -213,7 +212,7 @@ final class RootCause {
 
             names.addAll(trace.subList(0, perEnd), toRun, TRACE_SEPARATOR)
                     .add(TRACE_SEPARATOR)
-                    .add(Run.text(Truncation.ELLIPSIS + " " + Truncation.caption(start - perEnd)).as(Role.CAPTION))
+                    .add(Run.text(DescriptionText.ELLIPSIS + " " + Run.caption(start - perEnd).text()).as(Role.CAPTION))
                     .add(TRACE_SEPARATOR);
         }
 

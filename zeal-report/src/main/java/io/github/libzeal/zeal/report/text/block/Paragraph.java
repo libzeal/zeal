@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.block.SingleRun.FlowingRun;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -204,7 +203,7 @@ public final class Paragraph implements Block {
     }
 
     private Lines caption(final long hidden, final Space space) {
-        return Line.of(Run.text(Truncation.caption(hidden, unit, units)).as(Role.CAPTION))
+        return Line.of(Run.caption(hidden, unit, units))
                 .render(space.withWidth(Block.MAXIMUM_WIDTH));
     }
 

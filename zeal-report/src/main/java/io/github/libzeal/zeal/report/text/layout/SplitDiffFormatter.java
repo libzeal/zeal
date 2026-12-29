@@ -7,7 +7,6 @@ import io.github.libzeal.zeal.report.text.block.Paragraph;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.theme.Role;
 import io.github.libzeal.zeal.report.text.theme.Theme;
-import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,7 +95,7 @@ public final class SplitDiffFormatter implements DiffFormatter {
         // followed by at most an ellipsis and a character that shows that more
         // text follows, so no text past that is shown.
         final long lines = Math.max(1, maximumLines);
-        final long reach = lines * (Block.width(maximumWidth) + 1) + Truncation.ELLIPSIS.length() + 2;
+        final long reach = lines * (Block.width(maximumWidth) + 1) + DescriptionText.ELLIPSIS.length() + 2;
         final DiffContext.MarkedRuns runs = DiffContext.marked(
                 expected,
                 actual,

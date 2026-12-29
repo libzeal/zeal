@@ -427,4 +427,54 @@ public sealed interface Run permits SingleRun, GroupRun {
     static Run elided(final long count) {
         return new FixedRun(Ellipsis.TEXT, count, false, false, Roles.of());
     }
+
+    /**
+     * Creates a caption counting what was left out, without a label, such as
+     * {@code (+6)}.
+     *
+     * @param count
+     *         The number of items left out.
+     *
+     * @return The run, which has the role {@link Role#CAPTION}.
+     */
+    static Run caption(final long count) {
+        return caption("(+" + count + ")");
+    }
+
+    /**
+     * Creates a caption counting what was left out, with the supplied label,
+     * such as {@code (+40 more)}.
+     *
+     * @param count
+     *         The number of items left out.
+     * @param label
+     *         The label that follows the count.
+     *
+     * @return The run, which has the role {@link Role#CAPTION}.
+     */
+    static Run caption(final long count, final String label) {
+        return caption("(+" + count + " " + label + ")");
+    }
+
+    /**
+     * Creates a caption counting what was left out, with a singular or plural
+     * label depending on the count, such as {@code (+1 character)} or
+     * {@code (+240 characters)}.
+     *
+     * @param count
+     *         The number of items left out.
+     * @param singular
+     *         The label used when the count is one.
+     * @param plural
+     *         The label used for any other count.
+     *
+     * @return The run, which has the role {@link Role#CAPTION}.
+     */
+    static Run caption(final long count, final String singular, final String plural) {
+        return caption(count, count == 1 ? singular : plural);
+    }
+
+    private static Run caption(final String text) {
+        return new WholeRun(text, true, text.length(), Roles.of(Role.CAPTION));
+    }
 }

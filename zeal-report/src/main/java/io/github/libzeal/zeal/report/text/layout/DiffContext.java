@@ -8,7 +8,6 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -434,7 +433,7 @@ final class DiffContext {
         @Override
         public void omitted(final int count, final boolean isShown) {
             if (isShown) {
-                text.append(Truncation.ELLIPSIS);
+                text.append(DescriptionText.ELLIPSIS);
             }
         }
 
@@ -504,7 +503,7 @@ final class DiffContext {
                 charactersCut += count;
             }
             else if (isShown) {
-                add(Run.elided(count), Truncation.ELLIPSIS.length());
+                add(Run.elided(count), DescriptionText.ELLIPSIS.length());
             }
             else {
                 // The characters are left out next to the last ellipsis, which

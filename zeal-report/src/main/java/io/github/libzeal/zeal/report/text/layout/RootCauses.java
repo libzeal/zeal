@@ -4,8 +4,6 @@ import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
-import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.List;
 
@@ -91,7 +89,7 @@ public final class RootCauses {
                 .add(table)
                 .addIf(
                         hidden > 0, () -> Line.of(
-                                Run.text(Truncation.caption(hidden, "more root cause", "more root causes")).as(Role.CAPTION)
+                                Run.caption(hidden, "more root cause", "more root causes")
                         )
                 );
     }

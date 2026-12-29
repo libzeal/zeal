@@ -7,7 +7,6 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -39,7 +38,7 @@ import static java.util.Objects.requireNonNull;
  */
 final class DescribedPhrase implements Block {
 
-    private static final Run ELLIPSIS = Run.item(Truncation.ELLIPSIS);
+    private static final Run ELLIPSIS = Run.item(DescriptionText.ELLIPSIS);
     private static final Run SPACE = Run.separator(" ");
 
     private final Phrase phrase;
@@ -244,7 +243,7 @@ final class DescribedPhrase implements Block {
             paragraph.add(Run.closing(value.close()));
         }
         if (value.omitted() > 0) {
-            paragraph.add(SPACE).add(Run.whole(caption(value)));
+            paragraph.add(SPACE).add(caption(value));
         }
     }
 
@@ -257,10 +256,10 @@ final class DescribedPhrase implements Block {
      *
      * @return The count.
      */
-    private static String caption(final ValueOutline value) {
+    private static Run caption(final ValueOutline value) {
         return value.unit() == null ?
-                Truncation.caption(value.omitted()) :
-                Truncation.caption(value.omitted(), value.unit());
+                Run.caption(value.omitted()) :
+                Run.caption(value.omitted(), value.unit());
     }
 
     /**

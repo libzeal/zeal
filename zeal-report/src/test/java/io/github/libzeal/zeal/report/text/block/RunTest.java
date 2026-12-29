@@ -3,9 +3,11 @@ package io.github.libzeal.zeal.report.text.block;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FlowingRun;
 import io.github.libzeal.zeal.report.text.block.SingleRun.WholeRun;
+import io.github.libzeal.zeal.report.text.theme.Role;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -191,5 +193,14 @@ class RunTest {
 
     private static String shortened(final String text, final int width) {
         return ((FlowingRun) Run.shortened(text)).shortenedTo(width).text();
+    }
+
+    @Test
+    void whenCaption_thenCountInParenthesesWithCaptionRole() {
+        assertEquals("(+6)", Run.caption(6).text());
+        assertEquals("(+40 more)", Run.caption(40, "more").text());
+        assertEquals("(+1 character)", Run.caption(1, "character", "characters").text());
+        assertEquals("(+240 characters)", Run.caption(240, "character", "characters").text());
+        assertEquals(Set.of(Role.CAPTION), Run.caption(6).roles());
     }
 }

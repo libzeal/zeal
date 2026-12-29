@@ -9,7 +9,6 @@ import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -215,7 +214,7 @@ public class DefaultTreeStyle implements TreeStyle {
             results.add(skipped + " skipped");
         }
 
-        return underName(Truncation.caption(evaluations.size(), "more: " + String.join(", ", results)));
+        return underName(Run.caption(evaluations.size(), "more: " + String.join(", ", results)));
     }
 
     /**
@@ -227,7 +226,7 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block elided(final List<Evaluation> evaluations) {
-        return underName(Truncation.caption(evaluations.size(), "level", "levels"));
+        return underName(Run.caption(evaluations.size(), "level", "levels"));
     }
 
     /**
@@ -303,8 +302,8 @@ public class DefaultTreeStyle implements TreeStyle {
         }
     }
 
-    private static Block underName(final String text) {
-        return Line.of(Run.text(text).as(Role.CAPTION))
+    private static Block underName(final Run caption) {
+        return Line.of(caption)
                 .prefix(UNDER_NAME)
                 .minimumWidth(Block.MAXIMUM_WIDTH);
     }
