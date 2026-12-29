@@ -200,22 +200,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "exactly " + CompoundEvaluator.pass(count),
-                negatedExpected(count),
-                StopRule.exactly(count),
-                tally -> tally.hasExactlyTrues(count)
-        );
-    }
-
-    private static String negatedExpected(final int count) {
-        return switch (count) {
-            case 0 -> "at least one passes";
-            case 1 -> "none or more than 1 pass";
-            default ->
-                    "fewer than " + count + " or more than " + count + " pass";
-        };
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.exactly(count));
     }
 
     @Override

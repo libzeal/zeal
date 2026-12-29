@@ -7,7 +7,6 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
 import java.util.List;
 
@@ -29,8 +28,6 @@ import java.util.List;
 public final class XorExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "XOR";
-    static final String EXPECTED = "an odd number pass";
-    static final String NEGATED_EXPECTED = "an even number pass";
 
     /**
      * Creates a new XOR expression.
@@ -142,12 +139,6 @@ public final class XorExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.never(),
-                Tally::hasOddTrues
-        );
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.ODD);
     }
 }

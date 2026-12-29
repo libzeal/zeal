@@ -88,8 +88,8 @@ class NorExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals("NOR", evaluation.name().toString());
-        assertEquals(NorExpression.EXPECTED, rationale.expected().toString());
-        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().toString());
+        assertEquals(Criterion.NONE.expected(), rationale.expected().toString());
+        assertEquals(Criterion.NONE.negatedExpected(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NOR");
@@ -102,8 +102,8 @@ class NorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NorExpression.EXPECTED, rationale.expected().toString());
-        assertEquals(NorExpression.NEGATED_EXPECTED, rationale.negatedExpected().toString());
+        assertEquals(Criterion.NONE.expected(), rationale.expected().toString());
+        assertEquals(Criterion.NONE.negatedExpected(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 2, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NOR");

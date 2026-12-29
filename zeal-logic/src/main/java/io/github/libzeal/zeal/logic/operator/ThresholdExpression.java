@@ -185,13 +185,7 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "at least " + CompoundEvaluator.pass(threshold),
-                threshold == 1 ? "none pass" : "fewer than " + CompoundEvaluator.pass(threshold),
-                StopRule.atLeast(threshold),
-                tally -> tally.hasAtLeastTrues(threshold)
-        );
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.atLeast(threshold));
     }
 
     @Override

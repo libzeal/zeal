@@ -204,13 +204,7 @@ public final class LimitExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "at most " + CompoundEvaluator.pass(limit),
-                "more than " + limit + " pass",
-                StopRule.atMost(limit),
-                tally -> tally.hasAtMostTrues(limit)
-        );
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.atMost(limit));
     }
 
     @Override

@@ -7,7 +7,6 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
 import java.util.List;
 
@@ -32,8 +31,6 @@ import java.util.List;
 public final class EquivalenceExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "Iff";
-    static final String EXPECTED = "both pass or both fail";
-    static final String NEGATED_EXPECTED = "one passes and the other fails";
 
     /**
      * Creates a new equivalence expression.
@@ -147,13 +144,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.unanimous(),
-                Tally::isUnanimous
-        );
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.EQUIVALENT);
     }
 
     @Override

@@ -110,8 +110,8 @@ class UnanimityExpressionTest {
         final Evaluation evaluation = unanimous("U").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(UnanimityExpression.EXPECTED, evaluation.rationale().expected().toString());
-        assertEquals(UnanimityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
+        assertEquals(Criterion.UNANIMOUS.expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.UNANIMOUS.negatedExpected(), evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 

@@ -88,8 +88,8 @@ class NandExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals("NAND", evaluation.name().toString());
-        assertEquals(NandExpression.EXPECTED, rationale.expected().toString());
-        assertEquals(NandExpression.NEGATED_EXPECTED, rationale.negatedExpected().toString());
+        assertEquals(Criterion.NOT_ALL.expected(), rationale.expected().toString());
+        assertEquals(Criterion.NOT_ALL.negatedExpected(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NAND");
@@ -102,8 +102,8 @@ class NandExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NandExpression.EXPECTED, rationale.expected().toString());
-        assertEquals(NandExpression.NEGATED_EXPECTED, rationale.negatedExpected().toString());
+        assertEquals(Criterion.NOT_ALL.expected(), rationale.expected().toString());
+        assertEquals(Criterion.NOT_ALL.negatedExpected(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(2, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "NAND");

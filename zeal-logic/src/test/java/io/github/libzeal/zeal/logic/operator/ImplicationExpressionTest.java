@@ -73,8 +73,8 @@ class ImplicationExpressionTest {
 
         final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate(defaults());
 
-        assertEquals(ImplicationExpression.EXPECTED, evaluation.rationale().expected().toString());
-        assertEquals(ImplicationExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
+        assertEquals(Criterion.IMPLIED.expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.IMPLIED.negatedExpected(), evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

@@ -110,18 +110,7 @@ interface StopRule {
      * @return A stop rule for at least the supplied count of true children.
      */
     static StopRule atLeast(final int count) {
-        return progress -> {
-
-            if (progress.latest().isTrue() && progress.trues().size() == count) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == count - 1) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
+        return between(count, Integer.MAX_VALUE);
     }
 
     /**
@@ -135,18 +124,7 @@ interface StopRule {
      * @return A stop rule for at most the supplied count of true children.
      */
     static StopRule atMost(final int count) {
-        return progress -> {
-
-            if (progress.latest().isTrue() && progress.trues().size() == count + 1) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == count) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
+        return between(0, count);
     }
 
     /**
@@ -161,18 +139,7 @@ interface StopRule {
      * @return A stop rule for exactly the supplied count of true children.
      */
     static StopRule exactly(final int count) {
-        return progress -> {
-
-            if (progress.latest().isTrue() && progress.trues().size() == count + 1) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == count - 1) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
+        return progress -> outside(progress, count, count);
     }
 
     /**
@@ -219,35 +186,41 @@ interface StopRule {
      * @return A stop rule for a range of true children.
      */
     static StopRule between(final int minimum, final int maximum) {
-        return progress -> {
+        return progress -> outside(progress, minimum, maximum)
+                .or(() -> inside(progress, minimum, maximum));
+    }
 
-            final int trues = progress.trues().size();
+    private static Optional<Delegated> outside(final Progress progress, final int minimum, final int maximum) {
 
-            if (progress.latest().isTrue() && trues == maximum + 1) {
-                return Optional.of(DirectCause.of(progress.trues()));
-            }
-            else if (progress.latest().isFalse() && reachable(progress) == minimum - 1) {
-                return Optional.of(DirectCause.of(progress.falses()));
-            }
-            else if (isWithin(progress, minimum, maximum) && !wasWithin(progress, minimum, maximum)) {
+        if (progress.latest().isTrue() && progress.trues().size() == maximum + 1) {
+            return Optional.of(DirectCause.of(progress.trues()));
+        }
+        else if (progress.latest().isFalse() && reachable(progress) == minimum - 1) {
+            return Optional.of(DirectCause.of(progress.falses()));
+        }
+        else {
+            return Optional.empty();
+        }
+    }
 
-                final List<Evaluation> cause = new ArrayList<>();
-                final int total = trues + progress.falses().size() + progress.remaining();
+    private static Optional<Delegated> inside(final Progress progress, final int minimum, final int maximum) {
 
-                if (minimum > 0) {
-                    cause.addAll(progress.trues());
-                }
+        if (!isWithin(progress, minimum, maximum) || wasWithin(progress, minimum, maximum)) {
+            return Optional.empty();
+        }
 
-                if (maximum < total) {
-                    cause.addAll(progress.falses());
-                }
+        final List<Evaluation> cause = new ArrayList<>();
+        final int total = progress.trues().size() + progress.falses().size() + progress.remaining();
 
-                return Optional.of(DirectCause.of(cause));
-            }
-            else {
-                return Optional.empty();
-            }
-        };
+        if (minimum > 0) {
+            cause.addAll(progress.trues());
+        }
+
+        if (maximum < total) {
+            cause.addAll(progress.falses());
+        }
+
+        return Optional.of(DirectCause.of(cause));
     }
 
     /**

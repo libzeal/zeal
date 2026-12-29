@@ -110,8 +110,8 @@ class MajorityExpressionTest {
         final Evaluation evaluation = majority("M").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(MajorityExpression.EXPECTED, evaluation.rationale().expected().toString());
-        assertEquals(MajorityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
+        assertEquals(Criterion.moreThanHalf(5).expected(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.moreThanHalf(5).negatedExpected(), evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 

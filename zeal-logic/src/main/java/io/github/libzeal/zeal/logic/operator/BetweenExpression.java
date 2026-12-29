@@ -277,37 +277,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                "between " + minimum + " and " + maximum + " pass (inclusive)",
-                negatedExpected(minimum, maximum),
-                StopRule.between(minimum, maximum),
-                tally -> tally.hasTruesBetween(minimum, maximum)
-        );
-    }
-
-    /**
-     * Creates the negated expected text, which states the failing counts
-     * outright, such as {@code "none or more than 4 pass"}.
-     *
-     * @param minimum
-     *         The minimum number of children that must evaluate to true
-     *         (inclusive).
-     * @param maximum
-     *         The maximum number of children that may evaluate to true
-     *         (inclusive).
-     *
-     * @return The negated expected text.
-     */
-    private static String negatedExpected(final int minimum, final int maximum) {
-
-        final String above = "more than " + maximum + " pass";
-
-        return switch (minimum) {
-            case 0 -> above;
-            case 1 -> "none or " + above;
-            default -> "fewer than " + minimum + " or " + above;
-        };
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.between(minimum, maximum));
     }
 
     @Override

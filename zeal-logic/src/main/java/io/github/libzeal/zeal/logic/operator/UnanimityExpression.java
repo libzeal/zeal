@@ -7,7 +7,6 @@ import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
 import java.util.List;
 
@@ -37,8 +36,6 @@ import java.util.List;
 public final class UnanimityExpression extends CompoundLogicalExpression {
 
     static final String DEFAULT_NAME = "Unanimous";
-    static final String EXPECTED = "all pass or all fail";
-    static final String NEGATED_EXPECTED = "some pass and some fail";
 
     /**
      * Creates a new unanimity expression.
@@ -150,12 +147,6 @@ public final class UnanimityExpression extends CompoundLogicalExpression {
 
     @Override
     public CompoundEvaluation evaluate(final EvaluationConfiguration configuration) {
-        return CompoundEvaluator.evaluate(
-                this, configuration,
-                EXPECTED,
-                NEGATED_EXPECTED,
-                StopRule.unanimous(),
-                Tally::isUnanimous
-        );
+        return CompoundEvaluator.evaluate(this, configuration, Criterion.UNANIMOUS);
     }
 }
