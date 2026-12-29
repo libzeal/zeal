@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.theme.Colors;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Escaper;
 
 import java.util.ArrayList;
 import java.util.List;

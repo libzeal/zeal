@@ -6,7 +6,6 @@ import io.github.libzeal.zeal.report.text.block.SingleRun.WholeRun;
 import io.github.libzeal.zeal.report.text.theme.Colors;
 import io.github.libzeal.zeal.report.text.theme.Role;
 import io.github.libzeal.zeal.report.text.theme.Symbols;
-import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.List;
 import java.util.Set;
@@ -398,7 +397,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         The supplied count is negative.
      */
     static Run omitted(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, true, false, Roles.of());
+        return new FixedRun(Ellipsis.TEXT, count, true, false, Roles.of());
     }
 
     /**
@@ -426,6 +425,6 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         The supplied count is negative.
      */
     static Run elided(final long count) {
-        return new FixedRun(Truncation.ELLIPSIS, count, false, false, Roles.of());
+        return new FixedRun(Ellipsis.TEXT, count, false, false, Roles.of());
     }
 }

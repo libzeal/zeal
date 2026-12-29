@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.util;
+package io.github.libzeal.zeal.report.text.block;
 
 import org.junit.jupiter.api.Test;
 

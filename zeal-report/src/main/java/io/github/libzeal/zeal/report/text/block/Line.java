@@ -1,9 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
-import io.github.libzeal.zeal.report.util.Escaper;
-import io.github.libzeal.zeal.report.util.TextBreaks;
-import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -266,12 +263,11 @@ public final class Line implements Block {
             add(closing, symbol);
         }
 
-        final int furthest = Math.max(start, end - Truncation.ELLIPSIS.length() - closing.width());
 
-        final String kept = TextBreaks.cut(line.textFrom(start), furthest - start).stripTrailing();
+        final String kept = Ellipsis.keptBefore(line.textFrom(start), end - start - closing.width());
 
         line.cutTo(start + kept.length())
-                .add(Truncation.ELLIPSIS, Roles.of())
+                .add(Ellipsis.TEXT, Roles.of())
                 .add(closing.build());
     }
 

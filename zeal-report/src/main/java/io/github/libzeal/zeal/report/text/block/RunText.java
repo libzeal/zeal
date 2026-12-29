@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
-import io.github.libzeal.zeal.report.util.Escaper;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

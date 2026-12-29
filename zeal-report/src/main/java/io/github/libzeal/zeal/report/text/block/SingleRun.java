@@ -1,9 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Escaper;
-import io.github.libzeal.zeal.report.util.TextBreaks;
-import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.Set;
 
@@ -96,9 +93,9 @@ sealed interface SingleRun extends Run {
             // The text is cut where its escaped form is cut, so that it is
             // shown the same way once it is escaped
             final String escaped = Escaper.escapeStart(text, available);
-            final String kept = TextBreaks.cut(escaped, available - Truncation.ELLIPSIS.length()).stripTrailing();
+            final String kept = Ellipsis.keptBefore(escaped, available);
 
-            return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Truncation.ELLIPSIS;
+            return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Ellipsis.TEXT;
         }
     }
 

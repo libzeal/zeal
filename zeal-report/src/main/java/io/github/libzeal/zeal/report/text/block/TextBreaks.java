@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.util;
+package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.logic.describe.Cuts;
 
@@ -17,9 +17,7 @@ import java.util.function.IntPredicate;
  *
  * @author Justin Albano
  */
-public final class TextBreaks {
-
-    private static final String ELLIPSIS = Truncation.ELLIPSIS;
+final class TextBreaks {
 
     private TextBreaks() {
     }
@@ -39,7 +37,7 @@ public final class TextBreaks {
      * or just after a semicolon; or -1 if the text cannot break between the
      * supplied positions.
      */
-    public static int lastBreak(final String text, final int start, final int limit) {
+    static int lastBreak(final String text, final int start, final int limit) {
 
         // A space or semicolon that joins with the character after it, such as
         // a combining accent, is part of that character, so the line does not
@@ -91,7 +89,7 @@ public final class TextBreaks {
      *
      * @return The end of the line.
      */
-    public static int lineEnd(final String escaped, final int start, final int limit) {
+    static int lineEnd(final String escaped, final int start, final int limit) {
 
         final IntPredicate isAllowed = isAllowed(escaped, start, limit);
         final int length = escaped.length();
@@ -124,7 +122,7 @@ public final class TextBreaks {
      * @return The start of the escaped text, which is empty if its first
      * character is longer than {@code end}.
      */
-    public static String cut(final String escaped, final int end) {
+    static String cut(final String escaped, final int end) {
         return escaped.substring(0, cutEnd(escaped, 0, end));
     }
 
@@ -144,7 +142,7 @@ public final class TextBreaks {
      * @return The position at which to cut, which is the supplied start if the
      * first character after it ends past the supplied end.
      */
-    public static int cutEnd(final String escaped, final int start, final int end) {
+    static int cutEnd(final String escaped, final int start, final int end) {
 
         final int last = Math.clamp(end, start, escaped.length());
 
@@ -199,7 +197,7 @@ public final class TextBreaks {
      * @return The end of the run, which is the supplied position if there is no
      * space there.
      */
-    public static int spacesEnd(final CharSequence text, final int position, final int end) {
+    static int spacesEnd(final CharSequence text, final int position, final int end) {
 
         // A space that joins with the character after it, such as a combining
         // accent, is part of that character, so it is kept
@@ -246,6 +244,6 @@ public final class TextBreaks {
     }
 
     private static boolean isEllipsisAt(final String text, final int position) {
-        return text.startsWith(ELLIPSIS, position);
+        return text.startsWith(Ellipsis.TEXT, position);
     }
 }

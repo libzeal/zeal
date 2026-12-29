@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.util;
+package io.github.libzeal.zeal.report.text.block;
 
 /**
  * Escapes text the way a Java string literal does, so that the text stays on a
@@ -43,7 +43,7 @@ package io.github.libzeal.zeal.report.util;
  *
  * @author Justin Albano
  */
-public final class Escaper {
+final class Escaper {
 
     private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
     private static final int UNICODE_ESCAPE_LENGTH = 6;
@@ -63,7 +63,7 @@ public final class Escaper {
      *
      * @return The escaped text.
      */
-    public static String escape(final String text) {
+    static String escape(final String text) {
 
         // Most text has nothing to escape, so it is returned as is
         final int length = text.length();
@@ -89,7 +89,7 @@ public final class Escaper {
      * @param text
      *         The text to escape.
      */
-    public static void escape(final StringBuilder escaped, final String text) {
+    static void escape(final StringBuilder escaped, final String text) {
         append(escaped, text, unescapedEnd(text, 0, text.length()));
     }
 
@@ -125,7 +125,7 @@ public final class Escaper {
      * @return The number of characters of the escaped text, or a number greater
      * than the supplied limit if the escaped text is longer than the limit.
      */
-    public static int escapedLength(final String text, final int limit) {
+    static int escapedLength(final String text, final int limit) {
 
         // Only as many characters as are still needed are searched, but a
         // surrogate pair at the end of the search is still taken whole
@@ -183,7 +183,7 @@ public final class Escaper {
      * length, or all of the text, escaped, if it is not longer than the
      * supplied length once escaped.
      */
-    public static String escapeStart(final String text, final int length) {
+    static String escapeStart(final String text, final int length) {
 
         // Each character escapes to at most six, so short text is escaped whole
         // without counting first. A surrogate pair is read whole, so that its
@@ -216,7 +216,7 @@ public final class Escaper {
      *
      * @return The number of characters before the text was escaped.
      */
-    public static int unescapedLength(final String escaped, final int start, final int end) {
+    static int unescapedLength(final String escaped, final int start, final int end) {
 
         // Most text holds no escape sequence, which is found at once
         if (escaped.indexOf('\\', start, end) < 0) {
@@ -284,7 +284,7 @@ public final class Escaper {
      *
      * @return True if the text is escaped; false otherwise.
      */
-    public static boolean isEscaped(final String text) {
+    static boolean isEscaped(final String text) {
 
         int position = 0;
 
@@ -358,7 +358,7 @@ public final class Escaper {
      * {@link #escapedLength(String, int)} does, but returns where counting
      * stopped.
      */
-    public static int escapedEnd(final String text, final int limit) {
+    static int escapedEnd(final String text, final int limit) {
 
         // Only as many characters as are still needed are searched, but a
         // surrogate pair at the end of the search is still taken whole

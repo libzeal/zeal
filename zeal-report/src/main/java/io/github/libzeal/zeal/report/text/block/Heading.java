@@ -1,8 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.text.theme.Role;
-import io.github.libzeal.zeal.report.util.Escaper;
-import io.github.libzeal.zeal.report.util.TextBreaks;
 import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
