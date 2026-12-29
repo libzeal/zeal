@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.theme.Role;
 
@@ -35,7 +34,6 @@ import static java.util.Objects.requireNonNull;
  * @author Justin Albano
  */
 public final class DescribedValue implements Block {
-
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -88,7 +86,7 @@ public final class DescribedValue implements Block {
 
     @Override
     public Lines render(final Space space) {
-        return block(description, "", "").render(space);
+        return ValueView.of(description).block(maximumLines, roles).render(space);
     }
 
     /**
@@ -104,69 +102,5 @@ public final class DescribedValue implements Block {
         this.roles = roles.clone();
 
         return this;
-    }
-
-    /**
-     * Makes the block of the supplied description between the supplied markers,
-     * which enclose a negated description (such as {@code not[} and {@code ]}).
-     * The block uses at most the maximum number of lines.
-     *
-     * @param description
-     *         The description.
-     * @param open
-     *         What is shown before the description.
-     * @param close
-     *         What is shown after the description.
-     *
-     * @return The block.
-     */
-    private Block block(
-            final Description description,
-            final String open,
-            final String close
-    ) {
-        return switch (description) {
-            case final Description.Negated negated ->
-                    block(negated.negated(), open + Notation.NEGATED.open(), Notation.NEGATED.close() + close);
-            case final Description.Phrase phrase ->
-                    new DescribedPhrase(phrase, open, close, maximumLines, roles);
-            default ->
-                    paragraph(ValueOutline.of(description).enclosedBy(open, close))
-                            .maximumLines(maximumLines)
-                            .as(roles);
-        };
-    }
-
-    /**
-     * Makes the paragraph of the supplied outline. What opens and closes the
-     * value is shown even if the paragraph is cut short, as in
-     * {@code [Frodo, ...]}, and is not counted as part of what was left out.
-     *
-     * @param outline
-     *         The outline of the value.
-     *
-     * @return The paragraph.
-     */
-    private static Paragraph paragraph(final ValueOutline outline) {
-
-        final Paragraph.Builder paragraph = Paragraph.builder();
-
-        if (!outline.open().isEmpty()) {
-            paragraph.add(Run.opening(outline.open()));
-        }
-
-        outline.content().accept(paragraph);
-
-        if (outline.omitted() > 0) {
-            paragraph.add(Run.omitted(outline.omitted()));
-        }
-        if (!outline.close().isEmpty()) {
-            paragraph.closing(Run.closing(outline.close()));
-        }
-        if (outline.unit() != null) {
-            paragraph.counting(outline.unit());
-        }
-
-        return paragraph.build();
     }
 }

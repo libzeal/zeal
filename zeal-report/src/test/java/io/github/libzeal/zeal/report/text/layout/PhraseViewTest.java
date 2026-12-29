@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class DescribedPhraseTest {
+class PhraseViewTest {
 
     private static final List<Integer> NUMBERS = IntStream.rangeClosed(1, 400).boxed().toList();
 

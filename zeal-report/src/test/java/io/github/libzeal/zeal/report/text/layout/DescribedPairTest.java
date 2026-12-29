@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class DiffTextTest {
+class DescribedPairTest {
 
     private static final String START = "The quick brown fox jumps over the lazy dog ";
 
@@ -14,14 +14,14 @@ class DiffTextTest {
 
     @Test
     void givenNoChanges_whenText_thenWholeTextShown() {
-        assertEquals(UNCHANGED, DiffText.of(Diff.between(UNCHANGED, UNCHANGED).expected()));
+        assertEquals(UNCHANGED, textOf(Diff.between(UNCHANGED, UNCHANGED).expected()));
     }
 
     @Test
     void givenUnchangedTextFollowingChange_whenText_thenStartKept() {
         assertEquals(
                 "X" + "a".repeat(20) + "...",
-                DiffText.of(Diff.between("X" + UNCHANGED, "Y" + UNCHANGED).expected())
+                textOf(Diff.between("X" + UNCHANGED, "Y" + UNCHANGED).expected())
         );
     }
 
@@ -29,7 +29,7 @@ class DiffTextTest {
     void givenUnchangedTextPrecedingChange_whenText_thenEndKept() {
         assertEquals(
                 "..." + "b".repeat(20) + "X",
-                DiffText.of(Diff.between(UNCHANGED + "X", UNCHANGED + "Y").expected())
+                textOf(Diff.between(UNCHANGED + "X", UNCHANGED + "Y").expected())
         );
     }
 
@@ -37,7 +37,7 @@ class DiffTextTest {
     void givenUnchangedTextBetweenChanges_whenText_thenStartAndEndKept() {
         assertEquals(
                 "X" + "a".repeat(20) + "..." + "b".repeat(20) + "X",
-                DiffText.of(Diff.between("X" + UNCHANGED + "X", "Y" + UNCHANGED + "Y").expected())
+                textOf(Diff.between("X" + UNCHANGED + "X", "Y" + UNCHANGED + "Y").expected())
         );
     }
 
@@ -47,8 +47,8 @@ class DiffTextTest {
         final String shorter = "a".repeat(29);
         final String longer = "a".repeat(30);
 
-        assertEquals(shorter + "X", DiffText.of(Diff.between(shorter + "X", shorter + "Y").expected()));
-        assertEquals("..." + "a".repeat(20) + "X", DiffText.of(Diff.between(longer + "X", longer + "Y").expected()));
+        assertEquals(shorter + "X", textOf(Diff.between(shorter + "X", shorter + "Y").expected()));
+        assertEquals("..." + "a".repeat(20) + "X", textOf(Diff.between(longer + "X", longer + "Y").expected()));
     }
 
     @Test
@@ -60,7 +60,7 @@ class DiffTextTest {
 
         assertEquals(
                 "X" + "a".repeat(18) + "...",
-                DiffText.of(Diff.between("X" + unchanged, "Y" + unchanged).expected())
+                textOf(Diff.between("X" + unchanged, "Y" + unchanged).expected())
         );
     }
 
@@ -69,7 +69,7 @@ class DiffTextTest {
 
         final Diff.Pair pair = Diff.between(START + "far", START + "low");
 
-        assertEquals("...s over the lazy dog far", DiffText.of(pair.expected()));
+        assertEquals("...s over the lazy dog far", textOf(pair.expected()));
     }
 
     @Test
@@ -77,12 +77,12 @@ class DiffTextTest {
 
         final Diff.Pair pair = Diff.between(START + "far", START + "low");
 
-        assertEquals("not[...s over the lazy dog far]", DiffText.of(new Description.Negated(pair.expected())));
+        assertEquals("not[...s over the lazy dog far]", textOf(new Description.Negated(pair.expected())));
     }
 
     @Test
     void givenOtherDescription_whenText_thenItsText() {
-        assertEquals("Frodo", DiffText.of(Description.of("Frodo")));
+        assertEquals("Frodo", textOf(Description.of("Frodo")));
     }
 
     @Test
@@ -90,7 +90,7 @@ class DiffTextTest {
 
         final Diff.Pair pair = Diff.between(START, START + "far");
 
-        assertEquals(START, DiffText.of(pair.expected()));
+        assertEquals(START, textOf(pair.expected()));
     }
 
     @Test
@@ -99,8 +99,8 @@ class DiffTextTest {
         final Diff.Pair pair = Diff.between(START, START + "far");
 
         assertEquals(
-                new DiffText.Texts("...s over the lazy dog ", "...s over the lazy dog far"),
-                DiffText.between(pair.expected(), pair.actual())
+                new DescribedPair("...s over the lazy dog ", "...s over the lazy dog far"),
+                DescribedPair.of(pair.expected(), pair.actual())
         );
     }
 
@@ -110,16 +110,16 @@ class DiffTextTest {
         final Diff.Pair pair = Diff.between(START, START + "far");
 
         assertEquals(
-                new DiffText.Texts("not[...s over the lazy dog ]", "...s over the lazy dog far"),
-                DiffText.between(new Description.Negated(pair.expected()), pair.actual())
+                new DescribedPair("not[...s over the lazy dog ]", "...s over the lazy dog far"),
+                DescribedPair.of(new Description.Negated(pair.expected()), pair.actual())
         );
     }
 
     @Test
     void givenUnpairedDescriptions_whenTexts_thenEachTextAlone() {
         assertEquals(
-                new DiffText.Texts("Frodo", "Sam"),
-                DiffText.between(Description.of("Frodo"), Description.of("Sam"))
+                new DescribedPair("Frodo", "Sam"),
+                DescribedPair.of(Description.of("Frodo"), Description.of("Sam"))
         );
     }
 
@@ -129,7 +129,7 @@ class DiffTextTest {
         final String start = "a".repeat(10_100) + START;
         final Diff.Pair pair = Diff.between(start + "far", start + "low");
 
-        assertEquals("...s over the lazy dog far", DiffText.of(pair.expected()));
+        assertEquals("...s over the lazy dog far", textOf(pair.expected()));
     }
 
     @Test
@@ -139,8 +139,8 @@ class DiffTextTest {
         final Diff actual = Diff.between(START, START + "near").actual();
 
         assertEquals(
-                new DiffText.Texts(DiffText.of(expected), DiffText.of(actual)),
-                DiffText.between(expected, actual)
+                new DescribedPair(textOf(expected), textOf(actual)),
+                DescribedPair.of(expected, actual)
         );
     }
 
@@ -150,8 +150,8 @@ class DiffTextTest {
         final Diff.Pair pair = Diff.between(START, START + "far");
 
         assertEquals(
-                new DiffText.Texts("...s over the lazy dog ", "not[...s over the lazy dog far]"),
-                DiffText.between(pair.expected(), new Description.Negated(pair.actual()))
+                new DescribedPair("...s over the lazy dog ", "not[...s over the lazy dog far]"),
+                DescribedPair.of(pair.expected(), new Description.Negated(pair.actual()))
         );
     }
 
@@ -161,8 +161,8 @@ class DiffTextTest {
         final Diff expected = Diff.between(START, START + "far").expected();
 
         assertEquals(
-                new DiffText.Texts(DiffText.of(expected), "Sam"),
-                DiffText.between(expected, Description.of("Sam"))
+                new DescribedPair(textOf(expected), "Sam"),
+                DescribedPair.of(expected, Description.of("Sam"))
         );
     }
 
@@ -173,6 +173,10 @@ class DiffTextTest {
         final String end = "b".repeat(40);
         final Diff.Pair pair = Diff.between(start + end, start + "X" + end);
 
-        assertEquals("..." + "a".repeat(20) + "b".repeat(20) + "...", DiffText.of(pair.expected()));
+        assertEquals("..." + "a".repeat(20) + "b".repeat(20) + "...", textOf(pair.expected()));
+    }
+
+    private static String textOf(final Description description) {
+        return DescribedPair.of(description, Description.of("Gandalf")).expected();
     }
 }

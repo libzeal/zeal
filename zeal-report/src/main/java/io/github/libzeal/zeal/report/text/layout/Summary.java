@@ -85,7 +85,7 @@ public final class Summary {
 
         final Description expected = firstRootCause.expected();
         final Description actual = firstRootCause.actual();
-        final DiffText.Texts texts = DiffText.between(expected, actual);
+        final DescribedPair texts = DescribedPair.of(expected, actual);
 
         final Run values = Run.text(EXPECTED + texts.expected() + ACTUAL + texts.actual());
 

@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
+import io.github.libzeal.zeal.report.notation.Notation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,8 @@ import java.util.List;
  * "...s over the lazy dog low"
  * </pre>
  * An excerpt only records what is shown and what is left out. How it looks is
- * decided by {@link DiffText} and {@link SplitDiffFormatter}.
+ * decided by {@link #text()}, which does not mark the changes, and by
+ * {@link SplitDiffFormatter}, which does.
  *
  * @param pieces
  *         The pieces of the diff, in order.
@@ -110,6 +112,61 @@ record DiffExcerpt(List<Piece> pieces) {
         addStretch(pieces, stretch, changed[index]);
 
         return new DiffExcerpt(pieces);
+    }
+
+    String text() {
+
+        final StringBuilder text = new StringBuilder();
+
+        append(text, pieces, false);
+
+        return text.toString();
+    }
+
+    /**
+     * Appends the supplied pieces to the supplied text.
+     *
+     * @param text
+     *         The text to append to.
+     * @param pieces
+     *         The pieces.
+     * @param followsEllipsis
+     *         True if the text ends with an ellipsis for text that was left
+     *         out; false otherwise.
+     *
+     * @return True if the text now ends with such an ellipsis; false otherwise.
+     */
+    private static boolean append(
+            final StringBuilder text,
+            final List<? extends Piece> pieces,
+            final boolean followsEllipsis
+    ) {
+
+        // Changes are not marked, so text left out at the end of a change and
+        // right after it is shown as a single ellipsis
+        boolean endsWithEllipsis = followsEllipsis;
+
+        for (final Piece piece : pieces) {
+            endsWithEllipsis = switch (piece) {
+                case Text(final String kept) -> {
+                    text.append(kept);
+                    yield false;
+                }
+                case LeftOut ignored -> {
+
+                    if (!endsWithEllipsis) {
+                        text.append(Notation.ELLIPSIS);
+                    }
+
+                    yield true;
+                }
+                case Change(
+                        final List<Unmarked> changed
+                ) -> append(text, changed, endsWithEllipsis);
+            };
+        }
+
+        return endsWithEllipsis;
     }
 
     // TODO Review generated documentation
