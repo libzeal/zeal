@@ -120,19 +120,6 @@ final class JsonWriter {
         return this;
     }
 
-    /**
-     * Writes {@code null}.
-     *
-     * @return This writer.
-     */
-    JsonWriter nullValue() {
-
-        separate();
-        json.append("null");
-
-        return this;
-    }
-
     private JsonWriter begin(final char bracket) {
 
         separate();

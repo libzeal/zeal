@@ -12,6 +12,7 @@ import io.github.libzeal.zeal.report.text.theme.Role;
 import io.github.libzeal.zeal.report.text.theme.Symbols;
 import io.github.libzeal.zeal.report.text.theme.Theme;
 
+import static io.github.libzeal.zeal.report.tree.Limits.requireAtLeast;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -154,12 +155,7 @@ public record TextFormatter(
 
         requireNonNull(layout);
         requireNonNull(theme);
-
-        if (maximumLineWidth < 1) {
-            throw new IllegalArgumentException(
-                    "The maximum line width must be at least 1, but was " + maximumLineWidth
-            );
-        }
+        requireAtLeast(1, maximumLineWidth, "maximum line width");
     }
 
     /**

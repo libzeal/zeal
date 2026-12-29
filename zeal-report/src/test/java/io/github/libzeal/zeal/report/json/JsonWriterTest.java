@@ -19,13 +19,12 @@ class JsonWriterTest {
                 .name("empty").beginObject().endObject()
                 .name("count").value(-2)
                 .name("isRing").value(true)
-                .name("none").nullValue()
-                .name("rows").beginArray().beginObject().endObject().beginArray().endArray().nullValue().endArray()
+                .name("rows").beginArray().beginObject().endObject().beginArray().endArray().value(false).endArray()
                 .endObject();
 
         assertEquals(
-                "{\"names\":[\"Frodo\",\"Sam\"],\"empty\":{},\"count\":-2,\"isRing\":true,\"none\":null,"
-                        + "\"rows\":[{},[],null]}",
+                "{\"names\":[\"Frodo\",\"Sam\"],\"empty\":{},\"count\":-2,\"isRing\":true,"
+                        + "\"rows\":[{},[],false]}",
                 json.toString()
         );
     }
