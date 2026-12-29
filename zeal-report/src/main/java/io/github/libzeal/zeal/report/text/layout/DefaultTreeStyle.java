@@ -3,9 +3,9 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
 import io.github.libzeal.zeal.report.describe.DurationFormatter;
+import io.github.libzeal.zeal.report.describe.Outcome;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -14,7 +14,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The default {@link TreeStyle} for all formatters. Each evaluation is shown
@@ -51,7 +53,7 @@ public class DefaultTreeStyle implements TreeStyle {
     private static final Run SKIPPED = Run.text("[-]").as(Role.NONCONTRIBUTOR);
     private static final Run SPACE = Run.text(" ");
     private static final Run GAP = Run.text("  ");
-    private static final Run SKIPPED_SUFFIX = Run.text("(skipped)").as(Role.NONCONTRIBUTOR);
+    private static final Run SKIPPED_SUFFIX = Run.text("(" + Outcome.SKIPPED.text() + ")").as(Role.NONCONTRIBUTOR);
     private static final String UNDER_NAME = " ".repeat(PASSED.text().length() + 1);
 
     private final String indent;
@@ -188,32 +190,15 @@ public class DefaultTreeStyle implements TreeStyle {
     @Override
     public Block collapsed(final List<SkippableEvaluation> evaluations) {
 
-        int passed = 0;
-        int failed = 0;
-        int skipped = 0;
+        final Map<Outcome, Integer> counts = new EnumMap<>(Outcome.class);
 
         for (final SkippableEvaluation evaluation : evaluations) {
-            switch (evaluation) {
-                case Evaluated(Evaluation evaluated) when evaluated.isTrue() ->
-                        passed++;
-                case Evaluated ignored -> failed++;
-                case SkippableEvaluation.Skipped ignored -> skipped++;
-            }
+            counts.merge(Outcome.of(evaluation), 1, Integer::sum);
         }
 
         final List<String> results = new ArrayList<>(3);
 
-        if (passed > 0) {
-            results.add(passed + " passed");
-        }
-
-        if (failed > 0) {
-            results.add(failed + " failed");
-        }
-
-        if (skipped > 0) {
-            results.add(skipped + " skipped");
-        }
+        counts.forEach((outcome, count) -> results.add(count + " " + outcome.text()));
 
         return underName(Run.caption(evaluations.size(), "more: " + String.join(", ", results)));
     }

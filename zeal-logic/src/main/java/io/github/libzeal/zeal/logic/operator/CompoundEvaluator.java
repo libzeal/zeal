@@ -23,9 +23,6 @@ import java.util.List;
  */
 final class CompoundEvaluator {
 
-    private static final String PASSED_SUFFIX = " passed";
-    private static final String FAILED_SUFFIX = " failed";
-    private static final String SKIPPED_SUFFIX = " skipped";
     private static final String SEPARATOR = ", ";
 
     private CompoundEvaluator() {
@@ -150,10 +147,12 @@ final class CompoundEvaluator {
 
     static String formatActual(final Tally tally) {
 
-        final String actual = tally.trueCount() + PASSED_SUFFIX + SEPARATOR + tally.falseCount() + FAILED_SUFFIX;
+        final String passed = tally.trueCount() + " " + ResultText.passed();
+        final String failed = tally.falseCount() + " " + ResultText.failed();
+        final String actual = passed + SEPARATOR + failed;
 
         if (tally.skippedCount() > 0) {
-            return actual + SEPARATOR + tally.skippedCount() + SKIPPED_SUFFIX;
+            return actual + SEPARATOR + tally.skippedCount() + " " + ResultText.skipped();
         }
 
         return actual;
