@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.report.describe.DescriptionText;
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
 import io.github.libzeal.zeal.report.text.block.Run;
 import org.jspecify.annotations.Nullable;
@@ -48,7 +50,7 @@ record ValueOutline(
         @Nullable String unit
 ) {
 
-    static final Run SEPARATOR = Run.separator(DescriptionText.SEPARATOR);
+    static final Run SEPARATOR = Run.separator(Notation.SEPARATOR);
 
     /**
      * Creates the outline of the supplied description.
@@ -91,24 +93,24 @@ record ValueOutline(
             case final Description.Phrase phrase ->
                     text(DescriptionText.of(phrase), length, 0);
             case final Description.Sequence sequence -> items(
-                    DescriptionText.SEQUENCE_OPEN,
+                    Notation.SEQUENCE.open(),
                     sequence.elements(),
                     ValueOutline::elementText,
-                    DescriptionText.SEQUENCE_CLOSE,
+                    Notation.SEQUENCE.close(),
                     length,
                     sequence.omitted()
             );
             case final Description.Map map -> items(
-                    DescriptionText.MAP_OPEN,
+                    Notation.MAP.open(),
                     map.entries(),
                     ValueOutline::entryText,
-                    DescriptionText.MAP_CLOSE,
+                    Notation.MAP.close(),
                     length,
                     map.omitted()
             );
             case final Description.Negated negated ->
                     of(negated.negated(), length)
-                            .enclosedBy(DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE);
+                            .enclosedBy(Notation.NEGATED.open(), Notation.NEGATED.close());
         };
     }
 
@@ -182,7 +184,7 @@ record ValueOutline(
             }
         };
 
-        return new ValueOutline(open, content, close, hidden, DescriptionText.MORE);
+        return new ValueOutline(open, content, close, hidden, Notation.MORE);
     }
 
     /**
@@ -218,7 +220,7 @@ record ValueOutline(
                 break;
             }
 
-            remaining -= DescriptionText.SEPARATOR.length();
+            remaining -= Notation.SEPARATOR.length();
             fitting++;
         }
 
@@ -235,14 +237,14 @@ record ValueOutline(
         final String key = DescriptionText.of(entry.key());
         final int valueLength = length - kept(key, length).length();
 
-        return cut(key, length) + "=" + cut(DescriptionText.of(entry.value()), valueLength);
+        return cut(key, length) + Notation.KEY_VALUE + cut(DescriptionText.of(entry.value()), valueLength);
     }
 
     private static String cut(final String text, final int length) {
 
         final String kept = kept(text, length);
 
-        return kept.length() == text.length() ? text : kept + DescriptionText.ELLIPSIS;
+        return kept.length() == text.length() ? text : kept + Notation.ELLIPSIS;
     }
 
     private static String kept(final String text, final int length) {

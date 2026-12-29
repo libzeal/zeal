@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
+import io.github.libzeal.zeal.report.describe.DescriptionText;
+import io.github.libzeal.zeal.report.notation.Notation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -77,7 +79,7 @@ final class DiffText {
         if (description instanceof Description.Negated(
                 final Description negated
         )) {
-            return DescriptionText.NEGATED_OPEN + text(negated, excerpt) + DescriptionText.NEGATED_CLOSE;
+            return Notation.NEGATED.open() + text(negated, excerpt) + Notation.NEGATED.close();
         }
 
         final StringBuilder text = new StringBuilder();
@@ -119,7 +121,7 @@ final class DiffText {
                 case DiffExcerpt.LeftOut ignored -> {
 
                     if (!endsWithEllipsis) {
-                        text.append(DescriptionText.ELLIPSIS);
+                        text.append(Notation.ELLIPSIS);
                     }
 
                     yield true;

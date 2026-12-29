@@ -1,9 +1,10 @@
-package io.github.libzeal.zeal.report.text.layout;
+package io.github.libzeal.zeal.report.describe;
 
 import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.*;
-import io.github.libzeal.zeal.report.text.block.Run;
+import io.github.libzeal.zeal.report.notation.Notation;
+import io.github.libzeal.zeal.report.notation.Notation.Enclosure;
 
 import java.util.List;
 import java.util.StringJoiner;
@@ -18,16 +19,6 @@ import java.util.StringJoiner;
  * @author Justin Albano
  */
 public final class DescriptionText {
-
-    static final String SEQUENCE_OPEN = "[";
-    static final String SEQUENCE_CLOSE = "]";
-    static final String MAP_OPEN = "{";
-    static final String MAP_CLOSE = "}";
-    static final String NEGATED_OPEN = "not[";
-    static final String NEGATED_CLOSE = "]";
-    static final String SEPARATOR = ", ";
-    static final String MORE = "more";
-    static final String ELLIPSIS = "...";
 
     private static final int MAXIMUM_LENGTH = 10_000;
 
@@ -61,7 +52,7 @@ public final class DescriptionText {
             case final Null ignored -> "(null)";
             case final Secret ignored -> "(secret)";
             case final Text text ->
-                    text.isTruncated() ? text.captured() + ELLIPSIS : text.captured();
+                    text.isTruncated() ? text.captured() + Notation.ELLIPSIS : text.captured();
             case final Sequence sequence -> {
 
                 final List<String> elements = sequence.elements()
@@ -69,7 +60,7 @@ public final class DescriptionText {
                         .map(DescriptionText::of)
                         .toList();
 
-                yield join(elements, SEQUENCE_OPEN, SEQUENCE_CLOSE, sequence.omitted());
+                yield join(elements, Notation.SEQUENCE, sequence.omitted());
             }
             case final Description.Map map -> {
 
@@ -78,15 +69,15 @@ public final class DescriptionText {
                         .map(DescriptionText::of)
                         .toList();
 
-                yield join(entries, MAP_OPEN, MAP_CLOSE, map.omitted());
+                yield join(entries, Notation.MAP, map.omitted());
             }
             case final Diff diff -> of(diff);
             case final Phrase phrase -> of(phrase);
             case final Negated negated ->
-                    NEGATED_OPEN + of(negated.negated()) + NEGATED_CLOSE;
+                    Notation.NEGATED.around(of(negated.negated()));
         };
     }
-    
+
     /**
      * Creates the text of an entry of a map, such as {@code Frodo=Shire}.
      *
@@ -95,8 +86,8 @@ public final class DescriptionText {
      *
      * @return The text of the entry.
      */
-    static String of(final Description.Map.Entry entry) {
-        return of(entry.key()) + "=" + of(entry.value());
+    private static String of(final Description.Map.Entry entry) {
+        return of(entry.key()) + Notation.KEY_VALUE + of(entry.value());
     }
 
     private static String of(final Diff diff) {
@@ -108,7 +99,7 @@ public final class DescriptionText {
                 case final Diff.Captured captured ->
                         text.append(captured.text());
                 case final Diff.Omitted ignored ->
-                        text.append(ELLIPSIS);
+                        text.append(Notation.ELLIPSIS);
             }
         }
 
@@ -133,24 +124,23 @@ public final class DescriptionText {
 
     private static String join(
             final List<String> items,
-            final String open,
-            final String close,
+            final Enclosure enclosure,
             final int omitted
     ) {
 
-        final StringJoiner joiner = new StringJoiner(SEPARATOR, open, close);
+        final StringJoiner joiner = new StringJoiner(Notation.SEPARATOR, enclosure.open(), enclosure.close());
 
         items.forEach(joiner::add);
 
         if (omitted > 0) {
-            joiner.add(ELLIPSIS);
+            joiner.add(Notation.ELLIPSIS);
         }
 
         final String joined = joiner.toString();
         final String text = joined.length() <= MAXIMUM_LENGTH ?
                 joined :
-                Cuts.cut(joined, MAXIMUM_LENGTH) + ELLIPSIS;
+                Cuts.cut(joined, MAXIMUM_LENGTH) + Notation.ELLIPSIS;
 
-        return omitted == 0 ? text : text + " " + Run.caption(omitted, MORE).text();
+        return omitted == 0 ? text : text + " " + Notation.count(omitted, Notation.MORE);
     }
 }

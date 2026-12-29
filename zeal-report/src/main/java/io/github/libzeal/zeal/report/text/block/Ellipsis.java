@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.notation.Notation;
+
 // TODO Review generated documentation
 /**
  * A utility class for the ellipsis that ends text that is cut because it does
@@ -8,8 +10,6 @@ package io.github.libzeal.zeal.report.text.block;
  * @author Justin Albano
  */
 final class Ellipsis {
-
-    static final String TEXT = "...";
 
     private Ellipsis() {
     }
@@ -30,6 +30,6 @@ final class Ellipsis {
      * ellipsis.
      */
     static String keptBefore(final String escaped, final int width) {
-        return TextBreaks.cut(escaped, width - TEXT.length()).stripTrailing();
+        return TextBreaks.cut(escaped, width - Notation.ELLIPSIS.length()).stripTrailing();
     }
 }

@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.theme.Role;
 
@@ -126,7 +127,7 @@ public final class DescribedValue implements Block {
     ) {
         return switch (description) {
             case final Description.Negated negated ->
-                    block(negated.negated(), open + DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE + close);
+                    block(negated.negated(), open + Notation.NEGATED.open(), Notation.NEGATED.close() + close);
             case final Description.Phrase phrase ->
                     new DescribedPhrase(phrase, open, close, maximumLines, roles);
             default ->

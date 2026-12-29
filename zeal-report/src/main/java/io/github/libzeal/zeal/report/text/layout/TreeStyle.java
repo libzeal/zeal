@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
+import io.github.libzeal.zeal.report.describe.DescriptionText;
 import io.github.libzeal.zeal.report.text.block.Block;
 
 import java.util.List;

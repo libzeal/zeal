@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report;
+package io.github.libzeal.zeal.report.describe;
 
 import org.jspecify.annotations.Nullable;
 

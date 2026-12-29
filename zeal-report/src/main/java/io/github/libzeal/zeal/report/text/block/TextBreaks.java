@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.logic.describe.Cuts;
+import io.github.libzeal.zeal.report.notation.Notation;
 
 import java.util.function.IntPredicate;
 
@@ -244,6 +245,6 @@ final class TextBreaks {
     }
 
     private static boolean isEllipsisAt(final String text, final int position) {
-        return text.startsWith(Ellipsis.TEXT, position);
+        return text.startsWith(Notation.ELLIPSIS, position);
     }
 }

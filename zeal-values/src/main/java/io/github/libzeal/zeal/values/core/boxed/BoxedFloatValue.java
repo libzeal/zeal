@@ -1,6 +1,5 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-
 import org.jspecify.annotations.Nullable;
 
 /**

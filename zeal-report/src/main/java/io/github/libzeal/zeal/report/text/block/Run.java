@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FlowingRun;
 import io.github.libzeal.zeal.report.text.block.SingleRun.WholeRun;
@@ -397,7 +398,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         The supplied count is negative.
      */
     static Run omitted(final long count) {
-        return new FixedRun(Ellipsis.TEXT, count, true, false, Roles.of());
+        return new FixedRun(Notation.ELLIPSIS, count, true, false, Roles.of());
     }
 
     /**
@@ -425,7 +426,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      *         The supplied count is negative.
      */
     static Run elided(final long count) {
-        return new FixedRun(Ellipsis.TEXT, count, false, false, Roles.of());
+        return new FixedRun(Notation.ELLIPSIS, count, false, false, Roles.of());
     }
 
     /**
@@ -438,7 +439,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * @return The run, which has the role {@link Role#CAPTION}.
      */
     static Run caption(final long count) {
-        return caption("(+" + count + ")");
+        return caption(Notation.count(count));
     }
 
     /**
@@ -453,7 +454,7 @@ public sealed interface Run permits SingleRun, GroupRun {
      * @return The run, which has the role {@link Role#CAPTION}.
      */
     static Run caption(final long count, final String label) {
-        return caption("(+" + count + " " + label + ")");
+        return caption(Notation.count(count, label));
     }
 
     /**

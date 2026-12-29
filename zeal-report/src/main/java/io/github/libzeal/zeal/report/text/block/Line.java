@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
 import org.jspecify.annotations.Nullable;
 
@@ -267,7 +268,7 @@ public final class Line implements Block {
         final String kept = Ellipsis.keptBefore(line.textFrom(start), end - start - closing.width());
 
         line.cutTo(start + kept.length())
-                .add(Ellipsis.TEXT, Roles.of())
+                .add(Notation.ELLIPSIS, Roles.of())
                 .add(closing.build());
     }
 

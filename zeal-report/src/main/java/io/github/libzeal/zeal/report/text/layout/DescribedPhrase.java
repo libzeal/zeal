@@ -4,6 +4,8 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
+import io.github.libzeal.zeal.report.describe.DescriptionText;
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.theme.Role;
 
@@ -30,7 +32,7 @@ import static java.util.Objects.requireNonNull;
  */
 final class DescribedPhrase implements Block {
 
-    private static final Run ELLIPSIS = Run.item(DescriptionText.ELLIPSIS);
+    private static final Run ELLIPSIS = Run.item(Notation.ELLIPSIS);
     private static final Run SPACE = Run.separator(" ");
 
     private final Phrase phrase;

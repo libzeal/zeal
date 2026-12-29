@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.theme.Role;
 
 import java.util.Set;
@@ -95,7 +96,7 @@ sealed interface SingleRun extends Run {
             final String escaped = Escaper.escapeStart(text, available);
             final String kept = Ellipsis.keptBefore(escaped, available);
 
-            return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Ellipsis.TEXT;
+            return text.substring(0, Escaper.unescapedLength(kept, 0, kept.length())) + Notation.ELLIPSIS;
         }
     }
 

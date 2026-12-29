@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text.layout;
+package io.github.libzeal.zeal.report.describe;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;

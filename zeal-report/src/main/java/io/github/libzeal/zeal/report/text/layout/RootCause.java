@@ -3,6 +3,9 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
+import io.github.libzeal.zeal.report.describe.DescriptionText;
+import io.github.libzeal.zeal.report.describe.DisplayNames;
+import io.github.libzeal.zeal.report.notation.Notation;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Divider;
@@ -212,7 +215,7 @@ final class RootCause {
 
             names.addAll(trace.subList(0, perEnd), toRun, TRACE_SEPARATOR)
                     .add(TRACE_SEPARATOR)
-                    .add(Run.text(DescriptionText.ELLIPSIS + " " + Run.caption(start - perEnd).text()).as(Role.CAPTION))
+                    .add(Run.text(Notation.ELLIPSIS + " " + Notation.count(start - perEnd)).as(Role.CAPTION))
                     .add(TRACE_SEPARATOR);
         }
 

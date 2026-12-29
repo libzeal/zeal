@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
+import io.github.libzeal.zeal.report.describe.DisplayNames;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
 import io.github.libzeal.zeal.report.text.layout.Tree.*;
 import io.github.libzeal.zeal.report.text.layout.Tree.RootCause;
