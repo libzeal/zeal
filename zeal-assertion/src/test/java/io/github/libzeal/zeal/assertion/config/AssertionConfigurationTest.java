@@ -25,24 +25,24 @@ class AssertionConfigurationTest {
     @Test
     void givenUpdate_whenCurrent_thenChanged() {
 
-        AssertionConfiguration.update(configuration -> configuration.withFormatter(FORMATTER));
+        AssertionConfiguration.update(configuration -> configuration.withExceptionReport(report -> report.withFormatter(FORMATTER)));
 
-        assertSame(FORMATTER, AssertionConfiguration.current().formatter());
+        assertSame(FORMATTER, AssertionConfiguration.current().exceptionReport().formatter());
     }
 
     @Test
     void whenDefaults_thenTextFormatterUsed() {
-        assertInstanceOf(TextFormatter.class, AssertionConfiguration.defaults().formatter());
+        assertInstanceOf(TextFormatter.class, AssertionConfiguration.defaults().exceptionReport().formatter());
     }
 
     @Test
     void givenFormatter_whenWithFormatter_thenOnlyCopyIsChanged() {
 
         final AssertionConfiguration defaults = AssertionConfiguration.defaults();
-        final AssertionConfiguration changed = defaults.withFormatter(FORMATTER);
+        final AssertionConfiguration changed = defaults.withExceptionReport(report -> report.withFormatter(FORMATTER));
 
-        assertSame(FORMATTER, changed.formatter());
-        assertNotSame(FORMATTER, defaults.formatter());
+        assertSame(FORMATTER, changed.exceptionReport().formatter());
+        assertNotSame(FORMATTER, defaults.exceptionReport().formatter());
         assertSame(defaults, AssertionConfiguration.defaults());
     }
 
@@ -51,7 +51,7 @@ class AssertionConfigurationTest {
 
         final AssertionConfiguration defaults = AssertionConfiguration.defaults();
 
-        assertThrows(NullPointerException.class, () -> defaults.withFormatter(null));
+        assertThrows(NullPointerException.class, () -> defaults.withExceptionReport(report -> report.withFormatter(null)));
     }
 
     @Test
@@ -61,37 +61,40 @@ class AssertionConfigurationTest {
         final AssertionConfiguration changed = defaults.withEvaluation(evaluation -> evaluation.withTimingOn());
 
         assertTrue(changed.evaluation().isTimingOn());
-        assertSame(defaults.formatter(), changed.formatter());
+        assertSame(defaults.exceptionReport().formatter(), changed.exceptionReport().formatter());
         assertFalse(defaults.evaluation().isTimingOn());
     }
 
     @Test
-    void givenChange_whenWithReport_thenOnlyReportIsChanged() {
+    void givenChange_whenWithExceptionReport_thenOnlyExceptionReportIsChanged() {
 
-        final AssertionConfiguration defaults = AssertionConfiguration.defaults().withFormatter(FORMATTER);
-        final AssertionConfiguration changed = defaults.withReport(report -> report.withText(text -> text.withColorOn()));
+        final AssertionConfiguration defaults = AssertionConfiguration.defaults()
+                .withExceptionReport(report -> report.withFormatter(FORMATTER));
+        final AssertionConfiguration changed = defaults.withExceptionReport(report -> report.withColorOn());
 
-        assertTrue(changed.report().text().isColorOn());
-        assertSame(FORMATTER, changed.formatter());
+        assertTrue(changed.exceptionReport().formatConfiguration().isColorOn());
+        assertSame(FORMATTER, changed.exceptionReport().formatter());
         assertEquals(defaults.evaluation(), changed.evaluation());
-        assertFalse(defaults.report().text().isColorOn());
+        assertFalse(defaults.exceptionReport().formatConfiguration().isColorOn());
     }
 
     @Test
-    void givenReport_whenOtherSettingsChanged_thenReportKept() {
+    void givenExceptionReport_whenOtherSettingsChanged_thenExceptionReportKept() {
 
-        final AssertionConfiguration colored = AssertionConfiguration.defaults().withReport(report -> report.withText(text -> text.withColorOn()));
+        final AssertionConfiguration colored = AssertionConfiguration.defaults().withExceptionReport(report -> report.withColorOn());
 
-        assertTrue(colored.withEvaluation(evaluation -> evaluation.withTimingOn()).report().text().isColorOn());
-        assertTrue(colored.withFormatter(FORMATTER).report().text().isColorOn());
+        assertTrue(colored.withEvaluation(evaluation -> evaluation.withTimingOn()).exceptionReport().formatConfiguration().isColorOn());
+        assertTrue(colored
+                .withExceptionReport(report -> report.withFormatter(FORMATTER))
+                .exceptionReport().formatConfiguration().isColorOn());
     }
 
     @Test
-    void givenChangeThatReturnsNull_whenWithReport_thenExceptionThrown() {
+    void givenChangeThatReturnsNull_whenWithExceptionReport_thenExceptionThrown() {
 
         final AssertionConfiguration defaults = AssertionConfiguration.defaults();
 
-        assertThrows(NullPointerException.class, () -> defaults.withReport(report -> null));
+        assertThrows(NullPointerException.class, () -> defaults.withExceptionReport(report -> null));
     }
 
     @Test

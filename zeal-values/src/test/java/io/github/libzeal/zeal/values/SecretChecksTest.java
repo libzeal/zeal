@@ -13,7 +13,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -447,7 +447,7 @@ class SecretChecksTest {
             return null;
         }
 
-        final String report = new TextFormatter().format(evaluation, ReportConfiguration.defaults()).text();
+        final String report = new TextFormatter().format(evaluation, FormatConfiguration.defaults()).text();
 
         assertHidden(evaluation);
         assertHidden(report, secrets);

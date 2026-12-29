@@ -7,6 +7,10 @@ import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
+import io.github.libzeal.zeal.report.tree.TreeEntry;
+import io.github.libzeal.zeal.report.tree.TreeEntry.*;
+import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
+import io.github.libzeal.zeal.report.tree.TreePlanner;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,11 +20,13 @@ import static java.util.Objects.requireNonNull;
 /**
  * Displays an evaluation as a tree, with one line for each evaluation that is
  * shown. The tree decides which evaluations are shown: root causes (or the
- * evaluations that decided a passing result) and the path to them are always
- * shown, while the rest are shown only within the limits of its configuration
- * and are otherwise counted. How each line looks is decided by the
- * {@link TreeStyle} of the configuration. For example, with the
- * {@link DefaultTreeStyle}:
+ * evaluations that decided a passing result) and the path to them are shown
+ * first, up to a maximum number of root causes, while the rest are shown only
+ * within the other limits of its configuration. The evaluations that are not
+ * shown are counted. How each line looks is decided by the {@link TreeStyle} of
+ * the configuration.
+ * <p>
+ * For example, with the {@link DefaultTreeStyle}:
  * <pre>{@code
  * Tree.of(evaluation, DetailedLayout.defaults().tree())
  *         .render(Space.of(120));
@@ -61,7 +67,7 @@ public final class Tree {
         requireNonNull(evaluation);
         requireNonNull(configuration);
 
-        return of(PLANNER.plan(evaluation, evaluation.cause().traces(), configuration), configuration.style());
+        return of(PLANNER.plan(evaluation, evaluation.cause().traces(), configuration.limits()), configuration.style());
     }
 
     /**
@@ -75,13 +81,13 @@ public final class Tree {
      *
      * @return A tree of the supplied entries.
      */
-    static Block of(final List<Entry> entries, final TreeStyle style) {
+    static Block of(final List<TreeEntry> entries, final TreeStyle style) {
 
         final Blocks.Stacked lines = Blocks.stacked();
         final List<Lines> indents = new ArrayList<>();
 
-        for (final Entry entry : entries) {
-            lines.add(Blocks.beside(indent(style, entry.depth(), indents), entry.content(style)));
+        for (final TreeEntry entry : entries) {
+            lines.add(Blocks.beside(indent(style, entry.depth(), indents), content(entry, style)));
         }
 
         return lines;
@@ -121,294 +127,38 @@ public final class Tree {
     }
 
     /**
-     * An entry in the tree, which is usually displayed as a single line. The
-     * implementation types represent the possible entries, including an
-     * evaluation (marked or not), a skipped evaluation, and the evaluations
-     * that are left out.
+     * Creates the content of the supplied entry, without its indentation.
      *
-     * @author Justin Albano
-     */
-    sealed interface Entry permits Completed, Deciding, RootCause, Skipped, Collapsed, Elided {
-
-        /**
-         * Obtains the depth of the entry.
-         *
-         * @return The depth of the entry.
-         */
-        int depth();
-
-        /**
-         * Creates the content of this entry, without its indentation.
-         *
-         * @param style
-         *         The style of the tree.
-         *
-         * @return The content of this entry.
-         */
-        Block content(TreeStyle style);
-    }
-
-    /**
-     * An entry for a completed (non-skipped) evaluation that is shown without a
-     * mark.
+     * @param entry
+     *         The entry.
+     * @param style
+     *         The style of the tree.
      *
-     * @param depth
-     *         The depth of the entry.
-     * @param name
-     *         The display name of the evaluation.
-     * @param evaluation
-     *         The evaluation.
-     * @param isContributor
-     *         True if the evaluation contributed to the result; false
-     *         otherwise.
+     * @return The content of the entry.
      */
-    record Completed(
-            int depth, Description name, Evaluation evaluation,
-            boolean isContributor
-    ) implements Entry {
-
-        /**
-         * Creates an entry for an evaluation that is shown without a mark.
-         *
-         * @param depth
-         *         The depth of the entry.
-         * @param name
-         *         The display name of the evaluation.
-         * @param evaluation
-         *         The evaluation.
-         * @param isContributor
-         *         True if the evaluation contributed to the result; false
-         *         otherwise.
-         *
-         * @throws NullPointerException
-         *         The supplied name or evaluation is {@code null}.
-         */
-        Completed {
-            requireNonNull(name);
-            requireNonNull(evaluation);
-        }
-
-        @Override
-        public Block content(final TreeStyle style) {
-            return isContributor ? style.evaluation(name, evaluation) : style.noncontributor(name, evaluation);
-        }
-    }
-
-    /**
-     * An entry for an evaluation that decided the result of a passing
-     * evaluation.
-     *
-     * @param depth
-     *         The depth of the entry.
-     * @param name
-     *         The display name of the evaluation.
-     * @param evaluation
-     *         The evaluation.
-     */
-    record Deciding(
-            int depth, Description name, Evaluation evaluation
-    ) implements Entry {
-
-        /**
-         * Creates an entry for an evaluation that decided the result of a
-         * passing evaluation.
-         *
-         * @param depth
-         *         The depth of the entry.
-         * @param name
-         *         The display name of the evaluation.
-         * @param evaluation
-         *         The evaluation.
-         *
-         * @throws NullPointerException
-         *         The supplied name or evaluation is {@code null}.
-         */
-        Deciding {
-            requireNonNull(name);
-            requireNonNull(evaluation);
-        }
-
-        @Override
-        public Block content(final TreeStyle style) {
-            return style.decidingEvaluation(name, evaluation);
-        }
-    }
-
-    /**
-     * An entry for an evaluation that is a root cause of a failing evaluation.
-     *
-     * @param depth
-     *         The depth of the entry.
-     * @param name
-     *         The display name of the evaluation.
-     * @param evaluation
-     *         The evaluation.
-     * @param number
-     *         The number of the root cause, starting at 1.
-     * @param total
-     *         The total number of root causes.
-     */
-    record RootCause(
-            int depth, Description name, Evaluation evaluation, int number,
-            int total
-    ) implements Entry {
-
-        /**
-         * Creates an entry for an evaluation that is a root cause of a failing
-         * evaluation.
-         *
-         * @param depth
-         *         The depth of the entry.
-         * @param name
-         *         The display name of the evaluation.
-         * @param evaluation
-         *         The evaluation.
-         * @param number
-         *         The number of the root cause, starting at 1.
-         * @param total
-         *         The total number of root causes.
-         *
-         * @throws NullPointerException
-         *         The supplied name or evaluation is {@code null}.
-         */
-        RootCause {
-            requireNonNull(name);
-            requireNonNull(evaluation);
-        }
-
-        @Override
-        public Block content(final TreeStyle style) {
-            return style.rootCause(name, evaluation, number, total);
-        }
-    }
-
-    /**
-     * An entry for an evaluation that was skipped.
-     *
-     * @param depth
-     *         The depth of the entry.
-     * @param name
-     *         The display name of the skipped evaluation.
-     * @param skipped
-     *         The skipped evaluation.
-     */
-    record Skipped(
-            int depth, Description name, SkippableEvaluation.Skipped skipped
-    ) implements Entry {
-
-        /**
-         * Creates an entry for an evaluation that was skipped.
-         *
-         * @param depth
-         *         The depth of the entry.
-         * @param name
-         *         The display name of the skipped evaluation.
-         * @param skipped
-         *         The skipped evaluation.
-         *
-         * @throws NullPointerException
-         *         The supplied name or skipped evaluation is {@code null}.
-         */
-        Skipped {
-            requireNonNull(name);
-            requireNonNull(skipped);
-        }
-
-        @Override
-        public Block content(final TreeStyle style) {
-            return style.skipped(name, skipped);
-        }
-    }
-
-    /**
-     * An entry for a run of siblings that are not shown. For example, with the
-     * {@link DefaultTreeStyle} and at most 2 unmarked children shown for each
-     * parent, the passing siblings after the first 2 are counted on a single
-     * line:
-     * <pre>{@code
-     * [F] AND (2ms)
-     *     [T] isMember[Frodo] (1ms)
-     *     [T] isMember[Sam] (1ms)
-     *         (+6 more: 6 passed)
-     *     [F] isMember[Gollum] (1ms)  <-- Root cause
-     * }</pre>
-     *
-     * @param depth
-     *         The depth of the entry.
-     * @param evaluations
-     *         The siblings that are not shown, in order.
-     */
-    record Collapsed(
-            int depth, List<SkippableEvaluation> evaluations
-    ) implements Entry {
-
-        /**
-         * Creates an entry for a run of siblings that are not shown. The
-         * supplied list is copied.
-         *
-         * @param depth
-         *         The depth of the entry.
-         * @param evaluations
-         *         The siblings that are not shown, in order.
-         *
-         * @throws NullPointerException
-         *         The supplied list is {@code null} or contains a {@code null}
-         *         sibling.
-         */
-        Collapsed {
-            evaluations = List.copyOf(evaluations);
-        }
-
-        @Override
-        public Block content(final TreeStyle style) {
-            return style.collapsed(evaluations);
-        }
-    }
-
-    /**
-     * An entry for the middle of a path to a root cause, which is left out
-     * because the path goes deeper than the maximum depth of the tree. The root
-     * cause itself follows this entry, so it is still shown.
-     * <p>
-     * For example, with the {@link DefaultTreeStyle} and a maximum depth of 1,
-     * the 2 levels between {@code AND2} and its root cause are counted on a
-     * single line:
-     * <pre>{@code
-     * [F] AND1 (5ms)
-     *     [T] isAlive[Bilbo] (1ms)
-     *     [F] AND2 (4ms)
-     *             (+2 levels)
-     *                 [F] isAlive[Boromir] (1ms)  <-- Root cause
-     * }</pre>
-     *
-     * @param depth
-     *         The depth of the entry.
-     * @param evaluations
-     *         The evaluations left out, from the shallowest to the deepest.
-     */
-    record Elided(int depth, List<Evaluation> evaluations) implements Entry {
-
-        /**
-         * Creates an entry for the middle of a path to a root cause that is
-         * left out. The supplied list is copied.
-         *
-         * @param depth
-         *         The depth of the entry.
-         * @param evaluations
-         *         The evaluations left out, from the shallowest to the
-         *         deepest.
-         *
-         * @throws NullPointerException
-         *         The supplied list is {@code null} or contains a {@code null}
-         *         evaluation.
-         */
-        Elided {
-            evaluations = List.copyOf(evaluations);
-        }
-
-        @Override
-        public Block content(final TreeStyle style) {
-            return style.elided(evaluations);
-        }
+    private static Block content(final TreeEntry entry, final TreeStyle style) {
+        return switch (entry) {
+            case Completed(
+                    int ignored, Description name, Evaluation evaluation,
+                    boolean isContributor
+            ) ->
+                    isContributor ? style.evaluation(name, evaluation) : style.noncontributor(name, evaluation);
+            case Deciding(
+                    int ignored, Description name, Evaluation evaluation
+            ) -> style.decidingEvaluation(name, evaluation);
+            case RootCause(
+                    int ignored, Description name, Evaluation evaluation,
+                    int number, int total
+            ) -> style.rootCause(name, evaluation, number, total);
+            case Skipped(
+                    int ignored, Description name,
+                    SkippableEvaluation.Skipped skipped
+            ) -> style.skipped(name, skipped);
+            case Collapsed(
+                    int ignored, List<SkippableEvaluation> evaluations
+            ) -> style.collapsed(evaluations);
+            case Elided(int ignored, List<Evaluation> evaluations) ->
+                    style.elided(evaluations);
+        };
     }
 }

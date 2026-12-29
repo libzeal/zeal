@@ -1,13 +1,19 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.json.JsonFormatter;
+import io.github.libzeal.zeal.report.text.CompactFormatter;
+import io.github.libzeal.zeal.report.text.MessageFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
-import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.COLOR;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.COLOR;
 
 /**
  * The settings that are made outside the code, using JVM properties and
@@ -56,7 +62,7 @@ final class ExternalAssertionConfiguration {
         this.environment = environment;
 
         readAll(ConfigurationKeys.Evaluation.values());
-        readAll(ConfigurationKeys.TextReport.values());
+        readAll(ConfigurationKeys.ExceptionReport.values());
         readNoColor();
     }
 
@@ -138,8 +144,8 @@ final class ExternalAssertionConfiguration {
         return switch (key) {
             case final ConfigurationKeys.Evaluation evaluation ->
                     configuration.withEvaluation(settings -> apply(settings, evaluation, value));
-            case final ConfigurationKeys.TextReport text ->
-                    configuration.withReport(report -> report.withText(settings -> apply(settings, text, value)));
+            case final ConfigurationKeys.ExceptionReport report ->
+                    configuration.withExceptionReport(settings -> apply(settings, report, value));
         };
     }
 
@@ -154,17 +160,87 @@ final class ExternalAssertionConfiguration {
         };
     }
 
-    private static TextReportConfiguration apply(
-            final TextReportConfiguration text,
-            final ConfigurationKeys.TextReport key,
+    private static ReportConfiguration apply(
+            final ReportConfiguration report,
+            final ConfigurationKeys.ExceptionReport key,
             final String value
     ) {
         return switch (key) {
+            case FORMAT -> withFormat(report, value);
             case COLOR ->
-                    parseBoolean(value) ? text.withColorOn() : text.withColorOff();
-            case MAXIMUM_LINE_WIDTH ->
-                    text.withMaximumLineWidth(parseNumber(value));
+                    parseBoolean(value) ? report.withColorOn() : report.withColorOff();
+            case TEXT_MAXIMUM_LINE_WIDTH ->
+                    withTextMaximumLineWidth(report, parseNumber(value));
         };
+    }
+
+    /**
+     * Changes the format of the reports to the one with the supplied name (see
+     * {@link ConfigurationKeys.ExceptionReport#FORMAT}).
+     *
+     * @param report
+     *         The settings made by code.
+     * @param format
+     *         The name of the format.
+     *
+     * @return The changed copy, or the supplied settings if they already use a
+     * formatter of that kind.
+     *
+     * @throws UnsupportedFormatException
+     *         There is no format with the supplied name.
+     */
+    private static ReportConfiguration withFormat(final ReportConfiguration report, final String format) {
+        return switch (format) {
+            case "text" ->
+                    withFormatter(report, TextFormatter.class, TextFormatter::new);
+            case "compact" ->
+                    withFormatter(report, CompactFormatter.class, CompactFormatter::new);
+            case "json" ->
+                    withFormatter(report, JsonFormatter.class, JsonFormatter::new);
+            case "none" ->
+                    withFormatter(report, MessageFormatter.class, MessageFormatter::new);
+            default -> throw new UnsupportedFormatException(format);
+        };
+    }
+
+    private static <T extends Formatter> ReportConfiguration withFormatter(
+            final ReportConfiguration report,
+            final Class<T> type,
+            final Supplier<T> defaultFormatter
+    ) {
+        if (type.isInstance(report.formatter())) {
+            // A formatter of the same type is kept, since returning a new
+            // formatter would wipe away any configuration changes made to the
+            // formatter.
+            return report;
+        }
+        else {
+            final T formatter = defaultFormatter.get();
+
+            return report.withFormatter(formatter);
+        }
+    }
+
+    /**
+     * Changes the maximum line width of the reports, if they are created by a
+     * {@link TextFormatter}. Other formatters do not have one, so their
+     * settings are not changed.
+     *
+     * @param report
+     *         The settings made by code.
+     * @param width
+     *         The maximum line width.
+     *
+     * @return The changed copy, or the supplied settings if the width does not
+     * apply to them.
+     *
+     * @throws IllegalArgumentException
+     *         The supplied width is less than 1 and applies to the settings.
+     */
+    private static ReportConfiguration withTextMaximumLineWidth(final ReportConfiguration report, final int width) {
+        return report.formatter() instanceof final TextFormatter formatter ?
+                report.withFormatter(formatter.withMaximumLineWidth(width)) :
+                report;
     }
 
     private static boolean parseBoolean(final String value) {
@@ -182,6 +258,17 @@ final class ExternalAssertionConfiguration {
         }
         catch (final NumberFormatException e) {
             throw new IllegalArgumentException("Expected a whole number, but was '" + value + "'", e);
+        }
+    }
+
+    /**
+     * Thrown if there is no format with the supplied name. It is caught when
+     * the settings are read, which logs its message as a warning.
+     */
+    private static final class UnsupportedFormatException extends IllegalArgumentException {
+
+        private UnsupportedFormatException(final String format) {
+            super("Expected text, compact, json, or none, but was '" + format + "'");
         }
     }
 }

@@ -5,8 +5,8 @@ package io.github.libzeal.zeal.assertion.config;
  * property and an environment variable. For example, the maximum line width can
  * be set using either of the following:
  * <pre>{@code
- * java -Dzeal.report.text.maximum-line-width=100 ...
- * export ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH=100
+ * java -Dzeal.report.exception.text.maximum-line-width=100 ...
+ * export ZEAL_REPORT_EXCEPTION_TEXT_MAXIMUM_LINE_WIDTH=100
  * }</pre>
  * See {@link AssertionConfiguration} for the order of precedence and how JVM
  * properties, environment variables, and other forms of settings are combined
@@ -17,7 +17,7 @@ package io.github.libzeal.zeal.assertion.config;
  */
 public sealed interface ConfigurationKey permits
         ConfigurationKeys.Evaluation,
-        ConfigurationKeys.TextReport {
+        ConfigurationKeys.ExceptionReport {
 
     /**
      * Obtains the name of the JVM property.

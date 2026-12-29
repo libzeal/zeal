@@ -1,66 +1,52 @@
 package io.github.libzeal.zeal.report;
 
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReportConfigurationTest {
 
-    private static final TextReportConfiguration TEXT = TextReportConfiguration.defaults();
+    private static final ReportConfiguration DEFAULTS = ReportConfiguration.defaults();
+    private static final Formatter FORMATTER = new TextFormatter().withMaximumLineWidth(80);
 
     @Test
-    void whenDefaults_thenDefaultValues() {
-        assertFalse(TEXT.isColorOn());
-        assertEquals(120, TEXT.maximumLineWidth());
-        assertEquals(TEXT, ReportConfiguration.defaults().text());
+    void whenDefaults_thenTextWithoutColor() {
+        assertEquals(new TextFormatter(), DEFAULTS.formatter());
+        assertEquals(FormatConfiguration.defaults(), DEFAULTS.formatConfiguration());
+        assertFalse(FormatConfiguration.defaults().isColorOn());
     }
 
     @Test
-    void whenWithText_thenOnlyCopyIsChanged() {
-
-        final ReportConfiguration defaults = ReportConfiguration.defaults();
-
-        assertTrue(defaults.withText(text -> text.withColorOn()).text().isColorOn());
-        assertFalse(defaults.text().isColorOn());
+    void whenWithColorOn_thenOnlyCopyIsChanged() {
+        assertTrue(DEFAULTS.withColorOn().formatConfiguration().isColorOn());
+        assertFalse(DEFAULTS.formatConfiguration().isColorOn());
     }
 
     @Test
-    void givenSeveralChanges_whenWithText_thenAppliedToCurrentSettings() {
-
-        final TextReportConfiguration changed = ReportConfiguration.defaults()
-                .withText(text -> text.withColorOn())
-                .withText(text -> text.withMaximumLineWidth(80))
-                .text();
-
-        assertTrue(changed.isColorOn());
-        assertEquals(80, changed.maximumLineWidth());
+    void givenColorOn_whenWithColorOff_thenColorIsOff() {
+        assertEquals(DEFAULTS, DEFAULTS.withColorOn().withColorOff());
+        assertEquals(FormatConfiguration.defaults(), FormatConfiguration.defaults().withColorOn().withColorOff());
     }
 
     @Test
-    void givenChangeThatReturnsNull_whenWithText_thenExceptionThrown() {
+    void givenFormatterAndColor_whenChanged_thenOtherSettingKept() {
 
-        final ReportConfiguration defaults = ReportConfiguration.defaults();
+        final ReportConfiguration colorFirst = DEFAULTS.withColorOn().withFormatter(FORMATTER);
+        final ReportConfiguration formatterFirst = DEFAULTS.withFormatter(FORMATTER).withColorOn();
 
-        assertThrows(NullPointerException.class, () -> defaults.withText(text -> null));
+        assertEquals(colorFirst, formatterFirst);
+        assertSame(FORMATTER, colorFirst.formatter());
+        assertTrue(colorFirst.formatConfiguration().isColorOn());
+        assertSame(FORMATTER, colorFirst.withColorOff().formatter());
     }
 
     @Test
-    void whenWithColor_thenLineWidthKept() {
-
-        final TextReportConfiguration narrow = TEXT.withMaximumLineWidth(80);
-
-        assertEquals(80, narrow.withColorOn().maximumLineWidth());
-        assertEquals(narrow, narrow.withColorOn().withColorOff());
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = { 0, -1, Integer.MIN_VALUE })
-    void givenWidthLessThanOne_whenWithMaximumLineWidth_thenExceptionThrown(final int width) {
-        assertThrows(IllegalArgumentException.class, () -> TEXT.withMaximumLineWidth(width));
+    void givenNull_whenWithFormatter_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withFormatter(null));
     }
 }

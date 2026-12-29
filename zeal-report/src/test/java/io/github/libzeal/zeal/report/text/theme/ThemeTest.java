@@ -2,8 +2,7 @@ package io.github.libzeal.zeal.report.text.theme;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ThemeTest {
 
-    private static String formatted(final Theme theme, final ReportConfiguration output) {
+    private static String formatted(final Theme theme, final FormatConfiguration output) {
 
         final Evaluation evaluation = t("t").evaluate(EvaluationConfiguration.defaults());
 
@@ -23,18 +22,18 @@ class ThemeTest {
     void givenTheme_whenFormat_thenColorSettingDecidesWhichPartsAreUsed() {
 
         final Theme theme = new HeadingTheme();
-        final ReportConfiguration output = ReportConfiguration.defaults();
+        final FormatConfiguration output = FormatConfiguration.defaults();
 
         assertTrue(formatted(theme, output).contains("\n* Evaluation\n"));
-        assertTrue(formatted(theme, output.withText(text -> text.withColorOn())).contains("\n<> ><Evaluation>\n"));
+        assertTrue(formatted(theme, output.withColorOn()).contains("\n<> ><Evaluation>\n"));
     }
 
     @Test
     void givenThemeWithoutOverrides_whenFormat_thenSameAsDefault() {
 
         final Theme theme = new Theme() {};
-        final ReportConfiguration plain = ReportConfiguration.defaults();
-        final ReportConfiguration color = plain.withText(text -> text.withColorOn());
+        final FormatConfiguration plain = FormatConfiguration.defaults();
+        final FormatConfiguration color = plain.withColorOn();
 
         assertEquals(formatted(Theme.defaults(), plain), formatted(theme, plain));
         assertEquals(formatted(Theme.defaults(), color), formatted(theme, color));
@@ -50,7 +49,7 @@ class ThemeTest {
                 return (roles, text) -> "<" + text + ">";
             }
         };
-        final ReportConfiguration output = ReportConfiguration.defaults();
+        final FormatConfiguration output = FormatConfiguration.defaults();
 
         assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
     }
@@ -59,8 +58,8 @@ class ThemeTest {
     void givenColorSetting_whenSymbolsForAndColorsFor_thenMatchingPartsOfTheme() {
 
         final Theme theme = Theme.defaults();
-        final TextReportConfiguration plain = TextReportConfiguration.defaults();
-        final TextReportConfiguration color = plain.withColorOn();
+        final FormatConfiguration plain = FormatConfiguration.defaults();
+        final FormatConfiguration color = plain.withColorOn();
 
         assertEquals("[-", theme.symbolsFor(plain).around(Role.REMOVED).opening());
         assertSame(Colors.none(), theme.colorsFor(plain));

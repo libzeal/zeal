@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report.text.layout;
+package io.github.libzeal.zeal.report.tree;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
@@ -8,54 +8,54 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.report.describe.DisplayNames;
-import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
-import io.github.libzeal.zeal.report.text.layout.Tree.*;
-import io.github.libzeal.zeal.report.text.layout.Tree.RootCause;
+import io.github.libzeal.zeal.report.tree.TreeEntry.*;
 
 import java.util.*;
 
 /**
  * Planning utility that decides which evaluations in a tree are shown. Marked
  * evaluations (root causes, the evaluations that decided a passing result, and
- * the path to them) are always shown. Every other evaluation is shown only if
- * it fits within the budgets: the number of children shown per parent, the
- * total number of lines, and the depth below which only marked evaluations are
- * expanded. Each run of collapsed siblings is replaced by a single line
- * counting them.
+ * the path to them) are always shown. If there are more root causes than the
+ * maximum, only the first ones are marked, and the rest are collapsed.
+ * <p>
+ * Every other evaluation is shown only if it fits within the budgets: the
+ * number of children shown per parent, the total number of entries, and the
+ * depth below which only marked evaluations are expanded. Each run of collapsed
+ * siblings is replaced by a single entry containing them.
  * <p>
  * The tree is never walked below its maximum depth. A path to a root cause that
- * goes deeper has its middle left out, replaced by a single line counting the
- * levels left out, followed by the root cause itself.
+ * goes deeper has its middle left out, replaced by a single entry containing
+ * the levels left out, followed by the root cause itself.
  * <p>
  * This class is stateless and designed to be reused if desired.
  *
  * @author Justin Albano
  */
-final class TreePlanner {
+public final class TreePlanner {
 
     /**
      * Plans the entries of a tree of the supplied evaluation. The evaluations
-     * along the supplied traces are marked, and so always shown, and the root
-     * cause of each trace has its own type of entry (see {@link RootCause} and
-     * {@link Deciding}).
+     * along the supplied traces are marked, and so always shown, up to the
+     * maximum number of root causes. The root cause of each of these traces has
+     * its own type of entry (see {@link RootCause} and {@link Deciding}).
      *
      * @param root
      *         The evaluation at the root of the tree.
      * @param traces
      *         The cause traces of the supplied evaluation.
-     * @param configuration
-     *         The configuration of the tree.
+     * @param limits
+     *         The limits of the tree.
      *
      * @return The entries of the tree, in the order in which they are
      * displayed.
      */
-    List<Entry> plan(
+    public List<TreeEntry> plan(
             final Evaluation root,
             final List<Cause.Trace> traces,
-            final TreeConfiguration configuration
+            final TreeLimits limits
     ) {
 
-        final Context context = new Context(configuration, traces, root.isTrue());
+        final Context context = new Context(limits, traces, root.isTrue());
 
         mark(context, root, traces);
         addEvaluation(context, root, root.name(), 0, true);
@@ -74,7 +74,11 @@ final class TreePlanner {
             final Cause.Trace trace = traces.get(i);
             final Evaluation rootCause = trace.rootCause();
 
-            context.marked.addAll(trace.evaluations());
+            // The root causes that are not marked are still numbered, so that
+            // they can be told apart from other evaluations and collapsed
+            if (i < context.limits.maximumRootCauses()) {
+                context.marked.addAll(trace.evaluations());
+            }
 
             // The root is never labeled, since its result is already shown on
             // its own line and, when it fails, it is explained under the root
@@ -85,7 +89,7 @@ final class TreePlanner {
         }
     }
 
-    private static Entry completed(
+    private static TreeEntry completed(
             final Context context,
             final Evaluation evaluation,
             final Description name,
@@ -117,7 +121,7 @@ final class TreePlanner {
         context.add(completed(context, evaluation, name, depth, isContributor));
 
         if (evaluation instanceof final CompoundEvaluation compound) {
-            if (depth < context.configuration.maximumDepth()) {
+            if (depth < context.limits.maximumDepth()) {
                 addChildren(context, compound, depth, isContributor);
             }
             else {
@@ -130,8 +134,9 @@ final class TreePlanner {
      * Adds what is below a compound evaluation at the maximum depth, without
      * walking any deeper. Each root cause below the compound is shown at its
      * own depth, preceded by a count of the levels left out between the
-     * compound and the root cause, so that root causes are never hidden. If no
-     * root cause is below the compound, its children are only counted.
+     * compound and the root cause. The root causes beyond the maximum are
+     * collapsed. If no root cause is shown below the compound, its children are
+     * collapsed instead.
      */
     private static void addBelowMaximumDepth(
             final Context context,
@@ -139,14 +144,20 @@ final class TreePlanner {
             final int depth
     ) {
 
-        final Set<Evaluation> shown = Collections.newSetFromMap(new IdentityHashMap<>());
+        final Set<Evaluation> found = Collections.newSetFromMap(new IdentityHashMap<>());
+        final List<SkippableEvaluation> hidden = new ArrayList<>();
 
         for (final Cause.Trace trace : context.traces) {
 
             final int index = indexOf(trace.evaluations(), compound);
             final Evaluation rootCause = trace.rootCause();
 
-            if (index < 0 || rootCause == compound || !shown.add(rootCause)) {
+            if (index < 0 || rootCause == compound || !found.add(rootCause)) {
+                continue;
+            }
+
+            if (!context.marked.contains(rootCause)) {
+                hidden.add(new Evaluated(rootCause));
                 continue;
             }
 
@@ -156,12 +167,14 @@ final class TreePlanner {
                 context.add(new Elided(depth + 1, elided));
             }
 
-            context.add(completed(context, rootCause, rootCause.name(), depth + 1 + elided.size(), true));
+            final Description name = DisplayNames.ofTrace(trace).getLast();
+
+            context.add(completed(context, rootCause, name, depth + 1 + elided.size(), true));
         }
 
-        if (shown.isEmpty()) {
-            context.addCollapsed(depth + 1, compound.children());
-        }
+        final boolean isRootCauseShown = found.size() > hidden.size();
+
+        context.addCollapsed(depth + 1, isRootCauseShown ? hidden : compound.children());
     }
 
     /**
@@ -195,7 +208,7 @@ final class TreePlanner {
     ) {
 
         final Set<Evaluation> contributors = Collections.newSetFromMap(new IdentityHashMap<>());
-        final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.configuration.maximumExpandedDepth();
+        final boolean expandsUnmarked = context.marked.contains(compound) || depth < context.limits.maximumExpandedDepth();
 
         if (isContributor) {
             contributors.addAll(compound.contributors());
@@ -242,7 +255,7 @@ final class TreePlanner {
             final SkippableEvaluation child = children.get(i);
             final boolean isMarked = context.isMarked(child);
 
-            if (!isMarked && !context.canShow(expandsUnmarked, shown)) {
+            if (!isMarked && !context.canShow(child, expandsUnmarked, shown)) {
                 collapsed.add(child);
                 continue;
             }
@@ -277,8 +290,8 @@ final class TreePlanner {
 
         if (skipped instanceof final SkippedCompound compound) {
 
-            final boolean expands = depth < context.configuration.maximumExpandedDepth()
-                    && depth < context.configuration.maximumDepth();
+            final boolean expands = depth < context.limits.maximumExpandedDepth()
+                    && depth < context.limits.maximumDepth();
 
             addChildren(context, compound.children(), DisplayNames.ofChildren(compound), Set.of(), depth + 1, expands);
         }
@@ -286,8 +299,8 @@ final class TreePlanner {
 
     /**
      * The state of a single plan, created for each call to
-     * {@link #plan(Evaluation, List, TreeConfiguration)}, so that a planner
-     * holds no state of its own and can be reused.
+     * {@link #plan(Evaluation, List, TreeLimits)}, so that a planner holds no
+     * state of its own and can be reused.
      */
     private static final class Context {
 
@@ -302,21 +315,21 @@ final class TreePlanner {
         // compare, requiring a CompoundEvaluation to hash its entire tree.
         private final Map<Evaluation, Integer> rootCauseNumbers = new IdentityHashMap<>();
         private final Set<Evaluation> marked = Collections.newSetFromMap(new IdentityHashMap<>());
-        private final List<Entry> entries = new ArrayList<>();
-        private final TreeConfiguration configuration;
+        private final List<TreeEntry> entries = new ArrayList<>();
+        private final TreeLimits limits;
         private final List<Cause.Trace> traces;
         private final boolean isDecided;
-        private int remainingLines;
+        private int remainingEntries;
 
         private Context(
-                final TreeConfiguration configuration,
+                final TreeLimits limits,
                 final List<Cause.Trace> traces,
                 final boolean isDecided
         ) {
-            this.configuration = configuration;
+            this.limits = limits;
             this.traces = traces;
             this.isDecided = isDecided;
-            this.remainingLines = configuration.maximumLines();
+            this.remainingEntries = limits.maximumEntries();
         }
 
         private boolean isMarked(final SkippableEvaluation child) {
@@ -325,13 +338,22 @@ final class TreePlanner {
             ) && marked.contains(evaluation);
         }
 
-        private boolean canShow(final boolean expands, final int shownSiblings) {
-            return expands && shownSiblings < configuration.maximumChildren() && remainingLines > 0;
+        private boolean isRootCause(final SkippableEvaluation child) {
+            return child instanceof Evaluated(
+                    Evaluation evaluation
+            ) && rootCauseNumbers.containsKey(evaluation);
         }
 
-        private void add(final Entry entry) {
+        private boolean canShow(final SkippableEvaluation unmarked, final boolean expands, final int shownSiblings) {
+            return expands
+                    && shownSiblings < limits.maximumChildren()
+                    && remainingEntries > 0
+                    && !isRootCause(unmarked);
+        }
+
+        private void add(final TreeEntry entry) {
             entries.add(entry);
-            remainingLines--;
+            remainingEntries--;
         }
 
         /**

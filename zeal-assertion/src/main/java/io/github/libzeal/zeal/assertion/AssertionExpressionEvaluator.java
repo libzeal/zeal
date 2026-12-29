@@ -1,13 +1,17 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
+import io.github.libzeal.zeal.assertion.config.FailureListenerConfiguration;
+import io.github.libzeal.zeal.assertion.config.ReportedFailure;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.Report;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
@@ -232,19 +236,86 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         if (evaluation.isFalse()) {
 
             final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
-            final FormattedFailure formatted = FormattedFailure.of(failure, configuration);
+            final FormattedFailure formatted = FormattedFailure.of(
+                    failure,
+                    configuration.exceptionReport()
+            );
 
             if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
 
-                final N onNullException = onNullExceptionFunc.create(formatted.message());
+                final N onNullException = onNullExceptionFunc.create(formatted.report().text());
 
-                throw formatted.attachFormatterExceptionTo(onNullException);
+                formatted.attachFormatterExceptionTo(onNullException);
+                notifyListeners(configuration, failure, onNullException);
+
+                throw onNullException;
             }
             else {
-                final F onFailException = onFailExceptionFunc.create(formatted.message());
+                final F onFailException = onFailExceptionFunc.create(formatted.report().text());
 
-                throw formatted.attachFormatterExceptionTo(onFailException);
+                formatted.attachFormatterExceptionTo(onFailException);
+                notifyListeners(configuration, failure, onFailException);
+
+                throw onFailException;
             }
+        }
+    }
+
+    /**
+     * Calls each failure listener, in the order in which they were added, with
+     * a report that is created using its own settings. If its formatter or the
+     * listener itself fails, the exception is attached to the exception of the
+     * assertion and the rest of the listeners are still called.
+     *
+     * @param configuration
+     *         The configuration of the assertion.
+     * @param failure
+     *         The failed assertion.
+     * @param thrown
+     *         The exception that is about to be thrown.
+     */
+    private static void notifyListeners(
+            final AssertionConfiguration configuration,
+            final FailedAssertion failure,
+            final Throwable thrown
+    ) {
+        for (final FailureListenerConfiguration listener : configuration.failureListeners()) {
+            notifyListener(listener, failure, thrown);
+        }
+    }
+
+    /**
+     * Calls the supplied failure listener.
+     *
+     * @param configuration
+     *         The listener and the settings for its report.
+     * @param failure
+     *         The failed assertion.
+     * @param thrown
+     *         The exception that is about to be thrown.
+     */
+    private static void notifyListener(
+            final FailureListenerConfiguration configuration,
+            final FailedAssertion failure,
+            final Throwable thrown
+    ) {
+        try {
+            final FormattedFailure formatted = FormattedFailure.of(failure, configuration.report());
+
+            formatted.attachFormatterExceptionTo(thrown);
+
+            // Only text is supplied, since a listener that keeps an evaluation
+            // or exception could keep the values it refers to
+            configuration.listener().onFailure(new ReportedFailure(
+                    formatted.report(),
+                    thrown.getClass().getName(),
+                    List.of(thrown.getStackTrace())
+            ));
+        }
+        catch (final Throwable e) {
+            // A broken listener must not hide the failed assertion or prevent
+            // the other listeners from being called
+            thrown.addSuppressed(e);
         }
     }
 
@@ -253,43 +324,37 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * used instead, so that a broken formatter cannot hide the failed
      * assertion.
      *
-     * @param message
-     *         The message of the exception, which is the text of the report.
+     * @param report
+     *         The report of the failed assertion.
      * @param formatterException
      *         The exception thrown by the formatter, which is attached to the
      *         exception of the assertion, or {@code null} if it did not fail.
      */
     private record FormattedFailure(
-            String message, @Nullable Exception formatterException
+            Report report, @Nullable Exception formatterException
     ) {
 
-        private static FormattedFailure of(final FailedAssertion failure, final AssertionConfiguration configuration) {
+        private static FormattedFailure of(final FailedAssertion failure, final ReportConfiguration configuration) {
             try {
                 final Report report = configuration.formatter()
-                        .formatFailure(failure, configuration.report());
+                        .formatFailure(failure, configuration.formatConfiguration());
 
-                return new FormattedFailure(
-                        requireNonNull(report, Messages.NULL_REPORT).text(),
-                        null
-                );
+                return new FormattedFailure(requireNonNull(report, Messages.NULL_REPORT), null);
             }
             catch (final Exception e) {
                 // A broken formatter must not hide the failed assertion
-                final Report report = AssertionConfiguration.defaults()
+                final Report report = ReportConfiguration.defaults()
                         .formatter()
-                        .formatFailure(failure, configuration.report());
+                        .formatFailure(failure, configuration.formatConfiguration());
 
-                return new FormattedFailure(report.text(), e);
+                return new FormattedFailure(report, e);
             }
         }
 
-        private <T extends Throwable> T attachFormatterExceptionTo(final T thrown) {
-
+        private void attachFormatterExceptionTo(final Throwable thrown) {
             if (formatterException != null) {
                 thrown.addSuppressed(formatterException);
             }
-
-            return thrown;
         }
     }
 

@@ -1,6 +1,12 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.json.JsonFormatter;
+import io.github.libzeal.zeal.report.text.CompactFormatter;
+import io.github.libzeal.zeal.report.text.MessageFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -14,10 +20,12 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.Evaluation.TIMING;
-import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.COLOR;
-import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.MAXIMUM_LINE_WIDTH;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.COLOR;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.FORMAT;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.TEXT_MAXIMUM_LINE_WIDTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,11 +44,13 @@ class ExternalAssertionConfigurationTest {
     }
 
     private static AssertionConfiguration withLineWidth(final int width) {
-        return AssertionConfiguration.defaults().withReport(report -> report.withText(text -> text.withMaximumLineWidth(width)));
+        return AssertionConfiguration.defaults().withExceptionReport(
+                report -> report.withFormatter(new TextFormatter().withMaximumLineWidth(width))
+        );
     }
 
     private static int lineWidthOf(final AssertionConfiguration configuration) {
-        return configuration.report().text().maximumLineWidth();
+        return assertInstanceOf(TextFormatter.class, configuration.exceptionReport().formatter()).maximumLineWidth();
     }
 
     // ------------------------------------------------------------------------
@@ -58,7 +68,7 @@ class ExternalAssertionConfigurationTest {
     @Test
     void givenVariable_whenApply_thenReplacesCode() {
 
-        variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
+        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
 
         final AssertionConfiguration code = withLineWidth(100);
 
@@ -68,8 +78,8 @@ class ExternalAssertionConfigurationTest {
     @Test
     void givenPropertyAndVariable_whenApply_thenPropertyUsed() {
 
-        properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
-        variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
 
         assertEquals(80, lineWidthOf(applyToDefaults()));
     }
@@ -77,12 +87,12 @@ class ExternalAssertionConfigurationTest {
     @Test
     void givenInvalidProperty_whenApply_thenVariableUsedWithWarning() {
 
-        properties.put(MAXIMUM_LINE_WIDTH.property(), "wide");
-        variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "wide");
+        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
 
         assertEquals(90, lineWidthOf(applyToDefaults()));
         assertEquals(
-                List.of("Ignoring zeal.report.text.maximum-line-width: Expected a whole number, but was 'wide'"),
+                List.of("Ignoring zeal.report.exception.text.maximum-line-width: Expected a whole number, but was 'wide'"),
                 warnings
         );
     }
@@ -90,13 +100,13 @@ class ExternalAssertionConfigurationTest {
     @Test
     void givenVariableOutOfRange_whenApply_thenCodeUsedWithWarning() {
 
-        variables.put(MAXIMUM_LINE_WIDTH.variable(), "0");
+        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "0");
 
         final AssertionConfiguration code = withLineWidth(100);
 
         assertSame(code, applyTo(code));
         assertEquals(
-                List.of("Ignoring ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH: "
+                List.of("Ignoring ZEAL_REPORT_EXCEPTION_TEXT_MAXIMUM_LINE_WIDTH: "
                         + "The maximum line width must be at least 1, but was 0"),
                 warnings
         );
@@ -157,7 +167,7 @@ class ExternalAssertionConfigurationTest {
 
     static Stream<Arguments> colors() {
         return Stream.of(
-                // property, ZEAL_REPORT_TEXT_COLOR, NO_COLOR, code, result
+                // property, ZEAL_REPORT_EXCEPTION_COLOR, NO_COLOR, code, result
                 Arguments.of(null, null, null, false, false),
                 Arguments.of(null, null, null, true, true),
                 Arguments.of(null, null, "1", true, false),
@@ -187,9 +197,9 @@ class ExternalAssertionConfigurationTest {
         variables.put(ExternalAssertionConfiguration.NO_COLOR, noColor);
 
         final AssertionConfiguration code = AssertionConfiguration.defaults()
-                .withReport(report -> report.withText(text -> isOnInCode ? text.withColorOn() : text.withColorOff()));
+                .withExceptionReport(report -> isOnInCode ? report.withColorOn() : report.withColorOff());
 
-        assertEquals(expected, applyTo(code).report().text().isColorOn());
+        assertEquals(expected, applyTo(code).exceptionReport().formatConfiguration().isColorOn());
         assertEquals(List.of(), warnings);
     }
 
@@ -199,11 +209,11 @@ class ExternalAssertionConfigurationTest {
         variables.put(COLOR.variable(), "always");
         variables.put(ExternalAssertionConfiguration.NO_COLOR, "1");
 
-        final AssertionConfiguration code = AssertionConfiguration.defaults().withReport(report -> report.withText(text -> text.withColorOn()));
+        final AssertionConfiguration code = AssertionConfiguration.defaults().withExceptionReport(report -> report.withColorOn());
 
-        assertFalse(applyTo(code).report().text().isColorOn());
+        assertFalse(applyTo(code).exceptionReport().formatConfiguration().isColorOn());
         assertEquals(
-                List.of("Ignoring ZEAL_REPORT_TEXT_COLOR: Expected true or false, but was 'always'"),
+                List.of("Ignoring ZEAL_REPORT_EXCEPTION_COLOR: Expected true or false, but was 'always'"),
                 warnings
         );
     }
@@ -213,29 +223,144 @@ class ExternalAssertionConfigurationTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenLineWidth_whenApply_thenOtherTextSettingsKept() {
+    void givenLineWidth_whenApply_thenOtherReportSettingsKept() {
 
-        properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
 
         final AssertionConfiguration code = AssertionConfiguration.defaults()
-                .withReport(report -> report.withText(text -> text.withColorOn()));
+                .withExceptionReport(report -> report.withColorOn());
 
         assertEquals(80, lineWidthOf(applyTo(code)));
-        assertTrue(applyTo(code).report().text().isColorOn());
+        assertTrue(applyTo(code).exceptionReport().formatConfiguration().isColorOn());
     }
 
     @Test
-    void givenCustomFormatter_whenApply_thenFormatterKeptAndSettingsApplied() {
+    void givenLineWidthAndOtherFormatter_whenApply_thenFormatterKeptAndOtherSettingsApplied() {
 
         final Formatter custom = new FixedFormatter("Mellon");
 
-        properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(TIMING.property(), "true");
 
-        final AssertionConfiguration changed = applyTo(AssertionConfiguration.defaults().withFormatter(custom));
+        final AssertionConfiguration changed = applyTo(AssertionConfiguration.defaults()
+                .withExceptionReport(report -> report.withFormatter(custom)));
 
-        assertSame(custom, changed.formatter());
-        assertEquals(80, lineWidthOf(changed));
+        assertSame(custom, changed.exceptionReport().formatter());
         assertTrue(changed.evaluation().isTimingOn());
+    }
+
+    @Test
+    void givenLineWidthAndCustomTextFormatter_whenApply_thenLayoutAndThemeKept() {
+
+        final DetailedLayout layout = DetailedLayout.defaults().withTree(tree -> tree.withMaximumChildren(20));
+        final Theme theme = new Theme() {};
+
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+
+        final AssertionConfiguration changed = applyTo(AssertionConfiguration.defaults()
+                .withExceptionReport(report -> report.withFormatter(new TextFormatter(layout, theme))));
+
+        assertEquals(new TextFormatter(layout, theme, 80), changed.exceptionReport().formatter());
+    }
+
+    @Test
+    void givenFailureListener_whenApply_thenItsReportIsNotChanged() {
+
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+        variables.put(ExternalAssertionConfiguration.NO_COLOR, "1");
+
+        final AssertionConfiguration code = AssertionConfiguration.defaults()
+                .withFailureListener(failure -> { }, report -> report.withColorOn());
+
+        assertEquals(code.failureListeners(), applyTo(code).failureListeners());
+    }
+
+    // ------------------------------------------------------------------------
+    // Format
+    // ------------------------------------------------------------------------
+
+    private static AssertionConfiguration withFormatter(final Formatter formatter) {
+        return AssertionConfiguration.defaults().withExceptionReport(report -> report.withFormatter(formatter));
+    }
+
+    static Stream<Arguments> formats() {
+        return Stream.of(
+                Arguments.of("text", TextFormatter.class),
+                Arguments.of("compact", CompactFormatter.class),
+                Arguments.of("json", JsonFormatter.class),
+                Arguments.of("none", MessageFormatter.class)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("formats")
+    void givenFormat_whenApply_thenFormatterOfThatKindReplacesCode(
+            final String format,
+            final Class<? extends Formatter> expected
+    ) {
+
+        properties.put(FORMAT.property(), format);
+
+        final AssertionConfiguration changed = applyTo(withFormatter(new FixedFormatter("Mellon")));
+
+        assertInstanceOf(expected, changed.exceptionReport().formatter());
+        assertEquals(List.of(), warnings);
+    }
+
+    static Stream<Arguments> formattersInCode() {
+        return Stream.of(
+                Arguments.of("text", new TextFormatter().withMaximumLineWidth(100)),
+                Arguments.of("compact", new CompactFormatter()),
+                Arguments.of("json", new JsonFormatter().withCauses(causes -> causes.withMaximum(5))),
+                Arguments.of("none", new MessageFormatter())
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("formattersInCode")
+    void givenFormatOfSameKindInCode_whenApply_thenFormatterInCodeKept(final String format, final Formatter formatter) {
+
+        variables.put(FORMAT.variable(), format);
+
+        assertSame(formatter, applyTo(withFormatter(formatter)).exceptionReport().formatter());
+    }
+
+    @Test
+    void givenTextFormatAndOtherSettings_whenApply_thenAllApplied() {
+
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+        properties.put(COLOR.property(), "true");
+        properties.put(FORMAT.property(), "text");
+
+        final AssertionConfiguration changed = applyTo(withFormatter(new JsonFormatter()));
+
+        assertEquals(80, lineWidthOf(changed));
+        assertTrue(changed.exceptionReport().formatConfiguration().isColorOn());
+    }
+
+    @Test
+    void givenLineWidthAndOtherFormat_whenApply_thenLineWidthIgnored() {
+
+        properties.put(FORMAT.property(), "compact");
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+
+        assertInstanceOf(CompactFormatter.class, applyToDefaults().exceptionReport().formatter());
+        assertEquals(List.of(), warnings);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "TEXT", "xml", "io.github.libzeal.zeal.report.json.JsonFormatter" })
+    void givenUnknownFormat_whenApply_thenIgnoredWithWarning(final String format) {
+
+        properties.put(FORMAT.property(), format);
+
+        final AssertionConfiguration code = AssertionConfiguration.defaults();
+
+        assertSame(code, applyTo(code));
+        assertEquals(
+                List.of("Ignoring zeal.report.exception.format: "
+                        + "Expected text, compact, json, or none, but was '" + format + "'"),
+                warnings
+        );
     }
 }

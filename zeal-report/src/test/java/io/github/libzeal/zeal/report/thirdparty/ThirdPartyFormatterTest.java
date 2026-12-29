@@ -11,7 +11,7 @@ import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.Report;
-import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 import io.github.libzeal.zeal.report.text.*;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.layout.DefaultTreeStyle;
@@ -98,7 +98,7 @@ class ThirdPartyFormatterTest {
                 .withRootCauses(rootCauses -> rootCauses.withDiffFormatter(new InlineDiffFormatter()));
 
         final String text = new TextFormatter(configuration)
-                .format(failedDiff("Not all those who wander", "Not all those who wonder"), ReportConfiguration.defaults()).text();
+                .format(failedDiff("Not all those who wander", "Not all those who wonder"), FormatConfiguration.defaults()).text();
 
         assertTrue(text.contains("Difference  : Not all those who w[-a-]nder => Not all those who w{+o+}nder"), text);
     }
@@ -120,7 +120,7 @@ class ThirdPartyFormatterTest {
                 StringEqualityBuilder.equalTo("Frodo").build().bind("Gollum")
         ).evaluate(defaults());
 
-        final String text = new TextFormatter(configuration).format(evaluation, ReportConfiguration.defaults()).text();
+        final String text = new TextFormatter(configuration).format(evaluation, FormatConfiguration.defaults()).text();
 
         assertTrue(text.contains("[F] isEqualTo[Frodo] #2  <-- You shall not pass!"), text);
     }
@@ -154,8 +154,8 @@ class ThirdPartyFormatterTest {
         final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), null);
 
         assertEquals(
-                "You shall not pass!\n" + formatter.format(failure.evaluation(), ReportConfiguration.defaults()).text(),
-                formatter.formatFailure(failure, ReportConfiguration.defaults()).text()
+                "You shall not pass!\n" + formatter.format(failure.evaluation(), FormatConfiguration.defaults()).text(),
+                formatter.formatFailure(failure, FormatConfiguration.defaults()).text()
         );
     }
 
@@ -165,12 +165,12 @@ class ThirdPartyFormatterTest {
     private static final class XmlFormatter implements Formatter {
 
         @Override
-        public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+        public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
             return new Report("<evaluation passed='" + evaluation.isTrue() + "'/>");
         }
 
         @Override
-        public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+        public Report formatFailure(final FailedAssertion failure, final FormatConfiguration configuration) {
 
             final StringBuilder xml = new StringBuilder("<failure>");
 
@@ -188,7 +188,7 @@ class ThirdPartyFormatterTest {
 
         assertEquals(
                 "<failure><message>Mellon</message><evaluation passed='false'/></failure>",
-                new XmlFormatter().formatFailure(failure, ReportConfiguration.defaults()).text()
+                new XmlFormatter().formatFailure(failure, FormatConfiguration.defaults()).text()
         );
     }
 
@@ -196,7 +196,7 @@ class ThirdPartyFormatterTest {
     void givenThirdPartyLayout_whenFormat_thenComposedFromPublicBlocks() {
 
         final Formatter formatter = new TextFormatter(new ComparisonLayout());
-        final String text = formatter.format(failedDiff("Frodo", "Gollum"), ReportConfiguration.defaults()).text();
+        final String text = formatter.format(failedDiff("Frodo", "Gollum"), FormatConfiguration.defaults()).text();
 
         assertEquals(
                 String.join("\n",

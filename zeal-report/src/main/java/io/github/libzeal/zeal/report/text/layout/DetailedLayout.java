@@ -7,9 +7,11 @@ import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Section;
+import io.github.libzeal.zeal.report.tree.TreeLimits;
 
 import java.util.function.UnaryOperator;
 
+import static io.github.libzeal.zeal.report.tree.Limits.requireAtLeast;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -63,8 +65,8 @@ public final class DetailedLayout implements Layout {
     }
 
     /**
-     * Creates a copy of this layout with changed settings for the root
-     * causes section. For example:
+     * Creates a copy of this layout with changed settings for the root causes
+     * section. For example:
      * <pre>{@code
      * DetailedLayout.defaults().withRootCauses(r -> r.withMaximumListed(5));
      * }</pre>
@@ -91,8 +93,8 @@ public final class DetailedLayout implements Layout {
     }
 
     /**
-     * Creates a copy of this layout with changed settings for the
-     * evaluation tree. For example:
+     * Creates a copy of this layout with changed settings for the evaluation
+     * tree. For example:
      * <pre>{@code
      * DetailedLayout.defaults().withTree(t -> t.withMaximumChildren(20));
      * }</pre>
@@ -124,16 +126,6 @@ public final class DetailedLayout implements Layout {
                 .add(Section.of(arrange(failure.evaluation())).spaceAbove(1).spaceBelow(1))
                 // Java prints the stack trace right after the message
                 .add(Blocks.fixed(Lines.of("Stack trace:")));
-    }
-
-    private static int requireAtLeast(final int minimum, final int value, final String name) {
-
-        if (value < minimum) {
-            throw new IllegalArgumentException(
-                    "The " + name + " must be at least " + minimum + ", but was " + value);
-        }
-
-        return value;
     }
 
     /**
@@ -349,6 +341,7 @@ public final class DetailedLayout implements Layout {
     public static final class TreeConfiguration {
 
         private static final TreeConfiguration DEFAULTS = new TreeConfiguration(
+                100,
                 10,
                 200,
                 50,
@@ -356,6 +349,7 @@ public final class DetailedLayout implements Layout {
                 new DefaultTreeStyle()
         );
 
+        private final int maximumRootCauses;
         private final int maximumChildren;
         private final int maximumLines;
         private final int maximumDepth;
@@ -363,12 +357,14 @@ public final class DetailedLayout implements Layout {
         private final TreeStyle style;
 
         private TreeConfiguration(
+                final int maximumRootCauses,
                 final int maximumChildren,
                 final int maximumLines,
                 final int maximumDepth,
                 final int maximumExpandedDepth,
                 final TreeStyle style
         ) {
+            this.maximumRootCauses = requireAtLeast(1, maximumRootCauses, "maximum number of root causes");
             this.maximumChildren = requireAtLeast(0, maximumChildren, "maximum number of children");
             this.maximumLines = requireAtLeast(0, maximumLines, "maximum number of lines");
             this.maximumDepth = requireAtLeast(0, maximumDepth, "maximum depth");
@@ -377,9 +373,39 @@ public final class DetailedLayout implements Layout {
         }
 
         /**
+         * Obtains the maximum number of root causes shown in the tree. The rest
+         * are counted, in the same way as any other evaluation that is not
+         * shown. This only limits the tree, not the list of root causes above
+         * it (see {@link RootCausesConfiguration#maximumListed()}).
+         *
+         * @return The maximum number of root causes shown in the tree.
+         */
+        public int maximumRootCauses() {
+            return maximumRootCauses;
+        }
+
+        /**
+         * Creates a copy of this configuration with the supplied maximum number
+         * of root causes shown in the tree.
+         *
+         * @param maximumRootCauses
+         *         The maximum number of root causes shown in the tree.
+         *
+         * @return The copy of this configuration.
+         *
+         * @throws IllegalArgumentException
+         *         The supplied maximum is less than 1.
+         */
+        public TreeConfiguration withMaximumRootCauses(final int maximumRootCauses) {
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
+        }
+
+        /**
          * Obtains the maximum number of unmarked children shown for each
          * parent. Marked children, such as root causes and the path to them,
-         * are always shown.
+         * are not limited by this maximum (see {@link #maximumRootCauses()}).
          *
          * @return The maximum number of unmarked children for each parent.
          */
@@ -400,7 +426,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied maximum is negative.
          */
         public TreeConfiguration withMaximumChildren(final int maximumChildren) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -426,7 +454,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied maximum is negative.
          */
         public TreeConfiguration withMaximumLines(final int maximumLines) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -454,7 +484,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied depth is negative.
          */
         public TreeConfiguration withMaximumDepth(final int maximumDepth) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -482,7 +514,19 @@ public final class DetailedLayout implements Layout {
          *         The supplied depth is negative.
          */
         public TreeConfiguration withMaximumExpandedDepth(final int maximumExpandedDepth) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
+        }
+
+        /**
+         * Obtains the settings that decide which evaluations are shown, without
+         * the style.
+         *
+         * @return The limits of the tree.
+         */
+        TreeLimits limits() {
+            return new TreeLimits(maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth);
         }
 
         /**
@@ -506,7 +550,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied style is {@code null}.
          */
         public TreeConfiguration withStyle(final TreeStyle style) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
     }
 }

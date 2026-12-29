@@ -14,6 +14,7 @@ module zeal.report {
 
     exports io.github.libzeal.zeal.report;
     exports io.github.libzeal.zeal.report.describe;
+    exports io.github.libzeal.zeal.report.json;
     exports io.github.libzeal.zeal.report.text;
     exports io.github.libzeal.zeal.report.text.block;
     exports io.github.libzeal.zeal.report.text.layout;

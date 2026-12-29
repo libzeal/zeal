@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
+import io.github.libzeal.zeal.report.describe.Outcome;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -36,8 +37,8 @@ public final class Summary {
     private static final String EXPECTED = ": expected ";
     private static final String ACTUAL = ", actual ";
     private static final Run SPACE = Run.text(" ");
-    private static final Run PASSED = Run.text("passed").as(Role.PASSED, Role.DECISIVE);
-    private static final Run FAILED = Run.text("failed").as(Role.FAILED, Role.DECISIVE);
+    private static final Run PASSED = Run.text(Outcome.PASSED.text()).as(Role.PASSED, Role.DECISIVE);
+    private static final Run FAILED = Run.text(Outcome.FAILED.text()).as(Role.FAILED, Role.DECISIVE);
 
     private Summary() {
     }

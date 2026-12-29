@@ -234,11 +234,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
         final String branchName = condition.isTrue() ? "then " : "else ";
 
-        return "condition " + result(condition) + ", " + branchName + result(branch);
-    }
-
-    private static String result(final Evaluation evaluation) {
-        return evaluation.isTrue() ? "passed" : "failed";
+        return "condition " + ResultText.of(condition) + ", " + branchName + ResultText.of(branch);
     }
 
     @Override

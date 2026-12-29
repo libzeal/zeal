@@ -24,8 +24,6 @@ public final class NotExpression extends CompoundLogicalExpression {
 
     static final String EXPECTED = "fails";
     static final String NEGATED_EXPECTED = "passes";
-    static final String ACTUAL_PASSED = "passed";
-    static final String ACTUAL_FAILED = "failed";
     static final String DEFAULT_NAME = "NOT";
 
     /**
@@ -121,11 +119,10 @@ public final class NotExpression extends CompoundLogicalExpression {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
         final Evaluation wrappedEvaluation = wrapped().evaluate(configuration);
-        final String actual = wrappedEvaluation.isTrue() ? ACTUAL_PASSED : ACTUAL_FAILED;
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(EXPECTED),
                 Phrase.of(NEGATED_EXPECTED),
-                Phrase.of(actual),
+                Phrase.of(ResultText.of(wrappedEvaluation)),
                 null,
                 null
         );

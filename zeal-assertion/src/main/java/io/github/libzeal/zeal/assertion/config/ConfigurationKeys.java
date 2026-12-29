@@ -1,7 +1,12 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.json.JsonFormatter;
+import io.github.libzeal.zeal.report.text.CompactFormatter;
+import io.github.libzeal.zeal.report.text.MessageFormatter;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 
 /**
  * Every setting that can be changed from outside the code, grouped by what it
@@ -56,39 +61,67 @@ public final class ConfigurationKeys {
     }
 
     /**
-     * The settings for text reports.
+     * The settings for the report in the message of the exception that a failed
+     * assertion throws. They do not affect the report of a failure listener.
      *
-     * @see TextReportConfiguration
+     * @see ReportConfiguration
      */
-    public enum TextReport implements ConfigurationKey {
+    public enum ExceptionReport implements ConfigurationKey {
+
+        /**
+         * Updates the format of the report, which is one of the following:
+         * <ul>
+         *     <li>{@code text}: The full report, which is the default (see
+         *     {@link TextFormatter})</li>
+         *     <li>{@code compact}: The message and a single line of text (see
+         *     {@link CompactFormatter})</li>
+         *     <li>{@code json}: JSON (see {@link JsonFormatter})</li>
+         *     <li>{@code none}: Only the message supplied to the assertion (see
+         *     {@link MessageFormatter})</li>
+         * </ul>
+         * If code already uses a formatter of the same kind, that formatter is
+         * kept, along with its settings. Otherwise, it is replaced by the
+         * default formatter of that kind. For example, if assertions are
+         * configured to use {@link JsonFormatter} and {@code json} is selected,
+         * the configured {@link JsonFormatter} is used rather than using a
+         * default {@link JsonFormatter}.
+         *
+         * @see ReportConfiguration#withFormatter(Formatter)
+         */
+        FORMAT(
+                "zeal.report.exception.format",
+                "ZEAL_REPORT_EXCEPTION_FORMAT"
+        ),
 
         /**
          * Updates whether reports are colored ({@code true} or {@code false}).
          * This takes priority over the {@code NO_COLOR} environment variable.
+         * Formats that do not support color ignore it.
          *
-         * @see TextReportConfiguration#isColorOn()
+         * @see ReportConfiguration#withColorOn()
          */
         COLOR(
-                "zeal.report.text.color",
-                "ZEAL_REPORT_TEXT_COLOR"
+                "zeal.report.exception.color",
+                "ZEAL_REPORT_EXCEPTION_COLOR"
         ),
 
         /**
          * Updates the maximum width of a line in a report. Names and values
          * that do not fit are wrapped or shortened. A lower number creates
-         * narrower reports, which usually have more lines.
+         * narrower reports, which usually have more lines. This only affects a
+         * {@link TextFormatter} (the {@code text} format).
          *
-         * @see TextReportConfiguration#withMaximumLineWidth(int)
+         * @see TextFormatter#withMaximumLineWidth(int)
          */
-        MAXIMUM_LINE_WIDTH(
-                "zeal.report.text.maximum-line-width",
-                "ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH"
+        TEXT_MAXIMUM_LINE_WIDTH(
+                "zeal.report.exception.text.maximum-line-width",
+                "ZEAL_REPORT_EXCEPTION_TEXT_MAXIMUM_LINE_WIDTH"
         );
 
         private final String property;
         private final String variable;
 
-        TextReport(final String property, final String variable) {
+        ExceptionReport(final String property, final String variable) {
             this.property = property;
             this.variable = variable;
         }

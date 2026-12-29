@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.report.Formatter;
-import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsProvider;
@@ -43,7 +43,7 @@ public class AssertionTestCases {
             final Evaluation evaluation
     ) {
         return suppliedMessage
-                + "\n\n" + formatter.format(evaluation, ReportConfiguration.defaults()).text()
+                + "\n\n" + formatter.format(evaluation, FormatConfiguration.defaults()).text()
                 + "\n\nStack trace:";
     }
 

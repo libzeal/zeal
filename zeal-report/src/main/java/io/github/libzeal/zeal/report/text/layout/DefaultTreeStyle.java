@@ -3,9 +3,9 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
 import io.github.libzeal.zeal.report.describe.DurationFormatter;
+import io.github.libzeal.zeal.report.describe.Outcome;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -51,7 +51,7 @@ public class DefaultTreeStyle implements TreeStyle {
     private static final Run SKIPPED = Run.text("[-]").as(Role.NONCONTRIBUTOR);
     private static final Run SPACE = Run.text(" ");
     private static final Run GAP = Run.text("  ");
-    private static final Run SKIPPED_SUFFIX = Run.text("(skipped)").as(Role.NONCONTRIBUTOR);
+    private static final Run SKIPPED_SUFFIX = Run.text("(" + Outcome.SKIPPED.text() + ")").as(Role.NONCONTRIBUTOR);
     private static final String UNDER_NAME = " ".repeat(PASSED.text().length() + 1);
 
     private final String indent;
@@ -188,32 +188,9 @@ public class DefaultTreeStyle implements TreeStyle {
     @Override
     public Block collapsed(final List<SkippableEvaluation> evaluations) {
 
-        int passed = 0;
-        int failed = 0;
-        int skipped = 0;
-
-        for (final SkippableEvaluation evaluation : evaluations) {
-            switch (evaluation) {
-                case Evaluated(Evaluation evaluated) when evaluated.isTrue() ->
-                        passed++;
-                case Evaluated ignored -> failed++;
-                case SkippableEvaluation.Skipped ignored -> skipped++;
-            }
-        }
-
         final List<String> results = new ArrayList<>(3);
 
-        if (passed > 0) {
-            results.add(passed + " passed");
-        }
-
-        if (failed > 0) {
-            results.add(failed + " failed");
-        }
-
-        if (skipped > 0) {
-            results.add(skipped + " skipped");
-        }
+        Outcome.count(evaluations).forEach((outcome, count) -> results.add(count + " " + outcome.text()));
 
         return underName(Run.caption(evaluations.size(), "more: " + String.join(", ", results)));
     }

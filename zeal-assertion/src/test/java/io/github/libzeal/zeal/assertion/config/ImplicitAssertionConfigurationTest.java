@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.Report;
-import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -43,10 +43,10 @@ class ImplicitAssertionConfigurationTest {
         final ImplicitAssertionConfiguration implicit = implicit(Map.of());
 
         implicit.update(c -> c.withEvaluation(e -> e.withTimingOn()));
-        implicit.update(c -> c.withFormatter(FORMATTER));
+        implicit.update(c -> c.withExceptionReport(r -> r.withFormatter(FORMATTER)));
 
         assertTrue(implicit.current().evaluation().isTimingOn());
-        assertSame(FORMATTER, implicit.current().formatter());
+        assertSame(FORMATTER, implicit.current().exceptionReport().formatter());
     }
 
     @Test
@@ -54,7 +54,7 @@ class ImplicitAssertionConfigurationTest {
 
         final ImplicitAssertionConfiguration implicit = implicit(Map.of());
 
-        implicit.update(c -> c.withFormatter(FORMATTER));
+        implicit.update(c -> c.withExceptionReport(r -> r.withFormatter(FORMATTER)));
         implicit.update(c -> AssertionConfiguration.defaults());
 
         assertSame(AssertionConfiguration.defaults(), implicit.current());
@@ -90,7 +90,7 @@ class ImplicitAssertionConfigurationTest {
 
         final ImplicitAssertionConfiguration implicit = implicit(Map.of());
 
-        implicit.update(c -> c.withFormatter(FORMATTER));
+        implicit.update(c -> c.withExceptionReport(r -> r.withFormatter(FORMATTER)));
 
         final AssertionConfiguration before = implicit.current();
 
@@ -109,7 +109,7 @@ class ImplicitAssertionConfigurationTest {
         final ImplicitAssertionConfiguration implicit = implicit(Map.of());
         final CountDownLatch start = new CountDownLatch(1);
 
-        implicit.update(c -> c.withFormatter(new CountingFormatter(0)));
+        implicit.update(c -> c.withExceptionReport(r -> r.withFormatter(new CountingFormatter(0))));
 
         try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
 
@@ -121,8 +121,8 @@ class ImplicitAssertionConfigurationTest {
                     start.await();
 
                     for (int j = 0; j < updates; j++) {
-                        implicit.update(c -> c.withFormatter(
-                                ((CountingFormatter) c.formatter()).next()
+                        implicit.update(c -> c.withExceptionReport(
+                                r -> r.withFormatter(((CountingFormatter) r.formatter()).next())
                         ));
                     }
 
@@ -137,7 +137,7 @@ class ImplicitAssertionConfigurationTest {
             }
         }
 
-        assertEquals(new CountingFormatter(threads * updates), implicit.current().formatter());
+        assertEquals(new CountingFormatter(threads * updates), implicit.current().exceptionReport().formatter());
     }
 
     private record CountingFormatter(int count) implements Formatter {
@@ -147,12 +147,12 @@ class ImplicitAssertionConfigurationTest {
         }
 
         @Override
-        public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+        public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
             return new Report("");
         }
 
         @Override
-        public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+        public Report formatFailure(final FailedAssertion failure, final FormatConfiguration configuration) {
             return new Report("");
         }
     }

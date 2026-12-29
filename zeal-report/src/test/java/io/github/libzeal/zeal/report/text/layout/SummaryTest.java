@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.test.FormatFixtures;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Lines;
@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SummaryTest {
 
-    private static final int WIDTH = TextReportConfiguration.defaults().maximumLineWidth();
+    private static final int WIDTH = new TextFormatter().maximumLineWidth();
 
     // ------------------------------------------------------------------------
     // Summary#of

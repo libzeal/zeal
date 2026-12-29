@@ -15,16 +15,16 @@ public interface Formatter {
      * @param evaluation
      *         The evaluation to format.
      * @param configuration
-     *         The settings for all reports, such as whether to use color. The
-     *         formatter is expected to follow the settings that apply to its
-     *         reports (for example, the text settings for text formatters).
+     *         The settings that every formatter receives, such as whether to
+     *         use color. The formatter is expected to follow the ones that
+     *         apply to its reports.
      *
      * @return The report.
      *
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
-    Report format(Evaluation evaluation, ReportConfiguration configuration);
+    Report format(Evaluation evaluation, FormatConfiguration configuration);
 
     /**
      * Creates a report of the supplied failed assertion. The text of the report
@@ -34,14 +34,14 @@ public interface Formatter {
      * @param failure
      *         The failed assertion.
      * @param configuration
-     *         The settings for all reports, such as whether to use color. The
-     *         formatter is expected to follow the ones that apply to its
-     *         reports.
+     *         The settings that every formatter receives, such as whether to
+     *         use color. The formatter is expected to follow the ones that
+     *         apply to its reports.
      *
      * @return The report.
      *
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
-    Report formatFailure(FailedAssertion failure, ReportConfiguration configuration);
+    Report formatFailure(FailedAssertion failure, FormatConfiguration configuration);
 }

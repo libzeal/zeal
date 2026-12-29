@@ -5,18 +5,21 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
-import io.github.libzeal.zeal.report.text.layout.Tree.Collapsed;
-import io.github.libzeal.zeal.report.text.layout.Tree.Completed;
-import io.github.libzeal.zeal.report.text.layout.Tree.Elided;
-import io.github.libzeal.zeal.report.text.layout.Tree.RootCause;
-import io.github.libzeal.zeal.report.text.layout.Tree.Skipped;
+import io.github.libzeal.zeal.report.tree.TreeEntry;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Collapsed;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Completed;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Elided;
+import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
+import io.github.libzeal.zeal.report.tree.TreeEntry.Skipped;
+import io.github.libzeal.zeal.report.tree.TreePlanner;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -33,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TreeTest {
 
     private static final TreeConfiguration CONFIGURATION = DetailedLayout.defaults().tree();
-    private static final int WIDTH = TextReportConfiguration.defaults().maximumLineWidth();
+    private static final int WIDTH = new TextFormatter().maximumLineWidth();
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
     private static final Evaluation FAILED = new TerminalEvaluation(false, Names.of("a"), RATIONALE, Duration.ofMillis(1));
 
@@ -87,7 +90,7 @@ class TreeTest {
     @Test
     void givenFailingRootWithoutChildren_whenOf_thenRootNotMarked() {
 
-        final List<Tree.Entry> entries = entriesOf(f("a").evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(f("a").evaluate(defaults()), CONFIGURATION);
 
         assertInstanceOf(Completed.class, entries.getFirst());
     }
@@ -95,7 +98,7 @@ class TreeTest {
     @Test
     void givenShortCircuitedAnd_whenOf_thenRootCauseMarkedAndRestSkipped() {
 
-        final List<Tree.Entry> entries = entriesOf(and("AND", f("a"), t("b")).evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(and("AND", f("a"), t("b")).evaluate(defaults()), CONFIGURATION);
 
         assertEquals(3, entries.size());
         assertInstanceOf(RootCause.class, entries.get(1));
@@ -242,7 +245,7 @@ class TreeTest {
         final TreeConfiguration configuration = CONFIGURATION.withMaximumChildren(2);
         final Evaluation evaluation = or("OR", f("a1"), f("a2"), f("a3"), f("a4")).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, configuration);
+        final List<TreeEntry> entries = entriesOf(evaluation, configuration);
 
         assertCollapsed(1, 0, 2, 0, entries.getLast());
     }
@@ -295,7 +298,7 @@ class TreeTest {
                 )
         ).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(evaluation, CONFIGURATION);
 
         assertTrue(entries.stream().filter(Completed.class::isInstance).count() <= CONFIGURATION.maximumLines());
         assertTrue(entries.stream().anyMatch(Collapsed.class::isInstance));
@@ -304,7 +307,7 @@ class TreeTest {
     @Test
     void givenUnmarkedCompoundBelowIndentLimit_whenOf_thenChildrenCounted() {
 
-        final List<Tree.Entry> entries = entriesOf(orChain(12).evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(orChain(12).evaluate(defaults()), CONFIGURATION);
 
         assertCollapsed(11, 0, 2, 0, entries.getLast());
     }
@@ -339,7 +342,7 @@ class TreeTest {
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(10);
         final Evaluation evaluation = andChain(Evaluation.MAXIMUM_DEPTH).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, configuration);
+        final List<TreeEntry> entries = entriesOf(evaluation, configuration);
 
         final Elided elided = assertInstanceOf(Elided.class, entries.get(entries.size() - 2));
 
@@ -352,7 +355,7 @@ class TreeTest {
     @Test
     void givenRootCauseOneLevelBelowMaximumDepth_whenOf_thenNoLevelsElided() {
 
-        final List<Tree.Entry> entries = entriesOf(andChain(51).evaluate(defaults()), CONFIGURATION);
+        final List<TreeEntry> entries = entriesOf(andChain(51).evaluate(defaults()), CONFIGURATION);
 
         assertFalse(entries.stream().anyMatch(Elided.class::isInstance));
         assertEquals(51, entries.getLast().depth());
@@ -364,7 +367,7 @@ class TreeTest {
         final TreeConfiguration configuration = CONFIGURATION.withMaximumDepth(1);
         final Evaluation evaluation = or("OR", and("B", t("x"), f("y")), t("a")).evaluate(defaults());
 
-        final List<Tree.Entry> entries = entriesOf(evaluation, configuration);
+        final List<TreeEntry> entries = entriesOf(evaluation, configuration);
 
         assertCollapsed(2, 1, 1, 0, entries.get(2));
     }
@@ -448,7 +451,7 @@ class TreeTest {
             final int passed,
             final int failed,
             final int skipped,
-            final Tree.Entry entry
+            final TreeEntry entry
     ) {
 
         final Collapsed collapsed = assertInstanceOf(Collapsed.class, entry);
@@ -468,7 +471,7 @@ class TreeTest {
         };
     }
 
-    private static String lineOf(final Tree.Entry entry) {
+    private static String lineOf(final TreeEntry entry) {
         return Tree.of(List.of(entry), CONFIGURATION.style()).render(Space.of(WIDTH)).toString();
     }
 
@@ -490,8 +493,8 @@ class TreeTest {
         return depth == 0 ? f("leaf") : and("AND" + depth, t("t" + depth), andChain(depth - 1));
     }
 
-    private static List<Tree.Entry> entriesOf(final Evaluation evaluation, final TreeConfiguration configuration) {
-        return new TreePlanner().plan(evaluation, evaluation.cause().traces(), configuration);
+    private static List<TreeEntry> entriesOf(final Evaluation evaluation, final TreeConfiguration configuration) {
+        return new TreePlanner().plan(evaluation, evaluation.cause().traces(), configuration.limits());
     }
 
     private static Block treeOf(final Evaluation evaluation) {
@@ -596,5 +599,86 @@ class TreeTest {
     @Test
     void givenNegativeMinimumNameWidth_whenDefaultTreeStyle_thenExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> new DefaultTreeStyle(4, 10, -1));
+    }
+
+    // ------------------------------------------------------------------------
+    // Maximum number of root causes
+    // ------------------------------------------------------------------------
+
+    private static List<String> linesWithTwoRootCauses(final Expression expression) {
+        return withoutDurations(String.join("\n", lines(Tree.of(
+                expression.evaluate(defaults()),
+                CONFIGURATION.withMaximumRootCauses(2).withMaximumDepth(1)
+        )))).lines().toList();
+    }
+
+    // Fails because one more expression than expected passed, so each one of
+    // them is a root cause
+    private static Expression tooManyPassed(final String name, final Expression... passing) {
+        return ExactlyExpression.named(name, passing.length - 1, List.of(passing));
+    }
+
+    @Test
+    void givenMoreRootCausesThanMaximum_whenOf_thenRestAreCounted() {
+        assertEquals(
+                List.of(
+                        "[F] Fellowship",
+                        "    [T] a  <-- Root cause 1",
+                        "    [T] b  <-- Root cause 2",
+                        "        (+3 more: 3 passed)"
+                ),
+                linesWithTwoRootCauses(tooManyPassed("Fellowship", t("a"), t("b"), t("c"), t("d"), t("e")))
+        );
+    }
+
+    @Test
+    void givenHiddenRootCauseInShownParent_whenOf_thenCountedUnderParent() {
+        assertEquals(
+                List.of(
+                        "[F] Fellowship",
+                        "    [T] a  <-- Root cause 1",
+                        "    [T] b  <-- Root cause 2",
+                        "    [T] OR",
+                        "            (+2 more: 1 passed, 1 skipped)"
+                ),
+                linesWithTwoRootCauses(tooManyPassed("Fellowship", t("a"), t("b"), or("OR", t("c"), f("d"))))
+        );
+    }
+
+    @Test
+    void givenHiddenRootCausesBelowMaximumDepth_whenOf_thenCountedAfterShownRootCauses() {
+        assertEquals(
+                List.of(
+                        "[F] OR",
+                        "    [F] Fellowship",
+                        "        [T] a  <-- Root cause 1",
+                        "        [T] b  <-- Root cause 2",
+                        "            (+2 more: 2 passed)"
+                ),
+                linesWithTwoRootCauses(or("OR", tooManyPassed("Fellowship", t("a"), t("b"), t("c"), t("d"))))
+        );
+    }
+
+    @Test
+    void givenThousandsOfRootCauses_whenOf_thenTreeStaysShort() {
+
+        final Evaluation evaluation = tooManyPassed("Fellowship", repeat(3001, () -> t("t"))).evaluate(defaults());
+
+        assertEquals(3001, evaluation.cause().traces().size());
+
+        // The parent, 100 root causes, and the count of the rest
+        assertEquals(102, lines(treeOf(evaluation)).size());
+    }
+
+    @Test
+    void givenSameNamesBelowMaximumDepth_whenOf_thenRootCauseIsNumbered() {
+
+        final Evaluation evaluation = and("AND1", and("AND2", t("a"), f("a"))).evaluate(defaults());
+        final Block tree = Tree.of(evaluation, CONFIGURATION.withMaximumDepth(1));
+
+        assertEquals(
+                List.of("[F] AND1", "    [F] AND2", "        [F] a #2  <-- Root cause"),
+                withoutDurations(tree.render(Space.of(WIDTH)).toString()).lines().toList()
+        );
     }
 }

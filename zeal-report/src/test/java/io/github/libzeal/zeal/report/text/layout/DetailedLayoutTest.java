@@ -23,6 +23,7 @@ class DetailedLayoutTest {
         assertEquals(2, rootCauses.traceNamesPerEnd());
         assertInstanceOf(SplitDiffFormatter.class, rootCauses.diffFormatter());
         assertEquals(10, tree.maximumChildren());
+        assertEquals(100, tree.maximumRootCauses());
         assertEquals(200, tree.maximumLines());
         assertEquals(50, tree.maximumDepth());
         assertEquals(10, tree.maximumExpandedDepth());
@@ -54,6 +55,7 @@ class DetailedLayoutTest {
 
         final TreeStyle style = new DefaultTreeStyle(2, 5, 8);
         final TreeConfiguration configuration = DEFAULTS.tree()
+                .withMaximumRootCauses(7)
                 .withMaximumChildren(3)
                 .withMaximumLines(50)
                 .withMaximumDepth(20)
@@ -61,6 +63,7 @@ class DetailedLayoutTest {
                 .withStyle(style);
 
         assertEquals(3, configuration.maximumChildren());
+        assertEquals(7, configuration.maximumRootCauses());
         assertEquals(50, configuration.maximumLines());
         assertEquals(20, configuration.maximumDepth());
         assertEquals(4, configuration.maximumExpandedDepth());
@@ -78,6 +81,7 @@ class DetailedLayoutTest {
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withMaximumValueWidth(0));
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withMaximumValueLines(0));
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withTraceNames(4, 0));
+        assertThrows(IllegalArgumentException.class, () -> tree.withMaximumRootCauses(0));
         assertThrows(IllegalArgumentException.class, () -> tree.withMaximumChildren(-1));
         assertThrows(IllegalArgumentException.class, () -> tree.withMaximumLines(-1));
         assertThrows(IllegalArgumentException.class, () -> tree.withMaximumDepth(-1));

@@ -12,6 +12,7 @@ import io.github.libzeal.zeal.report.text.theme.Role;
 import io.github.libzeal.zeal.report.text.theme.Symbols;
 import io.github.libzeal.zeal.report.text.theme.Theme;
 
+import static io.github.libzeal.zeal.report.tree.Limits.requireAtLeast;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -60,8 +61,12 @@ import static java.util.Objects.requireNonNull;
  *
  * final Layout layout = DetailedLayout.defaults()
  *         .withTree(t -> t.withMaximumChildren(20));
- * final Formatter formatter = new TextFormatter(layout, new MordorTheme());
+ *
+ * final Formatter formatter = new TextFormatter(layout, new MordorTheme())
+ *         .withMaximumLineWidth(100);
  * }</pre>
+ * This formatter is immutable. Each {@code with} method returns a changed copy,
+ * so ignoring its result has no effect.
  *
  * @param layout
  *         The layout, which decides what a report contains and how it is
@@ -69,11 +74,17 @@ import static java.util.Objects.requireNonNull;
  * @param theme
  *         The theme, which decides how a report looks with and without color.
  *         The theme does not turn color on (see
- *         {@link TextReportConfiguration#withColorOn()}).
+ *         {@link ReportConfiguration#withColorOn()}).
+ * @param maximumLineWidth
+ *         The maximum line width (see {@link #withMaximumLineWidth(int)}).
  *
  * @author Justin Albano
  */
-public record TextFormatter(Layout layout, Theme theme) implements Formatter {
+public record TextFormatter(
+        Layout layout, Theme theme, int maximumLineWidth
+) implements Formatter {
+
+    private static final int DEFAULT_MAXIMUM_LINE_WIDTH = 120;
 
     /**
      * Creates a formatter that uses the default layout and theme.
@@ -109,7 +120,8 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
     }
 
     /**
-     * Creates a formatter that uses the supplied layout and theme.
+     * Creates a formatter that uses the supplied layout and theme, and the
+     * default maximum line width of 120.
      *
      * @param layout
      *         The layout.
@@ -119,33 +131,104 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
+    public TextFormatter(final Layout layout, final Theme theme) {
+        this(layout, theme, DEFAULT_MAXIMUM_LINE_WIDTH);
+    }
+
+    /**
+     * Creates a formatter that uses the supplied layout, theme, and maximum
+     * line width.
+     *
+     * @param layout
+     *         The layout.
+     * @param theme
+     *         The theme.
+     * @param maximumLineWidth
+     *         The maximum line width (see {@link #withMaximumLineWidth(int)}).
+     *
+     * @throws NullPointerException
+     *         The supplied layout or theme is {@code null}.
+     * @throws IllegalArgumentException
+     *         The supplied width is less than 1.
+     */
     public TextFormatter {
+
         requireNonNull(layout);
         requireNonNull(theme);
+        requireAtLeast(1, maximumLineWidth, "maximum line width");
+    }
+
+    /**
+     * Creates a copy of this formatter with the supplied layout.
+     *
+     * @param layout
+     *         The layout.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied layout is {@code null}.
+     */
+    public TextFormatter withLayout(final Layout layout) {
+        return new TextFormatter(layout, theme, maximumLineWidth);
+    }
+
+    /**
+     * Creates a copy of this formatter with the supplied theme.
+     *
+     * @param theme
+     *         The theme.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied theme is {@code null}.
+     */
+    public TextFormatter withTheme(final Theme theme) {
+        return new TextFormatter(layout, theme, maximumLineWidth);
+    }
+
+    /**
+     * Creates a copy of this formatter with the supplied maximum line width.
+     * Text, such as names and values, is wrapped or cut to fit within the
+     * width. The fixed parts of a line, such as labels, markers, counts, and
+     * indentation, are never cut, so a line can be wider than a width that is
+     * too narrow for them.
+     *
+     * @param maximumLineWidth
+     *         The maximum line width. A width greater than
+     *         {@link Block#MAXIMUM_WIDTH} is treated as
+     *         {@link Block#MAXIMUM_WIDTH}.
+     *
+     * @return The changed copy.
+     *
+     * @throws IllegalArgumentException
+     *         The supplied width is less than 1.
+     */
+    public TextFormatter withMaximumLineWidth(final int maximumLineWidth) {
+        return new TextFormatter(layout, theme, maximumLineWidth);
     }
 
     @Override
-    public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+    public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
 
         requireNonNull(evaluation);
         requireNonNull(configuration);
 
         final Block block = layout.arrange(evaluation);
-        final TextReportConfiguration textConfiguration = configuration.text();
 
-        return createReport(block, textConfiguration);
+        return createReport(block, configuration);
     }
 
     @Override
-    public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+    public Report formatFailure(final FailedAssertion failure, final FormatConfiguration configuration) {
 
         requireNonNull(failure);
         requireNonNull(configuration);
 
         final Block block = layout.arrangeFailure(failure);
-        final TextReportConfiguration textConfiguration = configuration.text();
 
-        return createReport(block, textConfiguration);
+        return createReport(block, configuration);
     }
 
     /**
@@ -155,11 +238,11 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      * <p>
      * This method is separated from the layout stage of the pipeline because
      * the blocks created during the layout stage of the
-     * {@link #format(Evaluation, ReportConfiguration)} and
-     * {@link #formatFailure(FailedAssertion, ReportConfiguration)} methods
+     * {@link #format(Evaluation, FormatConfiguration)} and
+     * {@link #formatFailure(FailedAssertion, FormatConfiguration)} methods
      * differ, but their rendering do not. Therefore, the
-     * {@link #format(Evaluation, ReportConfiguration)} and
-     * {@link #formatFailure(FailedAssertion, ReportConfiguration)} methods
+     * {@link #format(Evaluation, FormatConfiguration)} and
+     * {@link #formatFailure(FailedAssertion, FormatConfiguration)} methods
      * create their respective blocks and then pass them to this method to
      * perform the render and color stages.
      *
@@ -171,7 +254,7 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      *
      * @return The formatted report.
      */
-    private Report createReport(final Block block, final TextReportConfiguration configuration) {
+    private Report createReport(final Block block, final FormatConfiguration configuration) {
 
         final Lines lines = render(block, configuration);
         final String coloredText = color(lines, configuration);
@@ -189,11 +272,10 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      *
      * @return The rendered lines.
      */
-    private Lines render(final Block block, final TextReportConfiguration configuration) {
+    private Lines render(final Block block, final FormatConfiguration configuration) {
 
-        final int width = configuration.maximumLineWidth();
         final Symbols symbols = theme.symbolsFor(configuration);
-        final Space space = new Space(width, symbols);
+        final Space space = new Space(maximumLineWidth, symbols);
 
         return block.render(space);
     }
@@ -208,7 +290,7 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      *
      * @return The colored text.
      */
-    private String color(final Lines lines, final TextReportConfiguration configuration) {
+    private String color(final Lines lines, final FormatConfiguration configuration) {
 
         final Colors colors = theme.colorsFor(configuration);
 

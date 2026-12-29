@@ -14,7 +14,11 @@ import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.report.FailedAssertion;
-import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
+import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
+import io.github.libzeal.zeal.report.text.layout.Layout;
+import io.github.libzeal.zeal.report.text.theme.Theme;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -47,11 +51,11 @@ class TextFormatterTest {
     void givenNullEvaluation_whenFormat_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> formatter.format(null, ReportConfiguration.defaults())
+                () -> formatter.format(null, FormatConfiguration.defaults())
         );
         assertThrows(
                 NullPointerException.class,
-                () -> formatter.formatFailure(null, ReportConfiguration.defaults())
+                () -> formatter.formatFailure(null, FormatConfiguration.defaults())
         );
     }
 
@@ -87,12 +91,11 @@ class TextFormatterTest {
     void givenMessage_whenFormatFailure_thenShownExactlyAsWrittenAboveReport(final String message) {
 
         final FailedAssertion failure = FailedAssertion.of(failing(), message);
-        final ReportConfiguration narrow = ReportConfiguration.defaults()
-                .withText(text -> text.withMaximumLineWidth(50));
+        final Formatter narrow = new TextFormatter().withMaximumLineWidth(50);
 
         assertEquals(
                 message + "\n\n" + FAILING_REPORT + "\n\nStack trace:",
-                formatter.formatFailure(failure, narrow).text()
+                narrow.formatFailure(failure, FormatConfiguration.defaults()).text()
         );
     }
 
@@ -103,7 +106,7 @@ class TextFormatterTest {
 
         assertEquals(
                 "\n\n" + FAILING_REPORT + "\n\nStack trace:",
-                formatter.formatFailure(failure, ReportConfiguration.defaults()).text()
+                formatter.formatFailure(failure, FormatConfiguration.defaults()).text()
         );
     }
 
@@ -111,10 +114,9 @@ class TextFormatterTest {
     void givenVeryNarrowWidth_whenFormatFailure_thenStackTraceHeadingNotCut() {
 
         final FailedAssertion failure = FailedAssertion.of(failing(), "Mellon");
-        final ReportConfiguration narrow = ReportConfiguration.defaults()
-                .withText(text -> text.withMaximumLineWidth(1));
+        final Formatter narrow = new TextFormatter().withMaximumLineWidth(1);
 
-        final String report = formatter.formatFailure(failure, narrow).text();
+        final String report = narrow.formatFailure(failure, FormatConfiguration.defaults()).text();
 
         assertTrue(report.startsWith("Mellon\n\n"), report);
         assertTrue(report.endsWith("\n\nStack trace:"), report);
@@ -123,7 +125,7 @@ class TextFormatterTest {
     @Test
     void givenDiffValues_whenFormatWithDefaults_thenChangesMarkedInlineAndCounted() {
 
-        final String result = formatter.format(diffEvaluation(), ReportConfiguration.defaults()).text();
+        final String result = formatter.format(diffEvaluation(), FormatConfiguration.defaults()).text();
 
         assertTrue(result.contains(
                 "  Expected    : \"the cat s[-a-]t\"\n"
@@ -151,7 +153,7 @@ class TextFormatterTest {
                 .build()
                 .bind("Hello, wrld!")
                 .evaluate(EvaluationConfiguration.defaults());
-        final String output = formatter.format(evaluation, ReportConfiguration.defaults()).text();
+        final String output = formatter.format(evaluation, FormatConfiguration.defaults()).text();
 
         // The character that is missing from the actual value is marked in
         // both values
@@ -172,7 +174,7 @@ class TextFormatterTest {
 
         final Evaluation evaluation = expression.evaluate(EvaluationConfiguration.defaults());
 
-        assertDoesNotThrow(() -> formatter.format(evaluation, ReportConfiguration.defaults())).text();
+        assertDoesNotThrow(() -> formatter.format(evaluation, FormatConfiguration.defaults())).text();
     }
 
     static Stream<Condition<String>> secretConditions() {
@@ -202,7 +204,7 @@ class TextFormatterTest {
     void givenMaskedCondition_whenFormat_thenSubjectHidden(final Condition<String> condition) {
 
         final Evaluation evaluation = condition.masked().bind("mellon").evaluate(EvaluationConfiguration.defaults().withTimingOn());
-        final String output = formatter.format(evaluation, ReportConfiguration.defaults()).text();
+        final String output = formatter.format(evaluation, FormatConfiguration.defaults()).text();
 
         assertFalse(output.contains("mellon"), output);
         assertTrue(output.contains("(secret)"), output);
@@ -220,7 +222,7 @@ class TextFormatterTest {
                 EVALUATION_HEADING +
                 "[T] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
-        final String result = formatter.format(evaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(evaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -245,7 +247,7 @@ class TextFormatterTest {
                         EVALUATION_HEADING +
                         "[F] " + name + " (" + elapsedTime.toMillis() + "ms)";
 
-        final String result = formatter.format(evaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(evaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -276,7 +278,7 @@ class TextFormatterTest {
                         "[F] " + parentEvaluation.name().toString() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
                         "    [F] " + childEvaluation.name().toString() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(parentEvaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -309,7 +311,7 @@ class TextFormatterTest {
                         "[F] " + parentEvaluation.name().toString() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
                         "    [T] " + childEvaluation.name().toString() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(parentEvaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -347,7 +349,7 @@ class TextFormatterTest {
                         "    [F] first (10ms)  <-- Root cause 1\n" +
                         "    [F] second (10ms)  <-- Root cause 2";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(parentEvaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -379,7 +381,7 @@ class TextFormatterTest {
                         "    [F] decider (10ms)  <-- Root cause\n" +
                         "    [-] next (skipped)";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(parentEvaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
     }
@@ -411,8 +413,33 @@ class TextFormatterTest {
                         "        [-] NOT (skipped)\n" +
                         "            [-] t2 (skipped)";
 
-        final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
+        final String result = formatter.format(parentEvaluation, FormatConfiguration.defaults()).text();
 
         assertEquals(expected, result);
+    }
+
+    @Test
+    void givenChanges_whenWith_thenOnlyThatPartIsChanged() {
+
+        final TextFormatter defaults = new TextFormatter();
+        final Layout layout = DetailedLayout.defaults().withTree(tree -> tree.withMaximumChildren(20));
+        final Theme theme = new Theme() {};
+
+        assertEquals(120, defaults.maximumLineWidth());
+        assertEquals(new TextFormatter(layout), defaults.withLayout(layout));
+        assertEquals(new TextFormatter(theme), defaults.withTheme(theme));
+        assertEquals(
+                new TextFormatter(layout, theme, 80),
+                defaults.withMaximumLineWidth(80).withLayout(layout).withTheme(theme)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1, Integer.MIN_VALUE })
+    void givenWidthLessThanOne_whenWithMaximumLineWidth_thenExceptionThrown(final int width) {
+
+        final TextFormatter defaults = new TextFormatter();
+
+        assertThrows(IllegalArgumentException.class, () -> defaults.withMaximumLineWidth(width));
     }
 }

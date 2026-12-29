@@ -8,7 +8,7 @@ import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.Report;
-import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,14 +35,14 @@ class ConfigurationTest {
     private static final AssertionConfiguration CUSTOM = withFormatter((failure, configuration) -> new Report("Mellon"));
 
     private static AssertionConfiguration withFormatter(final FailureFormatter formatter) {
-        return AssertionConfiguration.defaults().withFormatter(formatter);
+        return AssertionConfiguration.defaults().withExceptionReport(report -> report.withFormatter(formatter));
     }
 
     @FunctionalInterface
     private interface FailureFormatter extends Formatter {
 
         @Override
-        default Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+        default Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
             throw new UnsupportedOperationException("Only failures are formatted");
         }
     }
@@ -165,8 +165,8 @@ class ConfigurationTest {
     void givenColorOn_whenRequire_thenFormatterReceivesReportSettings() {
 
         final ConfiguredAssertions assertions = using(
-                withFormatter((failure, configuration) -> new Report("color: " + configuration.text().isColorOn()))
-                        .withReport(report -> report.withText(text -> text.withColorOn()))
+                withFormatter((failure, configuration) -> new Report("color: " + configuration.isColorOn()))
+                        .withExceptionReport(report -> report.withColorOn())
         );
 
         final PreconditionFailedException thrown = assertThrows(
