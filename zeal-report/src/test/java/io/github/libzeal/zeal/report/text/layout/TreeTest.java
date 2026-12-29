@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
@@ -13,12 +14,12 @@ import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.block.Space;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguration;
 import io.github.libzeal.zeal.report.tree.TreeEntry;
-import io.github.libzeal.zeal.report.tree.TreePlanner;
 import io.github.libzeal.zeal.report.tree.TreeEntry.Collapsed;
 import io.github.libzeal.zeal.report.tree.TreeEntry.Completed;
 import io.github.libzeal.zeal.report.tree.TreeEntry.Elided;
 import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
 import io.github.libzeal.zeal.report.tree.TreeEntry.Skipped;
+import io.github.libzeal.zeal.report.tree.TreePlanner;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -598,5 +599,74 @@ class TreeTest {
     @Test
     void givenNegativeMinimumNameWidth_whenDefaultTreeStyle_thenExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> new DefaultTreeStyle(4, 10, -1));
+    }
+
+    // ------------------------------------------------------------------------
+    // Maximum number of root causes
+    // ------------------------------------------------------------------------
+
+    private static List<String> linesWithTwoRootCauses(final Expression expression) {
+        return withoutDurations(String.join("\n", lines(Tree.of(
+                expression.evaluate(defaults()),
+                CONFIGURATION.withMaximumRootCauses(2).withMaximumDepth(1)
+        )))).lines().toList();
+    }
+
+    // Fails because one more expression than expected passed, so each one of
+    // them is a root cause
+    private static Expression tooManyPassed(final String name, final Expression... passing) {
+        return ExactlyExpression.named(name, passing.length - 1, List.of(passing));
+    }
+
+    @Test
+    void givenMoreRootCausesThanMaximum_whenOf_thenRestAreCounted() {
+        assertEquals(
+                List.of(
+                        "[F] Fellowship",
+                        "    [T] a  <-- Root cause 1",
+                        "    [T] b  <-- Root cause 2",
+                        "        (+3 more: 3 passed)"
+                ),
+                linesWithTwoRootCauses(tooManyPassed("Fellowship", t("a"), t("b"), t("c"), t("d"), t("e")))
+        );
+    }
+
+    @Test
+    void givenHiddenRootCauseInShownParent_whenOf_thenCountedUnderParent() {
+        assertEquals(
+                List.of(
+                        "[F] Fellowship",
+                        "    [T] a  <-- Root cause 1",
+                        "    [T] b  <-- Root cause 2",
+                        "    [T] OR",
+                        "            (+2 more: 1 passed, 1 skipped)"
+                ),
+                linesWithTwoRootCauses(tooManyPassed("Fellowship", t("a"), t("b"), or("OR", t("c"), f("d"))))
+        );
+    }
+
+    @Test
+    void givenHiddenRootCausesBelowMaximumDepth_whenOf_thenCountedAfterShownRootCauses() {
+        assertEquals(
+                List.of(
+                        "[F] OR",
+                        "    [F] Fellowship",
+                        "        [T] a  <-- Root cause 1",
+                        "        [T] b  <-- Root cause 2",
+                        "            (+2 more: 2 passed)"
+                ),
+                linesWithTwoRootCauses(or("OR", tooManyPassed("Fellowship", t("a"), t("b"), t("c"), t("d"))))
+        );
+    }
+
+    @Test
+    void givenThousandsOfRootCauses_whenOf_thenTreeStaysShort() {
+
+        final Evaluation evaluation = tooManyPassed("Fellowship", repeat(3001, () -> t("t"))).evaluate(defaults());
+
+        assertEquals(3001, evaluation.cause().traces().size());
+
+        // The parent, 100 root causes, and the count of the rest
+        assertEquals(102, lines(treeOf(evaluation)).size());
     }
 }

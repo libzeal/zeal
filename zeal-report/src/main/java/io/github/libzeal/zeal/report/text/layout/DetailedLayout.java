@@ -350,6 +350,7 @@ public final class DetailedLayout implements Layout {
     public static final class TreeConfiguration {
 
         private static final TreeConfiguration DEFAULTS = new TreeConfiguration(
+                100,
                 10,
                 200,
                 50,
@@ -357,6 +358,7 @@ public final class DetailedLayout implements Layout {
                 new DefaultTreeStyle()
         );
 
+        private final int maximumRootCauses;
         private final int maximumChildren;
         private final int maximumLines;
         private final int maximumDepth;
@@ -364,17 +366,29 @@ public final class DetailedLayout implements Layout {
         private final TreeStyle style;
 
         private TreeConfiguration(
+                final int maximumRootCauses,
                 final int maximumChildren,
                 final int maximumLines,
                 final int maximumDepth,
                 final int maximumExpandedDepth,
                 final TreeStyle style
         ) {
+            this.maximumRootCauses = requireAtLeast(1, maximumRootCauses, "maximum number of root causes");
             this.maximumChildren = requireAtLeast(0, maximumChildren, "maximum number of children");
             this.maximumLines = requireAtLeast(0, maximumLines, "maximum number of lines");
             this.maximumDepth = requireAtLeast(0, maximumDepth, "maximum depth");
             this.maximumExpandedDepth = requireAtLeast(0, maximumExpandedDepth, "maximum expanded depth");
             this.style = requireNonNull(style);
+        }
+
+        public int maximumRootCauses() {
+            return maximumRootCauses;
+        }
+
+        public TreeConfiguration withMaximumRootCauses(final int maximumRootCauses) {
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -401,7 +415,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied maximum is negative.
          */
         public TreeConfiguration withMaximumChildren(final int maximumChildren) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -427,7 +443,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied maximum is negative.
          */
         public TreeConfiguration withMaximumLines(final int maximumLines) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -455,7 +473,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied depth is negative.
          */
         public TreeConfiguration withMaximumDepth(final int maximumDepth) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         /**
@@ -483,11 +503,13 @@ public final class DetailedLayout implements Layout {
          *         The supplied depth is negative.
          */
         public TreeConfiguration withMaximumExpandedDepth(final int maximumExpandedDepth) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
 
         TreeLimits limits() {
-            return new TreeLimits(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth);
+            return new TreeLimits(maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth);
         }
 
         /**
@@ -511,7 +533,9 @@ public final class DetailedLayout implements Layout {
          *         The supplied style is {@code null}.
          */
         public TreeConfiguration withStyle(final TreeStyle style) {
-            return new TreeConfiguration(maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style);
+            return new TreeConfiguration(
+                    maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
+            );
         }
     }
 }

@@ -73,7 +73,11 @@ public final class TreePlanner {
             final Cause.Trace trace = traces.get(i);
             final Evaluation rootCause = trace.rootCause();
 
-            context.marked.addAll(trace.evaluations());
+            // The root causes that are not marked are still numbered, so that
+            // they can be told apart from other evaluations and collapsed
+            if (i < context.limits.maximumRootCauses()) {
+                context.marked.addAll(trace.evaluations());
+            }
 
             // The root is never labeled, since its result is already shown on
             // its own line and, when it fails, it is explained under the root
@@ -138,14 +142,20 @@ public final class TreePlanner {
             final int depth
     ) {
 
-        final Set<Evaluation> shown = Collections.newSetFromMap(new IdentityHashMap<>());
+        final Set<Evaluation> found = Collections.newSetFromMap(new IdentityHashMap<>());
+        final List<SkippableEvaluation> hidden = new ArrayList<>();
 
         for (final Cause.Trace trace : context.traces) {
 
             final int index = indexOf(trace.evaluations(), compound);
             final Evaluation rootCause = trace.rootCause();
 
-            if (index < 0 || rootCause == compound || !shown.add(rootCause)) {
+            if (index < 0 || rootCause == compound || !found.add(rootCause)) {
+                continue;
+            }
+
+            if (!context.marked.contains(rootCause)) {
+                hidden.add(new Evaluated(rootCause));
                 continue;
             }
 
@@ -158,9 +168,9 @@ public final class TreePlanner {
             context.add(completed(context, rootCause, rootCause.name(), depth + 1 + elided.size(), true));
         }
 
-        if (shown.isEmpty()) {
-            context.addCollapsed(depth + 1, compound.children());
-        }
+        final boolean isRootCauseShown = found.size() > hidden.size();
+
+        context.addCollapsed(depth + 1, isRootCauseShown ? hidden : compound.children());
     }
 
     /**
@@ -241,7 +251,7 @@ public final class TreePlanner {
             final SkippableEvaluation child = children.get(i);
             final boolean isMarked = context.isMarked(child);
 
-            if (!isMarked && !context.canShow(expandsUnmarked, shown)) {
+            if (!isMarked && !context.canShow(child, expandsUnmarked, shown)) {
                 collapsed.add(child);
                 continue;
             }
@@ -319,13 +329,18 @@ public final class TreePlanner {
         }
 
         private boolean isMarked(final SkippableEvaluation child) {
-            return child instanceof Evaluated(
-                    Evaluation evaluation
-            ) && marked.contains(evaluation);
+            return child instanceof Evaluated(Evaluation evaluation) && marked.contains(evaluation);
         }
 
-        private boolean canShow(final boolean expands, final int shownSiblings) {
-            return expands && shownSiblings < limits.maximumChildren() && remainingEntries > 0;
+        private boolean isRootCause(final SkippableEvaluation child) {
+            return child instanceof Evaluated(Evaluation evaluation) && rootCauseNumbers.containsKey(evaluation);
+        }
+
+        private boolean canShow(final SkippableEvaluation unmarked, final boolean expands, final int shownSiblings) {
+            return expands
+                    && shownSiblings < limits.maximumChildren()
+                    && remainingEntries > 0
+                    && !isRootCause(unmarked);
         }
 
         private void add(final TreeEntry entry) {
