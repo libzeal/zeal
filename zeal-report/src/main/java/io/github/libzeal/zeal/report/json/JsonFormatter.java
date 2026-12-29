@@ -397,7 +397,8 @@ public final class JsonFormatter implements Formatter {
 
         /**
          * Creates a copy of these settings with the supplied maximum depth,
-         * which is 100 by default.
+         * which is 25 by default, so that a report can be read by programs that
+         * limit how deeply JSON is nested.
          *
          * @param maximumDepth
          *         The maximum depth of the tree.
