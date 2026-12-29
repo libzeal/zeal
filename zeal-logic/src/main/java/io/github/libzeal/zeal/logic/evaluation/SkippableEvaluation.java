@@ -18,7 +18,6 @@ import static java.util.Objects.requireNonNull;
  * evaluation was skipped to be recorded.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public sealed interface SkippableEvaluation {
 

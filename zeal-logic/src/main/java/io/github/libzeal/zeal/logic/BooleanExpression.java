@@ -6,10 +6,10 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.util.StopWatch;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.function.BooleanSupplier;
-import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
@@ -18,7 +18,6 @@ import static java.util.Objects.requireNonNull;
  * that returns a boolean value to be wrapped as an expression.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 final class BooleanExpression implements TerminalExpression {
 

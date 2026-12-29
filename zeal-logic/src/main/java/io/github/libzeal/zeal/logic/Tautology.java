@@ -12,7 +12,6 @@ import java.time.Duration;
  * An expression that is always true.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 record Tautology() implements TerminalExpression {
 

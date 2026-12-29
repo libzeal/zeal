@@ -10,11 +10,40 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A utility class that adds types to expected and actual values that look the
+ * same. For example, if {@code 1} is compared to {@code 1L}, the report would
+ * otherwise state that {@code 1} was expected, but was {@code 1}.
+ *
+ * @author Justin Albano
+ */
 final class DifferingTypes {
 
     private DifferingTypes() {
     }
 
+    /**
+     * Adds types to the values of a description that differ in type from those
+     * of another description that looks the same. For example:
+     * <ul>
+     * <li>{@code 1} and {@code 1L}: {@code 1 (Integer)}</li> <li>A list and a
+     * set of {@code 1}: {@code [1] (List)}</li> <li>Lists of {@code 1} and
+     * {@code 1L}: {@code [1 (Integer)]}</li>
+     * </ul>
+     * <p>
+     * The elements of sequences, the entries of maps, and the values of phrases
+     * are compared by position. Lists, sets, and maps are named by their
+     * interface, since different implementations can be equal. The full name of
+     * a type is used if the simple names are the same or the type is anonymous.
+     *
+     * @param description
+     *         The description to add types to.
+     * @param other
+     *         The description that looks the same.
+     *
+     * @return The description with its differing types added, or an equal
+     * description if there are none.
+     */
     static Description addedTo(final Description description, final Description other) {
 
         if (description instanceof final Phrase phrase) {
@@ -69,7 +98,9 @@ final class DifferingTypes {
             typed = switch (parts.get(i)) {
                 case Phrase.Literal(final String text) -> typed.literal(text);
                 case Phrase.Value(final Description value) ->
-                        typed.append(others.get(i) instanceof Phrase.Value(final Description otherValue) ?
+                        typed.append(others.get(i) instanceof Phrase.Value(
+                                final Description otherValue
+                        ) ?
                                 addedTo(value, otherValue) :
                                 value);
             };
@@ -100,10 +131,12 @@ final class DifferingTypes {
             final Description.Map.Entry entry = entries.get(i);
             final Description.Map.Entry otherEntry = other.entries().get(i);
 
-            entries.set(i, new Description.Map.Entry(
-                    addedTo(entry.key(), otherEntry.key()),
-                    addedTo(entry.value(), otherEntry.value())
-            ));
+            entries.set(
+                    i, new Description.Map.Entry(
+                            addedTo(entry.key(), otherEntry.key()),
+                            addedTo(entry.value(), otherEntry.value())
+                    )
+            );
         }
 
         return new Description.Map(entries, map.omitted(), map.type());
@@ -113,6 +146,15 @@ final class DifferingTypes {
         return new Phrase(List.of(new Phrase.Value(description), new Phrase.Value(Description.of(" (" + type + ")"))));
     }
 
+    /**
+     * Obtains the type of the value that was described.
+     *
+     * @param description
+     *         The description.
+     *
+     * @return The type, or {@code null} if the description has none, such as a
+     * secret.
+     */
     private static @Nullable Class<?> typeOf(final Description description) {
         return switch (description) {
             case final Description.Text text -> text.type();

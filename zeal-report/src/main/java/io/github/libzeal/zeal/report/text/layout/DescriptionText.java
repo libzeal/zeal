@@ -2,18 +2,21 @@ package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Description.Negated;
-import io.github.libzeal.zeal.logic.describe.Description.Null;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Description.Secret;
-import io.github.libzeal.zeal.logic.describe.Description.Sequence;
-import io.github.libzeal.zeal.logic.describe.Description.Text;
+import io.github.libzeal.zeal.logic.describe.Description.*;
 import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.List;
 import java.util.StringJoiner;
 
+/**
+ * A utility class that creates the text of descriptions. A {@link Description}
+ * only records facts about a value, so this decides how they are shown, such as
+ * which brackets are used and how anything left out is counted. Every part of a
+ * report uses it, and so should custom layouts and formatters, so that the same
+ * value looks the same everywhere.
+ *
+ * @author Justin Albano
+ */
 public final class DescriptionText {
 
     static final String SEQUENCE_OPEN = "[";
@@ -30,6 +33,28 @@ public final class DescriptionText {
     private DescriptionText() {
     }
 
+    /**
+     * Creates the text of a description on a single line, without any styling.
+     * For example:
+     * <ul>
+     * <li>A value: {@code Frodo}</li> <li>A {@code null} value:
+     * {@code (null)}</li> <li>A secret: {@code (secret)}</li> <li>A sequence:
+     * {@code [Frodo, Sam, ...] (+7 more)}</li> <li>A map:
+     * {@code {Frodo=Shire, Boromir=Gondor}}</li> <li>A negated value:
+     * {@code not[Mordor]}</li>
+     * </ul>
+     * <p>
+     * Values that were cut when they were captured end with an ellipsis. The
+     * text of a very large sequence or map is also cut.
+     *
+     * @param description
+     *         The description.
+     *
+     * @return The text of the description.
+     *
+     * @throws NullPointerException
+     *         The supplied description is {@code null}.
+     */
     public static String of(final Description description) {
         return switch (description) {
             case final Null ignored -> "(null)";
@@ -56,10 +81,19 @@ public final class DescriptionText {
             }
             case final Diff diff -> of(diff);
             case final Phrase phrase -> of(phrase);
-            case final Negated negated -> NEGATED_OPEN + of(negated.negated()) + NEGATED_CLOSE;
+            case final Negated negated ->
+                    NEGATED_OPEN + of(negated.negated()) + NEGATED_CLOSE;
         };
     }
-
+    
+    /**
+     * Creates the text of an entry of a map, such as {@code Frodo=Shire}.
+     *
+     * @param entry
+     *         The description of the entry.
+     *
+     * @return The text of the entry.
+     */
     static String of(final Description.Map.Entry entry) {
         return of(entry.key()) + "=" + of(entry.value());
     }
@@ -70,8 +104,10 @@ public final class DescriptionText {
 
         for (final Diff.Segment segment : diff.segments()) {
             switch (segment) {
-                case final Diff.Captured captured -> text.append(captured.text());
-                case final Diff.Omitted ignored -> text.append(Truncation.ELLIPSIS);
+                case final Diff.Captured captured ->
+                        text.append(captured.text());
+                case final Diff.Omitted ignored ->
+                        text.append(Truncation.ELLIPSIS);
             }
         }
 
@@ -84,8 +120,10 @@ public final class DescriptionText {
 
         for (final Phrase.Part part : phrase.parts()) {
             switch (part) {
-                case Phrase.Literal(final String literal) -> text.append(literal);
-                case Phrase.Value(final Description value) -> text.append(of(value));
+                case Phrase.Literal(final String literal) ->
+                        text.append(literal);
+                case Phrase.Value(final Description value) ->
+                        text.append(of(value));
             }
         }
 

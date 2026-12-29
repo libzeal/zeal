@@ -19,12 +19,19 @@ import static java.util.Objects.requireNonNull;
  * Every description has a simple string representation, which is only meant for
  * debugging and for the messages of exceptions. Reports are created from what
  * the description records instead.
+ * <p>
+ * A description records the type of a value, but never the value itself. This
+ * also keeps the class loader of the type in memory for as long as the
+ * description is kept. This only matters for applications that are reloaded
+ * while running, such as in an application server, which should not keep
+ * descriptions after a reload.
  *
  * @author Justin Albano
  */
 public sealed interface Description
-        permits Description.Null, Description.Secret, Description.Text, Description.Sequence, Description.Map,
-        Description.Diff, Description.Phrase, Description.Negated {
+        permits Description.Null, Description.Secret, Description.Text,
+        Description.Sequence, Description.Map, Description.Diff,
+        Description.Phrase, Description.Negated {
 
     /**
      * Creates a copy of this description that hides the values in it, which is
@@ -95,10 +102,9 @@ public sealed interface Description
     /**
      * Describes the supplied value (see {@link #of(Object)}), describing only
      * the first few elements of each collection, map, or array and counting the
-     * rest. This takes the same
-     * small amount of time and memory however many elements there are, which
-     * suits values that are described even if a condition passes, such as the
-     * values in a name.
+     * rest. This takes the same small amount of time and memory however many
+     * elements there are, which suits values that are described even if a
+     * condition passes, such as the values in a name.
      *
      * @param value
      *         The value to describe.
@@ -155,14 +161,22 @@ public sealed interface Description
             case java.util.Map<?, ?> m -> Map.of(m, depth, maxElements);
             case Object[] a ->
                     Sequence.of(Arrays.asList(a).iterator(), a.length, a.getClass(), depth, maxElements);
-            case int[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case long[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case double[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case float[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case short[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case byte[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case char[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
-            case boolean[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case int[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case long[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case double[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case float[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case short[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case byte[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case char[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case boolean[] a ->
+                    array(a.length, i -> a[i], a.getClass(), depth, maxElements);
             default -> Text.of(value);
         };
     }
@@ -170,8 +184,8 @@ public sealed interface Description
     /**
      * Describes a value nested at the maximum depth. A collection, map, or
      * array is described without any of its elements, only counting them, since
-     * its string representation may hold every element, however many there are. Any other value is described using
-     * its own string representation.
+     * its string representation may hold every element, however many there are.
+     * Any other value is described using its own string representation.
      *
      * @param value
      *         The value to describe.
@@ -181,8 +195,10 @@ public sealed interface Description
     private static Description counted(final @Nullable Object value) {
         return switch (value) {
             case null -> new Null();
-            case Collection<?> c -> new Sequence(List.of(), c.size(), c.getClass());
-            case java.util.Map<?, ?> m -> new Map(List.of(), m.size(), m.getClass());
+            case Collection<?> c ->
+                    new Sequence(List.of(), c.size(), c.getClass());
+            case java.util.Map<?, ?> m ->
+                    new Map(List.of(), m.size(), m.getClass());
             case Object a when a.getClass().isArray() ->
                     new Sequence(List.of(), Array.getLength(a), a.getClass());
             default -> Text.of(value);
@@ -208,6 +224,17 @@ public sealed interface Description
         return count < maxElements && length < CaptureLimits.MAX_LENGTH;
     }
 
+    /**
+     * Obtains the number of characters that a description recorded, which
+     * decides when enough elements of a sequence or map have been described.
+     * Anything that a report adds, such as brackets and separators, is not
+     * counted.
+     *
+     * @param description
+     *         The description of an element, key, or value.
+     *
+     * @return The number of recorded characters.
+     */
     private static int recordedLength(final Description description) {
         return switch (description) {
             case Text text -> text.captured().length();
@@ -223,6 +250,22 @@ public sealed interface Description
         };
     }
 
+    /**
+     * Joins the elements of a sequence, or the entries of a map, into the
+     * string representation of its description.
+     *
+     * @param items
+     *         The elements or entries.
+     * @param open
+     *         The opening bracket.
+     * @param close
+     *         The closing bracket.
+     * @param omitted
+     *         The number of elements or entries that were left out. If there
+     *         are any, the string representation ends with an ellipsis.
+     *
+     * @return The string representation.
+     */
     private static String join(final List<?> items, final String open, final String close, final int omitted) {
 
         final StringJoiner joiner = new StringJoiner(", ", open, close);
@@ -277,7 +320,9 @@ public sealed interface Description
      * @param type
      *         The type of the value.
      */
-    record Text(String captured, int omitted, Class<?> type) implements Description {
+    record Text(
+            String captured, int omitted, Class<?> type
+    ) implements Description {
 
         /**
          * Creates a textual description.
@@ -412,7 +457,9 @@ public sealed interface Description
      * @param type
      *         The type of the collection or array.
      */
-    record Sequence(List<Description> elements, int omitted, Class<?> type) implements Description {
+    record Sequence(
+            List<Description> elements, int omitted, Class<?> type
+    ) implements Description {
 
         /**
          * Creates a description of a sequence.
@@ -426,8 +473,8 @@ public sealed interface Description
          *         The type of the collection or array.
          *
          * @throws NullPointerException
-         *         The supplied elements, any of the elements, or the supplied type
-         *         is {@code null}.
+         *         The supplied elements, any of the elements, or the supplied
+         *         type is {@code null}.
          * @throws IllegalArgumentException
          *         The supplied number of omitted elements is negative.
          */
@@ -542,7 +589,9 @@ public sealed interface Description
      * @param type
      *         The type of the map.
      */
-    record Map(List<Entry> entries, int omitted, Class<?> type) implements Description {
+    record Map(
+            List<Entry> entries, int omitted, Class<?> type
+    ) implements Description {
 
         /**
          * Creates a description of a map.
@@ -557,8 +606,8 @@ public sealed interface Description
          *         The type of the map.
          *
          * @throws NullPointerException
-         *         The supplied entries, any of the entries, or the supplied type
-         *         is {@code null}.
+         *         The supplied entries, any of the entries, or the supplied
+         *         type is {@code null}.
          * @throws IllegalArgumentException
          *         The supplied number of omitted entries is negative.
          */
@@ -1067,6 +1116,10 @@ public sealed interface Description
         public sealed interface Segment permits Captured, Omitted {
         }
 
+        /**
+         * A segment whose text was captured, which is every segment except
+         * those that were left out (see {@link Omitted}).
+         */
         public sealed interface Captured extends Segment permits Same, Removed, Added, Updated {
 
             /**
@@ -1217,7 +1270,7 @@ public sealed interface Description
      *         .literal("' maps to ")
      *         .value(List.of("Sam", "Merry"));
      * }</pre>
-     * The plain-text form of this phrase is:
+     * The text of this phrase is:
      * <pre>{@code
      * Key 'Frodo' maps to [Sam, Merry]
      * }</pre>
@@ -1266,7 +1319,7 @@ public sealed interface Description
          *         .literal(" is not one of ")
          *         .value(List.of("Frodo", "Sam"));
          * }</pre>
-         * The plain-text form of this phrase is:
+         * The text of this phrase is:
          * <pre>{@code
          * Gollum is not one of [Frodo, Sam]
          * }</pre>

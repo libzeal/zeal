@@ -17,7 +17,6 @@ import java.util.List;
  * the expression evaluates to true.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public final class AndExpression extends CompoundLogicalExpression {
 

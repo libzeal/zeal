@@ -32,16 +32,17 @@ import static java.util.Objects.requireNonNull;
  *     described by the builder (see {@link Statement}).
  *     </li>
  * </ul>
- * Text that contains values, such as a hint that lists the missing elements of a
- * collection, is supplied as a {@link Statement}, which keeps the values as
+ * <p>
+ * Text that contains values, such as a hint that lists the missing elements of
+ * a collection, is supplied as a {@link Statement}, which keeps the values as
  * values so that they can be captured once the result is known, and then laid
  * out and shortened by the formatter. If the text depends on the evaluation, it
- * is supplied as a {@link Message}, while a value that depends on the evaluation
- * is supplied as a {@link Value}.
+ * is supplied as a {@link Message}, while a value that depends on the
+ * evaluation is supplied as a {@link Value}.
  * <p>
- * The type of each value is captured along with it, so that a formatter can show
- * the types if the expected and actual values look the same, such as {@code 1}
- * and {@code 1L}.
+ * The type of each value is captured along with it, so that a formatter can
+ * show the types if the expected and actual values look the same, such as
+ * {@code 1} and {@code 1L}.
  * <p>
  * Hints should state facts (such as {@code "3 is not one of [1, 2]"}) rather
  * than what should happen (such as {@code "3 should be one of [1, 2]"}). The

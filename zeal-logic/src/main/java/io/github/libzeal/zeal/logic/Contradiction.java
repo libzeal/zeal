@@ -12,7 +12,6 @@ import java.time.Duration;
  * An expression that is always false.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 record Contradiction() implements TerminalExpression {
 

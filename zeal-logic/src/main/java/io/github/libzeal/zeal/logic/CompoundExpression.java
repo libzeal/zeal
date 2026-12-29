@@ -11,7 +11,6 @@ import java.util.List;
  * An expression composed of sub-expressions.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public sealed interface CompoundExpression extends Expression
         permits CompoundLogicalExpression, CompoundUnaryExpression {

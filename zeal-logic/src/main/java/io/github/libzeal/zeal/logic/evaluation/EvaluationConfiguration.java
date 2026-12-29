@@ -7,7 +7,6 @@ package io.github.libzeal.zeal.logic.evaluation;
  * changed copy, so ignoring its result has no effect.
  *
  * @author Justin Albano
- * @since 0.5.0
  */
 public sealed interface EvaluationConfiguration permits ImmutableEvaluationConfiguration {
 
