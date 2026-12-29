@@ -58,7 +58,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
         return append(IS_NAN);
     }
 
-    final V isWithin(final N value, final N delta, final Predicate<N> isWithinDelta) {
+    final V appendIsEqualTo(final N value, final N delta, final Predicate<N> isWithinDelta) {
 
         // Each type compares using its own arithmetic, since widening a float
         // to a double could change which values are within the delta

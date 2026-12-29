@@ -39,6 +39,6 @@ public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, Bo
      * @return This value (fluent interface).
      */
     public BoxedFloatValue isEqualTo(final Float value, final Float delta) {
-        return isWithin(value, delta, subject -> Math.abs(subject - value) <= delta);
+        return appendIsEqualTo(value, delta, subject -> Math.abs(subject - value) <= delta);
     }
 }

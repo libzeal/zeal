@@ -39,6 +39,6 @@ public final class BoxedDoubleValue extends BaseBoxedFloatingPointValue<Double, 
      * @return This value (fluent interface).
      */
     public BoxedDoubleValue isEqualTo(final Double value, final Double delta) {
-        return isWithin(value, delta, subject -> Math.abs(subject - value) <= delta);
+        return appendIsEqualTo(value, delta, subject -> Math.abs(subject - value) <= delta);
     }
 }
