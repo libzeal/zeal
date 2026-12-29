@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.report.text.block;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
@@ -135,6 +136,14 @@ public final class Blocks {
         }
 
         return space -> content.render(space.withWidth(Math.clamp(space.width(), minimumWidth, maximumWidth)));
+    }
+
+    public static Block longestFit(
+            final int maximumLines,
+            final IntFunction<Paragraph> ofLength,
+            final Block otherwise
+    ) {
+        return new LongestFit(maximumLines, ofLength, otherwise);
     }
 
     /**

@@ -1,17 +1,11 @@
 package io.github.libzeal.zeal.report.text.layout;
 
-import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.theme.Role;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.function.Function;
-import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
 
@@ -24,7 +18,7 @@ import static java.util.Objects.requireNonNull;
  * final Phrase phrase = Phrase.of("Found ")
  *         .value(List.of("Frodo", "Sam", "Merry", "Pippin"))
  *         .literal(" in the Shire");
- * new DescribedPhrase(phrase, "", "", 1).render(Space.of(45));
+ * DescribedValue.of(phrase).maximumLines(1).render(Space.of(45));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -62,28 +56,6 @@ final class DescribedPhrase implements Block {
      *         is.
      * @param maximumLines
      *         The maximum number of lines.
-     *
-     * @throws NullPointerException
-     *         The supplied phrase or either marker is {@code null}.
-     */
-    DescribedPhrase(final Phrase phrase, final String open, final String close, final int maximumLines) {
-        this(phrase, open, close, maximumLines, new Role[0]);
-    }
-
-    /**
-     * Creates a block that shows the supplied phrase between the supplied
-     * markers, along with the roles of its text.
-     *
-     * @param phrase
-     *         The phrase.
-     * @param open
-     *         What is shown before the phrase, or an empty string if nothing
-     *         is.
-     * @param close
-     *         What is shown after the phrase, or an empty string if nothing
-     *         is.
-     * @param maximumLines
-     *         The maximum number of lines.
      * @param roles
      *         The roles of the whole phrase.
      *
@@ -107,83 +79,12 @@ final class DescribedPhrase implements Block {
     @Override
     public Lines render(final Space space) {
 
-        final Lines whole = fitted(Integer.MAX_VALUE, space);
-
-        if (whole != null) {
-            return whole;
-        }
-
         // The literal text is only kept whole if it fits without the values
-        final Lines withoutValues = fitted(0, space);
+        final Paragraph cutAtEnd = Paragraph.of(open + DescriptionText.of(phrase) + close)
+                .maximumLines(maximumLines)
+                .as(roles);
 
-        return withoutValues == null ?
-                Paragraph.of(open + DescriptionText.of(phrase) + close).maximumLines(maximumLines).as(roles).render(space) :
-                shortened(withoutValues, space);
-    }
-
-    /**
-     * Renders the phrase with its values shortened by as little as possible.
-     * Every value has the same maximum length, which is the longest that fits.
-     *
-     * @param withoutValues
-     *         The lines of the phrase with nothing shown of its values, which
-     *         are used if no longer length fits.
-     * @param space
-     *         The space of the phrase.
-     *
-     * @return The lines of the shortened phrase.
-     */
-    private Lines shortened(final Lines withoutValues, final Space space) {
-
-        // Finds the longest that each value can be. Values that are shorter
-        // leave the rest of their space to the longer ones.
-        final long longestPossible = (long) Block.width(space.width()) * maximumLines;
-        Lines longest = withoutValues;
-        int fits = 0;
-        int exceeds = Math.clamp(longestPossible + 1, 1, Integer.MAX_VALUE);
-
-        while (exceeds - fits > 1) {
-
-            final int length = fits + (exceeds - fits) / 2;
-            final Lines lines = fitted(length, space);
-
-            if (lines == null) {
-                exceeds = length;
-            }
-            else {
-                fits = length;
-                longest = lines;
-            }
-        }
-
-        return longest;
-    }
-
-    /**
-     * Renders the phrase with each value shortened to the supplied length, if
-     * the result fits in the maximum number of lines.
-     *
-     * @param valueLength
-     *         The maximum length of each value, in characters.
-     * @param space
-     *         The space of the phrase.
-     *
-     * @return The lines of the phrase, or {@code null} if they do not fit.
-     */
-    private @Nullable Lines fitted(final int valueLength, final Space space) {
-
-        // One more line than the maximum is enough to know that the phrase does
-        // not fit
-        final int enoughLines = maximumLines == Integer.MAX_VALUE
-                ? maximumLines
-                : maximumLines + 1;
-
-        final Lines lines = paragraph(valueLength)
-                .maximumLines(enoughLines)
-                .as(roles)
-                .render(space);
-
-        return lines.height() > maximumLines ? null : lines;
+        return Blocks.longestFit(maximumLines, this::paragraph, cutAtEnd).render(space);
     }
 
     /**
@@ -208,7 +109,7 @@ final class DescribedPhrase implements Block {
                 case Literal(final String text) ->
                         paragraph.add(Run.text(text));
                 case Value(final Description value) ->
-                        addValue(paragraph, ValueOutline.of(shortened(value, valueLength)));
+                        addValue(paragraph, ValueOutline.of(value, valueLength));
             }
         }
 
@@ -216,7 +117,7 @@ final class DescribedPhrase implements Block {
             paragraph.add(Run.closing(close));
         }
 
-        return paragraph.build();
+        return paragraph.build().as(roles);
     }
 
     /**
@@ -260,141 +161,5 @@ final class DescribedPhrase implements Block {
         return value.unit() == null ?
                 Run.caption(value.omitted()) :
                 Run.caption(value.omitted(), value.unit());
-    }
-
-    /**
-     * Shortens the supplied value to the supplied length. Sequences and maps
-     * are shortened by leaving out whole items, any other value is shortened by
-     * cutting its text, and {@code null} is never shortened. What is left out
-     * is added to what was already left out when the value was described.
-     *
-     * @param value
-     *         The description of the value.
-     * @param length
-     *         The maximum length of the value, in characters, not counting any
-     *         brackets or ellipses.
-     *
-     * @return The description of the shortened value.
-     */
-    private static Description shortened(final Description value, final int length) {
-
-        if (length == Integer.MAX_VALUE) {
-            return value;
-        }
-
-        return switch (value) {
-            case final Description.Null ignored -> value;
-            case final Description.Secret ignored -> value;
-            case final Description.Text text ->
-                    cut(text.captured(), text.omitted(), length);
-            case final Description.Diff diff ->
-                    cut(DiffContext.text(diff), 0, length);
-            case final Phrase nested -> cut(DescriptionText.of(nested), 0, length);
-            case final Description.Negated negated ->
-                    new Description.Negated(shortened(negated.negated(), length));
-            case final Description.Sequence sequence -> {
-
-                final List<Description> elements = sequence.elements();
-                final List<Description> kept =
-                        fitting(elements, DescriptionText::of, first -> cut(DescriptionText.of(first), 0, length), length);
-
-                yield new Description.Sequence(kept, sequence.omitted() + elements.size() - kept.size(), sequence.type());
-            }
-            case final Description.Map map -> {
-
-                final List<Description.Map.Entry> entries = map.entries();
-                final List<Description.Map.Entry> kept =
-                        fitting(entries, DescriptionText::of, first -> cut(first, length), length);
-
-                yield new Description.Map(kept, map.omitted() + entries.size() - kept.size(), map.type());
-            }
-        };
-    }
-
-    /**
-     * Cuts the text of the supplied entry of a map to the supplied length. The
-     * value of the entry uses the length that is left by its key.
-     *
-     * @param entry
-     *         The entry.
-     * @param length
-     *         The maximum length of the entry, in characters.
-     *
-     * @return The cut entry.
-     */
-    private static Description.Map.Entry cut(final Description.Map.Entry entry, final int length) {
-
-        final Description.Text key = cut(DescriptionText.of(entry.key()), 0, length);
-        final Description.Text value = cut(DescriptionText.of(entry.value()), 0, length - key.captured().length());
-
-        return new Description.Map.Entry(key, value);
-    }
-
-    /**
-     * Cuts the supplied text to the supplied length.
-     *
-     * @param text
-     *         The text.
-     * @param omitted
-     *         The number of characters already left out of the text.
-     * @param length
-     *         The maximum length of the text, in characters.
-     *
-     * @return The description of the cut text, which includes the number of
-     * characters that were cut.
-     */
-    private static Description.Text cut(final String text, final int omitted, final int length) {
-
-        final String kept = text.length() <= length ? text : Cuts.cut(text, length);
-
-        // Types are already part of the text, so the type is not used
-        return new Description.Text(kept, omitted + text.length() - kept.length(), String.class);
-    }
-
-    /**
-     * Obtains the first items that fit in the supplied length, including the
-     * separators between them. If not even the first item fits, its start is
-     * obtained instead, so that some of the value is shown.
-     *
-     * @param items
-     *         The items.
-     * @param text
-     *         The function that obtains the text of an item.
-     * @param cut
-     *         The function that cuts the first item to the supplied length.
-     * @param length
-     *         The maximum length of the items, in characters.
-     * @param <T>
-     *         The type of the items.
-     *
-     * @return The items that fit, which is empty if the supplied length is 0.
-     */
-    private static <T> List<T> fitting(
-            final List<T> items,
-            final Function<? super T, String> text,
-            final UnaryOperator<T> cut,
-            final int length
-    ) {
-
-        if (items.isEmpty() || length == 0) {
-            return List.of();
-        }
-
-        int remaining = length;
-        int fitting = 0;
-
-        while (fitting < items.size()) {
-
-            remaining -= text.apply(items.get(fitting)).length();
-
-            if (remaining < 0) {
-                break;
-            }
-
-            remaining -= DescriptionText.SEPARATOR.length();
-            fitting++;
-        }
-
-        return fitting == 0 ? List.of(cut.apply(items.getFirst())) : items.subList(0, fitting);
     }
 }

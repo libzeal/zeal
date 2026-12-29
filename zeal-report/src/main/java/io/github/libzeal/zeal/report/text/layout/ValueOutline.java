@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.report.text.layout;
 
+import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
 import io.github.libzeal.zeal.report.text.block.Run;
@@ -7,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 /**
  * The pieces that make up a described value when it is shown, which allows a
@@ -50,7 +50,6 @@ record ValueOutline(
 
     static final Run SEPARATOR = Run.separator(DescriptionText.SEPARATOR);
 
-
     /**
      * Creates the outline of the supplied description.
      *
@@ -60,32 +59,45 @@ record ValueOutline(
      * @return The outline.
      */
     static ValueOutline of(final Description description) {
+        return of(description, Integer.MAX_VALUE);
+    }
+
+    static ValueOutline of(final Description description, final int length) {
         return switch (description) {
             case final Description.Null ignored -> text(DescriptionText.of(description), 0);
             case final Description.Secret ignored -> text(DescriptionText.of(description), 0);
-            case final Description.Text text ->
-                    text(text.captured(), text.omitted());
-            case final Description.Diff diff -> text(DiffContext.text(diff), 0);
-            case final Description.Phrase phrase -> text(DescriptionText.of(phrase), 0);
+            case final Description.Text text -> text(text.captured(), length, text.omitted());
+            case final Description.Diff diff -> text(DiffContext.text(diff), length, 0);
+            case final Description.Phrase phrase -> text(DescriptionText.of(phrase), length, 0);
             case final Description.Sequence sequence ->
                     items(
                             DescriptionText.SEQUENCE_OPEN,
                             sequence.elements(),
-                            DescriptionText::of,
+                            ValueOutline::elementText,
                             DescriptionText.SEQUENCE_CLOSE,
+                            length,
                             sequence.omitted()
                     );
             case final Description.Map map ->
                     items(
                             DescriptionText.MAP_OPEN,
                             map.entries(),
-                            DescriptionText::of,
+                            ValueOutline::entryText,
                             DescriptionText.MAP_CLOSE,
+                            length,
                             map.omitted()
                     );
             case final Description.Negated negated ->
-                    of(negated.negated()).enclosedBy(DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE);
+                    of(negated.negated(), length)
+                            .enclosedBy(DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE);
         };
+    }
+
+    private static ValueOutline text(final String text, final int length, final int omitted) {
+
+        final String kept = kept(text, length);
+
+        return text(kept, omitted + text.length() - kept.length());
     }
 
     /**
@@ -112,11 +124,16 @@ record ValueOutline(
      * @param items
      *         The items.
      * @param text
-     *         The function that obtains the text of an item.
+     *         The function that obtains the text of an item, cut to a maximum
+     *         length.
      * @param close
      *         What is shown after the items.
+     * @param length
+     *         The maximum length of the items, in characters, including the
+     *         separators between them. If not even the first item fits, only
+     *         its start is shown, so that some of the value is shown.
      * @param omitted
-     *         The number of items left out.
+     *         The number of items already left out.
      * @param <T>
      *         The type of the items.
      *
@@ -125,21 +142,77 @@ record ValueOutline(
     private static <T> ValueOutline items(
             final String open,
             final List<T> items,
-            final Function<? super T, String> text,
+            final ItemText<T> text,
             final String close,
+            final int length,
             final int omitted
     ) {
 
+        final int fitting = fitting(items, text, length);
+        final boolean isFirstCut = fitting == 0 && length > 0 && !items.isEmpty();
+        final List<T> shown = items.subList(0, isFirstCut ? 1 : fitting);
+        final int itemLength = isFirstCut ? length : Integer.MAX_VALUE;
+        final int hidden = omitted + items.size() - shown.size();
+
         final Consumer<Paragraph.Builder> content = paragraph -> {
 
-            paragraph.addAll(items, item -> Run.item(text.apply(item)), SEPARATOR);
+            paragraph.addAll(shown, item -> Run.item(text.of(item, itemLength)), SEPARATOR);
 
-            if (omitted > 0 && !items.isEmpty()) {
+            if (hidden > 0 && !shown.isEmpty()) {
                 paragraph.add(SEPARATOR);
             }
         };
 
-        return new ValueOutline(open, content, close, omitted, DescriptionText.MORE);
+        return new ValueOutline(open, content, close, hidden, DescriptionText.MORE);
+    }
+
+    private static <T> int fitting(final List<T> items, final ItemText<T> text, final int length) {
+
+        // The text of the items is not needed if all of them are shown
+        if (length == Integer.MAX_VALUE) {
+            return items.size();
+        }
+
+        int remaining = length;
+        int fitting = 0;
+
+        while (fitting < items.size() && length > 0) {
+
+            remaining -= text.of(items.get(fitting), Integer.MAX_VALUE).length();
+
+            if (remaining < 0) {
+                break;
+            }
+
+            remaining -= DescriptionText.SEPARATOR.length();
+            fitting++;
+        }
+
+        return fitting;
+    }
+
+    private static String elementText(final Description element, final int length) {
+        return cut(DescriptionText.of(element), length);
+    }
+
+    private static String entryText(final Description.Map.Entry entry, final int length) {
+
+        // The value uses the length that is left by the key
+        final String key = DescriptionText.of(entry.key());
+        final int valueLength = length - kept(key, length).length();
+
+        return cut(key, length) + "=" + cut(DescriptionText.of(entry.value()), valueLength);
+    }
+
+    private static String cut(final String text, final int length) {
+
+        final String kept = kept(text, length);
+
+        return kept.length() == text.length() ? text : kept + DescriptionText.ELLIPSIS;
+    }
+
+    private static String kept(final String text, final int length) {
+        return text.length() <= length ? text : Cuts.cut(text, length);
     }
 
     /**
@@ -155,5 +228,11 @@ record ValueOutline(
      */
     ValueOutline enclosedBy(final String before, final String after) {
         return new ValueOutline(before + open, content, close + after, omitted, unit);
+    }
+
+    @FunctionalInterface
+    private interface ItemText<T> {
+
+        String of(T item, int length);
     }
 }

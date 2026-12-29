@@ -68,4 +68,40 @@ class BlocksTest {
 
         assertTrue(detailed.contains("\n" + rebuilt + "\n"), detailed);
     }
+
+    private static Paragraph hobbits(final int length) {
+
+        final String hobbits = "Frodo Sam Merry Pippin";
+
+        return Paragraph.of(Run.exact("<" + hobbits.substring(0, Math.min(length, hobbits.length())) + ">"));
+    }
+
+    @Test
+    void givenWholeFits_whenLongestFit_thenWhole() {
+
+        final Block block = Blocks.longestFit(1, BlocksTest::hobbits, Line.of("otherwise"));
+
+        assertEquals(Lines.of("<Frodo Sam Merry Pippin>"), block.render(Space.of(24)));
+    }
+
+    @Test
+    void givenWholeDoesNotFit_whenLongestFit_thenLongestThatFits() {
+
+        final Block block = Blocks.longestFit(1, BlocksTest::hobbits, Line.of("otherwise"));
+
+        assertEquals(Lines.of("<Frodo Sam Mer>"), block.render(Space.of(15)));
+    }
+
+    @Test
+    void givenShortestDoesNotFit_whenLongestFit_thenOtherwise() {
+
+        final Block block = Blocks.longestFit(1, length -> Paragraph.of("Not all those who wander"), Line.of("otherwise"));
+
+        assertEquals(Lines.of("otherwise"), block.render(Space.of(15)));
+    }
+
+    @Test
+    void givenNoLines_whenLongestFit_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> Blocks.longestFit(0, BlocksTest::hobbits, Line.of("otherwise")));
+    }
 }
