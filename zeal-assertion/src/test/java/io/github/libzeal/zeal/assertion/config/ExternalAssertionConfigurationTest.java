@@ -258,4 +258,16 @@ class ExternalAssertionConfigurationTest {
 
         assertEquals(new TextFormatter(layout, theme, 80), changed.exceptionReport().formatter());
     }
+
+    @Test
+    void givenFailureListener_whenApply_thenItsReportIsNotChanged() {
+
+        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
+        variables.put(ExternalAssertionConfiguration.NO_COLOR, "1");
+
+        final AssertionConfiguration code = AssertionConfiguration.defaults()
+                .withFailureListener(failure -> { }, report -> report.withColorOn());
+
+        assertEquals(code.failureListener(), applyTo(code).failureListener());
+    }
 }
