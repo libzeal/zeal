@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
+import io.github.libzeal.zeal.assertion.config.FailureListenerConfiguration;
 import io.github.libzeal.zeal.assertion.config.ReportedFailure;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -245,7 +246,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
                 final N onNullException = onNullExceptionFunc.create(formatted.report().text());
 
                 formatted.attachFormatterExceptionTo(onNullException);
-                notifyListener(configuration, failure, onNullException);
+                notifyListeners(configuration, failure, onNullException);
 
                 throw onNullException;
             }
@@ -253,38 +254,46 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
                 final F onFailException = onFailExceptionFunc.create(formatted.report().text());
 
                 formatted.attachFormatterExceptionTo(onFailException);
-                notifyListener(configuration, failure, onFailException);
+                notifyListeners(configuration, failure, onFailException);
 
                 throw onFailException;
             }
         }
     }
 
-    private static void notifyListener(
+    private static void notifyListeners(
             final AssertionConfiguration configuration,
             final FailedAssertion failure,
             final Throwable thrown
     ) {
-        configuration.failureListener().ifPresent(configured -> {
+        for (final FailureListenerConfiguration listener : configuration.failureListeners()) {
+            notifyListener(listener, failure, thrown);
+        }
+    }
 
-            final FormattedFailure formatted = FormattedFailure.of(failure, configured.report());
+    private static void notifyListener(
+            final FailureListenerConfiguration configuration,
+            final FailedAssertion failure,
+            final Throwable thrown
+    ) {
+        try {
+            final FormattedFailure formatted = FormattedFailure.of(failure, configuration.report());
 
             formatted.attachFormatterExceptionTo(thrown);
 
-            try {
-                // Only text is supplied, since a listener that keeps an
-                // evaluation or exception could keep the values it refers to
-                configured.listener().onFailure(new ReportedFailure(
-                        formatted.report(),
-                        thrown.getClass().getName(),
-                        List.of(thrown.getStackTrace())
-                ));
-            }
-            catch (final Throwable e) {
-                // A broken listener must not hide the failed assertion
-                thrown.addSuppressed(e);
-            }
-        });
+            // Only text is supplied, since a listener that keeps an evaluation
+            // or exception could keep the values it refers to
+            configuration.listener().onFailure(new ReportedFailure(
+                    formatted.report(),
+                    thrown.getClass().getName(),
+                    List.of(thrown.getStackTrace())
+            ));
+        }
+        catch (final Throwable e) {
+            // A broken listener must not hide the failed assertion or prevent
+            // the other listeners from being called
+            thrown.addSuppressed(e);
+        }
     }
 
     /**

@@ -272,7 +272,7 @@ class ExternalAssertionConfigurationTest {
         final AssertionConfiguration code = AssertionConfiguration.defaults()
                 .withFailureListener(failure -> { }, report -> report.withColorOn());
 
-        assertEquals(code.failureListener(), applyTo(code).failureListener());
+        assertEquals(code.failureListeners(), applyTo(code).failureListeners());
     }
 
     // ------------------------------------------------------------------------

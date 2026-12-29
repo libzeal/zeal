@@ -2,9 +2,9 @@ package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.UnaryOperator;
 
 import static java.util.Objects.requireNonNull;
@@ -20,33 +20,29 @@ import static java.util.Objects.requireNonNull;
 record ImmutableAssertionConfiguration(
         EvaluationConfiguration evaluation,
         ReportConfiguration exceptionReport,
-        @Nullable FailureListenerConfiguration listener
+        List<FailureListenerConfiguration> failureListeners
 ) implements AssertionConfiguration {
 
     static final AssertionConfiguration DEFAULTS = new ImmutableAssertionConfiguration(
             EvaluationConfiguration.defaults(),
             ReportConfiguration.defaults(),
-            null
+            List.of()
     );
 
     ImmutableAssertionConfiguration {
         requireNonNull(evaluation);
         requireNonNull(exceptionReport);
+        failureListeners = List.copyOf(failureListeners);
     }
 
     @Override
     public AssertionConfiguration withEvaluation(final UnaryOperator<EvaluationConfiguration> change) {
-        return new ImmutableAssertionConfiguration(change.apply(evaluation), exceptionReport, listener);
+        return new ImmutableAssertionConfiguration(change.apply(evaluation), exceptionReport, failureListeners);
     }
 
     @Override
     public AssertionConfiguration withExceptionReport(final UnaryOperator<ReportConfiguration> change) {
-        return new ImmutableAssertionConfiguration(evaluation, change.apply(exceptionReport), listener);
-    }
-
-    @Override
-    public Optional<FailureListenerConfiguration> failureListener() {
-        return Optional.ofNullable(listener);
+        return new ImmutableAssertionConfiguration(evaluation, change.apply(exceptionReport), failureListeners);
     }
 
     @Override
@@ -61,16 +57,15 @@ record ImmutableAssertionConfiguration(
     ) {
 
         final ReportConfiguration report = change.apply(ReportConfiguration.defaults());
+        final List<FailureListenerConfiguration> listeners = new ArrayList<>(failureListeners);
 
-        return new ImmutableAssertionConfiguration(
-                evaluation,
-                exceptionReport,
-                new FailureListenerConfiguration(listener, report)
-        );
+        listeners.add(new FailureListenerConfiguration(listener, report));
+
+        return new ImmutableAssertionConfiguration(evaluation, exceptionReport, listeners);
     }
 
     @Override
-    public AssertionConfiguration withoutFailureListener() {
-        return new ImmutableAssertionConfiguration(evaluation, exceptionReport, null);
+    public AssertionConfiguration withoutFailureListeners() {
+        return new ImmutableAssertionConfiguration(evaluation, exceptionReport, List.of());
     }
 }

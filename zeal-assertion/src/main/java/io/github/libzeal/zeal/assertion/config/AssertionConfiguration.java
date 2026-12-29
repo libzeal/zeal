@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.function.UnaryOperator;
 
 /**
@@ -146,7 +146,7 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
 
     ReportConfiguration exceptionReport();
 
-    Optional<FailureListenerConfiguration> failureListener();
+    List<FailureListenerConfiguration> failureListeners();
 
     /**
      * Creates a copy of this configuration with changed settings for evaluating
@@ -171,5 +171,5 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
 
     AssertionConfiguration withFailureListener(FailureListener listener, UnaryOperator<ReportConfiguration> change);
 
-    AssertionConfiguration withoutFailureListener();
+    AssertionConfiguration withoutFailureListeners();
 }

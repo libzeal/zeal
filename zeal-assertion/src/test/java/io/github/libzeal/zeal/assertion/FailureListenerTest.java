@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.config.FailureListener;
+import io.github.libzeal.zeal.assertion.config.FailureListenerConfiguration;
 import io.github.libzeal.zeal.assertion.config.ReportedFailure;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -12,6 +13,7 @@ import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.json.JsonFormatter;
+import io.github.libzeal.zeal.report.text.MessageFormatter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -140,6 +142,83 @@ class FailureListenerTest {
     }
 
     @Test
+    void givenSeveralListeners_whenFailed_thenCalledInOrderWithTheirOwnReports() {
+
+        final List<String> calls = new ArrayList<>();
+        final Throwable thrown = failWith(DEFAULTS
+                .withFailureListener(failure -> calls.add("Frodo: " + failure.report().text()))
+                .withFailureListener(
+                        failure -> calls.add("Sam: " + failure.report().text()),
+                        report -> report.withFormatter(new MessageFormatter())
+                ));
+
+        assertEquals(List.of("Frodo: " + thrown.getMessage(), "Sam: Mellon"), calls);
+    }
+
+    @Test
+    void givenSameListenerTwice_whenFailed_thenCalledTwice() {
+
+        final FailureListener listener = failures::add;
+
+        failWith(DEFAULTS.withFailureListener(listener).withFailureListener(listener));
+
+        assertEquals(2, failures.size());
+    }
+
+    @Test
+    void givenSeveralListenersThatThrow_whenFailed_thenOthersCalledAndAllAttachedInOrder() {
+
+        final RuntimeException first = new IllegalStateException("The palantir is broken");
+        final Error second = new AssertionError("The beacons are not lit");
+        final Throwable thrown = failWith(DEFAULTS
+                .withFailureListener(failure -> {
+                    throw first;
+                })
+                .withFailureListener(failure -> {
+                    throw second;
+                })
+                .withFailureListener(failures::add));
+
+        assertInstanceOf(PreconditionFailedException.class, thrown);
+        assertArrayEquals(new Throwable[] { first, second }, thrown.getSuppressed());
+        assertEquals(1, failures.size());
+    }
+
+    @Test
+    void givenListenerFormatterThatThrowsError_whenFailed_thenAttachedAndOthersCalled() {
+
+        final Error error = new StackOverflowError("The road goes ever on");
+        final Formatter broken = new Formatter() {
+
+            @Override
+            public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
+                throw error;
+            }
+
+            @Override
+            public Report formatFailure(final FailedAssertion failure, final FormatConfiguration configuration) {
+                throw error;
+            }
+        };
+        final Throwable thrown = failWith(DEFAULTS
+                .withFailureListener(failure -> fail(), report -> report.withFormatter(broken))
+                .withFailureListener(failures::add));
+
+        assertInstanceOf(PreconditionFailedException.class, thrown);
+        assertArrayEquals(new Throwable[] { error }, thrown.getSuppressed());
+        assertEquals(1, failures.size());
+    }
+
+    @Test
+    void givenListeners_whenListModified_thenExceptionThrown() {
+
+        final List<FailureListenerConfiguration> listeners = DEFAULTS.withFailureListener(failures::add)
+                .failureListeners();
+
+        assertThrows(UnsupportedOperationException.class, listeners::clear);
+    }
+
+    @Test
     void whenReportedFailure_thenOnlyHoldsText() {
         assertEquals(
                 List.of(Report.class, String.class, List.class),
@@ -159,11 +238,13 @@ class FailureListenerTest {
                 .withEvaluation(evaluation -> evaluation.withTimingOn())
                 .withExceptionReport(report -> report.withColorOn());
 
-        assertSame(listener, configuration.failureListener().orElseThrow().listener());
-        assertEquals(ReportConfiguration.defaults(), configuration.failureListener().orElseThrow().report());
-        assertTrue(configuration.withoutFailureListener().failureListener().isEmpty());
-        assertTrue(configuration.withoutFailureListener().exceptionReport().formatConfiguration().isColorOn());
-        assertTrue(DEFAULTS.failureListener().isEmpty());
+        assertEquals(
+                List.of(new FailureListenerConfiguration(listener, ReportConfiguration.defaults())),
+                configuration.failureListeners()
+        );
+        assertEquals(List.of(), configuration.withoutFailureListeners().failureListeners());
+        assertTrue(configuration.withoutFailureListeners().exceptionReport().formatConfiguration().isColorOn());
+        assertEquals(List.of(), DEFAULTS.failureListeners());
     }
 
     @Test
