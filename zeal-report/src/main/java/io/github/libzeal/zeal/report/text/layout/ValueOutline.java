@@ -62,31 +62,50 @@ record ValueOutline(
         return of(description, Integer.MAX_VALUE);
     }
 
+    /**
+     * Creates the outline of the supplied description, shortened to the
+     * supplied length. Sequences and maps are shortened by leaving out whole
+     * items, and other values by cutting their text. {@code null} values and
+     * secrets are never shortened. For example, a sequence of {@code Frodo},
+     * {@code Sam}, and {@code Merry} with a length of 10 only keeps
+     * {@code Frodo} and {@code Sam}.
+     *
+     * @param description
+     *         The description.
+     * @param length
+     *         The maximum length, in characters, not counting brackets or
+     *         ellipses, or {@link Integer#MAX_VALUE} to not shorten it.
+     *
+     * @return The outline, which includes what was left out in its count.
+     */
     static ValueOutline of(final Description description, final int length) {
         return switch (description) {
-            case final Description.Null ignored -> text(DescriptionText.of(description), 0);
-            case final Description.Secret ignored -> text(DescriptionText.of(description), 0);
-            case final Description.Text text -> text(text.captured(), length, text.omitted());
-            case final Description.Diff diff -> text(DiffText.of(diff), length, 0);
-            case final Description.Phrase phrase -> text(DescriptionText.of(phrase), length, 0);
-            case final Description.Sequence sequence ->
-                    items(
-                            DescriptionText.SEQUENCE_OPEN,
-                            sequence.elements(),
-                            ValueOutline::elementText,
-                            DescriptionText.SEQUENCE_CLOSE,
-                            length,
-                            sequence.omitted()
-                    );
-            case final Description.Map map ->
-                    items(
-                            DescriptionText.MAP_OPEN,
-                            map.entries(),
-                            ValueOutline::entryText,
-                            DescriptionText.MAP_CLOSE,
-                            length,
-                            map.omitted()
-                    );
+            case final Description.Null ignored ->
+                    text(DescriptionText.of(description), 0);
+            case final Description.Secret ignored ->
+                    text(DescriptionText.of(description), 0);
+            case final Description.Text text ->
+                    text(text.captured(), length, text.omitted());
+            case final Description.Diff diff ->
+                    text(DiffText.of(diff), length, 0);
+            case final Description.Phrase phrase ->
+                    text(DescriptionText.of(phrase), length, 0);
+            case final Description.Sequence sequence -> items(
+                    DescriptionText.SEQUENCE_OPEN,
+                    sequence.elements(),
+                    ValueOutline::elementText,
+                    DescriptionText.SEQUENCE_CLOSE,
+                    length,
+                    sequence.omitted()
+            );
+            case final Description.Map map -> items(
+                    DescriptionText.MAP_OPEN,
+                    map.entries(),
+                    ValueOutline::entryText,
+                    DescriptionText.MAP_CLOSE,
+                    length,
+                    map.omitted()
+            );
             case final Description.Negated negated ->
                     of(negated.negated(), length)
                             .enclosedBy(DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE);
@@ -166,6 +185,21 @@ record ValueOutline(
         return new ValueOutline(open, content, close, hidden, DescriptionText.MORE);
     }
 
+    /**
+     * Counts how many of the first items fit, including the separators between
+     * them.
+     *
+     * @param items
+     *         The items.
+     * @param text
+     *         The function that obtains the text of an item.
+     * @param length
+     *         The maximum length of the items, in characters.
+     * @param <T>
+     *         The type of the items.
+     *
+     * @return The number of items that fit.
+     */
     private static <T> int fitting(final List<T> items, final ItemText<T> text, final int length) {
 
         // The text of the items is not needed if all of them are shown

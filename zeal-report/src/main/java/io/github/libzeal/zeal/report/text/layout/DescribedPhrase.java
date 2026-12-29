@@ -25,10 +25,8 @@ import static java.util.Objects.requireNonNull;
  * Found [Frodo, ...] (+3 more) in the Shire
  * }</pre>
  * If the literal text does not fit even without the values, the phrase is cut
- * at its end, in the same way as any other text.
- * <p>
- * This is a block of its own, rather than one made from other blocks, since
- * what it shows depends on the width that is available.
+ * at its end, in the same way as any other text. Finding the longest values
+ * that fit is left to {@link Blocks#longestFit}.
  */
 final class DescribedPhrase implements Block {
 

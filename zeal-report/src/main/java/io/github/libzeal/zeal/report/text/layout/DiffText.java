@@ -6,6 +6,12 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
+/**
+ * A utility class that creates the plain text of diffs, without marking their
+ * changes, for values that are shown by themselves, such as in the summary.
+ *
+ * @author Justin Albano
+ */
 final class DiffText {
 
     private DiffText() {
@@ -14,8 +20,8 @@ final class DiffText {
     /**
      * Obtains the text of the supplied description as it is shown by itself,
      * rather than next to the other description of its pair, with the unchanged
-     * text of a diff cut to the {@value DiffExcerpt#DEFAULT_CONTEXT} characters next to
-     * each change. A diff inside a negated description (such as
+     * text of a diff cut to the {@value DiffExcerpt#DEFAULT_CONTEXT} characters
+     * next to each change. A diff inside a negated description (such as
      * {@code not[...]}) is cut in the same way.
      *
      * @param description
@@ -68,7 +74,9 @@ final class DiffText {
 
     private static String text(final Description description, final DiffExcerpt excerpt) {
 
-        if (description instanceof Description.Negated(final Description negated)) {
+        if (description instanceof Description.Negated(
+                final Description negated
+        )) {
             return DescriptionText.NEGATED_OPEN + text(negated, excerpt) + DescriptionText.NEGATED_CLOSE;
         }
 
@@ -79,6 +87,19 @@ final class DiffText {
         return text.toString();
     }
 
+    /**
+     * Appends the supplied pieces to the supplied text.
+     *
+     * @param text
+     *         The text to append to.
+     * @param pieces
+     *         The pieces.
+     * @param followsEllipsis
+     *         True if the text ends with an ellipsis for text that was left
+     *         out; false otherwise.
+     *
+     * @return True if the text now ends with such an ellipsis; false otherwise.
+     */
     private static boolean append(
             final StringBuilder text,
             final List<? extends DiffExcerpt.Piece> pieces,
@@ -103,8 +124,9 @@ final class DiffText {
 
                     yield true;
                 }
-                case DiffExcerpt.Change(final List<DiffExcerpt.Unmarked> changed) ->
-                        append(text, changed, endsWithEllipsis);
+                case DiffExcerpt.Change(
+                        final List<DiffExcerpt.Unmarked> changed
+                ) -> append(text, changed, endsWithEllipsis);
             };
         }
 

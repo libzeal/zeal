@@ -138,6 +138,43 @@ public final class Blocks {
         return space -> content.render(space.withWidth(Math.clamp(space.width(), minimumWidth, maximumWidth)));
     }
 
+    /**
+     * Creates a block that shows the longest version of a paragraph that fits
+     * in a number of lines. For example:
+     * <pre>{@code
+     * String walkers = "Frodo Sam Merry Pippin";
+     *
+     * Blocks.longestFit(
+     *         1,
+     *         length -> Paragraph.of(
+     *                 walkers.substring(0, Math.min(length, walkers.length())) + "!"
+     *         ),
+     *         Line.of("Nobody")
+     * ).render(Space.of(10));
+     * }</pre>
+     * This creates:
+     * <pre>{@code
+     * Frodo Sam!
+     * }</pre>
+     * A longer length must never create a shorter paragraph, since the longest
+     * length that fits is found by trying only some of them.
+     *
+     * @param maximumLines
+     *         The maximum number of lines.
+     * @param ofLength
+     *         Creates the paragraph for a length, which is 0 for the shortest
+     *         version and {@link Integer#MAX_VALUE} for the whole paragraph.
+     *         What the length measures is up to the function.
+     * @param otherwise
+     *         The block shown if the shortest version does not fit.
+     *
+     * @return The block.
+     *
+     * @throws NullPointerException
+     *         The supplied function or block is {@code null}.
+     * @throws IllegalArgumentException
+     *         The supplied maximum number of lines is less than 1.
+     */
     public static Block longestFit(
             final int maximumLines,
             final IntFunction<Paragraph> ofLength,

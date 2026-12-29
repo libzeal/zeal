@@ -107,6 +107,16 @@ public final class SplitDiffFormatter implements DiffFormatter {
         return parts;
     }
 
+    /**
+     * Creates the runs of a string, enclosed in quotes.
+     *
+     * @param excerpt
+     *         The excerpt of the string.
+     * @param change
+     *         The role of its changes.
+     *
+     * @return The runs.
+     */
     private static List<Run> runs(final DiffExcerpt excerpt, final Role change) {
 
         final List<Run> runs = new ArrayList<>(excerpt.pieces().size() + 2);
@@ -117,7 +127,9 @@ public final class SplitDiffFormatter implements DiffFormatter {
             runs.add(switch (piece) {
                 case DiffExcerpt.Text(final String text) -> Run.exact(text);
                 case DiffExcerpt.LeftOut(final long count) -> Run.elided(count);
-                case DiffExcerpt.Change(final List<DiffExcerpt.Unmarked> changed) -> changed(changed, change);
+                case DiffExcerpt.Change(
+                        final List<DiffExcerpt.Unmarked> changed
+                ) -> changed(changed, change);
             });
         }
 

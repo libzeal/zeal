@@ -9,6 +9,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
 import java.util.ArrayList;
 import java.util.List;
 
+// TODO - Updated documentation: An excerpt now holds the chosen pieces
 /**
  * Chooses how much of the unchanged text of a {@link Diff} is shown around its
  * changes. Unchanged text is cut to the context next to each change, and the
@@ -28,6 +29,11 @@ import java.util.List;
  * "...s over the lazy dog far"
  * "...s over the lazy dog low"
  * </pre>
+ * An excerpt only records what is shown and what is left out. How it looks is
+ * decided by {@link DiffText} and {@link SplitDiffFormatter}.
+ *
+ * @param pieces
+ *         The pieces of the diff, in order.
  *
  * @author Justin Albano
  */
@@ -40,10 +46,39 @@ record DiffExcerpt(List<Piece> pieces) {
     static final int DEFAULT_CONTEXT = 20;
     private static final int MIN_OMITTED = 10;
 
+    // TODO Review generated documentation
+    /**
+     * Creates the excerpt of a diff by itself. Without the other diff of its
+     * pair, a change at the start or end that only the other string has is not
+     * known, so {@link #between(Diff, Diff, int)} is used if both are
+     * available.
+     *
+     * @param diff
+     *         The diff.
+     * @param context
+     *         The number of unchanged characters kept on each side of a change.
+     *
+     * @return The excerpt.
+     */
     static DiffExcerpt of(final Diff diff, final int context) {
         return of(diff, changedStretches(diff), context);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Creates the excerpts of a pair of diffs, which are cut by the changes of
+     * both. A change that only one string has is an empty {@link Change} in the
+     * other.
+     *
+     * @param expected
+     *         The expected diff.
+     * @param actual
+     *         The actual diff, which must be paired with the expected diff.
+     * @param context
+     *         The number of unchanged characters kept on each side of a change.
+     *
+     * @return The excerpts.
+     */
     static Pair between(final Diff expected, final Diff actual, final int context) {
 
         final boolean[] changed = changedStretches(expected, actual);
@@ -77,6 +112,18 @@ record DiffExcerpt(List<Piece> pieces) {
         return new DiffExcerpt(pieces);
     }
 
+    // TODO Review generated documentation
+    /**
+     * Adds the text between two unchanged segments, as a single change if
+     * either string changed there.
+     *
+     * @param pieces
+     *         The pieces to add to.
+     * @param stretch
+     *         The pieces of the text.
+     * @param isChanged
+     *         True if either string changed there; false otherwise.
+     */
     private static void addStretch(
             final List<Piece> pieces,
             final List<Unmarked> stretch,
@@ -96,6 +143,21 @@ record DiffExcerpt(List<Piece> pieces) {
         }
     }
 
+    // TODO Review generated documentation
+    /**
+     * Adds unchanged text, leaving out what is too far from a change.
+     *
+     * @param pieces
+     *         The pieces to add to.
+     * @param unchanged
+     *         The unchanged text.
+     * @param followsChange
+     *         True if there is a change right before the text; false otherwise.
+     * @param precedesChange
+     *         True if there is a change right after the text; false otherwise.
+     * @param context
+     *         The number of characters kept next to a change.
+     */
     private static void addUnchanged(
             final List<Piece> pieces,
             final String unchanged,
@@ -219,21 +281,61 @@ record DiffExcerpt(List<Piece> pieces) {
         return count;
     }
 
+    // TODO Review generated documentation
+    /**
+     * The excerpts of a pair of diffs.
+     *
+     * @param expected
+     *         The excerpt of the expected diff.
+     * @param actual
+     *         The excerpt of the actual diff.
+     */
     record Pair(DiffExcerpt expected, DiffExcerpt actual) {
     }
 
+    // TODO Review generated documentation
+    /**
+     * A piece of an excerpt.
+     */
     sealed interface Piece permits Unmarked, Change {
     }
 
+    // TODO Review generated documentation
+    /**
+     * A piece that is not a change by itself, but can be part of one.
+     */
     sealed interface Unmarked extends Piece permits Text, LeftOut {
     }
 
+    // TODO Review generated documentation
+    /**
+     * Text that is shown.
+     *
+     * @param text
+     *         The text.
+     */
     record Text(String text) implements Unmarked {
     }
 
+    // TODO Review generated documentation
+    /**
+     * Text that is left out, which is never next to other text that is left out
+     * within the same list of pieces.
+     *
+     * @param count
+     *         The number of characters left out.
+     */
     record LeftOut(long count) implements Unmarked {
     }
 
+    // TODO Review generated documentation
+    /**
+     * A place where the strings differ.
+     *
+     * @param pieces
+     *         What this string has there, which is empty if only the other
+     *         string has text there.
+     */
     record Change(List<Unmarked> pieces) implements Piece {
     }
 }
