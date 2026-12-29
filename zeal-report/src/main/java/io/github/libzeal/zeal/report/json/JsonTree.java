@@ -24,6 +24,9 @@ import java.util.*;
  *         a            {"name":"a"}]},
  *     b            {"name":"b"}]}
  * }</pre>
+ * What was left out does not have an object of its own. Siblings that are left
+ * out are counted by their parent, and the levels left out above a root cause
+ * are counted by that root cause (see {@link JsonOmitted}).
  *
  * @author Justin Albano
  */
@@ -114,7 +117,7 @@ final class JsonTree {
             case TreeEntry.Collapsed collapsed ->
                     open.element().omit("children", collapsed.evaluations().size());
             case TreeEntry.Elided elided ->
-                    // The next entry is the root cause below these levels
+                // The next entry is the root cause below these levels
                     elidedLevels = elided.evaluations().size();
         }
     }

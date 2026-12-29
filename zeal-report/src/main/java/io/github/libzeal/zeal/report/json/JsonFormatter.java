@@ -26,16 +26,17 @@ import static java.util.Objects.requireNonNull;
  *   "causes": [
  *     {
  *       "path": ["Integer value: 3", "isGreaterThan[9]"],
- *       "expected": {"text": "> 9"},
- *       "actual": {"text": "3", "type": "java.lang.Integer"}
+ *       "outcome": "failed",
+ *       "expected": {"kind": "phrase", "text": "> 9"},
+ *       "actual": {"kind": "value", "text": "3", "type": "java.lang.Integer"}
  *     }
  *   ],
  *   "evaluation": {
  *     "name": "Integer value: 3",
  *     "outcome": "failed",
  *     "durationNanos": 5200,
- *     "expected": {"text": "all pass"},
- *     "actual": {"text": "1 passed, 1 failed, 1 skipped"},
+ *     "expected": {"kind": "phrase", "text": "all pass"},
+ *     "actual": {"kind": "phrase", "text": "1 passed, 1 failed, 1 skipped"},
  *     "children": [
  *       ...
  *       {
@@ -51,62 +52,82 @@ import static java.util.Objects.requireNonNull;
  * could break a program that reads it, so a program should ignore the names
  * that it does not know. The message is only included if it was supplied to the
  * assertion. The causes are the root causes, or the evaluations that decided a
- * passing result, along with the names of the evaluations that lead to them.
+ * passing result, along with the names of the evaluations that lead to them. A
+ * cause of a failure can have passed, such as when more evaluations passed than
+ * expected.
  * <p>
  * <strong>Evaluations</strong>: The evaluation contains every evaluation,
- * unless there are too many of them (see {@link #withTree(UnaryOperator)}). A
- * hint and a duration are only included if there is one. The siblings that are
- * left out are counted by outcome, such as
- * {@code {"collapsed": {"passed": 12}}}, and so are the levels left out of a
- * deep path, such as {@code {"elided": {"levels": 40}}}.
+ * unless there are too many of them (see {@link #withTree(UnaryOperator)}).
+ * Each one has a name and an outcome, which is {@code passed}, {@code failed},
+ * or {@code skipped}. A hint and a duration are only included if there is one.
+ * A skipped evaluation has the names of the evaluations that decided the result
+ * without it, rather than an expected and actual value. The evaluations below
+ * it were skipped for the same reason, so they do not repeat the names. Each
+ * cause is marked with {@code "cause": true}.
  * <p>
- * <strong>Values</strong>: The form of an expected value, actual value, or
- * hint depends on what it describes:
+ * <strong>Values</strong>: Each expected and actual value has a {@code kind}
+ * and a {@code text}, which is the value as it is shown in a text report. The
+ * other names depend on the kind:
  * <table>
- *     <caption>The forms of a value</caption>
+ *     <caption>The kinds of values</caption>
  *     <tr>
- *         <th>Described</th>
- *         <th>Form</th>
+ *         <th>Kind</th>
+ *         <th>Describes</th>
+ *         <th>Other names</th>
+ *     </tr>
+ *     <tr>
+ *         <td>{@code value}</td>
+ *         <td>A value, such as a string or number</td>
+ *         <td>{@code type}</td>
+ *     </tr>
+ *     <tr>
+ *         <td>{@code list}</td>
+ *         <td>A collection or array</td>
+ *         <td>{@code type}, {@code elements}</td>
+ *     </tr>
+ *     <tr>
+ *         <td>{@code map}</td>
+ *         <td>A map</td>
+ *         <td>{@code type}, {@code entries}, which each have a
+ *         {@code key} and {@code value}</td>
+ *     </tr>
+ *     <tr>
+ *         <td>{@code not}</td>
+ *         <td>A negated value</td>
+ *         <td>{@code value}</td>
+ *     </tr>
+ *     <tr>
+ *         <td>{@code phrase}</td>
+ *         <td>A description, such as {@code all pass}</td>
+ *         <td>None</td>
+ *     </tr>
+ *     <tr>
+ *         <td>{@code secret}</td>
+ *         <td>A secret</td>
+ *         <td>None</td>
  *     </tr>
  *     <tr>
  *         <td>{@code null}</td>
  *         <td>{@code null}</td>
- *     </tr>
- *     <tr>
- *         <td>Secret</td>
- *         <td>{@code {"secret": true}}</td>
- *     </tr>
- *     <tr>
- *         <td>Value</td>
- *         <td>{@code {"text": "Frodo", "type": "java.lang.String"}}</td>
- *     </tr>
- *     <tr>
- *         <td>Collection or array</td>
- *         <td>{@code {"elements": [...], "type": "int[]"}}</td>
- *     </tr>
- *     <tr>
- *         <td>Map</td>
- *         <td>{@code {"entries": [{"key": ..., "value": ...}], "type": "..."}}
- *         </td>
- *     </tr>
- *     <tr>
- *         <td>Compared text</td>
- *         <td>{@code {"text": "Sam", "segments": [{"same": "S"}, ...]}} (the
- *         others are {@code removed}, {@code added}, {@code updated}, and
- *         {@code omitted})</td>
- *     </tr>
- *     <tr>
- *         <td>Phrase</td>
- *         <td>{@code {"text": "all pass"}}</td>
- *     </tr>
- *     <tr>
- *         <td>Negated value</td>
- *         <td>{@code {"not": {"text": "Frodo", "type": "..."}}}</td>
+ *         <td>None</td>
  *     </tr>
  * </table>
- * A value that was too large to capture as a whole also has the number of
- * characters, elements, or entries that are missing, such as
- * {@code "omitted": 25}.
+ * Strings that were compared are written like any other value, without marking
+ * their differences.
+ * <p>
+ * <strong>Omitted</strong>: Anything that is too large to include as a whole has
+ * the number of parts that are missing, such as
+ * {@code "omitted": {"children": 1234}}. The parts are the {@code causes} of a
+ * report; the {@code children} and {@code decidedBy} names of an evaluation; the
+ * {@code levels} between an evaluation and its parent; and the
+ * {@code characters}, {@code elements}, or {@code entries} of a value.
+ * <p>
+ * <strong>Logs</strong>: The message of an exception is usually logged together
+ * with its stack trace, which is not JSON, so a failure listener is a better
+ * place to log these reports. Some programs also limit the length of a line or
+ * how deeply JSON is nested, where each level of the tree adds two levels of
+ * nesting. For these programs, reduce the maximum depth or the maximum number
+ * of evaluations (see {@link TreeConfiguration}).
  * <p>
  * Color is ignored.
  * <p>
@@ -253,7 +274,7 @@ public final class JsonFormatter implements Formatter {
         /**
          * Obtains the maximum number of causes, both in the list of causes and
          * in the tree of evaluations. The causes left out of the list are
-         * counted, such as {@code "omittedCauses": 5}.
+         * counted, such as {@code "omitted": {"causes": 5}}.
          *
          * @return The maximum number of causes.
          */
