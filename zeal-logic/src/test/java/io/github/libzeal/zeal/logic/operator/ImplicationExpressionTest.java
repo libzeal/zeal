@@ -31,7 +31,7 @@ class ImplicationExpressionTest {
 
         final ImplicationExpression expression = ImplicationExpression.unnamed(A, B);
 
-        assertEquals("Implies", expression.name().text());
+        assertEquals("Implies", expression.name().toString());
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
@@ -41,7 +41,7 @@ class ImplicationExpressionTest {
 
         final ImplicationExpression expression = ImplicationExpression.named("foo", A, B);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
@@ -73,8 +73,8 @@ class ImplicationExpressionTest {
 
         final Evaluation evaluation = implies("I", t("a"), t("b")).evaluate(defaults());
 
-        assertEquals(ImplicationExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(ImplicationExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(ImplicationExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(ImplicationExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

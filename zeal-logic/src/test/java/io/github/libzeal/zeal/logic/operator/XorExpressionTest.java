@@ -64,8 +64,8 @@ class XorExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed(List.of()).name().text());
-        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed().name().text());
+        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed(List.of()).name().toString());
+        assertEquals(XorExpression.DEFAULT_NAME, XorExpression.unnamed().name().toString());
     }
 
     @Test
@@ -88,10 +88,10 @@ class XorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals("XOR", evaluation.name().text());
-        assertEquals(XorExpression.EXPECTED, rationale.expected().text());
-        assertEquals(XorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
+        assertEquals("XOR", evaluation.name().toString());
+        assertEquals(XorExpression.EXPECTED, rationale.expected().toString());
+        assertEquals(XorExpression.NEGATED_EXPECTED, rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XOR");
     }
@@ -116,7 +116,7 @@ class XorExpressionTest {
         final Evaluation evaluation = xor("XOR", t("t1"), t("t2"), t("t3")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -150,8 +150,8 @@ class XorExpressionTest {
         final Evaluation evaluation = xor("XOR", t("t1"), f("f2")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(XorExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual().text());
+        assertEquals(XorExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XOR");
         assertRootCauses(evaluation, evaluation);
@@ -176,7 +176,7 @@ class XorExpressionTest {
 
         final XorExpression expression = XorExpression.named("foo", children);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -188,7 +188,7 @@ class XorExpressionTest {
 
         final XorExpression expression = XorExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 

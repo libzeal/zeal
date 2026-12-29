@@ -64,7 +64,7 @@ public abstract sealed class CompoundLogicalExpression
         this.depth = CompoundExpression.super.depth();
 
         if (depth > MAXIMUM_DEPTH) {
-            throw new InvalidExpressionException("Expression '" + name.text()
+            throw new InvalidExpressionException("Expression '" + name
                     + "' exceeds the maximum depth of " + MAXIMUM_DEPTH);
         }
     }
@@ -83,7 +83,7 @@ public abstract sealed class CompoundLogicalExpression
     static int requireNonNegative(final Description name, final int count) {
 
         if (count < 0) {
-            throw new InvalidExpressionException("Count of expression '" + name.text()
+            throw new InvalidExpressionException("Count of expression '" + name
                     + "' must not be negative, but was " + count);
         }
 
@@ -124,6 +124,6 @@ public abstract sealed class CompoundLogicalExpression
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "[name=" + name.text() + ", children=" + children + "]";
+        return getClass().getSimpleName() + "[name=" + name + ", children=" + children + "]";
     }
 }

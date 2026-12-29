@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.util;
+package io.github.libzeal.zeal.logic.describe;
 
 import org.jspecify.annotations.Nullable;
 
@@ -39,6 +39,29 @@ public final class Cuts {
     }
 
     /**
+     * Cuts the supplied text to at most its first {@code end} {@code char}s,
+     * without splitting a character. If the {@code char} at
+     * the end belongs to the same character as the one before it, such as the
+     * second half of a surrogate pair (an emoji) or a combining accent, the
+     * text is cut before that whole character. For example, cutting
+     * {@code "ab"} followed by an emoji at {@code 3} gives {@code "ab"}, rather
+     * than {@code "ab"} followed by half of the emoji.
+     *
+     * @param text
+     *         The text to cut.
+     * @param end
+     *         The most {@code char}s to keep. This argument represents the
+     *         index where to cut the supplied text and is exclusive.
+     *
+     * @return The start of the supplied text, with at most {@code end}
+     * {@code char}s, which is empty if the first character is longer than
+     * {@code end}.
+     */
+    public static String cut(final String text, final int end) {
+        return text.substring(0, atOrBefore(text, 0, end));
+    }
+
+    /**
      * Finds the furthest position after the supplied start, and no further than
      * the supplied end, at which the supplied text can be cut.
      *
@@ -56,43 +79,6 @@ public final class Cuts {
      */
     public static int atOrBefore(final String text, final int start, final int end) {
         return atOrBefore(cursor(text, start)::isAllowed, start, Math.min(end, text.length()));
-    }
-
-    /**
-     * Finds the end of a line, which is the furthest position after the
-     * supplied start, and no further than the supplied limit, at which the
-     * supplied check allows a cut. If the check allows no such position, the
-     * line ends at the nearest position past the limit that it allows, or at
-     * the supplied length. For example, a line that is cut at the same place in
-     * two texts allows only the positions that both texts allow.
-     *
-     * @param isAllowed
-     *         The check of whether a position can be cut.
-     * @param start
-     *         The start of the line, which must be a position at which the text
-     *         can be cut.
-     * @param limit
-     *         The furthest end of the line.
-     * @param length
-     *         The length of the text.
-     *
-     * @return The end of the line.
-     */
-    public static int lineEnd(final IntPredicate isAllowed, final int start, final int limit, final int length) {
-
-        final int end = atOrBefore(isAllowed, start, Math.min(limit, length));
-
-        if (end > start) {
-            return end;
-        }
-
-        int position = start + 1;
-
-        while (position < length && !isAllowed.test(position)) {
-            position++;
-        }
-
-        return Math.min(position, length);
     }
 
     /**

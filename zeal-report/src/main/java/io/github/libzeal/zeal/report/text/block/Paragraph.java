@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.report.text.block;
 
-import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FlowingRun;
 import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.ArrayList;
 import java.util.List;

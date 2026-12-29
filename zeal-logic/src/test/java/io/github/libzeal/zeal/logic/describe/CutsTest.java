@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.logic.util;
+package io.github.libzeal.zeal.logic.describe;
 
 import org.junit.jupiter.api.Test;
 
@@ -86,33 +86,14 @@ class CutsTest {
     }
 
     @Test
+    void givenCharacterAtEnd_whenCut_thenWholeCharacterLeftOut() {
+        assertEquals("Sam", Cuts.cut("Sam" + EMOJI, 4));
+        assertEquals("", Cuts.cut(FLAG, 2));
+    }
+
+    @Test
     void givenNoPositionAllowedBeforeEnd_whenAtOrBefore_thenStart() {
         assertEquals(0, Cuts.atOrBefore(FAMILY, 0, 4));
-    }
-
-    @Test
-    void givenSurrogatePairAtLimit_whenLineEnd_thenNotSplit() {
-        assertEquals(3, lineEnd("Sam" + EMOJI, 0, 4));
-    }
-
-    @Test
-    void givenCombiningAccentAtLimit_whenLineEnd_thenNotSplit() {
-        assertEquals(5, lineEnd("Eowyne\u0301", 0, 6));
-    }
-
-    @Test
-    void givenCharacterWiderThanLine_whenLineEnd_thenWholeCharacterKept() {
-        assertEquals(FAMILY.length(), lineEnd(FAMILY + "x", 0, 1));
-        assertEquals(1, lineEnd("ab", 0, 1));
-    }
-
-    @Test
-    void givenLineStartingBetweenFlags_whenLineEnd_thenFlagsPairedFromStart() {
-        assertEquals(2 * FLAG.length(), lineEnd(FLAG + FLAG + "x", FLAG.length(), FLAG.length() + 1));
-    }
-
-    private static int lineEnd(final String text, final int start, final int limit) {
-        return Cuts.lineEnd(Cuts.cursor(text, start)::isAllowed, start, limit, text.length());
     }
 
     @Test
@@ -129,15 +110,6 @@ class CutsTest {
     @Test
     void givenNoCutAllowed_whenKeptLength_thenNothingKept() {
         assertEquals(0, Cuts.keptLength(10, 5, kept -> false));
-    }
-
-    @Test
-    void givenTwoTexts_whenLineEnd_thenEndAllowedInBoth() {
-
-        final Cuts.Cursor expected = Cuts.cursor("Sam" + EMOJI, 0);
-        final Cuts.Cursor actual = Cuts.cursor("Samwi", 0);
-
-        assertEquals(3, Cuts.lineEnd(position -> expected.isAllowed(position) && actual.isAllowed(position), 0, 4, 5));
     }
 
     @Test

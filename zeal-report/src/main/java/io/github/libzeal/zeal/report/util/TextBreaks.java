@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.report.util;
 
-import io.github.libzeal.zeal.logic.util.Cuts;
-import io.github.libzeal.zeal.logic.util.Truncation;
+import io.github.libzeal.zeal.logic.describe.Cuts;
 
 import java.util.function.IntPredicate;
 
@@ -93,7 +92,22 @@ public final class TextBreaks {
      * @return The end of the line.
      */
     public static int lineEnd(final String escaped, final int start, final int limit) {
-        return Cuts.lineEnd(isAllowed(escaped, start, limit), start, limit, escaped.length());
+
+        final IntPredicate isAllowed = isAllowed(escaped, start, limit);
+        final int length = escaped.length();
+        final int end = Cuts.atOrBefore(isAllowed, start, Math.min(limit, length));
+
+        if (end > start) {
+            return end;
+        }
+
+        int position = start + 1;
+
+        while (position < length && !isAllowed.test(position)) {
+            position++;
+        }
+
+        return Math.min(position, length);
     }
 
     /**

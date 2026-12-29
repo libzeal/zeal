@@ -34,12 +34,12 @@ class FixedUnaryExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name().text());
-        assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.expected().text());
-        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, rationale.negatedExpected().text());
-        assertEquals("foo", rationale.actual().text());
-        assertEquals(REASON, rationale.hint().orElseThrow().text());
-        assertEquals(REASON, rationale.negatedHint().orElseThrow().text());
+        assertEquals(NAME, evaluation.name().toString());
+        assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.expected().toString());
+        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, rationale.negatedExpected().toString());
+        assertEquals("foo", rationale.actual().toString());
+        assertEquals(REASON, rationale.hint().orElseThrow().toString());
+        assertEquals(REASON, rationale.negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -49,11 +49,11 @@ class FixedUnaryExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
-        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, rationale.expected().text());
-        assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.negatedExpected().text());
-        assertEquals("foo", rationale.actual().text());
-        assertEquals(REASON, rationale.hint().orElseThrow().text());
-        assertEquals(REASON, rationale.negatedHint().orElseThrow().text());
+        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, rationale.expected().toString());
+        assertEquals(FixedUnaryExpression.ALWAYS_PASSES, rationale.negatedExpected().toString());
+        assertEquals("foo", rationale.actual().toString());
+        assertEquals(REASON, rationale.hint().orElseThrow().toString());
+        assertEquals(REASON, rationale.negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -61,7 +61,7 @@ class FixedUnaryExpressionTest {
 
         final Evaluation evaluation = new FixedUnaryExpression<>(Names.of(NAME), null, false, REASON).evaluate(defaults());
 
-        assertEquals("(null)", evaluation.rationale().actual().text());
+        assertEquals("(null)", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -83,8 +83,8 @@ class FixedUnaryExpressionTest {
 
         assertEquals(new FixedUnaryExpression<>(Names.of("negated"), "foo", false, REASON), negated);
         assertFalse(evaluation.isTrue());
-        assertEquals("negated", evaluation.name().text());
-        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, evaluation.rationale().expected().text());
+        assertEquals("negated", evaluation.name().toString());
+        assertEquals(FixedUnaryExpression.ALWAYS_FAILS, evaluation.rationale().expected().toString());
     }
 
     @Test
@@ -95,7 +95,7 @@ class FixedUnaryExpressionTest {
                 .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(REASON, evaluation.rationale().hint().orElseThrow().text());
+        assertEquals(REASON, evaluation.rationale().hint().orElseThrow().toString());
     }
 
     @Test

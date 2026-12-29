@@ -81,8 +81,8 @@ class BetweenExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesRange() {
-        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4, List.of()).name().text());
-        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4).name().text());
+        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4, List.of()).name().toString());
+        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4).name().toString());
     }
 
     @Test
@@ -114,7 +114,7 @@ class BetweenExpressionTest {
 
         final BetweenExpression expression = BetweenExpression.named("foo", 1, 2, List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(1, expression.minimum());
         assertEquals(2, expression.maximum());
         assertEquals(List.of(child), expression.children());
@@ -128,7 +128,7 @@ class BetweenExpressionTest {
 
         final BetweenExpression expression = BetweenExpression.named("foo", 1, 2, first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -193,14 +193,14 @@ class BetweenExpressionTest {
 
         final Evaluation evaluation = between("B", 2, 4).evaluate(defaults());
 
-        assertEquals("between 2 and 4 pass (inclusive)", evaluation.rationale().expected().text());
-        assertEquals("fewer than 2 or more than 4 pass", evaluation.rationale().negatedExpected().text());
+        assertEquals("between 2 and 4 pass (inclusive)", evaluation.rationale().expected().toString());
+        assertEquals("fewer than 2 or more than 4 pass", evaluation.rationale().negatedExpected().toString());
     }
 
     @Test
     void givenSmallMinimum_whenEvaluate_thenNegatedRationaleSimplified() {
-        assertEquals("none or more than 4 pass", between("B", 1, 4).evaluate(defaults()).rationale().negatedExpected().text());
-        assertEquals("more than 4 pass", between("B", 0, 4).evaluate(defaults()).rationale().negatedExpected().text());
+        assertEquals("none or more than 4 pass", between("B", 1, 4).evaluate(defaults()).rationale().negatedExpected().toString());
+        assertEquals("more than 4 pass", between("B", 0, 4).evaluate(defaults()).rationale().negatedExpected().toString());
     }
 
     @Test

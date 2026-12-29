@@ -158,7 +158,7 @@ public final class EquivalenceExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "EquivalenceExpression[name=" + name().text() + ", left=" + left()
+        return "EquivalenceExpression[name=" + name() + ", left=" + left()
                 + ", right=" + right() + "]";
     }
 }

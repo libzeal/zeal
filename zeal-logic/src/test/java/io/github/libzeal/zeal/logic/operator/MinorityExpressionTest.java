@@ -48,8 +48,8 @@ class MinorityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().text());
-        assertEquals("Minority", MinorityExpression.unnamed().name().text());
+        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().toString());
+        assertEquals("Minority", MinorityExpression.unnamed().name().toString());
     }
 
     @Test
@@ -72,7 +72,7 @@ class MinorityExpressionTest {
 
         final MinorityExpression expression = MinorityExpression.named("foo", List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -84,7 +84,7 @@ class MinorityExpressionTest {
 
         final MinorityExpression expression = MinorityExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -108,8 +108,8 @@ class MinorityExpressionTest {
         final Evaluation evaluation = minority("M").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(MinorityExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(MinorityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(MinorityExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(MinorityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 

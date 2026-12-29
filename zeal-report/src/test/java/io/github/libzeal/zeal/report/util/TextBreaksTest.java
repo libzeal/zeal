@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TextBreaksTest {
 
+    private static final String EMOJI = "\uD83D\uDE00";
+    private static final String FLAG = "\uD83C\uDDEB\uD83C\uDDF7";
+    private static final String FAMILY = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67";
+
     @Test
     void givenSpaces_whenLastBreak_thenStartOfLastRunWithinLimit() {
         assertEquals(7, TextBreaks.lastBreak("Not all  those", 0, 9));
@@ -34,6 +38,27 @@ class TextBreaksTest {
     @Test
     void givenRunOfSpaces_whenSpacesEnd_thenEndOfRun() {
         assertEquals(6, TextBreaks.spacesEnd("Sam   Rosie", 3, 11));
+    }
+
+    @Test
+    void givenSurrogatePairAtLimit_whenLineEnd_thenNotSplit() {
+        assertEquals(3, TextBreaks.lineEnd("Sam" + EMOJI, 0, 4));
+    }
+
+    @Test
+    void givenCombiningAccentAtLimit_whenLineEnd_thenNotSplit() {
+        assertEquals(5, TextBreaks.lineEnd("Eowyne\u0301", 0, 6));
+    }
+
+    @Test
+    void givenCharacterWiderThanLine_whenLineEnd_thenWholeCharacterKept() {
+        assertEquals(FAMILY.length(), TextBreaks.lineEnd(FAMILY + "x", 0, 1));
+        assertEquals(1, TextBreaks.lineEnd("ab", 0, 1));
+    }
+
+    @Test
+    void givenLineStartingBetweenFlags_whenLineEnd_thenFlagsPairedFromStart() {
+        assertEquals(2 * FLAG.length(), TextBreaks.lineEnd(FLAG + FLAG + "x", FLAG.length(), FLAG.length() + 1));
     }
 
     @Test

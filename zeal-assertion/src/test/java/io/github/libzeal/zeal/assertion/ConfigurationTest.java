@@ -15,8 +15,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
@@ -196,32 +194,6 @@ class ConfigurationTest {
                 "(none), true",
                 assertThrows(Throwable.class, () -> assertions.require(FAILING, (String) null)).getMessage()
         );
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("assertions")
-    void givenFormatterThatUsesStackTrace_whenAssert_thenSameAsStackTraceOfException(
-            final String name,
-            final BiConsumer<ConfiguredAssertions, Expression> configured,
-            final Runnable assertion
-    ) {
-
-        final AtomicReference<List<StackTraceElement>> captured = new AtomicReference<>();
-
-        ZealConfiguration.update(current -> withFormatter((failure, configuration) -> {
-
-            captured.set(failure.stackTrace());
-
-            return new Report("Mellon");
-        }));
-
-        final List<StackTraceElement> thrown = List.of(assertThrows(Throwable.class, assertion::run).getStackTrace());
-        final List<StackTraceElement> obtained = captured.get();
-
-        // Both start in the same method, but on different lines of it
-        assertEquals(thrown.getFirst().getClassName(), obtained.getFirst().getClassName());
-        assertEquals(thrown.getFirst().getMethodName(), obtained.getFirst().getMethodName());
-        assertEquals(thrown.subList(1, thrown.size()), obtained.subList(1, obtained.size()));
     }
 
     @Test

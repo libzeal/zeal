@@ -49,8 +49,8 @@ class DescribedPhraseTest {
                 .append(diff)
                 .literal("");
 
-        assertEquals(phrase.text(), render(phrase, 1, 200));
-        assertEquals(phrase.text(), DescribedValue.of(phrase).render(Space.of(200)).toString());
+        assertEquals(phrase.toString(), render(phrase, 1, 200));
+        assertEquals(phrase.toString(), DescribedValue.of(phrase).render(Space.of(200)).toString());
     }
 
     @Test
@@ -110,9 +110,9 @@ class DescribedPhraseTest {
     void givenValuesCutWhenCaptured_whenRenderWhole_thenOmittedPartsCounted() {
 
         final Phrase phrase = Phrase.of("Key ")
-                .append(new Description.Text("Frodo", 4))
+                .append(new Description.Text("Frodo", 4, String.class))
                 .literal(" maps to ")
-                .append(new Description.Sequence(List.of(Description.of("Sam")), 3))
+                .append(new Description.Sequence(List.of(Description.of("Sam")), 3, List.class))
                 .literal(" only");
 
         assertEquals("Key Frodo... (+4) maps to [Sam, ...] (+3 more) only", render(phrase, 1, 60));
@@ -181,7 +181,7 @@ class DescribedPhraseTest {
         final Phrase phrase = Phrase.of("Not all those who wander are lost ").value(List.of("Strider"));
 
         assertEquals(
-                DescribedValue.of(Description.of(phrase.text())).maximumLines(1).render(Space.of(20)),
+                DescribedValue.of(Description.of(phrase.toString())).maximumLines(1).render(Space.of(20)),
                 DescribedValue.of(phrase).maximumLines(1).render(Space.of(20))
         );
     }

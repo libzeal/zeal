@@ -53,7 +53,7 @@ public class TestExpressions {
     ) {
 
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> (Expression) Expressions.of(child.name().text(), () -> true))
+                .map(child -> (Expression) Expressions.of(child.name().toString(), () -> true))
                 .toList();
 
         return CompoundEvaluation.of(

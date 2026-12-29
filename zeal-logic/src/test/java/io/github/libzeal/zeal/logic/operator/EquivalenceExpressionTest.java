@@ -29,7 +29,7 @@ class EquivalenceExpressionTest {
 
         final EquivalenceExpression expression = EquivalenceExpression.unnamed(A, B);
 
-        assertEquals("Iff", expression.name().text());
+        assertEquals("Iff", expression.name().toString());
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
@@ -39,7 +39,7 @@ class EquivalenceExpressionTest {
 
         final EquivalenceExpression expression = EquivalenceExpression.named("foo", A, B);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
@@ -71,8 +71,8 @@ class EquivalenceExpressionTest {
 
         final Evaluation evaluation = iff("E", t("a"), t("b")).evaluate(defaults());
 
-        assertEquals(EquivalenceExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(EquivalenceExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(EquivalenceExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(EquivalenceExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

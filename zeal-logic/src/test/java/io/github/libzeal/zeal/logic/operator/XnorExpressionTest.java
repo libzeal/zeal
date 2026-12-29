@@ -64,8 +64,8 @@ class XnorExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed(List.of()).name().text());
-        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed().name().text());
+        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed(List.of()).name().toString());
+        assertEquals(XnorExpression.DEFAULT_NAME, XnorExpression.unnamed().name().toString());
     }
 
     @Test
@@ -88,10 +88,10 @@ class XnorExpressionTest {
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
-        assertEquals("XNOR", evaluation.name().text());
-        assertEquals(XnorExpression.EXPECTED, rationale.expected().text());
-        assertEquals(XnorExpression.NEGATED_EXPECTED, rationale.negatedExpected().text());
-        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().text());
+        assertEquals("XNOR", evaluation.name().toString());
+        assertEquals(XnorExpression.EXPECTED, rationale.expected().toString());
+        assertEquals(XnorExpression.NEGATED_EXPECTED, rationale.negatedExpected().toString());
+        assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XNOR");
     }
@@ -116,7 +116,7 @@ class XnorExpressionTest {
         final Evaluation evaluation = xnor("XNOR", t("t1"), t("t2"), t("t3")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(3, 0, 0)), evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -125,7 +125,7 @@ class XnorExpressionTest {
         final Evaluation evaluation = xnor("XNOR", t("t1"), f("f2"), t("t3")).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(formatActual(new Tally(2, 1, 0)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(2, 1, 0)), evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -166,8 +166,8 @@ class XnorExpressionTest {
         final Evaluation evaluation = xnor("XNOR", t("t1"), f("f2")).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(XnorExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual().text());
+        assertEquals(XnorExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(formatActual(new Tally(1, 1, 0)), evaluation.rationale().actual().toString());
         assertCauseIsSelf(evaluation);
         assertTraces(evaluation, "XNOR");
         assertRootCauses(evaluation, evaluation);
@@ -192,7 +192,7 @@ class XnorExpressionTest {
 
         final XnorExpression expression = XnorExpression.named("foo", children);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -204,7 +204,7 @@ class XnorExpressionTest {
 
         final XnorExpression expression = XnorExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 

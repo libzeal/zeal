@@ -154,7 +154,7 @@ final class CompoundEvaluator {
     private static int requireWithinMaximumSize(final CompoundExpression expression, final int size) {
 
         if (size > Evaluation.MAXIMUM_SIZE) {
-            throw new InvalidEvaluationException("Evaluation '" + expression.name().text()
+            throw new InvalidEvaluationException("Evaluation '" + expression.name()
                     + "' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE);
         }
 

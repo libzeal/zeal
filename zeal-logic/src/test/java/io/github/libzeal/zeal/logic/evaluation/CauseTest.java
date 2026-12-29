@@ -167,7 +167,7 @@ class CauseTest {
 
         assertEquals(Text.of("expected"), trace.expected());
         assertEquals(Text.of("actual"), trace.actual());
-        assertEquals("hint", trace.hint().orElseThrow().text());
+        assertEquals("hint", trace.hint().orElseThrow().toString());
     }
 
     @Test
@@ -177,7 +177,7 @@ class CauseTest {
 
         assertEquals(Text.of("negated expected"), trace.expected());
         assertEquals(Text.of("actual"), trace.actual());
-        assertEquals("negated hint", trace.hint().orElseThrow().text());
+        assertEquals("negated hint", trace.hint().orElseThrow().toString());
     }
 
     @Test
@@ -189,7 +189,7 @@ class CauseTest {
         final Cause.Trace trace = outer.cause().traces().getFirst();
 
         assertEquals(Text.of("expected"), trace.expected());
-        assertEquals("hint", trace.hint().orElseThrow().text());
+        assertEquals("hint", trace.hint().orElseThrow().toString());
     }
 
     @Test

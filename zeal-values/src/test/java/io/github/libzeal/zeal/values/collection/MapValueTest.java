@@ -456,19 +456,6 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     }
 
     @Test
-    void givenKeysThatOnlyDifferInType_whenHasKeysExactly_thenTypesOfKeysShown() {
-
-        final Rationale rationale = new MapValue<>(Map.<Object, String>of(1, "a"))
-                .hasKeysExactly(List.of(1L))
-                .evaluate(defaults())
-                .cause().rootCauses().getFirst()
-                .rationale();
-
-        assertEquals("keys = [1 (Long)]", rationale.expected().text());
-        assertEquals("keys = [1 (Integer)]", rationale.actual().text());
-    }
-
-    @Test
     void givenMissingKey_whenHasKeysExactly_thenFalse() {
         newTestCase()
             .subject(mapOf("a", 1))
@@ -1662,9 +1649,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
                 .rootCause()
                 .rationale();
 
-        assertTrue(rationale.expected().text().endsWith("29, 99]]"));
-        assertTrue(rationale.actual().text().endsWith("29, 30]]"));
-        assertTrue(rationale.hint().orElseThrow().text().endsWith("29, 30]'"));
+        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
+        assertTrue(rationale.hint().orElseThrow().toString().endsWith("29, 30]'"));
     }
 
     @Test
@@ -1680,7 +1667,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
                 .rootCause()
                 .rationale();
 
-        assertTrue(rationale.expected().text().endsWith("29, 99]]"));
-        assertTrue(rationale.actual().text().endsWith("29, 30]]"));
+        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
     }
 }

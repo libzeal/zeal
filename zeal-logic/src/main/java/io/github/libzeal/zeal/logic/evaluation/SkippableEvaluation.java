@@ -206,7 +206,7 @@ public sealed interface SkippableEvaluation {
 
         @Override
         public String toString() {
-            return "SkippedCompound[name=" + name().text() + ", directCause=" + directCause + "]";
+            return "SkippedCompound[name=" + name() + ", directCause=" + directCause + "]";
         }
     }
 }

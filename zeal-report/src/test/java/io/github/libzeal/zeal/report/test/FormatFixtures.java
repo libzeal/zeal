@@ -47,7 +47,7 @@ public final class FormatFixtures {
 
         final Rationale rationale = rationale("someExpectedParent", "someActualParent", "someHintParent");
         final List<Expression> expressions = Arrays.stream(children)
-                .map(child -> t(child.name().text()))
+                .map(child -> t(child.name().toString()))
                 .toList();
 
         return CompoundEvaluation.of(
@@ -83,7 +83,7 @@ public final class FormatFixtures {
 
         for (int i = names.length - 2; i >= 0; i--) {
             evaluation = CompoundEvaluation.of(
-                    AndExpression.named(Names.of(names[i]), List.of(t(evaluation.name().text()))),
+                    AndExpression.named(Names.of(names[i]), List.of(t(evaluation.name().toString()))),
                     false, parentRationale, Duration.ZERO,
                     DirectCause.of(evaluation), List.of(new Evaluated(evaluation))
             );

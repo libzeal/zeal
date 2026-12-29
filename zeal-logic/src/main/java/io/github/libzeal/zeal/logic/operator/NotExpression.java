@@ -113,7 +113,7 @@ public final class NotExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "NotExpression[name=" + name().text() + ", wrapped=" + wrapped() + "]";
+        return "NotExpression[name=" + name() + ", wrapped=" + wrapped() + "]";
     }
 
     @Override

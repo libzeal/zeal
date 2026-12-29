@@ -116,7 +116,7 @@ class CompoundEvaluationTest {
         );
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.cause().direct());
@@ -198,8 +198,8 @@ class CompoundEvaluationTest {
         );
 
         assertEquals(
-                "Skipped child '" + parent.name().text() + "' must be caused by an evaluated sibling, " +
-                        "but inherited its cause from '" + parent.name().text() + "'",
+                "Skipped child '" + parent.name().toString() + "' must be caused by an evaluated sibling, " +
+                        "but inherited its cause from '" + parent.name().toString() + "'",
                 exception.getMessage()
         );
     }
@@ -413,7 +413,7 @@ class CompoundEvaluationTest {
 
         assertFalse(evaluation.isTrue());
         assertTrue(evaluation.isFalse());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.cause().direct());
@@ -690,7 +690,7 @@ class CompoundEvaluationTest {
         );
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NAME, evaluation.name().text());
+        assertEquals(NAME, evaluation.name().toString());
         assertEquals(RATIONALE, evaluation.rationale());
         assertEquals(Optional.of(ELAPSED_TIME), evaluation.duration());
         assertEquals(cause, evaluation.directCause());
@@ -833,7 +833,7 @@ class CompoundEvaluationTest {
 
         assertEquals(
                 "CompoundEvaluation[isTrue=false, name=" + NAME + ", children=[" + child + ", " +
-                        "Skipped[name=" + SIBLING_EXPRESSION.name().text() + "]]]",
+                        "Skipped[name=" + SIBLING_EXPRESSION.name().toString() + "]]]",
                 evaluation.toString()
         );
     }
@@ -943,7 +943,7 @@ class CompoundEvaluationTest {
             );
 
             assertEquals(
-                    "Evaluated child '" + repeated.name().text() + "' must not appear more than once",
+                    "Evaluated child '" + repeated.name().toString() + "' must not appear more than once",
                     exception.getMessage()
             );
         }

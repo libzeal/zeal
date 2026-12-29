@@ -308,7 +308,7 @@ class DiffTest {
         final String changed = base.substring(0, 500_000) + "#" + base.substring(500_001);
 
         final Diff.Pair pair = Diff.between(base, changed);
-        final int stored = pair.expected().text().length() + pair.actual().text().length();
+        final int stored = pair.expected().toString().length() + pair.actual().toString().length();
 
         assertTrue(stored <= 4 * CaptureLimits.MAX_LENGTH + 20, () -> "Stored: " + stored);
     }
@@ -352,8 +352,8 @@ class DiffTest {
 
         final Diff.Pair pair = Diff.between("the cat sat on the mat", "the cat sat on the hat");
 
-        assertEquals("the cat sat on the mat", pair.expected().text());
-        assertEquals("the cat sat on the hat", pair.actual().text());
+        assertEquals("the cat sat on the mat", pair.expected().toString());
+        assertEquals("the cat sat on the hat", pair.actual().toString());
     }
 
     @Test
@@ -363,7 +363,7 @@ class DiffTest {
 
         assertEquals(
                 "..." + "-".repeat(CaptureLimits.MAX_LENGTH) + "X end of the value",
-                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().text()
+                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().toString()
         );
     }
 
@@ -461,20 +461,12 @@ class DiffTest {
     }
 
     @Test
-    void givenOmitted_whenText_thenEllipsis() {
-
-        final Segment omitted = new Omitted(5);
-
-        assertEquals("...", omitted.text());
-    }
-
-    @Test
     void givenEmojiBetweenChanges_whenBetween_thenSurrogatePairsKeptWhole() {
 
         final Diff.Pair pair = Diff.between("\uD83D\uDE01\uD83D\uDE00a ", "\uD83D\uDE00");
 
-        assertEquals("\uD83D\uDE01\uD83D\uDE00a ", pair.expected().text());
-        assertEquals("\uD83D\uDE00", pair.actual().text());
+        assertEquals("\uD83D\uDE01\uD83D\uDE00a ", pair.expected().toString());
+        assertEquals("\uD83D\uDE00", pair.actual().toString());
     }
 
     @Test
@@ -489,8 +481,8 @@ class DiffTest {
             final String actual = randomText(random, characters);
             final Diff.Pair pair = Diff.between(expected, actual);
 
-            assertEquals(expected, pair.expected().text());
-            assertEquals(actual, pair.actual().text());
+            assertEquals(expected, pair.expected().toString());
+            assertEquals(actual, pair.actual().toString());
             assertPairsWhole(pair.expected());
             assertPairsWhole(pair.actual());
         }
@@ -580,8 +572,8 @@ class DiffTest {
             final String actual = randomText(random, characters);
             final Diff.Pair pair = Diff.between(expected, actual);
 
-            assertEquals(expected, pair.expected().text());
-            assertEquals(actual, pair.actual().text());
+            assertEquals(expected, pair.expected().toString());
+            assertEquals(actual, pair.actual().toString());
             assertSegmentsOnCharacters(expected, pair.expected());
             assertSegmentsOnCharacters(actual, pair.actual());
         }
@@ -596,7 +588,10 @@ class DiffTest {
 
         for (final Segment segment : diff.segments()) {
 
-            position += segment instanceof Omitted omitted ? omitted.count() : segment.text().length();
+            position += switch (segment) {
+                case final Omitted omitted -> omitted.count();
+                case final Diff.Captured captured -> captured.text().length();
+            };
 
             assertTrue(characters.isBoundary(position), () -> text + " -> " + diff);
         }
@@ -604,8 +599,11 @@ class DiffTest {
 
     private static void assertPairsWhole(final Diff diff) {
         for (final Segment segment : diff.segments()) {
-            assertFalse(Character.isLowSurrogate(segment.text().charAt(0)), diff::toString);
-            assertFalse(Character.isHighSurrogate(segment.text().charAt(segment.text().length() - 1)), diff::toString);
+
+            final String text = assertInstanceOf(Diff.Captured.class, segment).text();
+
+            assertFalse(Character.isLowSurrogate(text.charAt(0)), diff::toString);
+            assertFalse(Character.isHighSurrogate(text.charAt(text.length() - 1)), diff::toString);
         }
     }
 

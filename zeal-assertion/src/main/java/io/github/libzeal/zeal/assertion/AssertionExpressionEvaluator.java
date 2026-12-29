@@ -8,8 +8,6 @@ import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.Report;
 import org.jspecify.annotations.Nullable;
 
-import java.lang.StackWalker.StackFrame;
-import java.util.List;
 import java.util.function.Supplier;
 
 import static java.util.Objects.requireNonNull;
@@ -233,11 +231,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
 
         if (evaluation.isFalse()) {
 
-            final FailedAssertion failure = FailedAssertion.of(
-                    evaluation,
-                    message.get(),
-                    AssertionExpressionEvaluator::stackTrace
-            );
+            final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
             final FormattedFailure formatted = FormattedFailure.of(failure, configuration);
 
             if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
@@ -252,22 +246,6 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
                 throw formatted.attachFormatterExceptionTo(onFailException);
             }
         }
-    }
-
-    private static List<StackTraceElement> stackTrace() {
-        // This is called while the report is created, so the methods that
-        // create it come before the method that throws the exception. The
-        // exception shows calls made by reflection, so they are included.
-        return StackWalker.getInstance(StackWalker.Option.SHOW_REFLECT_FRAMES).walk(frames -> frames
-                .dropWhile(frame -> !isThrowing(frame))
-                .map(StackFrame::toStackTraceElement)
-                .toList()
-        );
-    }
-
-    private static boolean isThrowing(final StackFrame frame) {
-        return frame.getMethodName().equals("verify")
-                && frame.getClassName().equals(AssertionExpressionEvaluator.class.getName());
     }
 
     /**

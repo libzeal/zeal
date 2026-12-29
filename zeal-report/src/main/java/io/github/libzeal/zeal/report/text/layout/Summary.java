@@ -95,6 +95,6 @@ public final class Summary {
     }
 
     private static Run name(final Description name) {
-        return Run.text(name.text()).as(Role.DECISIVE);
+        return Run.text(DescriptionText.of(name)).as(Role.DECISIVE);
     }
 }

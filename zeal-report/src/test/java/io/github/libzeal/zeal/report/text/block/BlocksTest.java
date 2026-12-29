@@ -53,10 +53,10 @@ class BlocksTest {
         final String detailed = new TextFormatter().format(evaluation, ReportConfiguration.defaults()).text();
 
         final Table rootCause = Table.dividedBy(Divider.onlyFirstLine(" : "))
-                .row("Expression", Paragraph.of(trace.rootCause().name().text()))
-                .row("Expected", Paragraph.of(trace.expected().text()))
-                .row("Actual", Paragraph.of(trace.actual().text()))
-                .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow().text())))
+                .row("Expression", Paragraph.of(trace.rootCause().name().toString()))
+                .row("Expected", Paragraph.of(trace.expected().toString()))
+                .row("Actual", Paragraph.of(trace.actual().toString()))
+                .rowIf(trace.hint().isPresent(), () -> Table.Row.of("Hint", Paragraph.of(trace.hint().orElseThrow().toString())))
                 .row("Cause trace", Paragraph.of(trace.toString()));
 
         final String rebuilt = Section.of(Blocks.indented(2, rootCause))

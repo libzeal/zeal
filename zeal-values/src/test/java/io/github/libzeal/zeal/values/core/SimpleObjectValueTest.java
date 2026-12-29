@@ -60,8 +60,8 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .expression(value -> value.isEqualTo(new long[]{1, 2}))
             .result(false)
             .name("isEqualTo[[1, 2]]")
-            .expected("[1, 2] (long[])")
-            .actual("[1, 2] (int[])")
+            .expected("[1, 2]")
+            .actual("[1, 2]")
             .run();
     }
 
@@ -115,6 +115,6 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
         final Evaluation evaluation = Values.value(subject).isNotNull().evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals("Object value: (toString() failed: IllegalStateException)", evaluation.name().text());
+        assertEquals("Object value: (toString() failed: IllegalStateException)", evaluation.name().toString());
     }
 }

@@ -103,7 +103,7 @@ class TreeTest {
         final Skipped skipped = assertInstanceOf(Skipped.class, entries.get(2));
 
         assertEquals(1, skipped.depth());
-        assertEquals("b", skipped.name().text());
+        assertEquals("b", skipped.name().toString());
     }
 
     // ------------------------------------------------------------------------
@@ -386,7 +386,7 @@ class TreeTest {
 
             @Override
             public Block rootCause(final Description name, final Evaluation evaluation, final int number, final int total) {
-                return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
+                return Line.of(name.toString()).prefix("[F] ").suffix("  <-- You shall not pass!");
             }
 
             @Override
@@ -412,7 +412,7 @@ class TreeTest {
 
             @Override
             public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-                return Blocks.fixed(Lines.of(name.text(), "(skipped)"));
+                return Blocks.fixed(Lines.of(name.toString(), "(skipped)"));
             }
         };
 

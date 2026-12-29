@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.describe.Description.Text;
 import org.junit.jupiter.api.Test;
 
 import java.util.AbstractCollection;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
@@ -14,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +28,7 @@ class DescriptionTest {
 
     @Test
     void givenText_whenOf_thenWholeTextWithNothingOmitted() {
-        assertEquals(new Text("OPEN", 0), Text.of("OPEN"));
+        assertEquals(new Text("OPEN", 0, String.class), Text.of("OPEN"));
     }
 
     @Test
@@ -34,7 +36,7 @@ class DescriptionTest {
 
         final String text = "a".repeat(CaptureLimits.MAX_LENGTH);
 
-        assertEquals(new Text(text, 0), Text.of(text));
+        assertEquals(new Text(text, 0, String.class), Text.of(text));
     }
 
     @Test
@@ -42,8 +44,8 @@ class DescriptionTest {
 
         final Text description = Text.of("a".repeat(20_000));
 
-        assertEquals(CaptureLimits.MAX_LENGTH + 3, description.text().length());
-        assertTrue(description.text().endsWith("a..."));
+        assertEquals(CaptureLimits.MAX_LENGTH + 3, description.toString().length());
+        assertTrue(description.toString().endsWith("a..."));
         assertEquals(20_000 - CaptureLimits.MAX_LENGTH, description.omitted());
         assertTrue(description.isTruncated());
     }
@@ -51,7 +53,7 @@ class DescriptionTest {
 
     @Test
     void givenNegativeOmitted_whenConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Text("a", -1));
+        assertThrows(IllegalArgumentException.class, () -> new Text("a", -1, String.class));
     }
 
     // ------------------------------------------------------------------------
@@ -61,19 +63,19 @@ class DescriptionTest {
     @Test
     void givenCollection_whenSequenceOf_thenEachElementDescribed() {
         assertEquals(
-                new Sequence(List.of(Text.of("a"), Text.of("b")), 0),
+                new Sequence(List.of(Text.of("a"), Text.of("b")), 0, List.of("a", "b").getClass()),
                 Sequence.of(List.of("a", "b"))
         );
     }
 
     @Test
     void givenNullElement_whenSequenceOf_thenNullPlaceholderDescribed() {
-        assertEquals("[a, (null)]", Sequence.of(Arrays.asList("a", null)).text());
+        assertEquals("[a, (null)]", Sequence.of(Arrays.asList("a", null)).toString());
     }
 
     @Test
-    void givenEmptyCollection_whenText_thenEmptyBrackets() {
-        assertEquals("[]", Sequence.of(List.of()).text());
+    void givenEmptyCollection_whenToString_thenEmptyBrackets() {
+        assertEquals("[]", Sequence.of(List.of()).toString());
     }
 
     @Test
@@ -82,23 +84,23 @@ class DescriptionTest {
         final Sequence sequence = Sequence.of(List.of(List.of(1, 2), List.of(3)));
 
         assertInstanceOf(Sequence.class, sequence.elements().getFirst());
-        assertEquals("[[1, 2], [3]]", sequence.text());
+        assertEquals("[[1, 2], [3]]", sequence.toString());
     }
 
     @Test
-    void givenOmittedElements_whenText_thenEllipsisAndCountAppended() {
-        assertEquals("[a, b, ...] (+3 more)", new Sequence(List.of(Text.of("a"), Text.of("b")), 3).text());
+    void givenOmittedElements_whenToString_thenEllipsisAppended() {
+        assertEquals("[a, b, ...]", new Sequence(List.of(Text.of("a"), Text.of("b")), 3, List.class).toString());
     }
 
     @Test
     void givenOmittedElements_whenIsTruncated_thenTrue() {
-        assertTrue(new Sequence(List.of(Text.of("a")), 1).isTruncated());
-        assertFalse(new Sequence(List.of(Text.of("a")), 0).isTruncated());
+        assertTrue(new Sequence(List.of(Text.of("a")), 1, List.class).isTruncated());
+        assertFalse(new Sequence(List.of(Text.of("a")), 0, List.class).isTruncated());
     }
 
     @Test
     void givenNegativeOmittedElements_whenSequenceConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Sequence(List.of(), -1));
+        assertThrows(IllegalArgumentException.class, () -> new Sequence(List.of(), -1, List.class));
     }
 
     @Test
@@ -120,45 +122,47 @@ class DescriptionTest {
         assertEquals(
                 new Description.Map(
                         List.of(
-                                new Description.Map.Entry(Text.of("a"), Text.of("1")),
-                                new Description.Map.Entry(Text.of("b"), Text.of("2"))
+                                new Description.Map.Entry(Text.of("a"), Text.of(1)),
+                                new Description.Map.Entry(Text.of("b"), Text.of(2))
                         ),
-                        0
+                        0,
+                        LinkedHashMap.class
                 ),
                 Description.Map.of(map)
         );
     }
 
     @Test
-    void givenMap_whenText_thenEntriesInBraces() {
+    void givenMap_whenToString_thenEntriesInBraces() {
 
         final java.util.Map<String, List<Integer>> map = new LinkedHashMap<>();
         map.put("a", List.of(1, 2));
         map.put("b", List.of());
 
-        assertEquals("{a=[1, 2], b=[]}", Description.Map.of(map).text());
+        assertEquals("{a=[1, 2], b=[]}", Description.Map.of(map).toString());
     }
 
     @Test
-    void givenOmittedEntries_whenText_thenEllipsisAndCountAppended() {
+    void givenOmittedEntries_whenToString_thenEllipsisAppended() {
 
         final Description.Map map = new Description.Map(
-                List.of(new Description.Map.Entry(Text.of("a"), Text.of("1"))),
-                4
+                List.of(new Description.Map.Entry(Text.of("a"), Text.of(1))),
+                4,
+                Map.class
         );
 
-        assertEquals("{a=1, ...} (+4 more)", map.text());
+        assertEquals("{a=1, ...}", map.toString());
         assertTrue(map.isTruncated());
     }
 
     @Test
     void givenNegativeOmittedEntries_whenMapConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Description.Map(List.of(), -1));
+        assertThrows(IllegalArgumentException.class, () -> new Description.Map(List.of(), -1, Map.class));
     }
 
     @Test
     void givenNullKey_whenEntryConstructed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new Description.Map.Entry(null, Text.of("1")));
+        assertThrows(NullPointerException.class, () -> new Description.Map.Entry(null, Text.of(1)));
     }
 
     // ------------------------------------------------------------------------
@@ -180,14 +184,14 @@ class DescriptionTest {
     }
 
     @Test
-    void givenNull_whenText_thenNullPlaceholderReturned() {
-        assertEquals("(null)", new Description.Null().text());
+    void givenNull_whenToString_thenNullPlaceholderReturned() {
+        assertEquals("(null)", new Description.Null().toString());
     }
 
     @Test
     void givenNullElement_whenOf_thenElementIsNull() {
         assertEquals(
-                new Sequence(List.of(Text.of("Frodo"), new Description.Null()), 0),
+                new Sequence(List.of(Text.of("Frodo"), new Description.Null()), 0, Arrays.asList("Frodo", null).getClass()),
                 Description.of(Arrays.asList("Frodo", null))
         );
     }
@@ -199,7 +203,11 @@ class DescriptionTest {
         map.put(null, null);
 
         assertEquals(
-                new Description.Map(List.of(new Description.Map.Entry(new Description.Null(), new Description.Null())), 0),
+                new Description.Map(
+                        List.of(new Description.Map.Entry(new Description.Null(), new Description.Null())),
+                        0,
+                        LinkedHashMap.class
+                ),
                 Description.of(map)
         );
     }
@@ -209,7 +217,36 @@ class DescriptionTest {
 
         final List<List<List<Object>>> nested = List.of(List.of(Arrays.asList((Object) null)));
 
-        assertEquals("[[[(null)]]]", Description.of(nested).text());
+        assertEquals("[[[(null)]]]", Description.of(nested).toString());
+    }
+
+    // ------------------------------------------------------------------------
+    // Types
+    // ------------------------------------------------------------------------
+
+    @Test
+    void givenValue_whenOf_thenTypeRecorded() {
+
+        final Object unprintable = new Object() {
+            @Override
+            public String toString() {
+                throw new IllegalStateException();
+            }
+        };
+
+        assertEquals(Integer.class, ((Text) Description.of(1)).type());
+        assertEquals(unprintable.getClass(), ((Text) Description.of(unprintable)).type());
+        assertEquals(ArrayList.class, ((Sequence) Description.of(new ArrayList<>())).type());
+        assertEquals(int[].class, ((Sequence) Description.of(new int[]{1})).type());
+        assertEquals(String[].class, ((Sequence) Description.of(new String[]{"Frodo"})).type());
+        assertEquals(LinkedHashMap.class, ((Description.Map) Description.of(new LinkedHashMap<>())).type());
+    }
+
+    @Test
+    void givenNullType_whenConstructed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Text("Frodo", 0, null));
+        assertThrows(NullPointerException.class, () -> new Sequence(List.of(), 0, null));
+        assertThrows(NullPointerException.class, () -> new Description.Map(List.of(), 0, null));
     }
 
     // ------------------------------------------------------------------------
@@ -217,18 +254,18 @@ class DescriptionTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenNegatedText_whenText_thenWrappedInNot() {
-        assertEquals("not[Mordor]", new Description.Negated(Text.of("Mordor")).text());
+    void givenNegatedText_whenToString_thenWrappedInNot() {
+        assertEquals("not[Mordor]", new Description.Negated(Text.of("Mordor")).toString());
     }
 
     @Test
-    void givenNegatedTextWithOmittedCharacters_whenText_thenEllipsisInsideNot() {
-        assertEquals("not[Mor...]", new Description.Negated(new Text("Mor", 3)).text());
+    void givenNegatedTextWithOmittedCharacters_whenToString_thenEllipsisInsideNot() {
+        assertEquals("not[Mor...]", new Description.Negated(new Text("Mor", 3, String.class)).toString());
     }
 
     @Test
-    void givenNegatedSequence_whenText_thenSequenceWrappedInNot() {
-        assertEquals("not[[Frodo, Sam]]", new Description.Negated(Description.of(List.of("Frodo", "Sam"))).text());
+    void givenNegatedSequence_whenToString_thenSequenceWrappedInNot() {
+        assertEquals("not[[Frodo, Sam]]", new Description.Negated(Description.of(List.of("Frodo", "Sam"))).toString());
     }
 
     @Test
@@ -238,36 +275,36 @@ class DescriptionTest {
 
     @Test
     void givenObject_whenTextOf_thenToStringReturned() {
-        assertEquals("foo", Text.of("foo").text());
+        assertEquals("foo", Text.of("foo").toString());
     }
 
     @Test
     void givenObjectArray_whenTextOf_thenElementsReturned() {
-        assertEquals("[foo, null]", Text.of(new String[]{"foo", null}).text());
+        assertEquals("[foo, null]", Text.of(new String[]{"foo", null}).toString());
     }
 
     @Test
     void givenEmptyArray_whenTextOf_thenEmptyBracketsReturned() {
-        assertEquals("[]", Text.of(new String[0]).text());
+        assertEquals("[]", Text.of(new String[0]).toString());
     }
 
     @Test
     void givenPrimitiveArray_whenTextOf_thenElementsReturned() {
-        assertEquals("[1, 2]", Text.of(new int[]{1, 2}).text());
-        assertEquals("[true, false]", Text.of(new boolean[]{true, false}).text());
-        assertEquals("[a, b]", Text.of(new char[]{'a', 'b'}).text());
+        assertEquals("[1, 2]", Text.of(new int[]{1, 2}).toString());
+        assertEquals("[true, false]", Text.of(new boolean[]{true, false}).toString());
+        assertEquals("[a, b]", Text.of(new char[]{'a', 'b'}).toString());
     }
 
     @Test
     void givenNestedArray_whenTextOf_thenNestedElementsReturned() {
-        assertEquals("[[1], [2, 3]]", Text.of(new int[][]{{1}, {2, 3}}).text());
-        assertEquals("[[a], [b]]", Text.of(new Object[]{new String[]{"a"}, new String[]{"b"}}).text());
+        assertEquals("[[1], [2, 3]]", Text.of(new int[][]{{1}, {2, 3}}).toString());
+        assertEquals("[[a], [b]]", Text.of(new Object[]{new String[]{"a"}, new String[]{"b"}}).toString());
     }
 
     @Test
     void givenVeryLongValue_whenTextOf_thenCappedWithEllipsis() {
 
-        final String result = Text.of("a".repeat(20_000)).text();
+        final String result = Text.of("a".repeat(20_000)).toString();
 
         assertEquals(10_003, result.length());
         assertTrue(result.endsWith("a..."));
@@ -275,7 +312,7 @@ class DescriptionTest {
 
     @Test
     void givenValueWithNewline_whenTextOf_thenNewlineKept() {
-        assertEquals("a\nb", Text.of("a\nb").text());
+        assertEquals("a\nb", Text.of("a\nb").toString());
     }
 
     // ------------------------------------------------------------------------
@@ -284,7 +321,7 @@ class DescriptionTest {
 
     @Test
     void givenValue_whenOf_thenWholeTextWithNothingOmitted() {
-        assertEquals(new Text("OPEN", 0), Description.of("OPEN"));
+        assertEquals(new Text("OPEN", 0, String.class), Description.of("OPEN"));
     }
 
     @Test
@@ -294,12 +331,12 @@ class DescriptionTest {
 
     @Test
     void givenPrimitiveArray_whenOf_thenSequenceReturned() {
-        assertEquals(Description.Sequence.of(List.of(1, 2)), Description.of(new int[]{1, 2}));
+        assertEquals(new Sequence(List.of(Text.of(1), Text.of(2)), 0, int[].class), Description.of(new int[]{1, 2}));
     }
 
     @Test
     void givenObjectArray_whenOf_thenSequenceReturned() {
-        assertEquals(Description.Sequence.of(List.of("a", "b")), Description.of(new String[]{"a", "b"}));
+        assertEquals(new Sequence(List.of(Text.of("a"), Text.of("b")), 0, String[].class), Description.of(new String[]{"a", "b"}));
     }
 
     @Test
@@ -316,7 +353,7 @@ class DescriptionTest {
         final Description.Sequence second = (Description.Sequence) first.elements().getFirst();
         final Description.Sequence third = (Description.Sequence) second.elements().getFirst();
 
-        assertEquals(new Sequence(List.of(), 1), third.elements().getFirst());
+        assertEquals(new Sequence(List.of(), 1, List.of(1).getClass()), third.elements().getFirst());
     }
 
     @Test
@@ -342,6 +379,23 @@ class DescriptionTest {
     }
 
     @Test
+    void givenLargeValues_whenSummaryOf_thenOmittedCounted() {
+
+        final Sequence list = (Sequence) Description.summaryOf(Collections.nCopies(50, 1));
+        final Sequence array = (Sequence) Description.summaryOf(new int[100]);
+        final Description.Map map = (Description.Map) Description.summaryOf(
+                IntStream.range(0, 30).boxed().collect(Collectors.toMap(i -> i, i -> i))
+        );
+
+        assertEquals(25, list.elements().size());
+        assertEquals(25, list.omitted());
+        assertEquals(25, array.elements().size());
+        assertEquals(75, array.omitted());
+        assertEquals(25, map.entries().size());
+        assertEquals(5, map.omitted());
+    }
+
+    @Test
     void givenSingleElementOverMaximumLength_whenOf_thenElementStillDescribed() {
 
         final Description.Sequence sequence = (Description.Sequence) Description.of(List.of("x".repeat(20_000), "y"));
@@ -352,17 +406,8 @@ class DescriptionTest {
     }
 
     @Test
-    void givenElementsOverMaximumLength_whenText_thenElementsCutAndCountShown() {
-
-        final String text = Description.of(List.of("x".repeat(9_000), "y".repeat(9_000), "z")).text();
-
-        assertTrue(text.endsWith("... (+1 more)"));
-        assertEquals(CaptureLimits.MAX_LENGTH + "... (+1 more)".length(), text.length());
-    }
-
-    @Test
     void givenCollection_whenTextOf_thenOwnStringRepresentationUsed() {
-        assertEquals("[a, null]", Text.of(java.util.Arrays.asList("a", null)).text());
+        assertEquals("[a, null]", Text.of(java.util.Arrays.asList("a", null)).toString());
     }
 
     @Test
@@ -370,8 +415,8 @@ class DescriptionTest {
 
         final Text description = (Text) Description.of("a".repeat(20_000));
 
-        assertEquals(10_003, description.text().length());
-        assertTrue(description.text().endsWith("a..."));
+        assertEquals(10_003, description.toString().length());
+        assertTrue(description.toString().endsWith("a..."));
         assertEquals(20_000 - 10_000, description.omitted());
     }
 
@@ -382,7 +427,7 @@ class DescriptionTest {
 
         assertEquals("a".repeat(CaptureLimits.MAX_LENGTH), description.captured());
         assertEquals(20_000 - CaptureLimits.MAX_LENGTH, description.omitted());
-        assertEquals(description.captured() + "...", description.text());
+        assertEquals(description.captured() + "...", description.toString());
     }
 
     @Test
@@ -394,8 +439,8 @@ class DescriptionTest {
         final Sequence second = (Sequence) first.elements().getFirst();
         final Sequence third = (Sequence) second.elements().getFirst();
 
-        assertEquals("[[[[...] (+2147483647 more), {...} (+1 more), [...] (+3 more), []]]]", first.text());
-        assertEquals(new Sequence(List.of(), Integer.MAX_VALUE), third.elements().getFirst());
+        assertEquals("[[[[...], {...}, [...], []]]]", first.toString());
+        assertEquals(new Sequence(List.of(), Integer.MAX_VALUE, HugeCollection.class), third.elements().getFirst());
     }
 
     /**
@@ -422,15 +467,15 @@ class DescriptionTest {
 
     @Test
     void givenPrimitiveArraysOfEveryType_whenTextOf_thenEachDescribedAsArray() {
-        assertEquals("[1, 2]", Text.of(new long[]{1, 2}).text());
-        assertEquals("[1.5]", Text.of(new double[]{1.5}).text());
-        assertEquals("[2.5]", Text.of(new float[]{2.5f}).text());
-        assertEquals("[3]", Text.of(new short[]{3}).text());
-        assertEquals("[4]", Text.of(new byte[]{4}).text());
-        assertEquals("[5]", Text.of(new int[]{5}).text());
-        assertEquals("[a]", Text.of(new char[]{'a'}).text());
-        assertEquals("[true]", Text.of(new boolean[]{true}).text());
-        assertEquals("[Frodo]", Text.of(new Object[]{"Frodo"}).text());
+        assertEquals("[1, 2]", Text.of(new long[]{1, 2}).toString());
+        assertEquals("[1.5]", Text.of(new double[]{1.5}).toString());
+        assertEquals("[2.5]", Text.of(new float[]{2.5f}).toString());
+        assertEquals("[3]", Text.of(new short[]{3}).toString());
+        assertEquals("[4]", Text.of(new byte[]{4}).toString());
+        assertEquals("[5]", Text.of(new int[]{5}).toString());
+        assertEquals("[a]", Text.of(new char[]{'a'}).toString());
+        assertEquals("[true]", Text.of(new boolean[]{true}).toString());
+        assertEquals("[Frodo]", Text.of(new Object[]{"Frodo"}).toString());
     }
 
     @Test
@@ -440,7 +485,7 @@ class DescriptionTest {
 
     @Test
     void givenCutText_whenIsTruncated_thenTrue() {
-        assertTrue(new Text("Frodo", 1).isTruncated());
+        assertTrue(new Text("Frodo", 1, String.class).isTruncated());
     }
 
     @Test
@@ -450,7 +495,7 @@ class DescriptionTest {
 
     @Test
     void givenCutMap_whenIsTruncated_thenTrue() {
-        assertTrue(new Description.Map(List.of(), 1).isTruncated());
+        assertTrue(new Description.Map(List.of(), 1, Map.class).isTruncated());
     }
 
     // ------------------------------------------------------------------------
@@ -474,8 +519,8 @@ class DescriptionTest {
 
     @Test
     void givenToStringThrows_whenOf_thenFailureDescribed() {
-        assertEquals("(toString() failed: IllegalStateException)", Description.of(failing()).text());
-        assertEquals("(toString() failed: IllegalStateException)", Text.of(failing()).text());
+        assertEquals("(toString() failed: IllegalStateException)", Description.of(failing()).toString());
+        assertEquals("(toString() failed: IllegalStateException)", Text.of(failing()).toString());
     }
 
     @Test
@@ -484,19 +529,19 @@ class DescriptionTest {
         final Object[] self = new Object[1];
         self[0] = withToString(() -> self[0].toString() + "!");
 
-        assertEquals("(toString() failed: StackOverflowError)", Description.of(self[0]).text());
+        assertEquals("(toString() failed: StackOverflowError)", Description.of(self[0]).toString());
     }
 
     @Test
     void givenToStringReturnsNull_whenOf_thenNullStringDescribed() {
-        assertEquals("(toString() returned null)", Description.of(withToString(() -> null)).text());
+        assertEquals("(toString() returned null)", Description.of(withToString(() -> null)).toString());
     }
 
     @Test
     void givenElementToStringThrows_whenOf_thenOtherElementsStillDescribed() {
         assertEquals(
                 "[Frodo, (toString() failed: IllegalStateException), Sam]",
-                Description.of(List.of("Frodo", failing(), "Sam")).text()
+                Description.of(List.of("Frodo", failing(), "Sam")).toString()
         );
     }
 
@@ -515,8 +560,8 @@ class DescriptionTest {
             }
         };
 
-        assertEquals("(reading elements failed: IllegalStateException)", Description.of(unreadable).text());
-        assertEquals("[(reading elements failed: IllegalStateException)]", Description.of(List.of(unreadable)).text());
+        assertEquals("(reading elements failed: IllegalStateException)", Description.of(unreadable).toString());
+        assertEquals("[(reading elements failed: IllegalStateException)]", Description.of(List.of(unreadable)).toString());
     }
 
     // ------------------------------------------------------------------------
@@ -550,13 +595,13 @@ class DescriptionTest {
     @Test
     void givenSecret_whenMasked_thenUnchanged() {
         assertEquals(new Secret(), new Secret().masked());
-        assertEquals("(secret)", new Secret().text());
+        assertEquals("(secret)", new Secret().toString());
     }
 
     @Test
     void givenValue_whenMasked_thenSecret() {
         assertEquals(new Secret(), Description.of("mellon").masked());
-        assertEquals(new Secret(), new Text("mel", 3).masked());
+        assertEquals(new Secret(), new Text("mel", 3, String.class).masked());
         assertEquals(new Secret(), Description.of(List.of("mellon", "friend")).masked());
         assertEquals(new Secret(), Description.of(Map.of("password", "mellon")).masked());
         assertEquals(new Secret(), Description.Diff.between("mellon", "melon").expected().masked());
@@ -573,7 +618,7 @@ class DescriptionTest {
                         .literal(" or ")
                         .value(null)
                         .masked()
-                        .text()
+                        .toString()
         );
     }
 
@@ -584,8 +629,8 @@ class DescriptionTest {
 
     @Test
     void givenNegated_whenMasked_thenNegatedDescriptionMasked() {
-        assertEquals("not[(secret)]", new Description.Negated(Text.of("mellon")).masked().text());
-        assertEquals("not[= (secret)]", new Description.Negated(Phrase.of("= ").value("mellon")).masked().text());
-        assertEquals("not[(null)]", new Description.Negated(new Description.Null()).masked().text());
+        assertEquals("not[(secret)]", new Description.Negated(Text.of("mellon")).masked().toString());
+        assertEquals("not[= (secret)]", new Description.Negated(Phrase.of("= ").value("mellon")).masked().toString());
+        assertEquals("not[(null)]", new Description.Negated(new Description.Null()).masked().toString());
     }
 }

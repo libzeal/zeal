@@ -1,19 +1,10 @@
-package io.github.libzeal.zeal.logic.util;
+package io.github.libzeal.zeal.report.util;
 
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class TruncationTest {
-
-    private static final String EMOJI = "\uD83D\uDE00";
-    private static final String FLAG = "\uD83C\uDDEB\uD83C\uDDF7";
-
-    @Test
-    void givenCharacterAtEnd_whenCut_thenWholeCharacterLeftOut() {
-        assertEquals("Sam", Truncation.cut("Sam" + EMOJI, 4));
-        assertEquals("", Truncation.cut(FLAG, 2));
-    }
 
     @Test
     void givenCountAndLabel_whenCaption_thenCountAndLabelInParentheses() {

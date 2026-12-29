@@ -69,8 +69,8 @@ class ThresholdExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameIncludesThreshold() {
-        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name().text());
-        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name().text());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name().toString());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name().toString());
     }
 
     @Test
@@ -98,7 +98,7 @@ class ThresholdExpressionTest {
 
         final ThresholdExpression expression = ThresholdExpression.named("foo", 1, List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(1, expression.threshold());
         assertEquals(List.of(child), expression.children());
     }
@@ -111,7 +111,7 @@ class ThresholdExpressionTest {
 
         final ThresholdExpression expression = ThresholdExpression.named("foo", 1, first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(1, expression.threshold());
         assertEquals(List.of(first, second), expression.children());
     }
@@ -170,8 +170,8 @@ class ThresholdExpressionTest {
 
         final Evaluation evaluation = atLeast("T", 2).evaluate(defaults());
 
-        assertEquals("at least 2 pass", evaluation.rationale().expected().text());
-        assertEquals("fewer than 2 pass", evaluation.rationale().negatedExpected().text());
+        assertEquals("at least 2 pass", evaluation.rationale().expected().toString());
+        assertEquals("fewer than 2 pass", evaluation.rationale().negatedExpected().toString());
     }
 
     @Test
@@ -185,7 +185,7 @@ class ThresholdExpressionTest {
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 2));
         assertCause(d, child(evaluation, 0), child(evaluation, 2));
         assertCause(e, child(evaluation, 0), child(evaluation, 2));
-        assertEquals(formatActual(new Tally(2, 1, 2)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(2, 1, 2)), evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -224,7 +224,7 @@ class ThresholdExpressionTest {
 
         final Evaluation evaluation = atLeast("T", 1).evaluate(defaults());
 
-        assertEquals("at least 1 passes", evaluation.rationale().expected().text());
-        assertEquals("none pass", evaluation.rationale().negatedExpected().text());
+        assertEquals("at least 1 passes", evaluation.rationale().expected().toString());
+        assertEquals("none pass", evaluation.rationale().negatedExpected().toString());
     }
 }

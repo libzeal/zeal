@@ -12,6 +12,6 @@ public final class Described {
     }
 
     public static String described(final @Nullable Object value) {
-        return Description.of(value).text();
+        return Description.of(value).toString();
     }
 }

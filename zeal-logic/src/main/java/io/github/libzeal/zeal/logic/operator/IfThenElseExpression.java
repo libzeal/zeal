@@ -243,7 +243,7 @@ public final class IfThenElseExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "IfThenElseExpression[name=" + name().text() + ", condition="
+        return "IfThenElseExpression[name=" + name() + ", condition="
                 + condition() + ", then=" + then() + ", otherwise=" + otherwise() + "]";
     }
 }

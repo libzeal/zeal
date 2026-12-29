@@ -86,7 +86,7 @@ class TextFormatterTest {
     })
     void givenMessage_whenFormatFailure_thenShownExactlyAsWrittenAboveReport(final String message) {
 
-        final FailedAssertion failure = FailedAssertion.of(failing(), message, List::of);
+        final FailedAssertion failure = FailedAssertion.of(failing(), message);
         final ReportConfiguration narrow = ReportConfiguration.defaults()
                 .withText(text -> text.withMaximumLineWidth(50));
 
@@ -99,7 +99,7 @@ class TextFormatterTest {
     @Test
     void givenNoMessage_whenFormatFailure_thenReportStillBelowEmptyMessage() {
 
-        final FailedAssertion failure = FailedAssertion.of(failing(), null, List::of);
+        final FailedAssertion failure = FailedAssertion.of(failing(), null);
 
         assertEquals(
                 "\n\n" + FAILING_REPORT + "\n\nStack trace:",
@@ -110,7 +110,7 @@ class TextFormatterTest {
     @Test
     void givenVeryNarrowWidth_whenFormatFailure_thenStackTraceHeadingNotCut() {
 
-        final FailedAssertion failure = FailedAssertion.of(failing(), "Mellon", List::of);
+        final FailedAssertion failure = FailedAssertion.of(failing(), "Mellon");
         final ReportConfiguration narrow = ReportConfiguration.defaults()
                 .withText(text -> text.withMaximumLineWidth(1));
 
@@ -118,14 +118,6 @@ class TextFormatterTest {
 
         assertTrue(report.startsWith("Mellon\n\n"), report);
         assertTrue(report.endsWith("\n\nStack trace:"), report);
-    }
-
-    @Test
-    void whenFormatFailure_thenStackTraceNotCaptured() {
-
-        final FailedAssertion failure = FailedAssertion.of(failing(), null, () -> fail("Captured the stack trace"));
-
-        assertDoesNotThrow(() -> formatter.formatFailure(failure, ReportConfiguration.defaults()));
     }
 
     @Test
@@ -245,9 +237,9 @@ class TextFormatterTest {
                 name + " failed: expected someExpected, actual someActual\n\n" +
                 ROOT_CAUSE_HEADING +
                         "  Expression  : " + name + "\n" +
-                        "  Expected    : " + rationale.expected().text() + "\n" +
-                        "  Actual      : " + rationale.actual().text() + "\n" +
-                        "  Hint        : " + rationale.hint().map(Description::text).orElse("") + "\n" +
+                        "  Expected    : " + rationale.expected().toString() + "\n" +
+                        "  Actual      : " + rationale.actual().toString() + "\n" +
+                        "  Hint        : " + rationale.hint().map(Description::toString).orElse("") + "\n" +
                         "  Cause trace : " + name + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
@@ -274,15 +266,15 @@ class TextFormatterTest {
         final String expected =
                 "child failed: expected someExpectedChild, actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
-                        "  Expression  : " + childEvaluation.name().text() + "\n" +
-                        "  Expected    : " + childRationale.expected().text() + "\n" +
-                        "  Actual      : " + childRationale.actual().text() + "\n" +
-                        "  Hint        : " + childRationale.hint().map(Description::text).orElse("") + "\n" +
-                        "  Cause trace : " + parentEvaluation.name().text() + " -> " + childEvaluation.name().text() + "\n" +
+                        "  Expression  : " + childEvaluation.name().toString() + "\n" +
+                        "  Expected    : " + childRationale.expected().toString() + "\n" +
+                        "  Actual      : " + childRationale.actual().toString() + "\n" +
+                        "  Hint        : " + childRationale.hint().map(Description::toString).orElse("") + "\n" +
+                        "  Cause trace : " + parentEvaluation.name().toString() + " -> " + childEvaluation.name().toString() + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
-                        "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
-                        "    [F] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
+                        "[F] " + parentEvaluation.name().toString() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
+                        "    [F] " + childEvaluation.name().toString() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
         final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 
@@ -307,15 +299,15 @@ class TextFormatterTest {
         final String expected =
                 "child failed: expected not[someExpectedChild], actual someActualChild\n\n" +
                 ROOT_CAUSE_HEADING +
-                        "  Expression  : " + childEvaluation.name().text() + "\n" +
-                        "  Expected    : " + childRationale.negatedExpected().text() + "\n" +
-                        "  Actual      : " + childRationale.actual().text() + "\n" +
-                        "  Hint        : " + childRationale.negatedHint().map(Description::text).orElse("") + "\n" +
-                        "  Cause trace : " + parentEvaluation.name().text() + " -> " + childEvaluation.name().text() + "\n" +
+                        "  Expression  : " + childEvaluation.name().toString() + "\n" +
+                        "  Expected    : " + childRationale.negatedExpected().toString() + "\n" +
+                        "  Actual      : " + childRationale.actual().toString() + "\n" +
+                        "  Hint        : " + childRationale.negatedHint().map(Description::toString).orElse("") + "\n" +
+                        "  Cause trace : " + parentEvaluation.name().toString() + " -> " + childEvaluation.name().toString() + "\n" +
                         "\n" +
                         EVALUATION_HEADING +
-                        "[F] " + parentEvaluation.name().text() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
-                        "    [T] " + childEvaluation.name().text() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
+                        "[F] " + parentEvaluation.name().toString() + " (" + parentElapsedTime.toMillis() + "ms)\n" +
+                        "    [T] " + childEvaluation.name().toString() + " (" + childElapsedTime.toMillis() + "ms)  <-- Root cause";
 
         final String result = formatter.format(parentEvaluation, ReportConfiguration.defaults()).text();
 

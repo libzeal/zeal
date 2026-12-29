@@ -226,6 +226,6 @@ public final class LimitExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "LimitExpression[name=" + name().text() + ", limit=" + limit + ", children=" + children() + "]";
+        return "LimitExpression[name=" + name() + ", limit=" + limit + ", children=" + children() + "]";
     }
 }

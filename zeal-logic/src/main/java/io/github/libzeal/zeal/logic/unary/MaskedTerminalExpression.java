@@ -65,6 +65,6 @@ record MaskedTerminalExpression<S>(
     @Override
     public String toString() {
         // The generated method would include the subject
-        return "MaskedTerminalExpression[name=" + name().text() + "]";
+        return "MaskedTerminalExpression[name=" + name() + "]";
     }
 }

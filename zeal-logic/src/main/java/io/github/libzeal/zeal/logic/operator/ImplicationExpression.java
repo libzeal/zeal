@@ -189,7 +189,7 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ImplicationExpression[name=" + name().text() + ", antecedent="
+        return "ImplicationExpression[name=" + name() + ", antecedent="
                 + antecedent() + ", consequent=" + consequent() + "]";
     }
 }

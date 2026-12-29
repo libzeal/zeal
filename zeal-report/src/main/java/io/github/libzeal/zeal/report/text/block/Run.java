@@ -1,12 +1,12 @@
 package io.github.libzeal.zeal.report.text.block;
 
-import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FixedRun;
 import io.github.libzeal.zeal.report.text.block.SingleRun.FlowingRun;
 import io.github.libzeal.zeal.report.text.block.SingleRun.WholeRun;
 import io.github.libzeal.zeal.report.text.theme.Colors;
 import io.github.libzeal.zeal.report.text.theme.Role;
 import io.github.libzeal.zeal.report.text.theme.Symbols;
+import io.github.libzeal.zeal.report.util.Truncation;
 
 import java.util.List;
 import java.util.Set;

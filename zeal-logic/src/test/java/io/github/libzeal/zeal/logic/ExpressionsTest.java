@@ -89,7 +89,7 @@ class ExpressionsTest {
 
         final Evaluation evaluation = Expressions.of("ringIsDestroyed", () -> false).evaluate(defaults());
 
-        assertEquals("ringIsDestroyed", evaluation.name().text());
+        assertEquals("ringIsDestroyed", evaluation.name().toString());
         assertFalse(evaluation.isTrue());
     }
 

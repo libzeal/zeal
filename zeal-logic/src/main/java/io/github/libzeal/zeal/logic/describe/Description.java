@@ -1,12 +1,10 @@
 package io.github.libzeal.zeal.logic.describe;
 
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Array;
 import java.util.*;
-import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
@@ -18,21 +16,15 @@ import static java.util.Objects.requireNonNull;
  * independently of how it is formatted, so that each evaluation formatter can
  * decide how much of it to show (and how to show what was left out).
  * <p>
- * Every description has a plain-text form, which formatters can use when they
- * do not handle a specific kind of description.
+ * Every description has a simple string representation, which is only meant for
+ * debugging and for the messages of exceptions. Reports are created from what
+ * the description records instead.
  *
  * @author Justin Albano
  */
 public sealed interface Description
         permits Description.Null, Description.Secret, Description.Text, Description.Sequence, Description.Map,
         Description.Diff, Description.Phrase, Description.Negated {
-
-    /**
-     * Obtains the plain-text form of the description.
-     *
-     * @return The plain-text form of the description.
-     */
-    String text();
 
     /**
      * Creates a copy of this description that hides the values in it, which is
@@ -44,7 +36,7 @@ public sealed interface Description
      * The literal text of a {@link Phrase} is wording, rather than a value, so
      * it is kept. For example:
      * <pre>{@code
-     * Phrase.of("password is ").value("mellon").masked().text();
+     * Phrase.of("password is ").value("mellon").masked();
      * }</pre>
      * This creates:
      * <pre>{@code
@@ -103,7 +95,7 @@ public sealed interface Description
     /**
      * Describes the supplied value (see {@link #of(Object)}), describing only
      * the first few elements of each collection, map, or array and counting the
-     * rest, such as {@code [Frodo, Sam, ...] (+7 more)}. This takes the same
+     * rest. This takes the same
      * small amount of time and memory however many elements there are, which
      * suits values that are described even if a condition passes, such as the
      * values in a name.
@@ -143,7 +135,7 @@ public sealed interface Description
             return read(value, depth, maxElements);
         }
         catch (final RuntimeException | StackOverflowError e) {
-            return Text.failed("reading elements", e);
+            return Text.failed("reading elements", e, requireNonNull(value).getClass());
         }
     }
 
@@ -159,27 +151,26 @@ public sealed interface Description
         return switch (value) {
             case null -> new Null();
             case Collection<?> c ->
-                    Sequence.of(c.iterator(), c.size(), depth, maxElements);
+                    Sequence.of(c.iterator(), c.size(), c.getClass(), depth, maxElements);
             case java.util.Map<?, ?> m -> Map.of(m, depth, maxElements);
             case Object[] a ->
-                    Sequence.of(Arrays.asList(a).iterator(), a.length, depth, maxElements);
-            case int[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case long[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case double[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case float[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case short[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case byte[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case char[] a -> array(a.length, i -> a[i], depth, maxElements);
-            case boolean[] a -> array(a.length, i -> a[i], depth, maxElements);
+                    Sequence.of(Arrays.asList(a).iterator(), a.length, a.getClass(), depth, maxElements);
+            case int[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case long[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case double[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case float[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case short[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case byte[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case char[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
+            case boolean[] a -> array(a.length, i -> a[i], a.getClass(), depth, maxElements);
             default -> Text.of(value);
         };
     }
 
     /**
      * Describes a value nested at the maximum depth. A collection, map, or
-     * array is described without any of its elements, only counting them (such
-     * as {@code [...] (+3 more)}), since its string representation may hold
-     * every element, however many there are. Any other value is described using
+     * array is described without any of its elements, only counting them, since
+     * its string representation may hold every element, however many there are. Any other value is described using
      * its own string representation.
      *
      * @param value
@@ -190,10 +181,10 @@ public sealed interface Description
     private static Description counted(final @Nullable Object value) {
         return switch (value) {
             case null -> new Null();
-            case Collection<?> c -> new Sequence(List.of(), c.size());
-            case java.util.Map<?, ?> m -> new Map(List.of(), m.size());
+            case Collection<?> c -> new Sequence(List.of(), c.size(), c.getClass());
+            case java.util.Map<?, ?> m -> new Map(List.of(), m.size(), m.getClass());
             case Object a when a.getClass().isArray() ->
-                    new Sequence(List.of(), Array.getLength(a));
+                    new Sequence(List.of(), Array.getLength(a), a.getClass());
             default -> Text.of(value);
         };
     }
@@ -201,6 +192,7 @@ public sealed interface Description
     private static Sequence array(
             final int length,
             final IntFunction<?> elementAt,
+            final Class<?> type,
             final int depth,
             final int maxElements
     ) {
@@ -209,53 +201,41 @@ public sealed interface Description
                 .mapToObj(elementAt)
                 .iterator();
 
-        return Sequence.of(elements, length, depth, maxElements);
+        return Sequence.of(elements, length, type, depth, maxElements);
     }
 
     private static boolean isWithinCaptureLimits(final int count, final int length, final int maxElements) {
         return count < maxElements && length < CaptureLimits.MAX_LENGTH;
     }
 
-    /**
-     * Joins the supplied items into the plain-text form of a sequence or map,
-     * such as {@code [1, 2, 3, ...] (+97 more)}. The items are cut short like
-     * any other text (see {@link Text#of(Object)}), but the count of the items
-     * left out is always shown.
-     *
-     * @param items
-     *         The items.
-     * @param text
-     *         The function that obtains the plain-text form of an item.
-     * @param open
-     *         The opening bracket.
-     * @param close
-     *         The closing bracket.
-     * @param omitted
-     *         The number of items left out.
-     *
-     * @return The joined items.
-     */
-    private static <T> String join(
-            final List<T> items,
-            final Function<? super T, String> text,
-            final String open,
-            final String close,
-            final int omitted
-    ) {
+    private static int recordedLength(final Description description) {
+        return switch (description) {
+            case Text text -> text.captured().length();
+            case Sequence sequence -> sequence.elements()
+                    .stream()
+                    .mapToInt(Description::recordedLength)
+                    .sum();
+            case Map map -> map.entries()
+                    .stream()
+                    .mapToInt(entry -> recordedLength(entry.key()) + recordedLength(entry.value()))
+                    .sum();
+            default -> 0;
+        };
+    }
+
+    private static String join(final List<?> items, final String open, final String close, final int omitted) {
 
         final StringJoiner joiner = new StringJoiner(", ", open, close);
 
-        for (final T item : items) {
-            joiner.add(text.apply(item));
+        for (final Object item : items) {
+            joiner.add(item.toString());
         }
 
         if (omitted > 0) {
-            joiner.add(Truncation.ELLIPSIS);
+            joiner.add("...");
         }
 
-        final String joined = Text.of(joiner.toString()).text();
-
-        return omitted == 0 ? joined : joined + " " + Truncation.caption(omitted, "more");
+        return joiner.toString();
     }
 
     /**
@@ -263,13 +243,8 @@ public sealed interface Description
      */
     record Null() implements Description {
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form is {@code (null)}.
-         */
         @Override
-        public String text() {
+        public String toString() {
             return "(null)";
         }
     }
@@ -281,13 +256,8 @@ public sealed interface Description
      */
     record Secret() implements Description {
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form is {@code (secret)}.
-         */
         @Override
-        public String text() {
+        public String toString() {
             return "(secret)";
         }
     }
@@ -304,8 +274,10 @@ public sealed interface Description
      * @param omitted
      *         The number of characters left out of the text when it was
      *         captured ({@code 0} if the text is complete).
+     * @param type
+     *         The type of the value.
      */
-    record Text(String captured, int omitted) implements Description {
+    record Text(String captured, int omitted, Class<?> type) implements Description {
 
         /**
          * Creates a textual description.
@@ -316,15 +288,18 @@ public sealed interface Description
          * @param omitted
          *         The number of characters left out of the text when it was
          *         captured ({@code 0} if the text is complete).
+         * @param type
+         *         The type of the value.
          *
          * @throws NullPointerException
-         *         The supplied text is {@code null}.
+         *         The supplied text or type is {@code null}.
          * @throws IllegalArgumentException
          *         The supplied number of omitted characters is negative.
          */
         public Text {
 
             requireNonNull(captured);
+            requireNonNull(type);
 
             if (omitted < 0) {
                 throw new IllegalArgumentException(
@@ -365,35 +340,29 @@ public sealed interface Description
                 text = stringOf(value);
             }
             catch (final RuntimeException | StackOverflowError e) {
-                return failed("toString()", e);
+                return failed("toString()", e, value.getClass());
             }
 
             if (text == null) {
-                return new Text("(toString() returned null)", 0);
+                return new Text("(toString() returned null)", 0, value.getClass());
             }
 
             if (text.length() <= CaptureLimits.MAX_LENGTH) {
-                return new Text(text, 0);
+                return new Text(text, 0, value.getClass());
             }
 
-            final String kept = Truncation.cut(text, CaptureLimits.MAX_LENGTH);
+            final String kept = Cuts.cut(text, CaptureLimits.MAX_LENGTH);
 
-            return new Text(kept, text.length() - kept.length());
+            return new Text(kept, text.length() - kept.length(), value.getClass());
         }
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form is the captured text, followed by an ellipsis if
-         * any characters were left out.
-         */
         @Override
-        public String text() {
-            return omitted == 0 ? captured : captured + Truncation.ELLIPSIS;
+        public String toString() {
+            return omitted == 0 ? captured : captured + "...";
         }
 
-        private static Text failed(final String action, final Throwable cause) {
-            return new Text("(" + action + " failed: " + cause.getClass().getSimpleName() + ")", 0);
+        private static Text failed(final String action, final Throwable cause, final Class<?> type) {
+            return new Text("(" + action + " failed: " + cause.getClass().getSimpleName() + ")", 0, type);
         }
 
         private static @Nullable String stringOf(final Object value) {
@@ -429,7 +398,7 @@ public sealed interface Description
      * array, that keeps each element separate, so that formatters can lay out
      * the elements individually (such as wrapping between elements rather than
      * inside them). Each element is described when it is captured, so the
-     * description holds only text, never the elements themselves.
+     * description never holds the elements themselves.
      * <p>
      * If the sequence was abnormally large when it was captured, only its first
      * elements are described, and the number of elements left out is recorded,
@@ -440,10 +409,10 @@ public sealed interface Description
      * @param omitted
      *         The number of elements left out when the sequence was captured
      *         ({@code 0} if every element was captured).
+     * @param type
+     *         The type of the collection or array.
      */
-    record Sequence(
-            List<Description> elements, int omitted
-    ) implements Description {
+    record Sequence(List<Description> elements, int omitted, Class<?> type) implements Description {
 
         /**
          * Creates a description of a sequence.
@@ -453,16 +422,19 @@ public sealed interface Description
          * @param omitted
          *         The number of elements left out when the sequence was
          *         captured ({@code 0} if every element was captured).
+         * @param type
+         *         The type of the collection or array.
          *
          * @throws NullPointerException
-         *         The supplied elements, or any of the elements, are
-         *         {@code null}.
+         *         The supplied elements, any of the elements, or the supplied type
+         *         is {@code null}.
          * @throws IllegalArgumentException
          *         The supplied number of omitted elements is negative.
          */
         public Sequence {
 
             elements = List.copyOf(elements);
+            requireNonNull(type);
 
             if (omitted < 0) {
                 throw new IllegalArgumentException(
@@ -486,7 +458,13 @@ public sealed interface Description
          *         The supplied collection is {@code null}.
          */
         public static Sequence of(final Collection<?> elements) {
-            return of(elements.iterator(), elements.size(), 0, CaptureLimits.MAX_SEQUENCE_ELEMENTS);
+            return of(
+                    elements.iterator(),
+                    elements.size(),
+                    elements.getClass(),
+                    0,
+                    CaptureLimits.MAX_SEQUENCE_ELEMENTS
+            );
         }
 
         /**
@@ -501,6 +479,8 @@ public sealed interface Description
          *         The elements to describe.
          * @param size
          *         The total number of elements.
+         * @param type
+         *         The type of the collection or array.
          * @param depth
          *         The depth of the sequence within the described value.
          * @param maxElements
@@ -508,7 +488,13 @@ public sealed interface Description
          *
          * @return A description of the supplied elements.
          */
-        static Sequence of(final Iterator<?> elements, final int size, final int depth, final int maxElements) {
+        static Sequence of(
+                final Iterator<?> elements,
+                final int size,
+                final Class<?> type,
+                final int depth,
+                final int maxElements
+        ) {
 
             final List<Description> described = new ArrayList<>();
             int length = 0;
@@ -518,28 +504,15 @@ public sealed interface Description
                 final Description element = Description.of(elements.next(), depth + 1, maxElements);
 
                 described.add(element);
-                length += element.text().length();
+                length += recordedLength(element);
             }
 
-            return new Sequence(described, Math.max(0, size - described.size()));
+            return new Sequence(described, Math.max(0, size - described.size()), type);
         }
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form lists the elements in brackets, followed by a
-         * count of any elements left out, such as
-         * {@code [1, 2, 3, ...] (+97 more)}.
-         */
         @Override
-        public String text() {
-            return join(
-                    elements,
-                    Description::text,
-                    "[",
-                    "]",
-                    omitted
-            );
+        public String toString() {
+            return join(elements, "[", "]", omitted);
         }
 
         /**
@@ -555,8 +528,8 @@ public sealed interface Description
     /**
      * A description of a map that keeps each entry separate, so that formatters
      * can lay out the entries individually. Each key and value is described
-     * when it is captured, so the description holds only text, never the keys
-     * or values themselves.
+     * when it is captured, so the description never holds the keys or values
+     * themselves.
      * <p>
      * If the map was abnormally large when it was captured, only its first
      * entries are described, and the number of entries left out is recorded.
@@ -566,8 +539,10 @@ public sealed interface Description
      * @param omitted
      *         The number of entries left out when the map was captured
      *         ({@code 0} if every entry was captured).
+     * @param type
+     *         The type of the map.
      */
-    record Map(List<Entry> entries, int omitted) implements Description {
+    record Map(List<Entry> entries, int omitted, Class<?> type) implements Description {
 
         /**
          * Creates a description of a map.
@@ -578,16 +553,19 @@ public sealed interface Description
          * @param omitted
          *         The number of entries left out when the map was captured
          *         ({@code 0} if every entry was captured).
+         * @param type
+         *         The type of the map.
          *
          * @throws NullPointerException
-         *         The supplied entries, or any of the entries, are
-         *         {@code null}.
+         *         The supplied entries, any of the entries, or the supplied type
+         *         is {@code null}.
          * @throws IllegalArgumentException
          *         The supplied number of omitted entries is negative.
          */
         public Map {
 
             entries = List.copyOf(entries);
+            requireNonNull(type);
 
             if (omitted < 0) {
                 throw new IllegalArgumentException(
@@ -617,7 +595,7 @@ public sealed interface Description
         /**
          * Creates a description of the supplied map at the supplied depth
          * within a described value, following the same limits as
-         * {@link Sequence#of(Iterator, int, int, int)}.
+         * {@link Sequence#of(Iterator, int, Class, int, int)}.
          *
          * @param map
          *         The map to describe.
@@ -643,27 +621,15 @@ public sealed interface Description
                 );
 
                 described.add(element);
-                length += element.text().length();
+                length += recordedLength(element.key()) + recordedLength(element.value());
             }
 
-            return new Map(described, Math.max(0, map.size() - described.size()));
+            return new Map(described, Math.max(0, map.size() - described.size()), map.getClass());
         }
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form lists the entries in braces, followed by a count
-         * of any entries left out, such as {@code {a=1, b=2, ...} (+8 more)}.
-         */
         @Override
-        public String text() {
-            return join(
-                    entries,
-                    Entry::text,
-                    "{",
-                    "}",
-                    omitted
-            );
+        public String toString() {
+            return join(entries, "{", "}", omitted);
         }
 
         /**
@@ -701,13 +667,9 @@ public sealed interface Description
                 requireNonNull(value);
             }
 
-            /**
-             * Obtains the plain-text form of the entry, such as {@code a=1}.
-             *
-             * @return The plain-text form of the entry.
-             */
-            public String text() {
-                return key.text() + "=" + value.text();
+            @Override
+            public String toString() {
+                return key + "=" + value;
             }
         }
     }
@@ -919,18 +881,17 @@ public sealed interface Description
             return segments;
         }
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form is the text of the segments, with an ellipsis in
-         * place of each stretch that was left out.
-         */
         @Override
-        public String text() {
+        public String toString() {
 
             final StringBuilder text = new StringBuilder();
 
-            segments.forEach(segment -> text.append(segment.text()));
+            for (final Segment segment : segments) {
+                switch (segment) {
+                    case Captured captured -> text.append(captured.text());
+                    case Omitted ignored -> text.append("...");
+                }
+            }
 
             return text.toString();
         }
@@ -969,11 +930,6 @@ public sealed interface Description
         @Override
         public int hashCode() {
             return Objects.hash(segments, firstDiffIndex);
-        }
-
-        @Override
-        public String toString() {
-            return "Diff[segments=" + segments + ", firstDiffIndex=" + firstDiffIndex + "]";
         }
 
         private static void requireText(final String text) {
@@ -1090,12 +1046,12 @@ public sealed interface Description
 
                     final Segment segment = segments.get(end);
 
-                    if (segment instanceof Omitted(final int count)) {
-                        length += count;
-                    }
-                    else {
-                        length += segment.text().length();
-                        isChanged = true;
+                    switch (segment) {
+                        case Omitted(final int count) -> length += count;
+                        case Captured captured -> {
+                            length += captured.text().length();
+                            isChanged = true;
+                        }
                     }
 
                     end++;
@@ -1108,8 +1064,10 @@ public sealed interface Description
         /**
          * A segment of a difference.
          */
-        public sealed interface Segment
-                permits Same, Removed, Added, Updated, Omitted {
+        public sealed interface Segment permits Captured, Omitted {
+        }
+
+        public sealed interface Captured extends Segment permits Same, Removed, Added, Updated {
 
             /**
              * Obtains the text of this segment, as it is in the string.
@@ -1127,7 +1085,7 @@ public sealed interface Description
          * @param text
          *         The unchanged text.
          */
-        public record Same(String text) implements Segment {
+        public record Same(String text) implements Captured {
 
             /**
              * Creates an unchanged segment.
@@ -1152,7 +1110,7 @@ public sealed interface Description
          * @param text
          *         The missing text.
          */
-        public record Removed(String text) implements Segment {
+        public record Removed(String text) implements Captured {
 
             /**
              * Creates a removed segment.
@@ -1177,7 +1135,7 @@ public sealed interface Description
          * @param text
          *         The extra text.
          */
-        public record Added(String text) implements Segment {
+        public record Added(String text) implements Captured {
 
             /**
              * Creates an added segment.
@@ -1203,7 +1161,7 @@ public sealed interface Description
          * @param text
          *         The text of this description's string.
          */
-        public record Updated(String text) implements Segment {
+        public record Updated(String text) implements Captured {
 
             /**
              * Creates an updated segment.
@@ -1244,16 +1202,6 @@ public sealed interface Description
                     throw new IllegalArgumentException(
                             "Omitted count must be positive. Was: " + count);
                 }
-            }
-
-            /**
-             * {@inheritDoc}
-             * <p>
-             * The text of an omitted segment is an ellipsis.
-             */
-            @Override
-            public String text() {
-                return Truncation.ELLIPSIS;
             }
         }
     }
@@ -1444,11 +1392,16 @@ public sealed interface Description
         }
 
         @Override
-        public String text() {
+        public String toString() {
 
             final StringBuilder text = new StringBuilder();
 
-            parts.forEach(part -> text.append(part.text()));
+            for (final Part part : parts) {
+                switch (part) {
+                    case Literal(final String literal) -> text.append(literal);
+                    case Value(final Description value) -> text.append(value);
+                }
+            }
 
             return text.toString();
         }
@@ -1457,13 +1410,6 @@ public sealed interface Description
          * A part of a phrase, which is either literal text or a value.
          */
         public sealed interface Part permits Literal, Value {
-
-            /**
-             * Obtains the plain-text form of the part.
-             *
-             * @return The plain-text form of the part.
-             */
-            String text();
         }
 
         /**
@@ -1510,11 +1456,6 @@ public sealed interface Description
             public Value {
                 requireNonNull(description);
             }
-
-            @Override
-            public String text() {
-                return description.text();
-            }
         }
     }
 
@@ -1542,16 +1483,9 @@ public sealed interface Description
             requireNonNull(negated);
         }
 
-        /**
-         * {@inheritDoc}
-         * <p>
-         * The plain-text form is the plain-text form of the negated
-         * description, wrapped as {@code not[...]}, such as
-         * {@code not[Mordor]}.
-         */
         @Override
-        public String text() {
-            return "not[" + negated.text() + "]";
+        public String toString() {
+            return "not[" + negated + "]";
         }
     }
 }

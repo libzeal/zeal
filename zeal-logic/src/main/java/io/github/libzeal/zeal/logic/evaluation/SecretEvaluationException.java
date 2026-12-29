@@ -56,7 +56,7 @@ public final class SecretEvaluationException extends RuntimeException {
         }
 
         return new SecretEvaluationException(
-                "Evaluating '" + name.masked().text() + "' failed with "
+                "Evaluating '" + name.masked() + "' failed with "
                         + thrown.getClass().getName()
                         + " (its message is hidden because the value is secret)",
                 thrown.getStackTrace()

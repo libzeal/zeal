@@ -50,8 +50,8 @@ class UnanimityExpressionTest {
 
     @Test
     void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Unanimous", UnanimityExpression.unnamed(List.of()).name().text());
-        assertEquals("Unanimous", UnanimityExpression.unnamed().name().text());
+        assertEquals("Unanimous", UnanimityExpression.unnamed(List.of()).name().toString());
+        assertEquals("Unanimous", UnanimityExpression.unnamed().name().toString());
     }
 
     @Test
@@ -74,7 +74,7 @@ class UnanimityExpressionTest {
 
         final UnanimityExpression expression = UnanimityExpression.named("foo", List.of(child));
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(child), expression.children());
     }
 
@@ -86,7 +86,7 @@ class UnanimityExpressionTest {
 
         final UnanimityExpression expression = UnanimityExpression.named("foo", first, second);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(first, second), expression.children());
     }
 
@@ -110,8 +110,8 @@ class UnanimityExpressionTest {
         final Evaluation evaluation = unanimous("U").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(UnanimityExpression.EXPECTED, evaluation.rationale().expected().text());
-        assertEquals(UnanimityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().text());
+        assertEquals(UnanimityExpression.EXPECTED, evaluation.rationale().expected().toString());
+        assertEquals(UnanimityExpression.NEGATED_EXPECTED, evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 
@@ -136,7 +136,7 @@ class UnanimityExpressionTest {
         assertFalse(evaluation.isTrue());
         assertCause(evaluation, child(evaluation, 0), child(evaluation, 2));
         assertCause(d, child(evaluation, 0), child(evaluation, 2));
-        assertEquals(formatActual(new Tally(2, 1, 1)), evaluation.rationale().actual().text());
+        assertEquals(formatActual(new Tally(2, 1, 1)), evaluation.rationale().actual().toString());
     }
 
     @Test

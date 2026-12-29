@@ -1,8 +1,7 @@
-package io.github.libzeal.zeal.logic.util;
+package io.github.libzeal.zeal.report.util;
 
 /**
- * A utility class containing the primitives used to mark text that has been cut
- * short, shared by the describers and the formatters.
+ * A utility class containing the text that shows that something was left out.
  *
  * @author Justin Albano
  */
@@ -14,30 +13,6 @@ public final class Truncation {
     public static final String ELLIPSIS = "...";
 
     private Truncation() {
-    }
-
-    /**
-     * Cuts the supplied text to at most its first {@code end} {@code char}s,
-     * without splitting a character (see {@link Cuts}). If the {@code char} at
-     * the end belongs to the same character as the one before it, such as the
-     * second half of a surrogate pair (an emoji) or a combining accent, the
-     * text is cut before that whole character. For example, cutting
-     * {@code "ab"} followed by an emoji at {@code 3} gives {@code "ab"}, rather
-     * than {@code "ab"} followed by half of the emoji.
-     *
-     * @param text
-     *         The text to cut.
-     * @param end
-     *         The most {@code char}s to keep. This argument represents the
-     *         index where to cut the supplied text and is exclusive.
-     *
-     * @return The start of the supplied text, with at most {@code end}
-     * {@code char}s, which is empty if the first character is longer than
-     * {@code end}.
-     */
-    public static String cut(final String text, final int end) {
-
-        return text.substring(0, Cuts.atOrBefore(text, 0, end));
     }
 
     /**

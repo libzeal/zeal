@@ -54,8 +54,8 @@ class ConditionBuilderTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(Expression.DEFAULT_NAME, evaluation.name());
-        assertEquals("<not set>", evaluation.rationale().expected().text());
-        assertEquals("foo", evaluation.rationale().actual().text());
+        assertEquals("<not set>", evaluation.rationale().expected().toString());
+        assertEquals("foo", evaluation.rationale().actual().toString());
         assertFalse(evaluation.rationale().hint().isPresent());
     }
 
@@ -72,10 +72,10 @@ class ConditionBuilderTest {
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("someName", evaluation.name().text());
-        assertEquals("foo", evaluation.rationale().expected().text());
-        assertEquals("bar", evaluation.rationale().actual().text());
-        assertEquals("baz", evaluation.rationale().hint().map(Description::text).orElse(null));
+        assertEquals("someName", evaluation.name().toString());
+        assertEquals("foo", evaluation.rationale().expected().toString());
+        assertEquals("bar", evaluation.rationale().actual().toString());
+        assertEquals("baz", evaluation.rationale().hint().map(Description::toString).orElse(null));
     }
 
     @Test
@@ -87,7 +87,7 @@ class ConditionBuilderTest {
                 .bind("foo")
                 .evaluate(defaults());
 
-        assertEquals("[1, 2]", evaluation.rationale().expected().text());
+        assertEquals("[1, 2]", evaluation.rationale().expected().toString());
     }
 
     @Test
@@ -136,7 +136,7 @@ class ConditionBuilderTest {
                 .bind("foo")
                 .evaluate(defaults());
 
-        assertEquals("3", evaluation.rationale().actual().text());
+        assertEquals("3", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -144,8 +144,8 @@ class ConditionBuilderTest {
 
         final Evaluation evaluation = allHints(true).bind("foo").evaluate(defaults());
 
-        assertEquals("explanation", evaluation.rationale().hint().orElseThrow().text());
-        assertEquals("negatedHint", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("explanation", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("negatedHint", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -153,8 +153,8 @@ class ConditionBuilderTest {
 
         final Evaluation evaluation = allHints(false).bind("foo").evaluate(defaults());
 
-        assertEquals("hint", evaluation.rationale().hint().orElseThrow().text());
-        assertEquals("negatedExplanation", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("hint", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("negatedExplanation", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -163,11 +163,11 @@ class ConditionBuilderTest {
         final Evaluation evaluation = allHints(true).negated("negated").bind("foo").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("negated", evaluation.name().text());
-        assertEquals("notFoo", evaluation.rationale().expected().text());
-        assertEquals("foo", evaluation.rationale().negatedExpected().text());
-        assertEquals("negatedHint", evaluation.rationale().hint().orElseThrow().text());
-        assertEquals("explanation", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("negated", evaluation.name().toString());
+        assertEquals("notFoo", evaluation.rationale().expected().toString());
+        assertEquals("foo", evaluation.rationale().negatedExpected().toString());
+        assertEquals("negatedHint", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("explanation", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -176,8 +176,8 @@ class ConditionBuilderTest {
         final Evaluation evaluation = allHints(false).negated("negated").bind("foo").evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals("negatedExplanation", evaluation.rationale().hint().orElseThrow().text());
-        assertEquals("hint", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("negatedExplanation", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("hint", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -199,7 +199,7 @@ class ConditionBuilderTest {
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("satisfied", evaluation.rationale().actual().text());
+        assertEquals("satisfied", evaluation.rationale().actual().toString());
     }
 
     private static Condition<String> allHints(final boolean passes) {
@@ -223,7 +223,7 @@ class ConditionBuilderTest {
                 .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals("3", evaluation.rationale().actual().text());
+        assertEquals("3", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -236,7 +236,7 @@ class ConditionBuilderTest {
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("(null)", evaluation.rationale().actual().text());
+        assertEquals("(null)", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -260,7 +260,7 @@ class ConditionBuilderTest {
 
         builder.name("after");
 
-        assertEquals("before", expression.bind("foo").evaluate(defaults()).name().text());
+        assertEquals("before", expression.bind("foo").evaluate(defaults()).name().toString());
     }
 
     @Test
@@ -410,8 +410,8 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate(defaults());
 
-        assertEquals("not[foo]", evaluation.rationale().negatedExpected().text());
-        assertEquals("bar", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("not[foo]", evaluation.rationale().negatedExpected().toString());
+        assertEquals("bar", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -423,8 +423,8 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate(defaults());
 
-        assertEquals("foo", evaluation.rationale().hint().orElseThrow().text());
-        assertEquals("foo", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("foo", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("foo", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -448,8 +448,8 @@ class ConditionBuilderTest {
                 .negatedExplanation("negatedExplanation")
                 .build();
 
-        assertEquals("negatedHint", condition.bind("pass").evaluate(defaults()).rationale().negatedHint().orElseThrow().text());
-        assertEquals("negatedExplanation", condition.bind("fail").evaluate(defaults()).rationale().negatedHint().orElseThrow().text());
+        assertEquals("negatedHint", condition.bind("pass").evaluate(defaults()).rationale().negatedHint().orElseThrow().toString());
+        assertEquals("negatedExplanation", condition.bind("fail").evaluate(defaults()).rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -464,8 +464,8 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate(defaults());
 
-        assertEquals("notFoo", evaluation.rationale().negatedExpected().text());
-        assertEquals("notBar", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("notFoo", evaluation.rationale().negatedExpected().toString());
+        assertEquals("notBar", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -478,7 +478,7 @@ class ConditionBuilderTest {
                 .bind("baz")
                 .evaluate(defaults());
 
-        assertEquals("Subject baz passed: true", evaluation.rationale().negatedHint().orElseThrow().text());
+        assertEquals("Subject baz passed: true", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -492,7 +492,7 @@ class ConditionBuilderTest {
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals("notFoo", evaluation.rationale().negatedExpected().text());
+        assertEquals("notFoo", evaluation.rationale().negatedExpected().toString());
     }
 
     private static final List<Integer> MANY = IntStream.range(0, 100).boxed().toList();
@@ -562,7 +562,7 @@ class ConditionBuilderTest {
 
         values.add(3);
 
-        assertCaptured(Description.of(List.of(1, 2)), evaluation);
+        assertCaptured(Description.of(new ArrayList<>(List.of(1, 2))), evaluation);
     }
 
     private static ConditionBuilder<List<Integer>, List<Integer>> manyInStatements(final boolean passes) {

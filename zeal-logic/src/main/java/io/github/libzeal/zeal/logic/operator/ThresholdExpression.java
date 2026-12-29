@@ -207,6 +207,6 @@ public final class ThresholdExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ThresholdExpression[name=" + name().text() + ", threshold=" + threshold + ", children=" + children() + "]";
+        return "ThresholdExpression[name=" + name() + ", threshold=" + threshold + ", children=" + children() + "]";
     }
 }

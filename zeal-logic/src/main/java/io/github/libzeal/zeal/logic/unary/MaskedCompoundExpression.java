@@ -83,6 +83,6 @@ record MaskedCompoundExpression<S>(
     @Override
     public String toString() {
         // The generated method would include the subject
-        return "MaskedCompoundExpression[name=" + name().text() + "]";
+        return "MaskedCompoundExpression[name=" + name() + "]";
     }
 }

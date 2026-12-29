@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
@@ -151,12 +151,12 @@ public final class DisplayNames {
     private static Description numberedName(final List<SkippableEvaluation> siblings, final int index) {
 
         final Description name = siblings.get(index).name();
-        final String text = name.text();
+        final String text = DescriptionText.of(name);
         int total = 0;
         int number = 0;
 
         for (int i = 0; i < siblings.size(); i++) {
-            if (siblings.get(i).name().text().equals(text)) {
+            if (DescriptionText.of(siblings.get(i).name()).equals(text)) {
 
                 total++;
 
@@ -170,8 +170,8 @@ public final class DisplayNames {
     }
 
     private static IllegalArgumentException notAChild(final Evaluation parent, final Evaluation child) {
-        return new IllegalArgumentException("Evaluation '" + child.name().text() +
-                "' in the trace is not a child of '" + parent.name().text() + "'");
+        return new IllegalArgumentException("Evaluation '" + child.name() +
+                "' in the trace is not a child of '" + parent.name() + "'");
     }
 
     /**
@@ -198,7 +198,7 @@ public final class DisplayNames {
         // Names are compared by their text, since names that look the same must
         // be numbered, even if they are made up of different parts
         final List<String> texts = names.stream()
-                .map(Description::text)
+                .map(DescriptionText::of)
                 .toList();
 
         // Most siblings have distinct names, which are used as they are

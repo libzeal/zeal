@@ -231,6 +231,6 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "ExactlyExpression[name=" + name().text() + ", count=" + count + ", children=" + children() + "]";
+        return "ExactlyExpression[name=" + name() + ", count=" + count + ", children=" + children() + "]";
     }
 }

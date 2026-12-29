@@ -3,8 +3,6 @@ package io.github.libzeal.zeal.report.text.layout;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.Cause.Trace;
-import io.github.libzeal.zeal.logic.util.Truncation;
-import io.github.libzeal.zeal.report.DisplayNames;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Divider;
@@ -14,6 +12,7 @@ import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.block.Table;
 import io.github.libzeal.zeal.report.text.layout.DetailedLayout.RootCausesConfiguration;
 import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
@@ -87,11 +86,17 @@ final class RootCause {
     static RootCause of(final Trace trace) {
 
         final List<Description> traceNames = DisplayNames.ofTrace(trace);
+        final Description expected = trace.expected();
+        final Description actual = trace.actual();
+
+        // A mismatch is confusing if both values look the same, such as 1 and
+        // 1L, so the types that differ are shown
+        final boolean looksTheSame = DescriptionText.of(expected).equals(DescriptionText.of(actual));
 
         return new RootCause(
                 traceNames.getLast(),
-                trace.expected(),
-                trace.actual(),
+                looksTheSame ? DifferingTypes.addedTo(expected, actual) : expected,
+                looksTheSame ? DifferingTypes.addedTo(actual, expected) : actual,
                 trace.hint().orElse(null),
                 traceNames
         );
@@ -191,8 +196,8 @@ final class RootCause {
     private Paragraph trace(final RootCausesConfiguration configuration) {
 
         // Only abnormally long names are cut
-        final Function<Description, Run> toRun = name -> Run.shortened(name.text());
-        final Run rootCause = Run.shortened(trace.getLast().text()).as(Role.DECISIVE);
+        final Function<Description, Run> toRun = name -> Run.shortened(DescriptionText.of(name));
+        final Run rootCause = Run.shortened(DescriptionText.of(trace.getLast())).as(Role.DECISIVE);
 
         final Paragraph.Builder names = Paragraph.builder();
         int start = 0;

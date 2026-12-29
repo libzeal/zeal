@@ -4,12 +4,12 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.DurationFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Line;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -171,7 +171,7 @@ public class DefaultTreeStyle implements TreeStyle {
      */
     @Override
     public Block skipped(final Description name, final SkippableEvaluation.Skipped skipped) {
-        return Line.of(Run.text(name.text()).as(Role.NONCONTRIBUTOR))
+        return Line.of(Run.text(DescriptionText.of(name)).as(Role.NONCONTRIBUTOR))
                 .prefix(SKIPPED, SPACE)
                 .suffix(SPACE, SKIPPED_SUFFIX)
                 .minimumWidth(minimumNameWidth);
@@ -254,7 +254,7 @@ public class DefaultTreeStyle implements TreeStyle {
             final @Nullable Run mark
     ) {
 
-        final Line line = Line.of(tags.name(name.text()))
+        final Line line = Line.of(tags.name(DescriptionText.of(name)))
                 .prefix(evaluation.isTrue() ? tags.passed : tags.failed, SPACE)
                 .minimumWidth(minimumNameWidth);
         final List<Run> suffix = new ArrayList<>(4);

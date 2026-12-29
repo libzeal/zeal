@@ -1,12 +1,13 @@
 package io.github.libzeal.zeal.report.text.layout;
 
+import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Literal;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase.Value;
-import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.text.block.*;
 import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -117,7 +118,7 @@ final class DescribedPhrase implements Block {
         final Lines withoutValues = fitted(0, space);
 
         return withoutValues == null ?
-                Paragraph.of(open + phrase.text() + close).maximumLines(maximumLines).as(roles).render(space) :
+                Paragraph.of(open + DescriptionText.of(phrase) + close).maximumLines(maximumLines).as(roles).render(space) :
                 shortened(withoutValues, space);
     }
 
@@ -289,24 +290,24 @@ final class DescribedPhrase implements Block {
                     cut(text.captured(), text.omitted(), length);
             case final Description.Diff diff ->
                     cut(DiffContext.text(diff), 0, length);
-            case final Phrase nested -> cut(nested.text(), 0, length);
+            case final Phrase nested -> cut(DescriptionText.of(nested), 0, length);
             case final Description.Negated negated ->
                     new Description.Negated(shortened(negated.negated(), length));
             case final Description.Sequence sequence -> {
 
                 final List<Description> elements = sequence.elements();
                 final List<Description> kept =
-                        fitting(elements, Description::text, first -> cut(first.text(), 0, length), length);
+                        fitting(elements, DescriptionText::of, first -> cut(DescriptionText.of(first), 0, length), length);
 
-                yield new Description.Sequence(kept, sequence.omitted() + elements.size() - kept.size());
+                yield new Description.Sequence(kept, sequence.omitted() + elements.size() - kept.size(), sequence.type());
             }
             case final Description.Map map -> {
 
                 final List<Description.Map.Entry> entries = map.entries();
                 final List<Description.Map.Entry> kept =
-                        fitting(entries, Description.Map.Entry::text, first -> cut(first, length), length);
+                        fitting(entries, DescriptionText::of, first -> cut(first, length), length);
 
-                yield new Description.Map(kept, map.omitted() + entries.size() - kept.size());
+                yield new Description.Map(kept, map.omitted() + entries.size() - kept.size(), map.type());
             }
         };
     }
@@ -324,8 +325,8 @@ final class DescribedPhrase implements Block {
      */
     private static Description.Map.Entry cut(final Description.Map.Entry entry, final int length) {
 
-        final Description.Text key = cut(entry.key().text(), 0, length);
-        final Description.Text value = cut(entry.value().text(), 0, length - key.captured().length());
+        final Description.Text key = cut(DescriptionText.of(entry.key()), 0, length);
+        final Description.Text value = cut(DescriptionText.of(entry.value()), 0, length - key.captured().length());
 
         return new Description.Map.Entry(key, value);
     }
@@ -345,9 +346,10 @@ final class DescribedPhrase implements Block {
      */
     private static Description.Text cut(final String text, final int omitted, final int length) {
 
-        final String kept = text.length() <= length ? text : Truncation.cut(text, length);
+        final String kept = text.length() <= length ? text : Cuts.cut(text, length);
 
-        return new Description.Text(kept, omitted + text.length() - kept.length());
+        // Types are already part of the text, so the type is not used
+        return new Description.Text(kept, omitted + text.length() - kept.length(), String.class);
     }
 
     /**
@@ -390,7 +392,7 @@ final class DescribedPhrase implements Block {
                 break;
             }
 
-            remaining -= ValueOutline.SEPARATOR.text().length();
+            remaining -= DescriptionText.SEPARATOR.length();
             fitting++;
         }
 

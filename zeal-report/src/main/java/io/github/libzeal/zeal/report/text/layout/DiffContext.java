@@ -1,14 +1,14 @@
 package io.github.libzeal.zeal.report.text.layout;
 
+import io.github.libzeal.zeal.logic.describe.Cuts;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Omitted;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Same;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.Segment;
-import io.github.libzeal.zeal.logic.util.Cuts;
-import io.github.libzeal.zeal.logic.util.Truncation;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.theme.Role;
+import io.github.libzeal.zeal.report.util.Truncation;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -63,7 +63,7 @@ final class DiffContext {
     static String text(final Description description) {
         return diffOf(description) instanceof final Diff diff ?
                 text(description, changedStretches(diff)) :
-                description.text();
+                DescriptionText.of(description);
     }
 
     /**
@@ -160,8 +160,8 @@ final class DiffContext {
                 yield text.toString();
             }
             case final Description.Negated negated ->
-                    DescribedValue.NOT_OPEN + text(negated.negated(), changed) + DescribedValue.NOT_CLOSE;
-            default -> description.text();
+                    DescriptionText.NEGATED_OPEN + text(negated.negated(), changed) + DescriptionText.NEGATED_CLOSE;
+            default -> DescriptionText.of(description);
         };
     }
 
@@ -301,16 +301,18 @@ final class DiffContext {
                 endsWithOmitted = false;
             }
 
-            if (segment instanceof Omitted(final int count)) {
-                output.omitted(count, !endsWithOmitted);
-                endsWithOmitted = true;
-            }
-            else {
+            switch (segment) {
+                case Omitted(final int count) -> {
+                    output.omitted(count, !endsWithOmitted);
+                    endsWithOmitted = true;
+                }
+                case final Diff.Captured captured -> {
 
-                final String text = segment.text();
+                    final String text = captured.text();
 
-                output.text(text, 0, text.length());
-                endsWithOmitted = false;
+                    output.text(text, 0, text.length());
+                    endsWithOmitted = false;
+                }
             }
         }
 

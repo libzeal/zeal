@@ -94,7 +94,7 @@ class SecretsTest {
         final CompoundEvaluation evaluation =
                 secret(value(PASSWORD)).satisfies("is strong", p -> p.length() < 20).evaluate(defaults());
 
-        assertEquals("satisfies[is strong]", evaluation.evaluated().getFirst().name().text());
+        assertEquals("satisfies[is strong]", evaluation.evaluated().getFirst().name().toString());
     }
 
     @Test
@@ -180,7 +180,7 @@ class SecretsTest {
                             + "value(name).isEqualTo(\"Frodo\"), instead of value(name).isEqualTo(value(\"Frodo\")). "
                             + "If either one is secret, mark the value being checked, such as "
                             + "secret(value(password)).isNotEqualTo(username).",
-                    evaluation.rationale().hint().orElseThrow().text()
+                    evaluation.rationale().hint().orElseThrow().toString()
             );
         }
     }

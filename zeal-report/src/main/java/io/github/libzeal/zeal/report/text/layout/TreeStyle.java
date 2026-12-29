@@ -25,7 +25,7 @@ import java.util.List;
  *
  *     @Override
  *     public Block rootCause(Description name, Evaluation evaluation, int number, int total) {
- *         return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
+ *         return Line.of(DescriptionText.of(name)).prefix("[F] ").suffix("  <-- You shall not pass!");
  *     }
  * };
  * }</pre>

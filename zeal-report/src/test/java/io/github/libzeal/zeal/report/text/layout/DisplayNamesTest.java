@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.report;
+package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
@@ -146,7 +146,7 @@ class DisplayNamesTest {
 
     private static List<String> texts(final List<Description> names) {
         return names.stream()
-                .map(Description::text)
+                .map(Description::toString)
                 .toList();
     }
 

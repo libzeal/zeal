@@ -436,7 +436,7 @@ class SecretChecksTest {
             final Expression expression = supplier.get();
 
             assertHidden(withoutHashCodes(expression.toString()), secrets);
-            assertHidden(expression.name().text(), secrets);
+            assertHidden(expression.name().toString(), secrets);
 
             evaluation = expression.evaluate(defaults().withTimingOn());
         }

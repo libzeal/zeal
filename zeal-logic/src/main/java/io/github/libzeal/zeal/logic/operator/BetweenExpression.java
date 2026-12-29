@@ -248,7 +248,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
     private static int requireAtLeastMinimum(final Description name, final int minimum, final int maximum) {
 
         if (maximum < minimum) {
-            throw new InvalidExpressionException("Maximum of expression '" + name.text()
+            throw new InvalidExpressionException("Maximum of expression '" + name
                     + "' must not be less than its minimum, but was " + maximum + " (minimum " + minimum + ")");
         }
 
@@ -325,7 +325,7 @@ public final class BetweenExpression extends CompoundLogicalExpression {
 
     @Override
     public String toString() {
-        return "BetweenExpression[name=" + name().text() + ", minimum=" + minimum
+        return "BetweenExpression[name=" + name() + ", minimum=" + minimum
                 + ", maximum=" + maximum + ", children=" + children() + "]";
     }
 }

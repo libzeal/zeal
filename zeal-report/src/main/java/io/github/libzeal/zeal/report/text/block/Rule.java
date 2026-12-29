@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.report.text.block;
 
-import io.github.libzeal.zeal.logic.util.Truncation;
+import io.github.libzeal.zeal.logic.describe.Cuts;
 
 /**
  * A horizontal line above or below the title of a {@link Heading}. A rule can
@@ -156,6 +156,6 @@ public interface Rule {
 
         final int count = length / pattern.length() + 1;
 
-        return Truncation.cut(pattern.repeat(count), length);
+        return Cuts.cut(pattern.repeat(count), length);
     }
 }

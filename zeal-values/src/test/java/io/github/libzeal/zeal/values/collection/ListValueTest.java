@@ -274,9 +274,9 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
 
             final Evaluation evaluation = check.apply(new ListValue<>(null)).evaluate(defaults()).evaluated().get(0);
 
-            assertFalse(evaluation.isTrue(), evaluation.name().text());
-            assertEquals("(null)", evaluation.rationale().actual().text(), evaluation.name().text());
-            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().text());
+            assertFalse(evaluation.isTrue(), evaluation.name().toString());
+            assertEquals("(null)", evaluation.rationale().actual().toString(), evaluation.name().toString());
+            assertFalse(evaluation.rationale().hint().isPresent(), evaluation.name().toString());
         }
     }
 

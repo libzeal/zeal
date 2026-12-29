@@ -26,7 +26,7 @@ class DescribedValueTest {
     void givenTextWithOmittedCharacters_whenRender_thenOmittedCharactersCounted() {
         assertEquals(
                 Lines.of("Not all...", "(+7 characters)"),
-                DescribedValue.of(new Description.Text("Not all", 7)).render(Space.of(20))
+                DescribedValue.of(new Description.Text("Not all", 7, String.class)).render(Space.of(20))
         );
     }
 
@@ -102,7 +102,7 @@ class DescribedValueTest {
     void givenNegatedTextWithOmittedCharacters_whenRender_thenEllipsisInsideNot() {
         assertEquals(
                 Lines.of("not[Not all...]", "(+7 characters)"),
-                DescribedValue.of(new Description.Negated(new Description.Text("Not all", 7))).render(Space.of(20))
+                DescribedValue.of(new Description.Negated(new Description.Text("Not all", 7, String.class))).render(Space.of(20))
         );
     }
 
@@ -166,7 +166,7 @@ class DescribedValueTest {
     @Test
     void givenMaximumOmittedCharacters_whenRender_thenHiddenCharactersAdded() {
 
-        final Lines lines = DescribedValue.of(new Description.Text("Frodo Baggins", Integer.MAX_VALUE))
+        final Lines lines = DescribedValue.of(new Description.Text("Frodo Baggins", Integer.MAX_VALUE, String.class))
                 .maximumLines(1)
                 .render(Space.of(8));
 
@@ -176,7 +176,7 @@ class DescribedValueTest {
     @Test
     void givenMaximumOmittedElements_whenRender_thenHiddenElementsAdded() {
 
-        final Lines lines = DescribedValue.of(new Description.Sequence(List.of(Description.of("Frodo"), Description.of("Sam")), Integer.MAX_VALUE))
+        final Lines lines = DescribedValue.of(new Description.Sequence(List.of(Description.of("Frodo"), Description.of("Sam")), Integer.MAX_VALUE, List.class))
                 .maximumLines(1)
                 .render(Space.of(12));
 
@@ -185,6 +185,6 @@ class DescribedValueTest {
 
     @Test
     void givenOnlyOmittedElements_whenRender_thenEllipsisInBrackets() {
-        assertEquals(Lines.of("[...]", "(+5 more)"), DescribedValue.of(new Description.Sequence(List.of(), 5)).render(Space.of(20)));
+        assertEquals(Lines.of("[...]", "(+5 more)"), DescribedValue.of(new Description.Sequence(List.of(), 5, List.class)).render(Space.of(20)));
     }
 }

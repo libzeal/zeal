@@ -35,8 +35,6 @@ import static java.util.Objects.requireNonNull;
  */
 public final class DescribedValue implements Block {
 
-    static final String NOT_OPEN = "not[";
-    static final String NOT_CLOSE = "]";
 
     private final Description description;
     private int maximumLines = Integer.MAX_VALUE;
@@ -128,7 +126,7 @@ public final class DescribedValue implements Block {
     ) {
         return switch (description) {
             case final Description.Negated negated ->
-                    block(negated.negated(), open + NOT_OPEN, NOT_CLOSE + close);
+                    block(negated.negated(), open + DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE + close);
             case final Description.Phrase phrase ->
                     new DescribedPhrase(phrase, open, close, maximumLines, roles);
             default ->

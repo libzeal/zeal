@@ -71,7 +71,8 @@ class ThirdPartyFormatterTest {
                 switch (segment) {
                     case Diff.Removed removed -> text.append("[-").append(removed.text()).append("-]");
                     case Diff.Updated updated -> text.append("[-").append(updated.text()).append("-]");
-                    default -> text.append(segment.text());
+                    case Diff.Captured captured -> text.append(captured.text());
+                    case Diff.Omitted ignored -> text.append("...");
                 }
             }
 
@@ -81,7 +82,8 @@ class ThirdPartyFormatterTest {
                 switch (segment) {
                     case Diff.Added added -> text.append("{+").append(added.text()).append("+}");
                     case Diff.Updated updated -> text.append("{+").append(updated.text()).append("+}");
-                    default -> text.append(segment.text());
+                    case Diff.Captured captured -> text.append(captured.text());
+                    case Diff.Omitted ignored -> text.append("...");
                 }
             }
 
@@ -108,7 +110,7 @@ class ThirdPartyFormatterTest {
 
             @Override
             public Block rootCause(final Description name, final Evaluation evaluation, final int number, final int total) {
-                return Line.of(name.text()).prefix("[F] ").suffix("  <-- You shall not pass!");
+                return Line.of(name.toString()).prefix("[F] ").suffix("  <-- You shall not pass!");
             }
         };
         final DetailedLayout configuration = DetailedLayout.defaults().withTree(tree -> tree.withStyle(style));
@@ -149,7 +151,7 @@ class ThirdPartyFormatterTest {
     void givenThirdPartyLayout_whenFormatFailure_thenItDecidesWholeMessage() {
 
         final Formatter formatter = new TextFormatter(new ComparisonLayout());
-        final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), null, List::of);
+        final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), null);
 
         assertEquals(
                 "You shall not pass!\n" + formatter.format(failure.evaluation(), ReportConfiguration.defaults()).text(),
@@ -158,8 +160,7 @@ class ThirdPartyFormatterTest {
     }
 
     /**
-     * A formatter that does not create text from blocks and includes the stack
-     * trace in its reports.
+     * A formatter that does not create text from blocks.
      */
     private static final class XmlFormatter implements Formatter {
 
@@ -175,7 +176,6 @@ class ThirdPartyFormatterTest {
 
             failure.message().ifPresent(message -> xml.append("<message>").append(message).append("</message>"));
             xml.append(format(failure.evaluation(), configuration));
-            failure.stackTrace().forEach(frame -> xml.append("<frame>").append(frame.getMethodName()).append("</frame>"));
 
             return new Report(xml.append("</failure>").toString());
         }
@@ -184,11 +184,10 @@ class ThirdPartyFormatterTest {
     @Test
     void givenThirdPartyFormatter_whenFormatFailure_thenComposedFromEveryPart() {
 
-        final StackTraceElement frame = new StackTraceElement("Moria", "enter", "Moria.java", 1);
-        final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), "Mellon", () -> List.of(frame));
+        final FailedAssertion failure = FailedAssertion.of(failedDiff("Frodo", "Gollum"), "Mellon");
 
         assertEquals(
-                "<failure><message>Mellon</message><evaluation passed='false'/><frame>enter</frame></failure>",
+                "<failure><message>Mellon</message><evaluation passed='false'/></failure>",
                 new XmlFormatter().formatFailure(failure, ReportConfiguration.defaults()).text()
         );
     }

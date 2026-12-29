@@ -39,9 +39,9 @@ class NotExpressionTest {
         final Evaluation wrappedEvaluation = trueExpression.evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().text());
+        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().toString());
         assertRationaleEquals(rationale, EXPECTED, ACTUAL_PASSED);
-        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().toString());
         assertEquals(DirectCause.of(wrappedEvaluation), evaluation.cause().direct());
         assertEquals(List.of(new Evaluated(wrappedEvaluation)), ((CompoundEvaluation) evaluation).children());
     }
@@ -56,9 +56,9 @@ class NotExpressionTest {
         final Evaluation wrappedEvaluation = falseExpression.evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().text());
+        assertEquals(NotExpression.DEFAULT_NAME, evaluation.name().toString());
         assertRationaleEquals(rationale, EXPECTED, ACTUAL_FAILED);
-        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().text());
+        assertEquals(NEGATED_EXPECTED, rationale.negatedExpected().toString());
         assertEquals(DirectCause.of(wrappedEvaluation), evaluation.cause().direct());
         assertEquals(List.of(new Evaluated(wrappedEvaluation)), ((CompoundEvaluation) evaluation).children());
     }
@@ -136,7 +136,7 @@ class NotExpressionTest {
 
         final NotExpression expression = NotExpression.named("foo", wrapped);
 
-        assertEquals("foo", expression.name().text());
+        assertEquals("foo", expression.name().toString());
         assertEquals(List.of(wrapped), expression.children());
     }
 

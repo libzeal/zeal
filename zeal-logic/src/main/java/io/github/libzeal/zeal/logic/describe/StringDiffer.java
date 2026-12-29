@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.logic.describe;
 
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Diff.*;
-import io.github.libzeal.zeal.logic.util.Cuts;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;

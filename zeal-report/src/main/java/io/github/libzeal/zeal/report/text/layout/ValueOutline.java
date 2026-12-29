@@ -48,9 +48,8 @@ record ValueOutline(
         @Nullable String unit
 ) {
 
-    static final Run SEPARATOR = Run.separator(", ");
+    static final Run SEPARATOR = Run.separator(DescriptionText.SEPARATOR);
 
-    private static final String MORE = "more";
 
     /**
      * Creates the outline of the supplied description.
@@ -62,18 +61,30 @@ record ValueOutline(
      */
     static ValueOutline of(final Description description) {
         return switch (description) {
-            case final Description.Null ignored -> text(description.text(), 0);
-            case final Description.Secret ignored -> text(description.text(), 0);
+            case final Description.Null ignored -> text(DescriptionText.of(description), 0);
+            case final Description.Secret ignored -> text(DescriptionText.of(description), 0);
             case final Description.Text text ->
                     text(text.captured(), text.omitted());
             case final Description.Diff diff -> text(DiffContext.text(diff), 0);
-            case final Description.Phrase phrase -> text(phrase.text(), 0);
+            case final Description.Phrase phrase -> text(DescriptionText.of(phrase), 0);
             case final Description.Sequence sequence ->
-                    items("[", sequence.elements(), Description::text, "]", sequence.omitted());
+                    items(
+                            DescriptionText.SEQUENCE_OPEN,
+                            sequence.elements(),
+                            DescriptionText::of,
+                            DescriptionText.SEQUENCE_CLOSE,
+                            sequence.omitted()
+                    );
             case final Description.Map map ->
-                    items("{", map.entries(), Description.Map.Entry::text, "}", map.omitted());
+                    items(
+                            DescriptionText.MAP_OPEN,
+                            map.entries(),
+                            DescriptionText::of,
+                            DescriptionText.MAP_CLOSE,
+                            map.omitted()
+                    );
             case final Description.Negated negated ->
-                    of(negated.negated()).enclosedBy(DescribedValue.NOT_OPEN, DescribedValue.NOT_CLOSE);
+                    of(negated.negated()).enclosedBy(DescriptionText.NEGATED_OPEN, DescriptionText.NEGATED_CLOSE);
         };
     }
 
@@ -128,7 +139,7 @@ record ValueOutline(
             }
         };
 
-        return new ValueOutline(open, content, close, omitted, MORE);
+        return new ValueOutline(open, content, close, omitted, DescriptionText.MORE);
     }
 
     /**
