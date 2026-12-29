@@ -4,7 +4,6 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -58,6 +57,20 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
         return append(IS_NAN);
     }
 
+    /**
+     * Appends a check that the subject is equal to the supplied value within a
+     * delta.
+     *
+     * @param value
+     *         The value to compare to the subject.
+     * @param delta
+     *         The delta.
+     * @param isWithinDelta
+     *         The predicate that checks if a subject is within the delta of the
+     *         value.
+     *
+     * @return This value (fluent interface).
+     */
     final V appendIsEqualTo(final N value, final N delta, final Predicate<N> isWithinDelta) {
 
         // Each type compares using its own arithmetic, since widening a float

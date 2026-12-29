@@ -5,6 +5,12 @@ import io.github.libzeal.zeal.report.text.block.Run;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * A view of a value that is shown as text, which is shortened by leaving out
+ * characters.
+ *
+ * @author Justin Albano
+ */
 final class TextView extends CountedView {
 
     private final String text;
@@ -18,10 +24,34 @@ final class TextView extends CountedView {
         this.isFixed = isFixed;
     }
 
+    /**
+     * Creates a view of text that can be shortened.
+     *
+     * @param text
+     *         The text.
+     * @param omitted
+     *         The number of characters that were left out when the text was
+     *         captured.
+     * @param enclosure
+     *         What is shown around the text.
+     *
+     * @return The view.
+     */
     static TextView of(final String text, final int omitted, final Enclosure enclosure) {
         return new TextView(text, omitted, false, enclosure);
     }
 
+    /**
+     * Creates a view of text that is always shown whole within a phrase, such
+     * as {@code (null)}.
+     *
+     * @param text
+     *         The text.
+     * @param enclosure
+     *         What is shown around the text.
+     *
+     * @return The view.
+     */
     static TextView fixed(final String text, final Enclosure enclosure) {
         return new TextView(text, 0, true, enclosure);
     }

@@ -5,6 +5,26 @@ import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
 import java.util.function.Predicate;
 
+/**
+ * The rule that the children of a compound expression must meet for it to best
+ * true, such as at least two of them passing. A criterion keeps the text that
+ * describes it, the rule that stops the evaluation early, and the check of the
+ * result together, so that they always agree.
+ *
+ * @param expected
+ *         The expected value of the evaluation, such as {@code "all pass"}.
+ * @param negatedExpected
+ *         The expected value of the evaluation when it is negated, such as
+ *         {@code "at least one fails"}.
+ * @param stopRule
+ *         The rule that decides, after each child is evaluated, whether the
+ *         remaining children should be skipped.
+ * @param isMet
+ *         The predicate that checks if the tally of the children meets the
+ *         criterion.
+ *
+ * @author Justin Albano
+ */
 record Criterion(
         String expected,
         String negatedExpected,
@@ -67,42 +87,99 @@ record Criterion(
             Tally::isImplied
     );
 
+    /**
+     * Creates a criterion that is met if all of the children pass.
+     *
+     * @return The criterion.
+     */
     static Criterion all() {
         return ALL;
     }
 
+    /**
+     * Creates a criterion that is met if at least one of the children fails.
+     *
+     * @return The criterion.
+     */
     static Criterion notAll() {
         return NOT_ALL;
     }
 
+    /**
+     * Creates a criterion that is met if at least one of the children passes.
+     *
+     * @return The criterion.
+     */
     static Criterion any() {
         return ANY;
     }
 
+    /**
+     * Creates a criterion that is met if none of the children pass.
+     *
+     * @return The criterion.
+     */
     static Criterion none() {
         return NONE;
     }
 
+    /**
+     * Creates a criterion that is met if an odd number of children pass.
+     *
+     * @return The criterion.
+     */
     static Criterion odd() {
         return ODD;
     }
 
+    /**
+     * Creates a criterion that is met if an even number of children pass.
+     *
+     * @return The criterion.
+     */
     static Criterion even() {
         return EVEN;
     }
 
+    /**
+     * Creates a criterion that is met if all of the children pass or all of
+     * them fail.
+     *
+     * @return The criterion.
+     */
     static Criterion unanimous() {
         return UNANIMOUS;
     }
 
+    /**
+     * Creates a criterion that is met if both children pass or both of them
+     * fail.
+     *
+     * @return The criterion.
+     */
     static Criterion equivalent() {
         return EQUIVALENT;
     }
 
+    /**
+     * Creates a criterion that is met unless the first child passes and the
+     * second child fails.
+     *
+     * @return The criterion.
+     */
     static Criterion implied() {
         return IMPLIED;
     }
 
+    /**
+     * Creates a criterion that is met if at least the supplied number of
+     * children pass.
+     *
+     * @param count
+     *         The minimum number of children that must pass.
+     *
+     * @return The criterion.
+     */
     static Criterion atLeast(final int count) {
         return atLeast(
                 count,
@@ -111,6 +188,14 @@ record Criterion(
         );
     }
 
+    /**
+     * Creates a criterion that is met if more than half of the children pass.
+     *
+     * @param total
+     *         The number of children.
+     *
+     * @return The criterion.
+     */
     static Criterion moreThanHalf(final int total) {
         return atLeast(total / 2 + 1, "more than half pass", "at most half pass");
     }
@@ -124,10 +209,27 @@ record Criterion(
         );
     }
 
+    /**
+     * Creates a criterion that is met if at most the supplied number of
+     * children pass.
+     *
+     * @param count
+     *         The maximum number of children that may pass.
+     *
+     * @return The criterion.
+     */
     static Criterion atMost(final int count) {
         return atMost(count, "at most " + pass(count), "more than " + count + " pass");
     }
 
+    /**
+     * Creates a criterion that is met if fewer than half of the children pass.
+     *
+     * @param total
+     *         The number of children.
+     *
+     * @return The criterion.
+     */
     static Criterion fewerThanHalf(final int total) {
 
         // With no children, rounding down gives -1, which is never met, since 0
@@ -146,6 +248,15 @@ record Criterion(
         );
     }
 
+    /**
+     * Creates a criterion that is met if exactly the supplied number of
+     * children pass.
+     *
+     * @param count
+     *         The number of children that must pass.
+     *
+     * @return The criterion.
+     */
     static Criterion exactly(final int count) {
 
         final String negatedExpected = switch (count) {
@@ -163,6 +274,17 @@ record Criterion(
         );
     }
 
+    /**
+     * Creates a criterion that is met if the number of children that pass is
+     * within the supplied range.
+     *
+     * @param minimum
+     *         The minimum number of children that must pass (inclusive).
+     * @param maximum
+     *         The maximum number of children that may pass (inclusive).
+     *
+     * @return The criterion.
+     */
     static Criterion between(final int minimum, final int maximum) {
 
         final String above = "more than " + maximum + " pass";

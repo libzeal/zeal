@@ -190,6 +190,22 @@ interface StopRule {
                 .or(() -> inside(progress, minimum, maximum));
     }
 
+    /**
+     * Finds the children that made it certain that the result is outside the
+     * range.
+     *
+     * @param progress
+     *         The progress of the evaluation.
+     * @param minimum
+     *         The minimum number of children that must evaluate to true
+     *         (inclusive).
+     * @param maximum
+     *         The maximum number of children that may evaluate to true
+     *         (inclusive).
+     *
+     * @return The children, or an empty {@link Optional} if the latest child
+     * did not make this certain.
+     */
     private static Optional<Delegated> outside(final Progress progress, final int minimum, final int maximum) {
 
         if (progress.latest().isTrue() && progress.trues().size() == maximum + 1) {
@@ -203,6 +219,22 @@ interface StopRule {
         }
     }
 
+    /**
+     * Finds the children that made it certain that the result is inside the
+     * range.
+     *
+     * @param progress
+     *         The progress of the evaluation.
+     * @param minimum
+     *         The minimum number of children that must evaluate to true
+     *         (inclusive).
+     * @param maximum
+     *         The maximum number of children that may evaluate to true
+     *         (inclusive).
+     *
+     * @return The children, or an empty {@link Optional} if the latest child
+     * did not make this certain.
+     */
     private static Optional<Delegated> inside(final Progress progress, final int minimum, final int maximum) {
 
         if (!isWithin(progress, minimum, maximum) || wasWithin(progress, minimum, maximum)) {
@@ -230,9 +262,11 @@ interface StopRule {
      * @param progress
      *         The progress of the evaluation.
      * @param minimum
-     *         The minimum number of children that must evaluate to true.
+     *         The minimum number of children that must evaluate to true
+     *         (inclusive).
      * @param maximum
-     *         The maximum number of children that may evaluate to true.
+     *         The maximum number of children that may evaluate to true
+     *         (inclusive).
      *
      * @return True if the result is certainly inside the range; false
      * otherwise.
@@ -248,9 +282,11 @@ interface StopRule {
      * @param progress
      *         The progress of the evaluation.
      * @param minimum
-     *         The minimum number of children that must evaluate to true.
+     *         The minimum number of children that must evaluate to true
+     *         (inclusive).
      * @param maximum
-     *         The maximum number of children that may evaluate to true.
+     *         The maximum number of children that may evaluate to true
+     *         (inclusive).
      *
      * @return True if the result was already certainly inside the range; false
      * otherwise.

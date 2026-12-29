@@ -10,6 +10,16 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * A view of a sequence or map, which is shortened by leaving out whole items.
+ * For example, a sequence of {@code Frodo}, {@code Sam}, and {@code Merry} with
+ * a length of 10 only keeps {@code Frodo} and {@code Sam}.
+ *
+ * @param <T>
+ *         The type of the items.
+ *
+ * @author Justin Albano
+ */
 final class ItemsView<T> extends CountedView {
 
     private static final Run SEPARATOR = Run.separator(Notation.separator());
@@ -30,6 +40,17 @@ final class ItemsView<T> extends CountedView {
         this.omitted = omitted;
     }
 
+    /**
+     * Creates a view of the supplied sequence.
+     *
+     * @param sequence
+     *         The sequence.
+     * @param enclosure
+     *         What is shown around the sequence (beyond its standard
+     *         brackets).
+     *
+     * @return The view.
+     */
     static ItemsView<Description> of(final Description.Sequence sequence, final Enclosure enclosure) {
         return new ItemsView<>(
                 sequence.elements(),
@@ -39,6 +60,16 @@ final class ItemsView<T> extends CountedView {
         );
     }
 
+    /**
+     * Creates a view of the supplied map.
+     *
+     * @param map
+     *         The map.
+     * @param enclosure
+     *         What is shown around the map (beyond its standard braces).
+     *
+     * @return The view.
+     */
     static ItemsView<Description.Map.Entry> of(final Description.Map map, final Enclosure enclosure) {
         return new ItemsView<>(
                 map.entries(),
@@ -80,6 +111,7 @@ final class ItemsView<T> extends CountedView {
      *
      * @param length
      *         The maximum length of the items, in characters.     *
+     *
      * @return The number of items that fit.
      */
     private int fitting(final int length) {
@@ -127,6 +159,12 @@ final class ItemsView<T> extends CountedView {
         return kept.length() == text.length() ? text : kept + Notation.ellipsis();
     }
 
+    /**
+     * Obtains the text of an item, cut to a maximum length.
+     *
+     * @param <T>
+     *         The type of the item.
+     */
     @FunctionalInterface
     private interface ItemText<T> {
 

@@ -15,15 +15,18 @@ import io.github.libzeal.zeal.report.text.theme.Role;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A view of a phrase. The whole phrase is shown if it fits in the
- * maximum number of lines. Otherwise, each of its values is shortened and
- * followed by a count of what was left out, so that the literal text around the
- * values is kept. For example:
+ * A view of a phrase. The whole phrase is shown if it fits in the maximum
+ * number of lines. Otherwise, each of its values is shortened and followed by a
+ * count of what was left out, so that the literal text around the values is
+ * kept. For example:
  * <pre>{@code
  * final Phrase phrase = Phrase.of("Found ")
  *         .value(List.of("Frodo", "Sam", "Merry", "Pippin"))
  *         .literal(" in the Shire");
- * DescribedValue.of(phrase).maximumLines(1).render(Space.of(45));
+ *
+ * DescribedValue.of(phrase)
+ *         .maximumLines(1)
+ *         .render(Space.of(45));
  * }</pre>
  * This creates:
  * <pre>{@code
@@ -32,6 +35,11 @@ import static java.util.Objects.requireNonNull;
  * If the literal text does not fit even without the values, the phrase is cut
  * at its end, in the same way as any other text. Finding the longest values
  * that fit is left to {@link Blocks#longestFit}.
+ *
+ * @param phrase
+ *         The phrase.
+ * @param enclosure
+ *         What is shown around the phrase.
  */
 record PhraseView(Phrase phrase, Enclosure enclosure) implements ValueView {
 

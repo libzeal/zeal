@@ -7,13 +7,19 @@ import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Paragraph;
 import io.github.libzeal.zeal.report.text.block.Run;
 import io.github.libzeal.zeal.report.text.theme.Role;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * A view of a value that is shortened by leaving out its end, which is replaced
+ * by an ellipsis and counted. What the value is enclosed in is always shown, as
+ * in {@code [Frodo, ...]}, and is not counted.
+ *
+ * @author Justin Albano
+ */
 abstract sealed class CountedView implements ValueView permits TextView, ItemsView {
 
     private static final Run ELLIPSIS = Run.item(Notation.ellipsis());
@@ -22,11 +28,29 @@ abstract sealed class CountedView implements ValueView permits TextView, ItemsVi
     private final Enclosure enclosure;
     private final @Nullable String unit;
 
+    /**
+     * Creates a view.
+     *
+     * @param enclosure
+     *         What is shown around the value.
+     * @param unit
+     *         The unit of what is left out, such as {@code more}, or
+     *         {@code null} if characters are left out.
+     */
     CountedView(final Enclosure enclosure, final @Nullable String unit) {
         this.enclosure = requireNonNull(enclosure);
         this.unit = unit;
     }
 
+    /**
+     * Decides what is shown of the value.
+     *
+     * @param length
+     *         The maximum length, in characters, or {@link Integer#MAX_VALUE}
+     *         to show everything that was captured.
+     *
+     * @return What is shown.
+     */
     abstract Shown shown(int length);
 
     @Override
@@ -92,10 +116,32 @@ abstract sealed class CountedView implements ValueView permits TextView, ItemsVi
                 .as(roles);
     }
 
+    /**
+     * Obtains the start of the supplied text that is kept.
+     *
+     * @param text
+     *         The text.
+     * @param length
+     *         The maximum length, in characters.
+     *
+     * @return The start of the text, or the whole text if it is not too long.
+     */
     static String kept(final String text, final int length) {
         return text.length() <= length ? text : Cuts.cut(text, length);
     }
 
+    /**
+     * What is shown of a value, without what encloses it. The ellipsis and the
+     * count are not part of the content, since where they are shown depends on
+     * how the value is shown.
+     *
+     * @param content
+     *         The function that adds the content to a paragraph. If items were
+     *         left out, the content ends with a separator, so that an ellipsis
+     *         can follow it.
+     * @param omitted
+     *         The number of characters or items left out.
+     */
     record Shown(Consumer<Paragraph.Builder> content, int omitted) {
     }
 }

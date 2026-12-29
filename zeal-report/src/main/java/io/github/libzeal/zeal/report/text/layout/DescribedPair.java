@@ -4,9 +4,19 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
 import io.github.libzeal.zeal.report.notation.Notation.Enclosure;
-
 import org.jspecify.annotations.Nullable;
 
+/**
+ * The texts of an expected and an actual description that are shown next to
+ * each other without marking their changes, such as in the summary.
+ *
+ * @param expected
+ *         The text of the expected description.
+ * @param actual
+ *         The text of the actual description.
+ *
+ * @author Justin Albano
+ */
 record DescribedPair(String expected, String actual) {
 
     /**
@@ -59,7 +69,9 @@ record DescribedPair(String expected, String actual) {
             return DescriptionText.of(description);
         }
 
-        return description instanceof Description.Negated(final Description negated) ?
+        return description instanceof Description.Negated(
+                final Description negated
+        ) ?
                 Enclosure.negated().around(text(negated, excerpt)) :
                 excerpt.text();
     }

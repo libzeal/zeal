@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.report.text.block;
 
 import io.github.libzeal.zeal.report.notation.Notation;
 
-// TODO Review generated documentation
 /**
  * A utility class for the ellipsis that ends text that is cut because it does
  * not fit.
@@ -14,7 +13,6 @@ final class Ellipsis {
     private Ellipsis() {
     }
 
-    // TODO Review generated documentation
     /**
      * Obtains the start of text that is too long, which leaves room for an
      * ellipsis after it. The spaces before the ellipsis are dropped. For

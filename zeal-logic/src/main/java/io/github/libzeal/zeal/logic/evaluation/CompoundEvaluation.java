@@ -371,6 +371,14 @@ public final class CompoundEvaluation implements Evaluation {
         return retainEvaluated(children);
     }
 
+    /**
+     * Obtains the children that contributed to the result of the evaluation. If
+     * some children decided the result (see {@link DirectCause.Delegated}),
+     * only those children contributed to it. Otherwise, all of the evaluated
+     * children decided it together.
+     *
+     * @return The children that contributed to the result.
+     */
     public List<Evaluation> contributors() {
         return switch (directCause()) {
             case DirectCause.Self() -> evaluated();
@@ -525,8 +533,7 @@ public final class CompoundEvaluation implements Evaluation {
         return switch (child) {
             case Evaluated(final Evaluation evaluation) ->
                     evaluation.toString();
-            case Skipped skipped ->
-                    "Skipped[name=" + skipped.name() + "]";
+            case Skipped skipped -> "Skipped[name=" + skipped.name() + "]";
         };
     }
 

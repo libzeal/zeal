@@ -456,6 +456,20 @@ public final class Conditions {
         return group(conditions, bound -> NorExpression.named(NONE_OF, bound));
     }
 
+    /**
+     * Creates a condition that combines the supplied conditions using an
+     * operator.
+     *
+     * @param conditions
+     *         The conditions.
+     * @param operator
+     *         Creates the expression that combines the conditions once they are
+     *         bound to a subject.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     */
     private static <T> Condition<T> group(
             final List<? extends Condition<? super T>> conditions,
             final Function<List<? extends Expression>, CompoundExpression> operator

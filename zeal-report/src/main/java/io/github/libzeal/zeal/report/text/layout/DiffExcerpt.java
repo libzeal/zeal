@@ -10,7 +10,6 @@ import io.github.libzeal.zeal.report.notation.Notation;
 import java.util.ArrayList;
 import java.util.List;
 
-// TODO - Updated documentation: An excerpt now holds the chosen pieces
 /**
  * Chooses how much of the unchanged text of a {@link Diff} is shown around its
  * changes. Unchanged text is cut to the context next to each change, and the
@@ -32,7 +31,7 @@ import java.util.List;
  * </pre>
  * An excerpt only records what is shown and what is left out. How it looks is
  * decided by {@link #text()}, which does not mark the changes, and by
- * {@link SplitDiffFormatter}, which does.
+ * {@link DiffFormatter}, which does.
  *
  * @param pieces
  *         The pieces of the diff, in order.
@@ -48,17 +47,17 @@ record DiffExcerpt(List<Piece> pieces) {
     static final int DEFAULT_CONTEXT = 20;
     private static final int MIN_OMITTED = 10;
 
-    // TODO Review generated documentation
     /**
      * Creates the excerpt of a diff by itself. Without the other diff of its
      * pair, a change at the start or end that only the other string has is not
-     * known, so {@link #between(Diff, Diff, int)} is used if both are
+     * known, so {@link #between(Diff, Diff, int)} should be used if both are
      * available.
      *
      * @param diff
      *         The diff.
      * @param context
-     *         The number of unchanged characters kept on each side of a change.
+     *         The number of unchanged characters kept on each side of a
+     *         change.
      *
      * @return The excerpt.
      */
@@ -66,7 +65,6 @@ record DiffExcerpt(List<Piece> pieces) {
         return of(diff, changedStretches(diff), context);
     }
 
-    // TODO Review generated documentation
     /**
      * Creates the excerpts of a pair of diffs, which are cut by the changes of
      * both. A change that only one string has is an empty {@link Change} in the
@@ -77,7 +75,8 @@ record DiffExcerpt(List<Piece> pieces) {
      * @param actual
      *         The actual diff, which must be paired with the expected diff.
      * @param context
-     *         The number of unchanged characters kept on each side of a change.
+     *         The number of unchanged characters kept on each side of a
+     *         change.
      *
      * @return The excerpts.
      */
@@ -105,7 +104,8 @@ record DiffExcerpt(List<Piece> pieces) {
                     index++;
                 }
                 case Omitted(final int count) -> addLeftOut(stretch, count);
-                case final Diff.Captured captured -> stretch.add(new Text(captured.text()));
+                case final Diff.Captured captured ->
+                        stretch.add(new Text(captured.text()));
             }
         }
 
@@ -114,6 +114,12 @@ record DiffExcerpt(List<Piece> pieces) {
         return new DiffExcerpt(pieces);
     }
 
+    /**
+     * Creates the text of the excerpt, without marking its changes. Text that
+     * is left out is shown as an ellipsis.
+     *
+     * @return The text.
+     */
     String text() {
 
         final StringBuilder text = new StringBuilder();
@@ -169,7 +175,6 @@ record DiffExcerpt(List<Piece> pieces) {
         return endsWithEllipsis;
     }
 
-    // TODO Review generated documentation
     /**
      * Adds the text between two unchanged segments, as a single change if
      * either string changed there.
@@ -200,7 +205,6 @@ record DiffExcerpt(List<Piece> pieces) {
         }
     }
 
-    // TODO Review generated documentation
     /**
      * Adds unchanged text, leaving out what is too far from a change.
      *
@@ -209,7 +213,8 @@ record DiffExcerpt(List<Piece> pieces) {
      * @param unchanged
      *         The unchanged text.
      * @param followsChange
-     *         True if there is a change right before the text; false otherwise.
+     *         True if there is a change right before the text; false
+     *         otherwise.
      * @param precedesChange
      *         True if there is a change right after the text; false otherwise.
      * @param context
@@ -256,7 +261,9 @@ record DiffExcerpt(List<Piece> pieces) {
 
         // Text left out next to other text that was left out, such as when it
         // was captured, is left out as one
-        if (!pieces.isEmpty() && pieces.getLast() instanceof LeftOut(final long before)) {
+        if (!pieces.isEmpty() && pieces.getLast() instanceof LeftOut(
+                final long before
+        )) {
             pieces.set(pieces.size() - 1, new LeftOut(before + count));
         }
         else {
@@ -338,7 +345,6 @@ record DiffExcerpt(List<Piece> pieces) {
         return count;
     }
 
-    // TODO Review generated documentation
     /**
      * The excerpts of a pair of diffs.
      *
@@ -350,21 +356,18 @@ record DiffExcerpt(List<Piece> pieces) {
     record Pair(DiffExcerpt expected, DiffExcerpt actual) {
     }
 
-    // TODO Review generated documentation
     /**
      * A piece of an excerpt.
      */
     sealed interface Piece permits Unmarked, Change {
     }
 
-    // TODO Review generated documentation
     /**
      * A piece that is not a change by itself, but can be part of one.
      */
     sealed interface Unmarked extends Piece permits Text, LeftOut {
     }
 
-    // TODO Review generated documentation
     /**
      * Text that is shown.
      *
@@ -374,7 +377,6 @@ record DiffExcerpt(List<Piece> pieces) {
     record Text(String text) implements Unmarked {
     }
 
-    // TODO Review generated documentation
     /**
      * Text that is left out, which is never next to other text that is left out
      * within the same list of pieces.
@@ -385,12 +387,11 @@ record DiffExcerpt(List<Piece> pieces) {
     record LeftOut(long count) implements Unmarked {
     }
 
-    // TODO Review generated documentation
     /**
      * A place where the strings differ.
      *
      * @param pieces
-     *         What this string has there, which is empty if only the other
+     *         What this string has there, which is empty only if the other
      *         string has text there.
      */
     record Change(List<Unmarked> pieces) implements Piece {

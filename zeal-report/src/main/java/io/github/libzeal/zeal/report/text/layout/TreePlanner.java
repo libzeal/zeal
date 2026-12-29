@@ -1,7 +1,10 @@
 package io.github.libzeal.zeal.report.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.evaluation.*;
+import io.github.libzeal.zeal.logic.evaluation.Cause;
+import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.report.describe.DisplayNames;
@@ -203,6 +206,25 @@ final class TreePlanner {
         );
     }
 
+    /**
+     * Adds the supplied children, whether they were evaluated or skipped. Each
+     * run of children that are not shown is replaced by a single entry.
+     *
+     * @param context
+     *         The state of the plan.
+     * @param children
+     *         The children.
+     * @param names
+     *         The name of each child.
+     * @param contributors
+     *         The children that contributed to the result, compared by
+     *         identity.
+     * @param depth
+     *         The depth of the children.
+     * @param expandsUnmarked
+     *         True if children that are not marked are shown when they fit
+     *         within the budgets; false if they are always collapsed.
+     */
     private static void addChildren(
             final Context context,
             final List<? extends SkippableEvaluation> children,

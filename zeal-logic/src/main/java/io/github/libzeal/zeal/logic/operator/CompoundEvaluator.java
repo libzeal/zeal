@@ -5,7 +5,6 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
-import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.StopRule.Progress;
@@ -98,7 +97,7 @@ final class CompoundEvaluator {
             decidingCause = criterion.stopRule().decide(progress).orElse(null);
         }
 
-        final @Nullable Duration elapsedTime = stopWatch.stop().orElse(null);
+        final Duration elapsedTime = stopWatch.stop().orElse(null);
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
                 Phrase.of(criterion.expected()),

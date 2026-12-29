@@ -6,7 +6,6 @@ import java.util.function.IntFunction;
 
 import static java.util.Objects.requireNonNull;
 
-// TODO Review generated documentation
 /**
  * A block that shows the longest version of a paragraph that fits in a number
  * of lines (see {@link Blocks#longestFit(int, IntFunction, Block)}).
@@ -19,7 +18,6 @@ final class LongestFit implements Block {
     private final IntFunction<Paragraph> ofLength;
     private final Block otherwise;
 
-    // TODO Review generated documentation
     /**
      * Creates a block that shows the longest version that fits.
      *
@@ -28,7 +26,7 @@ final class LongestFit implements Block {
      * @param ofLength
      *         Creates the paragraph for a length.
      * @param otherwise
-     *         The block shown if not even the shortest version fits.
+     *         The block shown if even the shortest version does not fit.
      *
      * @throws NullPointerException
      *         The supplied function or block is {@code null}.
@@ -61,7 +59,6 @@ final class LongestFit implements Block {
         return shortest == null ? otherwise.render(space) : longest(shortest, space);
     }
 
-    // TODO Review generated documentation
     /**
      * Finds the longest version that fits using a binary search.
      *
@@ -97,7 +94,6 @@ final class LongestFit implements Block {
         return longest;
     }
 
-    // TODO Review generated documentation
     /**
      * Renders the version with the supplied length, if it fits.
      *
