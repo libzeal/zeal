@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.TextReportConfiguration;

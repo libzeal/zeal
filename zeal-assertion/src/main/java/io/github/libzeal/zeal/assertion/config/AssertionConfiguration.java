@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
@@ -34,7 +34,7 @@ import java.util.function.UnaryOperator;
  * property. For example, an application can change the implicit configuration
  * when it starts:
  * <pre>{@code
- * ZealConfiguration.update(c -> c
+ * AssertionConfiguration.update(c -> c
  *         .withEvaluation(e -> e.withTimingOn())
  *         .withReport(r -> r.withText(t -> t.withMaximumLineWidth(100))));
  * }</pre>
@@ -50,7 +50,7 @@ import java.util.function.UnaryOperator;
  *
  * @author Justin Albano
  */
-public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
+public sealed interface AssertionConfiguration permits ImmutableAssertionConfiguration {
 
     /**
      * Obtains the default configuration, which does not time evaluations and
@@ -59,8 +59,8 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *
      * @return The default configuration.
      */
-    static ZealConfiguration defaults() {
-        return ImmutableZealConfiguration.DEFAULTS;
+    static AssertionConfiguration defaults() {
+        return ImmutableAssertionConfiguration.DEFAULTS;
     }
 
     /**
@@ -71,14 +71,14 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      *
      * @return The implicit configuration.
      */
-    static ZealConfiguration current() {
-        return ImplicitZealConfiguration.INSTANCE.current();
+    static AssertionConfiguration current() {
+        return ImplicitAssertionConfiguration.INSTANCE.current();
     }
 
     /**
      * Changes the implicit configuration. For example:
      * <pre>{@code
-     * ZealConfiguration.update(c ->
+     * AssertionConfiguration.update(c ->
      *         c.withEvaluation(
      *                 e -> e.withTimingOn()
      *         )
@@ -91,7 +91,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * settings made by code. The changes made by code are removed by returning
      * the defaults:
      * <pre>{@code
-     * ZealConfiguration.update(c -> ZealConfiguration.defaults());
+     * AssertionConfiguration.update(c -> AssertionConfiguration.defaults());
      * }</pre>
      * <p>
      * This method can be called by several threads at once: The updates are
@@ -103,10 +103,10 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * returns does not include the inner change and overwrites it. For example,
      * timing is still off after the following update:
      * <pre>{@code
-     * ZealConfiguration.update(c -> {
+     * AssertionConfiguration.update(c -> {
      *
      *     // Lost, since c was created before this change
-     *     ZealConfiguration.update(
+     *     AssertionConfiguration.update(
      *             inner -> inner.withEvaluation(e -> e.withTimingOn())
      *     );
      *
@@ -115,7 +115,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * }</pre>
      * Instead, both changes should be made in a single update:
      * <pre>{@code
-     * ZealConfiguration.update(c -> c
+     * AssertionConfiguration.update(c -> c
      *         .withEvaluation(e -> e.withTimingOn())
      *         .withReport(r -> r.withText(t -> t.withColorOn()))
      * );
@@ -133,8 +133,8 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    static void update(final UnaryOperator<ZealConfiguration> change) {
-        ImplicitZealConfiguration.INSTANCE.update(change);
+    static void update(final UnaryOperator<AssertionConfiguration> change) {
+        ImplicitAssertionConfiguration.INSTANCE.update(change);
     }
 
     /**
@@ -174,7 +174,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    ZealConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
+    AssertionConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
 
     /**
      * Creates a copy of this configuration with changed settings for all
@@ -191,7 +191,7 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    ZealConfiguration withReport(UnaryOperator<ReportConfiguration> change);
+    AssertionConfiguration withReport(UnaryOperator<ReportConfiguration> change);
 
     /**
      * Creates a copy of this configuration with the supplied formatter. For
@@ -214,5 +214,5 @@ public sealed interface ZealConfiguration permits ImmutableZealConfiguration {
      * @throws NullPointerException
      *         The supplied formatter is {@code null}.
      */
-    ZealConfiguration withFormatter(Formatter formatter);
+    AssertionConfiguration withFormatter(Formatter formatter);
 }

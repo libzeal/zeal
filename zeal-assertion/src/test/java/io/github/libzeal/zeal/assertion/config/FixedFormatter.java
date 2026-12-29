@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.FailedAssertion;

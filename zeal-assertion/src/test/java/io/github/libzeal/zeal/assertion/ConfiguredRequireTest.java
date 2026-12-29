@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.assertion;
 
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
-import io.github.libzeal.zeal.config.ZealConfiguration;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -24,7 +24,7 @@ class ConfiguredRequireTest {
 
     @BeforeEach
     void setUp() {
-        assertions = Assertions.using(ZealConfiguration.defaults());
+        assertions = Assertions.using(AssertionConfiguration.defaults());
         helper = new AssertionTestCases(new TextFormatter());
     }
 

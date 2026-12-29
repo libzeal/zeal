@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.assertion;
 
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
-import io.github.libzeal.zeal.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.jspecify.annotations.NonNull;
@@ -14,9 +14,9 @@ import java.util.function.Supplier;
 
 /**
  * Basic assertions that verify expressions. The static assertions use the
- * implicit configuration ({@link ZealConfiguration#current()}), which is read
- * each time an assertion is called. See {@link #using(ZealConfiguration)} to
- * use an explicit configuration.
+ * implicit configuration ({@link AssertionConfiguration#current()}), which is
+ * read each time an assertion is called. See
+ * {@link #using(AssertionConfiguration)} to use an explicit configuration.
  *
  * @author Justin Albano
  */
@@ -30,7 +30,7 @@ public final class Assertions {
      * implicit one. For example:
      * <pre>{@code
      * private static final ConfiguredAssertions ASSERTIONS = Assertions.using(
-     *         ZealConfiguration.defaults().withEvaluation(e -> e.withTimingOn())
+     *         AssertionConfiguration.defaults().withEvaluation(e -> e.withTimingOn())
      * );
      *
      * void enlist(String name) {
@@ -43,13 +43,13 @@ public final class Assertions {
      * configuration do not affect it.
      * <p>
      * To use the settings of the application with some exceptions, start from
-     * {@link ZealConfiguration#current()} instead. For example, the following
-     * assertions are never timed, even if an environment variable turns timing
-     * on, but otherwise use the settings that the application has at that
-     * moment:
+     * {@link AssertionConfiguration#current()} instead. For example, the
+     * following assertions are never timed, even if an environment variable
+     * turns timing on, but otherwise use the settings that the application has
+     * at that moment:
      * <pre>{@code
      * final ConfiguredAssertions untimed = Assertions.using(
-     *         ZealConfiguration.current().withEvaluation(e -> e.withTimingOff())
+     *         AssertionConfiguration.current().withEvaluation(e -> e.withTimingOff())
      * );
      * }</pre>
      *
@@ -61,7 +61,7 @@ public final class Assertions {
      * @throws NullPointerException
      *         The supplied configuration is {@code null}.
      */
-    public static ConfiguredAssertions using(final ZealConfiguration configuration) {
+    public static ConfiguredAssertions using(final AssertionConfiguration configuration) {
         return new ConfiguredAssertions(configuration);
     }
 
@@ -97,7 +97,7 @@ public final class Assertions {
     }
 
     private static ConfiguredAssertions usingCurrent() {
-        return using(ZealConfiguration.current());
+        return using(AssertionConfiguration.current());
     }
 
     /**

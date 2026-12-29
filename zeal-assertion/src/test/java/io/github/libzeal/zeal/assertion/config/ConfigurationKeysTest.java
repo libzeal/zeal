@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

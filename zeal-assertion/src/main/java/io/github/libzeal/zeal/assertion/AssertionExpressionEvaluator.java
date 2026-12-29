@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.assertion;
 
-import io.github.libzeal.zeal.config.ZealConfiguration;
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -102,7 +102,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The supplied expression is {@code null}.
      */
     public <T> @Nullable T evaluate(
-            final ZealConfiguration configuration,
+            final AssertionConfiguration configuration,
             final UnaryExpression<T> expression,
             final @Nullable String message
     ) throws N, F {
@@ -138,7 +138,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The supplied expression or supplier is {@code null}.
      */
     public <T> @Nullable T evaluate(
-            final ZealConfiguration configuration,
+            final AssertionConfiguration configuration,
             final UnaryExpression<T> expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
@@ -152,7 +152,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * Evaluates the supplied expression and throws the configured exceptions if
      * the evaluation fails. If the supplied expression is a
      * {@link UnaryExpression}, it is evaluated according to
-     * {@link #evaluate(ZealConfiguration, UnaryExpression, String)}.
+     * {@link #evaluate(AssertionConfiguration, UnaryExpression, String)}.
      *
      * @param configuration
      *         The configuration used to evaluate the expression and format the
@@ -176,7 +176,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The supplied expression is {@code null}.
      */
     public void evaluate(
-            final ZealConfiguration configuration,
+            final AssertionConfiguration configuration,
             final Expression expression,
             final @Nullable String message
     ) throws N, F {
@@ -187,7 +187,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * Evaluates the supplied expression and throws the configured exceptions if
      * the evaluation fails. If the supplied expression is a
      * {@link UnaryExpression}, it is evaluated according to
-     * {@link #evaluate(ZealConfiguration, UnaryExpression, Supplier)}.
+     * {@link #evaluate(AssertionConfiguration, UnaryExpression, Supplier)}.
      *
      * @param configuration
      *         The configuration used to evaluate the expression and format the
@@ -211,7 +211,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         The supplied expression or supplier is {@code null}.
      */
     public void evaluate(
-            final ZealConfiguration configuration,
+            final AssertionConfiguration configuration,
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
@@ -219,7 +219,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
     }
 
     private void verify(
-            final ZealConfiguration configuration,
+            final AssertionConfiguration configuration,
             final Expression expression,
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
@@ -263,7 +263,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             String message, @Nullable Exception formatterException
     ) {
 
-        private static FormattedFailure of(final FailedAssertion failure, final ZealConfiguration configuration) {
+        private static FormattedFailure of(final FailedAssertion failure, final AssertionConfiguration configuration) {
             try {
                 final Report report = configuration.formatter()
                         .formatFailure(failure, configuration.report());
@@ -275,7 +275,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             }
             catch (final Exception e) {
                 // A broken formatter must not hide the failed assertion
-                final Report report = ZealConfiguration.defaults()
+                final Report report = AssertionConfiguration.defaults()
                         .formatter()
                         .formatFailure(failure, configuration.report());
 

@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.assertion;
 
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
-import io.github.libzeal.zeal.config.ZealConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.jspecify.annotations.NonNull;
@@ -32,7 +32,7 @@ public final class ConfiguredAssertions {
     private static final AssertionExpressionEvaluator<PostconditionFailedException, PostconditionFailedException> ASSURANCE =
             new AssertionExpressionEvaluator<>(PostconditionFailedException::new, PostconditionFailedException::new);
 
-    private final ZealConfiguration configuration;
+    private final AssertionConfiguration configuration;
 
     /**
      * Default messages used when an assertion fails without a supplied
@@ -48,7 +48,7 @@ public final class ConfiguredAssertions {
         }
     }
 
-    ConfiguredAssertions(final ZealConfiguration configuration) {
+    ConfiguredAssertions(final AssertionConfiguration configuration) {
         this.configuration = requireNonNull(configuration);
     }
 

@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -20,12 +20,12 @@ public class FirstUseBenchmark {
 
     @Benchmark
     public Object defaults() {
-        return ZealConfiguration.defaults();
+        return AssertionConfiguration.defaults();
     }
 
     @Benchmark
     public Object current() {
-        return ZealConfiguration.current();
+        return AssertionConfiguration.current();
     }
 
     @Benchmark
@@ -35,6 +35,6 @@ public class FirstUseBenchmark {
             "-Dzeal.report.text.color=true"
     })
     public Object currentWithSettings() {
-        return ZealConfiguration.current();
+        return AssertionConfiguration.current();
     }
 }

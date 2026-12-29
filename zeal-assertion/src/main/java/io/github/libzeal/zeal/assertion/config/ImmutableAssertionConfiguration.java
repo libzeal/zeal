@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.Formatter;
@@ -11,7 +11,7 @@ import java.util.function.UnaryOperator;
 import static java.util.Objects.requireNonNull;
 
 /**
- * An immutable representation of {@link ZealConfiguration}.
+ * An immutable representation of {@link AssertionConfiguration}.
  *
  * @param evaluation
  *         The configuration for evaluating expressions.
@@ -23,19 +23,19 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-record ImmutableZealConfiguration(
+record ImmutableAssertionConfiguration(
         EvaluationConfiguration evaluation,
         ReportConfiguration report,
         @Nullable Formatter customFormatter
-) implements ZealConfiguration {
+) implements AssertionConfiguration {
 
-    static final ZealConfiguration DEFAULTS = new ImmutableZealConfiguration(
+    static final AssertionConfiguration DEFAULTS = new ImmutableAssertionConfiguration(
             EvaluationConfiguration.defaults(),
             ReportConfiguration.defaults(),
             null
     );
 
-    ImmutableZealConfiguration {
+    ImmutableAssertionConfiguration {
         requireNonNull(evaluation);
         requireNonNull(report);
     }
@@ -46,24 +46,24 @@ record ImmutableZealConfiguration(
     }
 
     @Override
-    public ZealConfiguration withEvaluation(final UnaryOperator<EvaluationConfiguration> change) {
+    public AssertionConfiguration withEvaluation(final UnaryOperator<EvaluationConfiguration> change) {
 
         final EvaluationConfiguration changed = change.apply(evaluation);
 
-        return new ImmutableZealConfiguration(changed, report, customFormatter);
+        return new ImmutableAssertionConfiguration(changed, report, customFormatter);
     }
 
     @Override
-    public ZealConfiguration withReport(final UnaryOperator<ReportConfiguration> change) {
+    public AssertionConfiguration withReport(final UnaryOperator<ReportConfiguration> change) {
 
         final ReportConfiguration changed = change.apply(report);
 
-        return new ImmutableZealConfiguration(evaluation, changed, customFormatter);
+        return new ImmutableAssertionConfiguration(evaluation, changed, customFormatter);
     }
 
     @Override
-    public ZealConfiguration withFormatter(final Formatter formatter) {
-        return new ImmutableZealConfiguration(evaluation, report, requireNonNull(formatter));
+    public AssertionConfiguration withFormatter(final Formatter formatter) {
+        return new ImmutableAssertionConfiguration(evaluation, report, requireNonNull(formatter));
     }
 
     private static final class DefaultFormatter {

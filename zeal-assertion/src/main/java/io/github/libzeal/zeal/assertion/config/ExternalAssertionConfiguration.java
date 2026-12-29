@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.TextReportConfiguration;
@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.COLOR;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.COLOR;
 
 /**
  * The settings that are made outside the code, using JVM properties and
@@ -22,9 +22,9 @@ import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.COLOR;
  * well, which can only turn color off.
  * <p>
  * <strong>Applying</strong>: The settings that were found are applied to the
- * configuration made by code (see {@link #applyTo(ZealConfiguration)}), which
- * gives them priority over the code. Settings that were not found are left as
- * they are. For example:
+ * configuration made by code (see {@link #applyTo(AssertionConfiguration)}),
+ * which gives them priority over the code. Settings that were not found are
+ * left as they are. For example:
  * <pre>{@code
  *                        Line width   Color   Timing
  * Code                   100          on      off
@@ -35,7 +35,7 @@ import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.COLOR;
  *
  * @author Justin Albano
  */
-final class ExternalZealConfiguration {
+final class ExternalAssertionConfiguration {
 
     /**
      * The standard environment variable to turn off color.
@@ -51,7 +51,7 @@ final class ExternalZealConfiguration {
      * @param environment
      *         The environment to read the settings from.
      */
-    ExternalZealConfiguration(final Environment environment) {
+    ExternalAssertionConfiguration(final Environment environment) {
 
         this.environment = environment;
 
@@ -85,8 +85,8 @@ final class ExternalZealConfiguration {
      *
      * @return The settings that were found.
      */
-    static ExternalZealConfiguration read() {
-        return new ExternalZealConfiguration(new SystemEnvironment());
+    static ExternalAssertionConfiguration read() {
+        return new ExternalAssertionConfiguration(new SystemEnvironment());
     }
 
     private boolean read(final ConfigurationKey key, final String name, final @Nullable String value) {
@@ -97,7 +97,7 @@ final class ExternalZealConfiguration {
 
         try {
             // The configuration rejects a value that is invalid
-            apply(ZealConfiguration.defaults(), key, value);
+            apply(AssertionConfiguration.defaults(), key, value);
             values.put(key, value);
 
             return true;
@@ -119,9 +119,9 @@ final class ExternalZealConfiguration {
      * @return A changed copy, or the supplied configuration if no settings
      * apply to it.
      */
-    ZealConfiguration applyTo(final ZealConfiguration code) {
+    AssertionConfiguration applyTo(final AssertionConfiguration code) {
 
-        ZealConfiguration configuration = code;
+        AssertionConfiguration configuration = code;
 
         for (final Map.Entry<ConfigurationKey, String> entry : values.entrySet()) {
             configuration = apply(configuration, entry.getKey(), entry.getValue());
@@ -130,8 +130,8 @@ final class ExternalZealConfiguration {
         return configuration;
     }
 
-    private static ZealConfiguration apply(
-            final ZealConfiguration configuration,
+    private static AssertionConfiguration apply(
+            final AssertionConfiguration configuration,
             final ConfigurationKey key,
             final String value
     ) {

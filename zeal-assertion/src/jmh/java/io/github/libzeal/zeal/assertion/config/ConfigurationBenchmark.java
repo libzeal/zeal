@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import org.jspecify.annotations.Nullable;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -28,12 +28,12 @@ public class ConfigurationBenchmark {
             ConfigurationKeys.TextReport.COLOR.property(), "true"
     );
 
-    private final ImplicitZealConfiguration withoutExternal =
-            new ImplicitZealConfiguration(ExternalZealConfiguration.read());
-    private final ImplicitZealConfiguration withExternal = new ImplicitZealConfiguration(external());
+    private final ImplicitAssertionConfiguration withoutExternal =
+            new ImplicitAssertionConfiguration(ExternalAssertionConfiguration.read());
+    private final ImplicitAssertionConfiguration withExternal = new ImplicitAssertionConfiguration(external());
 
-    private static ExternalZealConfiguration external() {
-        return new ExternalZealConfiguration(new FixedEnvironment());
+    private static ExternalAssertionConfiguration external() {
+        return new ExternalAssertionConfiguration(new FixedEnvironment());
     }
 
     private static final class FixedEnvironment implements Environment {
@@ -55,12 +55,12 @@ public class ConfigurationBenchmark {
 
     @Benchmark
     public Object current() {
-        return ZealConfiguration.current();
+        return AssertionConfiguration.current();
     }
 
     @Benchmark
     public Object read() {
-        return ExternalZealConfiguration.read();
+        return ExternalAssertionConfiguration.read();
     }
 
     @Benchmark

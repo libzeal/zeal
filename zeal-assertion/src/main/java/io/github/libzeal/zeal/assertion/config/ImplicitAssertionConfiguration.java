@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import java.util.function.UnaryOperator;
 
@@ -7,7 +7,7 @@ import static java.util.Objects.requireNonNull;
 /**
  * The configuration used by assertions, such as static assertions, that are not
  * given one explicitly. It is available as
- * {@link ZealConfiguration#current()}.
+ * {@link AssertionConfiguration#current()}.
  * <p>
  * It is made of two configurations:
  * <ul>
@@ -49,18 +49,19 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-final class ImplicitZealConfiguration {
+final class ImplicitAssertionConfiguration {
 
     /**
      * The configuration that is shared by every assertion in the application
      * that is not given an explicit configuration. It is created on first use,
      * which is when the external configuration is read.
      */
-    static final ImplicitZealConfiguration INSTANCE = new ImplicitZealConfiguration(ExternalZealConfiguration.read());
+    static final ImplicitAssertionConfiguration INSTANCE =
+            new ImplicitAssertionConfiguration(ExternalAssertionConfiguration.read());
 
-    private final ExternalZealConfiguration external;
-    private ZealConfiguration code = ZealConfiguration.defaults();
-    private volatile ZealConfiguration current;
+    private final ExternalAssertionConfiguration external;
+    private AssertionConfiguration code = AssertionConfiguration.defaults();
+    private volatile AssertionConfiguration current;
 
     /**
      * Creates an implicit configuration that starts from the defaults.
@@ -69,7 +70,7 @@ final class ImplicitZealConfiguration {
      *         The external configuration to apply after every change made by
      *         code.
      */
-    ImplicitZealConfiguration(final ExternalZealConfiguration external) {
+    ImplicitAssertionConfiguration(final ExternalAssertionConfiguration external) {
         this.external = external;
         this.current = external.applyTo(code);
     }
@@ -80,7 +81,7 @@ final class ImplicitZealConfiguration {
      *
      * @return The current configuration.
      */
-    ZealConfiguration current() {
+    AssertionConfiguration current() {
         return current;
     }
 
@@ -99,10 +100,10 @@ final class ImplicitZealConfiguration {
      * @throws NullPointerException
      *         The supplied function or its result is {@code null}.
      */
-    synchronized void update(final UnaryOperator<ZealConfiguration> change) {
+    synchronized void update(final UnaryOperator<AssertionConfiguration> change) {
 
-        final ZealConfiguration changed = requireNonNull(change.apply(code));
-        final ZealConfiguration result = external.applyTo(changed);
+        final AssertionConfiguration changed = requireNonNull(change.apply(code));
+        final AssertionConfiguration result = external.applyTo(changed);
 
         code = changed;
         current = result;

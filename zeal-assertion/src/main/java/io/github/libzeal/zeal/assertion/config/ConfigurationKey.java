@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 /**
  * A setting that can be changed from outside the code. Each one has a JVM
@@ -8,7 +8,7 @@ package io.github.libzeal.zeal.config;
  * java -Dzeal.report.text.maximum-line-width=100 ...
  * export ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH=100
  * }</pre>
- * See {@link ZealConfiguration} for the order of precedence and how JVM
+ * See {@link AssertionConfiguration} for the order of precedence and how JVM
  * properties, environment variables, and other forms of settings are combined
  * to form the resulting configuration. See {@link ConfigurationKeys} for a
  * complete list of every setting.

@@ -21,10 +21,6 @@
     <dependencies>
         <dependency>
             <groupId>io.github.libzeal</groupId>
-            <artifactId>zeal-config</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.github.libzeal</groupId>
             <artifactId>zeal-logic</artifactId>
         </dependency>
         <dependency>

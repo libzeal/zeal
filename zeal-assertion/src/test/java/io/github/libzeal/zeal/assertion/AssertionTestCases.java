@@ -16,11 +16,11 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
+import static io.github.libzeal.zeal.assertion.config.AssertionConfiguration.defaults;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.compoundUnaryExpression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 import static io.github.libzeal.zeal.assertion.test.Expressions.terminalExpression;
-import static io.github.libzeal.zeal.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

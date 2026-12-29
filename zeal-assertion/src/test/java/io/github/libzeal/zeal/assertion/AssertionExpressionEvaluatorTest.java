@@ -17,8 +17,8 @@ import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
+import static io.github.libzeal.zeal.assertion.config.AssertionConfiguration.defaults;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
-import static io.github.libzeal.zeal.config.ZealConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings("java:S2699")

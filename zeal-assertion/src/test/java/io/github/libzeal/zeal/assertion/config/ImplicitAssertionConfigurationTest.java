@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.FailedAssertion;
@@ -15,32 +15,32 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import static io.github.libzeal.zeal.config.ConfigurationKeys.Evaluation.TIMING;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.Evaluation.TIMING;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ImplicitZealConfigurationTest {
+class ImplicitAssertionConfigurationTest {
 
     private static final Formatter FORMATTER = new FixedFormatter("Mellon");
 
-    private static ImplicitZealConfiguration implicit(final Map<String, String> properties) {
-        return new ImplicitZealConfiguration(
-                new ExternalZealConfiguration(new TestEnvironment(properties, Map.of(), new ArrayList<>()))
+    private static ImplicitAssertionConfiguration implicit(final Map<String, String> properties) {
+        return new ImplicitAssertionConfiguration(
+                new ExternalAssertionConfiguration(new TestEnvironment(properties, Map.of(), new ArrayList<>()))
         );
     }
 
     @Test
     void givenNoUpdate_whenCurrent_thenDefaults() {
-        assertSame(ZealConfiguration.defaults(), implicit(Map.of()).current());
+        assertSame(AssertionConfiguration.defaults(), implicit(Map.of()).current());
     }
 
     @Test
     void givenUpdates_whenCurrent_thenEveryChangeKept() {
 
-        final ImplicitZealConfiguration implicit = implicit(Map.of());
+        final ImplicitAssertionConfiguration implicit = implicit(Map.of());
 
         implicit.update(c -> c.withEvaluation(e -> e.withTimingOn()));
         implicit.update(c -> c.withFormatter(FORMATTER));
@@ -52,18 +52,18 @@ class ImplicitZealConfigurationTest {
     @Test
     void givenUpdateToDefaults_whenCurrent_thenDefaults() {
 
-        final ImplicitZealConfiguration implicit = implicit(Map.of());
+        final ImplicitAssertionConfiguration implicit = implicit(Map.of());
 
         implicit.update(c -> c.withFormatter(FORMATTER));
-        implicit.update(c -> ZealConfiguration.defaults());
+        implicit.update(c -> AssertionConfiguration.defaults());
 
-        assertSame(ZealConfiguration.defaults(), implicit.current());
+        assertSame(AssertionConfiguration.defaults(), implicit.current());
     }
 
     @Test
     void givenExternalSetting_whenUpdate_thenExternalSettingWins() {
 
-        final ImplicitZealConfiguration implicit = implicit(Map.of(TIMING.property(), "true"));
+        final ImplicitAssertionConfiguration implicit = implicit(Map.of(TIMING.property(), "true"));
 
         assertTrue(implicit.current().evaluation().isTimingOn());
 
@@ -75,7 +75,7 @@ class ImplicitZealConfigurationTest {
     @Test
     void givenExternalSetting_whenUpdate_thenChangeReceivesOnlyCodeSettings() {
 
-        final ImplicitZealConfiguration implicit = implicit(Map.of(TIMING.property(), "true"));
+        final ImplicitAssertionConfiguration implicit = implicit(Map.of(TIMING.property(), "true"));
 
         implicit.update(c -> {
 
@@ -88,11 +88,11 @@ class ImplicitZealConfigurationTest {
     @Test
     void givenChangeThatFails_whenUpdate_thenNothingChanged() {
 
-        final ImplicitZealConfiguration implicit = implicit(Map.of());
+        final ImplicitAssertionConfiguration implicit = implicit(Map.of());
 
         implicit.update(c -> c.withFormatter(FORMATTER));
 
-        final ZealConfiguration before = implicit.current();
+        final AssertionConfiguration before = implicit.current();
 
         assertThrows(NullPointerException.class, () -> implicit.update(c -> null));
         assertThrows(IllegalStateException.class, () -> implicit.update(c -> {
@@ -106,7 +106,7 @@ class ImplicitZealConfigurationTest {
 
         final int threads = 8;
         final int updates = 500;
-        final ImplicitZealConfiguration implicit = implicit(Map.of());
+        final ImplicitAssertionConfiguration implicit = implicit(Map.of());
         final CountDownLatch start = new CountDownLatch(1);
 
         implicit.update(c -> c.withFormatter(new CountingFormatter(0)));

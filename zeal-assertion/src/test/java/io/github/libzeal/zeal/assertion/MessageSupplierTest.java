@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.assertion;
 
-import io.github.libzeal.zeal.config.ZealConfiguration;
+import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 class MessageSupplierTest {
 
     private static final Object SUBJECT = "Frodo";
-    private static final ConfiguredAssertions CONFIGURED = Assertions.using(ZealConfiguration.defaults());
+    private static final ConfiguredAssertions CONFIGURED = Assertions.using(AssertionConfiguration.defaults());
 
     static Stream<Arguments> actions() {
         return Stream.of(

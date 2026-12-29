@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.config;
+package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.report.Formatter;
 import org.junit.jupiter.api.Test;
@@ -13,33 +13,33 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.config.ConfigurationKeys.Evaluation.TIMING;
-import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.COLOR;
-import static io.github.libzeal.zeal.config.ConfigurationKeys.TextReport.MAXIMUM_LINE_WIDTH;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.Evaluation.TIMING;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.COLOR;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.MAXIMUM_LINE_WIDTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ExternalZealConfigurationTest {
+class ExternalAssertionConfigurationTest {
 
     private final Map<String, String> properties = new HashMap<>();
     private final Map<String, String> variables = new HashMap<>();
     private final List<String> warnings = new ArrayList<>();
 
-    private ZealConfiguration applyTo(final ZealConfiguration code) {
-        return new ExternalZealConfiguration(new TestEnvironment(properties, variables, warnings)).applyTo(code);
+    private AssertionConfiguration applyTo(final AssertionConfiguration code) {
+        return new ExternalAssertionConfiguration(new TestEnvironment(properties, variables, warnings)).applyTo(code);
     }
 
-    private ZealConfiguration applyToDefaults() {
-        return applyTo(ZealConfiguration.defaults());
+    private AssertionConfiguration applyToDefaults() {
+        return applyTo(AssertionConfiguration.defaults());
     }
 
-    private static ZealConfiguration withLineWidth(final int width) {
-        return ZealConfiguration.defaults().withReport(report -> report.withText(text -> text.withMaximumLineWidth(width)));
+    private static AssertionConfiguration withLineWidth(final int width) {
+        return AssertionConfiguration.defaults().withReport(report -> report.withText(text -> text.withMaximumLineWidth(width)));
     }
 
-    private static int lineWidthOf(final ZealConfiguration configuration) {
+    private static int lineWidthOf(final AssertionConfiguration configuration) {
         return configuration.report().text().maximumLineWidth();
     }
 
@@ -50,7 +50,7 @@ class ExternalZealConfigurationTest {
     @Test
     void givenNothingSet_whenApply_thenCodeUnchanged() {
 
-        final ZealConfiguration code = withLineWidth(100);
+        final AssertionConfiguration code = withLineWidth(100);
 
         assertSame(code, applyTo(code));
     }
@@ -60,7 +60,7 @@ class ExternalZealConfigurationTest {
 
         variables.put(MAXIMUM_LINE_WIDTH.variable(), "90");
 
-        final ZealConfiguration code = withLineWidth(100);
+        final AssertionConfiguration code = withLineWidth(100);
 
         assertEquals(90, lineWidthOf(applyTo(code)));
     }
@@ -92,7 +92,7 @@ class ExternalZealConfigurationTest {
 
         variables.put(MAXIMUM_LINE_WIDTH.variable(), "0");
 
-        final ZealConfiguration code = withLineWidth(100);
+        final AssertionConfiguration code = withLineWidth(100);
 
         assertSame(code, applyTo(code));
         assertEquals(
@@ -107,11 +107,11 @@ class ExternalZealConfigurationTest {
 
         properties.put(TIMING.property(), "yes");
 
-        final ExternalZealConfiguration external =
-                new ExternalZealConfiguration(new TestEnvironment(properties, variables, warnings));
+        final ExternalAssertionConfiguration external =
+                new ExternalAssertionConfiguration(new TestEnvironment(properties, variables, warnings));
 
-        external.applyTo(ZealConfiguration.defaults());
-        external.applyTo(ZealConfiguration.defaults());
+        external.applyTo(AssertionConfiguration.defaults());
+        external.applyTo(AssertionConfiguration.defaults());
 
         assertEquals(1, warnings.size());
     }
@@ -133,7 +133,7 @@ class ExternalZealConfigurationTest {
 
         variables.put(TIMING.variable(), "false");
 
-        final ZealConfiguration code = ZealConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
+        final AssertionConfiguration code = AssertionConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
 
         assertFalse(applyTo(code).evaluation().isTimingOn());
     }
@@ -184,9 +184,9 @@ class ExternalZealConfigurationTest {
 
         properties.put(COLOR.property(), property);
         variables.put(COLOR.variable(), variable);
-        variables.put(ExternalZealConfiguration.NO_COLOR, noColor);
+        variables.put(ExternalAssertionConfiguration.NO_COLOR, noColor);
 
-        final ZealConfiguration code = ZealConfiguration.defaults()
+        final AssertionConfiguration code = AssertionConfiguration.defaults()
                 .withReport(report -> report.withText(text -> isOnInCode ? text.withColorOn() : text.withColorOff()));
 
         assertEquals(expected, applyTo(code).report().text().isColorOn());
@@ -197,9 +197,9 @@ class ExternalZealConfigurationTest {
     void givenInvalidColorAndNoColor_whenApply_thenColorOffWithWarning() {
 
         variables.put(COLOR.variable(), "always");
-        variables.put(ExternalZealConfiguration.NO_COLOR, "1");
+        variables.put(ExternalAssertionConfiguration.NO_COLOR, "1");
 
-        final ZealConfiguration code = ZealConfiguration.defaults().withReport(report -> report.withText(text -> text.withColorOn()));
+        final AssertionConfiguration code = AssertionConfiguration.defaults().withReport(report -> report.withText(text -> text.withColorOn()));
 
         assertFalse(applyTo(code).report().text().isColorOn());
         assertEquals(
@@ -217,7 +217,7 @@ class ExternalZealConfigurationTest {
 
         properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
 
-        final ZealConfiguration code = ZealConfiguration.defaults()
+        final AssertionConfiguration code = AssertionConfiguration.defaults()
                 .withReport(report -> report.withText(text -> text.withColorOn()));
 
         assertEquals(80, lineWidthOf(applyTo(code)));
@@ -232,7 +232,7 @@ class ExternalZealConfigurationTest {
         properties.put(MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(TIMING.property(), "true");
 
-        final ZealConfiguration changed = applyTo(ZealConfiguration.defaults().withFormatter(custom));
+        final AssertionConfiguration changed = applyTo(AssertionConfiguration.defaults().withFormatter(custom));
 
         assertSame(custom, changed.formatter());
         assertEquals(80, lineWidthOf(changed));
