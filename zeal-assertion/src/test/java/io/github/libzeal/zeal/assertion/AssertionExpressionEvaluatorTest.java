@@ -2,8 +2,8 @@ package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.report.Formatter;
-import io.github.libzeal.zeal.report.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.Formatter;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;

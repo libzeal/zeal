@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.assertion.config;
 
-import io.github.libzeal.zeal.report.Formatter;
-import io.github.libzeal.zeal.report.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.Formatter;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,12 +1,12 @@
 package io.github.libzeal.zeal.assertion.config;
 
-import io.github.libzeal.zeal.report.Formatter;
-import io.github.libzeal.zeal.report.json.JsonFormatter;
-import io.github.libzeal.zeal.report.text.CompactFormatter;
-import io.github.libzeal.zeal.report.text.MessageFormatter;
-import io.github.libzeal.zeal.report.text.TextFormatter;
-import io.github.libzeal.zeal.report.text.layout.DetailedLayout;
-import io.github.libzeal.zeal.report.text.theme.Theme;
+import io.github.libzeal.zeal.report.formatter.Formatter;
+import io.github.libzeal.zeal.report.formatter.json.JsonFormatter;
+import io.github.libzeal.zeal.report.formatter.text.CompactFormatter;
+import io.github.libzeal.zeal.report.formatter.text.MessageFormatter;
+import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
+import io.github.libzeal.zeal.report.formatter.text.layout.DetailedLayout;
+import io.github.libzeal.zeal.report.formatter.text.theme.Theme;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -349,7 +349,7 @@ class ExternalAssertionConfigurationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "", "TEXT", "xml", "io.github.libzeal.zeal.report.json.JsonFormatter" })
+    @ValueSource(strings = { "", "TEXT", "xml", "io.github.libzeal.zeal.report.formatter.json.JsonFormatter" })
     void givenUnknownFormat_whenApply_thenIgnoredWithWarning(final String format) {
 
         properties.put(FORMAT.property(), format);

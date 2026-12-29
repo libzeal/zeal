@@ -8,12 +8,12 @@ import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.report.FailedAssertion;
-import io.github.libzeal.zeal.report.FormatConfiguration;
-import io.github.libzeal.zeal.report.Formatter;
+import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.ReportConfiguration;
-import io.github.libzeal.zeal.report.json.JsonFormatter;
-import io.github.libzeal.zeal.report.text.MessageFormatter;
+import io.github.libzeal.zeal.report.formatter.json.JsonFormatter;
+import io.github.libzeal.zeal.report.formatter.text.MessageFormatter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

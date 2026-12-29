@@ -1,6 +1,8 @@
 package io.github.libzeal.zeal.report;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.Formatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
