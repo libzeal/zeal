@@ -3,16 +3,18 @@ package io.github.libzeal.zeal.report.tree;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
+import io.github.libzeal.zeal.report.describe.DisplayNames;
 
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
 /**
- * An entry in the tree, which is usually displayed as a single line. The
- * implementation types represent the possible entries, including an
- * evaluation (marked or not), a skipped evaluation, and the evaluations
- * that are left out.
+ * An entry in the tree of an evaluation, such as a single line of a text
+ * report. An entry only describes what is shown and not how it looks, so that
+ * it can be shared between formatters and reports. The implementation types
+ * represent the possible entries, including an evaluation (marked or not), a
+ * skipped evaluation, and the evaluations that are left out.
  *
  * @author Justin Albano
  */
@@ -25,10 +27,24 @@ public sealed interface TreeEntry {
      */
     int depth();
 
+    /**
+     * An entry for a single evaluation that was completed (not skipped).
+     */
     sealed interface EvaluationEntry extends TreeEntry permits Completed, Deciding, RootCause {
 
+        /**
+         * Obtains the display name of the evaluation (see
+         * {@link DisplayNames}).
+         *
+         * @return The display name of the evaluation.
+         */
         Description name();
 
+        /**
+         * Obtains the evaluation.
+         *
+         * @return The evaluation.
+         */
         Evaluation evaluation();
     }
 
@@ -185,10 +201,9 @@ public sealed interface TreeEntry {
     }
 
     /**
-     * An entry for a run of siblings that are not shown. For example, with the
-     * default tree style and at most 2 unmarked children shown for each
-     * parent, the passing siblings after the first 2 are counted on a single
-     * line:
+     * An entry for a run of siblings that are not shown. For example, with a
+     * text report and at most 2 unmarked children shown for each parent, the
+     * passing siblings after the first 2 are counted on a single line:
      * <pre>{@code
      * [F] AND (2ms)
      *     [T] isMember[Frodo] (1ms)
@@ -229,9 +244,8 @@ public sealed interface TreeEntry {
      * because the path goes deeper than the maximum depth of the tree. The root
      * cause itself follows this entry, so it is still shown.
      * <p>
-     * For example, with the default tree style and a maximum depth of 1,
-     * the 2 levels between {@code AND2} and its root cause are counted on a
-     * single line:
+     * For example, with a text report and a maximum depth of 1, the 2 levels
+     * between {@code AND2} and its root cause are counted on a single line:
      * <pre>{@code
      * [F] AND1 (5ms)
      *     [T] isAlive[Bilbo] (1ms)
@@ -245,7 +259,9 @@ public sealed interface TreeEntry {
      * @param evaluations
      *         The evaluations left out, from the shallowest to the deepest.
      */
-    record Elided(int depth, List<Evaluation> evaluations) implements TreeEntry {
+    record Elided(
+            int depth, List<Evaluation> evaluations
+    ) implements TreeEntry {
 
         /**
          * Creates an entry for the middle of a path to a root cause that is

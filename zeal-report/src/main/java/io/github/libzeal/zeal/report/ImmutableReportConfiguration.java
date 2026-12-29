@@ -5,6 +5,17 @@ import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * An immutable representation of the values of a {@link ReportConfiguration}.
+ *
+ * @param customFormatter
+ *         The formatter that creates the reports, or {@code null} to use the
+ *         default formatter.
+ * @param formatConfiguration
+ *         The settings that the formatter receives.
+ *
+ * @author Justin Albano
+ */
 record ImmutableReportConfiguration(
         @Nullable Formatter customFormatter,
         FormatConfiguration formatConfiguration

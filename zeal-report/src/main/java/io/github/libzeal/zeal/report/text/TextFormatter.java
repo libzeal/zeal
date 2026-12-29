@@ -60,8 +60,12 @@ import static java.util.Objects.requireNonNull;
  *
  * final Layout layout = DetailedLayout.defaults()
  *         .withTree(t -> t.withMaximumChildren(20));
- * final Formatter formatter = new TextFormatter(layout, new MordorTheme());
+ *
+ * final Formatter formatter = new TextFormatter(layout, new MordorTheme())
+ *         .withMaximumLineWidth(100);
  * }</pre>
+ * This formatter is immutable. Each {@code with} method returns a changed copy,
+ * so ignoring its result has no effect.
  *
  * @param layout
  *         The layout, which decides what a report contains and how it is
@@ -70,10 +74,14 @@ import static java.util.Objects.requireNonNull;
  *         The theme, which decides how a report looks with and without color.
  *         The theme does not turn color on (see
  *         {@link ReportConfiguration#withColorOn()}).
+ * @param maximumLineWidth
+ *         The maximum line width (see {@link #withMaximumLineWidth(int)}).
  *
  * @author Justin Albano
  */
-public record TextFormatter(Layout layout, Theme theme, int maximumLineWidth) implements Formatter {
+public record TextFormatter(
+        Layout layout, Theme theme, int maximumLineWidth
+) implements Formatter {
 
     private static final int DEFAULT_MAXIMUM_LINE_WIDTH = 120;
 
@@ -111,7 +119,8 @@ public record TextFormatter(Layout layout, Theme theme, int maximumLineWidth) im
     }
 
     /**
-     * Creates a formatter that uses the supplied layout and theme.
+     * Creates a formatter that uses the supplied layout and theme, and the
+     * default maximum line width of 120.
      *
      * @param layout
      *         The layout.
@@ -125,6 +134,22 @@ public record TextFormatter(Layout layout, Theme theme, int maximumLineWidth) im
         this(layout, theme, DEFAULT_MAXIMUM_LINE_WIDTH);
     }
 
+    /**
+     * Creates a formatter that uses the supplied layout, theme, and maximum
+     * line width.
+     *
+     * @param layout
+     *         The layout.
+     * @param theme
+     *         The theme.
+     * @param maximumLineWidth
+     *         The maximum line width (see {@link #withMaximumLineWidth(int)}).
+     *
+     * @throws NullPointerException
+     *         The supplied layout or theme is {@code null}.
+     * @throws IllegalArgumentException
+     *         The supplied width is less than 1.
+     */
     public TextFormatter {
 
         requireNonNull(layout);
@@ -137,14 +162,53 @@ public record TextFormatter(Layout layout, Theme theme, int maximumLineWidth) im
         }
     }
 
+    /**
+     * Creates a copy of this formatter with the supplied layout.
+     *
+     * @param layout
+     *         The layout.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied layout is {@code null}.
+     */
     public TextFormatter withLayout(final Layout layout) {
         return new TextFormatter(layout, theme, maximumLineWidth);
     }
 
+    /**
+     * Creates a copy of this formatter with the supplied theme.
+     *
+     * @param theme
+     *         The theme.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied theme is {@code null}.
+     */
     public TextFormatter withTheme(final Theme theme) {
         return new TextFormatter(layout, theme, maximumLineWidth);
     }
 
+    /**
+     * Creates a copy of this formatter with the supplied maximum line width.
+     * Text, such as names and values, is wrapped or cut to fit within the
+     * width. The fixed parts of a line, such as labels, markers, counts, and
+     * indentation, are never cut, so a line can be wider than a width that is
+     * too narrow for them.
+     *
+     * @param maximumLineWidth
+     *         The maximum line width. A width greater than
+     *         {@link Block#MAXIMUM_WIDTH} is treated as
+     *         {@link Block#MAXIMUM_WIDTH}.
+     *
+     * @return The changed copy.
+     *
+     * @throws IllegalArgumentException
+     *         The supplied width is less than 1.
+     */
     public TextFormatter withMaximumLineWidth(final int maximumLineWidth) {
         return new TextFormatter(layout, theme, maximumLineWidth);
     }

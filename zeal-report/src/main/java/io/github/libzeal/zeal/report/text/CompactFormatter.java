@@ -11,10 +11,28 @@ import io.github.libzeal.zeal.report.text.block.Lines;
 import io.github.libzeal.zeal.report.text.layout.Layout;
 import io.github.libzeal.zeal.report.text.layout.Summary;
 
+/**
+ * A formatter that creates text with only a summary of an evaluation. The
+ * report of a failed assertion is the message supplied to the assertion,
+ * followed by the summary. For example:
+ * <pre>{@code
+ * Only Sam may carry it
+ * isEqualTo[Sam] failed: expected Sam, actual Frodo
+ * }</pre>
+ * The summary is always a single line (see {@link Summary}). It is colored if
+ * color is on, but its width and look cannot be changed. A
+ * {@link TextFormatter} with its own layout can be used if more configuration
+ * is needed.
+ *
+ * @author Justin Albano
+ */
 public final class CompactFormatter implements Formatter {
 
     private static final Formatter FORMATTER = new TextFormatter(new SummaryLayout());
 
+    /**
+     * Creates a compact formatter.
+     */
     public CompactFormatter() {
     }
 
@@ -28,6 +46,10 @@ public final class CompactFormatter implements Formatter {
         return FORMATTER.formatFailure(failure, configuration);
     }
 
+    /**
+     * The layout of the report, which only contains the message (if there is
+     * one) and the summary.
+     */
     private static final class SummaryLayout implements Layout {
 
         @Override

@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.report.FormatConfiguration;
 
 /**
  * An interface responsible for how a report looks, both with and without color.
- * The report configuration decides if color is on, and the theme decides what
+ * The format configuration decides if color is on, and the theme decides what
  * the report looks like in each case:
  * <ul>
  *     <li>Without color, only the {@link #plainSymbols()} are used, so the

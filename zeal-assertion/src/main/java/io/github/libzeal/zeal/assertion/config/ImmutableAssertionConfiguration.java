@@ -14,6 +14,11 @@ import static java.util.Objects.requireNonNull;
  *
  * @param evaluation
  *         The configuration for evaluating expressions.
+ * @param exceptionReport
+ *         The configuration for the report in the message of an exception.
+ * @param failureListeners
+ *         The failure listeners and the configurations for their reports, in
+ *         the order in which the listeners are called.
  *
  * @author Justin Albano
  */

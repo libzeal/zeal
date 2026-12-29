@@ -26,9 +26,9 @@ import java.util.function.UnaryOperator;
  *     it has any value except an empty one (see
  *     <a href="https://no-color.org">no-color.org</a>)</li>
  *     <li>Environment variables, such as
- *     {@code ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH=100}</li>
+ *     {@code ZEAL_EVALUATION_TIMING=true}</li>
  *     <li>JVM properties, such as
- *     {@code -Dzeal.report.text.maximum-line-width=100}</li>
+ *     {@code -Dzeal.evaluation.timing=true}</li>
  * </ol>
  * See {@link ConfigurationKeys} for every environment variable and JVM
  * property. For example, an application can change the implicit configuration
@@ -36,7 +36,7 @@ import java.util.function.UnaryOperator;
  * <pre>{@code
  * AssertionConfiguration.update(c -> c
  *         .withEvaluation(e -> e.withTimingOn())
- *         .withReport(r -> r.withText(t -> t.withMaximumLineWidth(100))));
+ *         .withExceptionReport(r -> r.withFormatter(new JsonFormatter())));
  * }</pre>
  * <p>
  * <strong>An explicit configuration</strong> can be created from
@@ -53,9 +53,10 @@ import java.util.function.UnaryOperator;
 public sealed interface AssertionConfiguration permits ImmutableAssertionConfiguration {
 
     /**
-     * Obtains the default configuration, which does not time evaluations and
+     * Obtains the default configuration, which does not time evaluations,
      * creates reports using a {@link TextFormatter} with its default layout and
-     * theme. Environment variables and JVM properties do not affect it.
+     * theme, and has no failure listeners. Environment variables and JVM
+     * properties do not affect it.
      *
      * @return The default configuration.
      */
@@ -110,21 +111,30 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
      *             inner -> inner.withEvaluation(e -> e.withTimingOn())
      *     );
      *
-     *     return c.withReport(r -> r.withText(t -> t.withColorOn()));
+     *     return c.withExceptionReport(r -> r.withColorOn());
      * });
      * }</pre>
      * Instead, both changes should be made in a single update:
      * <pre>{@code
      * AssertionConfiguration.update(c -> c
      *         .withEvaluation(e -> e.withTimingOn())
-     *         .withReport(r -> r.withText(t -> t.withColorOn()))
+     *         .withExceptionReport(r -> r.withColorOn())
      * );
      * }</pre>
      * <p>
-     * <strong>Note</strong>: This affects every assertion in the application
-     * that is not given an explicit configuration, so a library should use an
-     * explicit configuration instead when a constrained configuration update is
-     * needed.
+     * <strong>Note</strong>: This changes the settings of the whole
+     * application, not only those of the code that calls it. Every assertion
+     * that is not given an explicit configuration is affected, including those
+     * in the libraries that the application uses. For this reason, if a library
+     * does not want to delegate to a user's configuration, it should not call
+     * this method. It should use an explicit configuration instead, which only
+     * affects the assertions that are created with it:
+     * <pre>{@code
+     * private static final ConfiguredAssertions ASSERTIONS = Assertions.using(
+     *         AssertionConfiguration.defaults()
+     *                 .withEvaluation(e -> e.withTimingOn())
+     * );
+     * }</pre>
      *
      * @param change
      *         Creates the new configuration from the previous one. If it throws
@@ -144,8 +154,22 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
      */
     EvaluationConfiguration evaluation();
 
+    /**
+     * Obtains the settings for the report in the message of the exception that
+     * a failed assertion throws.
+     *
+     * @return The settings for the report of the exception.
+     */
     ReportConfiguration exceptionReport();
 
+    /**
+     * Obtains the listeners that are called when an assertion fails, along with
+     * the settings for their reports.
+     *
+     * @return An unmodifiable list of the listeners and the settings for their
+     * reports, in the order in which the listeners are called. The list is
+     * empty if there are no listeners.
+     */
     List<FailureListenerConfiguration> failureListeners();
 
     /**
@@ -165,11 +189,90 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
      */
     AssertionConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
 
+    /**
+     * Creates a copy of this configuration with changed settings for the report
+     * in the message of the exception that a failed assertion throws. For
+     * example:
+     * <pre>{@code
+     * final DetailedLayout layout = DetailedLayout.defaults()
+     *         .withTree(t -> t.withMaximumChildren(20));
+     *
+     * configuration.withExceptionReport(r -> r
+     *         .withFormatter(new TextFormatter(layout))
+     *         .withColorOn()
+     * );
+     * }</pre>
+     * If the formatter throws an exception or returns {@code null}, a failed
+     * assertion uses the default formatter instead and includes the exception
+     * as a suppressed exception. These settings do not affect the report of a
+     * failure listener.
+     *
+     * @param change
+     *         Creates the new settings from the current ones.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied function or its result is {@code null}.
+     */
     AssertionConfiguration withExceptionReport(UnaryOperator<ReportConfiguration> change);
 
+    /**
+     * Creates a copy of this configuration that also calls the supplied failure
+     * listener, which receives a report that is created using the default
+     * settings (see
+     * {@link #withFailureListener(FailureListener, UnaryOperator)}).
+     *
+     * @param listener
+     *         The listener to call when an assertion fails.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied listener is {@code null}.
+     */
     AssertionConfiguration withFailureListener(FailureListener listener);
 
+    /**
+     * Creates a copy of this configuration that also calls the supplied failure
+     * listener. For example, this listener logs each failure as JSON, while the
+     * message of the exception stays the same:
+     * <pre>{@code
+     * configuration.withFailureListener(
+     *         failure -> LOGGER.error(failure.report().text()),
+     *         report -> report.withFormatter(new JsonFormatter())
+     * );
+     * }</pre>
+     * The listeners are called in the order in which they were added, and each
+     * one has its own settings for its report. If a listener fails, the rest
+     * are still called. A listener that is added twice is called twice for each
+     * failure.
+     * <p>
+     * The settings for the report start from
+     * {@link ReportConfiguration#defaults()}. They are not affected by the
+     * settings for the report of the exception, environment variables
+     * (including {@code NO_COLOR}), or JVM properties. If the formatter fails,
+     * the default formatter is used instead, as it is for the exception.
+     *
+     * @param listener
+     *         The listener to call when an assertion fails.
+     * @param change
+     *         Creates the settings for the report that the listener receives
+     *         from the default ones.
+     *
+     * @return The changed copy.
+     *
+     * @throws NullPointerException
+     *         The supplied listener, function, or the result of the function is
+     *         {@code null}.
+     */
     AssertionConfiguration withFailureListener(FailureListener listener, UnaryOperator<ReportConfiguration> change);
 
+    /**
+     * Creates a copy of this configuration without any failure listeners (which
+     * is the default).
+     *
+     * @return The changed copy.
+     */
     AssertionConfiguration withoutFailureListeners();
 }

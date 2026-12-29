@@ -9,22 +9,23 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.report.describe.DisplayNames;
 import io.github.libzeal.zeal.report.tree.TreeEntry.*;
-import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
 
 import java.util.*;
 
 /**
  * Planning utility that decides which evaluations in a tree are shown. Marked
  * evaluations (root causes, the evaluations that decided a passing result, and
- * the path to them) are always shown. Every other evaluation is shown only if
- * it fits within the budgets: the number of children shown per parent, the
- * total number of lines, and the depth below which only marked evaluations are
- * expanded. Each run of collapsed siblings is replaced by a single line
- * counting them.
+ * the path to them) are always shown. If there are more root causes than the
+ * maximum, only the first ones are marked, and the rest are collapsed.
+ * <p>
+ * Every other evaluation is shown only if it fits within the budgets: the
+ * number of children shown per parent, the total number of entries, and the
+ * depth below which only marked evaluations are expanded. Each run of collapsed
+ * siblings is replaced by a single entry containing them.
  * <p>
  * The tree is never walked below its maximum depth. A path to a root cause that
- * goes deeper has its middle left out, replaced by a single line counting the
- * levels left out, followed by the root cause itself.
+ * goes deeper has its middle left out, replaced by a single entry containing
+ * the levels left out, followed by the root cause itself.
  * <p>
  * This class is stateless and designed to be reused if desired.
  *
@@ -34,9 +35,9 @@ public final class TreePlanner {
 
     /**
      * Plans the entries of a tree of the supplied evaluation. The evaluations
-     * along the supplied traces are marked, and so always shown, and the root
-     * cause of each trace has its own type of entry (see {@link RootCause} and
-     * {@link Deciding}).
+     * along the supplied traces are marked, and so always shown, up to the
+     * maximum number of root causes. The root cause of each of these traces has
+     * its own type of entry (see {@link RootCause} and {@link Deciding}).
      *
      * @param root
      *         The evaluation at the root of the tree.
@@ -133,8 +134,9 @@ public final class TreePlanner {
      * Adds what is below a compound evaluation at the maximum depth, without
      * walking any deeper. Each root cause below the compound is shown at its
      * own depth, preceded by a count of the levels left out between the
-     * compound and the root cause, so that root causes are never hidden. If no
-     * root cause is below the compound, its children are only counted.
+     * compound and the root cause. The root causes beyond the maximum are
+     * collapsed. If no root cause is shown below the compound, its children are
+     * collapsed instead.
      */
     private static void addBelowMaximumDepth(
             final Context context,
@@ -297,8 +299,8 @@ public final class TreePlanner {
 
     /**
      * The state of a single plan, created for each call to
-     * {@link #plan(Evaluation, List, TreeLimits)}, so that a planner
-     * holds no state of its own and can be reused.
+     * {@link #plan(Evaluation, List, TreeLimits)}, so that a planner holds no
+     * state of its own and can be reused.
      */
     private static final class Context {
 
@@ -331,11 +333,15 @@ public final class TreePlanner {
         }
 
         private boolean isMarked(final SkippableEvaluation child) {
-            return child instanceof Evaluated(Evaluation evaluation) && marked.contains(evaluation);
+            return child instanceof Evaluated(
+                    Evaluation evaluation
+            ) && marked.contains(evaluation);
         }
 
         private boolean isRootCause(final SkippableEvaluation child) {
-            return child instanceof Evaluated(Evaluation evaluation) && rootCauseNumbers.containsKey(evaluation);
+            return child instanceof Evaluated(
+                    Evaluation evaluation
+            ) && rootCauseNumbers.containsKey(evaluation);
         }
 
         private boolean canShow(final SkippableEvaluation unmarked, final boolean expands, final int shownSiblings) {

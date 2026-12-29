@@ -1,11 +1,7 @@
 package io.github.libzeal.zeal.report.json;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
-import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.logic.evaluation.SkipCause;
-import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.report.describe.DescriptionText;
 import io.github.libzeal.zeal.report.describe.DisplayNames;
@@ -15,12 +11,22 @@ import io.github.libzeal.zeal.report.tree.TreeLimits;
 import io.github.libzeal.zeal.report.tree.TreePlanner;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+/**
+ * Writes the tree of an evaluation as JSON. The {@link TreePlanner} creates a
+ * flat list of entries, so this class keeps the entries that are still open and
+ * closes them as soon as an entry follows that is not below them. For example,
+ * the entries on the left create the JSON on the right:
+ * <pre>{@code
+ * AND          {"name":"AND","children":[
+ *     OR           {"name":"OR","children":[
+ *         a            {"name":"a"}]},
+ *     b            {"name":"b"}]}
+ * }</pre>
+ *
+ * @author Justin Albano
+ */
 final class JsonTree {
 
     private static final TreePlanner PLANNER = new TreePlanner();
@@ -33,6 +39,16 @@ final class JsonTree {
         this.json = json;
     }
 
+    /**
+     * Writes the tree of the supplied evaluation in the current object.
+     *
+     * @param json
+     *         The writer.
+     * @param evaluation
+     *         The evaluation at the root of the tree.
+     * @param limits
+     *         The limits of the tree.
+     */
     static void write(final JsonWriter json, final Evaluation evaluation, final TreeLimits limits) {
 
         final JsonTree tree = new JsonTree(json);
@@ -47,9 +63,9 @@ final class JsonTree {
         tree.closeNodesFrom(0);
     }
 
-    // The entries are in the order of the tree, so an entry belongs to the
-    // last one before it that is less deep
     private void closeNodesFrom(final int depth) {
+        // The entries are in the order of the tree, so an entry belongs to the
+        // last one before it that is less deep
 
         while (!open.isEmpty() && open.element().depth >= depth) {
 
@@ -73,10 +89,14 @@ final class JsonTree {
         json.beginObject();
 
         switch (entry) {
-            case TreeEntry.EvaluationEntry evaluated -> writeEvaluated(evaluated.name(), evaluated.evaluation());
-            case TreeEntry.Skipped(int ignored, Description name, SkippableEvaluation.Skipped skipped) ->
-                    writeSkipped(parent, name, skipped);
-            case TreeEntry.Collapsed collapsed -> writeCollapsed(collapsed.evaluations());
+            case TreeEntry.EvaluationEntry evaluated ->
+                    writeEvaluated(evaluated.name(), evaluated.evaluation());
+            case TreeEntry.Skipped(
+                    int ignored, Description name,
+                    SkippableEvaluation.Skipped skipped
+            ) -> writeSkipped(parent, name, skipped);
+            case TreeEntry.Collapsed collapsed ->
+                    writeCollapsed(collapsed.evaluations());
             case TreeEntry.Elided elided ->
                     json.name("elided").beginObject().name("levels").value(elided.evaluations().size()).endObject();
         }
@@ -104,7 +124,9 @@ final class JsonTree {
 
         // The children of a skipped evaluation were skipped for the same
         // reason as their parent, so it is not repeated for each one
-        if (parent != null && skipped.directCause() instanceof SkipCause.Decided(List<Evaluation> evaluations)) {
+        if (parent != null && skipped.directCause() instanceof SkipCause.Decided(
+                List<Evaluation> evaluations
+        )) {
             writeDecidedBy(parent, evaluations);
         }
     }
@@ -140,6 +162,10 @@ final class JsonTree {
         json.name("name").value(DescriptionText.of(name)).name("outcome").value(outcome.text());
     }
 
+    /**
+     * An entry whose object has not been closed yet, since its children may
+     * follow.
+     */
     private static final class Node {
 
         private final TreeEntry entry;
@@ -152,6 +178,16 @@ final class JsonTree {
             this.depth = entry.depth();
         }
 
+        /**
+         * Obtains the display name of a child of this entry, so that it is
+         * named in the same way as in the tree, even if the child itself is not
+         * shown. The names are only found once one of them is needed.
+         *
+         * @param child
+         *         The child.
+         *
+         * @return The display name of the child.
+         */
         private Description nameOf(final Evaluation child) {
 
             if (childNames == null) {
@@ -171,7 +207,9 @@ final class JsonTree {
                 final List<Description> displayNames = DisplayNames.ofChildren(compound);
 
                 for (int i = 0; i < displayNames.size(); i++) {
-                    if (compound.children().get(i) instanceof Evaluated(Evaluation child)) {
+                    if (compound.children().get(i) instanceof Evaluated(
+                            Evaluation child
+                    )) {
                         names.put(child, displayNames.get(i));
                     }
                 }

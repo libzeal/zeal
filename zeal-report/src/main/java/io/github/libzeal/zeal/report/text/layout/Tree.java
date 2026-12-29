@@ -10,7 +10,6 @@ import io.github.libzeal.zeal.report.text.layout.DetailedLayout.TreeConfiguratio
 import io.github.libzeal.zeal.report.tree.TreeEntry;
 import io.github.libzeal.zeal.report.tree.TreeEntry.*;
 import io.github.libzeal.zeal.report.tree.TreeEntry.RootCause;
-import io.github.libzeal.zeal.report.tree.TreeEntry.Skipped;
 import io.github.libzeal.zeal.report.tree.TreePlanner;
 
 import java.util.ArrayList;
@@ -21,11 +20,13 @@ import static java.util.Objects.requireNonNull;
 /**
  * Displays an evaluation as a tree, with one line for each evaluation that is
  * shown. The tree decides which evaluations are shown: root causes (or the
- * evaluations that decided a passing result) and the path to them are always
- * shown, while the rest are shown only within the limits of its configuration
- * and are otherwise counted. How each line looks is decided by the
- * {@link TreeStyle} of the configuration. For example, with the
- * {@link DefaultTreeStyle}:
+ * evaluations that decided a passing result) and the path to them are shown
+ * first, up to a maximum number of root causes, while the rest are shown only
+ * within the other limits of its configuration. The evaluations that are not
+ * shown are counted. How each line looks is decided by the {@link TreeStyle} of
+ * the configuration.
+ * <p>
+ * For example, with the {@link DefaultTreeStyle}:
  * <pre>{@code
  * Tree.of(evaluation, DetailedLayout.defaults().tree())
  *         .render(Space.of(120));
@@ -125,18 +126,37 @@ public final class Tree {
         return indent;
     }
 
+    /**
+     * Creates the content of the supplied entry, without its indentation.
+     *
+     * @param entry
+     *         The entry.
+     * @param style
+     *         The style of the tree.
+     *
+     * @return The content of the entry.
+     */
     private static Block content(final TreeEntry entry, final TreeStyle style) {
         return switch (entry) {
-            case Completed(int ignored, Description name, Evaluation evaluation, boolean isContributor) ->
+            case Completed(
+                    int ignored, Description name, Evaluation evaluation,
+                    boolean isContributor
+            ) ->
                     isContributor ? style.evaluation(name, evaluation) : style.noncontributor(name, evaluation);
-            case Deciding(int ignored, Description name, Evaluation evaluation) ->
-                    style.decidingEvaluation(name, evaluation);
-            case RootCause(int ignored, Description name, Evaluation evaluation, int number, int total) ->
-                    style.rootCause(name, evaluation, number, total);
-            case Skipped(int ignored, Description name, SkippableEvaluation.Skipped skipped) ->
-                    style.skipped(name, skipped);
-            case Collapsed(int ignored, List<SkippableEvaluation> evaluations) ->
-                    style.collapsed(evaluations);
+            case Deciding(
+                    int ignored, Description name, Evaluation evaluation
+            ) -> style.decidingEvaluation(name, evaluation);
+            case RootCause(
+                    int ignored, Description name, Evaluation evaluation,
+                    int number, int total
+            ) -> style.rootCause(name, evaluation, number, total);
+            case Skipped(
+                    int ignored, Description name,
+                    SkippableEvaluation.Skipped skipped
+            ) -> style.skipped(name, skipped);
+            case Collapsed(
+                    int ignored, List<SkippableEvaluation> evaluations
+            ) -> style.collapsed(evaluations);
             case Elided(int ignored, List<Evaluation> evaluations) ->
                     style.elided(evaluations);
         };

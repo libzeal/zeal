@@ -7,11 +7,27 @@ import io.github.libzeal.zeal.report.describe.DisplayNames;
 
 import java.util.List;
 
+/**
+ * Writes the causes of an evaluation as JSON.
+ *
+ * @author Justin Albano
+ */
 final class JsonCauses {
 
     private JsonCauses() {
     }
 
+    /**
+     * Writes the root cause of each of the supplied traces in the current
+     * object, followed by the number of root causes left out, if any.
+     *
+     * @param json
+     *         The writer.
+     * @param traces
+     *         The cause traces of the evaluation.
+     * @param maximum
+     *         The maximum number of root causes to write.
+     */
     static void write(final JsonWriter json, final List<Cause.Trace> traces, final int maximum) {
 
         final int count = Math.min(traces.size(), maximum);

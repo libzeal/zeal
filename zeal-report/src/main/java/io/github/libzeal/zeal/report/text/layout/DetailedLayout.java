@@ -65,8 +65,8 @@ public final class DetailedLayout implements Layout {
     }
 
     /**
-     * Creates a copy of this layout with changed settings for the root
-     * causes section. For example:
+     * Creates a copy of this layout with changed settings for the root causes
+     * section. For example:
      * <pre>{@code
      * DetailedLayout.defaults().withRootCauses(r -> r.withMaximumListed(5));
      * }</pre>
@@ -93,8 +93,8 @@ public final class DetailedLayout implements Layout {
     }
 
     /**
-     * Creates a copy of this layout with changed settings for the
-     * evaluation tree. For example:
+     * Creates a copy of this layout with changed settings for the evaluation
+     * tree. For example:
      * <pre>{@code
      * DetailedLayout.defaults().withTree(t -> t.withMaximumChildren(20));
      * }</pre>
@@ -372,10 +372,30 @@ public final class DetailedLayout implements Layout {
             this.style = requireNonNull(style);
         }
 
+        /**
+         * Obtains the maximum number of root causes shown in the tree. The rest
+         * are counted, in the same way as any other evaluation that is not
+         * shown. This only limits the tree, not the list of root causes above
+         * it (see {@link RootCausesConfiguration#maximumListed()}).
+         *
+         * @return The maximum number of root causes shown in the tree.
+         */
         public int maximumRootCauses() {
             return maximumRootCauses;
         }
 
+        /**
+         * Creates a copy of this configuration with the supplied maximum number
+         * of root causes shown in the tree.
+         *
+         * @param maximumRootCauses
+         *         The maximum number of root causes shown in the tree.
+         *
+         * @return The copy of this configuration.
+         *
+         * @throws IllegalArgumentException
+         *         The supplied maximum is less than 1.
+         */
         public TreeConfiguration withMaximumRootCauses(final int maximumRootCauses) {
             return new TreeConfiguration(
                     maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth, style
@@ -385,7 +405,7 @@ public final class DetailedLayout implements Layout {
         /**
          * Obtains the maximum number of unmarked children shown for each
          * parent. Marked children, such as root causes and the path to them,
-         * are always shown.
+         * are not limited by this maximum (see {@link #maximumRootCauses()}).
          *
          * @return The maximum number of unmarked children for each parent.
          */
@@ -499,6 +519,12 @@ public final class DetailedLayout implements Layout {
             );
         }
 
+        /**
+         * Obtains the settings that decide which evaluations are shown, without
+         * the style.
+         *
+         * @return The limits of the tree.
+         */
         TreeLimits limits() {
             return new TreeLimits(maximumRootCauses, maximumChildren, maximumLines, maximumDepth, maximumExpandedDepth);
         }

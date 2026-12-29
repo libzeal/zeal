@@ -261,6 +261,19 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
     }
 
+    /**
+     * Calls each failure listener, in the order in which they were added, with
+     * a report that is created using its own settings. If its formatter or the
+     * listener itself fails, the exception is attached to the exception of the
+     * assertion and the rest of the listeners are still called.
+     *
+     * @param configuration
+     *         The configuration of the assertion.
+     * @param failure
+     *         The failed assertion.
+     * @param thrown
+     *         The exception that is about to be thrown.
+     */
     private static void notifyListeners(
             final AssertionConfiguration configuration,
             final FailedAssertion failure,
@@ -271,6 +284,16 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
     }
 
+    /**
+     * Calls the supplied failure listener.
+     *
+     * @param configuration
+     *         The listener and the settings for its report.
+     * @param failure
+     *         The failed assertion.
+     * @param thrown
+     *         The exception that is about to be thrown.
+     */
     private static void notifyListener(
             final FailureListenerConfiguration configuration,
             final FailedAssertion failure,

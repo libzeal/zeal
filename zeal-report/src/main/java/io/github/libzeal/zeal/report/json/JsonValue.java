@@ -6,6 +6,11 @@ import io.github.libzeal.zeal.report.describe.DescriptionText;
 
 import java.util.List;
 
+/**
+ * Writes values as JSON (see {@link JsonFormatter} for the form of each one).
+ *
+ * @author Justin Albano
+ */
 final class JsonValue {
 
     private static final String TEXT = "text";
@@ -14,10 +19,19 @@ final class JsonValue {
     private JsonValue() {
     }
 
+    /**
+     * Writes the supplied value.
+     *
+     * @param json
+     *         The writer.
+     * @param value
+     *         The value to write.
+     */
     static void write(final JsonWriter json, final Description value) {
         switch (value) {
             case Description.Null ignored -> json.nullValue();
-            case Description.Secret ignored -> json.beginObject().name("secret").value(true).endObject();
+            case Description.Secret ignored ->
+                    json.beginObject().name("secret").value(true).endObject();
             case Description.Text text -> writeText(json, text);
             case Description.Sequence sequence -> writeSequence(json, sequence);
             case Description.Map map -> writeMap(json, map);
@@ -103,9 +117,11 @@ final class JsonValue {
 
             switch (segment) {
                 case Diff.Same(String text) -> json.name("same").value(text);
-                case Diff.Removed(String text) -> json.name("removed").value(text);
+                case Diff.Removed(String text) ->
+                        json.name("removed").value(text);
                 case Diff.Added(String text) -> json.name("added").value(text);
-                case Diff.Updated(String text) -> json.name("updated").value(text);
+                case Diff.Updated(String text) ->
+                        json.name("updated").value(text);
                 case Diff.Omitted(int count) -> json.name(OMITTED).value(count);
             }
 

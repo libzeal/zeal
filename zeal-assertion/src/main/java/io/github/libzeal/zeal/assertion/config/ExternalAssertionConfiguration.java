@@ -166,8 +166,7 @@ final class ExternalAssertionConfiguration {
             final String value
     ) {
         return switch (key) {
-            case FORMAT ->
-                    withFormat(report, value);
+            case FORMAT -> withFormat(report, value);
             case COLOR ->
                     parseBoolean(value) ? report.withColorOn() : report.withColorOff();
             case TEXT_MAXIMUM_LINE_WIDTH ->
@@ -175,12 +174,31 @@ final class ExternalAssertionConfiguration {
         };
     }
 
+    /**
+     * Changes the format of the reports to the one with the supplied name (see
+     * {@link ConfigurationKeys.ExceptionReport#FORMAT}).
+     *
+     * @param report
+     *         The settings made by code.
+     * @param format
+     *         The name of the format.
+     *
+     * @return The changed copy, or the supplied settings if they already use a
+     * formatter of that kind.
+     *
+     * @throws UnsupportedFormatException
+     *         There is no format with the supplied name.
+     */
     private static ReportConfiguration withFormat(final ReportConfiguration report, final String format) {
         return switch (format) {
-            case "text" -> withFormatter(report, TextFormatter.class, TextFormatter::new);
-            case "compact" -> withFormatter(report, CompactFormatter.class, CompactFormatter::new);
-            case "json" -> withFormatter(report, JsonFormatter.class, JsonFormatter::new);
-            case "none" -> withFormatter(report, MessageFormatter.class, MessageFormatter::new);
+            case "text" ->
+                    withFormatter(report, TextFormatter.class, TextFormatter::new);
+            case "compact" ->
+                    withFormatter(report, CompactFormatter.class, CompactFormatter::new);
+            case "json" ->
+                    withFormatter(report, JsonFormatter.class, JsonFormatter::new);
+            case "none" ->
+                    withFormatter(report, MessageFormatter.class, MessageFormatter::new);
             default -> throw new UnsupportedFormatException(format);
         };
     }
@@ -190,11 +208,35 @@ final class ExternalAssertionConfiguration {
             final Class<T> type,
             final Supplier<T> defaultFormatter
     ) {
-        // A formatter of the same kind is kept, since code may have changed
-        // its settings
-        return type.isInstance(report.formatter()) ? report : report.withFormatter(defaultFormatter.get());
+        if (type.isInstance(report.formatter())) {
+            // A formatter of the same type is kept, since returning a new
+            // formatter would wipe away any configuration changes made to the
+            // formatter.
+            return report;
+        }
+        else {
+            final T formatter = defaultFormatter.get();
+
+            return report.withFormatter(formatter);
+        }
     }
 
+    /**
+     * Changes the maximum line width of the reports, if they are created by a
+     * {@link TextFormatter}. Other formatters do not have one, so their
+     * settings are not changed.
+     *
+     * @param report
+     *         The settings made by code.
+     * @param width
+     *         The maximum line width.
+     *
+     * @return The changed copy, or the supplied settings if the width does not
+     * apply to them.
+     *
+     * @throws IllegalArgumentException
+     *         The supplied width is less than 1 and applies to the settings.
+     */
     private static ReportConfiguration withTextMaximumLineWidth(final ReportConfiguration report, final int width) {
         return report.formatter() instanceof final TextFormatter formatter ?
                 report.withFormatter(formatter.withMaximumLineWidth(width)) :
@@ -219,6 +261,10 @@ final class ExternalAssertionConfiguration {
         }
     }
 
+    /**
+     * Thrown if there is no format with the supplied name. It is caught when
+     * the settings are read, which logs its message as a warning.
+     */
     private static final class UnsupportedFormatException extends IllegalArgumentException {
 
         private UnsupportedFormatException(final String format) {
