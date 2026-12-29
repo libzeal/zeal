@@ -5,7 +5,8 @@ import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Divider;
 import io.github.libzeal.zeal.report.text.block.Lines;
@@ -116,12 +117,12 @@ public final class FormatFixtures {
     }
 
     // Displays a block with the default theme, in the same way as a report
-    public static String displayed(final Block block, final TextReportConfiguration configuration) {
+    public static String displayed(final Block block, final FormatConfiguration configuration) {
 
         final Theme theme = Theme.defaults();
 
         return block
-                .render(new Space(configuration.maximumLineWidth(), theme.symbolsFor(configuration)))
+                .render(new Space(new TextFormatter().maximumLineWidth(), theme.symbolsFor(configuration)))
                 .toText(theme.colorsFor(configuration));
     }
 

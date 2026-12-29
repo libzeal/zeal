@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.report.text.theme;
 
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.FormatConfiguration;
 
 /**
  * An interface responsible for how a report looks, both with and without color.
@@ -87,7 +87,7 @@ public interface Theme {
      * @return The {@link #colorSymbols()} if color is on, or the
      * {@link #plainSymbols()} otherwise.
      */
-    default Symbols symbolsFor(final TextReportConfiguration configuration) {
+    default Symbols symbolsFor(final FormatConfiguration configuration) {
         return configuration.isColorOn() ? colorSymbols() : plainSymbols();
     }
 
@@ -100,7 +100,7 @@ public interface Theme {
      * @return The {@link #colors()} if color is on, or {@link Colors#none()}
      * otherwise.
      */
-    default Colors colorsFor(final TextReportConfiguration configuration) {
+    default Colors colorsFor(final FormatConfiguration configuration) {
         return configuration.isColorOn() ? colors() : Colors.none();
     }
 }

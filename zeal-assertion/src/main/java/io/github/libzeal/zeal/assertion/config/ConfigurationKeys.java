@@ -1,7 +1,8 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 
 /**
  * Every setting that can be changed from outside the code, grouped by what it
@@ -58,19 +59,19 @@ public final class ConfigurationKeys {
     /**
      * The settings for text reports.
      *
-     * @see TextReportConfiguration
+     * @see ReportConfiguration
      */
-    public enum TextReport implements ConfigurationKey {
+    public enum ExceptionReport implements ConfigurationKey {
 
         /**
          * Updates whether reports are colored ({@code true} or {@code false}).
          * This takes priority over the {@code NO_COLOR} environment variable.
          *
-         * @see TextReportConfiguration#isColorOn()
+         * @see ReportConfiguration#withColorOn()
          */
         COLOR(
-                "zeal.report.text.color",
-                "ZEAL_REPORT_TEXT_COLOR"
+                "zeal.report.exception.color",
+                "ZEAL_REPORT_EXCEPTION_COLOR"
         ),
 
         /**
@@ -78,17 +79,17 @@ public final class ConfigurationKeys {
          * that do not fit are wrapped or shortened. A lower number creates
          * narrower reports, which usually have more lines.
          *
-         * @see TextReportConfiguration#withMaximumLineWidth(int)
+         * @see TextFormatter#withMaximumLineWidth(int)
          */
-        MAXIMUM_LINE_WIDTH(
-                "zeal.report.text.maximum-line-width",
-                "ZEAL_REPORT_TEXT_MAXIMUM_LINE_WIDTH"
+        TEXT_MAXIMUM_LINE_WIDTH(
+                "zeal.report.exception.text.maximum-line-width",
+                "ZEAL_REPORT_EXCEPTION_TEXT_MAXIMUM_LINE_WIDTH"
         );
 
         private final String property;
         private final String variable;
 
-        TextReport(final String property, final String variable) {
+        ExceptionReport(final String property, final String variable) {
             this.property = property;
             this.variable = variable;
         }

@@ -17,7 +17,7 @@ package io.github.libzeal.zeal.assertion.config;
  */
 public sealed interface ConfigurationKey permits
         ConfigurationKeys.Evaluation,
-        ConfigurationKeys.TextReport {
+        ConfigurationKeys.ExceptionReport {
 
     /**
      * Obtains the name of the JVM property.

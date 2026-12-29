@@ -12,7 +12,7 @@ import static java.util.Objects.requireNonNull;
  * needs to create its report.
  *
  * @author Justin Albano
- * @see Formatter#formatFailure(FailedAssertion, ReportConfiguration)
+ * @see Formatter#formatFailure(FailedAssertion, FormatConfiguration)
  */
 public final class FailedAssertion {
 

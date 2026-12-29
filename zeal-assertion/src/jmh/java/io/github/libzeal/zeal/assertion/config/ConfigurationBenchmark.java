@@ -24,8 +24,8 @@ public class ConfigurationBenchmark {
 
     private static final Map<String, String> PROPERTIES = Map.of(
             ConfigurationKeys.Evaluation.TIMING.property(), "true",
-            ConfigurationKeys.TextReport.MAXIMUM_LINE_WIDTH.property(), "80",
-            ConfigurationKeys.TextReport.COLOR.property(), "true"
+            ConfigurationKeys.ExceptionReport.TEXT_MAXIMUM_LINE_WIDTH.property(), "80",
+            ConfigurationKeys.ExceptionReport.COLOR.property(), "true"
     );
 
     private final ImplicitAssertionConfiguration withoutExternal =

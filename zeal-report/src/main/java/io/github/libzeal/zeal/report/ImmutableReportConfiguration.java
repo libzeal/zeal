@@ -1,24 +1,46 @@
 package io.github.libzeal.zeal.report;
 
-import java.util.function.UnaryOperator;
+import io.github.libzeal.zeal.report.text.TextFormatter;
+import org.jspecify.annotations.Nullable;
 
 import static java.util.Objects.requireNonNull;
 
-/**
- * An immutable representation of the values of a {@link ReportConfiguration}.
- *
- * @author Justin Albano
- */
-record ImmutableReportConfiguration(TextReportConfiguration text) implements ReportConfiguration {
+record ImmutableReportConfiguration(
+        @Nullable Formatter customFormatter,
+        FormatConfiguration formatConfiguration
+) implements ReportConfiguration {
 
-    static final ReportConfiguration DEFAULTS = new ImmutableReportConfiguration(TextReportConfiguration.defaults());
+    static final ReportConfiguration DEFAULTS =
+            new ImmutableReportConfiguration(null, FormatConfiguration.defaults());
 
     ImmutableReportConfiguration {
-        requireNonNull(text);
+        requireNonNull(formatConfiguration);
     }
 
     @Override
-    public ReportConfiguration withText(final UnaryOperator<TextReportConfiguration> change) {
-        return new ImmutableReportConfiguration(change.apply(text));
+    public Formatter formatter() {
+        return customFormatter == null ? DefaultFormatter.INSTANCE : customFormatter;
+    }
+
+    @Override
+    public ReportConfiguration withFormatter(final Formatter formatter) {
+        return new ImmutableReportConfiguration(requireNonNull(formatter), formatConfiguration);
+    }
+
+    @Override
+    public ReportConfiguration withColorOn() {
+        return new ImmutableReportConfiguration(customFormatter, formatConfiguration.withColorOn());
+    }
+
+    @Override
+    public ReportConfiguration withColorOff() {
+        return new ImmutableReportConfiguration(customFormatter, formatConfiguration.withColorOff());
+    }
+
+    private static final class DefaultFormatter {
+
+        // Only loaded when a report is needed, since the formatter uses many
+        // classes that slow down the first assertion
+        private static final Formatter INSTANCE = new TextFormatter();
     }
 }

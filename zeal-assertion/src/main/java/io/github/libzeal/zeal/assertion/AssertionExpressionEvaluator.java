@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.Report;
+import io.github.libzeal.zeal.report.ReportConfiguration;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
@@ -232,7 +233,10 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         if (evaluation.isFalse()) {
 
             final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
-            final FormattedFailure formatted = FormattedFailure.of(failure, configuration);
+            final FormattedFailure formatted = FormattedFailure.of(
+                    failure,
+                    configuration.exceptionReport()
+            );
 
             if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
 
@@ -263,10 +267,10 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             String message, @Nullable Exception formatterException
     ) {
 
-        private static FormattedFailure of(final FailedAssertion failure, final AssertionConfiguration configuration) {
+        private static FormattedFailure of(final FailedAssertion failure, final ReportConfiguration configuration) {
             try {
                 final Report report = configuration.formatter()
-                        .formatFailure(failure, configuration.report());
+                        .formatFailure(failure, configuration.formatConfiguration());
 
                 return new FormattedFailure(
                         requireNonNull(report, Messages.NULL_REPORT).text(),
@@ -275,9 +279,9 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             }
             catch (final Exception e) {
                 // A broken formatter must not hide the failed assertion
-                final Report report = AssertionConfiguration.defaults()
+                final Report report = ReportConfiguration.defaults()
                         .formatter()
-                        .formatFailure(failure, configuration.report());
+                        .formatFailure(failure, configuration.formatConfiguration());
 
                 return new FormattedFailure(report.text(), e);
             }

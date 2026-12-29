@@ -5,7 +5,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import io.github.libzeal.zeal.report.text.block.Block;
 import io.github.libzeal.zeal.report.text.block.Blocks;
 import io.github.libzeal.zeal.report.text.block.Line;
@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TreeTest {
 
     private static final TreeConfiguration CONFIGURATION = DetailedLayout.defaults().tree();
-    private static final int WIDTH = TextReportConfiguration.defaults().maximumLineWidth();
+    private static final int WIDTH = new TextFormatter().maximumLineWidth();
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
     private static final Evaluation FAILED = new TerminalEvaluation(false, Names.of("a"), RATIONALE, Duration.ofMillis(1));
 

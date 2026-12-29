@@ -24,7 +24,7 @@ public interface Formatter {
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
-    Report format(Evaluation evaluation, ReportConfiguration configuration);
+    Report format(Evaluation evaluation, FormatConfiguration configuration);
 
     /**
      * Creates a report of the supplied failed assertion. The text of the report
@@ -43,5 +43,5 @@ public interface Formatter {
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
-    Report formatFailure(FailedAssertion failure, ReportConfiguration configuration);
+    Report formatFailure(FailedAssertion failure, FormatConfiguration configuration);
 }

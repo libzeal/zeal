@@ -1,13 +1,14 @@
 package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.TextReportConfiguration;
+import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.text.TextFormatter;
 import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.TextReport.COLOR;
+import static io.github.libzeal.zeal.assertion.config.ConfigurationKeys.ExceptionReport.COLOR;
 
 /**
  * The settings that are made outside the code, using JVM properties and
@@ -56,7 +57,7 @@ final class ExternalAssertionConfiguration {
         this.environment = environment;
 
         readAll(ConfigurationKeys.Evaluation.values());
-        readAll(ConfigurationKeys.TextReport.values());
+        readAll(ConfigurationKeys.ExceptionReport.values());
         readNoColor();
     }
 
@@ -138,8 +139,8 @@ final class ExternalAssertionConfiguration {
         return switch (key) {
             case final ConfigurationKeys.Evaluation evaluation ->
                     configuration.withEvaluation(settings -> apply(settings, evaluation, value));
-            case final ConfigurationKeys.TextReport text ->
-                    configuration.withReport(report -> report.withText(settings -> apply(settings, text, value)));
+            case final ConfigurationKeys.ExceptionReport report ->
+                    configuration.withExceptionReport(settings -> apply(settings, report, value));
         };
     }
 
@@ -154,17 +155,23 @@ final class ExternalAssertionConfiguration {
         };
     }
 
-    private static TextReportConfiguration apply(
-            final TextReportConfiguration text,
-            final ConfigurationKeys.TextReport key,
+    private static ReportConfiguration apply(
+            final ReportConfiguration report,
+            final ConfigurationKeys.ExceptionReport key,
             final String value
     ) {
         return switch (key) {
             case COLOR ->
-                    parseBoolean(value) ? text.withColorOn() : text.withColorOff();
-            case MAXIMUM_LINE_WIDTH ->
-                    text.withMaximumLineWidth(parseNumber(value));
+                    parseBoolean(value) ? report.withColorOn() : report.withColorOff();
+            case TEXT_MAXIMUM_LINE_WIDTH ->
+                    withMaximumLineWidth(report, parseNumber(value));
         };
+    }
+
+    private static ReportConfiguration withMaximumLineWidth(final ReportConfiguration report, final int width) {
+        return report.formatter() instanceof final TextFormatter formatter ?
+                report.withFormatter(formatter.withMaximumLineWidth(width)) :
+                report;
     }
 
     private static boolean parseBoolean(final String value) {

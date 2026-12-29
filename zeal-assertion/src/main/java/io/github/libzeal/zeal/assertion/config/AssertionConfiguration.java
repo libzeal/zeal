@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.assertion.config;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
-import io.github.libzeal.zeal.report.Formatter;
 import io.github.libzeal.zeal.report.ReportConfiguration;
 import io.github.libzeal.zeal.report.text.TextFormatter;
 
@@ -144,20 +143,7 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
      */
     EvaluationConfiguration evaluation();
 
-    /**
-     * Obtains the settings for all reports, such as the report of a failed
-     * assertion.
-     *
-     * @return The settings for all reports.
-     */
-    ReportConfiguration report();
-
-    /**
-     * Obtains the formatter that creates the report of a failed assertion.
-     *
-     * @return The formatter that creates the report of a failed assertion.
-     */
-    Formatter formatter();
+    ReportConfiguration exceptionReport();
 
     /**
      * Creates a copy of this configuration with changed settings for evaluating
@@ -176,43 +162,5 @@ public sealed interface AssertionConfiguration permits ImmutableAssertionConfigu
      */
     AssertionConfiguration withEvaluation(UnaryOperator<EvaluationConfiguration> change);
 
-    /**
-     * Creates a copy of this configuration with changed settings for all
-     * reports. For example:
-     * <pre>{@code
-     * configuration.withReport(r -> r.withText(t -> t.withColorOn()));
-     * }</pre>
-     *
-     * @param change
-     *         Creates the new settings from the current ones.
-     *
-     * @return The changed copy.
-     *
-     * @throws NullPointerException
-     *         The supplied function or its result is {@code null}.
-     */
-    AssertionConfiguration withReport(UnaryOperator<ReportConfiguration> change);
-
-    /**
-     * Creates a copy of this configuration with the supplied formatter. For
-     * example:
-     * <pre>{@code
-     * final DetailedLayout layout = DetailedLayout.defaults()
-     *         .withTree(t -> t.withMaximumChildren(20));
-     *
-     * configuration.withFormatter(new TextFormatter(layout));
-     * }</pre>
-     * If the supplied formatter throws an exception or returns {@code null}, a
-     * failed assertion uses the default formatter instead and includes the
-     * exception as a suppressed exception.
-     *
-     * @param formatter
-     *         The formatter that creates the report of a failed assertion.
-     *
-     * @return The changed copy.
-     *
-     * @throws NullPointerException
-     *         The supplied formatter is {@code null}.
-     */
-    AssertionConfiguration withFormatter(Formatter formatter);
+    AssertionConfiguration withExceptionReport(UnaryOperator<ReportConfiguration> change);
 }

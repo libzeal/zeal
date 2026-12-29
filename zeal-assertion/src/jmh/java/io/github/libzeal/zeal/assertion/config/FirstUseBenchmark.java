@@ -31,8 +31,8 @@ public class FirstUseBenchmark {
     @Benchmark
     @Fork(value = 20, jvmArgsAppend = {
             "-Dzeal.evaluation.timing=true",
-            "-Dzeal.report.text.maximum-line-width=80",
-            "-Dzeal.report.text.color=true"
+            "-Dzeal.report.exception.text.maximum-line-width=80",
+            "-Dzeal.report.exception.color=true"
     })
     public Object currentWithSettings() {
         return AssertionConfiguration.current();

@@ -69,11 +69,13 @@ import static java.util.Objects.requireNonNull;
  * @param theme
  *         The theme, which decides how a report looks with and without color.
  *         The theme does not turn color on (see
- *         {@link TextReportConfiguration#withColorOn()}).
+ *         {@link ReportConfiguration#withColorOn()}).
  *
  * @author Justin Albano
  */
-public record TextFormatter(Layout layout, Theme theme) implements Formatter {
+public record TextFormatter(Layout layout, Theme theme, int maximumLineWidth) implements Formatter {
+
+    private static final int DEFAULT_MAXIMUM_LINE_WIDTH = 120;
 
     /**
      * Creates a formatter that uses the default layout and theme.
@@ -119,33 +121,54 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      * @throws NullPointerException
      *         Either of the supplied arguments is {@code null}.
      */
+    public TextFormatter(final Layout layout, final Theme theme) {
+        this(layout, theme, DEFAULT_MAXIMUM_LINE_WIDTH);
+    }
+
     public TextFormatter {
+
         requireNonNull(layout);
         requireNonNull(theme);
+
+        if (maximumLineWidth < 1) {
+            throw new IllegalArgumentException(
+                    "The maximum line width must be at least 1, but was " + maximumLineWidth
+            );
+        }
+    }
+
+    public TextFormatter withLayout(final Layout layout) {
+        return new TextFormatter(layout, theme, maximumLineWidth);
+    }
+
+    public TextFormatter withTheme(final Theme theme) {
+        return new TextFormatter(layout, theme, maximumLineWidth);
+    }
+
+    public TextFormatter withMaximumLineWidth(final int maximumLineWidth) {
+        return new TextFormatter(layout, theme, maximumLineWidth);
     }
 
     @Override
-    public Report format(final Evaluation evaluation, final ReportConfiguration configuration) {
+    public Report format(final Evaluation evaluation, final FormatConfiguration configuration) {
 
         requireNonNull(evaluation);
         requireNonNull(configuration);
 
         final Block block = layout.arrange(evaluation);
-        final TextReportConfiguration textConfiguration = configuration.text();
 
-        return createReport(block, textConfiguration);
+        return createReport(block, configuration);
     }
 
     @Override
-    public Report formatFailure(final FailedAssertion failure, final ReportConfiguration configuration) {
+    public Report formatFailure(final FailedAssertion failure, final FormatConfiguration configuration) {
 
         requireNonNull(failure);
         requireNonNull(configuration);
 
         final Block block = layout.arrangeFailure(failure);
-        final TextReportConfiguration textConfiguration = configuration.text();
 
-        return createReport(block, textConfiguration);
+        return createReport(block, configuration);
     }
 
     /**
@@ -155,11 +178,11 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      * <p>
      * This method is separated from the layout stage of the pipeline because
      * the blocks created during the layout stage of the
-     * {@link #format(Evaluation, ReportConfiguration)} and
-     * {@link #formatFailure(FailedAssertion, ReportConfiguration)} methods
+     * {@link #format(Evaluation, FormatConfiguration)} and
+     * {@link #formatFailure(FailedAssertion, FormatConfiguration)} methods
      * differ, but their rendering do not. Therefore, the
-     * {@link #format(Evaluation, ReportConfiguration)} and
-     * {@link #formatFailure(FailedAssertion, ReportConfiguration)} methods
+     * {@link #format(Evaluation, FormatConfiguration)} and
+     * {@link #formatFailure(FailedAssertion, FormatConfiguration)} methods
      * create their respective blocks and then pass them to this method to
      * perform the render and color stages.
      *
@@ -171,7 +194,7 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      *
      * @return The formatted report.
      */
-    private Report createReport(final Block block, final TextReportConfiguration configuration) {
+    private Report createReport(final Block block, final FormatConfiguration configuration) {
 
         final Lines lines = render(block, configuration);
         final String coloredText = color(lines, configuration);
@@ -189,11 +212,10 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      *
      * @return The rendered lines.
      */
-    private Lines render(final Block block, final TextReportConfiguration configuration) {
+    private Lines render(final Block block, final FormatConfiguration configuration) {
 
-        final int width = configuration.maximumLineWidth();
         final Symbols symbols = theme.symbolsFor(configuration);
-        final Space space = new Space(width, symbols);
+        final Space space = new Space(maximumLineWidth, symbols);
 
         return block.render(space);
     }
@@ -208,7 +230,7 @@ public record TextFormatter(Layout layout, Theme theme) implements Formatter {
      *
      * @return The colored text.
      */
-    private String color(final Lines lines, final TextReportConfiguration configuration) {
+    private String color(final Lines lines, final FormatConfiguration configuration) {
 
         final Colors colors = theme.colorsFor(configuration);
 
