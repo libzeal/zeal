@@ -146,10 +146,11 @@ final class CompoundEvaluator {
     }
 
     static String formatActual(final Tally tally) {
+        // Every group creates this text, even if it passes, so it is a single
+        // expression to avoid creating temporary strings
 
-        final String passed = tally.trueCount() + " " + ResultText.passed();
-        final String failed = tally.falseCount() + " " + ResultText.failed();
-        final String actual = passed + SEPARATOR + failed;
+        final String actual = tally.trueCount() + " " + ResultText.passed() + SEPARATOR
+                + tally.falseCount() + " " + ResultText.failed();
 
         if (tally.skippedCount() > 0) {
             return actual + SEPARATOR + tally.skippedCount() + " " + ResultText.skipped();
