@@ -41,9 +41,7 @@ final class JsonCauses {
 
         json.endArray();
 
-        if (omitted > 0) {
-            json.name("omittedCauses").value(omitted);
-        }
+        JsonOmitted.write(json, "causes", omitted);
     }
 
     private static void write(final JsonWriter json, final Cause.Trace trace) {

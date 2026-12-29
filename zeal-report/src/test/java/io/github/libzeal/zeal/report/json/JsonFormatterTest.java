@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.json;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -39,7 +40,8 @@ class JsonFormatterTest {
         final String json = format(formatter, expression);
 
         return json.substring(json.indexOf("\"evaluation\":") + 13, json.length() - 1)
-                .replaceAll("\"(expected|actual|hint)\":\\{[^{}]*},?", "")
+                .replaceAll("\"(expected|actual)\":\\{[^{}]*},?", "")
+                .replaceAll("\"hint\":\"[^\"]*\",?", "")
                 .replace(",}", "}")
                 .replace('"', '\'');
     }
@@ -64,7 +66,7 @@ class JsonFormatterTest {
                 + "\"causes\":[{\"path\":[\"AND\",\"b\"],\"expected\":"), json);
         assertTrue(json.contains("\"evaluation\":{\"name\":\"AND\",\"outcome\":\"failed\",\"expected\":"), json);
         assertEquals(1, json.lines().count());
-        assertFalse(json.contains("omittedCauses"));
+        assertFalse(json.contains("\"omitted\""));
     }
 
     @Test
@@ -138,10 +140,10 @@ class JsonFormatterTest {
         final JsonFormatter formatter = new JsonFormatter().withCauses(causes -> causes.withMaximum(2));
         final Expression expression = tooManyPassed(t("a"), t("b"), t("c"), t("d"));
 
-        assertTrue(format(formatter, expression).contains("],\"omittedCauses\":2,\"evaluation\":"));
+        assertTrue(format(formatter, expression).contains("],\"omitted\":{\"causes\":2},\"evaluation\":"));
         assertEquals(
                 "{'name':'Fellowship','outcome':'failed','children':[{'name':'a','outcome':'passed'},"
-                        + "{'name':'b','outcome':'passed'},{'collapsed':{'passed':2}}]}",
+                        + "{'name':'b','outcome':'passed'}],'omitted':{'children':2}}",
                 treeOf(formatter, expression)
         );
     }
@@ -153,29 +155,66 @@ class JsonFormatterTest {
         final String json = format(FORMATTER, ExactlyExpression.named("Fellowship", 14, passing));
 
         assertTrue(json.contains("\"decidedBy\":[\"t #1\",\"t #2\","), json);
-        assertTrue(json.contains("\"t #10\"],\"omittedDecidedBy\":5}"), json);
+        assertTrue(json.contains("\"t #10\"],\"omitted\":{\"decidedBy\":5}}"), json);
     }
 
     @Test
-    void givenTreeLimits_whenFormat_thenRestCollapsedAndElided() {
+    void givenTreeLimits_whenFormat_thenRestAreCounted() {
 
         final Expression deep = and("A", t("a"), and("B", t("b"), and("C", t("c"), f("ring"), t("d"))));
 
         assertEquals(
-                "{'name':'A','outcome':'failed','children':[{'collapsed':{'passed':1}},"
-                        + "{'name':'B','outcome':'failed','children':[{'elided':{'levels':1},'children':["
-                        + "{'name':'ring','outcome':'failed'}]}]}]}",
+                "{'name':'A','outcome':'failed','children':["
+                        + "{'name':'B','outcome':'failed','children':["
+                        + "{'name':'ring','outcome':'failed','omitted':{'levels':1}}]}],'omitted':{'children':1}}",
                 treeOf(new JsonFormatter().withTree(t -> t.withMaximumDepth(1).withMaximumChildren(0)), deep)
         );
         assertEquals(
-                "{'name':'AND','outcome':'failed','children':[{'name':'OR','outcome':'passed','children':["
-                        + "{'collapsed':{'passed':1,'failed':1}}]},{'name':'ring','outcome':'failed'},"
-                        + "{'collapsed':{'skipped':1}}]}",
+                "{'name':'AND','outcome':'failed','children':[{'name':'OR','outcome':'passed',"
+                        + "'omitted':{'children':2}},{'name':'ring','outcome':'failed'}],"
+                        + "'omitted':{'children':1}}",
                 treeOf(
                         new JsonFormatter().withTree(t -> t.withMaximumEvaluations(4).withMaximumExpandedDepth(1)),
                         and("AND", or("OR", f("a"), t("b")), f("ring"), t("c"))
                 )
         );
+    }
+
+    @Test
+    void givenHiddenChildrenInSeveralPlaces_whenFormat_thenOneTotal() {
+        assertEquals(
+                "{'name':'AND','outcome':'failed','children':[{'name':'ring','outcome':'failed'}],"
+                        + "'omitted':{'children':3}}",
+                treeOf(
+                        new JsonFormatter().withTree(t -> t.withMaximumChildren(0)),
+                        and("AND", t("a"), t("b"), f("ring"), t("c"))
+                )
+        );
+    }
+
+    @Test
+    void givenCauseBelowMaximumDepthWithSiblings_whenFormat_thenOnlyCauseHasLevels() {
+        assertEquals(
+                "{'name':'A','outcome':'failed','children':["
+                        + "{'name':'ring','outcome':'failed','omitted':{'levels':2}}]}",
+                treeOf(
+                        new JsonFormatter().withTree(t -> t.withMaximumDepth(0)),
+                        and("A", and("B", t("b"), and("C", f("ring"), t("c"))), t("a"))
+                )
+        );
+    }
+
+    @Test
+    void givenHint_whenFormat_thenWrittenAsText() {
+
+        final Evaluation evaluation = new TerminalEvaluation(
+                false,
+                Names.of("a"),
+                new SimpleRationale(Phrase.of("expected"), null, Phrase.of("actual"), Phrase.of("Speak, friend"), null),
+                null
+        );
+
+        assertTrue(FORMATTER.format(evaluation, CONFIGURATION).text().contains("\"hint\":\"Speak, friend\""));
     }
 
     @Test
@@ -185,7 +224,7 @@ class JsonFormatterTest {
         final String manyCauses = treeOf(FORMATTER, tooManyPassed(passing(5_000)));
 
         assertEquals(1_000, many.split("'name'", -1).length - 1);
-        assertTrue(many.endsWith("{'collapsed':{'passed':4001}}]}"));
+        assertTrue(many.endsWith("],'omitted':{'children':4001}}"));
         assertEquals(101, manyCauses.split("'name'", -1).length - 1);
     }
 

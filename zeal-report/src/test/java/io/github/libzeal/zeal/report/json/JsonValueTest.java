@@ -18,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JsonValueTest {
 
+    private static final String ONE = "{'kind':'value','text':'1','type':'java.lang.Integer'}";
+
     private static String write(final Description value) {
 
         final JsonWriter json = new JsonWriter();
@@ -32,32 +34,36 @@ class JsonValueTest {
         final Description one = new Description.Text("1", 0, Integer.class);
 
         return Stream.of(
-                Arguments.of(Description.of(null), "null"),
-                Arguments.of(new Description.Secret(), "{'secret':true}"),
-                Arguments.of(Description.of("Frodo"), "{'text':'Frodo','type':'java.lang.String'}"),
+                Arguments.of(Description.of(null), "{'kind':'null','text':'(null)'}"),
+                Arguments.of(new Description.Secret(), "{'kind':'secret','text':'(secret)'}"),
+                Arguments.of(Phrase.of("is ").value(1), "{'kind':'phrase','text':'is 1'}"),
+                Arguments.of(Description.of("Frodo"), "{'kind':'value','text':'Frodo','type':'java.lang.String'}"),
                 Arguments.of(
                         new Description.Text("Fro", 2, String.class),
-                        "{'text':'Fro','omitted':2,'type':'java.lang.String'}"
+                        "{'kind':'value','text':'Fro...','type':'java.lang.String','omitted':{'characters':2}}"
                 ),
                 Arguments.of(
                         Description.of(new int[] { 1 }),
-                        "{'elements':[{'text':'1','type':'java.lang.Integer'}],'type':'int[]'}"
+                        "{'kind':'list','text':'[1]','type':'int[]','elements':[" + ONE + "]}"
                 ),
                 Arguments.of(
                         new Description.Sequence(List.of(one, new Description.Null()), 3, List.class),
-                        "{'elements':[{'text':'1','type':'java.lang.Integer'},null],'omitted':3,'type':'java.util.List'}"
+                        "{'kind':'list','text':'[1, (null), ...] (+3 more)','type':'java.util.List',"
+                                + "'elements':[" + ONE + ",{'kind':'null','text':'(null)'}],'omitted':{'elements':3}}"
                 ),
                 Arguments.of(
                         Description.of(new TreeMap<>(Map.of("ring", 1))),
-                        "{'entries':[{'key':{'text':'ring','type':'java.lang.String'},"
-                                + "'value':{'text':'1','type':'java.lang.Integer'}}],'type':'java.util.TreeMap'}"
+                        "{'kind':'map','text':'{ring=1}','type':'java.util.TreeMap','entries':["
+                                + "{'key':{'kind':'value','text':'ring','type':'java.lang.String'},'value':" + ONE + "}]}"
                 ),
                 Arguments.of(
                         new Description.Map(List.of(), 4, Map.class),
-                        "{'entries':[],'omitted':4,'type':'java.util.Map'}"
+                        "{'kind':'map','text':'{...} (+4 more)','type':'java.util.Map','entries':[],'omitted':{'entries':4}}"
                 ),
-                Arguments.of(Phrase.of("is ").value(1), "{'text':'is 1'}"),
-                Arguments.of(new Description.Negated(one), "{'not':{'text':'1','type':'java.lang.Integer'}}")
+                Arguments.of(
+                        new Description.Negated(one),
+                        "{'kind':'not','text':'not[1]','value':" + ONE + "}"
+                )
         );
     }
 
@@ -68,45 +74,27 @@ class JsonValueTest {
     }
 
     @Test
-    void givenDiffs_whenWrite_thenSegmentsAreNamedByChange() {
+    void givenDiff_whenWrite_thenSameAsAnyOtherValue() {
 
-        final Diff.Pair pair = Diff.between("Not all those who wander", "Not all those who wonder are lost");
+        final Diff.Pair pair = Diff.between("Frodo Gamgee", "Frodo Baggins");
 
-        assertEquals(
-                ("{'text':'Not all those who wander','segments':[{'same':'Not all those who w'},"
-                        + "{'updated':'ander'}]}").replace('\'', '"'),
-                write(pair.expected())
-        );
-        assertEquals(
-                ("{'text':'Not all those who wonder are lost','segments':[{'same':'Not all those who w'},"
-                        + "{'updated':'onder are lost'}]}").replace('\'', '"'),
-                write(pair.actual())
-        );
+        assertEquals(write(Description.of("Frodo Gamgee")), write(pair.expected()));
+        assertEquals(write(Description.of("Frodo Baggins")), write(pair.actual()));
+        assertEquals(write(Description.of("")), write(Diff.between("", "ring").expected()));
+        assertEquals(write(Description.of("ring")), write(Diff.between("ring", "ring").actual()));
     }
 
     @Test
-    void givenDiffWithEmptyText_whenWrite_thenAddedOrRemovedSegment() {
-        assertEquals(
-                "{\"text\":\"ring\",\"segments\":[{\"removed\":\"ring\"}]}",
-                write(Diff.between("ring", "").expected())
-        );
-        assertEquals(
-                "{\"text\":\"ring\",\"segments\":[{\"added\":\"ring\"}]}",
-                write(Diff.between("", "ring").actual())
-        );
-    }
-
-    @Test
-    void givenLongDiff_whenWrite_thenOmittedTextIsCounted() {
+    void givenLongDiff_whenWrite_thenOmittedCharactersAreTotaled() {
 
         final String same = "Not all those who wander are lost. ".repeat(1_000);
+        final Diff diff = Diff.between(same + "a" + same, same + "b" + same).expected();
+        final int shown = diff.segments().stream()
+                .mapToInt(segment -> segment instanceof final Diff.Captured captured ? captured.text().length() : 0)
+                .sum();
+        final int omitted = same.length() * 2 + 1 - shown;
 
-        assertTrue(write(Diff.between(same + "a", same + "b").expected()).matches(".*\\{\"omitted\":\\d+}.*"));
-    }
-
-    @Test
-    void givenDiffWithoutChanges_whenWrite_thenOnlyText() {
-        assertEquals("{\"text\":\"ring\"}", write(Diff.between("ring", "ring").expected()));
-        assertEquals("{\"text\":\"\"}", write(Diff.between("", "").expected()));
+        assertTrue(omitted > 0);
+        assertTrue(write(diff).endsWith("\"type\":\"java.lang.String\",\"omitted\":{\"characters\":" + omitted + "}}"));
     }
 }

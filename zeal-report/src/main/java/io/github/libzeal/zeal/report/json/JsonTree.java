@@ -34,6 +34,7 @@ final class JsonTree {
 
     private final JsonWriter json;
     private final Deque<Node> open = new ArrayDeque<>();
+    private int elidedLevels;
 
     private JsonTree(final JsonWriter json) {
         this.json = json;
@@ -57,7 +58,7 @@ final class JsonTree {
 
         for (final TreeEntry entry : PLANNER.plan(evaluation, evaluation.cause().traces(), limits)) {
             tree.closeNodesFrom(entry.depth());
-            tree.open(entry);
+            tree.write(entry);
         }
 
         tree.closeNodesFrom(0);
@@ -69,17 +70,44 @@ final class JsonTree {
 
         while (!open.isEmpty() && open.element().depth >= depth) {
 
-            if (open.pop().hasChildren) {
+            final Node node = open.pop();
+
+            if (node.hasChildren) {
                 json.endArray();
             }
+
+            JsonOmitted.write(json, node.omitted);
 
             json.endObject();
         }
     }
 
-    private void open(final TreeEntry entry) {
+    private void write(final TreeEntry entry) {
+        switch (entry) {
+            case TreeEntry.EvaluationEntry evaluated -> {
+                open(entry);
+                writeEvaluated(evaluated.name(), evaluated.evaluation());
+            }
+            case TreeEntry.Skipped(
+                    int ignored, Description name,
+                    SkippableEvaluation.Skipped skipped
+            ) -> {
+                final Node parent = open.element();
+
+                writeSkipped(parent, open(entry), name, skipped);
+            }
+            case TreeEntry.Collapsed collapsed ->
+                    open.element().omit("children", collapsed.evaluations().size());
+            case TreeEntry.Elided elided ->
+                    // The next entry is the root cause below these levels
+                    elidedLevels = elided.evaluations().size();
+        }
+    }
+
+    private Node open(final TreeEntry entry) {
 
         final Node parent = open.peek();
+        final Node node = new Node(entry);
 
         if (parent != null && !parent.hasChildren) {
             json.name("children").beginArray();
@@ -88,20 +116,12 @@ final class JsonTree {
 
         json.beginObject();
 
-        switch (entry) {
-            case TreeEntry.EvaluationEntry evaluated ->
-                    writeEvaluated(evaluated.name(), evaluated.evaluation());
-            case TreeEntry.Skipped(
-                    int ignored, Description name,
-                    SkippableEvaluation.Skipped skipped
-            ) -> writeSkipped(parent, name, skipped);
-            case TreeEntry.Collapsed collapsed ->
-                    writeCollapsed(collapsed.evaluations());
-            case TreeEntry.Elided elided ->
-                    json.name("elided").beginObject().name("levels").value(elided.evaluations().size()).endObject();
-        }
+        node.omit("levels", elidedLevels);
+        elidedLevels = 0;
 
-        open.push(new Node(entry));
+        open.push(node);
+
+        return node;
     }
 
     private void writeEvaluated(final Description name, final Evaluation evaluation) {
@@ -115,7 +135,8 @@ final class JsonTree {
     }
 
     private void writeSkipped(
-            final @Nullable Node parent,
+            final Node parent,
+            final Node node,
             final Description name,
             final SkippableEvaluation.Skipped skipped
     ) {
@@ -124,17 +145,16 @@ final class JsonTree {
 
         // The children of a skipped evaluation were skipped for the same
         // reason as their parent, so it is not repeated for each one
-        if (parent != null && skipped.directCause() instanceof SkipCause.Decided(
+        if (skipped.directCause() instanceof SkipCause.Decided(
                 List<Evaluation> evaluations
         )) {
-            writeDecidedBy(parent, evaluations);
+            writeDecidedBy(parent, node, evaluations);
         }
     }
 
-    private void writeDecidedBy(final Node parent, final List<Evaluation> evaluations) {
+    private void writeDecidedBy(final Node parent, final Node node, final List<Evaluation> evaluations) {
 
         final int count = Math.min(evaluations.size(), MAXIMUM_DECIDED_BY);
-        final int omitted = evaluations.size() - count;
 
         json.name("decidedBy").beginArray();
 
@@ -144,18 +164,7 @@ final class JsonTree {
 
         json.endArray();
 
-        if (omitted > 0) {
-            json.name("omittedDecidedBy").value(omitted);
-        }
-    }
-
-    private void writeCollapsed(final List<SkippableEvaluation> evaluations) {
-
-        json.name("collapsed").beginObject();
-
-        Outcome.count(evaluations).forEach((outcome, count) -> json.name(outcome.text()).value(count));
-
-        json.endObject();
+        node.omit("decidedBy", evaluations.size() - count);
     }
 
     private void writeNameAndOutcome(final Description name, final Outcome outcome) {
@@ -170,12 +179,19 @@ final class JsonTree {
 
         private final TreeEntry entry;
         private final int depth;
+        private final Map<String, Integer> omitted = new LinkedHashMap<>();
         private boolean hasChildren;
         private @Nullable Map<Evaluation, Description> childNames;
 
         private Node(final TreeEntry entry) {
             this.entry = entry;
             this.depth = entry.depth();
+        }
+
+        private void omit(final String name, final int count) {
+            if (count > 0) {
+                omitted.merge(name, count, Integer::sum);
+            }
         }
 
         /**

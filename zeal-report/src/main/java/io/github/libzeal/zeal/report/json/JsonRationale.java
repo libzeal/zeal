@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.json;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.report.describe.DescriptionText;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,10 +41,7 @@ final class JsonRationale {
         JsonValue.write(json, actual);
 
         if (hint != null) {
-
-            json.name("hint");
-            
-            JsonValue.write(json, hint);
+            json.name("hint").value(DescriptionText.of(hint));
         }
     }
 }
