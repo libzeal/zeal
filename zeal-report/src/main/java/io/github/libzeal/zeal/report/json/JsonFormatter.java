@@ -312,7 +312,7 @@ public final class JsonFormatter implements Formatter {
         private static final TreeConfiguration DEFAULTS = new TreeConfiguration(
                 1_000,
                 Integer.MAX_VALUE,
-                100,
+                25,
                 Integer.MAX_VALUE
         );
 

@@ -257,12 +257,46 @@ class JsonFormatterTest {
     }
 
     @Test
+    void givenVeryDeepTree_whenFormat_thenNestedLessThanCommonLimitOfParsers() {
+
+        Expression deep = f("ring");
+
+        for (int i = 0; i < 90; i++) {
+            deep = and("AND", deep);
+        }
+
+        final String json = format(FORMATTER, deep);
+
+        assertTrue(json.contains("\"omitted\":{\"levels\":64}"), json);
+        assertTrue(nestingOf(json) <= 64, () -> "Nesting: " + nestingOf(json));
+    }
+
+    // The text in these reports has no braces or brackets
+    private static int nestingOf(final String json) {
+
+        int nesting = 0;
+        int deepest = 0;
+
+        for (final char c : json.toCharArray()) {
+            if (c == '{' || c == '[') {
+                nesting++;
+                deepest = Math.max(deepest, nesting);
+            }
+            else if (c == '}' || c == ']') {
+                nesting--;
+            }
+        }
+
+        return deepest;
+    }
+
+    @Test
     void whenDefaults_thenDefaultLimits() {
 
         assertEquals(100, FORMATTER.causes().maximum());
         assertEquals(1_000, FORMATTER.tree().maximumEvaluations());
         assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumChildren());
-        assertEquals(100, FORMATTER.tree().maximumDepth());
+        assertEquals(25, FORMATTER.tree().maximumDepth());
         assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumExpandedDepth());
     }
 
