@@ -5,7 +5,8 @@ import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -80,11 +81,9 @@ public abstract sealed class Statement {
     private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
 
     private final @Nullable Statement previous;
-    private final int size;
 
     private Statement(final @Nullable Statement previous) {
         this.previous = previous;
-        this.size = previous == null ? 1 : previous.size + 1;
     }
 
     /**
@@ -199,9 +198,19 @@ public abstract sealed class Statement {
      */
     public final Statement append(final Statement statement) {
 
+        requireNonNull(statement);
+
+        // Each statement only knows the part before it, so that adding a part
+        // does not copy the parts that are already there
+        final Deque<Statement> added = new ArrayDeque<>();
+
+        for (Statement part = statement; part != null; part = part.previous) {
+            added.push(part);
+        }
+
         Statement joined = this;
 
-        for (final Statement part : statement.inOrder()) {
+        for (final Statement part : added) {
             joined = part.addedTo(joined);
         }
 
@@ -224,28 +233,32 @@ public abstract sealed class Statement {
             return describePart(capture);
         }
 
-        final List<Phrase.Part> parts = new ArrayList<>(size);
+        // Every condition is described, even if it passes, so the parts are
+        // added from last to first to an array that never needs to grow
+        final Phrase.Part[] parts = new Phrase.Part[partCount()];
+        int start = parts.length;
 
-        for (final Statement part : inOrder()) {
-            part.addTo(parts, capture);
+        for (Statement statement = this; statement != null; statement = statement.previous) {
+            start -= statement.ownPartCount();
+            statement.addTo(parts, start, capture);
         }
 
-        return new Phrase(parts);
+        return new Phrase(List.of(parts));
     }
 
-    private Statement[] inOrder() {
+    private int partCount() {
 
-        // Each statement only knows the part before it, so that adding a part
-        // does not copy the parts that are already there
-        final Statement[] ordered = new Statement[size];
-        int index = size;
+        int count = 0;
 
-        for (Statement part = this; part != null; part = part.previous) {
-            index--;
-            ordered[index] = part;
+        for (Statement statement = this; statement != null; statement = statement.previous) {
+            count += statement.ownPartCount();
         }
 
-        return ordered;
+        return count;
+    }
+
+    int ownPartCount() {
+        return 1;
     }
 
     /**
@@ -278,19 +291,12 @@ public abstract sealed class Statement {
      * @param capture
      *         How much of each value to capture.
      */
-    void addTo(final List<Phrase.Part> parts, final Capture capture) {
-        switch (describePart(capture)) {
-            case Phrase(final List<Phrase.Part> nested) -> parts.addAll(nested);
-            case final Description.ConditionName name ->
-                    parts.addAll(name.phrase().parts());
-            case final Description description ->
-                    parts.add(new Phrase.Value(description));
-        }
-    }
+    abstract void addTo(Phrase.Part[] parts, int start, Capture capture);
 
     private static final class Literal extends Statement {
 
         private final Phrase.Literal literal;
+        private @Nullable Phrase phrase = null;
 
         private Literal(final @Nullable Statement previous, final Phrase.Literal literal) {
             super(previous);
@@ -304,12 +310,21 @@ public abstract sealed class Statement {
 
         @Override
         Description describePart(final Capture capture) {
-            return new Phrase(List.of(literal));
+            // Most conditions are constants, so the same text is described every
+            // time. If threads describe it at once, their phrases are equal
+            Phrase described = phrase;
+
+            if (described == null) {
+                described = new Phrase(List.of(literal));
+                phrase = described;
+            }
+
+            return described;
         }
 
         @Override
-        void addTo(final List<Phrase.Part> parts, final Capture capture) {
-            parts.add(literal);
+        void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
+            parts[start] = literal;
         }
     }
 
@@ -331,6 +346,11 @@ public abstract sealed class Statement {
         Description describePart(final Capture capture) {
             return capture.describe(value);
         }
+
+        @Override
+        void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
+            parts[start] = new Phrase.Value(capture.describe(value));
+        }
     }
 
     private static final class Described extends Statement {
@@ -350,6 +370,30 @@ public abstract sealed class Statement {
         @Override
         Description describePart(final Capture capture) {
             return description;
+        }
+
+        @Override
+        int ownPartCount() {
+            return partsOf(description).size();
+        }
+
+        @Override
+        void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
+
+            int index = start;
+
+            for (final Phrase.Part part : partsOf(description)) {
+                parts[index] = part;
+                index++;
+            }
+        }
+
+        private static List<Phrase.Part> partsOf(final Description description) {
+            return switch (description) {
+                case Phrase(final List<Phrase.Part> parts) -> parts;
+                case final Description.ConditionName name -> name.phrase().parts();
+                default -> List.of(new Phrase.Value(description));
+            };
         }
     }
 }

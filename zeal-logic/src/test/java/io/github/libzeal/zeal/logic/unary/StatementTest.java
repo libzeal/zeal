@@ -67,6 +67,32 @@ class StatementTest {
     }
 
     @Test
+    void givenNestedPhrases_whenAddTo_thenPartsAddedInOrder() {
+
+        final Phrase nested = Phrase.of("Frodo has ").value(1).literal(" ring");
+        final ConditionName name = ConditionName.of("hasAtIndex", "Frodo", 2);
+
+        assertDescribedAs(
+                Phrase.of("Since ").append(nested).literal(", ").append(name).value("Sam"),
+                Statement.of("Since ")
+                        .append(Statement.of(nested))
+                        .literal(", ")
+                        .append(Statement.of(name))
+                        .value("Sam")
+        );
+    }
+
+    @Test
+    void givenText_whenDescribeAgain_thenSameDescription() {
+
+        final Statement statement = Statement.of("Frodo");
+
+        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.SUMMARY));
+        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.FULL));
+        assertEquals(Phrase.of("Frodo").literal(" and Sam"), statement.literal(" and Sam").describe(Capture.FULL));
+    }
+
+    @Test
     void givenStatements_whenAppend_thenPartsAddedIndividually() {
         assertDescribedAs(
                 Phrase.of("Found ").value("Frodo").literal(" in ").value("the Shire"),
