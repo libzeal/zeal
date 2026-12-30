@@ -79,9 +79,11 @@ import static java.util.Objects.requireNonNull;
 public abstract sealed class Statement {
 
     private final @Nullable Statement previous;
+    private final int fragmentCount;
 
-    private Statement(final @Nullable Statement previous) {
+    private Statement(final @Nullable Statement previous, final int ownFragmentCount) {
         this.previous = previous;
+        this.fragmentCount = ownFragmentCount + (previous == null ? 0 : previous.fragmentCount);
     }
 
     /**
@@ -198,18 +200,18 @@ public abstract sealed class Statement {
 
         requireNonNull(statement);
 
-        // Each statement only knows the part before it, so that adding a part
-        // does not copy the parts that are already there
+        // Each statement only knows the piece before it, so that adding a piece
+        // does not copy the pieces that are already there
         final Deque<Statement> added = new ArrayDeque<>();
 
-        for (Statement part = statement; part != null; part = part.previous) {
-            added.push(part);
+        for (Statement piece = statement; piece != null; piece = piece.previous) {
+            added.push(piece);
         }
 
         Statement joined = this;
 
-        for (final Statement part : added) {
-            joined = part.addedTo(joined);
+        for (final Statement piece : added) {
+            joined = piece.addedTo(joined);
         }
 
         return joined;
@@ -228,76 +230,17 @@ public abstract sealed class Statement {
     final Description describe(final Capture capture) {
 
         if (previous == null) {
-            return describePart(capture);
+            return describeLast(capture);
         }
 
-        // Every condition is described, even if it passes, so the parts are
-        // added from last to first to an array that never needs to grow
-        final Phrase.Fragment[] parts = new Phrase.Fragment[partCount()];
-        int start = parts.length;
+        final PhraseBuilder phrase = new PhraseBuilder(fragmentCount);
 
-        for (Statement statement = this; statement != null; statement = statement.previous) {
-            start -= statement.ownPartCount();
-            statement.addTo(parts, start, capture);
+        for (Statement piece = this; piece != null; piece = piece.previous) {
+            piece.prependTo(phrase, capture);
         }
 
-        return new Phrase(List.of(parts));
+        return phrase.build();
     }
-
-    /**
-     * Counts the parts of the phrase that describes this statement.
-     * <p>
-     * A statement is a chain: each statement holds a single piece and the
-     * statement before it, so the chain can only be read from the last piece to
-     * the first. Describing a statement therefore reads the chain twice:
-     * <ol>
-     *     <li>
-     *         <strong>Count</strong>: The number of parts that each piece adds
-     *         is summed (see {@link #ownPartCount()}). Text and values add one
-     *         part, but a nested phrase or the name of a condition can add
-     *         more. For example, {@code isEqualTo[5]} adds three:
-     *         {@code isEqualTo[}, {@code 5}, and {@code ]}.
-     *     </li>
-     *     <li>
-     *         <strong>Fill</strong>: An array of exactly that size is filled
-     *         from the end. The start index begins at the length of the array,
-     *         and each piece moves it back by the number of parts it adds, and
-     *         then adds its parts from there.
-     *     </li>
-     * </ol>
-     * For example, the following statement has three parts:
-     * <pre>{@code
-     * Statement.of("Found ").value("Frodo").literal(" in the Shire")
-     * }</pre>
-     * The array is filled as follows:
-     * <pre>{@code
-     * start = 2: [_, _, " in the Shire"]
-     * start = 1: [_, Frodo, " in the Shire"]
-     * start = 0: ["Found ", Frodo, " in the Shire"]
-     * }</pre>
-     * This keeps the parts in order without creating a reversed copy of the
-     * chain, and the array never needs to grow.
-     *
-     * @return The number of parts.
-     */
-    private int partCount() {
-
-        int count = 0;
-
-        for (Statement statement = this; statement != null; statement = statement.previous) {
-            count += statement.ownPartCount();
-        }
-
-        return count;
-    }
-
-    /**
-     * Obtains the number of parts that the last part of this statement adds to
-     * a phrase, which is more than one if it is a nested phrase.
-     *
-     * @return The number of parts.
-     */
-    abstract int ownPartCount();
 
     /**
      * Adds the last part of this statement to the end of another statement.
@@ -310,19 +253,9 @@ public abstract sealed class Statement {
      */
     abstract Statement addedTo(@Nullable Statement previous);
 
-    /**
-     * Adds the last part of this statement to the supplied parts of a phrase.
-     * The parts of a nested phrase are added individually.
-     *
-     * @param parts
-     *         The parts to add to, which must have room for the parts of this
-     *         statement (see {@link #ownPartCount()}).
-     * @param start
-     *         The index of the first part to add.
-     * @param capture
-     *         How much of each value to capture.
-     */
-    abstract void addTo(Phrase.Fragment[] parts, int start, Capture capture);
+    void prependTo(final PhraseBuilder phrase, final Capture capture) {
+        phrase.prepend(describeLast(capture));
+    }
 
     /**
      * Describes the last part of this statement on its own.
@@ -332,7 +265,7 @@ public abstract sealed class Statement {
      *
      * @return The description of the last part.
      */
-    abstract Description describePart(Capture capture);
+    abstract Description describeLast(Capture capture);
 
     /**
      * A statement that ends with fixed text, such as {@code " is not one of "}.
@@ -346,7 +279,7 @@ public abstract sealed class Statement {
         private @Nullable Phrase phrase = null;
 
         private Literal(final @Nullable Statement previous, final Phrase.Literal literal) {
-            super(previous);
+            super(previous, 1);
             this.literal = literal;
         }
 
@@ -356,7 +289,7 @@ public abstract sealed class Statement {
         }
 
         @Override
-        Description describePart(final Capture capture) {
+        Description describeLast(final Capture capture) {
 
             // Most conditions are constants, so the same text is described
             // every time. If threads describe it at once, their phrases are
@@ -373,13 +306,8 @@ public abstract sealed class Statement {
         }
 
         @Override
-        void addTo(final Phrase.Fragment[] parts, final int start, final Capture capture) {
-            parts[start] = literal;
-        }
-
-        @Override
-        int ownPartCount() {
-            return 1;
+        void prependTo(final PhraseBuilder phrase, final Capture capture) {
+            phrase.prepend(literal);
         }
     }
 
@@ -394,7 +322,7 @@ public abstract sealed class Statement {
         private final @Nullable Object value;
 
         private Value(final @Nullable Statement previous, final @Nullable Object value) {
-            super(previous);
+            super(previous, 1);
             this.value = value;
         }
 
@@ -404,18 +332,8 @@ public abstract sealed class Statement {
         }
 
         @Override
-        Description describePart(final Capture capture) {
+        Description describeLast(final Capture capture) {
             return capture.describe(value);
-        }
-
-        @Override
-        void addTo(final Phrase.Fragment[] parts, final int start, final Capture capture) {
-            parts[start] = new Phrase.Value(capture.describe(value));
-        }
-
-        @Override
-        int ownPartCount() {
-            return 1;
         }
     }
 
@@ -434,7 +352,7 @@ public abstract sealed class Statement {
         private final Description description;
 
         private Described(final @Nullable Statement previous, final Description description) {
-            super(previous);
+            super(previous, fragmentCountOf(description));
             this.description = requireNonNull(description);
         }
 
@@ -444,42 +362,57 @@ public abstract sealed class Statement {
         }
 
         @Override
-        Description describePart(final Capture capture) {
+        Description describeLast(final Capture capture) {
             return description;
         }
 
-        @Override
-        int ownPartCount() {
-            return partsOf(description).size();
+        private static int fragmentCountOf(final Description description) {
+            return switch (description) {
+                case Phrase(final List<Phrase.Fragment> fragments) -> fragments.size();
+                case final ConditionName name -> {
+                    // The name is not converted to a phrase, since most names
+                    // are only counted, rather than added to a phrase. The
+                    // arguments are surrounded and separated by text
+                    final int arguments = name.arguments().size();
+
+                    yield arguments == 0 ? 1 : 2 * arguments + 1;
+                }
+                default -> 1;
+            };
+        }
+    }
+
+    private static final class PhraseBuilder {
+
+        private final Phrase.Fragment[] fragments;
+        private int index;
+
+        private PhraseBuilder(final int fragmentCount) {
+            this.fragments = new Phrase.Fragment[fragmentCount];
+            this.index = fragmentCount;
         }
 
-        @Override
-        void addTo(final Phrase.Fragment[] parts, final int start, final Capture capture) {
-
-            int index = start;
-
-            for (final Phrase.Fragment part : partsOf(description)) {
-                parts[index] = part;
-                index++;
+        private void prepend(final Description description) {
+            switch (description) {
+                case Phrase(final List<Phrase.Fragment> nested) -> prependAll(nested);
+                case final ConditionName name -> prependAll(name.phrase().fragments());
+                default -> prepend(new Phrase.Value(description));
             }
         }
 
-        /**
-         * Obtains the parts that a description adds to a phrase.
-         *
-         * @param description
-         *         The description.
-         *
-         * @return The parts of a phrase or the name of a condition, or a single
-         * value for any other description.
-         */
-        private static List<Phrase.Fragment> partsOf(final Description description) {
-            return switch (description) {
-                case Phrase(final List<Phrase.Fragment> parts) -> parts;
-                case final Description.ConditionName name ->
-                        name.phrase().fragments();
-                default -> List.of(new Phrase.Value(description));
-            };
+        private void prependAll(final List<Phrase.Fragment> added) {
+            for (final Phrase.Fragment fragment : added.reversed()) {
+                prepend(fragment);
+            }
+        }
+
+        private void prepend(final Phrase.Fragment fragment) {
+            index--;
+            fragments[index] = fragment;
+        }
+
+        private Phrase build() {
+            return new Phrase(List.of(fragments));
         }
     }
 }
