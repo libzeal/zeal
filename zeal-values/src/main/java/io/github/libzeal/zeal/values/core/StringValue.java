@@ -11,6 +11,7 @@ import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import io.github.libzeal.zeal.values.sdk.SequenceConditions;
+import io.github.libzeal.zeal.values.sdk.SizeConditions;
 import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
@@ -36,6 +37,8 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
             .actual(context -> Statement.of(context.passed() ? "blank" : "not blank"))
             .build();
     private static final Condition<String> IS_NOT_BLANK = IS_BLANK.negated(ConditionName.of("isNotBlank"));
+    private static final Condition<String> IS_EMPTY = SizeConditions.isEmpty(String::length);
+    private static final Condition<String> IS_NOT_EMPTY = SizeConditions.isNotEmpty(String::length);
 
     /**
      * Creates a new expression.
@@ -45,6 +48,16 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue(final @Nullable String subject) {
         super(subject, "String value", CHARACTER_OPERATIONS);
+    }
+
+    @Override
+    public StringValue isEmpty() {
+        return append(IS_EMPTY);
+    }
+
+    @Override
+    public StringValue isNotEmpty() {
+        return append(IS_NOT_EMPTY);
     }
 
     @Override
