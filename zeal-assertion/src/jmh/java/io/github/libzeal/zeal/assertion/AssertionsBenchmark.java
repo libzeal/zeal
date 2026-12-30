@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 import static io.github.libzeal.zeal.assertion.Assertions.confirm;
 import static io.github.libzeal.zeal.assertion.Assertions.ensure;
 import static io.github.libzeal.zeal.assertion.Assertions.require;
+import static io.github.libzeal.zeal.assertion.Assertions.requireOrThrow;
 
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)
@@ -73,6 +74,22 @@ public class AssertionsBenchmark {
             return require(canonical(shortName));
         }
         catch (final IllegalArgumentException e) {
+            return e;
+        }
+    }
+
+    @Benchmark
+    public Object requireOrThrowPassing() {
+        return requireOrThrow(canonical(name), IllegalStateException::new);
+    }
+
+    @Benchmark
+    public Object requireOrThrowFailing() {
+
+        try {
+            return requireOrThrow(canonical(shortName), IllegalStateException::new);
+        }
+        catch (final IllegalStateException e) {
             return e;
         }
     }

@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.assertion;
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.config.FailureListenerConfiguration;
 import io.github.libzeal.zeal.assertion.config.ReportedFailure;
+import io.github.libzeal.zeal.assertion.error.ExceptionFactory;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -39,24 +40,26 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         static final String NULL_EXPRESSION = "Cannot evaluate null expression";
         static final String NULL_REPORT = "Formatter returned a null report";
         static final String NULL_MESSAGE_SUPPLIER = "Cannot create message from null supplier";
+        static final String NULL_EXCEPTION_FACTORY = "Cannot create exception from null factory";
+        static final String NULL_EXCEPTION = "Exception factory returned a null exception";
 
         private Messages() {
         }
     }
 
-    private final ExceptionSupplier<N> onNullExceptionFunc;
-    private final ExceptionSupplier<F> onFailExceptionFunc;
+    private final ExceptionFactory<N> onNullException;
+    private final ExceptionFactory<F> onFailException;
 
     /**
      * Creates a new evaluator.
      *
-     * @param onNullExceptionFunc
+     * @param onNullException
      *         A function that consumes a message and returns the appropriate
      *         exception to throw when an evaluation fails and the subject of
      *         the evaluated {@link UnaryExpression} is {@code null}. If the
      *         expression is not a {@link UnaryExpression}, this exception is
      *         unused.
-     * @param onFailExceptionFunc
+     * @param onFailException
      *         A function that consumes a message and returns the appropriate
      *         exception to throw when an evaluation fails and the expression is
      *         either:
@@ -70,11 +73,11 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         Any of the supplied arguments are {@code null}.
      */
     AssertionExpressionEvaluator(
-            final ExceptionSupplier<N> onNullExceptionFunc,
-            final ExceptionSupplier<F> onFailExceptionFunc
+            final ExceptionFactory<N> onNullException,
+            final ExceptionFactory<F> onFailException
     ) {
-        this.onNullExceptionFunc = requireNonNull(onNullExceptionFunc);
-        this.onFailExceptionFunc = requireNonNull(onFailExceptionFunc);
+        this.onNullException = requireNonNull(onNullException);
+        this.onFailException = requireNonNull(onFailException);
     }
 
     /**
@@ -228,36 +231,209 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
 
+        final Failure failure = findFailure(configuration, expression, message);
+
+        if (failure != null) {
+            if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
+                throw failure.reportedAs(onNullException.create(failure.report()));
+            }
+            else {
+                throw failure.reportedAs(onFailException.create(failure.report()));
+            }
+        }
+    }
+
+    /**
+     * Evaluates the supplied expression and throws an exception created by the
+     * supplied factory if the evaluation fails, even if the subject is
+     * {@code null}. If the factory fails, the exception for failed evaluations
+     * of this evaluator is thrown instead, so that a broken factory cannot hide
+     * the failed assertion.
+     *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report, which is
+     *         only called if the evaluation fails. If a {@code null} message is
+     *         supplied, the report has no message.
+     * @param exception
+     *         The factory that creates the exception to throw.
+     * @param <T>
+     *         The type of the subject.
+     * @param <E>
+     *         The type of the exception.
+     *
+     * @return The subject of the expression if the evaluation succeeds.
+     *
+     * @throws E
+     *         The evaluation fails.
+     * @throws F
+     *         The evaluation fails, but the supplied factory throws an
+     *         exception or returns {@code null}. This exception originates from
+     *         Zeal, rather than from the supplied exception factory.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     */
+    <T, E extends Throwable> @Nullable T evaluateOrThrow(
+            final AssertionConfiguration configuration,
+            final UnaryExpression<T> expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E, F {
+
+        verifyOrThrow(configuration, expression, message, exception);
+
+        return expression.subject();
+    }
+
+    /**
+     * Evaluates the supplied expression and throws an exception created by the
+     * supplied factory if the evaluation fails. If the factory fails, the
+     * exception for failed evaluations of this evaluator is thrown instead, so
+     * that a broken factory cannot hide the failed assertion.
+     *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report, which is
+     *         only called if the evaluation fails. If a {@code null} message is
+     *         supplied, the report has no message.
+     * @param exception
+     *         The factory that creates the exception to throw.
+     * @param <E>
+     *         The type of the exception.
+     *
+     * @throws E
+     *         The evaluation fails.
+     * @throws F
+     *         The evaluation fails, but the supplied factory throws an
+     *         exception or returns {@code null}. This exception originates from
+     *         Zeal, rather than from the supplied exception factory.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     */
+    <E extends Throwable> void evaluateOrThrow(
+            final AssertionConfiguration configuration,
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E, F {
+        verifyOrThrow(configuration, expression, message, exception);
+    }
+
+    private <E extends Throwable> void verifyOrThrow(
+            final AssertionConfiguration configuration,
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E, F {
+
+        requireNonNull(exception, Messages.NULL_EXCEPTION_FACTORY);
+
+        final Failure failure = findFailure(configuration, expression, message);
+
+        if (failure != null) {
+
+            final E thrown;
+
+            try {
+                thrown = requireNonNull(exception.create(failure.report()), Messages.NULL_EXCEPTION);
+            }
+            catch (final Exception e) {
+                // A broken factory must not hide the failed assertion
+                final F fallback = onFailException.create(failure.report());
+
+                fallback.addSuppressed(e);
+
+                throw failure.reportedAs(fallback);
+            }
+
+            throw failure.reportedAs(thrown);
+        }
+    }
+
+    /**
+     * Evaluates the supplied expression and creates the report if the
+     * evaluation fails.
+     *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report.
+     *
+     * @return The failure, or {@code null} if the evaluation succeeds.
+     */
+    private static @Nullable Failure findFailure(
+            final AssertionConfiguration configuration,
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message
+    ) {
+
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
         final Evaluation evaluation = expression.evaluate(configuration.evaluation());
 
-        if (evaluation.isFalse()) {
+        if (evaluation.isTrue()) {
+            return null;
+        }
 
-            final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
-            final FormattedFailure formatted = FormattedFailure.of(
-                    failure,
-                    configuration.exceptionReport()
-            );
+        final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
 
-            if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
+        return new Failure(
+                configuration,
+                failure,
+                FormattedFailure.of(failure, configuration.exceptionReport())
+        );
+    }
 
-                final N onNullException = onNullExceptionFunc.create(formatted.report().text());
+    /**
+     * A failed assertion whose exception has not been thrown yet.
+     *
+     * @param configuration
+     *         The configuration of the assertion.
+     * @param assertion
+     *         The failed assertion.
+     * @param formatted
+     *         The report for the exception.
+     */
+    private record Failure(
+            AssertionConfiguration configuration,
+            FailedAssertion assertion,
+            FormattedFailure formatted
+    ) {
 
-                formatted.attachFormatterExceptionTo(onNullException);
-                notifyListeners(configuration, failure, onNullException);
+        private String report() {
+            return formatted.report().text();
+        }
 
-                throw onNullException;
-            }
-            else {
-                final F onFailException = onFailExceptionFunc.create(formatted.report().text());
+        /**
+         * Attaches any failure of the formatter to the supplied exception and
+         * calls the failure listeners.
+         *
+         * @param thrown
+         *         The exception that is about to be thrown.
+         * @param <E>
+         *         The type of the exception.
+         *
+         * @return The supplied exception.
+         */
+        private <E extends Throwable> E reportedAs(final E thrown) {
 
-                formatted.attachFormatterExceptionTo(onFailException);
-                notifyListeners(configuration, failure, onFailException);
+            formatted.attachFormatterExceptionTo(thrown);
 
-                throw onFailException;
-            }
+            notifyListeners(configuration, assertion, thrown);
+
+            return thrown;
         }
     }
 
@@ -352,23 +528,10 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
 
         private void attachFormatterExceptionTo(final Throwable thrown) {
+
             if (formatterException != null) {
                 thrown.addSuppressed(formatterException);
             }
         }
-    }
-
-    @FunctionalInterface
-    interface ExceptionSupplier<T extends Throwable> {
-
-        /**
-         * Creates a new {@link Throwable} from the supplied message.
-         *
-         * @param message
-         *         The message to use for the exception.
-         *
-         * @return The created exception.
-         */
-        T create(String message);
     }
 }

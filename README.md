@@ -155,6 +155,30 @@ public String createGreeting(String name) {
 }
 ```
 
+#### Custom exceptions
+An assertion can throw a custom exception using:
+* `requireOrThrow`
+* `confirmOrThrow`
+* `ensureOrThrow`
+
+For example:
+```java
+requireOrThrow(value(name).isNotBlank(), IllegalNameException::new);
+```
+
+The exception is created from the report of the failed assertion, so a constructor with a single `String` argument can be used as a method reference. A lambda can also be used, and a message can be added in the same way as with the other assertions:
+
+```java
+String bearer = ensureOrThrow(
+        value(findBearer(ringId)).isNotNull(),
+        "The Ring needs a bearer",
+        report -> new RingLostException(report, ringId)
+);
+```
+
+> [!NOTE]
+> The custom exception is thrown if the expression fails for any reason, including if the subject is `null`.
+
 ### Expressions
 Expressions are the heart of Zeal. An `Expression` is any object that can be evaluated to true or false. Unary expressions are particularly critical for creating Zeal assertions.
 

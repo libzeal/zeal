@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
+import io.github.libzeal.zeal.assertion.error.ExceptionFactory;
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.Expression;
@@ -65,6 +66,14 @@ public final class Assertions {
         return new ConfiguredAssertions(configuration);
     }
 
+    private static ConfiguredAssertions usingCurrent() {
+        return using(AssertionConfiguration.current());
+    }
+
+    // -------------------------------------------------------------------------
+    // Require
+    // -------------------------------------------------------------------------
+
     /**
      * Requires that the supplied expression (precondition) evaluates to true.
      * If the expression evaluates to false, the exception message starts with a
@@ -94,10 +103,6 @@ public final class Assertions {
     @NullUnmarked
     public static <T> T require(final @NonNull UnaryExpression<@NonNull T> expression) {
         return usingCurrent().require(expression);
-    }
-
-    private static ConfiguredAssertions usingCurrent() {
-        return using(AssertionConfiguration.current());
     }
 
     /**
@@ -288,6 +293,296 @@ public final class Assertions {
     }
 
     /**
+     * Requires that the supplied expression (precondition) evaluates to true,
+     * or throws a custom exception. If the expression evaluates to false, the
+     * report starts with a default message.
+     * <p>
+     * The custom exception is also thrown if the subject of the expression is
+     * {@code null}, unlike {@link #require(UnaryExpression)}.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PreconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PreconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PreconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#requireOrThrow(UnaryExpression,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T requireOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().requireOrThrow(expression, exception);
+    }
+
+    /**
+     * Requires that the supplied expression (precondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * The custom exception is also thrown if the subject of the expression is
+     * {@code null}, unlike {@link #require(UnaryExpression)}.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PreconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PreconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The message to include in the report if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PreconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#requireOrThrow(UnaryExpression, String,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T requireOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @Nullable String message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().requireOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Requires that the supplied expression (precondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * The custom exception is also thrown if the subject of the expression is
+     * {@code null}, unlike {@link #require(UnaryExpression)}.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PreconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PreconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report if the
+     *         evaluation fails. It is only called if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PreconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     * @see ConfiguredAssertions#requireOrThrow(UnaryExpression, Supplier,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T requireOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull Supplier<? extends @Nullable String> message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().requireOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Requires that the supplied expression (precondition) evaluates to true,
+     * or throws a custom exception. If the expression evaluates to false, the
+     * report starts with a default message.
+     * <p>
+     * The custom exception is also thrown if the subject of the expression is
+     * {@code null}, unlike {@link #require(Expression)}.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PreconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PreconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #requireOrThrow(UnaryExpression, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PreconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#requireOrThrow(Expression, ExceptionFactory)
+     */
+    public static <E extends Throwable> void requireOrThrow(
+            final Expression expression,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().requireOrThrow(expression, exception);
+    }
+
+    /**
+     * Requires that the supplied expression (precondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * The custom exception is also thrown if the subject of the expression is
+     * {@code null}, unlike {@link #require(Expression)}.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PreconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PreconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #requireOrThrow(UnaryExpression, String, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The message to include in the report if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PreconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#requireOrThrow(Expression, String,
+     * ExceptionFactory)
+     */
+    public static <E extends Throwable> void requireOrThrow(
+            final Expression expression,
+            final @Nullable String message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().requireOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Requires that the supplied expression (precondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * The custom exception is also thrown if the subject of the expression is
+     * {@code null}, unlike {@link #require(Expression)}.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PreconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PreconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #requireOrThrow(UnaryExpression, Supplier, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report if the
+     *         evaluation fails. It is only called if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PreconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     * @see ConfiguredAssertions#requireOrThrow(Expression, Supplier,
+     * ExceptionFactory)
+     */
+    public static <E extends Throwable> void requireOrThrow(
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().requireOrThrow(expression, message, exception);
+    }
+
+    // -------------------------------------------------------------------------
+    // Confirm
+    // -------------------------------------------------------------------------
+
+    /**
      * Ensures that the supplied expression (assertion) evaluates to true. If
      * the expression evaluates to false, the exception message starts with a
      * default message.
@@ -473,6 +768,272 @@ public final class Assertions {
     }
 
     /**
+     * Ensures that the supplied expression (assertion) evaluates to true, or
+     * throws a custom exception. If the expression evaluates to false, the
+     * report starts with a default message.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, an
+     * {@link AssertionFailedError} is thrown instead. If the supplied factory
+     * throws an exception, the {@link AssertionFailedError} includes the thrown
+     * exception as a suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws AssertionFailedError
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#confirmOrThrow(UnaryExpression,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T confirmOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().confirmOrThrow(expression, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (assertion) evaluates to true, or
+     * throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, an
+     * {@link AssertionFailedError} is thrown instead. If the supplied factory
+     * throws an exception, the {@link AssertionFailedError} includes the thrown
+     * exception as a suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The message to include in the report if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws AssertionFailedError
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#confirmOrThrow(UnaryExpression, String,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T confirmOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @Nullable String message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().confirmOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (assertion) evaluates to true, or
+     * throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, an
+     * {@link AssertionFailedError} is thrown instead. If the supplied factory
+     * throws an exception, the {@link AssertionFailedError} includes the thrown
+     * exception as a suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report if the
+     *         evaluation fails. It is only called if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws AssertionFailedError
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     * @see ConfiguredAssertions#confirmOrThrow(UnaryExpression, Supplier,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T confirmOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull Supplier<? extends @Nullable String> message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().confirmOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (assertion) evaluates to true, or
+     * throws a custom exception. If the expression evaluates to false, the
+     * report starts with a default message.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, an
+     * {@link AssertionFailedError} is thrown instead. If the supplied factory
+     * throws an exception, the {@link AssertionFailedError} includes the thrown
+     * exception as a suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #confirmOrThrow(UnaryExpression, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws AssertionFailedError
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#confirmOrThrow(Expression, ExceptionFactory)
+     */
+    public static <E extends Throwable> void confirmOrThrow(
+            final Expression expression,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().confirmOrThrow(expression, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (assertion) evaluates to true, or
+     * throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, an
+     * {@link AssertionFailedError} is thrown instead. If the supplied factory
+     * throws an exception, the {@link AssertionFailedError} includes the thrown
+     * exception as a suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #confirmOrThrow(UnaryExpression, String, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The message to include in the report if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws AssertionFailedError
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#confirmOrThrow(Expression, String,
+     * ExceptionFactory)
+     */
+    public static <E extends Throwable> void confirmOrThrow(
+            final Expression expression,
+            final @Nullable String message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().confirmOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (assertion) evaluates to true, or
+     * throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, an
+     * {@link AssertionFailedError} is thrown instead. If the supplied factory
+     * throws an exception, the {@link AssertionFailedError} includes the thrown
+     * exception as a suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #confirmOrThrow(UnaryExpression, Supplier, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report if the
+     *         evaluation fails. It is only called if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws AssertionFailedError
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     * @see ConfiguredAssertions#confirmOrThrow(Expression, Supplier,
+     * ExceptionFactory)
+     */
+    public static <E extends Throwable> void confirmOrThrow(
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().confirmOrThrow(expression, message, exception);
+    }
+
+    // -------------------------------------------------------------------------
+    // Ensure
+    // -------------------------------------------------------------------------
+
+    /**
      * Ensures that the supplied expression (postcondition) evaluates to true.
      * If the expression evaluates to false, the exception message starts with a
      * default message.
@@ -655,5 +1216,273 @@ public final class Assertions {
             final Supplier<? extends @Nullable String> message
     ) {
         usingCurrent().ensure(expression, message);
+    }
+
+    /**
+     * Ensures that the supplied expression (postcondition) evaluates to true,
+     * or throws a custom exception. If the expression evaluates to false, the
+     * report starts with a default message.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PostconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PostconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PostconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#ensureOrThrow(UnaryExpression,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T ensureOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().ensureOrThrow(expression, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (postcondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PostconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PostconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The message to include in the report if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PostconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#ensureOrThrow(UnaryExpression, String,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T ensureOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @Nullable String message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().ensureOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (postcondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PostconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PostconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report if the
+     *         evaluation fails. It is only called if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <T>
+     *         The type of the subject of the expression.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @return The subject of the expression if the expression evaluates to
+     * true. This value may be {@code null} if the subject of the
+     * {@link UnaryExpression} is {@code null}.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PostconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     * @see ConfiguredAssertions#ensureOrThrow(UnaryExpression, Supplier,
+     * ExceptionFactory)
+     */
+    @NullUnmarked
+    public static <T, E extends Throwable> T ensureOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull Supplier<? extends @Nullable String> message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return usingCurrent().ensureOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (postcondition) evaluates to true,
+     * or throws a custom exception. If the expression evaluates to false, the
+     * report starts with a default message.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PostconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PostconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #ensureOrThrow(UnaryExpression, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PostconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#ensureOrThrow(Expression, ExceptionFactory)
+     */
+    public static <E extends Throwable> void ensureOrThrow(
+            final Expression expression,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().ensureOrThrow(expression, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (postcondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PostconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PostconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #ensureOrThrow(UnaryExpression, String, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The message to include in the report if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PostconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression or factory is {@code null}.
+     * @see ConfiguredAssertions#ensureOrThrow(Expression, String,
+     * ExceptionFactory)
+     */
+    public static <E extends Throwable> void ensureOrThrow(
+            final Expression expression,
+            final @Nullable String message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().ensureOrThrow(expression, message, exception);
+    }
+
+    /**
+     * Ensures that the supplied expression (postcondition) evaluates to true,
+     * or throws a custom exception.
+     * <p>
+     * If the supplied exception factory throws an exception (rather than
+     * returning one) or if it returns {@code null}, a
+     * {@link PostconditionFailedException} exception is thrown instead. If the
+     * supplied factory throws an exception, the
+     * {@link PostconditionFailedException} includes the thrown exception as a
+     * suppressed exception.
+     * <p>
+     * If a {@link UnaryExpression} is passed to this method (even if declared
+     * as an {@link Expression}), it is evaluated in the same way as
+     * {@link #ensureOrThrow(UnaryExpression, Supplier, ExceptionFactory)}.
+     *
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report if the
+     *         evaluation fails. It is only called if the evaluation fails. If
+     *         the supplied message is {@code null}, the report has no message.
+     * @param exception
+     *         Creates the exception to throw from the report. It is only called
+     *         if the evaluation fails.
+     * @param <E>
+     *         The type of the exception to throw.
+     *
+     * @throws E
+     *         The supplied expression evaluates to false.
+     * @throws PostconditionFailedException
+     *         The supplied expression evaluates to false, but the factory
+     *         throws an exception or returns {@code null}.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     * @see ConfiguredAssertions#ensureOrThrow(Expression, Supplier,
+     * ExceptionFactory)
+     */
+    public static <E extends Throwable> void ensureOrThrow(
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        usingCurrent().ensureOrThrow(expression, message, exception);
     }
 }
