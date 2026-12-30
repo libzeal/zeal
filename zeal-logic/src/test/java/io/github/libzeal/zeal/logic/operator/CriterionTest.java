@@ -11,9 +11,9 @@ class CriterionTest {
 
     @Test
     void givenCount_whenAtLeast_thenVerbAgreesWithCount() {
-        assertEquals("at least 0 pass", Criterion.atLeast(0).expected());
-        assertEquals("at least 1 passes", Criterion.atLeast(1).expected());
-        assertEquals("at least 2 pass", Criterion.atLeast(2).expected());
+        assertEquals("at least 0 pass", Criterion.atLeast(0).expected().toString());
+        assertEquals("at least 1 passes", Criterion.atLeast(1).expected().toString());
+        assertEquals("at least 2 pass", Criterion.atLeast(2).expected().toString());
     }
 
     @ParameterizedTest

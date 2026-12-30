@@ -67,6 +67,50 @@ class StatementTest {
     }
 
     @Test
+    void givenConditionNames_whenAddTo_thenEveryFragmentAdded() {
+
+        final List<ConditionName> names = List.of(
+                ConditionName.of("isNotNull"),
+                ConditionName.of("includes", "Frodo"),
+                ConditionName.of("hasAtIndex", "Frodo", 2),
+                new ConditionName("isAnyOf", List.of(Description.of(1), Description.of(2), Description.of(3)))
+        );
+
+        for (final ConditionName name : names) {
+            assertDescribedAs(
+                    Phrase.of("Checked ").append(name).literal(" once"),
+                    Statement.of("Checked ").append(Statement.of(name)).literal(" once")
+            );
+        }
+    }
+
+    @Test
+    void givenNestedPhrases_whenAddTo_thenPartsAddedInOrder() {
+
+        final Phrase nested = Phrase.of("Frodo has ").value(1).literal(" ring");
+        final ConditionName name = ConditionName.of("hasAtIndex", "Frodo", 2);
+
+        assertDescribedAs(
+                Phrase.of("Since ").append(nested).literal(", ").append(name).value("Sam"),
+                Statement.of("Since ")
+                        .append(Statement.of(nested))
+                        .literal(", ")
+                        .append(Statement.of(name))
+                        .value("Sam")
+        );
+    }
+
+    @Test
+    void givenText_whenDescribeAgain_thenSameDescription() {
+
+        final Statement statement = Statement.of("Frodo");
+
+        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.SUMMARY));
+        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.FULL));
+        assertEquals(Phrase.of("Frodo").literal(" and Sam"), statement.literal(" and Sam").describe(Capture.FULL));
+    }
+
+    @Test
     void givenStatements_whenAppend_thenPartsAddedIndividually() {
         assertDescribedAs(
                 Phrase.of("Found ").value("Frodo").literal(" in ").value("the Shire"),
@@ -128,7 +172,7 @@ class StatementTest {
             statement = statement.value(i);
         }
 
-        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).parts().size());
+        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).fragments().size());
     }
 
     @Test

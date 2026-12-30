@@ -32,7 +32,7 @@ class PhraseTest {
     void givenLiteralsAndValues_whenParts_thenKeptApart() {
         assertEquals(
                 List.of(new Literal("Key "), new Value(Description.of("Frodo"))),
-                Phrase.of("Key ").value("Frodo").parts()
+                Phrase.of("Key ").value("Frodo").fragments()
         );
     }
 
@@ -75,7 +75,7 @@ class PhraseTest {
 
         assertEquals(
                 List.of(new Literal("Includes "), new Value(description)),
-                Phrase.of("Includes ").append(description).parts()
+                Phrase.of("Includes ").append(description).fragments()
         );
     }
 

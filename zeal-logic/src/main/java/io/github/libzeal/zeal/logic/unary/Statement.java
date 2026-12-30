@@ -5,7 +5,8 @@ import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -30,7 +31,7 @@ import static java.util.Objects.requireNonNull;
  * }</pre>
  * Values should be added as they are, using {@link #value(Object)}, rather than
  * converted to text, so that formatters can lay out and shorten each value if
- * necessary. Nothing is added between the parts of a statement, so any spaces
+ * necessary. Nothing is added between the pieces of a statement, so any spaces
  * must be included in the literal text.
  * <p>
  * A statement is immutable: each method that adds to a statement returns a new
@@ -77,14 +78,12 @@ import static java.util.Objects.requireNonNull;
  */
 public abstract sealed class Statement {
 
-    private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
-
     private final @Nullable Statement previous;
-    private final int size;
+    private final int fragmentCount;
 
-    private Statement(final @Nullable Statement previous) {
+    private Statement(final @Nullable Statement previous, final int ownFragmentCount) {
         this.previous = previous;
-        this.size = previous == null ? 1 : previous.size + 1;
+        this.fragmentCount = ownFragmentCount + (previous == null ? 0 : previous.fragmentCount);
     }
 
     /**
@@ -122,9 +121,9 @@ public abstract sealed class Statement {
     }
 
     /**
-     * Obtains a statement without any parts. A hint or explanation that is this
-     * statement is left out of the report, which is useful if there is only
-     * something to explain in some cases:
+     * Obtains a statement without any text or values. A hint or explanation
+     * that is this statement is left out of the report, which is useful if
+     * there is only something to explain in some cases:
      * <pre>{@code
      * .hint(context -> context.subject().isEmpty() ?
      *         Statement.of("Subject is empty") :
@@ -134,7 +133,7 @@ public abstract sealed class Statement {
      * @return The empty statement.
      */
     public static Statement empty() {
-        return EMPTY;
+        return Described.EMPTY;
     }
 
     /**
@@ -199,19 +198,29 @@ public abstract sealed class Statement {
      */
     public final Statement append(final Statement statement) {
 
+        requireNonNull(statement);
+
+        // Each statement only knows the piece before it, so that adding a piece
+        // does not copy the pieces that are already there
+        final Deque<Statement> added = new ArrayDeque<>();
+
+        for (Statement piece = statement; piece != null; piece = piece.previous) {
+            added.push(piece);
+        }
+
         Statement joined = this;
 
-        for (final Statement part : statement.inOrder()) {
-            joined = part.addedTo(joined);
+        for (final Statement piece : added) {
+            joined = piece.withPrevious(joined);
         }
 
         return joined;
     }
 
     /**
-     * Describes this statement. A statement with a single part is described as
-     * that part alone, such as a {@link Description.Sequence} for a list, while
-     * any other statement is described as a {@link Phrase}.
+     * Describes this statement. A statement with a single piece is described as
+     * that piece alone, such as a {@link Description.Sequence} for a list,
+     * while any other statement is described as a {@link Phrase}.
      *
      * @param capture
      *         How much of each value to capture.
@@ -221,135 +230,259 @@ public abstract sealed class Statement {
     final Description describe(final Capture capture) {
 
         if (previous == null) {
-            return describePart(capture);
+            return describeLast(capture);
         }
 
-        final List<Phrase.Part> parts = new ArrayList<>(size);
+        final PhraseBuilder phrase = new PhraseBuilder(fragmentCount);
 
-        for (final Statement part : inOrder()) {
-            part.addTo(parts, capture);
+        for (Statement piece = this; piece != null; piece = piece.previous) {
+            piece.prependTo(phrase, capture);
         }
 
-        return new Phrase(parts);
-    }
-
-    private Statement[] inOrder() {
-
-        // Each statement only knows the part before it, so that adding a part
-        // does not copy the parts that are already there
-        final Statement[] ordered = new Statement[size];
-        int index = size;
-
-        for (Statement part = this; part != null; part = part.previous) {
-            index--;
-            ordered[index] = part;
-        }
-
-        return ordered;
+        return phrase.build();
     }
 
     /**
-     * Adds the last part of this statement to the end of another statement.
+     * Copies the last piece of this statement, but with another statement
+     * before it.
      *
      * @param previous
-     *         The statement to add to, or {@code null} to start a statement
-     *         with the part.
+     *         The statement before the piece, or {@code null} if the piece
+     *         starts a statement.
      *
-     * @return A new statement that ends with the last part of this statement.
+     * @return A new statement that ends with the last piece of this statement.
      */
-    abstract Statement addedTo(@Nullable Statement previous);
+    abstract Statement withPrevious(@Nullable Statement previous);
 
     /**
-     * Describes the last part of this statement on its own.
+     * Adds the last piece of this statement to the start of a phrase.
      *
-     * @param capture
-     *         How much of each value to capture.
-     *
-     * @return The description of the last part.
-     */
-    abstract Description describePart(Capture capture);
-
-    /**
-     * Adds the last part of this statement to the supplied parts of a phrase.
-     * The parts of a nested phrase are added individually.
-     *
-     * @param parts
-     *         The parts to add to.
+     * @param phrase
+     *         The phrase to add to.
      * @param capture
      *         How much of each value to capture.
      */
-    void addTo(final List<Phrase.Part> parts, final Capture capture) {
-        switch (describePart(capture)) {
-            case Phrase(final List<Phrase.Part> nested) -> parts.addAll(nested);
-            case final Description.ConditionName name ->
-                    parts.addAll(name.phrase().parts());
-            case final Description description ->
-                    parts.add(new Phrase.Value(description));
-        }
+    void prependTo(final PhraseBuilder phrase, final Capture capture) {
+        phrase.prepend(describeLast(capture));
     }
 
+    /**
+     * Describes the last piece of this statement on its own.
+     *
+     * @param capture
+     *         How much of each value to capture.
+     *
+     * @return The description of the last piece.
+     */
+    abstract Description describeLast(Capture capture);
+
+    /**
+     * A statement that ends with fixed text, such as {@code " is not one of "}.
+     * The text is always shown in full, regardless of how much of each value is
+     * captured. On its own, it is described as a {@link Phrase}, which is kept
+     * so that a statement that is described many times only creates it once.
+     */
     private static final class Literal extends Statement {
 
         private final Phrase.Literal literal;
+        private @Nullable Phrase phrase = null;
 
         private Literal(final @Nullable Statement previous, final Phrase.Literal literal) {
-            super(previous);
+            super(previous, 1);
             this.literal = literal;
         }
 
         @Override
-        Statement addedTo(final @Nullable Statement previous) {
+        Statement withPrevious(final @Nullable Statement previous) {
             return new Literal(previous, literal);
         }
 
         @Override
-        Description describePart(final Capture capture) {
-            return new Phrase(List.of(literal));
+        Description describeLast(final Capture capture) {
+
+            // Most conditions are constants, so the same text is described
+            // every time. If threads describe it at once, their phrases are
+            // equal
+
+            Phrase described = phrase;
+
+            if (described == null) {
+                described = new Phrase(List.of(literal));
+                phrase = described;
+            }
+
+            return described;
         }
 
         @Override
-        void addTo(final List<Phrase.Part> parts, final Capture capture) {
-            parts.add(literal);
+        void prependTo(final PhraseBuilder phrase, final Capture capture) {
+            phrase.prepend(literal);
         }
     }
 
+    /**
+     * A statement that ends with a value, such as the subject of a condition.
+     * The value is only described when the statement is, since how much of it
+     * is captured depends on whether the evaluation passes. If the value
+     * changes before then, the changed value is described.
+     */
     private static final class Value extends Statement {
 
         private final @Nullable Object value;
 
         private Value(final @Nullable Statement previous, final @Nullable Object value) {
-            super(previous);
+            super(previous, 1);
             this.value = value;
         }
 
         @Override
-        Statement addedTo(final @Nullable Statement previous) {
+        Statement withPrevious(final @Nullable Statement previous) {
             return new Value(previous, value);
         }
 
         @Override
-        Description describePart(final Capture capture) {
+        Description describeLast(final Capture capture) {
             return capture.describe(value);
         }
     }
 
+    /**
+     * A statement that ends with an existing description, such as a
+     * {@link ConditionName} or a {@link Description.Diff}. The description is
+     * used as it is, regardless of how much of each value is captured. If it is
+     * joined with other pieces, the fragments of a phrase or the name of a
+     * condition are added individually, and any other description is added as a
+     * single value.
+     */
     private static final class Described extends Statement {
+
+        private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
 
         private final Description description;
 
         private Described(final @Nullable Statement previous, final Description description) {
-            super(previous);
+            super(previous, fragmentCountOf(description));
             this.description = requireNonNull(description);
         }
 
         @Override
-        Statement addedTo(final @Nullable Statement previous) {
+        Statement withPrevious(final @Nullable Statement previous) {
             return new Described(previous, description);
         }
 
         @Override
-        Description describePart(final Capture capture) {
+        Description describeLast(final Capture capture) {
             return description;
+        }
+
+        /**
+         * Counts the fragments that a description adds to a phrase, which must
+         * match the fragments that {@link PhraseBuilder} adds.
+         *
+         * @param description
+         *         The description.
+         *
+         * @return The number of fragments.
+         */
+        private static int fragmentCountOf(final Description description) {
+            return switch (description) {
+                case Phrase(final List<Phrase.Fragment> fragments) ->
+                        fragments.size();
+                case final ConditionName name -> {
+                    // The name is not converted to a phrase, since most names
+                    // are only counted, rather than added to a phrase.
+                    //
+                    // A name without arguments is a single fragment of text,
+                    // such as "isNotNull". Otherwise, each argument adds two
+                    // fragments: the text before it (the condition and "[" for
+                    // the first argument, or ", " for any other) and its value.
+                    // The closing "]" adds one more. For example,
+                    // hasAtIndex[Frodo, 2] has (2 * 2) + 1 = 5 fragments:
+                    //
+                    // "hasAtIndex[", Frodo, ", ", 2, "]"
+                    final int arguments = name.arguments().size();
+
+                    yield arguments == 0 ? 1 : 2 * arguments + 1;
+                }
+                default -> 1;
+            };
+        }
+    }
+
+    /**
+     * Builds the phrase that describes a statement, from its last fragment to
+     * its first.
+     * <p>
+     * A statement is a chain: each statement holds a single piece and the
+     * statement before it, so the chain can only be read from the last piece to
+     * the first. Text and values add one fragment, but a nested phrase or the
+     * name of a condition can add more. For example, {@code isEqualTo[5]} adds
+     * three: {@code isEqualTo[}, {@code 5}, and {@code ]}.
+     * <p>
+     * Each statement knows how many fragments there are up to its own, so an
+     * array of exactly that size is filled from the end. For example, the
+     * following statement has three fragments:
+     * <pre>{@code
+     * Statement.of("Found ").value("Frodo").literal(" in the Shire")
+     * }</pre>
+     * The array is filled as follows:
+     * <pre>{@code
+     * index = 2: [_, _, " in the Shire"]
+     * index = 1: [_, Frodo, " in the Shire"]
+     * index = 0: ["Found ", Frodo, " in the Shire"]
+     * }</pre>
+     * This keeps the fragments in order without creating a reversed copy of the
+     * chain, and the array never needs to grow. This matters since every
+     * condition is described, even if it passes.
+     */
+    private static final class PhraseBuilder {
+
+        private final Phrase.Fragment[] fragments;
+        private int index;
+
+        /**
+         * Creates a builder for a phrase without any fragments yet.
+         *
+         * @param fragmentCount
+         *         The number of fragments that will be added, which must be
+         *         exact.
+         */
+        private PhraseBuilder(final int fragmentCount) {
+            this.fragments = new Phrase.Fragment[fragmentCount];
+            this.index = fragmentCount;
+        }
+
+        /**
+         * Adds a description to the start of the phrase. The fragments of a
+         * phrase or the name of a condition are added individually, while any
+         * other description is added as a single value.
+         *
+         * @param description
+         *         The description to add.
+         */
+        private void prepend(final Description description) {
+            switch (description) {
+                case Phrase(final List<Phrase.Fragment> nested) ->
+                        prependAll(nested);
+                case final ConditionName name ->
+                        prependAll(name.phrase().fragments());
+                default -> prepend(new Phrase.Value(description));
+            }
+        }
+
+        private void prependAll(final List<Phrase.Fragment> added) {
+            for (final Phrase.Fragment fragment : added.reversed()) {
+                prepend(fragment);
+            }
+        }
+
+        private void prepend(final Phrase.Fragment fragment) {
+            index--;
+            fragments[index] = fragment;
+        }
+
+        private Phrase build() {
+            return new Phrase(List.of(fragments));
         }
     }
 }

@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.logic.operator;
 
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
 
@@ -26,8 +27,8 @@ import java.util.function.Predicate;
  * @author Justin Albano
  */
 record Criterion(
-        String expected,
-        String negatedExpected,
+        Phrase expected,
+        Phrase negatedExpected,
         StopRule stopRule,
         Predicate<Tally> isMet
 ) {
@@ -86,6 +87,15 @@ record Criterion(
             StopRule.implication(),
             Tally::isImplied
     );
+
+    private Criterion(
+            final String expected,
+            final String negatedExpected,
+            final StopRule stopRule,
+            final Predicate<Tally> isMet
+    ) {
+        this(Phrase.of(expected), Phrase.of(negatedExpected), stopRule, isMet);
+    }
 
     /**
      * Creates a criterion that is met if all of the children pass.

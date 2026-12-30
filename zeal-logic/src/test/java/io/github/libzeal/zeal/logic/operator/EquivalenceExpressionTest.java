@@ -71,8 +71,8 @@ class EquivalenceExpressionTest {
 
         final Evaluation evaluation = iff("E", t("a"), t("b")).evaluate(defaults());
 
-        assertEquals(Criterion.equivalent().expected(), evaluation.rationale().expected().toString());
-        assertEquals(Criterion.equivalent().negatedExpected(), evaluation.rationale().negatedExpected().toString());
+        assertEquals(Criterion.equivalent().expected().toString(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.equivalent().negatedExpected().toString(), evaluation.rationale().negatedExpected().toString());
     }
 
     @Test

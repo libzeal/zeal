@@ -8,6 +8,7 @@ import io.github.libzeal.zeal.logic.evaluation.DirectCause.Delegated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.StopRule.Progress;
+import io.github.libzeal.zeal.logic.util.Lists;
 import io.github.libzeal.zeal.logic.util.StopWatch;
 import org.jspecify.annotations.Nullable;
 
@@ -64,8 +65,8 @@ final class CompoundEvaluator {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
         final List<Expression> expressions = expression.children();
-        final List<SkippableEvaluation> children = new ArrayList<>();
-        final List<Evaluation> evaluated = new ArrayList<>();
+        final List<SkippableEvaluation> children = Lists.sizedFor(expressions.size());
+        final List<Evaluation> evaluated = Lists.sizedFor(expressions.size());
         final List<Evaluation> trues = new ArrayList<>();
         final List<Evaluation> falses = new ArrayList<>();
         final List<Evaluation> trueView = Collections.unmodifiableList(trues);
@@ -97,8 +98,8 @@ final class CompoundEvaluator {
         final Duration elapsedTime = stopWatch.stop().orElse(null);
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
-                Phrase.of(criterion.expected()),
-                Phrase.of(criterion.negatedExpected()),
+                criterion.expected(),
+                criterion.negatedExpected(),
                 Phrase.of(formatActual(tally)),
                 null,
                 null

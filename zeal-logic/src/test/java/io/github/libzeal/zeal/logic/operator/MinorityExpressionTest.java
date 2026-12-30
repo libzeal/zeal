@@ -108,8 +108,8 @@ class MinorityExpressionTest {
         final Evaluation evaluation = minority("M").evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-        assertEquals(Criterion.fewerThanHalf(5).expected(), evaluation.rationale().expected().toString());
-        assertEquals(Criterion.fewerThanHalf(5).negatedExpected(), evaluation.rationale().negatedExpected().toString());
+        assertEquals(Criterion.fewerThanHalf(5).expected().toString(), evaluation.rationale().expected().toString());
+        assertEquals(Criterion.fewerThanHalf(5).negatedExpected().toString(), evaluation.rationale().negatedExpected().toString());
         assertCauseIsSelf(evaluation);
     }
 

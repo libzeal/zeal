@@ -1276,25 +1276,25 @@ public sealed interface Description
      * Key 'Frodo' maps to [Sam, Merry]
      * }</pre>
      * A phrase is immutable: each method that adds to a phrase returns a new
-     * phrase. Nothing is added between the parts, so any spaces must be
+     * phrase. Nothing is added between the fragments, so any spaces must be
      * included in the literal text.
      *
-     * @param parts
-     *         The parts of the phrase, in order.
+     * @param fragments
+     *         The fragments of the phrase, in order.
      */
-    record Phrase(List<Part> parts) implements Description {
+    record Phrase(List<Fragment> fragments) implements Description {
 
         /**
-         * Creates a phrase from the supplied parts.
+         * Creates a phrase from the supplied fragments.
          *
-         * @param parts
-         *         The parts of the phrase, in order.
+         * @param fragments
+         *         The fragments of the phrase, in order.
          *
          * @throws NullPointerException
-         *         The supplied list, or any part in it, is {@code null}.
+         *         The supplied list, or any fragment in it, is {@code null}.
          */
         public Phrase {
-            parts = List.copyOf(parts);
+            fragments = List.copyOf(fragments);
         }
 
         /**
@@ -1394,11 +1394,11 @@ public sealed interface Description
         }
 
         /**
-         * Adds a description to the end of this phrase. The parts of another
-         * phrase are added individually, as if they had been added to this
-         * phrase directly, while any other description is added as a single
-         * {@link Value}. For example, both of the following have the same
-         * parts:
+         * Adds a description to the end of this phrase. The fragments of
+         * another phrase are added individually, as if they had been added to
+         * this phrase directly, while any other description is added as a
+         * single {@link Value}. For example, both of the following have the
+         * same fragments:
          * <pre>{@code
          * Phrase.of("Found ").append(Phrase.ofValue("Frodo").literal(" in the Shire"));
          * Phrase.of("Found ").value("Frodo").literal(" in the Shire");
@@ -1414,26 +1414,26 @@ public sealed interface Description
          */
         public Phrase append(final Description description) {
             return switch (description) {
-                case Phrase(final List<Part> nested) -> with(nested);
-                case final ConditionName name -> with(name.phrase().parts());
+                case Phrase(final List<Fragment> nested) -> with(nested);
+                case final ConditionName name -> with(name.phrase().fragments());
                 default -> with(List.of(new Value(description)));
             };
         }
 
         /**
-         * Adds the supplied parts to the end of this phrase.
+         * Adds the supplied fragments to the end of this phrase.
          *
          * @param added
-         *         The parts to add.
+         *         The fragments to add.
          *
-         * @return A new phrase that ends with the supplied parts.
+         * @return A new phrase that ends with the supplied fragments.
          */
-        private Phrase with(final List<? extends Part> added) {
+        private Phrase with(final List<? extends Fragment> added) {
 
-            final Part[] joined = parts.toArray(new Part[parts.size() + added.size()]);
+            final Fragment[] joined = fragments.toArray(new Fragment[fragments.size() + added.size()]);
 
             for (int i = 0; i < added.size(); i++) {
-                joined[parts.size() + i] = added.get(i);
+                joined[fragments.size() + i] = added.get(i);
             }
 
             return new Phrase(List.of(joined));
@@ -1449,12 +1449,12 @@ public sealed interface Description
 
             // Secrets next to each other are combined, so that the number of
             // values is not revealed
-            final Part secret = new Value(new Secret());
-            final List<Part> masked = new ArrayList<>(parts.size());
+            final Fragment secret = new Value(new Secret());
+            final List<Fragment> masked = new ArrayList<>(fragments.size());
 
-            for (final Part part : parts) {
+            for (final Fragment fragment : fragments) {
 
-                final Part next = switch (part) {
+                final Fragment next = switch (fragment) {
                     case Literal literal -> literal;
                     case Value(final Description description) ->
                             new Value(description.masked());
@@ -1473,8 +1473,8 @@ public sealed interface Description
 
             final StringBuilder text = new StringBuilder();
 
-            for (final Part part : parts) {
-                switch (part) {
+            for (final Fragment fragment : fragments) {
+                switch (fragment) {
                     case Literal(final String literal) -> text.append(literal);
                     case Value(final Description value) -> text.append(value);
                 }
@@ -1484,9 +1484,9 @@ public sealed interface Description
         }
 
         /**
-         * A part of a phrase, which is either literal text or a value.
+         * A fragment of a phrase, which is either literal text or a value.
          */
-        public sealed interface Part permits Literal, Value {
+        public sealed interface Fragment permits Literal, Value {
         }
 
         /**
@@ -1496,10 +1496,10 @@ public sealed interface Description
          * @param text
          *         The text.
          */
-        public record Literal(String text) implements Part {
+        public record Literal(String text) implements Fragment {
 
             /**
-             * Creates a literal part.
+             * Creates a literal fragment.
              *
              * @param text
              *         The text.
@@ -1519,10 +1519,10 @@ public sealed interface Description
          * @param description
          *         The description of the value.
          */
-        public record Value(Description description) implements Part {
+        public record Value(Description description) implements Fragment {
 
             /**
-             * Creates a value part.
+             * Creates a value fragment.
              *
              * @param description
              *         The description of the value.
@@ -1665,18 +1665,18 @@ public sealed interface Description
                 return Phrase.of(condition);
             }
 
-            final List<Phrase.Part> parts = new ArrayList<>(1 + 2 * arguments.size());
+            final List<Phrase.Fragment> fragments = new ArrayList<>(1 + 2 * arguments.size());
             String separator = condition + "[";
 
             for (final Description argument : arguments) {
-                parts.add(new Phrase.Literal(separator));
-                parts.add(new Phrase.Value(argument));
+                fragments.add(new Phrase.Literal(separator));
+                fragments.add(new Phrase.Value(argument));
                 separator = ", ";
             }
 
-            parts.add(new Phrase.Literal("]"));
+            fragments.add(new Phrase.Literal("]"));
 
-            return new Phrase(parts);
+            return new Phrase(fragments);
         }
 
         /**

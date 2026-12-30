@@ -4,11 +4,11 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import org.jspecify.annotations.Nullable;
 
 /**
- * How much of the expected and actual values is captured when an expression is
- * evaluated. Values are always captured during the evaluation, so that later
- * changes to them do not change the evaluation, but the values of an expression
- * that evaluates to true are rarely shown, so only a summary of them is
- * captured.
+ * Describes how much of the expected and actual values is captured when an
+ * expression is evaluated. Values are always captured during the evaluation, so
+ * that later changes to them do not change the evaluation, but the values of an
+ * expression that evaluates to true are rarely shown, so only a summary of them
+ * is captured.
  *
  * @author Justin Albano
  */
