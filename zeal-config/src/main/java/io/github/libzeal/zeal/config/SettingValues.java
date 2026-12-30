@@ -47,19 +47,23 @@ public final class SettingValues {
      */
     public static int parsePositiveNumber(final String value) {
 
-        final String error = "Expected a whole number that is at least 1, but was '" + value + "'";
+        final int number;
 
         try {
-            final int number = Integer.parseInt(value);
-
-            if (number < 1) {
-                throw new IllegalArgumentException(error);
-            }
-
-            return number;
+            number = Integer.parseInt(value);
         }
         catch (final NumberFormatException e) {
-            throw new IllegalArgumentException(error, e);
+            throw new IllegalArgumentException(expectedPositiveNumber(value), e);
         }
+
+        if (number < 1) {
+            throw new IllegalArgumentException(expectedPositiveNumber(value));
+        }
+
+        return number;
+    }
+
+    private static String expectedPositiveNumber(final String value) {
+        return "Expected a whole number that is at least 1, but was '" + value + "'";
     }
 }

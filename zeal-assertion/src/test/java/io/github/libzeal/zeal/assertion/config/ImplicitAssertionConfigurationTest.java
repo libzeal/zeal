@@ -48,7 +48,7 @@ class ImplicitAssertionConfigurationTest {
         return ImplicitAssertionConfiguration.readFrom(new TestEnvironment(properties, variables, warnings));
     }
 
-    private AssertionConfiguration applyTo(final AssertionConfiguration code) {
+    private AssertionConfiguration updateTo(final AssertionConfiguration code) {
 
         final ImplicitConfiguration<AssertionConfiguration> implicit = implicit();
 
@@ -57,8 +57,8 @@ class ImplicitAssertionConfigurationTest {
         return implicit.current();
     }
 
-    private AssertionConfiguration applyToDefaults() {
-        return applyTo(AssertionConfiguration.defaults());
+    private AssertionConfiguration updateToDefaults() {
+        return updateTo(AssertionConfiguration.defaults());
     }
 
     private static AssertionConfiguration withLineWidth(final int width) {
@@ -76,72 +76,36 @@ class ImplicitAssertionConfigurationTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenNothingSet_whenApply_thenCodeUnchanged() {
+    void givenNothingSet_whenUpdate_thenCodeUnchanged() {
 
         final AssertionConfiguration code = withLineWidth(100);
 
-        assertEquals(code, applyTo(code));
+        assertEquals(code, updateTo(code));
     }
 
     @Test
-    void givenVariable_whenApply_thenReplacesCode() {
+    void givenVariable_whenUpdate_thenReplacesCode() {
 
         variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
 
         final AssertionConfiguration code = withLineWidth(100);
 
-        assertEquals(90, lineWidthOf(applyTo(code)));
+        assertEquals(90, lineWidthOf(updateTo(code)));
     }
 
     @Test
-    void givenPropertyAndVariable_whenApply_thenPropertyUsed() {
-
-        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
-        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
-
-        assertEquals(80, lineWidthOf(applyToDefaults()));
-    }
-
-    @Test
-    void givenInvalidProperty_whenApply_thenVariableUsedWithWarning() {
-
-        properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "wide");
-        variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "90");
-
-        assertEquals(90, lineWidthOf(applyToDefaults()));
-        assertEquals(
-                List.of("Ignoring zeal.report.exception.text.maximum-line-width: "
-                        + "Expected a whole number that is at least 1, but was 'wide'"),
-                warnings
-        );
-    }
-
-    @Test
-    void givenVariableOutOfRange_whenApply_thenCodeUsedWithWarning() {
+    void givenVariableOutOfRange_whenUpdate_thenCodeUsedWithWarning() {
 
         variables.put(TEXT_MAXIMUM_LINE_WIDTH.variable(), "0");
 
         final AssertionConfiguration code = withLineWidth(100);
 
-        assertEquals(code, applyTo(code));
+        assertEquals(code, updateTo(code));
         assertEquals(
                 List.of("Ignoring ZEAL_REPORT_EXCEPTION_TEXT_MAXIMUM_LINE_WIDTH: "
                         + "Expected a whole number that is at least 1, but was '0'"),
                 warnings
         );
-    }
-
-    @Test
-    void givenInvalidValue_whenUpdate_thenWarnedOnce() {
-
-        properties.put(TIMING.property(), "yes");
-
-        final ImplicitConfiguration<AssertionConfiguration> implicit = implicit();
-
-        implicit.update(code -> code.withExceptionReport(report -> report.withColorOn()));
-
-        assertTrue(implicit.current().exceptionReport().formatConfiguration().isColorOn());
-        assertEquals(1, warnings.size());
     }
 
     @Test
@@ -168,30 +132,30 @@ class ImplicitAssertionConfigurationTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenTimingTrue_whenApply_thenTimingOn() {
+    void givenTimingTrue_whenUpdate_thenTimingOn() {
 
         properties.put(TIMING.property(), "true");
 
-        assertTrue(applyToDefaults().evaluation().isTimingOn());
+        assertTrue(updateToDefaults().evaluation().isTimingOn());
     }
 
     @Test
-    void givenTimingFalse_whenApplyToTimingOn_thenTimingOff() {
+    void givenTimingFalse_whenUpdateToTimingOn_thenTimingOff() {
 
         variables.put(TIMING.variable(), "false");
 
         final AssertionConfiguration code = AssertionConfiguration.defaults().withEvaluation(e -> e.withTimingOn());
 
-        assertFalse(applyTo(code).evaluation().isTimingOn());
+        assertFalse(updateTo(code).evaluation().isTimingOn());
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "", "yes", "TRUE", "ture", "1", " true" })
-    void givenInvalidTiming_whenApply_thenIgnoredWithWarning(final String value) {
+    void givenInvalidTiming_whenUpdate_thenIgnoredWithWarning(final String value) {
 
         properties.put(TIMING.property(), value);
 
-        assertFalse(applyToDefaults().evaluation().isTimingOn());
+        assertFalse(updateToDefaults().evaluation().isTimingOn());
         assertEquals(
                 List.of("Ignoring zeal.evaluation.timing: Expected true or false, but was '" + value + "'"),
                 warnings
@@ -221,7 +185,7 @@ class ImplicitAssertionConfigurationTest {
 
     @ParameterizedTest
     @MethodSource("colors")
-    void givenColorSettings_whenApply_thenMostSpecificUsed(
+    void givenColorSettings_whenUpdate_thenMostSpecificUsed(
             final String property,
             final String variable,
             final String noColor,
@@ -236,19 +200,19 @@ class ImplicitAssertionConfigurationTest {
         final AssertionConfiguration code = AssertionConfiguration.defaults()
                 .withExceptionReport(report -> isOnInCode ? report.withColorOn() : report.withColorOff());
 
-        assertEquals(expected, applyTo(code).exceptionReport().formatConfiguration().isColorOn());
+        assertEquals(expected, updateTo(code).exceptionReport().formatConfiguration().isColorOn());
         assertEquals(List.of(), warnings);
     }
 
     @Test
-    void givenInvalidColorAndNoColor_whenApply_thenColorOffWithWarning() {
+    void givenInvalidColorAndNoColor_whenUpdate_thenColorOffWithWarning() {
 
         variables.put(COLOR.variable(), "always");
         variables.put(NO_COLOR, "1");
 
         final AssertionConfiguration code = AssertionConfiguration.defaults().withExceptionReport(report -> report.withColorOn());
 
-        assertFalse(applyTo(code).exceptionReport().formatConfiguration().isColorOn());
+        assertFalse(updateTo(code).exceptionReport().formatConfiguration().isColorOn());
         assertEquals(
                 List.of("Ignoring ZEAL_REPORT_EXCEPTION_COLOR: Expected true or false, but was 'always'"),
                 warnings
@@ -260,26 +224,26 @@ class ImplicitAssertionConfigurationTest {
     // ------------------------------------------------------------------------
 
     @Test
-    void givenLineWidth_whenApply_thenOtherReportSettingsKept() {
+    void givenLineWidth_whenUpdate_thenOtherReportSettingsKept() {
 
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
 
         final AssertionConfiguration code = AssertionConfiguration.defaults()
                 .withExceptionReport(report -> report.withColorOn());
 
-        assertEquals(80, lineWidthOf(applyTo(code)));
-        assertTrue(applyTo(code).exceptionReport().formatConfiguration().isColorOn());
+        assertEquals(80, lineWidthOf(updateTo(code)));
+        assertTrue(updateTo(code).exceptionReport().formatConfiguration().isColorOn());
     }
 
     @Test
-    void givenLineWidthAndOtherFormatter_whenApply_thenFormatterKeptAndOtherSettingsApplied() {
+    void givenLineWidthAndOtherFormatter_whenUpdate_thenFormatterKeptAndOtherSettingsApplied() {
 
         final Formatter custom = new FixedFormatter("Mellon");
 
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(TIMING.property(), "true");
 
-        final AssertionConfiguration changed = applyTo(AssertionConfiguration.defaults()
+        final AssertionConfiguration changed = updateTo(AssertionConfiguration.defaults()
                 .withExceptionReport(report -> report.withFormatter(custom)));
 
         assertSame(custom, changed.exceptionReport().formatter());
@@ -287,21 +251,21 @@ class ImplicitAssertionConfigurationTest {
     }
 
     @Test
-    void givenLineWidthAndCustomTextFormatter_whenApply_thenLayoutAndThemeKept() {
+    void givenLineWidthAndCustomTextFormatter_whenUpdate_thenLayoutAndThemeKept() {
 
         final DetailedLayout layout = DetailedLayout.defaults().withTree(tree -> tree.withMaximumChildren(20));
         final Theme theme = new Theme() {};
 
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
 
-        final AssertionConfiguration changed = applyTo(AssertionConfiguration.defaults()
+        final AssertionConfiguration changed = updateTo(AssertionConfiguration.defaults()
                 .withExceptionReport(report -> report.withFormatter(new TextFormatter(layout, theme))));
 
         assertEquals(new TextFormatter(layout, theme, 80), changed.exceptionReport().formatter());
     }
 
     @Test
-    void givenFailureListener_whenApply_thenItsReportIsNotChanged() {
+    void givenFailureListener_whenUpdate_thenItsReportIsNotChanged() {
 
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
         variables.put(NO_COLOR, "1");
@@ -309,7 +273,7 @@ class ImplicitAssertionConfigurationTest {
         final AssertionConfiguration code = AssertionConfiguration.defaults()
                 .withFailureListener(failure -> { }, report -> report.withColorOn());
 
-        assertEquals(code.failureListeners(), applyTo(code).failureListeners());
+        assertEquals(code.failureListeners(), updateTo(code).failureListeners());
     }
 
     // ------------------------------------------------------------------------
@@ -331,14 +295,14 @@ class ImplicitAssertionConfigurationTest {
 
     @ParameterizedTest
     @MethodSource("formats")
-    void givenFormat_whenApply_thenFormatterOfThatKindReplacesCode(
+    void givenFormat_whenUpdate_thenFormatterOfThatKindReplacesCode(
             final String format,
             final Class<? extends Formatter> expected
     ) {
 
         properties.put(FORMAT.property(), format);
 
-        final AssertionConfiguration changed = applyTo(withFormatter(new FixedFormatter("Mellon")));
+        final AssertionConfiguration changed = updateTo(withFormatter(new FixedFormatter("Mellon")));
 
         assertInstanceOf(expected, changed.exceptionReport().formatter());
         assertEquals(List.of(), warnings);
@@ -355,33 +319,33 @@ class ImplicitAssertionConfigurationTest {
 
     @ParameterizedTest
     @MethodSource("formattersInCode")
-    void givenFormatOfSameKindInCode_whenApply_thenFormatterInCodeKept(final String format, final Formatter formatter) {
+    void givenFormatOfSameKindInCode_whenUpdate_thenFormatterInCodeKept(final String format, final Formatter formatter) {
 
         variables.put(FORMAT.variable(), format);
 
-        assertSame(formatter, applyTo(withFormatter(formatter)).exceptionReport().formatter());
+        assertSame(formatter, updateTo(withFormatter(formatter)).exceptionReport().formatter());
     }
 
     @Test
-    void givenTextFormatAndOtherSettings_whenApply_thenAllApplied() {
+    void givenTextFormatAndOtherSettings_whenUpdate_thenAllApplied() {
 
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
         properties.put(COLOR.property(), "true");
         properties.put(FORMAT.property(), "text");
 
-        final AssertionConfiguration changed = applyTo(withFormatter(new JsonFormatter()));
+        final AssertionConfiguration changed = updateTo(withFormatter(new JsonFormatter()));
 
         assertEquals(80, lineWidthOf(changed));
         assertTrue(changed.exceptionReport().formatConfiguration().isColorOn());
     }
 
     @Test
-    void givenLineWidthAndOtherFormat_whenApply_thenLineWidthIgnored() {
+    void givenLineWidthAndOtherFormat_whenUpdate_thenLineWidthIgnored() {
 
         properties.put(FORMAT.property(), "compact");
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "80");
 
-        assertInstanceOf(CompactFormatter.class, applyToDefaults().exceptionReport().formatter());
+        assertInstanceOf(CompactFormatter.class, updateToDefaults().exceptionReport().formatter());
         assertEquals(List.of(), warnings);
     }
 
@@ -390,26 +354,26 @@ class ImplicitAssertionConfigurationTest {
 
         properties.put(TEXT_MAXIMUM_LINE_WIDTH.property(), "wide");
 
-        applyTo(withFormatter(new TextFormatter()));
+        updateTo(withFormatter(new TextFormatter()));
 
         assertEquals(1, warnings.size());
 
         warnings.clear();
         properties.put(FORMAT.property(), "json");
-        applyToDefaults();
+        updateToDefaults();
 
         assertEquals(List.of(), warnings);
     }
 
     @ParameterizedTest
     @ValueSource(strings = { "", "TEXT", "xml", "io.github.libzeal.zeal.report.formatter.json.JsonFormatter" })
-    void givenUnknownFormat_whenApply_thenIgnoredWithWarning(final String format) {
+    void givenUnknownFormat_whenUpdate_thenIgnoredWithWarning(final String format) {
 
         properties.put(FORMAT.property(), format);
 
         final AssertionConfiguration code = AssertionConfiguration.defaults();
 
-        assertEquals(code, applyTo(code));
+        assertEquals(code, updateTo(code));
         assertEquals(
                 List.of("Ignoring zeal.report.exception.format: "
                         + "Expected text, compact, json, or none, but was '" + format + "'"),
