@@ -243,6 +243,40 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
     }
 
+    /**
+     * Evaluates the supplied expression and throws an exception created by the
+     * supplied factory if the evaluation fails, even if the subject is
+     * {@code null}. If the factory fails, the exception for failed evaluations
+     * of this evaluator is thrown instead, so that a broken factory cannot hide
+     * the failed assertion.
+     *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report, which is
+     *         only called if the evaluation fails. If a {@code null} message is
+     *         supplied, the report has no message.
+     * @param exception
+     *         The factory that creates the exception to throw.
+     * @param <T>
+     *         The type of the subject.
+     * @param <E>
+     *         The type of the exception.
+     *
+     * @return The subject of the expression if the evaluation succeeds.
+     *
+     * @throws E
+     *         The evaluation fails.
+     * @throws F
+     *         The evaluation fails, but the supplied factory throws an
+     *         exception or returns {@code null}. This exception originates from
+     *         Zeal, rather than from the supplied exception factory.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     */
     <T, E extends Throwable> @Nullable T evaluateOrThrow(
             final AssertionConfiguration configuration,
             final UnaryExpression<T> expression,
@@ -255,6 +289,35 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         return expression.subject();
     }
 
+    /**
+     * Evaluates the supplied expression and throws an exception created by the
+     * supplied factory if the evaluation fails. If the factory fails, the
+     * exception for failed evaluations of this evaluator is thrown instead, so
+     * that a broken factory cannot hide the failed assertion.
+     *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report, which is
+     *         only called if the evaluation fails. If a {@code null} message is
+     *         supplied, the report has no message.
+     * @param exception
+     *         The factory that creates the exception to throw.
+     * @param <E>
+     *         The type of the exception.
+     *
+     * @throws E
+     *         The evaluation fails.
+     * @throws F
+     *         The evaluation fails, but the supplied factory throws an
+     *         exception or returns {@code null}. This exception originates from
+     *         *         Zeal, rather than from the supplied exception factory.
+     * @throws NullPointerException
+     *         The supplied expression, supplier, or factory is {@code null}.
+     */
     <E extends Throwable> void evaluateOrThrow(
             final AssertionConfiguration configuration,
             final Expression expression,
@@ -295,6 +358,20 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
     }
 
+    /**
+     * Evaluates the supplied expression and creates the report if the
+     * evaluation fails.
+     *
+     * @param configuration
+     *         The configuration used to evaluate the expression and format the
+     *         evaluation.
+     * @param expression
+     *         The expression to evaluate.
+     * @param message
+     *         The supplier of the message to include in the report.
+     *
+     * @return The failure, or {@code null} if the evaluation succeeds.
+     */
     private static @Nullable Failure findFailure(
             final AssertionConfiguration configuration,
             final Expression expression,
@@ -319,6 +396,16 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         );
     }
 
+    /**
+     * A failed assertion whose exception has not been thrown yet.
+     *
+     * @param configuration
+     *         The configuration of the assertion.
+     * @param assertion
+     *         The failed assertion.
+     * @param formatted
+     *         The report for the exception.
+     */
     private record Failure(
             AssertionConfiguration configuration,
             FailedAssertion assertion,
@@ -329,9 +416,21 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             return formatted.report().text();
         }
 
+        /**
+         * Attaches any failure of the formatter to the supplied exception and
+         * calls the failure listeners.
+         *
+         * @param thrown
+         *         The exception that is about to be thrown.
+         * @param <E>
+         *         The type of the exception.
+         *
+         * @return The supplied exception.
+         */
         private <E extends Throwable> E reportedAs(final E thrown) {
 
             formatted.attachFormatterExceptionTo(thrown);
+
             notifyListeners(configuration, assertion, thrown);
 
             return thrown;
@@ -429,6 +528,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
 
         private void attachFormatterExceptionTo(final Throwable thrown) {
+
             if (formatterException != null) {
                 thrown.addSuppressed(formatterException);
             }
