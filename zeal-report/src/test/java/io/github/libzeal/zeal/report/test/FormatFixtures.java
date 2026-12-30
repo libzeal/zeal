@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.report.test;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
@@ -52,7 +53,7 @@ public final class FormatFixtures {
                 .toList();
 
         return CompoundEvaluation.of(
-                AndExpression.named(ConditionName.of("parent"), expressions), false, rationale, elapsedTime,
+                AndExpression.named(Phrase.of("parent"), expressions), false, rationale, elapsedTime,
                 cause, List.of(children)
         );
     }

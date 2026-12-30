@@ -53,7 +53,11 @@ final class JsonCauses {
             json.value(DescriptionText.of(name));
         }
 
-        json.endArray().name("outcome").value(Outcome.of(trace.rootCause()).text());
+        json.endArray();
+
+        JsonCondition.write(json, trace.rootCause().name());
+
+        json.name("outcome").value(Outcome.of(trace.rootCause()).text());
 
         JsonRationale.write(json, trace.expected(), trace.actual(), trace.hint().orElse(null));
 

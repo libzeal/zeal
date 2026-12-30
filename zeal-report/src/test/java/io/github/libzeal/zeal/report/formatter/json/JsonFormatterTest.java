@@ -10,6 +10,8 @@ import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.report.FailedAssertion;
 import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,10 @@ class JsonFormatterTest {
 
     private static Expression[] passing(final int count) {
         return IntStream.range(0, count).mapToObj(i -> t("t")).toArray(Expression[]::new);
+    }
+
+    private static <T> Expression isEqualTo(final T subject, final Object desired) {
+        return Conditions.<T>equalTo(desired).bind(subject);
     }
 
     // Fails because one more expression than expected passed, so each one of
@@ -108,6 +114,60 @@ class JsonFormatterTest {
         assertTrue(json.contains("\"path\":[\"AND\",\"a #2\"]"), json);
         assertTrue(json.contains("{\"name\":\"a #2\",\"outcome\":\"failed\""), json);
         assertTrue(json.contains("\"decidedBy\":[\"a #2\"]"), json);
+    }
+
+    @Test
+    void givenConditions_whenFormat_thenConditionsAndArgumentsInCausesAndTree() {
+
+        final String json = format(FORMATTER, and("AND", isEqualTo(1, 1L), isEqualTo("Sam", "Sam")));
+        final String failed = "\"condition\":\"isEqualTo\",\"arguments\":"
+                + "[{\"kind\":\"value\",\"text\":\"1\",\"type\":\"java.lang.Long\"}],\"outcome\":\"failed\"";
+        final String skipped = "\"condition\":\"isEqualTo\",\"arguments\":"
+                + "[{\"kind\":\"value\",\"text\":\"Sam\",\"type\":\"java.lang.String\"}],\"outcome\":\"skipped\"";
+
+        assertTrue(json.contains("\"path\":[\"AND\",\"isEqualTo[1]\"]," + failed), json);
+        assertTrue(json.contains("\"name\":\"isEqualTo[1]\"," + failed), json);
+        assertTrue(json.contains("\"name\":\"isEqualTo[Sam]\"," + skipped), json);
+        assertTrue(json.contains("\"evaluation\":{\"name\":\"AND\",\"outcome\":\"failed\""), json);
+    }
+
+    @Test
+    void givenConditionsWithSameName_whenFormat_thenOnlyNamesAreNumbered() {
+
+        final String json = format(FORMATTER, and("AND", isEqualTo(2, 2), isEqualTo(3, 2)));
+
+        assertTrue(json.contains("\"path\":[\"AND\",\"isEqualTo[2] #2\"],\"condition\":\"isEqualTo\""), json);
+        assertTrue(json.contains("\"name\":\"isEqualTo[2] #2\",\"condition\":\"isEqualTo\""), json);
+    }
+
+    @Test
+    void givenConditionWithoutArguments_whenFormat_thenArgumentsAreEmpty() {
+
+        final Condition<String> isHobbit = Conditions.of("isHobbit", name -> false);
+
+        assertTrue(format(FORMATTER, isHobbit.bind("Gollum"))
+                .contains("\"name\":\"isHobbit\",\"condition\":\"isHobbit\",\"arguments\":[],\"outcome\":\"failed\""));
+    }
+
+    @Test
+    void givenGroupOfConditions_whenFormat_thenGroupIsCondition() {
+
+        final Condition<Integer> anyOf = Conditions.anyOf(Conditions.equalTo(1), Conditions.equalTo(2));
+
+        assertTrue(format(FORMATTER, anyOf.bind(3))
+                .contains("\"name\":\"anyOf\",\"condition\":\"anyOf\",\"arguments\":[],\"outcome\":\"failed\""));
+    }
+
+    @Test
+    void givenMaskedName_whenFormat_thenArgumentsAreHidden() {
+
+        final Evaluation evaluation = new TerminalEvaluation(
+                false, ConditionName.of("isEqualTo", "mellon").masked(), new SimpleRationale("expected", "actual"), null
+        );
+        final String json = FORMATTER.format(evaluation, CONFIGURATION).text();
+
+        assertTrue(json.contains("\"arguments\":[{\"kind\":\"secret\",\"text\":\"(secret)\"}]"), json);
+        assertFalse(json.contains("mellon"), json);
     }
 
     @Test
