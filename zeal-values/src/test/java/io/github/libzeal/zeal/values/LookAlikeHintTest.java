@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.values.collection.ListValue;
 import org.junit.jupiter.api.Test;
@@ -16,9 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.values.Secrets.secret;
 import static io.github.libzeal.zeal.values.Values.value;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -153,6 +156,26 @@ class LookAlikeHintTest {
     void givenLookAlike_whenExcludesPasses_thenLookAlikeNotSearchedFor() {
         // The list is read once more by the hint of the condition that fails
         assertEquals(readsOf(value -> value.includes(1)) - 1, readsOf(value -> value.excludes(1)));
+    }
+
+    @Test
+    void givenSecretWithLookAlike_whenConditionFails_thenNoHint() {
+        assertHintOnlyWithoutSecret(() -> value(longs()), value -> value.includes(1));
+        assertHintOnlyWithoutSecret(() -> value(longs()), value -> value.includesAll(List.of(1)));
+        assertHintOnlyWithoutSecret(() -> value(Set.<Object>of(1L)), value -> value.includes(1));
+        assertHintOnlyWithoutSecret(() -> value(members()), value -> value.includesKey(1));
+        assertHintOnlyWithoutSecret(() -> value(members()), value -> value.includesValue(2));
+        assertHintOnlyWithoutSecret(() -> value(members()), value -> value.includesAllKeys(List.of(1)));
+        assertHintOnlyWithoutSecret(() -> value(members()), value -> value.includesAllValues(List.of(2)));
+        assertHintOnlyWithoutSecret(() -> value((Object) 1), value -> value.is(Conditions.oneOf(1L)));
+    }
+
+    private static <V extends ObjectValue<?, V>> void assertHintOnlyWithoutSecret(
+            final Supplier<V> value,
+            final UnaryOperator<V> check
+    ) {
+        assertTrue(hintOfFailed(check.apply(value.get())).contains("(Long)"));
+        assertEquals(null, hintOfFailed(check.apply(secret(value.get()))));
     }
 
     private static int readsOf(final UnaryOperator<ListValue<Object>> check) {
