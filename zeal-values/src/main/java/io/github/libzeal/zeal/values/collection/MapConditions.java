@@ -150,7 +150,11 @@ final class MapConditions {
             return Optional.empty();
         }
 
-        return LookAlike.find(missing, elements.apply(subject))
+        // The elements are read by the look-alike, which ignores any exceptions,
+        // so that a subject that cannot be read does not hide the failure
+        final Iterable<X> candidates = () -> elements.apply(subject).iterator();
+
+        return LookAlike.find(missing, candidates)
                 .map(lookAlike -> Statement.of("Subject does not include " + noun.singular() + " ")
                         .append(Statement.of(lookAlike.desired()))
                         .literal(", but it includes " + noun.singular() + " ")

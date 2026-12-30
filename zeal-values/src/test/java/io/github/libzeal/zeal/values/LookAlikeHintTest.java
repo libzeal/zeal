@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.ConcurrentModificationException;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -139,6 +142,47 @@ class LookAlikeHintTest {
         final Stream<Object> elements = Stream.of(1L);
 
         assertEquals(null, hintOfFailed(value((Iterable<Object>) elements::iterator).includes(1)));
+    }
+
+    @Test
+    void givenSubjectThatCannotBeRead_whenConditionFails_thenHintUnchanged() {
+
+        final List<Object> list = new ArrayList<>(longs()) {
+            @Override
+            public Iterator<Object> iterator() {
+                throw new ConcurrentModificationException();
+            }
+        };
+        final Set<Object> set = new HashSet<>(longs()) {
+            @Override
+            public Iterator<Object> iterator() {
+                throw new ConcurrentModificationException();
+            }
+        };
+        final Map<Object, Object> map = new HashMap<>(members()) {
+            @Override
+            public Set<Object> keySet() {
+                throw new ConcurrentModificationException();
+            }
+
+            @Override
+            public Collection<Object> values() {
+                throw new ConcurrentModificationException();
+            }
+        };
+
+        assertEquals("Subject does not include '1'", hintOfFailed(value(list).includes(1)));
+        assertEquals(
+                "The following desired elements were not found: [1]",
+                hintOfFailed(value(list).includesAll(List.of(1)))
+        );
+        assertEquals(null, hintOfFailed(value(set).includes(1)));
+        assertEquals(null, hintOfFailed(value(map).includesKey(1)));
+        assertEquals(null, hintOfFailed(value(map).includesValue(2)));
+        assertEquals(
+                "The following desired keys were not found: [1]",
+                hintOfFailed(value(map).includesAllKeys(List.of(1)))
+        );
     }
 
     @Test
