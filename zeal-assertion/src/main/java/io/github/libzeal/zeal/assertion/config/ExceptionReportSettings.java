@@ -14,11 +14,22 @@ import java.util.function.Supplier;
 import static io.github.libzeal.zeal.config.SettingValues.parseBoolean;
 import static io.github.libzeal.zeal.config.SettingValues.parsePositiveNumber;
 
+/**
+ * The external settings for the report in the message of the exception that a
+ * failed assertion throws. They are listed in {@link AssertionConfiguration}.
+ *
+ * @author Justin Albano
+ */
 final class ExceptionReportSettings {
 
     private ExceptionReportSettings() {
     }
 
+    /**
+     * Creates the settings in the order that they are applied.
+     *
+     * @return Every setting.
+     */
     static List<ExternalSetting<ReportConfiguration>> all() {
         // Each setting is applied to the result of the previous one, so the
         // format comes before the settings of a single format, and NO_COLOR
@@ -80,6 +91,10 @@ final class ExceptionReportSettings {
                 report;
     }
 
+    /**
+     * Thrown if there is no format with the supplied name. Its message is
+     * logged as a warning.
+     */
     private static final class UnsupportedFormatException extends IllegalArgumentException {
 
         private UnsupportedFormatException(final String format) {
