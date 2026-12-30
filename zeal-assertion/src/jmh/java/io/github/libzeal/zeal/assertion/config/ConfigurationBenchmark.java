@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.assertion.config;
 
+import io.github.libzeal.zeal.config.Environment;
+import io.github.libzeal.zeal.config.ImplicitConfiguration;
 import org.jspecify.annotations.Nullable;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -23,18 +25,15 @@ import java.util.concurrent.TimeUnit;
 public class ConfigurationBenchmark {
 
     private static final Map<String, String> PROPERTIES = Map.of(
-            ConfigurationKeys.Evaluation.TIMING.property(), "true",
-            ConfigurationKeys.ExceptionReport.TEXT_MAXIMUM_LINE_WIDTH.property(), "80",
-            ConfigurationKeys.ExceptionReport.COLOR.property(), "true"
+            "zeal.evaluation.timing", "true",
+            "zeal.report.exception.text.maximum-line-width", "80",
+            "zeal.report.exception.color", "true"
     );
 
-    private final ImplicitAssertionConfiguration withoutExternal =
-            new ImplicitAssertionConfiguration(ExternalAssertionConfiguration.read());
-    private final ImplicitAssertionConfiguration withExternal = new ImplicitAssertionConfiguration(external());
-
-    private static ExternalAssertionConfiguration external() {
-        return new ExternalAssertionConfiguration(new FixedEnvironment());
-    }
+    private final ImplicitConfiguration<AssertionConfiguration> withoutExternal =
+            ImplicitAssertionConfiguration.readFrom(Environment.system());
+    private final ImplicitConfiguration<AssertionConfiguration> withExternal =
+            ImplicitAssertionConfiguration.readFrom(new FixedEnvironment());
 
     private static final class FixedEnvironment implements Environment {
 
@@ -60,12 +59,12 @@ public class ConfigurationBenchmark {
 
     @Benchmark
     public Object read() {
-        return ExternalAssertionConfiguration.read();
+        return ImplicitAssertionConfiguration.readFrom(Environment.system());
     }
 
     @Benchmark
     public Object readWithSettings() {
-        return external();
+        return ImplicitAssertionConfiguration.readFrom(new FixedEnvironment());
     }
 
     @Benchmark

@@ -3,6 +3,9 @@ package io.github.libzeal.zeal.assertion.config;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.report.ReportConfiguration;
+import io.github.libzeal.zeal.report.formatter.json.JsonFormatter;
+import io.github.libzeal.zeal.report.formatter.text.CompactFormatter;
+import io.github.libzeal.zeal.report.formatter.text.MessageFormatter;
 import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 
 import java.util.List;
@@ -30,9 +33,43 @@ import java.util.function.UnaryOperator;
  *     <li>JVM properties, such as
  *     {@code -Dzeal.evaluation.timing=true}</li>
  * </ol>
- * See {@link ConfigurationKeys} for every environment variable and JVM
- * property. For example, an application can change the implicit configuration
- * when it starts:
+ * Each of the following settings can be made using a JVM property or an
+ * environment variable:
+ * <ul>
+ *     <li>{@code zeal.evaluation.timing} or {@code ZEAL_EVALUATION_TIMING}:
+ *     Whether evaluations are timed ({@code true} or {@code false}). If
+ *     {@code true}, reports show how long each evaluation took, which makes
+ *     each evaluation slightly slower (see
+ *     {@link EvaluationConfiguration#withTimingOn()})</li>
+ *     <li>{@code zeal.report.exception.format} or
+ *     {@code ZEAL_REPORT_EXCEPTION_FORMAT}: The format of the report in the
+ *     message of an exception:
+ *     <ul>
+ *         <li>{@code text}: The full report, which is the default (see
+ *         {@link TextFormatter})</li>
+ *         <li>{@code compact}: The message and a single line of text (see
+ *         {@link CompactFormatter})</li>
+ *         <li>{@code json}: JSON (see {@link JsonFormatter})</li>
+ *         <li>{@code none}: Only the message supplied to the assertion (see
+ *         {@link MessageFormatter})</li>
+ *     </ul>
+ *     If code already uses a formatter of the same kind, that formatter is
+ *     kept, along with its settings. Otherwise, it is replaced by the default
+ *     formatter of that kind</li>
+ *     <li>{@code zeal.report.exception.color} or
+ *     {@code ZEAL_REPORT_EXCEPTION_COLOR}: Whether that report is colored
+ *     ({@code true} or {@code false}). Formats that do not support color ignore
+ *     it (see {@link ReportConfiguration#withColorOn()})</li>
+ *     <li>{@code zeal.report.exception.text.maximum-line-width} or
+ *     {@code ZEAL_REPORT_EXCEPTION_TEXT_MAXIMUM_LINE_WIDTH}: The maximum width
+ *     of a line in that report, which is at least 1. It is only used, and its
+ *     value is only checked, if the report is created by a
+ *     {@link TextFormatter} (see
+ *     {@link TextFormatter#withMaximumLineWidth(int)})</li>
+ * </ul>
+ * None of these settings affect the reports of failure listeners.
+ * <p>
+ * An application can change the implicit configuration when it starts:
  * <pre>{@code
  * AssertionConfiguration.update(c -> c
  *         .withEvaluation(e -> e.withTimingOn())

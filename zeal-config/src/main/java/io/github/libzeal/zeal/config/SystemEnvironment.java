@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.assertion.config;
+package io.github.libzeal.zeal.config;
 
 import org.jspecify.annotations.Nullable;
 
