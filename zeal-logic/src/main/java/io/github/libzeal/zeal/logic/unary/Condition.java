@@ -71,8 +71,8 @@ public interface Condition<T> {
      * <em>not</em> the negation of {@code isGreaterThan} for floating-point
      * values, since {@code NaN} is neither.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter.
+     * The name is a description, such as a
+     * {@link ConditionName}, whose arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the negation.

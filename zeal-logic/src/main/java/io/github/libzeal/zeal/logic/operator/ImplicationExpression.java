@@ -132,8 +132,8 @@ public final class ImplicationExpression extends CompoundLogicalExpression {
     /**
      * Creates an implication expression with the supplied name.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter.
+     * The name is a description, such as a
+     * {@link ConditionName}, whose arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the expression.

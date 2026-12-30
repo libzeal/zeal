@@ -14,6 +14,7 @@ import java.util.function.UnaryOperator;
 import static io.github.libzeal.zeal.report.tree.Limits.requireAtLeast;
 import static java.util.Objects.requireNonNull;
 
+// TODO - Updated documentation: Conditions and arguments
 /**
  * A formatter that creates JSON, such as for a log that is read by another
  * program. Each report is a single line. For example, this is the report of a
@@ -26,6 +27,8 @@ import static java.util.Objects.requireNonNull;
  *   "causes": [
  *     {
  *       "path": ["Integer value: 3", "isGreaterThan[9]"],
+ *       "condition": "isGreaterThan",
+ *       "arguments": [{"kind": "value", "text": "9", "type": "java.lang.Integer"}],
  *       "outcome": "failed",
  *       "expected": {"kind": "phrase", "text": "> 9"},
  *       "actual": {"kind": "value", "text": "3", "type": "java.lang.Integer"}
@@ -41,6 +44,8 @@ import static java.util.Objects.requireNonNull;
  *       ...
  *       {
  *         "name": "isLessThan[20]",
+ *         "condition": "isLessThan",
+ *         "arguments": [{"kind": "value", "text": "20", "type": "java.lang.Integer"}],
  *         "outcome": "skipped",
  *         "decidedBy": ["isGreaterThan[9]"]
  *       }
@@ -64,6 +69,12 @@ import static java.util.Objects.requireNonNull;
  * without it, rather than an expected and actual value. The evaluations below
  * it were skipped for the same reason, so they do not repeat the names. Each
  * cause is marked with {@code "cause": true}.
+ * <p>
+ * <strong>Conditions</strong>: An evaluation or cause that checked a condition
+ * also has the name of the {@code condition} and its {@code arguments}, which
+ * are written like expected and actual values. A program can use these to group
+ * evaluations by condition, whatever they were compared to. Anything else, such
+ * as a value or an AND of two expressions, only has a name.
  * <p>
  * <strong>Values</strong>: Each expected and actual value has a {@code kind}
  * and a {@code text}, which is the value as it is shown in a text report. The

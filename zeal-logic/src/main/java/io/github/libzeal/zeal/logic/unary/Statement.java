@@ -121,6 +121,18 @@ public abstract sealed class Statement {
         return new Described(null, description);
     }
 
+    /**
+     * Obtains a statement without any parts. A hint or explanation that is this
+     * statement is left out of the report, which is useful if there is only
+     * something to explain in some cases:
+     * <pre>{@code
+     * .hint(context -> context.subject().isEmpty() ?
+     *         Statement.of("Subject is empty") :
+     *         Statement.empty())
+     * }</pre>
+     *
+     * @return The empty statement.
+     */
     public static Statement empty() {
         return EMPTY;
     }

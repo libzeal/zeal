@@ -2,13 +2,16 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.LookAlike;
-import io.github.libzeal.zeal.logic.unary.*;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.Occurrences;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
 import java.util.AbstractMap.SimpleImmutableEntry;
+import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -115,6 +118,27 @@ final class MapConditions {
                 .actual(context -> context.passed() ? includes : excludes);
     }
 
+    /**
+     * Creates a hint that names the types of a missing key or value and the one
+     * in the subject that looks the same.
+     *
+     * @param noun
+     *         The kind of element, such as a key.
+     * @param missing
+     *         The elements that the subject does not include.
+     * @param subject
+     *         The map.
+     * @param elements
+     *         The function that obtains the elements to compare to, such as the
+     *         keys of the map.
+     * @param <M>
+     *         The type of the map.
+     * @param <X>
+     *         The type of the elements.
+     *
+     * @return The hint, or an empty {@link Optional} if no element looks the
+     * same.
+     */
     private static <M, X extends @Nullable Object> Optional<Statement> lookAlikeHint(
             final Noun noun,
             final Collection<? extends X> missing,

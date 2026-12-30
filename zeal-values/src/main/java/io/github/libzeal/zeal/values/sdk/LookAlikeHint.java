@@ -9,6 +9,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * A utility class that creates the hint for a sequence that does not include an
+ * element, but does include one that looks the same (see {@link LookAlike}).
+ *
+ * @author Justin Albano
+ */
 final class LookAlikeHint {
 
     private static final int MAXIMUM_ELEMENTS = 1_000;
@@ -16,6 +22,27 @@ final class LookAlikeHint {
     private LookAlikeHint() {
     }
 
+    /**
+     * Creates a hint that names the types of a missing element and the element
+     * that looks the same. This reads the elements of the subject, and should
+     * only be called after a condition fails. An {@link Iterable} that is not a
+     * {@link Collection} is not read, since it may only support being read
+     * once.
+     *
+     * @param missing
+     *         The elements that the subject does not include.
+     * @param subject
+     *         The sequence.
+     * @param ops
+     *         The sequence operations to use.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The hint, or an empty {@link Optional} if no element looks the
+     * same.
+     */
     static <T extends @Nullable Object, S> Optional<Statement> of(
             final Collection<? extends @Nullable T> missing,
             final @Nullable S subject,
@@ -46,10 +73,12 @@ final class LookAlikeHint {
 
         final List<T> elements = new ArrayList<>();
 
-        ops.findFirstSatisfying(subject, element -> {
-            elements.add(element);
-            return elements.size() >= MAXIMUM_ELEMENTS;
-        });
+        ops.findFirstSatisfying(
+                subject, element -> {
+                    elements.add(element);
+                    return elements.size() >= MAXIMUM_ELEMENTS;
+                }
+        );
 
         return elements;
     }

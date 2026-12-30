@@ -4,7 +4,6 @@ import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
@@ -130,8 +129,8 @@ public final class StringEqualityBuilder<S> {
      * Sets the name of the condition. The name defaults to {@code isEqualTo}
      * with the expected string, such as {@code isEqualTo[foo]}.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter.
+     * The name is a description, such as a
+     * {@link ConditionName}, whose arguments are laid out by the formatter.
      *
      * @param name
      *         The desired name.

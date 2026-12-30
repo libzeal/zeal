@@ -67,8 +67,8 @@ public final class Conditions {
     /**
      * Creates a new condition with the supplied name and predicate.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter.
+     * The name is a description, such as a {@link ConditionName}, whose
+     * arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the condition.
@@ -247,8 +247,8 @@ public final class Conditions {
      * }
      * }</pre>
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter.
+     * The name is a description, such as a {@link ConditionName}, whose
+     * arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the condition.
@@ -301,8 +301,8 @@ public final class Conditions {
      * for this case before negating (see {@link #fail(String, String)} for an
      * example).
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter.
+     * The name is a description, such as a {@link ConditionName}, whose
+     * arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the condition.
@@ -611,6 +611,20 @@ public final class Conditions {
         );
     }
 
+    /**
+     * Creates hints that also name the types of the subject and a value that
+     * looks the same, if there is one, when the subject is missing from the
+     * supplied values.
+     *
+     * @param subject
+     *         The subject.
+     * @param values
+     *         The values that the subject is compared to.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The hints.
+     */
     private static <T> Hints<T, CompoundEvaluation> hintsWithLookAlike(
             final @Nullable T subject,
             final List<? extends @Nullable T> values

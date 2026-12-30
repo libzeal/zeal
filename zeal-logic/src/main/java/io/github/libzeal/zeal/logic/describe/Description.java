@@ -41,7 +41,7 @@ public sealed interface Description
      * secret.
      * <p>
      * The literal text of a {@link Phrase} is wording, rather than a value, so
-     * it is kept. For example:
+     * it is kept, as is the condition of a {@link ConditionName}. For example:
      * <pre>{@code
      * Phrase.of("password is ").value("mellon").masked();
      * }</pre>
@@ -1334,6 +1334,21 @@ public sealed interface Description
             return new Phrase(List.of(new Value(Description.summaryOf(value))));
         }
 
+        /**
+         * Creates a phrase that is a label followed by a value, such as
+         * {@code String value: Frodo}. The value is summarized (see
+         * {@link #value(Object)}).
+         *
+         * @param label
+         *         The label of the value, which commonly describes its type.
+         * @param value
+         *         The value.
+         *
+         * @return The phrase.
+         *
+         * @throws NullPointerException
+         *         The supplied label is {@code null}.
+         */
         public static Phrase labeled(final String label, final @Nullable Object value) {
 
             requireNonNull(label);
@@ -1521,23 +1536,111 @@ public sealed interface Description
         }
     }
 
+    /**
+     * The name of a condition, which mirrors the method that created it: the
+     * name of the method, followed by its arguments in brackets. For example:
+     * <pre>{@code
+     * ConditionName.of("isNotNull");
+     * ConditionName.of("isEqualTo", 5);
+     * ConditionName.of("hasAtIndex", "Frodo", 2);
+     * }</pre>
+     * The text of these names is:
+     * <pre>{@code
+     * isNotNull
+     * isEqualTo[5]
+     * hasAtIndex[Frodo, 2]
+     * }</pre>
+     * The condition is kept separately from its arguments, so that a program
+     * can group evaluations by condition, whatever they were compared to. A
+     * formatter that does not need them separately can use {@link #phrase()}
+     * instead.
+     * <p>
+     * Since a name is created even if the evaluation passes, only the first few
+     * elements of each array, collection, and map are described, and the rest
+     * are counted, so that the memory and computation needed to create a name
+     * are limited, regardless of the size of the argument list.
+     *
+     * @param condition
+     *         The name of the condition, without its arguments.
+     * @param arguments
+     *         The arguments of the condition, in order.
+     */
     record ConditionName(
             String condition, List<Description> arguments
     ) implements Description {
 
+        /**
+         * Creates the name of a condition from arguments that are already
+         * described, such as for a condition with more than two arguments.
+         * <p>
+         * The number of arguments is still visible if the name is masked (see
+         * {@link Description#masked()}). If the number of values varies, supply
+         * them as one argument that is a collection, so that a secret does not
+         * reveal how many there are.
+         *
+         * @param condition
+         *         The name of the condition, without its arguments.
+         * @param arguments
+         *         The arguments of the condition, in order.
+         *
+         * @throws NullPointerException
+         *         The supplied condition, list, or any argument in the list is
+         *         {@code null}.
+         */
         public ConditionName {
             requireNonNull(condition);
             arguments = List.copyOf(arguments);
         }
 
+        /**
+         * Creates the name of a condition without arguments.
+         *
+         * @param condition
+         *         The name of the condition.
+         *
+         * @return The name.
+         *
+         * @throws NullPointerException
+         *         The supplied condition is {@code null}.
+         */
         public static ConditionName of(final String condition) {
             return new ConditionName(condition, List.of());
         }
 
+        /**
+         * Creates the name of a condition with one argument, such as
+         * {@code isEqualTo[5]}.
+         *
+         * @param condition
+         *         The name of the condition, without its argument.
+         * @param argument
+         *         The argument, which can be {@code null}.
+         *
+         * @return The name.
+         *
+         * @throws NullPointerException
+         *         The supplied condition is {@code null}.
+         */
         public static ConditionName of(final String condition, final @Nullable Object argument) {
             return new ConditionName(condition, List.of(Description.summaryOf(argument)));
         }
 
+        /**
+         * Creates the name of a condition with two arguments, such as
+         * {@code hasAtIndex[Frodo, 2]}.
+         *
+         * @param condition
+         *         The name of the condition, without its arguments.
+         * @param first
+         *         The first argument, which can be {@code null}.
+         * @param second
+         *         The second argument, which can be {@code null}.
+         *
+         * @return The name.
+         *
+         * @throws NullPointerException
+         *         The supplied condition is {@code null}.
+         */
         public static ConditionName of(
                 final String condition,
                 final @Nullable Object first,
@@ -1549,6 +1652,13 @@ public sealed interface Description
             );
         }
 
+        /**
+         * Creates a phrase that shows this name as text, such as
+         * {@code isEqualTo[5]}. The arguments are kept as values, so that
+         * formatters can lay out and shorten each one.
+         *
+         * @return The phrase.
+         */
         public Phrase phrase() {
 
             if (arguments.isEmpty()) {
@@ -1569,6 +1679,12 @@ public sealed interface Description
             return new Phrase(parts);
         }
 
+        /**
+         * Creates a copy of this name that keeps the condition, but masks each
+         * of its arguments (see {@link Description#masked()}).
+         *
+         * @return The name with its arguments masked.
+         */
         private ConditionName withMaskedArguments() {
             return new ConditionName(
                     condition,

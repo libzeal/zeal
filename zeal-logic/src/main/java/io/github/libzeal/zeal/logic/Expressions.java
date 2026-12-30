@@ -75,8 +75,9 @@ public final class Expressions {
      * Creates an expression with the supplied name using the supplied boolean
      * expression.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link ConditionName}, whose values are laid out by the formatter. For example:
+     * The name is a description, such as a
+     * {@link ConditionName}, whose arguments are laid out by the formatter.
+     * For example:
      * <pre>{@code
      * Expressions.of(ConditionName.of("isCarriedBy", bearer), () -> ring.isCarriedBy(bearer))
      * }</pre>
