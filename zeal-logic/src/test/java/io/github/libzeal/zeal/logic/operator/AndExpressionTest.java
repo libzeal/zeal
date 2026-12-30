@@ -116,8 +116,8 @@ class AndExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.all().expected(), rationale.expected().toString());
-        assertEquals(Criterion.all().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.all().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.all().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
@@ -132,8 +132,8 @@ class AndExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.all().expected(), rationale.expected().toString());
-        assertEquals(Criterion.all().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.all().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.all().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(1, 0, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
@@ -148,8 +148,8 @@ class AndExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.all().expected(), rationale.expected().toString());
-        assertEquals(Criterion.all().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.all().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.all().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
@@ -166,8 +166,8 @@ class AndExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.all().expected(), rationale.expected().toString());
-        assertEquals(Criterion.all().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.all().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.all().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 1, 1)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(0, passingSubExpression.count());
@@ -185,8 +185,8 @@ class AndExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.all().expected(), rationale.expected().toString());
-        assertEquals(Criterion.all().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.all().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.all().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(1, failingSubExpression.count());

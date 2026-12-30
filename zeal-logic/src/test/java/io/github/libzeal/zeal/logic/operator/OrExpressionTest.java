@@ -115,8 +115,8 @@ class OrExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.any().expected(), rationale.expected().toString());
-        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.any().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 0, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
@@ -131,8 +131,8 @@ class OrExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.any().expected(), rationale.expected().toString());
-        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.any().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(1, 0, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
@@ -147,8 +147,8 @@ class OrExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.any().expected(), rationale.expected().toString());
-        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.any().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(0, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
     }
@@ -165,8 +165,8 @@ class OrExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.any().expected(), rationale.expected().toString());
-        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.any().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(1, failingSubPredicate.count());
@@ -184,8 +184,8 @@ class OrExpressionTest {
 
         assertTrue(evaluation.isTrue());
         assertEquals(name, evaluation.name().toString());
-        assertEquals(Criterion.any().expected(), rationale.expected().toString());
-        assertEquals(Criterion.any().negatedExpected(), rationale.negatedExpected().toString());
+        assertEquals(Criterion.any().expected().toString(), rationale.expected().toString());
+        assertEquals(Criterion.any().negatedExpected().toString(), rationale.negatedExpected().toString());
         assertEquals(formatActual(new Tally(1, 0, 1)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(0, failingSubPredicate.count());
