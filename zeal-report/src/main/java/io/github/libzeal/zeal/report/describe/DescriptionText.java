@@ -73,6 +73,7 @@ public final class DescriptionText {
             }
             case final Diff diff -> of(diff);
             case final Phrase phrase -> of(phrase);
+            case final Description.ConditionName name -> of(name.phrase());
             case final Negated negated ->
                     Enclosure.negated().around(of(negated.negated()));
         };

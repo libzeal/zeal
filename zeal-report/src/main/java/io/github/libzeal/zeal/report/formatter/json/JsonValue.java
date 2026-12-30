@@ -30,6 +30,7 @@ final class JsonValue {
             case Description.Null ignored -> writeText(json, "null", value);
             case Description.Secret ignored -> writeText(json, "secret", value);
             case Description.Phrase ignored -> writeText(json, "phrase", value);
+            case Description.ConditionName ignored -> writeText(json, "phrase", value);
             case Description.Text text -> writeValue(json, text, text.type(), text.omitted());
             // A program that needs the difference can compare the values
             case Diff diff -> writeValue(json, diff, String.class, omittedFrom(diff));

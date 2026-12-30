@@ -263,6 +263,8 @@ public abstract sealed class Statement {
     void addTo(final List<Phrase.Part> parts, final Capture capture) {
         switch (describePart(capture)) {
             case Phrase(final List<Phrase.Part> nested) -> parts.addAll(nested);
+            case final Description.ConditionName name ->
+                    parts.addAll(name.phrase().parts());
             case final Description description ->
                     parts.add(new Phrase.Value(description));
         }

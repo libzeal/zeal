@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.formatter.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Sequence;
 import org.jspecify.annotations.Nullable;
@@ -45,6 +46,14 @@ final class DifferingTypes {
      * description if there are none.
      */
     static Description addedTo(final Description description, final Description other) {
+
+        if (description instanceof final ConditionName name) {
+            return addedTo(name.phrase(), other);
+        }
+
+        if (other instanceof final ConditionName otherName) {
+            return addedTo(description, otherName.phrase());
+        }
 
         if (description instanceof final Phrase phrase) {
             return other instanceof final Phrase otherPhrase ? addedTo(phrase, otherPhrase) : phrase;
@@ -164,6 +173,7 @@ final class DifferingTypes {
             case final Description.Null ignored -> null;
             case final Description.Secret ignored -> null;
             case final Phrase ignored -> null;
+            case final ConditionName ignored -> null;
             case final Description.Negated ignored -> null;
         };
     }

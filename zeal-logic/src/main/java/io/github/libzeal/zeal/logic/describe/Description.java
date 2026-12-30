@@ -31,7 +31,7 @@ import static java.util.Objects.requireNonNull;
 public sealed interface Description
         permits Description.Null, Description.Secret, Description.Text,
         Description.Sequence, Description.Map, Description.Diff,
-        Description.Phrase, Description.Negated {
+        Description.Phrase, Description.ConditionName, Description.Negated {
 
     /**
      * Creates a copy of this description that hides the values in it, which is
@@ -61,6 +61,7 @@ public sealed interface Description
             case Null ignored -> this;
             case Secret ignored -> this;
             case Phrase phrase -> phrase.withMaskedValues();
+            case ConditionName name -> name.withMaskedArguments();
             case Negated(final Description negated) ->
                     new Negated(negated.masked());
             case Text ignored -> new Secret();
@@ -1333,6 +1334,13 @@ public sealed interface Description
             return new Phrase(List.of(new Value(Description.summaryOf(value))));
         }
 
+        public static Phrase labeled(final String label, final @Nullable Object value) {
+
+            requireNonNull(label);
+
+            return new Phrase(List.of(new Literal(label + ": "), new Value(Description.summaryOf(value))));
+        }
+
         /**
          * Adds literal text to the end of this phrase.
          *
@@ -1392,6 +1400,7 @@ public sealed interface Description
         public Phrase append(final Description description) {
             return switch (description) {
                 case Phrase(final List<Part> nested) -> with(nested);
+                case final ConditionName name -> with(name.phrase().parts());
                 default -> with(List.of(new Value(description)));
             };
         }
@@ -1509,6 +1518,69 @@ public sealed interface Description
             public Value {
                 requireNonNull(description);
             }
+        }
+    }
+
+    record ConditionName(
+            String condition, List<Description> arguments
+    ) implements Description {
+
+        public ConditionName {
+            requireNonNull(condition);
+            arguments = List.copyOf(arguments);
+        }
+
+        public static ConditionName of(final String condition) {
+            return new ConditionName(condition, List.of());
+        }
+
+        public static ConditionName of(final String condition, final @Nullable Object argument) {
+            return new ConditionName(condition, List.of(Description.summaryOf(argument)));
+        }
+
+        public static ConditionName of(
+                final String condition,
+                final @Nullable Object first,
+                final @Nullable Object second
+        ) {
+            return new ConditionName(
+                    condition,
+                    List.of(Description.summaryOf(first), Description.summaryOf(second))
+            );
+        }
+
+        public Phrase phrase() {
+
+            if (arguments.isEmpty()) {
+                return Phrase.of(condition);
+            }
+
+            final List<Phrase.Part> parts = new ArrayList<>(1 + 2 * arguments.size());
+            String separator = condition + "[";
+
+            for (final Description argument : arguments) {
+                parts.add(new Phrase.Literal(separator));
+                parts.add(new Phrase.Value(argument));
+                separator = ", ";
+            }
+
+            parts.add(new Phrase.Literal("]"));
+
+            return new Phrase(parts);
+        }
+
+        private ConditionName withMaskedArguments() {
+            return new ConditionName(
+                    condition,
+                    arguments.stream()
+                            .map(Description::masked)
+                            .toList()
+            );
+        }
+
+        @Override
+        public String toString() {
+            return phrase().toString();
         }
     }
 
