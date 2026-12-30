@@ -77,6 +77,8 @@ import static java.util.Objects.requireNonNull;
  */
 public abstract sealed class Statement {
 
+    private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
+
     private final @Nullable Statement previous;
     private final int size;
 
@@ -117,6 +119,10 @@ public abstract sealed class Statement {
      */
     public static Statement of(final Description description) {
         return new Described(null, description);
+    }
+
+    public static Statement empty() {
+        return EMPTY;
     }
 
     /**

@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.function.Function;
 
 /**
@@ -254,6 +255,16 @@ public final class OrderedSequenceConditions {
      * desired element.
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
+        return inclusion(desired, ops)
+                .hint(context -> LookAlikeHint.of(Collections.singletonList(desired), context.subject(), ops)
+                        .orElseGet(() -> notIncluded(desired)))
+                .build();
+    }
+
+    private static <T extends @Nullable Object, S> ConditionBuilder<S, Integer> inclusion(
+            final @Nullable T desired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
 
         final ConditionName name = ConditionName.of("includes", desired);
         final Statement includes = Statement.of(name);
@@ -265,9 +276,12 @@ public final class OrderedSequenceConditions {
                 .expected(includes)
                 .negatedExpected(excludes)
                 .actual(context -> context.passed() ? includes : excludes)
-                .hint(context -> Statement.of("Subject does not include '").value(desired).literal("'"))
-                .explanation(context -> Statement.of("'").value(desired).literal("' found at index ").value(context.observed()))
-                .build();
+                .hint(notIncluded(desired))
+                .explanation(context -> Statement.of("'").value(desired).literal("' found at index ").value(context.observed()));
+    }
+
+    private static Statement notIncluded(final @Nullable Object desired) {
+        return Statement.of("Subject does not include '").value(desired).literal("'");
     }
 
     /**
@@ -287,6 +301,8 @@ public final class OrderedSequenceConditions {
      * undesired element.
      */
     public static <T extends @Nullable Object, S> Condition<S> excludes(final @Nullable T undesired, final OrderedSequenceOperations<T, S> ops) {
-        return includes(undesired, ops).negated(ConditionName.of("excludes", undesired));
+        return inclusion(undesired, ops)
+                .build()
+                .negated(ConditionName.of("excludes", undesired));
     }
 }

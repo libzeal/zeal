@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
+import io.github.libzeal.zeal.logic.describe.LookAlike;
 import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.Occurrences;
@@ -88,6 +89,18 @@ final class MapConditions {
     static <M, X extends @Nullable Object> Condition<M> includes(
             final Noun noun,
             final X desired,
+            final BiPredicate<M, X> contains,
+            final Function<M, Collection<X>> elements
+    ) {
+        return inclusion(noun, desired, contains)
+                .hint(context -> lookAlikeHint(noun, Collections.singletonList(desired), context.subject(), elements)
+                        .orElseGet(Statement::empty))
+                .build();
+    }
+
+    private static <M, X extends @Nullable Object> ConditionBuilder<M, M> inclusion(
+            final Noun noun,
+            final X desired,
             final BiPredicate<M, X> contains
     ) {
 
@@ -99,8 +112,25 @@ final class MapConditions {
                 .name(name)
                 .expected(includes)
                 .negatedExpected(excludes)
-                .actual(context -> context.passed() ? includes : excludes)
-                .build();
+                .actual(context -> context.passed() ? includes : excludes);
+    }
+
+    private static <M, X extends @Nullable Object> Optional<Statement> lookAlikeHint(
+            final Noun noun,
+            final Collection<? extends X> missing,
+            final @Nullable M subject,
+            final Function<M, Collection<X>> elements
+    ) {
+
+        if (subject == null) {
+            return Optional.empty();
+        }
+
+        return LookAlike.find(missing, elements.apply(subject))
+                .map(lookAlike -> Statement.of("Subject does not include " + noun.singular() + " ")
+                        .append(Statement.of(lookAlike.desired()))
+                        .literal(", but it includes " + noun.singular() + " ")
+                        .append(Statement.of(lookAlike.found())));
     }
 
     static <M, X extends @Nullable Object> Condition<M> excludes(
@@ -108,7 +138,8 @@ final class MapConditions {
             final X undesired,
             final BiPredicate<M, X> contains
     ) {
-        return includes(noun, undesired, contains)
+        return inclusion(noun, undesired, contains)
+                .build()
                 .negated(ConditionName.of("excludes" + capitalize(noun.singular()), undesired));
     }
 
@@ -123,28 +154,47 @@ final class MapConditions {
     static <M, X extends @Nullable Object> Condition<M> includesAll(
             final Noun noun,
             final @Nullable Collection<? extends X> desired,
+            final BiPredicate<M, X> contains,
+            final Function<M, Collection<X>> elements
+    ) {
+
+        if (desired == null) {
+            return Conditions.pass(ConditionName.of("includesAll" + capitalize(noun.plural())), nullDesired(noun));
+        }
+
+        return inclusionOfAll(noun, desired, contains)
+                .hint(context -> {
+
+                    final Statement hint = notFoundHint(noun, context.observed());
+
+                    return lookAlikeHint(noun, context.observed(), context.subject(), elements)
+                            .map(lookAlike -> hint.literal(". ").append(lookAlike))
+                            .orElse(hint);
+                })
+                .build();
+    }
+
+    private static <M, X extends @Nullable Object> ConditionBuilder<M, List<X>> inclusionOfAll(
+            final Noun noun,
+            final Collection<? extends X> desired,
             final BiPredicate<M, X> contains
     ) {
 
-        final ConditionName name = ConditionName.of("includesAll" + capitalize(noun.plural()));
-
-        if (desired == null) {
-            return Conditions.pass(name, nullDesired(noun));
-        }
-
         final String allFound = "All desired " + noun.plural() + " found in subject";
         final String someNotFound = "At least one desired " + noun.singular() + " not found in subject";
-        final String notFound = "The following desired " + noun.plural() + " were not found: ";
 
-        return ConditionBuilder.observing((M m) -> filter(desired, d -> !contains.test(m, d)))
+        return ConditionBuilder.<M, List<X>>observing(m -> filter(desired, d -> !contains.test(m, d)))
                 .passesIf(List::isEmpty)
-                .name(name)
+                .name(ConditionName.of("includesAll" + capitalize(noun.plural())))
                 .expected(allFound)
                 .negatedExpected(someNotFound)
                 .actual(context -> Statement.of(context.passed() ? allFound : someNotFound))
-                .hint(context -> Statement.of(notFound).value(context.observed()))
-                .explanation(allFound)
-                .build();
+                .hint(context -> notFoundHint(noun, context.observed()))
+                .explanation(allFound);
+    }
+
+    private static Statement notFoundHint(final Noun noun, final List<?> notFound) {
+        return Statement.of("The following desired " + noun.plural() + " were not found: ").value(notFound);
     }
 
     static <M, X extends @Nullable Object> Condition<M> includesAny(
@@ -197,7 +247,7 @@ final class MapConditions {
 
         return undesired == null ?
                 Conditions.pass(name, nullDesired(noun)) :
-                includesAll(noun, undesired, contains).negated(name);
+                inclusionOfAll(noun, undesired, contains).build().negated(name);
     }
 
     private static String nullDesired(final Noun noun) {

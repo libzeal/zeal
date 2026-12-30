@@ -5,6 +5,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.LookAlike;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NorExpression;
@@ -14,6 +15,7 @@ import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -582,7 +584,7 @@ public final class Conditions {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
                 OrExpression.named(name, equalToAll(values, subject)),
-                oneOfHints(subject, values)
+                hintsWithLookAlike(subject, values)
         );
     }
 
@@ -607,6 +609,25 @@ public final class Conditions {
                 isOneOf,
                 isNotOneOf
         );
+    }
+
+    private static <T> Hints<T, CompoundEvaluation> hintsWithLookAlike(
+            final @Nullable T subject,
+            final List<? extends @Nullable T> values
+    ) {
+
+        final Hints<T, CompoundEvaluation> hints = oneOfHints(subject, values);
+        final Message<T, CompoundEvaluation> isNotOneOf =
+                context -> LookAlike.find(Collections.singletonList(subject), values)
+                        .map(lookAlike -> Statement.of(lookAlike.desired())
+                                .literal(" is not one of ")
+                                .value(values)
+                                .literal(", but ")
+                                .append(Statement.of(lookAlike.found()))
+                                .literal(" is"))
+                        .orElseGet(() -> Statement.ofValue(subject).literal(" is not one of ").value(values));
+
+        return new Hints<>(isNotOneOf, hints.explanation(), hints.negatedHint(), hints.negatedExplanation());
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

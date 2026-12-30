@@ -606,4 +606,19 @@ class ConditionBuilderTest {
         assertEquals(expected, rationale.expected());
         assertEquals(expected, rationale.negatedExpected());
     }
+
+    @Test
+    void givenEmptyStatement_whenEvaluate_thenNoHint() {
+
+        final Condition<Integer> condition = ConditionBuilder.of((Integer i) -> i > 0)
+                .name("isPositive")
+                .hint(context -> context.subject() == 0 ? Statement.of("Subject is zero") : Statement.empty())
+                .build();
+
+        assertEquals(
+                "Subject is zero",
+                condition.bind(0).evaluate(defaults()).rationale().hint().orElseThrow().toString()
+        );
+        assertFalse(condition.bind(-1).evaluate(defaults()).rationale().hint().isPresent());
+    }
 }

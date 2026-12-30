@@ -130,4 +130,13 @@ class StatementTest {
 
         assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).parts().size());
     }
+
+    @Test
+    void givenEmpty_whenAppend_thenNothingAdded() {
+        assertDescribedAs(
+                Phrase.of("Frodo").literal(" and Sam"),
+                Statement.of("Frodo").append(Statement.empty()).literal(" and Sam")
+        );
+        assertEquals("", Statement.empty().describe(Capture.FULL).toString());
+    }
 }
