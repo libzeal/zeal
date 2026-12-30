@@ -1558,7 +1558,7 @@ public sealed interface Description
      * Since a name is created even if the evaluation passes, only the first few
      * elements of each array, collection, and map are described, and the rest
      * are counted, so that the memory and computation needed to create a name
-     * are limited, regardless of the size of the argument list.
+     * are limited, regardless of the size of each argument.
      *
      * @param condition
      *         The name of the condition, without its arguments.

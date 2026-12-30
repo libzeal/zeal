@@ -2,10 +2,10 @@ package io.github.libzeal.zeal.report.formatter.json;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.report.FailedAssertion;
-import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
-import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.describe.Outcome;
+import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.tree.TreeLimits;
 import org.jspecify.annotations.Nullable;
 
@@ -14,7 +14,6 @@ import java.util.function.UnaryOperator;
 import static io.github.libzeal.zeal.report.tree.Limits.requireAtLeast;
 import static java.util.Objects.requireNonNull;
 
-// TODO - Updated documentation: Conditions and arguments
 /**
  * A formatter that creates JSON, such as for a log that is read by another
  * program. Each report is a single line. For example, this is the report of a
