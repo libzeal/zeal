@@ -18,7 +18,12 @@ public final class ExternalSettings<C> {
         this.environment = requireNonNull(environment);
 
         for (final ExternalSetting<C> setting : settings) {
-            found.add(setting.findIn(environment));
+
+            final FoundSetting<C> foundSetting = setting.findIn(environment);
+
+            if (!foundSetting.values().isEmpty()) {
+                found.add(foundSetting);
+            }
         }
     }
 
