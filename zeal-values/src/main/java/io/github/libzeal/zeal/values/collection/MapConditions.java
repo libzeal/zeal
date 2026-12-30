@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.Occurrences;
@@ -92,9 +91,9 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final Phrase name = Names.of("includes" + capitalize(noun.singular()), desired);
+        final ConditionName name = ConditionName.of("includes" + capitalize(noun.singular()), desired);
         final Statement includes = Statement.of(name);
-        final Statement excludes = Statement.of(Names.of("excludes" + capitalize(noun.singular()), desired));
+        final Statement excludes = Statement.of(ConditionName.of("excludes" + capitalize(noun.singular()), desired));
 
         return ConditionBuilder.of((M m) -> contains.test(m, desired))
                 .name(name)
@@ -110,7 +109,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
         return includes(noun, undesired, contains)
-                .negated(Names.of("excludes" + capitalize(noun.singular()), undesired));
+                .negated(ConditionName.of("excludes" + capitalize(noun.singular()), undesired));
     }
 
     private static String capitalize(final String s) {
@@ -127,7 +126,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final Phrase name = Names.of("includesAll" + capitalize(noun.plural()));
+        final ConditionName name = ConditionName.of("includesAll" + capitalize(noun.plural()));
 
         if (desired == null) {
             return Conditions.pass(name, nullDesired(noun));
@@ -154,7 +153,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final Phrase name = Names.of("includesAny" + capitalize(noun.plural()));
+        final ConditionName name = ConditionName.of("includesAny" + capitalize(noun.plural()));
 
         if (desired == null) {
             return Conditions.pass(name, nullDesired(noun));
@@ -181,7 +180,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final Phrase name = Names.of("excludesAll" + capitalize(noun.plural()));
+        final ConditionName name = ConditionName.of("excludesAll" + capitalize(noun.plural()));
 
         return undesired == null ?
                 Conditions.pass(name, nullDesired(noun)) :
@@ -194,7 +193,7 @@ final class MapConditions {
             final BiPredicate<M, X> contains
     ) {
 
-        final Phrase name = Names.of("excludesAny" + capitalize(noun.plural()));
+        final ConditionName name = ConditionName.of("excludesAny" + capitalize(noun.plural()));
 
         return undesired == null ?
                 Conditions.pass(name, nullDesired(noun)) :
@@ -234,7 +233,7 @@ final class MapConditions {
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.matches(value))
-                .name(Names.of("includesEntry", key, value))
+                .name(ConditionName.of("includesEntry", key, value))
                 .expected(entry)
                 .actual(context -> lookupDisplay(key, context.observed()))
                 .hint(context -> lookupHint(key, context.observed()))
@@ -246,7 +245,7 @@ final class MapConditions {
             final K key,
             final V value
     ) {
-        return MapConditions.<K, V>includesEntry(key, value).negated(Names.of("excludesEntry", key, value));
+        return MapConditions.<K, V>includesEntry(key, value).negated(ConditionName.of("excludesEntry", key, value));
     }
 
     static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> hasValueMatching(
@@ -263,7 +262,7 @@ final class MapConditions {
 
         return ConditionBuilder.observing((Map<K, V> m) -> lookup(m, key))
                 .passesIf(observed -> observed.ifPresentOrElseGet(predicate::test, () -> false))
-                .name(Names.of("hasValueMatching", key))
+                .name(ConditionName.of("hasValueMatching", key))
                 .expected(satisfied)
                 .actual(context -> context.observed().isPresent() ?
                         (context.passed() ? satisfied : unsatisfied) :
@@ -308,14 +307,14 @@ final class MapConditions {
     ) {
 
         if (desired == null) {
-            return Conditions.fail(Names.of("hasKeysExactly"), "Cannot compare to (null) keys");
+            return Conditions.fail(ConditionName.of("hasKeysExactly"), "Cannot compare to (null) keys");
         }
 
         final LinkedHashSet<? extends K> distinct = new LinkedHashSet<>(desired);
 
         return ConditionBuilder.observing((Map<K, V> m) -> KeyDifference.of(m, distinct))
                 .passesIf(KeyDifference::isEmpty)
-                .name(Names.of("hasKeysExactly"))
+                .name(ConditionName.of("hasKeysExactly"))
                 .expected(Statement.of("keys = ").value(new ArrayList<>(distinct)))
                 .actual(context -> Statement.of("keys = ").value(context.observed().actual()))
                 .hint(context -> Statement.of("Desired keys not found: ")
@@ -379,7 +378,7 @@ final class MapConditions {
 
         return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), x -> !predicate.test(x)))
                 .passesIf(Observed::isMissing)
-                .name(Names.of("all" + capitalize(noun.plural()) + "Satisfy"))
+                .name(ConditionName.of("all" + capitalize(noun.plural()) + "Satisfy"))
                 .expected(expected)
                 .actual(context -> Statement.of(context.passed() ?
                         expected :
@@ -405,7 +404,7 @@ final class MapConditions {
 
         return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), predicate))
                 .passesIf(Observed::isPresent)
-                .name(Names.of("any" + capitalize(noun.singular()) + "Satisfies"))
+                .name(ConditionName.of("any" + capitalize(noun.singular()) + "Satisfies"))
                 .expected(someSatisfy)
                 .negatedExpected(noneSatisfy)
                 .actual(context -> Statement.of(context.passed() ? someSatisfy : noneSatisfy))
@@ -420,7 +419,7 @@ final class MapConditions {
             final Predicate<? super X> predicate
     ) {
         return anySatisfies(noun, elements, predicate)
-                .negated(Names.of("no" + capitalize(noun.singular()) + "Satisfies"));
+                .negated(ConditionName.of("no" + capitalize(noun.singular()) + "Satisfies"));
     }
 
     private static Statement display(final @Nullable Object element) {

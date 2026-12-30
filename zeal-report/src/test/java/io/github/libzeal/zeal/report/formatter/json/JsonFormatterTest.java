@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.report.formatter.json;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
@@ -114,7 +114,7 @@ class JsonFormatterTest {
     void givenDuration_whenFormat_thenWrittenInNanoseconds() {
 
         final Evaluation child = new TerminalEvaluation(
-                false, Names.of("a"), new SimpleRationale("expected", "actual"), Duration.ofMillis(1)
+                false, ConditionName.of("a"), new SimpleRationale("expected", "actual"), Duration.ofMillis(1)
         );
         final Evaluation parent = parentOf(Duration.ofMillis(2), DirectCause.of(child), new Evaluated(child));
 
@@ -237,7 +237,7 @@ class JsonFormatterTest {
 
         final Evaluation evaluation = new TerminalEvaluation(
                 false,
-                Names.of("a"),
+                ConditionName.of("a"),
                 new SimpleRationale(Phrase.of("expected"), null, Phrase.of("actual"), Phrase.of("Speak, friend"), null),
                 null
         );

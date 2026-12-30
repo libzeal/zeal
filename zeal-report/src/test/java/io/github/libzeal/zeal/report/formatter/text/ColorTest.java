@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.formatter.text;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
@@ -108,7 +108,7 @@ class ColorTest {
         final Description.Diff.Pair diff = Description.Diff.between("the cat sat", "the cat sit");
         final Evaluation evaluation = new TerminalEvaluation(
                 false,
-                Names.of("e"),
+                ConditionName.of("e"),
                 new SimpleRationale(diff.expected(), null, diff.actual(), null, null),
                 Duration.ZERO
         );

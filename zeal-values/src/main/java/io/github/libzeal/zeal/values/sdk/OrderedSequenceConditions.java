@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
@@ -44,7 +43,7 @@ public final class OrderedSequenceConditions {
     public static <T extends @Nullable Object, S> Condition<S> lastIndexOfIs(final @Nullable T desired, final int index, final OrderedSequenceOperations<T, S> ops) {
         return ConditionBuilder.observing((S s) -> ops.lastIndexOf(s, desired))
                 .passesIf(lastIndex -> lastIndex == index)
-                .name(Names.of("lastIndexOfIs", desired, index))
+                .name(ConditionName.of("lastIndexOfIs", desired, index))
                 .expectedValue(index)
                 .actualValue(context -> context.observed() == -1 ? NOT_FOUND : context.observed())
                 .hint(context -> context.observed() == -1 ?
@@ -73,7 +72,7 @@ public final class OrderedSequenceConditions {
      * element is not the supplied index.
      */
     public static <T extends @Nullable Object, S> Condition<S> lastIndexOfIsNot(final @Nullable T desired, final int index, final OrderedSequenceOperations<T, S> ops) {
-        return lastIndexOfIs(desired, index, ops).negated(Names.of("lastIndexOfIsNot", desired, index));
+        return lastIndexOfIs(desired, index, ops).negated(ConditionName.of("lastIndexOfIsNot", desired, index));
     }
 
     /**
@@ -100,7 +99,7 @@ public final class OrderedSequenceConditions {
 
         return ConditionBuilder.observing((S s) -> ops.atIndex(s, index, desired))
                 .passesIf(found -> found.matches(desired))
-                .name(Names.of("hasAtIndex", desired, index))
+                .name(ConditionName.of("hasAtIndex", desired, index))
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(outOfBounds))
                 .hint(context -> context.observed().isPresent() ?
@@ -132,7 +131,7 @@ public final class OrderedSequenceConditions {
      * element is not the supplied index.
      */
     public static <T extends @Nullable Object, S> Condition<S> doesNotHaveAtIndex(final @Nullable T desired, final int index, final OrderedSequenceOperations<T, S> ops) {
-        return hasAtIndex(desired, index, ops).negated(Names.of("doesNotHaveAtIndex", desired, index));
+        return hasAtIndex(desired, index, ops).negated(ConditionName.of("doesNotHaveAtIndex", desired, index));
     }
 
     /**
@@ -172,7 +171,7 @@ public final class OrderedSequenceConditions {
      * supplied desired element.
      */
     public static <T extends @Nullable Object, S> Condition<S> doesNotStartWith(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
-        return startsWith(desired, ops).negated(Names.of("doesNotStartWith", desired));
+        return startsWith(desired, ops).negated(ConditionName.of("doesNotStartWith", desired));
     }
 
     /**
@@ -212,7 +211,7 @@ public final class OrderedSequenceConditions {
      * supplied desired element.
      */
     public static <T extends @Nullable Object, S> Condition<S> doesNotEndWith(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
-        return endsWith(desired, ops).negated(Names.of("doesNotEndWith", desired));
+        return endsWith(desired, ops).negated(ConditionName.of("doesNotEndWith", desired));
     }
 
     private static <T extends @Nullable Object, S> Condition<S> boundaryElement(
@@ -226,7 +225,7 @@ public final class OrderedSequenceConditions {
 
         return ConditionBuilder.observing(find)
                 .passesIf(found -> found.matches(desired))
-                .name(Names.of(method, desired))
+                .name(ConditionName.of(method, desired))
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(empty))
                 .hint(context -> context.observed().isPresent() ?
@@ -256,9 +255,9 @@ public final class OrderedSequenceConditions {
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
 
-        final Phrase name = Names.of("includes", desired);
+        final ConditionName name = ConditionName.of("includes", desired);
         final Statement includes = Statement.of(name);
-        final Statement excludes = Statement.of(Names.of("excludes", desired));
+        final Statement excludes = Statement.of(ConditionName.of("excludes", desired));
 
         return ConditionBuilder.observing((S s) -> ops.indexOf(s, desired))
                 .passesIf(index -> index > -1)
@@ -288,6 +287,6 @@ public final class OrderedSequenceConditions {
      * undesired element.
      */
     public static <T extends @Nullable Object, S> Condition<S> excludes(final @Nullable T undesired, final OrderedSequenceOperations<T, S> ops) {
-        return includes(undesired, ops).negated(Names.of("excludes", undesired));
+        return includes(undesired, ops).negated(ConditionName.of("excludes", undesired));
     }
 }

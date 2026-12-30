@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
@@ -41,7 +41,7 @@ class ObservableUnaryExpressionTest {
             final Hints<Object, Object> hints
     ) {
         return new ObservableUnaryExpression<>(
-                Names.of(NAME),
+                ConditionName.of(NAME),
                 subject,
                 new Observation<>(nullable, Function.identity(), condition),
                 new RationaleTemplate<>(capture -> EXPECTED, null, VALUES, hints),
@@ -61,7 +61,7 @@ class ObservableUnaryExpressionTest {
     void givenNullObservation_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new ObservableUnaryExpression<>(Names.of(NAME), new Object(), null, RATIONALE, false)
+                () -> new ObservableUnaryExpression<>(ConditionName.of(NAME), new Object(), null, RATIONALE, false)
         );
     }
 
@@ -69,7 +69,7 @@ class ObservableUnaryExpressionTest {
     void givenNullRationale_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new ObservableUnaryExpression<>(Names.of(NAME), new Object(), OBSERVATION, null, false)
+                () -> new ObservableUnaryExpression<>(ConditionName.of(NAME), new Object(), OBSERVATION, null, false)
         );
     }
 
@@ -142,7 +142,7 @@ class ObservableUnaryExpressionTest {
     void givenObservation_whenEvaluate_thenConditionAndMessagesSeeObservedValue() {
 
         final ObservableUnaryExpression<String, Integer> expression = new ObservableUnaryExpression<>(
-                Names.of(NAME),
+                ConditionName.of(NAME),
                 "abc",
                 new Observation<>(false, String::length, length -> length == 3),
                 new RationaleTemplate<>(
@@ -169,7 +169,7 @@ class ObservableUnaryExpressionTest {
 
         final AtomicInteger observations = new AtomicInteger();
         final ObservableUnaryExpression<String, Integer> expression = new ObservableUnaryExpression<>(
-                Names.of(NAME),
+                ConditionName.of(NAME),
                 "abc",
                 new Observation<>(
                         false,
@@ -198,7 +198,7 @@ class ObservableUnaryExpressionTest {
 
         final AtomicInteger observations = new AtomicInteger();
         final ObservableUnaryExpression<Object, Object> expression = new ObservableUnaryExpression<>(
-                Names.of(NAME),
+                ConditionName.of(NAME),
                 null,
                 new Observation<>(
                         false,
@@ -224,7 +224,7 @@ class ObservableUnaryExpressionTest {
     void givenNullSubjectAndNotNullable_whenNegatedAndEvaluated_thenStillFails() {
 
         final Evaluation evaluation = expression(null, false, o -> false, HINTS)
-                .negated(Names.of("negated"))
+                .negated(ConditionName.of("negated"))
                 .evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
@@ -244,7 +244,7 @@ class ObservableUnaryExpressionTest {
     void givenExpression_whenNegated_thenResultInvertedAndRationaleSwapped() {
 
         final ObservableUnaryExpression<Object, Object> negated = expression(new Object(), false, o -> true, HINTS)
-                .negated(Names.of("negated"));
+                .negated(ConditionName.of("negated"));
 
         final Evaluation evaluation = negated.evaluate(defaults());
 
@@ -262,8 +262,8 @@ class ObservableUnaryExpressionTest {
     void givenNegatedExpression_whenNegated_thenOriginalResultRestored() {
 
         final Evaluation evaluation = expression(new Object(), false, o -> true, HINTS)
-                .negated(Names.of("negated"))
-                .negated(Names.of("original"))
+                .negated(ConditionName.of("negated"))
+                .negated(ConditionName.of("original"))
                 .evaluate(defaults());
 
         assertTrue(evaluation.isTrue());

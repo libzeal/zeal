@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.ObjectValue;
@@ -15,11 +15,11 @@ public final class BoxedBooleanValue extends ObjectValue<Boolean, BoxedBooleanVa
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Boolean> IS_TRUE = ConditionBuilder.<Boolean>of(Boolean::booleanValue)
-            .name(Names.of("isTrue"))
+            .name(ConditionName.of("isTrue"))
             .expectedValue(true)
             .build();
     private static final Condition<Boolean> IS_FALSE = ConditionBuilder.<Boolean>of(b -> !b)
-            .name(Names.of("isFalse"))
+            .name(ConditionName.of("isFalse"))
             .expectedValue(false)
             .build();
 

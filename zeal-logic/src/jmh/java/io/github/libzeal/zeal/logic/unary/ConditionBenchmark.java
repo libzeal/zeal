@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.logic.unary;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -29,7 +29,7 @@ public class ConditionBenchmark {
 
     private static Condition<String> isLongerThan(final int length) {
         return ConditionBuilder.<String>of(s -> s.length() > length)
-                .name(Names.of("isLongerThan", length))
+                .name(ConditionName.of("isLongerThan", length))
                 .expected(Statement.of("length > ").value(length))
                 .build();
     }

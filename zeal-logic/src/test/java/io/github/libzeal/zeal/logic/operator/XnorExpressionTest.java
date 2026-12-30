@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -39,7 +39,7 @@ class XnorExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new XnorExpression(Names.of("foo"), null)
+                () -> new XnorExpression(ConditionName.of("foo"), null)
         );
     }
 
@@ -50,7 +50,7 @@ class XnorExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new XnorExpression(Names.of("foo"), children)
+                () -> new XnorExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -74,7 +74,7 @@ class XnorExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final XnorExpression expression = new XnorExpression(Names.of("foo"), children);
+        final XnorExpression expression = new XnorExpression(ConditionName.of("foo"), children);
 
         children.clear();
 
@@ -151,7 +151,7 @@ class XnorExpressionTest {
         final CountingTest second = new CountingTest(true);
         final CountingTest third = new CountingTest(false);
 
-        final CompoundEvaluation evaluation = new XnorExpression(Names.of("XNOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate(defaults());
+        final CompoundEvaluation evaluation = new XnorExpression(ConditionName.of("XNOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
         assertEquals(1, first.count());

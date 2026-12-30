@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
@@ -114,7 +114,7 @@ class SecretsTest {
     @Test
     void givenSecret_whenNegated_thenHidden() {
 
-        final UnaryExpression<String> negated = secret(value(PASSWORD)).isNotBlank().negated(Names.of("isBlank"));
+        final UnaryExpression<String> negated = secret(value(PASSWORD)).isNotBlank().negated(ConditionName.of("isBlank"));
 
         assertFalse(format(negated.evaluate(defaults())).contains(PASSWORD));
         assertFalse(negated.toString().contains(PASSWORD));

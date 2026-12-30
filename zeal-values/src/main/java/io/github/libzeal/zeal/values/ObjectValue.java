@@ -2,7 +2,8 @@ package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
+import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import org.jspecify.annotations.Nullable;
@@ -34,7 +35,7 @@ import static java.util.Objects.requireNonNull;
  *     HobbitValue isOlderThan(int age) {
  *         return append(
  *                 expression(hobbit -> hobbit.age() > age)
- *                         .name(Names.of("isOlderThan", age))
+ *                         .name(ConditionName.of("isOlderThan", age))
  *                         .expected(Statement.of("age > ").value(age))
  *                         .build()
  *         );
@@ -46,8 +47,8 @@ import static java.util.Objects.requireNonNull;
  * which hides the subject and the parameters of its conditions. This also
  * applies to the conditions of subclasses, as long as they describe parameters
  * as values, rather than as part of the literal text around them. For example,
- * {@code Names.of("isOlderThan", age)} is hidden, but
- * {@code Names.of("isOlderThan " + age)} is not. If adding a condition throws
+ * {@code ConditionName.of("isOlderThan", age)} is hidden, but
+ * {@code ConditionName.of("isOlderThan " + age)} is not. If adding a condition throws
  * an exception, the exception must also leave out the subject and the
  * parameters of the condition if the value is secret (see
  * {@link #isSecret()}).
@@ -78,11 +79,11 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     // These conditions have no arguments, so every value shares them
     private static final Condition<Object> IS_NULL = ConditionBuilder.of(Objects::isNull)
             .nullable()
-            .name(Names.of("isNull"))
+            .name(ConditionName.of("isNull"))
             .expected("(null)")
             .negatedExpected("not (null)")
             .build();
-    private static final Condition<Object> IS_NOT_NULL = IS_NULL.negated(Names.of("isNotNull"));
+    private static final Condition<Object> IS_NOT_NULL = IS_NULL.negated(ConditionName.of("isNotNull"));
 
     private final Description name;
     private final @Nullable T subject;
@@ -109,7 +110,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      *         The name of the value.
      */
     protected ObjectValue(final @Nullable T subject, final String name) {
-        this.name = Names.ofValue(name, subject);
+        this.name = Phrase.labeled(name, subject);
         this.subject = subject;
         this.chain = new UnaryExpressionChain<>();
     }
@@ -318,7 +319,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E isType(final @Nullable Class<?> type) {
         return append(
                 type == null ?
-                        Conditions.fail(Names.of("isType", null), NULL_TYPE) :
+                        Conditions.fail(ConditionName.of("isType", null), NULL_TYPE) :
                         typeCondition(type)
         );
     }
@@ -335,15 +336,15 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E isNotType(final @Nullable Class<?> type) {
         return append(
                 type == null ?
-                        Conditions.fail(Names.of("isNotType", null), NULL_TYPE) :
-                        typeCondition(type).negated(Names.of("isNotType", type))
+                        Conditions.fail(ConditionName.of("isNotType", null), NULL_TYPE) :
+                        typeCondition(type).negated(ConditionName.of("isNotType", type))
         );
     }
 
     private Condition<T> typeCondition(final Class<?> type) {
         return observing(Object::getClass)
                 .passesIf(c -> c.equals(type))
-                .name(Names.of("isType", type))
+                .name(ConditionName.of("isType", type))
                 .expectedValue(type)
                 .hint(Statement.of("Subject is not exactly of type ").value(type))
                 .explanation(Statement.of("Subject is exactly of type ").value(type))
@@ -371,7 +372,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E isInstanceOf(final @Nullable Class<?> type) {
         return append(
                 type == null ?
-                        Conditions.fail(Names.of("isInstanceOf", null), NULL_TYPE) :
+                        Conditions.fail(ConditionName.of("isInstanceOf", null), NULL_TYPE) :
                         instanceOfCondition(type)
         );
     }
@@ -398,8 +399,8 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E isNotInstanceOf(final @Nullable Class<?> type) {
         return append(
                 type == null ?
-                        Conditions.fail(Names.of("isNotInstanceOf", null), NULL_TYPE) :
-                        instanceOfCondition(type).negated(Names.of("isNotInstanceOf", type))
+                        Conditions.fail(ConditionName.of("isNotInstanceOf", null), NULL_TYPE) :
+                        instanceOfCondition(type).negated(ConditionName.of("isNotInstanceOf", type))
         );
     }
 
@@ -409,7 +410,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
 
         return observing(Object::getClass)
                 .passesIf(type::isAssignableFrom)
-                .name(Names.of("isInstanceOf", type))
+                .name(ConditionName.of("isInstanceOf", type))
                 .expected(Statement.of("instanceof[").value(type).literal("]"))
                 .hint(Statement.of("Subject is not of type ").append(subtypes))
                 .explanation(Statement.of("Subject is of type ").append(subtypes))
@@ -441,7 +442,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E isExactly(final @Nullable Object other) {
         return append(
                 other instanceof ObjectValue<?, ?> ?
-                        Conditions.fail(Names.of("isExactly", other), WRAPPED_VALUE) :
+                        Conditions.fail(ConditionName.of("isExactly", other), WRAPPED_VALUE) :
                         Conditions.exactly(other)
         );
     }
@@ -470,7 +471,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      */
     public E isNotExactly(final @Nullable Object other) {
 
-        final Description name = Names.of("isNotExactly", other);
+        final Description name = ConditionName.of("isNotExactly", other);
 
         return append(
                 other instanceof ObjectValue<?, ?> ?
@@ -490,7 +491,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E is(final @Nullable Condition<? super T> condition) {
         return append(
                 condition == null ?
-                        Conditions.fail(Names.of("is", null), "Cannot check using a (null) condition") :
+                        Conditions.fail(ConditionName.of("is", null), "Cannot check using a (null) condition") :
                         condition
         );
     }
@@ -523,7 +524,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     public E isEqualTo(final @Nullable Object other) {
         return append(
                 other instanceof ObjectValue<?, ?> ?
-                        Conditions.fail(Names.of("isEqualTo", other), WRAPPED_VALUE) :
+                        Conditions.fail(ConditionName.of("isEqualTo", other), WRAPPED_VALUE) :
                         Conditions.equalTo(other)
         );
     }
@@ -577,7 +578,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      */
     public E isNotEqualTo(final @Nullable Object other) {
 
-        final Description name = Names.of("isNotEqualTo", other);
+        final Description name = ConditionName.of("isNotEqualTo", other);
 
         return append(
                 other instanceof ObjectValue<?, ?> ?
@@ -606,7 +607,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      */
     public E isNotEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
 
-        final Description name = Names.of("isNotEqualTo", other, comparator);
+        final Description name = ConditionName.of("isNotEqualTo", other, comparator);
 
         return append(
                 comparator == null ?
@@ -617,7 +618,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
 
     private Condition<T> comparatorEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {
 
-        final Description name = Names.of("isEqualTo", other, comparator);
+        final Description name = ConditionName.of("isEqualTo", other, comparator);
 
         if (comparator == null) {
             return Conditions.fail(name, NULL_COMPARATOR);
@@ -668,13 +669,13 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * @return This value (fluent interface).
      */
     public E hashCodeIsNot(final int hashCode) {
-        return append(hashCodeCondition(hashCode).negated(Names.of("hashCodeIsNot", hashCode)));
+        return append(hashCodeCondition(hashCode).negated(ConditionName.of("hashCodeIsNot", hashCode)));
     }
 
     private Condition<T> hashCodeCondition(final int hashCode) {
         return observing(Object::hashCode)
                 .passesIf(h -> h == hashCode)
-                .name(Names.of("hashCodeIs", hashCode))
+                .name(ConditionName.of("hashCodeIs", hashCode))
                 .expectedValue(hashCode)
                 .build();
     }
@@ -716,13 +717,13 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * @return This value (fluent interface).
      */
     public E toStringIsNot(final @Nullable String expected) {
-        return append(toStringCondition(expected).negated(Names.of("toStringIsNot", expected)));
+        return append(toStringCondition(expected).negated(ConditionName.of("toStringIsNot", expected)));
     }
 
     private Condition<T> toStringCondition(final @Nullable String expected) {
         return StringEqualityBuilder.<T>observing(Object::toString)
                 .equalTo(expected)
-                .name(Names.of("toStringIs", expected))
+                .name(ConditionName.of("toStringIs", expected))
                 .hint("Subject's toString() value does not equal expected")
                 .explanation("Subject's toString() value equals expected")
                 .build();
@@ -749,7 +750,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * @return This value (fluent interface).
      */
     public E doesNotSatisfy(final Predicate<? super T> predicate) {
-        return append(satisfiesCondition(predicate).negated(Names.of("doesNotSatisfy")));
+        return append(satisfiesCondition(predicate).negated(ConditionName.of("doesNotSatisfy")));
     }
 
     /**
@@ -808,12 +809,12 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     private static Description labeled(final String method, final String label) {
         // The label is wording, rather than a value, so it is still shown if
         // the value is secret
-        return Names.of(method + "[" + label + "]");
+        return ConditionName.of(method + "[" + label + "]");
     }
 
     private Condition<T> satisfiesCondition(final Predicate<? super T> predicate) {
         return expression(predicate)
-                .name(Names.of("satisfies"))
+                .name(ConditionName.of("satisfies"))
                 .expected(SATISFIES_PREDICATE)
                 .negatedExpected(DOES_NOT_SATISFY_PREDICATE)
                 .build();

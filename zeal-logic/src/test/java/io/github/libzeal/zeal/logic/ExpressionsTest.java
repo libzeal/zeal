@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.logic;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -96,7 +96,7 @@ class ExpressionsTest {
     @Test
     void givenDescriptionNameAndSupplier_whenOfName_thenValuesInNameKept() {
 
-        final Description name = Names.of("isCarriedBy", "Frodo");
+        final Description name = ConditionName.of("isCarriedBy", "Frodo");
 
         assertEquals(name, Expressions.of(name, () -> true).evaluate(defaults()).name());
     }

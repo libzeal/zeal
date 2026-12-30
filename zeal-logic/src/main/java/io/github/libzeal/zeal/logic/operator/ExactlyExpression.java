@@ -3,8 +3,8 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration;
 
@@ -158,7 +158,7 @@ public final class ExactlyExpression extends CompoundLogicalExpression {
      * Creates an exact count expression with the supplied name.
      * <p>
      * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * {@link ConditionName}, whose values are laid out by the formatter.
      *
      * @param name
      *         The name of the expression.

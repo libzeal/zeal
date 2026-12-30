@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -181,8 +181,8 @@ class SecretChecksTest {
 
     private static List<Condition<Object>> conditions() {
 
-        final Condition<Object> passes = Conditions.of(Names.of("passes", "mellon"), o -> true);
-        final Condition<Object> fails = Conditions.of(Names.of("fails", "mellon"), o -> false);
+        final Condition<Object> passes = Conditions.of(ConditionName.of("passes", "mellon"), o -> true);
+        final Condition<Object> fails = Conditions.of(ConditionName.of("fails", "mellon"), o -> false);
 
         return List.of(
                 passes,
@@ -365,7 +365,7 @@ class SecretChecksTest {
                     final List<Supplier<Expression>> expressions = List.of(
                             () -> passing,
                             () -> skipping,
-                            () -> passing.negated(Names.of("negated"))
+                            () -> passing.negated(ConditionName.of("negated"))
                     );
 
                     for (int i = 0; i < expressions.size(); i++) {
@@ -524,6 +524,11 @@ class SecretChecksTest {
                     }
                 }
             }
+            case Description.ConditionName(
+                    final String ignored,
+                    final List<Description> arguments
+            ) ->
+                    arguments.forEach(SecretChecksTest::assertHidden);
             default -> fail("A value is shown: " + description);
         }
     }

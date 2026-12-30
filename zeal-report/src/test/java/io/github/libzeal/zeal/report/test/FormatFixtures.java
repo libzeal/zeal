@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.report.test;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
@@ -52,7 +52,7 @@ public final class FormatFixtures {
                 .toList();
 
         return CompoundEvaluation.of(
-                AndExpression.named(Names.of("parent"), expressions), false, rationale, elapsedTime,
+                AndExpression.named(ConditionName.of("parent"), expressions), false, rationale, elapsedTime,
                 cause, List.of(children)
         );
     }
@@ -61,7 +61,7 @@ public final class FormatFixtures {
 
         final Rationale rationale = new SimpleRationale("expected", "actual");
         final List<Evaluation> children = IntStream.rangeClosed(1, count)
-                .mapToObj(i -> (Evaluation) new TerminalEvaluation(false, Names.of("e" + i), rationale, Duration.ZERO))
+                .mapToObj(i -> (Evaluation) new TerminalEvaluation(false, ConditionName.of("e" + i), rationale, Duration.ZERO))
                 .toList();
 
         return parent(Duration.ZERO, DirectCause.of(children), children.toArray(Evaluation[]::new));
@@ -80,11 +80,11 @@ public final class FormatFixtures {
 
         final Rationale rootCauseRationale = rationale(expected, actual, hint);
         final Rationale parentRationale = new SimpleRationale("someExpectedParent", "someActualParent");
-        Evaluation evaluation = new TerminalEvaluation(false, Names.of(names[names.length - 1]), rootCauseRationale, Duration.ZERO);
+        Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of(names[names.length - 1]), rootCauseRationale, Duration.ZERO);
 
         for (int i = names.length - 2; i >= 0; i--) {
             evaluation = CompoundEvaluation.of(
-                    AndExpression.named(Names.of(names[i]), List.of(t(evaluation.name().toString()))),
+                    AndExpression.named(ConditionName.of(names[i]), List.of(t(evaluation.name().toString()))),
                     false, parentRationale, Duration.ZERO,
                     DirectCause.of(evaluation), List.of(new Evaluated(evaluation))
             );

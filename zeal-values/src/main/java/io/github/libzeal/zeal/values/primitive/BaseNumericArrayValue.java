@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
@@ -85,7 +85,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     ) {
         return observing(findOutOfOrder)
                 .passesIf(Optional::isEmpty)
-                .name(Names.of(method))
+                .name(ConditionName.of(method))
                 .expected(order)
                 .actual(context -> Statement.of(context.passed() ? order : "not " + order))
                 .hint(context -> context.observed()
@@ -126,7 +126,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     ) {
         return observing(find)
                 .passesIf(found -> found.filter(matches).isPresent())
-                .name(Names.of(method, expected))
+                .name(ConditionName.of(method, expected))
                 .expected(Statement.of(label + " = ").value(expected))
                 .actual(context -> context.observed()
                         .map(found -> Statement.of(label + " = ").value(found))

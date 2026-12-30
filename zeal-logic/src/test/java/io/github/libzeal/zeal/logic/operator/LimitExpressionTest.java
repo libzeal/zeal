@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -31,7 +31,7 @@ class LimitExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new LimitExpression(Names.of("foo"), 1, null));
+        assertThrows(NullPointerException.class, () -> new LimitExpression(ConditionName.of("foo"), 1, null));
     }
 
     @Test
@@ -39,7 +39,7 @@ class LimitExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new LimitExpression(Names.of("foo"), 1, children));
+        assertThrows(NullPointerException.class, () -> new LimitExpression(ConditionName.of("foo"), 1, children));
     }
 
     @Test
@@ -49,7 +49,7 @@ class LimitExpressionTest {
 
         final InvalidExpressionException exception = assertThrows(
                 InvalidExpressionException.class,
-                () -> new LimitExpression(Names.of("foo"), -1, children)
+                () -> new LimitExpression(ConditionName.of("foo"), -1, children)
         );
 
         assertEquals("Count of expression 'foo' must not be negative, but was -1", exception.getMessage());
@@ -73,7 +73,7 @@ class LimitExpressionTest {
 
     @Test
     void whenConstruct_thenLimitRetained() {
-        assertEquals(2, new LimitExpression(Names.of("foo"), 2, List.of()).limit());
+        assertEquals(2, new LimitExpression(ConditionName.of("foo"), 2, List.of()).limit());
     }
 
     @Test
@@ -82,7 +82,7 @@ class LimitExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final LimitExpression expression = new LimitExpression(Names.of("foo"), 1, children);
+        final LimitExpression expression = new LimitExpression(ConditionName.of("foo"), 1, children);
 
         children.clear();
 
@@ -123,8 +123,8 @@ class LimitExpressionTest {
     void givenSameNameAndLimitAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
         final Expression child = Expressions.contradiction();
-        final LimitExpression a = new LimitExpression(Names.of("foo"), 1, List.of(child));
-        final LimitExpression b = new LimitExpression(Names.of("foo"), 1, List.of(child));
+        final LimitExpression a = new LimitExpression(ConditionName.of("foo"), 1, List.of(child));
+        final LimitExpression b = new LimitExpression(ConditionName.of("foo"), 1, List.of(child));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
@@ -135,7 +135,7 @@ class LimitExpressionTest {
 
         final Expression child = Expressions.contradiction();
 
-        assertNotEquals(new LimitExpression(Names.of("foo"), 1, List.of(child)), new LimitExpression(Names.of("foo"), 2, List.of(child)));
+        assertNotEquals(new LimitExpression(ConditionName.of("foo"), 1, List.of(child)), new LimitExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
     @Test
@@ -145,7 +145,7 @@ class LimitExpressionTest {
 
         assertEquals(
                 "LimitExpression[name=foo, limit=1, children=[" + child + "]]",
-                new LimitExpression(Names.of("foo"), 1, List.of(child)).toString()
+                new LimitExpression(ConditionName.of("foo"), 1, List.of(child)).toString()
         );
     }
 
@@ -157,7 +157,7 @@ class LimitExpressionTest {
 
             forEachCombination(6, (children, trueCount) -> assertEquals(
                     trueCount <= k,
-                    new LimitExpression(Names.of("L"), k, children).evaluate(defaults()).isTrue(),
+                    new LimitExpression(ConditionName.of("L"), k, children).evaluate(defaults()).isTrue(),
                     () -> "limit " + k + ": " + children
             ));
         }

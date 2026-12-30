@@ -1,7 +1,6 @@
 package io.github.libzeal.zeal.values.core;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
@@ -31,12 +30,12 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<String> IS_BLANK = ConditionBuilder.of(String::isBlank)
-            .name(Names.of("isBlank"))
+            .name(ConditionName.of("isBlank"))
             .expected("blank")
             .negatedExpected("not blank")
             .actual(context -> Statement.of(context.passed() ? "blank" : "not blank"))
             .build();
-    private static final Condition<String> IS_NOT_BLANK = IS_BLANK.negated(Names.of("isNotBlank"));
+    private static final Condition<String> IS_NOT_BLANK = IS_BLANK.negated(ConditionName.of("isNotBlank"));
 
     /**
      * Creates a new expression.
@@ -433,7 +432,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
      */
     public StringValue doesNotMatch(final @Nullable String regex) {
 
-        final Phrase name = Names.of("doesNotMatch", regex);
+        final ConditionName name = ConditionName.of("doesNotMatch", regex);
 
         return append(
                 regex == null ?
@@ -444,7 +443,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
 
     private Condition<String> matchesCondition(final @Nullable String regex) {
 
-        final Phrase name = Names.of("matches", regex);
+        final ConditionName name = ConditionName.of("matches", regex);
 
         if (regex == null) {
             return Conditions.fail(name, NULL_REGEX);
@@ -472,7 +471,7 @@ public final class StringValue extends OrderedSequenceValue<String, Character, S
         return append(
                 StringEqualityBuilder.equalTo(other)
                         .ignoringCase()
-                        .name(Names.of("isCaseInsensitiveEqualTo", other))
+                        .name(ConditionName.of("isCaseInsensitiveEqualTo", other))
                         .build()
         );
     }

@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -41,7 +41,7 @@ class MaskingTest {
 
     private static Condition<String> check(final String name, final Predicate<String> predicate) {
         return ConditionBuilder.of(predicate)
-                .name(Names.of(name, SECRET))
+                .name(ConditionName.of(name, SECRET))
                 .expected(Statement.of("is ").value(SECRET))
                 .hint("Subject starts with m")
                 .build();
@@ -164,7 +164,7 @@ class MaskingTest {
     @Test
     void givenFixedCondition_whenMasked_thenReasonKept() {
 
-        final Rationale rationale = Conditions.<String>fail(Names.of("isRing"), "Cannot compare to (null)")
+        final Rationale rationale = Conditions.<String>fail(ConditionName.of("isRing"), "Cannot compare to (null)")
                 .masked()
                 .bind(SECRET)
                 .evaluate(defaults())
@@ -179,7 +179,7 @@ class MaskingTest {
     void givenMaskedExpression_whenNegated_thenStillHidden() {
 
         final UnaryExpression<String> negated =
-                check("isPassword", s -> true).masked().bind(SECRET).negated(Names.of("isNotPassword"));
+                check("isPassword", s -> true).masked().bind(SECRET).negated(ConditionName.of("isNotPassword"));
 
         assertTrue(negated.evaluate(defaults()).isFalse());
         assertHidden(negated);
@@ -201,11 +201,11 @@ class MaskingTest {
     void givenCompoundCondition_whenMasked_thenEveryChildMasked() {
 
         final Condition<String> condition = group(
-                children -> AndExpression.named(Names.of("all", SECRET), children),
+                children -> AndExpression.named(ConditionName.of("all", SECRET), children),
                 List.of(
                         check("first", s -> true),
                         group(
-                                children -> OrExpression.named(Names.of("any", SECRET), children),
+                                children -> OrExpression.named(ConditionName.of("any", SECRET), children),
                                 List.of(check("second", s -> false), check("third", s -> false))
                         ),
                         check("fourth", s -> true)
@@ -240,11 +240,11 @@ class MaskingTest {
     void givenSkippedCompoundCondition_whenMasked_thenItsChildrenMasked() {
 
         final Condition<String> condition = group(
-                children -> AndExpression.named(Names.of("all"), children),
+                children -> AndExpression.named(ConditionName.of("all"), children),
                 List.of(
                         check("first", s -> false),
                         group(
-                                children -> NotExpression.named(Names.of("none", SECRET), children.getFirst()),
+                                children -> NotExpression.named(ConditionName.of("none", SECRET), children.getFirst()),
                                 List.of(check("second", s -> true))
                         )
                 )
@@ -257,10 +257,10 @@ class MaskingTest {
     void givenMaskedConditionSkippedInOrdinaryGroup_whenEvaluate_thenSubjectUnreachable() {
 
         final Condition<String> all = group(
-                children -> AndExpression.named(Names.of("all"), children),
+                children -> AndExpression.named(ConditionName.of("all"), children),
                 List.of(check("first", s -> true), check("second", s -> true))
         );
-        final Evaluation evaluation = AndExpression.named(Names.of("AND"), List.of(
+        final Evaluation evaluation = AndExpression.named(ConditionName.of("AND"), List.of(
                 Expressions.of(() -> false),
                 check("terminal", s -> true).masked().bind(SECRET),
                 all.masked().bind(SECRET)
@@ -274,8 +274,8 @@ class MaskingTest {
     void givenCompoundCondition_whenMasked_thenHintsDropped() {
 
         final Condition<String> condition = group(
-                children -> AndExpression.named(Names.of("all"), children),
-                List.of(Conditions.fail(Names.of("fail"), "Cannot compare to (null)"))
+                children -> AndExpression.named(ConditionName.of("all"), children),
+                List.of(Conditions.fail(ConditionName.of("fail"), "Cannot compare to (null)"))
         );
         final CompoundEvaluation evaluation =
                 (CompoundEvaluation) condition.masked().bind(SECRET).evaluate(defaults());
@@ -288,7 +288,7 @@ class MaskingTest {
     void givenCompoundCondition_whenMasked_thenChildrenOfExpressionMasked() {
 
         final Condition<String> condition = group(
-                children -> AndExpression.named(Names.of("all"), children),
+                children -> AndExpression.named(ConditionName.of("all"), children),
                 List.of(check("first", s -> true))
         );
         final CompoundUnaryExpression<String> expression =
@@ -323,7 +323,7 @@ class MaskingTest {
     void givenThrowingCheckInCompoundCondition_whenMasked_thenExceptionReplaced() {
 
         final Condition<String> condition = group(
-                children -> AndExpression.named(Names.of("all", SECRET), children),
+                children -> AndExpression.named(ConditionName.of("all", SECRET), children),
                 List.of(check("isNumber", s -> Integer.parseInt(s) > 0))
         );
         final UnaryExpression<String> expression = condition.masked().bind(SECRET);
@@ -359,7 +359,7 @@ class MaskingTest {
     void givenExpressionWithThrowingChildren_whenMasked_thenExceptionReplaced() {
 
         final Expression compound =
-                Masking.mask(new ThrowingCompound(Optional.of(Names.of("all", SECRET))), SECRET);
+                Masking.mask(new ThrowingCompound(Optional.of(ConditionName.of("all", SECRET))), SECRET);
 
         assertExceptionHidden("all[(secret)]", ((CompoundExpression) compound)::children);
         assertExceptionHidden("all[(secret)]", () -> compound.evaluate(defaults()));

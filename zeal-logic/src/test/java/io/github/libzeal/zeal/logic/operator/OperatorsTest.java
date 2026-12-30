@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
@@ -567,7 +567,7 @@ class OperatorsTest {
     @Test
     void givenDescriptionName_whenNamed_thenValuesInNameKept() {
 
-        final Description name = Names.of("isMemberOf", List.of("Frodo", "Sam"));
+        final Description name = ConditionName.of("isMemberOf", List.of("Frodo", "Sam"));
         final Expression child = Expressions.tautology();
         final List<Expression> children = List.of(child);
 

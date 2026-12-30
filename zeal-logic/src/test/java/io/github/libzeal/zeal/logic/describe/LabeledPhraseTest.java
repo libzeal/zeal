@@ -16,111 +16,50 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class NamesTest {
+class LabeledPhraseTest {
 
     @Test
-    void givenMethodOnly_whenOf_thenMethodReturned() {
-        assertEquals("isNull", Names.of("isNull").toString());
-    }
+    void givenValue_whenLabeled_thenLabelThenValue() {
 
-    @Test
-    void givenOneArgument_whenOf_thenArgumentInBrackets() {
-        assertEquals("isEqualTo[5]", Names.of("isEqualTo", 5).toString());
-    }
-
-    @Test
-    void givenTwoArguments_whenOf_thenArgumentsJoinedInBrackets() {
-        assertEquals("hasAtIndex[foo, 2]", Names.of("hasAtIndex", "foo", 2).toString());
-    }
-
-    @Test
-    void givenNullArgument_whenOf_thenNullDescribed() {
-        assertEquals("isEqualTo[(null)]", Names.of("isEqualTo", null).toString());
-    }
-
-    @Test
-    void givenNullArguments_whenOf_thenEachNullDescribed() {
-        assertEquals("hasAtIndex[(null), (null)]", Names.of("hasAtIndex", null, null).toString());
-    }
-
-    @Test
-    void givenCollectionArgument_whenOf_thenElementsDescribed() {
-        assertEquals("includesAll[[a, b]]", Names.of("includesAll", List.of("a", "b")).toString());
-    }
-
-    @Test
-    void givenLongArgument_whenOf_thenArgumentDescribedInFull() {
-
-        final String argument = "x".repeat(10_000);
-
-        assertEquals("isEqualTo[" + argument + "]", Names.of("isEqualTo", argument).toString());
-    }
-
-    @Test
-    void givenNullMethod_whenOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Names.of(null));
-    }
-
-    @Test
-    void givenNullMethodAndArgument_whenOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Names.of(null, 5));
-    }
-
-    @Test
-    void givenNullMethodAndArguments_whenOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Names.of(null, 5, 6));
-    }
-
-    @Test
-    void givenArguments_whenOf_thenArgumentsKeptAsValues() {
-        assertEquals(
-                Phrase.of("hasAtIndex[").value("Frodo").literal(", ").value(2).literal("]"),
-                Names.of("hasAtIndex", "Frodo", 2)
-        );
-    }
-
-    @Test
-    void givenValue_whenOfValue_thenLabelThenValue() {
-
-        final Phrase name = Names.ofValue("Hobbit value", "Frodo");
+        final Phrase name = Phrase.labeled("Hobbit value", "Frodo");
 
         assertEquals(Phrase.of("Hobbit value: ").value("Frodo"), name);
         assertEquals("Hobbit value: Frodo", name.toString());
     }
 
     @Test
-    void givenNullLabel_whenOfValue_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Names.ofValue(null, "Frodo"));
+    void givenNullLabel_whenLabeled_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Phrase.labeled(null, "Frodo"));
     }
 
     // ------------------------------------------------------------------------
-    // Limits on the values in names
+    // Limits on the values
     // ------------------------------------------------------------------------
 
     private static String described(final Object value) {
 
-        final String name = Names.ofValue("Value", value).toString();
+        final String name = Phrase.labeled("Value", value).toString();
 
         return name.substring("Value: ".length());
     }
 
     @Test
-    void givenNull_whenOfValue_thenNullPlaceholderReturned() {
+    void givenNull_whenLabeled_thenNullPlaceholderReturned() {
         assertEquals("(null)", described(null));
     }
 
     @Test
-    void givenShortValue_whenOfValue_thenUnchanged() {
+    void givenShortValue_whenLabeled_thenUnchanged() {
         assertEquals("OPEN", described("OPEN"));
     }
 
     @Test
-    void givenNewlinesAndTabs_whenOfValue_thenKeptForFormattersToEscape() {
+    void givenNewlinesAndTabs_whenLabeled_thenKeptForFormattersToEscape() {
         assertEquals("a\nb\r\nc\td", described("a\nb\r\nc\td"));
     }
 
     @Test
-    void givenLongRecordLikeValue_whenOfValue_thenDescribedInFull() {
+    void givenLongRecordLikeValue_whenLabeled_thenDescribedInFull() {
 
         final String value = "Order[id=2, status=OPEN, customer=Customer[name=Alice Smith, email=alice@example.com]]";
 
@@ -128,7 +67,7 @@ class NamesTest {
     }
 
     @Test
-    void givenVeryLongValue_whenOfValue_thenCappedWithEllipsis() {
+    void givenVeryLongValue_whenLabeled_thenCappedWithEllipsis() {
 
         final String result = described("y".repeat(20_000));
 
@@ -137,7 +76,7 @@ class NamesTest {
     }
 
     @Test
-    void givenLargeCollection_whenOfValue_thenOnlyFirstElementsDescribed() {
+    void givenLargeCollection_whenLabeled_thenOnlyFirstElementsDescribed() {
         assertEquals(
                 IntStream.rangeClosed(1, 25).boxed().toList().toString().replace("]", ", ...]"),
                 described(IntStream.rangeClosed(1, 50).boxed().toList())
@@ -145,7 +84,7 @@ class NamesTest {
     }
 
     @Test
-    void givenCollection_whenOfValue_thenOnlyFirstElementsRead() {
+    void givenCollection_whenLabeled_thenOnlyFirstElementsRead() {
 
         final List<Integer> list = new ArrayList<>(IntStream.rangeClosed(1, 50).boxed().toList()) {
             @Override
@@ -180,7 +119,7 @@ class NamesTest {
     }
 
     @Test
-    void givenMap_whenOfValue_thenEntriesDescribed() {
+    void givenMap_whenLabeled_thenEntriesDescribed() {
 
         final java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
 
@@ -191,7 +130,7 @@ class NamesTest {
     }
 
     @Test
-    void givenLargeMap_whenOfValue_thenOnlyFirstEntriesDescribed() {
+    void givenLargeMap_whenLabeled_thenOnlyFirstEntriesDescribed() {
 
         final java.util.Map<Integer, Integer> map = new java.util.LinkedHashMap<>();
 
@@ -204,7 +143,7 @@ class NamesTest {
     }
 
     @Test
-    void givenLargePrimitiveArray_whenOfValue_thenOnlyFirstElementsDescribed() {
+    void givenLargePrimitiveArray_whenLabeled_thenOnlyFirstElementsDescribed() {
         assertEquals(
                 "[" + "0, ".repeat(25) + "...]",
                 described(new int[100])
@@ -212,12 +151,12 @@ class NamesTest {
     }
 
     @Test
-    void givenNestedArray_whenOfValue_thenNestedElementsShown() {
+    void givenNestedArray_whenLabeled_thenNestedElementsShown() {
         assertEquals("[[1], [2, 3]]", described(new int[][]{{1}, {2, 3}}));
     }
 
     @Test
-    void givenLongArrayElements_whenOfValue_thenElementsDescribedInFull() {
+    void givenLongArrayElements_whenLabeled_thenElementsDescribedInFull() {
 
         final String element = "z".repeat(80);
 
@@ -225,7 +164,7 @@ class NamesTest {
     }
 
     @Test
-    void givenManyVeryLongArrayElements_whenOfValue_thenDescribedUntilMaximumLength() {
+    void givenManyVeryLongArrayElements_whenLabeled_thenDescribedUntilMaximumLength() {
 
         final String[] elements = IntStream.range(0, 25).mapToObj(i -> "x".repeat(1_000)).toArray(String[]::new);
         final String result = described(elements);
@@ -237,7 +176,7 @@ class NamesTest {
     }
 
     @Test
-    void givenArrayContainingItself_whenOfValue_thenDoesNotRecurseIndefinitely() {
+    void givenArrayContainingItself_whenLabeled_thenDoesNotRecurseIndefinitely() {
 
         final Object[] array = new Object[1];
         array[0] = array;
@@ -246,17 +185,17 @@ class NamesTest {
     }
 
     @Test
-    void givenEmptyList_whenOfValue_thenEmptyBrackets() {
+    void givenEmptyList_whenLabeled_thenEmptyBrackets() {
         assertEquals("[]", described(List.of()));
     }
 
     @Test
-    void givenShortList_whenOfValue_thenAllElementsShown() {
+    void givenShortList_whenLabeled_thenAllElementsShown() {
         assertEquals("[OPEN, (null)]", described(Arrays.asList("OPEN", null)));
     }
 
     @Test
-    void givenTwentyFiveElements_whenOfValue_thenAllElementsShown() {
+    void givenTwentyFiveElements_whenLabeled_thenAllElementsShown() {
 
         final List<Integer> elements = IntStream.rangeClosed(1, 25).boxed().toList();
 
@@ -264,7 +203,7 @@ class NamesTest {
     }
 
     @Test
-    void givenMoreThanTwentyFiveElements_whenOfValue_thenOnlyFirstElementsDescribed() {
+    void givenMoreThanTwentyFiveElements_whenLabeled_thenOnlyFirstElementsDescribed() {
 
         final String first = IntStream.rangeClosed(1, 25).mapToObj(String::valueOf).collect(Collectors.joining(", "));
 
@@ -275,7 +214,7 @@ class NamesTest {
     }
 
     @Test
-    void givenLongElements_whenOfValue_thenElementsDescribedInFull() {
+    void givenLongElements_whenLabeled_thenElementsDescribedInFull() {
         assertEquals(
                 "[" + "z".repeat(80) + ", b]",
                 described(List.of("z".repeat(80), "b"))
@@ -283,17 +222,17 @@ class NamesTest {
     }
 
     @Test
-    void givenNestedList_whenOfValue_thenNestedListNotIterated() {
+    void givenNestedList_whenLabeled_thenNestedListNotIterated() {
         assertEquals("[[1, 2], [3]]", described(List.of(List.of(1, 2), List.of(3))));
     }
 
     @Test
-    void givenObjectArray_whenOfValue_thenElementsShown() {
+    void givenObjectArray_whenLabeled_thenElementsShown() {
         assertEquals("[a, (null)]", described(new String[]{"a", null}));
     }
 
     @Test
-    void givenPrimitiveArrays_whenOfValue_thenElementsShown() {
+    void givenPrimitiveArrays_whenLabeled_thenElementsShown() {
         assertEquals("[1, 2]", described(new int[]{1, 2}));
         assertEquals("[1, 2]", described(new long[]{1, 2}));
         assertEquals("[1.5]", described(new double[]{1.5}));
@@ -305,7 +244,7 @@ class NamesTest {
     }
 
     @Test
-    void givenHugeCollectionsMapsAndArraysAtMaximumDepth_whenOfValue_thenElementsLeftOut() {
+    void givenHugeCollectionsMapsAndArraysAtMaximumDepth_whenLabeled_thenElementsLeftOut() {
 
         final Object nested = List.of(List.of(List.of(new DescriptionTest.HugeCollection(), Map.of(1, 2), new int[3], List.of())));
 
@@ -313,7 +252,7 @@ class NamesTest {
     }
 
     @Test
-    void givenNestedValuesWithLongElements_whenOfValue_thenEachLevelStopsAtMaximumLength() {
+    void givenNestedValuesWithLongElements_whenLabeled_thenEachLevelStopsAtMaximumLength() {
 
         final List<Object> inner = Collections.nCopies(25, "z".repeat(CaptureLimits.MAX_LENGTH));
         final List<Object> middle = Collections.nCopies(25, inner);

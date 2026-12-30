@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import org.jspecify.annotations.Nullable;
@@ -21,11 +21,11 @@ public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends B
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Number> IS_EVEN = ConditionBuilder.<Number>of(n -> n.longValue() % 2 == 0)
-            .name(Names.of("isEven"))
+            .name(ConditionName.of("isEven"))
             .expected("even")
             .build();
     private static final Condition<Number> IS_ODD = ConditionBuilder.<Number>of(n -> n.longValue() % 2 != 0)
-            .name(Names.of("isOdd"))
+            .name(ConditionName.of("isOdd"))
             .expected("odd")
             .build();
 

@@ -3,8 +3,8 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import org.jspecify.annotations.Nullable;
@@ -55,7 +55,7 @@ public interface Condition<T> {
      *         The supplied name is {@code null}.
      */
     default Condition<T> negated(final String name) {
-        return negated(Phrase.of(name));
+        return negated(ConditionName.of(name));
     }
 
     /**
@@ -72,7 +72,7 @@ public interface Condition<T> {
      * values, since {@code NaN} is neither.
      * <p>
      * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * {@link ConditionName}, whose values are laid out by the formatter.
      *
      * @param name
      *         The name of the negation.

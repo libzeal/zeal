@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.formatter.text.layout;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
@@ -38,7 +38,7 @@ class TreeTest {
     private static final TreeConfiguration CONFIGURATION = DetailedLayout.defaults().tree();
     private static final int WIDTH = new TextFormatter().maximumLineWidth();
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
-    private static final Evaluation FAILED = new TerminalEvaluation(false, Names.of("a"), RATIONALE, Duration.ofMillis(1));
+    private static final Evaluation FAILED = new TerminalEvaluation(false, ConditionName.of("a"), RATIONALE, Duration.ofMillis(1));
 
     // ------------------------------------------------------------------------
     // Tree#lines
@@ -47,7 +47,7 @@ class TreeTest {
     @Test
     void givenEntries_whenLines_thenIndentedByDepthUnderHeading() {
 
-        final Evaluation child = new TerminalEvaluation(false, Names.of("child"), RATIONALE, Duration.ofMillis(10));
+        final Evaluation child = new TerminalEvaluation(false, ConditionName.of("child"), RATIONALE, Duration.ofMillis(10));
         final Evaluation parent = parentOf(
                 Duration.ofMillis(20), DirectCause.of(child),
                 new Evaluated(child),
@@ -69,7 +69,7 @@ class TreeTest {
     @Test
     void givenPassingNode_whenLines_thenMarkedTrue() {
 
-        final Block tree = treeOf(new TerminalEvaluation(true, Names.of("a"), RATIONALE, Duration.ofMillis(1)));
+        final Block tree = treeOf(new TerminalEvaluation(true, ConditionName.of("a"), RATIONALE, Duration.ofMillis(1)));
 
         assertEquals(List.of("[T] a (1ms)"), lines(tree));
     }
@@ -77,7 +77,7 @@ class TreeTest {
     @Test
     void givenNoDuration_whenLines_thenDurationLeftOut() {
 
-        final Evaluation child = new TerminalEvaluation(false, Names.of("child"), RATIONALE, null);
+        final Evaluation child = new TerminalEvaluation(false, ConditionName.of("child"), RATIONALE, null);
         final Evaluation parent = parentOf(Duration.ofMillis(20), DirectCause.of(child), new Evaluated(child));
 
         assertEquals(List.of("[F] parent", "    [F] child  <-- Root cause"), lines(treeOf(parent)));
@@ -212,7 +212,7 @@ class TreeTest {
     @Test
     void givenEntryDeeperThanIndentLimit_whenLines_thenIndentCappedAndDepthTagged() {
 
-        final Completed entry = new Completed(12, Names.of("a"), FAILED, true);
+        final Completed entry = new Completed(12, ConditionName.of("a"), FAILED, true);
 
         assertEquals(" ".repeat(40) + "+2 [F] a (1ms)", lineOf(entry));
     }
@@ -220,7 +220,7 @@ class TreeTest {
     @Test
     void givenLongName_whenLines_thenNameShortenedAndTimingAndMarkerKept() {
 
-        final String line = lineOf(new RootCause(1, Names.of("n".repeat(300)), FAILED, 1, 1));
+        final String line = lineOf(new RootCause(1, ConditionName.of("n".repeat(300)), FAILED, 1, 1));
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (1ms)  <-- Root cause"), line);
@@ -229,7 +229,7 @@ class TreeTest {
     @Test
     void givenLongSkippedName_whenLines_thenNameShortenedAndSkippedKept() {
 
-        final String line = lineOf(new Skipped(1, Names.of("n".repeat(300)), skipped()));
+        final String line = lineOf(new Skipped(1, ConditionName.of("n".repeat(300)), skipped()));
 
         assertEquals(120, line.length());
         assertTrue(line.endsWith("n... (skipped)"), line);
@@ -421,7 +421,7 @@ class TreeTest {
 
         assertEquals(
                 Lines.of("    b", "    (skipped)"),
-                Tree.of(List.of(new Skipped(1, Names.of("b"), skipped())), style).render(Space.of(WIDTH))
+                Tree.of(List.of(new Skipped(1, ConditionName.of("b"), skipped())), style).render(Space.of(WIDTH))
         );
     }
 
@@ -536,7 +536,7 @@ class TreeTest {
             }
         };
 
-        assertEquals(Lines.of("    "), Tree.of(List.of(new Skipped(1, Names.of("b"), skipped())), style).render(Space.of(WIDTH)));
+        assertEquals(Lines.of("    "), Tree.of(List.of(new Skipped(1, ConditionName.of("b"), skipped())), style).render(Space.of(WIDTH)));
     }
 
     @Test

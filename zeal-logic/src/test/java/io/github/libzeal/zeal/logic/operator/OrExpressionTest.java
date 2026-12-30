@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -32,7 +32,7 @@ class OrExpressionTest {
 
         name = "foo";
 
-        expression = new OrExpression(Names.of(name), List.of());
+        expression = new OrExpression(ConditionName.of(name), List.of());
     }
 
     @Test
@@ -50,7 +50,7 @@ class OrExpressionTest {
     void givenNullPredicateList_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new OrExpression(Names.of(name), null)
+                () -> new OrExpression(ConditionName.of(name), null)
         );
     }
 
@@ -77,7 +77,7 @@ class OrExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new OrExpression(Names.of("foo"), children)
+                () -> new OrExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -126,7 +126,7 @@ class OrExpressionTest {
 
         final Expression subPredicate = TestExpressions.tautology();
 
-        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate(defaults());
+        final Evaluation evaluation = new OrExpression(ConditionName.of(name), List.of(subPredicate)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -142,7 +142,7 @@ class OrExpressionTest {
 
         final Expression subPredicate = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new OrExpression(Names.of(name), List.of(subPredicate)).evaluate(defaults());
+        final Evaluation evaluation = new OrExpression(ConditionName.of(name), List.of(subPredicate)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -160,7 +160,7 @@ class OrExpressionTest {
         final CountingTest failingSubPredicate = new CountingTest(false);
 
         final List<Expression> children = List.of(failingSubPredicate.expression(), passingSubPredicate);
-        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate(defaults());
+        final Evaluation evaluation = new OrExpression(ConditionName.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -179,7 +179,7 @@ class OrExpressionTest {
         final CountingTest failingSubPredicate = new CountingTest(false);
 
         final List<Expression> children = List.of(passingSubPredicate, failingSubPredicate.expression());
-        final Evaluation evaluation = new OrExpression(Names.of(name), children).evaluate(defaults());
+        final Evaluation evaluation = new OrExpression(ConditionName.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -197,7 +197,7 @@ class OrExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final OrExpression copied = new OrExpression(Names.of(name), children);
+        final OrExpression copied = new OrExpression(ConditionName.of(name), children);
 
         children.clear();
 

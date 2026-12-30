@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.InvalidEvaluationException;
 import org.junit.jupiter.api.Test;
@@ -174,8 +174,8 @@ class CompoundLogicalExpressionTest {
     @Test
     void givenSameTypeNameAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
-        final Expression a = new AndExpression(Names.of("foo"), List.of(LEAF));
-        final Expression b = new AndExpression(Names.of("foo"), List.of(LEAF));
+        final Expression a = new AndExpression(ConditionName.of("foo"), List.of(LEAF));
+        final Expression b = new AndExpression(ConditionName.of("foo"), List.of(LEAF));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
@@ -183,30 +183,30 @@ class CompoundLogicalExpressionTest {
 
     @Test
     void givenDifferentType_whenEquals_thenNotEqual() {
-        assertNotEquals(new AndExpression(Names.of("foo"), List.of(LEAF)), new OrExpression(Names.of("foo"), List.of(LEAF)));
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new OrExpression(ConditionName.of("foo"), List.of(LEAF)));
     }
 
     @Test
     void givenDifferentName_whenEquals_thenNotEqual() {
-        assertNotEquals(new AndExpression(Names.of("foo"), List.of(LEAF)), new AndExpression(Names.of("bar"), List.of(LEAF)));
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("bar"), List.of(LEAF)));
     }
 
     @Test
     void givenDifferentChildren_whenEquals_thenNotEqual() {
-        assertNotEquals(new AndExpression(Names.of("foo"), List.of(LEAF)), new AndExpression(Names.of("foo"), List.of()));
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("foo"), List.of()));
     }
 
     @Test
     void givenCompound_whenToString_thenNameAndChildrenIncluded() {
         assertEquals(
                 "AndExpression[name=foo, children=[" + LEAF + "]]",
-                new AndExpression(Names.of("foo"), List.of(LEAF)).toString()
+                new AndExpression(ConditionName.of("foo"), List.of(LEAF)).toString()
         );
     }
 
     @Test
     void givenNot_whenToString_thenNameAndWrappedIncluded() {
-        assertEquals("NotExpression[name=foo, wrapped=" + LEAF + "]", new NotExpression(Names.of("foo"), LEAF).toString());
+        assertEquals("NotExpression[name=foo, wrapped=" + LEAF + "]", new NotExpression(ConditionName.of("foo"), LEAF).toString());
     }
 
     // ------------------------------------------------------------------------

@@ -2,8 +2,8 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
@@ -215,14 +215,14 @@ public final class ConditionBuilder<S, O> {
      *         The supplied name is {@code null}.
      */
     public ConditionBuilder<S, O> name(final String name) {
-        return name(Phrase.of(name));
+        return name(ConditionName.of(name));
     }
 
     /**
      * Sets the name of the expression.
      * <p>
      * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * {@link ConditionName}, whose values are laid out by the formatter.
      *
      * @param name
      *         The desired name.

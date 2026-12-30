@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.CountingTest;
@@ -23,9 +23,9 @@ class IfThenElseExpressionTest {
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new IfThenElseExpression(null, C, T, E));
-        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), null, T, E));
-        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), C, null, E));
-        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(Names.of("foo"), C, T, null));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(ConditionName.of("foo"), null, T, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(ConditionName.of("foo"), C, null, E));
+        assertThrows(NullPointerException.class, () -> new IfThenElseExpression(ConditionName.of("foo"), C, T, null));
     }
 
     @Test
@@ -60,7 +60,7 @@ class IfThenElseExpressionTest {
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
                 "IfThenElseExpression[name=foo, condition=" + C + ", then=" + T + ", otherwise=" + E + "]",
-                new IfThenElseExpression(Names.of("foo"), C, T, E).toString()
+                new IfThenElseExpression(ConditionName.of("foo"), C, T, E).toString()
         );
     }
 
@@ -122,8 +122,8 @@ class IfThenElseExpressionTest {
         final CountingTest thenWhenFalse = new CountingTest(true);
         final CountingTest otherwiseWhenTrue = new CountingTest(true);
 
-        new IfThenElseExpression(Names.of("ITE"), f("c"), thenWhenFalse.expression(), t("e")).evaluate(defaults());
-        new IfThenElseExpression(Names.of("ITE"), t("c"), t("t"), otherwiseWhenTrue.expression()).evaluate(defaults());
+        new IfThenElseExpression(ConditionName.of("ITE"), f("c"), thenWhenFalse.expression(), t("e")).evaluate(defaults());
+        new IfThenElseExpression(ConditionName.of("ITE"), t("c"), t("t"), otherwiseWhenTrue.expression()).evaluate(defaults());
 
         assertEquals(0, thenWhenFalse.count());
         assertEquals(0, otherwiseWhenTrue.count());

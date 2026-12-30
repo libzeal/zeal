@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
@@ -38,7 +38,7 @@ class NorExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new NorExpression(Names.of("foo"), null)
+                () -> new NorExpression(ConditionName.of("foo"), null)
         );
     }
 
@@ -49,7 +49,7 @@ class NorExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new NorExpression(Names.of("foo"), children)
+                () -> new NorExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -73,7 +73,7 @@ class NorExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final NorExpression expression = new NorExpression(Names.of("foo"), children);
+        final NorExpression expression = new NorExpression(ConditionName.of("foo"), children);
 
         children.clear();
 
@@ -133,7 +133,7 @@ class NorExpressionTest {
         final CountingTest passing = new CountingTest(true);
         final CountingTest failing = new CountingTest(false);
 
-        final Evaluation evaluation = new NorExpression(Names.of("NOR"), List.of(passing.expression(), failing.expression())).evaluate(defaults());
+        final Evaluation evaluation = new NorExpression(ConditionName.of("NOR"), List.of(passing.expression(), failing.expression())).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(1, passing.count());
@@ -155,8 +155,8 @@ class NorExpressionTest {
 
         for (final List<Expression> children : cases) {
             assertEquals(
-                    !new OrExpression(Names.of("OR"), children).evaluate(defaults()).isTrue(),
-                    new NorExpression(Names.of("NOR"), children).evaluate(defaults()).isTrue()
+                    !new OrExpression(ConditionName.of("OR"), children).evaluate(defaults()).isTrue(),
+                    new NorExpression(ConditionName.of("NOR"), children).evaluate(defaults()).isTrue()
             );
         }
     }

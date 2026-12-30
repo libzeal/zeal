@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -32,7 +32,7 @@ class MajorityExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new MajorityExpression(Names.of("foo"), null));
+        assertThrows(NullPointerException.class, () -> new MajorityExpression(ConditionName.of("foo"), null));
     }
 
     @Test
@@ -40,7 +40,7 @@ class MajorityExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new MajorityExpression(Names.of("foo"), children));
+        assertThrows(NullPointerException.class, () -> new MajorityExpression(ConditionName.of("foo"), children));
     }
 
     @Test
@@ -60,7 +60,7 @@ class MajorityExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final MajorityExpression expression = new MajorityExpression(Names.of("foo"), children);
+        final MajorityExpression expression = new MajorityExpression(ConditionName.of("foo"), children);
 
         children.clear();
 
@@ -99,7 +99,7 @@ class MajorityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenMoreThanHalfAreTrue() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 2 * trueCount > children.size(),
-                new MajorityExpression(Names.of("M"), children).evaluate(defaults()).isTrue(),
+                new MajorityExpression(ConditionName.of("M"), children).evaluate(defaults()).isTrue(),
                 children::toString
         ));
     }

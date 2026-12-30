@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -102,7 +102,7 @@ public abstract sealed class Statement {
 
     /**
      * Creates a statement that starts with a value that is already described,
-     * such as a name (see {@link Names Names}) or a {@link Description.Diff}.
+     * such as a name (see {@link ConditionName}) or a {@link Description.Diff}.
      * The description is used as it is, whatever the result of the evaluation,
      * so values that are not described yet should be supplied using
      * {@link #ofValue(Object)} instead.

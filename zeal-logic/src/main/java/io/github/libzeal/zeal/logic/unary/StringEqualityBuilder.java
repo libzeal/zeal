@@ -2,9 +2,9 @@ package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.CharacterMatcher;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Message;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Comparison;
 import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
@@ -123,7 +123,7 @@ public final class StringEqualityBuilder<S> {
      *         The supplied name is {@code null}.
      */
     public StringEqualityBuilder<S> name(final String name) {
-        return name(Phrase.of(name));
+        return name(ConditionName.of(name));
     }
 
     /**
@@ -131,7 +131,7 @@ public final class StringEqualityBuilder<S> {
      * with the expected string, such as {@code isEqualTo[foo]}.
      * <p>
      * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * {@link ConditionName}, whose values are laid out by the formatter.
      *
      * @param name
      *         The desired name.
@@ -273,8 +273,8 @@ public final class StringEqualityBuilder<S> {
         return subject -> new ObservableUnaryExpression<>(name, subject, observation, rationale, false);
     }
 
-    private Phrase defaultName() {
-        return ignoringCase ? Names.of("isEqualToIgnoringCase", expected) : Conditions.equalToName(expected);
+    private ConditionName defaultName() {
+        return ignoringCase ? ConditionName.of("isEqualToIgnoringCase", expected) : Conditions.equalToName(expected);
     }
 
     /**

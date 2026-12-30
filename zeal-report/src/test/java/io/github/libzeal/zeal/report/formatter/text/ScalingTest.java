@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.formatter.text;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
@@ -179,7 +179,7 @@ class ScalingTest {
 
         final String prefix = randomLetters(7, 1_000_000);
 
-        formatted(() -> failing(Names.of("startsWith", prefix), "Frodo").evaluate(defaults()));
+        formatted(() -> failing(ConditionName.of("startsWith", prefix), "Frodo").evaluate(defaults()));
     }
 
     // ------------------------------------------------------------------------
@@ -191,7 +191,7 @@ class ScalingTest {
 
         final HugeCollection collection = new HugeCollection();
 
-        final String text = formatted(() -> failing(Names.of("hasSizeOf", 3), collection).evaluate(defaults()));
+        final String text = formatted(() -> failing(ConditionName.of("hasSizeOf", 3), collection).evaluate(defaults()));
 
         assertTrue(collection.read <= 10_000, () -> "Elements read: " + collection.read);
         assertTrue(text.contains("more"), text);
@@ -202,7 +202,7 @@ class ScalingTest {
 
         final HugeMap map = new HugeMap();
 
-        final String text = formatted(() -> failing(Names.of("hasSizeOf", 3), map).evaluate(defaults()));
+        final String text = formatted(() -> failing(ConditionName.of("hasSizeOf", 3), map).evaluate(defaults()));
 
         assertTrue(text.contains("more"), text);
         assertTrue(map.read <= 10_000, () -> "Entries read: " + map.read);
@@ -214,7 +214,7 @@ class ScalingTest {
         final String element = "x".repeat(1_000);
         final List<String> list = Collections.nCopies(1_000_000, element);
 
-        formatted(() -> failing(Names.of("hasSizeOf", 3), list).evaluate(defaults()));
+        formatted(() -> failing(ConditionName.of("hasSizeOf", 3), list).evaluate(defaults()));
     }
 
     @Test
@@ -224,7 +224,7 @@ class ScalingTest {
 
         Arrays.setAll(array, i -> i);
 
-        formatted(() -> failing(Names.of("isDescending"), array).evaluate(defaults()));
+        formatted(() -> failing(ConditionName.of("isDescending"), array).evaluate(defaults()));
     }
 
     // ------------------------------------------------------------------------
