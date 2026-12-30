@@ -30,9 +30,8 @@ import java.util.function.UnaryOperator;
  *     <li>JVM properties, such as
  *     {@code -Dzeal.evaluation.timing=true}</li>
  * </ol>
- * See {@link ConfigurationKeys} for every environment variable and JVM
- * property. For example, an application can change the implicit configuration
- * when it starts:
+ * For example, an application can change the implicit configuration when it
+ * starts:
  * <pre>{@code
  * AssertionConfiguration.update(c -> c
  *         .withEvaluation(e -> e.withTimingOn())

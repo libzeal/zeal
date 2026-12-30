@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.assertion.config;
 
+import io.github.libzeal.zeal.config.Environment;
+
 import java.util.List;
 import java.util.Map;
 
