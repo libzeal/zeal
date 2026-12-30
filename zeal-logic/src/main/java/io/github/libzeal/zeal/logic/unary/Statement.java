@@ -78,8 +78,6 @@ import static java.util.Objects.requireNonNull;
  */
 public abstract sealed class Statement {
 
-    private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
-
     private final @Nullable Statement previous;
 
     private Statement(final @Nullable Statement previous) {
@@ -133,7 +131,7 @@ public abstract sealed class Statement {
      * @return The empty statement.
      */
     public static Statement empty() {
-        return EMPTY;
+        return Described.EMPTY;
     }
 
     /**
@@ -354,6 +352,8 @@ public abstract sealed class Statement {
     }
 
     private static final class Described extends Statement {
+
+        private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
 
         private final Description description;
 
