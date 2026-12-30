@@ -12,6 +12,9 @@ public final class LongArrayValue extends BaseWholeNumberArrayValue<long[], Long
     private static final PrimitiveArrayOperations<Long, long[]> OPERATIONS =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
+    // These conditions have no arguments, so every value shares them
+    private static final OrderConditions<long[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, ORDER);
+
     /**
      * Creates a new {@code long[]} value.
      *
@@ -19,6 +22,6 @@ public final class LongArrayValue extends BaseWholeNumberArrayValue<long[], Long
      *         The desired subject.
      */
     public LongArrayValue(final long @Nullable [] subject) {
-        super(subject, "Long array value", OPERATIONS);
+        super(subject, "Long array value", OPERATIONS, ORDER_CONDITIONS);
     }
 }

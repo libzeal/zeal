@@ -12,6 +12,9 @@ public final class ByteArrayValue extends BaseWholeNumberArrayValue<byte[], Byte
     private static final PrimitiveArrayOperations<Byte, byte[]> OPERATIONS =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
+    // These conditions have no arguments, so every value shares them
+    private static final OrderConditions<byte[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, ORDER);
+
     /**
      * Creates a new {@code byte[]} value.
      *
@@ -19,6 +22,6 @@ public final class ByteArrayValue extends BaseWholeNumberArrayValue<byte[], Byte
      *         The desired subject.
      */
     public ByteArrayValue(final byte @Nullable [] subject) {
-        super(subject, "Byte array value", OPERATIONS);
+        super(subject, "Byte array value", OPERATIONS, ORDER_CONDITIONS);
     }
 }
