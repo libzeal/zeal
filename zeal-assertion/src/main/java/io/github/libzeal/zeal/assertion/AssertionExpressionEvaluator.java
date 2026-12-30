@@ -314,7 +314,7 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      * @throws F
      *         The evaluation fails, but the supplied factory throws an
      *         exception or returns {@code null}. This exception originates from
-     *         *         Zeal, rather than from the supplied exception factory.
+     *         Zeal, rather than from the supplied exception factory.
      * @throws NullPointerException
      *         The supplied expression, supplier, or factory is {@code null}.
      */

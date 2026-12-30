@@ -156,7 +156,7 @@ public String createGreeting(String name) {
 ```
 
 #### Custom exceptions
-An assertion can throw custom exception using:
+An assertion can throw a custom exception using:
 * `requireOrThrow`
 * `confirmOrThrow`
 * `ensureOrThrow`
@@ -166,7 +166,7 @@ For example:
 requireOrThrow(value(name).isNotBlank(), IllegalNameException::new);
 ```
 
-The exception is created from the report of the failed assertion, and a constructor with a single `String` argument can be used as a lambda. A full lambda can be used if more configuration is needed, and a message can be added in the same way as with the other assertions:
+The exception is created from the report of the failed assertion, so a constructor with a single `String` argument can be used as a method reference. A lambda can also be used, and a message can be added in the same way as with the other assertions:
 
 ```java
 String bearer = ensureOrThrow(
