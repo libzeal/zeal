@@ -244,6 +244,42 @@ public abstract sealed class Statement {
         return new Phrase(List.of(parts));
     }
 
+    /**
+     * Counts the parts of the phrase that describes this statement.
+     * <p>
+     * A statement is a chain: each statement holds a single piece and the
+     * statement before it, so the chain can only be read from the last piece to
+     * the first. Describing a statement therefore reads the chain twice:
+     * <ol>
+     *     <li>
+     *         <strong>Count</strong>: The number of parts that each piece adds
+     *         is summed (see {@link #ownPartCount()}). Text and values add one
+     *         part, but a nested phrase or the name of a condition can add
+     *         more. For example, {@code isEqualTo[5]} adds three:
+     *         {@code isEqualTo[}, {@code 5}, and {@code ]}.
+     *     </li>
+     *     <li>
+     *         <strong>Fill</strong>: An array of exactly that size is filled
+     *         from the end. The start index begins at the length of the array,
+     *         and each piece moves it back by the number of parts it adds, and
+     *         then adds its parts from there.
+     *     </li>
+     * </ol>
+     * For example, the following statement has three parts:
+     * <pre>{@code
+     * Statement.of("Found ").value("Frodo").literal(" in the Shire")
+     * }</pre>
+     * The array is filled as follows:
+     * <pre>{@code
+     * start = 2: [_, _, " in the Shire"]
+     * start = 1: [_, Frodo, " in the Shire"]
+     * start = 0: ["Found ", Frodo, " in the Shire"]
+     * }</pre>
+     * This keeps the parts in order without creating a reversed copy of the
+     * chain, and the array never needs to grow.
+     *
+     * @return The number of parts.
+     */
     private int partCount() {
 
         int count = 0;
@@ -255,9 +291,13 @@ public abstract sealed class Statement {
         return count;
     }
 
-    int ownPartCount() {
-        return 1;
-    }
+    /**
+     * Obtains the number of parts that the last part of this statement adds to
+     * a phrase, which is more than one if it is a nested phrase.
+     *
+     * @return The number of parts.
+     */
+    abstract int ownPartCount();
 
     /**
      * Adds the last part of this statement to the end of another statement.
@@ -271,6 +311,20 @@ public abstract sealed class Statement {
     abstract Statement addedTo(@Nullable Statement previous);
 
     /**
+     * Adds the last part of this statement to the supplied parts of a phrase.
+     * The parts of a nested phrase are added individually.
+     *
+     * @param parts
+     *         The parts to add to, which must have room for the parts of this
+     *         statement (see {@link #ownPartCount()}).
+     * @param start
+     *         The index of the first part to add.
+     * @param capture
+     *         How much of each value to capture.
+     */
+    abstract void addTo(Phrase.Part[] parts, int start, Capture capture);
+
+    /**
      * Describes the last part of this statement on its own.
      *
      * @param capture
@@ -281,16 +335,11 @@ public abstract sealed class Statement {
     abstract Description describePart(Capture capture);
 
     /**
-     * Adds the last part of this statement to the supplied parts of a phrase.
-     * The parts of a nested phrase are added individually.
-     *
-     * @param parts
-     *         The parts to add to.
-     * @param capture
-     *         How much of each value to capture.
+     * A statement that ends with fixed text, such as {@code " is not one of "}.
+     * The text is always shown in full, regardless of how much of each value is
+     * captured. On its own, it is described as a {@link Phrase}, which is kept
+     * so that a statement that is described many times only creates it once.
      */
-    abstract void addTo(Phrase.Part[] parts, int start, Capture capture);
-
     private static final class Literal extends Statement {
 
         private final Phrase.Literal literal;
@@ -308,8 +357,11 @@ public abstract sealed class Statement {
 
         @Override
         Description describePart(final Capture capture) {
-            // Most conditions are constants, so the same text is described every
-            // time. If threads describe it at once, their phrases are equal
+
+            // Most conditions are constants, so the same text is described
+            // every time. If threads describe it at once, their phrases are
+            // equal
+
             Phrase described = phrase;
 
             if (described == null) {
@@ -324,8 +376,19 @@ public abstract sealed class Statement {
         void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
             parts[start] = literal;
         }
+
+        @Override
+        int ownPartCount() {
+            return 1;
+        }
     }
 
+    /**
+     * A statement that ends with a value, such as the subject of a condition.
+     * The value is only described when the statement is, since how much of it
+     * is captured depends on whether the evaluation passes. If the value
+     * changes before then, the changed value is described.
+     */
     private static final class Value extends Statement {
 
         private final @Nullable Object value;
@@ -349,8 +412,21 @@ public abstract sealed class Statement {
         void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
             parts[start] = new Phrase.Value(capture.describe(value));
         }
+
+        @Override
+        int ownPartCount() {
+            return 1;
+        }
     }
 
+    /**
+     * A statement that ends with an existing description, such as a
+     * {@link ConditionName} or a {@link Description.Diff}. The description is
+     * used as it is, regardless of how much of each value is captured. If it is
+     * joined with other parts, the parts of a phrase or the name of a condition
+     * are added individually, and any other description is added as a single
+     * value.
+     */
     private static final class Described extends Statement {
 
         private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
@@ -388,10 +464,20 @@ public abstract sealed class Statement {
             }
         }
 
+        /**
+         * Obtains the parts that a description adds to a phrase.
+         *
+         * @param description
+         *         The description.
+         *
+         * @return The parts of a phrase or the name of a condition, or a single
+         * value for any other description.
+         */
         private static List<Phrase.Part> partsOf(final Description description) {
             return switch (description) {
                 case Phrase(final List<Phrase.Part> parts) -> parts;
-                case final Description.ConditionName name -> name.phrase().parts();
+                case final Description.ConditionName name ->
+                        name.phrase().parts();
                 default -> List.of(new Phrase.Value(description));
             };
         }
