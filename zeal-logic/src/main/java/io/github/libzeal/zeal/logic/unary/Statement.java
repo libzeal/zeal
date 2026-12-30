@@ -211,7 +211,7 @@ public abstract sealed class Statement {
         Statement joined = this;
 
         for (final Statement piece : added) {
-            joined = piece.addedTo(joined);
+            joined = piece.withPrevious(joined);
         }
 
         return joined;
@@ -251,7 +251,7 @@ public abstract sealed class Statement {
      *
      * @return A new statement that ends with the last part of this statement.
      */
-    abstract Statement addedTo(@Nullable Statement previous);
+    abstract Statement withPrevious(@Nullable Statement previous);
 
     void prependTo(final PhraseBuilder phrase, final Capture capture) {
         phrase.prepend(describeLast(capture));
@@ -284,7 +284,7 @@ public abstract sealed class Statement {
         }
 
         @Override
-        Statement addedTo(final @Nullable Statement previous) {
+        Statement withPrevious(final @Nullable Statement previous) {
             return new Literal(previous, literal);
         }
 
@@ -327,7 +327,7 @@ public abstract sealed class Statement {
         }
 
         @Override
-        Statement addedTo(final @Nullable Statement previous) {
+        Statement withPrevious(final @Nullable Statement previous) {
             return new Value(previous, value);
         }
 
@@ -357,7 +357,7 @@ public abstract sealed class Statement {
         }
 
         @Override
-        Statement addedTo(final @Nullable Statement previous) {
+        Statement withPrevious(final @Nullable Statement previous) {
             return new Described(previous, description);
         }
 
