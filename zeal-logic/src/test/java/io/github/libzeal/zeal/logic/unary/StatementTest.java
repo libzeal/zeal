@@ -67,6 +67,24 @@ class StatementTest {
     }
 
     @Test
+    void givenConditionNames_whenAddTo_thenEveryFragmentAdded() {
+
+        final List<ConditionName> names = List.of(
+                ConditionName.of("isNotNull"),
+                ConditionName.of("includes", "Frodo"),
+                ConditionName.of("hasAtIndex", "Frodo", 2),
+                new ConditionName("isAnyOf", List.of(Description.of(1), Description.of(2), Description.of(3)))
+        );
+
+        for (final ConditionName name : names) {
+            assertDescribedAs(
+                    Phrase.of("Checked ").append(name).literal(" once"),
+                    Statement.of("Checked ").append(Statement.of(name)).literal(" once")
+            );
+        }
+    }
+
+    @Test
     void givenNestedPhrases_whenAddTo_thenPartsAddedInOrder() {
 
         final Phrase nested = Phrase.of("Frodo has ").value(1).literal(" ring");
