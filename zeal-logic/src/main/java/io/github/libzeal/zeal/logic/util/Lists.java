@@ -3,8 +3,6 @@ package io.github.libzeal.zeal.logic.util;
 import java.util.ArrayList;
 import java.util.List;
 
-// TODO Review generated documentation
-
 /**
  * A utility class that creates lists.
  *
@@ -16,8 +14,6 @@ public final class Lists {
 
     private Lists() {
     }
-
-    // TODO Review generated documentation
 
     /**
      * Creates an empty list that has room for a small number of elements, which
