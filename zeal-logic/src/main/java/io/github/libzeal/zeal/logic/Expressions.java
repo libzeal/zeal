@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 
 import java.util.function.BooleanSupplier;
 
@@ -75,10 +75,11 @@ public final class Expressions {
      * Creates an expression with the supplied name using the supplied boolean
      * expression.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter. For example:
+     * The name is a description, such as a
+     * {@link ConditionName}, whose arguments are laid out by the formatter.
+     * For example:
      * <pre>{@code
-     * Expressions.of(Names.of("isCarriedBy", bearer), () -> ring.isCarriedBy(bearer))
+     * Expressions.of(ConditionName.of("isCarriedBy", bearer), () -> ring.isCarriedBy(bearer))
      * }</pre>
      *
      * @param name

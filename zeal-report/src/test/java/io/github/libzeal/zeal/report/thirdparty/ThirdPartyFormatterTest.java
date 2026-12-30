@@ -1,17 +1,17 @@
 package io.github.libzeal.zeal.report.thirdparty;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SimpleRationale;
 import io.github.libzeal.zeal.logic.evaluation.TerminalEvaluation;
 import io.github.libzeal.zeal.logic.operator.Operators;
 import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.report.FailedAssertion;
-import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.Report;
 import io.github.libzeal.zeal.report.formatter.FormatConfiguration;
+import io.github.libzeal.zeal.report.formatter.Formatter;
 import io.github.libzeal.zeal.report.formatter.text.*;
 import io.github.libzeal.zeal.report.formatter.text.block.*;
 import io.github.libzeal.zeal.report.formatter.text.layout.DefaultTreeStyle;
@@ -45,7 +45,7 @@ class ThirdPartyFormatterTest {
 
         return new TerminalEvaluation(
                 false,
-                Names.of("isEqualTo"),
+                ConditionName.of("isEqualTo"),
                 new SimpleRationale(pair.expected(), null, pair.actual(), null, null),
                 Duration.ofMillis(3)
         );

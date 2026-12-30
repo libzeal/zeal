@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,7 +16,7 @@ class SecretEvaluationExceptionTest {
         thrown.addSuppressed(new IllegalArgumentException(SECRET));
 
         final SecretEvaluationException exception =
-                SecretEvaluationException.of(Names.of("isEqualTo", SECRET), thrown);
+                SecretEvaluationException.of(ConditionName.of("isEqualTo", SECRET), thrown);
 
         assertEquals(
                 "Evaluating 'isEqualTo[(secret)]' failed with java.lang.IllegalStateException "
@@ -32,8 +32,8 @@ class SecretEvaluationExceptionTest {
     void givenSecretEvaluationException_whenOf_thenSameExceptionObtained() {
 
         final SecretEvaluationException thrown =
-                SecretEvaluationException.of(Names.of("inner"), new IllegalStateException());
+                SecretEvaluationException.of(ConditionName.of("inner"), new IllegalStateException());
 
-        assertSame(thrown, SecretEvaluationException.of(Names.of("outer"), thrown));
+        assertSame(thrown, SecretEvaluationException.of(ConditionName.of("outer"), thrown));
     }
 }

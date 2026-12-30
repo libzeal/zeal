@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.CountingTest;
@@ -22,8 +22,8 @@ class ImplicationExpressionTest {
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new ImplicationExpression(null, A, B));
-        assertThrows(NullPointerException.class, () -> new ImplicationExpression(Names.of("foo"), null, B));
-        assertThrows(NullPointerException.class, () -> new ImplicationExpression(Names.of("foo"), A, null));
+        assertThrows(NullPointerException.class, () -> new ImplicationExpression(ConditionName.of("foo"), null, B));
+        assertThrows(NullPointerException.class, () -> new ImplicationExpression(ConditionName.of("foo"), A, null));
     }
 
     @Test
@@ -56,7 +56,7 @@ class ImplicationExpressionTest {
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
                 "ImplicationExpression[name=foo, antecedent=" + A + ", consequent=" + B + "]",
-                new ImplicationExpression(Names.of("foo"), A, B).toString()
+                new ImplicationExpression(ConditionName.of("foo"), A, B).toString()
         );
     }
 
@@ -93,7 +93,7 @@ class ImplicationExpressionTest {
 
         final CountingTest consequent = new CountingTest(true);
 
-        new ImplicationExpression(Names.of("I"), f("a"), consequent.expression()).evaluate(defaults());
+        new ImplicationExpression(ConditionName.of("I"), f("a"), consequent.expression()).evaluate(defaults());
 
         assertEquals(0, consequent.count());
     }

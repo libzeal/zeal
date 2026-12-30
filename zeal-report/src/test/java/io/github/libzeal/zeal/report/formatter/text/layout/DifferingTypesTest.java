@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.report.formatter.text.layout;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
@@ -162,6 +163,25 @@ class DifferingTypesTest {
 
         assertEquals("(secret)", DescriptionText.of(DifferingTypes.addedTo(secret, Description.of(1L))));
         assertEquals("1", DescriptionText.of(DifferingTypes.addedTo(Description.of(1), secret)));
+    }
+
+    @Test
+    void givenConditionNames_whenAddedTo_thenOnlyDifferingTypesOfArgumentsShown() {
+
+        final Description name = ConditionName.of("hasAtIndex", 1, 2);
+        final Description other = ConditionName.of("hasAtIndex", 1L, 2);
+
+        assertEquals("hasAtIndex[1 (Integer), 2]", DescriptionText.of(DifferingTypes.addedTo(name, other)));
+        assertEquals("hasAtIndex[1 (Long), 2]", DescriptionText.of(DifferingTypes.addedTo(other, name)));
+    }
+
+    @Test
+    void givenConditionNameAndValue_whenAddedTo_thenNoTypeAdded() {
+
+        final Description name = ConditionName.of("isNull");
+
+        assertEquals("isNull", DescriptionText.of(DifferingTypes.addedTo(name, Description.of("isNull"))));
+        assertEquals("isNull", DescriptionText.of(DifferingTypes.addedTo(Description.of("isNull"), name)));
     }
 
     private static String typed(final Object value, final Object other) {

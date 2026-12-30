@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -30,7 +30,7 @@ class MinorityExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new MinorityExpression(Names.of("foo"), null));
+        assertThrows(NullPointerException.class, () -> new MinorityExpression(ConditionName.of("foo"), null));
     }
 
     @Test
@@ -38,7 +38,7 @@ class MinorityExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new MinorityExpression(Names.of("foo"), children));
+        assertThrows(NullPointerException.class, () -> new MinorityExpression(ConditionName.of("foo"), children));
     }
 
     @Test
@@ -58,7 +58,7 @@ class MinorityExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final MinorityExpression expression = new MinorityExpression(Names.of("foo"), children);
+        final MinorityExpression expression = new MinorityExpression(ConditionName.of("foo"), children);
 
         children.clear();
 
@@ -97,7 +97,7 @@ class MinorityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenFewerThanHalfAreTrue() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 2 * trueCount < children.size(),
-                new MinorityExpression(Names.of("M"), children).evaluate(defaults()).isTrue(),
+                new MinorityExpression(ConditionName.of("M"), children).evaluate(defaults()).isTrue(),
                 children::toString
         ));
     }

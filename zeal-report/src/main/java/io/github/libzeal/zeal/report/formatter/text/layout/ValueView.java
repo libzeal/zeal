@@ -47,6 +47,8 @@ sealed interface ValueView permits CountedView, PhraseView {
             case final Description.Map map -> ItemsView.of(map, enclosure);
             case final Description.Phrase phrase ->
                     new PhraseView(phrase, enclosure);
+            case final Description.ConditionName name ->
+                    of(name.phrase(), enclosure);
             case final Description.Negated negated ->
                     of(negated.negated(), enclosure.around(Enclosure.negated()));
         };

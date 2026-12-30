@@ -449,7 +449,14 @@ record ObservableUnaryExpression<S, O>(
                 final Context<S, O> context,
                 final Capture capture
         ) {
-            return message == null ? null : message.compute(context).describe(capture);
+
+            if (message == null) {
+                return null;
+            }
+
+            final Statement statement = message.compute(context);
+
+            return statement == Statement.empty() ? null : statement.describe(capture);
         }
     }
 }

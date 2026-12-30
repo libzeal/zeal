@@ -3,8 +3,9 @@ package io.github.libzeal.zeal.logic.unary;
 import io.github.libzeal.zeal.logic.CompoundExpression;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.LookAlike;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
 import io.github.libzeal.zeal.logic.operator.NorExpression;
@@ -14,6 +15,7 @@ import io.github.libzeal.zeal.logic.unary.ObservableUnaryExpression.Hints;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -29,13 +31,13 @@ import static java.util.Objects.requireNonNull;
  */
 public final class Conditions {
 
-    private static final String ANY_OF = "anyOf";
-    private static final String ALL_OF = "allOf";
-    private static final String NONE_OF = "noneOf";
-    private static final Description ONE_OF = Names.of("oneOf");
-    private static final Description NOT_ONE_OF = Names.of("notOneOf");
-    private static final Description IN = Names.of("in");
-    private static final Description NOT_IN = Names.of("notIn");
+    private static final Description ANY_OF = ConditionName.of("anyOf");
+    private static final Description ALL_OF = ConditionName.of("allOf");
+    private static final Description NONE_OF = ConditionName.of("noneOf");
+    private static final Description ONE_OF = ConditionName.of("oneOf");
+    private static final Description NOT_ONE_OF = ConditionName.of("notOneOf");
+    private static final Description IN = ConditionName.of("in");
+    private static final Description NOT_IN = ConditionName.of("notIn");
     private static final String NOT_NULL = "not (null)";
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
@@ -59,14 +61,14 @@ public final class Conditions {
      *         Any of the supplied arguments are {@code null}.
      */
     public static <T> Condition<T> of(final String name, final Predicate<? super T> predicate) {
-        return of(Phrase.of(name), predicate);
+        return of(ConditionName.of(name), predicate);
     }
 
     /**
      * Creates a new condition with the supplied name and predicate.
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * The name is a description, such as a {@link ConditionName}, whose
+     * arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the condition.
@@ -131,8 +133,8 @@ public final class Conditions {
                 .build();
     }
 
-    static <T> Phrase exactlyName(final @Nullable T desired) {
-        return Names.of("isExactly", desired);
+    static <T> ConditionName exactlyName(final @Nullable T desired) {
+        return ConditionName.of("isExactly", desired);
     }
 
     static Statement exactlyHint(final @Nullable Object desired) {
@@ -167,8 +169,8 @@ public final class Conditions {
                 .build();
     }
 
-    static <T> Phrase equalToName(final @Nullable T desired) {
-        return Names.of("isEqualTo", desired);
+    static <T> ConditionName equalToName(final @Nullable T desired) {
+        return ConditionName.of("isEqualTo", desired);
     }
 
     static Phrase anythingExcept(final Description desired) {
@@ -228,7 +230,7 @@ public final class Conditions {
      *         The supplied name or reason is {@code null}.
      */
     public static <T> Condition<T> fail(final String name, final String reason) {
-        return fail(Phrase.of(name), reason);
+        return fail(ConditionName.of(name), reason);
     }
 
     /**
@@ -245,8 +247,8 @@ public final class Conditions {
      * }
      * }</pre>
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * The name is a description, such as a {@link ConditionName}, whose
+     * arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the condition.
@@ -288,7 +290,7 @@ public final class Conditions {
      *         The supplied name or reason is {@code null}.
      */
     public static <T> Condition<T> pass(final String name, final String reason) {
-        return pass(Phrase.of(name), reason);
+        return pass(ConditionName.of(name), reason);
     }
 
     /**
@@ -299,8 +301,8 @@ public final class Conditions {
      * for this case before negating (see {@link #fail(String, String)} for an
      * example).
      * <p>
-     * The name is a description, such as a {@link Phrase} created by
-     * {@link Names}, whose values are laid out by the formatter.
+     * The name is a description, such as a {@link ConditionName}, whose
+     * arguments are laid out by the formatter.
      *
      * @param name
      *         The name of the condition.
@@ -582,7 +584,7 @@ public final class Conditions {
         return subject -> new UnaryCompoundAdapter<>(
                 subject,
                 OrExpression.named(name, equalToAll(values, subject)),
-                oneOfHints(subject, values)
+                hintsWithLookAlike(subject, values)
         );
     }
 
@@ -607,6 +609,39 @@ public final class Conditions {
                 isOneOf,
                 isNotOneOf
         );
+    }
+
+    /**
+     * Creates hints that also name the types of the subject and a value that
+     * looks the same, if there is one, when the subject is missing from the
+     * supplied values.
+     *
+     * @param subject
+     *         The subject.
+     * @param values
+     *         The values that the subject is compared to.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The hints.
+     */
+    private static <T> Hints<T, CompoundEvaluation> hintsWithLookAlike(
+            final @Nullable T subject,
+            final List<? extends @Nullable T> values
+    ) {
+
+        final Hints<T, CompoundEvaluation> hints = oneOfHints(subject, values);
+        final Message<T, CompoundEvaluation> isNotOneOf =
+                context -> LookAlike.find(Collections.singletonList(subject), values)
+                        .map(lookAlike -> Statement.of(lookAlike.desired())
+                                .literal(" is not one of ")
+                                .value(values)
+                                .literal(", but ")
+                                .append(Statement.of(lookAlike.found()))
+                                .literal(" is"))
+                        .orElseGet(() -> Statement.ofValue(subject).literal(" is not one of ").value(values));
+
+        return new Hints<>(isNotOneOf, hints.explanation(), hints.negatedHint(), hints.negatedExplanation());
     }
 
     private static <T> List<UnaryExpression<T>> equalToAll(

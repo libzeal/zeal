@@ -1,8 +1,7 @@
 package io.github.libzeal.zeal.values.primitive;
 
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
@@ -69,7 +68,7 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
      */
     public V sumIs(final double expected, final double tolerance) {
 
-        final Phrase name = Names.of("sumIs", expected, tolerance);
+        final ConditionName name = ConditionName.of("sumIs", expected, tolerance);
 
         if (!(tolerance >= 0)) {
             throw invalidTolerance(name, tolerance);

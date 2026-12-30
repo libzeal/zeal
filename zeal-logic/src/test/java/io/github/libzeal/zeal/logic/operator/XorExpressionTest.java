@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -39,7 +39,7 @@ class XorExpressionTest {
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new XorExpression(Names.of("foo"), null)
+                () -> new XorExpression(ConditionName.of("foo"), null)
         );
     }
 
@@ -50,7 +50,7 @@ class XorExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new XorExpression(Names.of("foo"), children)
+                () -> new XorExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -74,7 +74,7 @@ class XorExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final XorExpression expression = new XorExpression(Names.of("foo"), children);
+        final XorExpression expression = new XorExpression(ConditionName.of("foo"), children);
 
         children.clear();
 
@@ -135,7 +135,7 @@ class XorExpressionTest {
         final CountingTest second = new CountingTest(true);
         final CountingTest third = new CountingTest(false);
 
-        final CompoundEvaluation evaluation = new XorExpression(Names.of("XOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate(defaults());
+        final CompoundEvaluation evaluation = new XorExpression(ConditionName.of("XOR"), List.of(first.expression(), second.expression(), third.expression())).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
         assertEquals(1, first.count());

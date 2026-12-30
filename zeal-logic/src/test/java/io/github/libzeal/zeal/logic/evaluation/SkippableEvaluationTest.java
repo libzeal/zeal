@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.TerminalExpression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
@@ -82,7 +82,7 @@ class SkippableEvaluationTest {
     @Test
     void givenCompoundExpression_whenSkipped_thenSkippedCompound() {
 
-        final AndExpression compound = AndExpression.named(Names.of("compound"), List.of(EXPRESSION));
+        final AndExpression compound = AndExpression.named(ConditionName.of("compound"), List.of(EXPRESSION));
         final SkipCause cause = SkipCause.of(DECIDER);
 
         final SkippedCompound skipped = assertInstanceOf(SkippedCompound.class, Skipped.of(compound, cause));
@@ -138,7 +138,7 @@ class SkippableEvaluationTest {
         Expression shared = EXPRESSION;
 
         for (int i = 0; i < Expression.MAXIMUM_DEPTH; i++) {
-            shared = AndExpression.named(Names.of("level"), List.of(shared, shared));
+            shared = AndExpression.named(ConditionName.of("level"), List.of(shared, shared));
         }
 
         final Expression expression = shared;
@@ -158,8 +158,8 @@ class SkippableEvaluationTest {
     @Test
     void givenValuesInNames_whenMasked_thenHiddenAndCausedBySuppliedCause() {
 
-        final Expression child = Expressions.of(Names.of("child", "mellon"), () -> true);
-        final AndExpression parent = AndExpression.named(Names.of("parent", "mellon"), List.of(child));
+        final Expression child = Expressions.of(ConditionName.of("child", "mellon"), () -> true);
+        final AndExpression parent = AndExpression.named(ConditionName.of("parent", "mellon"), List.of(child));
         final Evaluation other = TestExpressions.evaluation("other", false);
         final SkippedCompound masked = assertInstanceOf(
                 SkippedCompound.class,
@@ -173,7 +173,7 @@ class SkippableEvaluationTest {
 
     private static Expression compound(final String... children) {
         return AndExpression.named(
-                Names.of("compound"),
+                ConditionName.of("compound"),
                 Stream.of(children).<Expression>map(name -> Expressions.of(name, () -> true)).toList()
         );
     }
@@ -181,8 +181,8 @@ class SkippableEvaluationTest {
     @Test
     void givenNestedExpressions_whenChildren_thenEachCausedByItsParentAndDecidedByDecider() {
 
-        final Expression inner = AndExpression.named(Names.of("inner"), List.of(EXPRESSION));
-        final AndExpression outer = AndExpression.named(Names.of("outer"), List.of(EXPRESSION, inner));
+        final Expression inner = AndExpression.named(ConditionName.of("inner"), List.of(EXPRESSION));
+        final AndExpression outer = AndExpression.named(ConditionName.of("outer"), List.of(EXPRESSION, inner));
         final SkippedCompound skipped =
                 assertInstanceOf(SkippedCompound.class, Skipped.of(outer, SkipCause.of(DECIDER)));
 
@@ -211,7 +211,7 @@ class SkippableEvaluationTest {
 
         @Override
         public Description name() {
-            return Names.of("has" + children.size());
+            return ConditionName.of("has" + children.size());
         }
 
         @Override

@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Text;
-import io.github.libzeal.zeal.logic.describe.Names;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -239,7 +239,7 @@ class CauseTest {
 
         final Rationale rationale = rationale("expected", "negated expected", "actual", hint, negatedHint);
 
-        return new TerminalEvaluation(false, Names.of("explained"), rationale, Duration.ZERO);
+        return new TerminalEvaluation(false, ConditionName.of("explained"), rationale, Duration.ZERO);
     }
 
     private static Cause.Trace negated(final Evaluation rootCause) {
@@ -259,6 +259,6 @@ class CauseTest {
     }
 
     private static Evaluation evaluation(final String name) {
-        return new TerminalEvaluation(false, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(false, ConditionName.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 }

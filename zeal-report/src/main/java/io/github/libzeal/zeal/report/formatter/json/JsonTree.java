@@ -147,7 +147,7 @@ final class JsonTree {
         final Evaluation evaluation = entry.evaluation();
         final Rationale rationale = evaluation.rationale();
 
-        writeNameAndOutcome(entry.name(), Outcome.of(evaluation));
+        writeNameAndOutcome(entry.name(), evaluation.name(), Outcome.of(evaluation));
 
         if (causes.contains(evaluation)) {
             json.name("cause").value(true);
@@ -165,7 +165,7 @@ final class JsonTree {
             final SkippableEvaluation.Skipped skipped
     ) {
 
-        writeNameAndOutcome(name, Outcome.SKIPPED);
+        writeNameAndOutcome(name, skipped.name(), Outcome.SKIPPED);
 
         // The children of a skipped evaluation were skipped for the same
         // reason as their parent, so it is not repeated for each one
@@ -191,8 +191,17 @@ final class JsonTree {
         node.omit("decidedBy", evaluations.size() - count);
     }
 
-    private void writeNameAndOutcome(final Description name, final Outcome outcome) {
-        json.name("name").value(DescriptionText.of(name)).name("outcome").value(outcome.text());
+    private void writeNameAndOutcome(
+            final Description displayName,
+            final Description name,
+            final Outcome outcome
+    ) {
+        // The displayed name can be numbered, which hides its condition
+        json.name("name").value(DescriptionText.of(displayName));
+
+        JsonCondition.write(json, name);
+
+        json.name("outcome").value(outcome.text());
     }
 
     /**

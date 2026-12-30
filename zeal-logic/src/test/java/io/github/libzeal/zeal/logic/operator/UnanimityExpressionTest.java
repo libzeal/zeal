@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.operator.CompoundEvaluator.Tally;
@@ -32,7 +32,7 @@ class UnanimityExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new UnanimityExpression(Names.of("foo"), null));
+        assertThrows(NullPointerException.class, () -> new UnanimityExpression(ConditionName.of("foo"), null));
     }
 
     @Test
@@ -40,7 +40,7 @@ class UnanimityExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new UnanimityExpression(Names.of("foo"), children));
+        assertThrows(NullPointerException.class, () -> new UnanimityExpression(ConditionName.of("foo"), children));
     }
 
     @Test
@@ -60,7 +60,7 @@ class UnanimityExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final UnanimityExpression expression = new UnanimityExpression(Names.of("foo"), children);
+        final UnanimityExpression expression = new UnanimityExpression(ConditionName.of("foo"), children);
 
         children.clear();
 
@@ -99,7 +99,7 @@ class UnanimityExpressionTest {
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenAllAgree() {
         forEachCombination(6, (children, trueCount) -> assertEquals(
                 trueCount == 0 || trueCount == children.size(),
-                new UnanimityExpression(Names.of("U"), children).evaluate(defaults()).isTrue(),
+                new UnanimityExpression(ConditionName.of("U"), children).evaluate(defaults()).isTrue(),
                 children::toString
         ));
     }

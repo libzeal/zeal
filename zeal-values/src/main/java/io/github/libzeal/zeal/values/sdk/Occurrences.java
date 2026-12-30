@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
@@ -175,7 +175,7 @@ public final class Occurrences<T extends @Nullable Object, S> {
 
             return ConditionBuilder.observing((S s) -> occurrences.count.applyAsLong(s, desired))
                     .passesIf(test::test)
-                    .name(Names.of(occurrences.method + suffix, desired, times))
+                    .name(ConditionName.of(occurrences.method + suffix, desired, times))
                     .expected(found.literal(comparison).append(times(times)))
                     .actual(context -> found.append(times(context.observed())))
                     .build();

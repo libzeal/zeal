@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -59,10 +59,10 @@ class StatementTest {
     }
 
     @Test
-    void givenPhraseAtStart_whenAddTo_thenPartsOfPhraseAddedIndividually() {
+    void givenConditionNameAtStart_whenAddTo_thenPartsOfNameAddedIndividually() {
         assertDescribedAs(
-                Names.of("includes", "Frodo").literal(" once"),
-                Statement.of(Names.of("includes", "Frodo")).literal(" once")
+                ConditionName.of("includes", "Frodo").phrase().literal(" once"),
+                Statement.of(ConditionName.of("includes", "Frodo")).literal(" once")
         );
     }
 
@@ -129,5 +129,14 @@ class StatementTest {
         }
 
         assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).parts().size());
+    }
+
+    @Test
+    void givenEmpty_whenAppend_thenNothingAdded() {
+        assertDescribedAs(
+                Phrase.of("Frodo").literal(" and Sam"),
+                Statement.of("Frodo").append(Statement.empty()).literal(" and Sam")
+        );
+        assertEquals("", Statement.empty().describe(Capture.FULL).toString());
     }
 }

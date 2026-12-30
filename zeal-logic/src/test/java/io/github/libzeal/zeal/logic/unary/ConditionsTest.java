@@ -1376,4 +1376,34 @@ class ConditionsTest {
         assertEquals("notAll", expression.name().toString());
         assertFalse(expression.evaluate(defaults()).isTrue());
     }
+
+    private static String hintOf(final Condition<Object> condition, final Object subject) {
+        return condition.bind(subject)
+                .evaluate(defaults())
+                .rationale()
+                .hint()
+                .orElseThrow()
+                .toString();
+    }
+
+    @Test
+    void givenValueLooksTheSame_whenOneOfOrIn_thenTypesInHint() {
+
+        final String hint = "1 (Integer) is not one of [1, 2], but 1 (Long) is";
+
+        assertEquals(hint, hintOf(Conditions.oneOf(1L, 2L), 1));
+        assertEquals(hint, hintOf(Conditions.in(List.of(1L, 2L)), 1));
+    }
+
+    @Test
+    void givenNoValueLooksTheSame_whenOneOf_thenHintHasNoTypes() {
+        assertEquals("3 is not one of [1, 2]", hintOf(Conditions.oneOf(1L, 2L), 3));
+        assertEquals("(null) is not one of [1, 2]", hintOf(Conditions.oneOf(1L, 2L), null));
+    }
+
+    @Test
+    void givenValueLooksTheSame_whenNotOneOf_thenHintHasNoTypes() {
+        assertEquals("1 is not one of [1, 2]", hintOf(Conditions.notOneOf(1L, 2L), 1));
+        assertEquals("1 is not one of [1, 2]", hintOf(Conditions.notIn(List.of(1L, 2L)), 1));
+    }
 }

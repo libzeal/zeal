@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.describe;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
@@ -128,7 +128,7 @@ class DisplayNamesTest {
     @Test
     void givenNamesWithSameTextButDifferentParts_whenOfChildren_thenNumbered() {
 
-        final Condition<Integer> withValue = Conditions.of(Names.of("isEqualTo", 5), i -> false);
+        final Condition<Integer> withValue = Conditions.of(ConditionName.of("isEqualTo", 5), i -> false);
         final Condition<Integer> withText = Conditions.of("isEqualTo[5]", i -> false);
         final CompoundEvaluation evaluation = Operators.or(withValue.bind(1), withText.bind(1)).evaluate(defaults());
 
@@ -138,10 +138,10 @@ class DisplayNamesTest {
     @Test
     void givenNumberedName_whenOfChildren_thenValuesInNameKept() {
 
-        final Condition<Integer> condition = Conditions.of(Names.of("isEqualTo", 5), i -> false);
+        final Condition<Integer> condition = Conditions.of(ConditionName.of("isEqualTo", 5), i -> false);
         final CompoundEvaluation evaluation = Operators.or(condition.bind(1), condition.bind(1)).evaluate(defaults());
 
-        assertEquals(Names.of("isEqualTo", 5).literal(" #1"), DisplayNames.ofChildren(evaluation).getFirst());
+        assertEquals(ConditionName.of("isEqualTo", 5).phrase().literal(" #1"), DisplayNames.ofChildren(evaluation).getFirst());
     }
 
     private static List<String> texts(final List<Description> names) {

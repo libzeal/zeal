@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import org.junit.jupiter.api.Test;
 
@@ -20,8 +20,8 @@ class EquivalenceExpressionTest {
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new EquivalenceExpression(null, A, B));
-        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(Names.of("foo"), null, B));
-        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(Names.of("foo"), A, null));
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(ConditionName.of("foo"), null, B));
+        assertThrows(NullPointerException.class, () -> new EquivalenceExpression(ConditionName.of("foo"), A, null));
     }
 
     @Test
@@ -54,7 +54,7 @@ class EquivalenceExpressionTest {
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
                 "EquivalenceExpression[name=foo, left=" + A + ", right=" + B + "]",
-                new EquivalenceExpression(Names.of("foo"), A, B).toString()
+                new EquivalenceExpression(ConditionName.of("foo"), A, B).toString()
         );
     }
 

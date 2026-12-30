@@ -1,11 +1,11 @@
 package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.*;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -44,17 +44,26 @@ public final class SequenceConditions {
      * element.
      */
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final SequenceOperations<T, S> ops) {
+        return inclusion(desired, ops)
+                .hint(context -> LookAlikeHint.of(Collections.singletonList(desired), context.subject(), ops)
+                        .orElseGet(Statement::empty))
+                .build();
+    }
 
-        final Phrase name = Names.of("includes", desired);
+    private static <T extends @Nullable Object, S> ConditionBuilder<S, S> inclusion(
+            final @Nullable T desired,
+            final SequenceOperations<T, S> ops
+    ) {
+
+        final ConditionName name = ConditionName.of("includes", desired);
         final Statement includes = Statement.of(name);
-        final Statement excludes = Statement.of(Names.of("excludes", desired));
+        final Statement excludes = Statement.of(ConditionName.of("excludes", desired));
 
         return ConditionBuilder.of((S s) -> ops.includes(s, desired))
                 .name(name)
                 .expected(includes)
                 .negatedExpected(excludes)
-                .actual(context -> context.passed() ? includes : excludes)
-                .build();
+                .actual(context -> context.passed() ? includes : excludes);
     }
 
     /**
@@ -79,22 +88,42 @@ public final class SequenceConditions {
     ) {
 
         if (desired == null) {
-            return Conditions.pass(Names.of("includesAll"), NULL_DESIRED_HINT);
+            return Conditions.pass(ConditionName.of("includesAll"), NULL_DESIRED_HINT);
         }
+
+        return inclusionOfAll(desired, ops)
+                .hint(context -> {
+
+                    final List<? extends @Nullable T> notFound = notFound(desired, context.observed());
+                    final Statement hint = notFoundHint(notFound);
+
+                    return LookAlikeHint.of(notFound, context.subject(), ops)
+                            .map(lookAlike -> hint.literal(". ").append(lookAlike))
+                            .orElse(hint);
+                })
+                .build();
+    }
+
+    private static <T extends @Nullable Object, S> ConditionBuilder<S, List<@Nullable T>> inclusionOfAll(
+            final Collection<? extends @Nullable T> desired,
+            final SequenceOperations<T, S> ops
+    ) {
 
         final String allFound = "All desired elements found in subject";
         final String someNotFound = "At least one desired element not found in subject";
 
-        return ConditionBuilder.observing((S s) -> ops.findAllIn(s, desired))
+        return ConditionBuilder.<S, List<@Nullable T>>observing(s -> ops.findAllIn(s, desired))
                 .passesIf(found -> found.size() == desired.size())
-                .name(Names.of("includesAll"))
+                .name(ConditionName.of("includesAll"))
                 .expected(allFound)
                 .negatedExpected(someNotFound)
                 .actual(context -> Statement.of(context.passed() ? allFound : someNotFound))
-                .hint(context -> Statement.of("The following desired elements were not found: ")
-                        .value(notFound(desired, context.observed())))
-                .explanation(allFound)
-                .build();
+                .hint(context -> notFoundHint(notFound(desired, context.observed())))
+                .explanation(allFound);
+    }
+
+    private static Statement notFoundHint(final List<? extends @Nullable Object> notFound) {
+        return Statement.of("The following desired elements were not found: ").value(notFound);
     }
 
     /**
@@ -116,7 +145,7 @@ public final class SequenceConditions {
     public static <T extends @Nullable Object, S> Condition<S> includesAny(final @Nullable Collection<? extends @Nullable T> desired, final SequenceOperations<T, S> ops) {
 
         if (desired == null) {
-            return Conditions.pass(Names.of("includesAny"), NULL_DESIRED_HINT);
+            return Conditions.pass(ConditionName.of("includesAny"), NULL_DESIRED_HINT);
         }
 
         final String someFound = "At least one desired element found in subject";
@@ -124,7 +153,7 @@ public final class SequenceConditions {
 
         return ConditionBuilder.observing((S s) -> ops.findAllIn(s, desired))
                 .passesIf(found -> !found.isEmpty())
-                .name(Names.of("includesAny"))
+                .name(ConditionName.of("includesAny"))
                 .expected(someFound)
                 .negatedExpected(noneFound)
                 .actual(context -> Statement.of(context.passed() ? someFound : noneFound))
@@ -157,7 +186,9 @@ public final class SequenceConditions {
      * element.
      */
     public static <T extends @Nullable Object, S> Condition<S> excludes(final @Nullable T undesired, final SequenceOperations<T, S> ops) {
-        return includes(undesired, ops).negated(Names.of("excludes", undesired));
+        return inclusion(undesired, ops)
+                .build()
+                .negated(ConditionName.of("excludes", undesired));
     }
 
     /**
@@ -178,7 +209,7 @@ public final class SequenceConditions {
      */
     public static <T extends @Nullable Object, S> Condition<S> excludesAll(final @Nullable Collection<? extends @Nullable T> undesired, final SequenceOperations<T, S> ops) {
 
-        final Phrase name = Names.of("excludesAll");
+        final ConditionName name = ConditionName.of("excludesAll");
 
         return undesired == null ?
                 Conditions.pass(name, NULL_DESIRED_HINT) :
@@ -206,11 +237,11 @@ public final class SequenceConditions {
             final SequenceOperations<T, S> ops
     ) {
 
-        final Phrase name = Names.of("excludesAny");
+        final ConditionName name = ConditionName.of("excludesAny");
 
         return undesired == null ?
                 Conditions.pass(name, NULL_DESIRED_HINT) :
-                includesAll(undesired, ops).negated(name);
+                inclusionOfAll(undesired, ops).build().negated(name);
     }
 
     /**
@@ -379,7 +410,7 @@ public final class SequenceConditions {
 
         return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, e -> !predicate.test(e)))
                 .passesIf(Observed::isMissing)
-                .name(Names.of("allSatisfy"))
+                .name(ConditionName.of("allSatisfy"))
                 .expected(expected)
                 .actual(context -> Statement.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
                 .hint(context -> Statement.of("The first element that does not satisfy " + CONDITION + ": ")
@@ -420,7 +451,7 @@ public final class SequenceConditions {
 
         return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, predicate))
                 .passesIf(Observed::isPresent)
-                .name(Names.of("anySatisfies"))
+                .name(ConditionName.of("anySatisfies"))
                 .expected(someSatisfy)
                 .negatedExpected(noneSatisfy)
                 .actual(context -> Statement.of(context.passed() ? someSatisfy : noneSatisfy))
@@ -453,6 +484,6 @@ public final class SequenceConditions {
             final Predicate<? super T> predicate,
             final SequenceOperations<T, S> ops
     ) {
-        return anySatisfies(predicate, ops).negated(Names.of("noneSatisfies"));
+        return anySatisfies(predicate, ops).negated(ConditionName.of("noneSatisfies"));
     }
 }

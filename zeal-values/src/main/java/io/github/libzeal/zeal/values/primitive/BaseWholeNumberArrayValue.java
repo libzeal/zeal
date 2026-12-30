@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
@@ -70,7 +70,7 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
     private Condition<A> sumIsCondition(final long expected) {
         return observing(this::sum)
                 .passesIf(sum -> sum.isPresent() && sum.getAsLong() == expected)
-                .name(Names.of("sumIs", expected))
+                .name(ConditionName.of("sumIs", expected))
                 .expected(Statement.of("sum = ").value(expected))
                 .actual(context -> context.observed().isPresent() ?
                         Statement.of("sum = ").value(context.observed().getAsLong()) :

@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.logic.unary;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
-import io.github.libzeal.zeal.logic.describe.Names;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -77,6 +77,8 @@ import static java.util.Objects.requireNonNull;
  */
 public abstract sealed class Statement {
 
+    private static final Statement EMPTY = new Described(null, new Phrase(List.of()));
+
     private final @Nullable Statement previous;
     private final int size;
 
@@ -102,7 +104,7 @@ public abstract sealed class Statement {
 
     /**
      * Creates a statement that starts with a value that is already described,
-     * such as a name (see {@link Names Names}) or a {@link Description.Diff}.
+     * such as a name (see {@link ConditionName}) or a {@link Description.Diff}.
      * The description is used as it is, whatever the result of the evaluation,
      * so values that are not described yet should be supplied using
      * {@link #ofValue(Object)} instead.
@@ -117,6 +119,22 @@ public abstract sealed class Statement {
      */
     public static Statement of(final Description description) {
         return new Described(null, description);
+    }
+
+    /**
+     * Obtains a statement without any parts. A hint or explanation that is this
+     * statement is left out of the report, which is useful if there is only
+     * something to explain in some cases:
+     * <pre>{@code
+     * .hint(context -> context.subject().isEmpty() ?
+     *         Statement.of("Subject is empty") :
+     *         Statement.empty())
+     * }</pre>
+     *
+     * @return The empty statement.
+     */
+    public static Statement empty() {
+        return EMPTY;
     }
 
     /**
@@ -263,6 +281,8 @@ public abstract sealed class Statement {
     void addTo(final List<Phrase.Part> parts, final Capture capture) {
         switch (describePart(capture)) {
             case Phrase(final List<Phrase.Part> nested) -> parts.addAll(nested);
+            case final Description.ConditionName name ->
+                    parts.addAll(name.phrase().parts());
             case final Description description ->
                     parts.add(new Phrase.Value(description));
         }

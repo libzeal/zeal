@@ -1,14 +1,14 @@
 package io.github.libzeal.zeal.report.formatter.text.layout;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import io.github.libzeal.zeal.logic.describe.Description.Sequence;
+import io.github.libzeal.zeal.logic.describe.TypeNames;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * A utility class that adds types to expected and actual values that look the
@@ -46,6 +46,14 @@ final class DifferingTypes {
      */
     static Description addedTo(final Description description, final Description other) {
 
+        if (description instanceof final ConditionName name) {
+            return addedTo(name.phrase(), other);
+        }
+
+        if (other instanceof final ConditionName otherName) {
+            return addedTo(description, otherName.phrase());
+        }
+
         if (description instanceof final Phrase phrase) {
             return other instanceof final Phrase otherPhrase ? addedTo(phrase, otherPhrase) : phrase;
         }
@@ -56,7 +64,7 @@ final class DifferingTypes {
             return description;
         }
 
-        final String name = nameOf(type);
+        final String name = TypeNames.of(type);
 
         if (other instanceof Description.Null) {
             return withType(description, name);
@@ -68,7 +76,7 @@ final class DifferingTypes {
             return description;
         }
 
-        if (!name.equals(nameOf(otherType))) {
+        if (!name.equals(TypeNames.of(otherType))) {
             return withType(description, name);
         }
 
@@ -164,25 +172,8 @@ final class DifferingTypes {
             case final Description.Null ignored -> null;
             case final Description.Secret ignored -> null;
             case final Phrase ignored -> null;
+            case final ConditionName ignored -> null;
             case final Description.Negated ignored -> null;
         };
-    }
-
-    private static String nameOf(final Class<?> type) {
-        // How a list, set, or map is implemented does not affect whether it is
-        // equal to another
-        if (List.class.isAssignableFrom(type)) {
-            return "List";
-        }
-
-        if (Set.class.isAssignableFrom(type)) {
-            return "Set";
-        }
-
-        if (Map.class.isAssignableFrom(type)) {
-            return "Map";
-        }
-
-        return type.isAnonymousClass() ? type.getName() : type.getSimpleName();
     }
 }

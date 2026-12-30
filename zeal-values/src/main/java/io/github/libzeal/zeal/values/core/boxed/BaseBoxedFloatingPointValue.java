@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
@@ -14,15 +14,15 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Number> IS_FINITE = ConditionBuilder.<Number>of(n -> Double.isFinite(n.doubleValue()))
-            .name(Names.of("isFinite"))
+            .name(ConditionName.of("isFinite"))
             .expected("finite")
             .build();
     private static final Condition<Number> IS_INFINITE = ConditionBuilder.<Number>of(n -> Double.isInfinite(n.doubleValue()))
-            .name(Names.of("isInfinite"))
+            .name(ConditionName.of("isInfinite"))
             .expected("infinite")
             .build();
     private static final Condition<Number> IS_NAN = ConditionBuilder.<Number>of(n -> Double.isNaN(n.doubleValue()))
-            .name(Names.of("isNaN"))
+            .name(ConditionName.of("isNaN"))
             .expected("NaN")
             .build();
 
@@ -77,7 +77,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
         // to a double could change which values are within the delta
         return append(
                 expression(isWithinDelta)
-                        .name(Names.of("isEqualTo", value, delta))
+                        .name(ConditionName.of("isEqualTo", value, delta))
                         .expected(Statement.ofValue(value).literal(" +/- ").value(delta))
                         .hint(Statement.of("Subject is not within ").value(delta).literal(" of ").value(value))
                         .explanation(Statement.of("Subject is within ").value(delta).literal(" of ").value(value))

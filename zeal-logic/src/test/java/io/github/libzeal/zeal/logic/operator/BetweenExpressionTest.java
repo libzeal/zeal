@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.logic.operator;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
 import io.github.libzeal.zeal.logic.InvalidExpressionException;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
@@ -31,7 +31,7 @@ class BetweenExpressionTest {
 
     @Test
     void givenNullChildren_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new BetweenExpression(Names.of("foo"), 1, 2, null));
+        assertThrows(NullPointerException.class, () -> new BetweenExpression(ConditionName.of("foo"), 1, 2, null));
     }
 
     @Test
@@ -39,7 +39,7 @@ class BetweenExpressionTest {
 
         final List<Expression> children = listWithSingleNull();
 
-        assertThrows(NullPointerException.class, () -> new BetweenExpression(Names.of("foo"), 1, 2, children));
+        assertThrows(NullPointerException.class, () -> new BetweenExpression(ConditionName.of("foo"), 1, 2, children));
     }
 
     @Test
@@ -49,7 +49,7 @@ class BetweenExpressionTest {
 
         final InvalidExpressionException exception = assertThrows(
                 InvalidExpressionException.class,
-                () -> new BetweenExpression(Names.of("foo"), -1, 2, children)
+                () -> new BetweenExpression(ConditionName.of("foo"), -1, 2, children)
         );
 
         assertEquals("Count of expression 'foo' must not be negative, but was -1", exception.getMessage());
@@ -62,7 +62,7 @@ class BetweenExpressionTest {
 
         final InvalidExpressionException exception = assertThrows(
                 InvalidExpressionException.class,
-                () -> new BetweenExpression(Names.of("foo"), 3, 2, children)
+                () -> new BetweenExpression(ConditionName.of("foo"), 3, 2, children)
         );
 
         assertEquals("Maximum of expression 'foo' must not be less than its minimum, but was 2 (minimum 3)",
@@ -71,7 +71,7 @@ class BetweenExpressionTest {
 
     @Test
     void givenEqualMinimumAndMaximum_whenConstruct_thenAllowed() {
-        assertEquals(2, new BetweenExpression(Names.of("foo"), 2, 2, List.of()).maximum());
+        assertEquals(2, new BetweenExpression(ConditionName.of("foo"), 2, 2, List.of()).maximum());
     }
 
     @Test
@@ -88,7 +88,7 @@ class BetweenExpressionTest {
     @Test
     void whenConstruct_thenRangeRetained() {
 
-        final BetweenExpression expression = new BetweenExpression(Names.of("foo"), 2, 4, List.of());
+        final BetweenExpression expression = new BetweenExpression(ConditionName.of("foo"), 2, 4, List.of());
 
         assertEquals(2, expression.minimum());
         assertEquals(4, expression.maximum());
@@ -100,7 +100,7 @@ class BetweenExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final BetweenExpression expression = new BetweenExpression(Names.of("foo"), 1, 2, children);
+        final BetweenExpression expression = new BetweenExpression(ConditionName.of("foo"), 1, 2, children);
 
         children.clear();
 
@@ -142,8 +142,8 @@ class BetweenExpressionTest {
     void givenSameNameRangeAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
         final Expression child = Expressions.contradiction();
-        final BetweenExpression a = new BetweenExpression(Names.of("foo"), 1, 2, List.of(child));
-        final BetweenExpression b = new BetweenExpression(Names.of("foo"), 1, 2, List.of(child));
+        final BetweenExpression a = new BetweenExpression(ConditionName.of("foo"), 1, 2, List.of(child));
+        final BetweenExpression b = new BetweenExpression(ConditionName.of("foo"), 1, 2, List.of(child));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
@@ -154,9 +154,9 @@ class BetweenExpressionTest {
 
         final Expression child = Expressions.contradiction();
 
-        assertNotEquals(new BetweenExpression(Names.of("foo"), 1, 2, List.of(child)), new BetweenExpression(Names.of("foo"), 0, 2,
+        assertNotEquals(new BetweenExpression(ConditionName.of("foo"), 1, 2, List.of(child)), new BetweenExpression(ConditionName.of("foo"), 0, 2,
                 List.of(child)));
-        assertNotEquals(new BetweenExpression(Names.of("foo"), 1, 2, List.of(child)), new BetweenExpression(Names.of("foo"), 1, 3,
+        assertNotEquals(new BetweenExpression(ConditionName.of("foo"), 1, 2, List.of(child)), new BetweenExpression(ConditionName.of("foo"), 1, 3,
                 List.of(child)));
     }
 
@@ -167,7 +167,7 @@ class BetweenExpressionTest {
 
         assertEquals(
                 "BetweenExpression[name=foo, minimum=1, maximum=2, children=[" + child + "]]",
-                new BetweenExpression(Names.of("foo"), 1, 2, List.of(child)).toString()
+                new BetweenExpression(ConditionName.of("foo"), 1, 2, List.of(child)).toString()
         );
     }
 
@@ -181,7 +181,7 @@ class BetweenExpressionTest {
 
                 forEachCombination(6, (children, trueCount) -> assertEquals(
                         trueCount >= min && trueCount <= max,
-                        new BetweenExpression(Names.of("B"), min, max, children).evaluate(defaults()).isTrue(),
+                        new BetweenExpression(ConditionName.of("B"), min, max, children).evaluate(defaults()).isTrue(),
                         () -> "between " + min + " and " + max + ": " + children
                 ));
             }

@@ -112,7 +112,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      * @return This value (fluent interface).
      */
     public MapValue<K, V> includesKey(final K desired) {
-        return append(MapConditions.includes(Noun.KEY, desired, containsKey));
+        return append(MapConditions.includes(Noun.KEY, desired, containsKey, Map::keySet));
     }
 
     /**
@@ -143,7 +143,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      * @return This value (fluent interface).
      */
     public MapValue<K, V> includesAllKeys(final @Nullable Collection<? extends K> desired) {
-        return append(MapConditions.includesAll(Noun.KEY, desired, containsKey));
+        return append(MapConditions.includesAll(Noun.KEY, desired, containsKey, Map::keySet));
     }
 
     /**
@@ -315,7 +315,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      * @return This value (fluent interface).
      */
     public MapValue<K, V> includesValue(final V desired) {
-        return append(MapConditions.includes(Noun.VALUE, desired, containsValue));
+        return append(MapConditions.includes(Noun.VALUE, desired, containsValue, Map::values));
     }
 
     /**
@@ -348,7 +348,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      * @return This value (fluent interface).
      */
     public MapValue<K, V> includesAllValues(final @Nullable Collection<? extends V> desired) {
-        return append(MapConditions.includesAll(Noun.VALUE, desired, containsValue));
+        return append(MapConditions.includesAll(Noun.VALUE, desired, containsValue, Map::values));
     }
 
     /**
@@ -661,7 +661,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      * @return This value (fluent interface).
      */
     public MapValue<K, V> includesAllEntries(final @Nullable Map<? extends K, ? extends V> desired) {
-        return append(MapConditions.includesAll(Noun.ENTRY, entriesOf(desired), containsEntry));
+        return append(MapConditions.includesAll(Noun.ENTRY, entriesOf(desired), containsEntry, map -> List.of()));
     }
 
     /**
@@ -680,7 +680,7 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     @SafeVarargs
     public final MapValue<K, V> includesAllEntriesOf(final Map.Entry<? extends K, ? extends V>... desired) {
-        return append(MapConditions.includesAll(Noun.ENTRY, List.of(desired), containsEntry));
+        return append(MapConditions.includesAll(Noun.ENTRY, List.of(desired), containsEntry, map -> List.of()));
     }
 
     /**

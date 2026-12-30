@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.operator;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
@@ -33,7 +33,7 @@ class AndExpressionTest {
 
         name = "foo";
 
-        expression = new AndExpression(Names.of(name), List.of());
+        expression = new AndExpression(ConditionName.of(name), List.of());
     }
 
     @Test
@@ -51,7 +51,7 @@ class AndExpressionTest {
     void givenNullExpressionList_whenConstruct_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
-                () -> new AndExpression(Names.of(name), null)
+                () -> new AndExpression(ConditionName.of(name), null)
         );
     }
 
@@ -78,7 +78,7 @@ class AndExpressionTest {
 
         assertThrows(
                 NullPointerException.class,
-                () -> new AndExpression(Names.of("foo"), children)
+                () -> new AndExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -127,7 +127,7 @@ class AndExpressionTest {
 
         final Expression subExpression = TestExpressions.expression(true);
 
-        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate(defaults());
+        final Evaluation evaluation = new AndExpression(ConditionName.of(name), List.of(subExpression)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertTrue(evaluation.isTrue());
@@ -143,7 +143,7 @@ class AndExpressionTest {
 
         final Expression subExpression = TestExpressions.expression(false);
 
-        final Evaluation evaluation = new AndExpression(Names.of(name), List.of(subExpression)).evaluate(defaults());
+        final Evaluation evaluation = new AndExpression(ConditionName.of(name), List.of(subExpression)).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -161,7 +161,7 @@ class AndExpressionTest {
         final Expression failingSubExpression = TestExpressions.expression(false);
 
         final List<Expression> children = List.of(failingSubExpression, passingSubExpression.expression());
-        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate(defaults());
+        final Evaluation evaluation = new AndExpression(ConditionName.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -180,7 +180,7 @@ class AndExpressionTest {
         final CountingTest failingSubExpression = new CountingTest(false);
 
         final List<Expression> children = List.of(passingSubExpression, failingSubExpression.expression());
-        final Evaluation evaluation = new AndExpression(Names.of(name), children).evaluate(defaults());
+        final Evaluation evaluation = new AndExpression(ConditionName.of(name), children).evaluate(defaults());
         final Rationale rationale = evaluation.rationale();
 
         assertFalse(evaluation.isTrue());
@@ -198,7 +198,7 @@ class AndExpressionTest {
         final Expression child = TestExpressions.tautology();
         final List<Expression> children = new ArrayList<>(List.of(child));
 
-        final AndExpression copied = new AndExpression(Names.of(name), children);
+        final AndExpression copied = new AndExpression(ConditionName.of(name), children);
 
         children.clear();
 

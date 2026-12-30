@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.ObjectValue;
@@ -22,16 +22,16 @@ public final class BoxedCharacterValue extends ObjectValue<Character, BoxedChara
             characterCondition("isUpperCase", "upper case", Character::isUpperCase);
     private static final Condition<Character> IS_LETTER =
             characterCondition("isLetter", "a letter", Character::isLetter);
-    private static final Condition<Character> IS_NOT_LETTER = IS_LETTER.negated(Names.of("isNotLetter"));
+    private static final Condition<Character> IS_NOT_LETTER = IS_LETTER.negated(ConditionName.of("isNotLetter"));
     private static final Condition<Character> IS_DIGIT =
             characterCondition("isDigit", "a digit", Character::isDigit);
-    private static final Condition<Character> IS_NOT_DIGIT = IS_DIGIT.negated(Names.of("isNotDigit"));
+    private static final Condition<Character> IS_NOT_DIGIT = IS_DIGIT.negated(ConditionName.of("isNotDigit"));
     private static final Condition<Character> IS_LETTER_OR_DIGIT =
             characterCondition("isLetterOrDigit", "a letter or digit", Character::isLetterOrDigit);
-    private static final Condition<Character> IS_NOT_LETTER_OR_DIGIT = IS_LETTER_OR_DIGIT.negated(Names.of("isNotLetterOrDigit"));
+    private static final Condition<Character> IS_NOT_LETTER_OR_DIGIT = IS_LETTER_OR_DIGIT.negated(ConditionName.of("isNotLetterOrDigit"));
     private static final Condition<Character> IS_WHITESPACE =
             characterCondition("isWhitespace", "whitespace", Character::isWhitespace);
-    private static final Condition<Character> IS_NOT_WHITESPACE = IS_WHITESPACE.negated(Names.of("isNotWhitespace"));
+    private static final Condition<Character> IS_NOT_WHITESPACE = IS_WHITESPACE.negated(ConditionName.of("isNotWhitespace"));
 
     /**
      * Creates a new Character value.
@@ -159,7 +159,7 @@ public final class BoxedCharacterValue extends ObjectValue<Character, BoxedChara
             final Predicate<Character> test
     ) {
         return ConditionBuilder.of(test)
-                .name(Names.of(method))
+                .name(ConditionName.of(method))
                 .expected(description)
                 .negatedExpected("not " + description)
                 .build();

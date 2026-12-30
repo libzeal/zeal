@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.report.formatter.text.layout;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
@@ -66,7 +66,7 @@ class RootCausesTest {
         final Rationale rationale = new SimpleRationale(
                 Description.of(elements), null, Description.Text.of("actual"), null, null
         );
-        final Evaluation evaluation = new TerminalEvaluation(false, Names.of("e"), rationale, Duration.ZERO);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("e"), rationale, Duration.ZERO);
 
         final List<String> lines = lines(RootCause.of(evaluation.cause().traces().getFirst()));
         final int valueLines = CONFIGURATION.maximumValueLines();
@@ -87,7 +87,7 @@ class RootCausesTest {
         final Rationale rationale = new SimpleRationale(
                 Description.of(java.util.Map.of("a", 1)), null, Description.Text.of("actual"), null, null
         );
-        final Evaluation evaluation = new TerminalEvaluation(false, Names.of("e"), rationale, Duration.ZERO);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("e"), rationale, Duration.ZERO);
 
         final List<String> lines = lines(RootCause.of(evaluation.cause().traces().getFirst()));
 
@@ -99,7 +99,7 @@ class RootCausesTest {
 
         final Description.Diff.Pair diff = Description.Diff.between("the cat sat", "the cat sit");
         final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
-        final Evaluation evaluation = new TerminalEvaluation(false, Names.of("e"), rationale, Duration.ZERO);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("e"), rationale, Duration.ZERO);
 
         final List<String> lines = lines(RootCause.of(evaluation.cause().traces().getFirst()));
 
@@ -118,7 +118,7 @@ class RootCausesTest {
 
         final Description.Diff.Pair diff = Description.Diff.between("wander", "wonder");
         final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
-        final Evaluation evaluation = new TerminalEvaluation(false, Names.of("e"), rationale, Duration.ZERO);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("e"), rationale, Duration.ZERO);
         final DiffFormatter combining = (expected, actual, width, lines) ->
                 List.of(new DiffPart.Combined(Line.of("w[a->o]nder")));
 
@@ -138,7 +138,7 @@ class RootCausesTest {
 
         final Description.Diff.Pair diff = Description.Diff.between("wander", "wonder");
         final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
-        final Evaluation evaluation = new TerminalEvaluation(false, Names.of("e"), rationale, Duration.ZERO);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("e"), rationale, Duration.ZERO);
         final DiffFormatter rows = (expected, actual, width, lines) -> List.of(
                 new DiffPart.Expected(Line.of("wan")),
                 new DiffPart.Actual(Line.of("won")),
@@ -170,7 +170,7 @@ class RootCausesTest {
                 null,
                 null
         );
-        final Evaluation evaluation = new TerminalEvaluation(false, Names.of("e"), rationale, Duration.ZERO);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("e"), rationale, Duration.ZERO);
 
         final List<String> lines = lines(RootCause.of(evaluation.cause().traces().getFirst()));
 
@@ -208,8 +208,8 @@ class RootCausesTest {
     void givenNumberedRootCause_whenLines_thenContinuationAlignedUnderValueColumn() {
 
         final Rationale rationale = new SimpleRationale("x".repeat(150), "actual");
-        final Evaluation first = new TerminalEvaluation(false, Names.of("first"), rationale, Duration.ZERO);
-        final Evaluation second = new TerminalEvaluation(false, Names.of("second"), rationale, Duration.ZERO);
+        final Evaluation first = new TerminalEvaluation(false, ConditionName.of("first"), rationale, Duration.ZERO);
+        final Evaluation second = new TerminalEvaluation(false, ConditionName.of("second"), rationale, Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(List.of(first, second)), first, second);
 
         final List<String> lines = lines(rootCausesOf(parent));
@@ -322,7 +322,7 @@ class RootCausesTest {
     void givenNegatedRootCause_whenOf_thenNegatedExpectedAndHintUsed() {
 
         final Rationale rationale = rationale("someExpected", null, "someActual", "someHint", "someNegatedHint");
-        final Evaluation child = new TerminalEvaluation(true, Names.of("child"), rationale, Duration.ZERO);
+        final Evaluation child = new TerminalEvaluation(true, ConditionName.of("child"), rationale, Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(child), child);
 
         final RootCause rootCause = RootCause.of(parent.cause().traces().getFirst());
@@ -338,8 +338,8 @@ class RootCausesTest {
     @Test
     void givenFailingEvaluationWithMultipleRootCauses_whenFormatted_thenEachRootCauseNumbered() {
 
-        final Evaluation first = new TerminalEvaluation(false, Names.of("first"), new SimpleRationale("firstExpected", "firstActual"), Duration.ZERO);
-        final Evaluation second = new TerminalEvaluation(false, Names.of("second"), rationale("secondExpected", "secondActual", "secondHint"), Duration.ZERO);
+        final Evaluation first = new TerminalEvaluation(false, ConditionName.of("first"), new SimpleRationale("firstExpected", "firstActual"), Duration.ZERO);
+        final Evaluation second = new TerminalEvaluation(false, ConditionName.of("second"), rationale("secondExpected", "secondActual", "secondHint"), Duration.ZERO);
         final Evaluation parent = parent(Duration.ZERO, DirectCause.of(List.of(first, second)), first, second);
 
         final String expected =
@@ -520,7 +520,7 @@ class RootCausesTest {
         final Description.Diff.Pair pair = Description.Diff.between("Frodo", "Frodo");
         final Evaluation evaluation = new TerminalEvaluation(
                 false,
-                Names.of("isRingBearer"),
+                ConditionName.of("isRingBearer"),
                 new SimpleRationale(pair.expected(), null, pair.actual(), null, null),
                 Duration.ZERO
         );
@@ -540,7 +540,7 @@ class RootCausesTest {
 
         final Evaluation evaluation = new TerminalEvaluation(
                 false,
-                Names.of("isRingBearer"),
+                ConditionName.of("isRingBearer"),
                 new SimpleRationale(
                         Description.Diff.between("Frodo", "Sam").expected(),
                         null,

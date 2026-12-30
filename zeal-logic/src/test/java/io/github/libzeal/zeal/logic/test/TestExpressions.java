@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.logic.test;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.Expressions;
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.*;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.operator.AndExpression;
@@ -33,7 +33,7 @@ public class TestExpressions {
     }
 
     public static Evaluation evaluation(final String name, final boolean result) {
-        return new TerminalEvaluation(result, Names.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
+        return new TerminalEvaluation(result, ConditionName.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 
     public static CompoundEvaluation compound(
@@ -57,7 +57,7 @@ public class TestExpressions {
                 .toList();
 
         return CompoundEvaluation.of(
-                AndExpression.named(Names.of(name), expressions), result,
+                AndExpression.named(ConditionName.of(name), expressions), result,
                 new SimpleRationale("expected", "actual"), Duration.ZERO, cause, List.of(children)
         );
     }

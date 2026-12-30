@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.ObjectValue;
@@ -67,13 +67,13 @@ public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
      * @return This value (fluent interface).
      */
     public B ordinalIsNot(final int ordinal) {
-        return append(ordinalCondition(ordinal).negated(Names.of("ordinalIsNot", ordinal)));
+        return append(ordinalCondition(ordinal).negated(ConditionName.of("ordinalIsNot", ordinal)));
     }
 
     private Condition<T> ordinalCondition(final int ordinal) {
         return observing(Enum::ordinal)
                 .passesIf(o -> o == ordinal)
-                .name(Names.of("ordinalIs", ordinal))
+                .name(ConditionName.of("ordinalIs", ordinal))
                 .expectedValue(ordinal)
                 .build();
     }
@@ -99,13 +99,13 @@ public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
      * @return This value (fluent interface).
      */
     public B nameIsNot(final String name) {
-        return append(nameCondition(name).negated(Names.of("nameIsNot", name)));
+        return append(nameCondition(name).negated(ConditionName.of("nameIsNot", name)));
     }
 
     private Condition<T> nameCondition(final String name) {
         return observing(Enum::name)
                 .passesIf(n -> n.equals(name))
-                .name(Names.of("nameIs", name))
+                .name(ConditionName.of("nameIs", name))
                 .expectedValue(name)
                 .build();
     }
@@ -133,13 +133,13 @@ public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
      * @return This value (fluent interface).
      */
     public B caseInsensitiveNameIsNot(final String name) {
-        return append(caseInsensitiveNameCondition(name).negated(Names.of("caseInsensitiveNameIsNot", name)));
+        return append(caseInsensitiveNameCondition(name).negated(ConditionName.of("caseInsensitiveNameIsNot", name)));
     }
 
     private Condition<T> caseInsensitiveNameCondition(final String name) {
         return observing(Enum::name)
                 .passesIf(n -> n.equalsIgnoreCase(name))
-                .name(Names.of("caseInsensitiveNameIs", name))
+                .name(ConditionName.of("caseInsensitiveNameIs", name))
                 .expected(Statement.of("caseInsensitive[").value(name).literal("]"))
                 .build();
     }

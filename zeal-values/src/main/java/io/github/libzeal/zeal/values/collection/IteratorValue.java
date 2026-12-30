@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.logic.describe.Names;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
@@ -22,11 +22,11 @@ public final class IteratorValue<T extends @Nullable Object> extends ObjectValue
     // These conditions have no arguments, so every value shares them
     private static final Condition<Iterator<?>> HAS_NEXT = ConditionBuilder.observing((Iterator<?> i) -> i.hasNext())
             .passesIf(hasNext -> hasNext)
-            .name(Names.of("hasNext"))
+            .name(ConditionName.of("hasNext"))
             .expected("hasNext")
             .actual(context -> Statement.of(context.passed() ? "hasNext" : "not[hasNext]"))
             .build();
-    private static final Condition<Iterator<?>> DOES_NOT_HAVE_NEXT = HAS_NEXT.negated(Names.of("doesNotHaveNext"));
+    private static final Condition<Iterator<?>> DOES_NOT_HAVE_NEXT = HAS_NEXT.negated(ConditionName.of("doesNotHaveNext"));
 
     /**
      * Creates a new iterator value.
