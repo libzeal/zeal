@@ -154,7 +154,7 @@ class StatementTest {
             statement = statement.value(i);
         }
 
-        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).parts().size());
+        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).fragments().size());
     }
 
     @Test

@@ -85,8 +85,8 @@ record PhraseView(Phrase phrase, Enclosure enclosure) implements ValueView {
             paragraph.add(Run.opening(enclosure.open()));
         }
 
-        for (final Phrase.Part part : phrase.parts()) {
-            switch (part) {
+        for (final Phrase.Fragment fragment : phrase.fragments()) {
+            switch (fragment) {
                 case Literal(final String text) ->
                         paragraph.add(Run.text(text));
                 case Value(final Description value) ->

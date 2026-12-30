@@ -111,8 +111,8 @@ public final class DescriptionText {
 
         final StringBuilder text = new StringBuilder();
 
-        for (final Phrase.Part part : phrase.parts()) {
-            switch (part) {
+        for (final Phrase.Fragment fragment : phrase.fragments()) {
+            switch (fragment) {
                 case Phrase.Literal(final String literal) ->
                         text.append(literal);
                 case Phrase.Value(final Description value) ->

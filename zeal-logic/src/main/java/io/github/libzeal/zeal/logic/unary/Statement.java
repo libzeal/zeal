@@ -233,7 +233,7 @@ public abstract sealed class Statement {
 
         // Every condition is described, even if it passes, so the parts are
         // added from last to first to an array that never needs to grow
-        final Phrase.Part[] parts = new Phrase.Part[partCount()];
+        final Phrase.Fragment[] parts = new Phrase.Fragment[partCount()];
         int start = parts.length;
 
         for (Statement statement = this; statement != null; statement = statement.previous) {
@@ -322,7 +322,7 @@ public abstract sealed class Statement {
      * @param capture
      *         How much of each value to capture.
      */
-    abstract void addTo(Phrase.Part[] parts, int start, Capture capture);
+    abstract void addTo(Phrase.Fragment[] parts, int start, Capture capture);
 
     /**
      * Describes the last part of this statement on its own.
@@ -373,7 +373,7 @@ public abstract sealed class Statement {
         }
 
         @Override
-        void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
+        void addTo(final Phrase.Fragment[] parts, final int start, final Capture capture) {
             parts[start] = literal;
         }
 
@@ -409,7 +409,7 @@ public abstract sealed class Statement {
         }
 
         @Override
-        void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
+        void addTo(final Phrase.Fragment[] parts, final int start, final Capture capture) {
             parts[start] = new Phrase.Value(capture.describe(value));
         }
 
@@ -454,11 +454,11 @@ public abstract sealed class Statement {
         }
 
         @Override
-        void addTo(final Phrase.Part[] parts, final int start, final Capture capture) {
+        void addTo(final Phrase.Fragment[] parts, final int start, final Capture capture) {
 
             int index = start;
 
-            for (final Phrase.Part part : partsOf(description)) {
+            for (final Phrase.Fragment part : partsOf(description)) {
                 parts[index] = part;
                 index++;
             }
@@ -473,11 +473,11 @@ public abstract sealed class Statement {
          * @return The parts of a phrase or the name of a condition, or a single
          * value for any other description.
          */
-        private static List<Phrase.Part> partsOf(final Description description) {
+        private static List<Phrase.Fragment> partsOf(final Description description) {
             return switch (description) {
-                case Phrase(final List<Phrase.Part> parts) -> parts;
+                case Phrase(final List<Phrase.Fragment> parts) -> parts;
                 case final Description.ConditionName name ->
-                        name.phrase().parts();
+                        name.phrase().fragments();
                 default -> List.of(new Phrase.Value(description));
             };
         }

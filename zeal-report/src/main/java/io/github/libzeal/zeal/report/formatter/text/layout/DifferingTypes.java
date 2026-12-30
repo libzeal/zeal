@@ -93,17 +93,17 @@ final class DifferingTypes {
 
     private static Phrase addedTo(final Phrase phrase, final Phrase other) {
 
-        final List<Phrase.Part> parts = phrase.parts();
-        final List<Phrase.Part> others = other.parts();
+        final List<Phrase.Fragment> fragments = phrase.fragments();
+        final List<Phrase.Fragment> others = other.fragments();
 
-        if (parts.size() != others.size()) {
+        if (fragments.size() != others.size()) {
             return phrase;
         }
 
         Phrase typed = new Phrase(List.of());
 
-        for (int i = 0; i < parts.size(); i++) {
-            typed = switch (parts.get(i)) {
+        for (int i = 0; i < fragments.size(); i++) {
+            typed = switch (fragments.get(i)) {
                 case Phrase.Literal(final String text) -> typed.literal(text);
                 case Phrase.Value(final Description value) ->
                         typed.append(others.get(i) instanceof Phrase.Value(

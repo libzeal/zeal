@@ -517,9 +517,9 @@ class SecretChecksTest {
             case Description.Null ignored -> { }
             case Description.Secret ignored -> { }
             case Description.Negated(final Description negated) -> assertHidden(negated);
-            case Description.Phrase(final List<Description.Phrase.Part> parts) -> {
-                for (final Description.Phrase.Part part : parts) {
-                    if (part instanceof Description.Phrase.Value(final Description value)) {
+            case Description.Phrase(final List<Description.Phrase.Fragment> fragments) -> {
+                for (final Description.Phrase.Fragment fragment : fragments) {
+                    if (fragment instanceof Description.Phrase.Value(final Description value)) {
                         assertHidden(value);
                     }
                 }
