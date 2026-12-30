@@ -6,6 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedTerminal;
+import io.github.libzeal.zeal.logic.util.Lists;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
@@ -618,8 +619,12 @@ public final class CompoundEvaluation implements Evaluation {
 
         private static final int MAX_UNINDEXED = 16;
 
-        private final List<Evaluation> evaluations = new ArrayList<>();
+        private final List<Evaluation> evaluations;
         private @Nullable Set<Evaluation> index = null;
+
+        private EvaluatedChildren(final int count) {
+            this.evaluations = Lists.sizedFor(count);
+        }
 
         /**
          * Collects the evaluated children, dropping any skipped children.
@@ -634,7 +639,7 @@ public final class CompoundEvaluation implements Evaluation {
          */
         private static EvaluatedChildren of(final List<SkippableEvaluation> children) {
 
-            final EvaluatedChildren evaluated = new EvaluatedChildren();
+            final EvaluatedChildren evaluated = new EvaluatedChildren(children.size());
 
             for (final SkippableEvaluation child : children) {
                 if (child instanceof Evaluated(final Evaluation evaluation)) {
