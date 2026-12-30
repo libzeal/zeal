@@ -26,8 +26,8 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
             .expected("NaN")
             .build();
 
-    BaseBoxedFloatingPointValue(final @Nullable N subject, final String name, final FloatingPointOperations<N> operations) {
-        super(subject, name, operations);
+    BaseBoxedFloatingPointValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
+        super(subject, name, conditions);
     }
 
     /**

@@ -29,8 +29,8 @@ public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends B
             .expected("odd")
             .build();
 
-    BoxedWholeNumberValue(final @Nullable N subject, final String name, final WholeNumberOperations<N> operations) {
-        super(subject, name, operations);
+    BoxedWholeNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
+        super(subject, name, conditions);
     }
 
     /**
