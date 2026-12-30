@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.assertion;
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.config.FailureListenerConfiguration;
 import io.github.libzeal.zeal.assertion.config.ReportedFailure;
+import io.github.libzeal.zeal.assertion.error.ExceptionFactory;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
@@ -44,19 +45,19 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         }
     }
 
-    private final ExceptionSupplier<N> onNullExceptionFunc;
-    private final ExceptionSupplier<F> onFailExceptionFunc;
+    private final ExceptionFactory<N> onNullException;
+    private final ExceptionFactory<F> onFailException;
 
     /**
      * Creates a new evaluator.
      *
-     * @param onNullExceptionFunc
+     * @param onNullException
      *         A function that consumes a message and returns the appropriate
      *         exception to throw when an evaluation fails and the subject of
      *         the evaluated {@link UnaryExpression} is {@code null}. If the
      *         expression is not a {@link UnaryExpression}, this exception is
      *         unused.
-     * @param onFailExceptionFunc
+     * @param onFailException
      *         A function that consumes a message and returns the appropriate
      *         exception to throw when an evaluation fails and the expression is
      *         either:
@@ -70,11 +71,11 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
      *         Any of the supplied arguments are {@code null}.
      */
     AssertionExpressionEvaluator(
-            final ExceptionSupplier<N> onNullExceptionFunc,
-            final ExceptionSupplier<F> onFailExceptionFunc
+            final ExceptionFactory<N> onNullException,
+            final ExceptionFactory<F> onFailException
     ) {
-        this.onNullExceptionFunc = requireNonNull(onNullExceptionFunc);
-        this.onFailExceptionFunc = requireNonNull(onFailExceptionFunc);
+        this.onNullException = requireNonNull(onNullException);
+        this.onFailException = requireNonNull(onFailException);
     }
 
     /**
@@ -228,36 +229,58 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             final Supplier<? extends @Nullable String> message
     ) throws N, F {
 
+        final Failure failure = findFailure(configuration, expression, message);
+
+        if (failure != null) {
+            if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
+                throw failure.reportedAs(onNullException.create(failure.report()));
+            }
+            else {
+                throw failure.reportedAs(onFailException.create(failure.report()));
+            }
+        }
+    }
+
+    private static @Nullable Failure findFailure(
+            final AssertionConfiguration configuration,
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message
+    ) {
+
         requireNonNull(expression, Messages.NULL_EXPRESSION);
         requireNonNull(message, Messages.NULL_MESSAGE_SUPPLIER);
 
         final Evaluation evaluation = expression.evaluate(configuration.evaluation());
 
-        if (evaluation.isFalse()) {
+        if (evaluation.isTrue()) {
+            return null;
+        }
 
-            final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
-            final FormattedFailure formatted = FormattedFailure.of(
-                    failure,
-                    configuration.exceptionReport()
-            );
+        final FailedAssertion failure = FailedAssertion.of(evaluation, message.get());
 
-            if (expression instanceof UnaryExpression<?> unary && unary.subject() == null) {
+        return new Failure(
+                configuration,
+                failure,
+                FormattedFailure.of(failure, configuration.exceptionReport())
+        );
+    }
 
-                final N onNullException = onNullExceptionFunc.create(formatted.report().text());
+    private record Failure(
+            AssertionConfiguration configuration,
+            FailedAssertion assertion,
+            FormattedFailure formatted
+    ) {
 
-                formatted.attachFormatterExceptionTo(onNullException);
-                notifyListeners(configuration, failure, onNullException);
+        private String report() {
+            return formatted.report().text();
+        }
 
-                throw onNullException;
-            }
-            else {
-                final F onFailException = onFailExceptionFunc.create(formatted.report().text());
+        private <E extends Throwable> E reportedAs(final E thrown) {
 
-                formatted.attachFormatterExceptionTo(onFailException);
-                notifyListeners(configuration, failure, onFailException);
+            formatted.attachFormatterExceptionTo(thrown);
+            notifyListeners(configuration, assertion, thrown);
 
-                throw onFailException;
-            }
+            return thrown;
         }
     }
 
@@ -356,19 +379,5 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
                 thrown.addSuppressed(formatterException);
             }
         }
-    }
-
-    @FunctionalInterface
-    interface ExceptionSupplier<T extends Throwable> {
-
-        /**
-         * Creates a new {@link Throwable} from the supplied message.
-         *
-         * @param message
-         *         The message to use for the exception.
-         *
-         * @return The created exception.
-         */
-        T create(String message);
     }
 }
