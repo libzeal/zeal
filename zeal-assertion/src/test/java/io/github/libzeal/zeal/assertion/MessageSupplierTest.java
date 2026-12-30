@@ -35,7 +35,19 @@ class MessageSupplierTest {
                 any("ConfiguredAssertions.ensure", CONFIGURED::ensure),
                 any("Assertions.require", Assertions::require),
                 any("Assertions.confirm", Assertions::confirm),
-                any("Assertions.ensure", Assertions::ensure)
+                any("Assertions.ensure", Assertions::ensure),
+                unary("ConfiguredAssertions.requireOrThrow", (e, m) -> CONFIGURED.requireOrThrow(e, m, IllegalStateException::new)),
+                unary("ConfiguredAssertions.confirmOrThrow", (e, m) -> CONFIGURED.confirmOrThrow(e, m, IllegalStateException::new)),
+                unary("ConfiguredAssertions.ensureOrThrow", (e, m) -> CONFIGURED.ensureOrThrow(e, m, IllegalStateException::new)),
+                unary("Assertions.requireOrThrow", (e, m) -> Assertions.requireOrThrow(e, m, IllegalStateException::new)),
+                unary("Assertions.confirmOrThrow", (e, m) -> Assertions.confirmOrThrow(e, m, IllegalStateException::new)),
+                unary("Assertions.ensureOrThrow", (e, m) -> Assertions.ensureOrThrow(e, m, IllegalStateException::new)),
+                any("ConfiguredAssertions.requireOrThrow", (e, m) -> CONFIGURED.requireOrThrow(e, m, IllegalStateException::new)),
+                any("ConfiguredAssertions.confirmOrThrow", (e, m) -> CONFIGURED.confirmOrThrow(e, m, IllegalStateException::new)),
+                any("ConfiguredAssertions.ensureOrThrow", (e, m) -> CONFIGURED.ensureOrThrow(e, m, IllegalStateException::new)),
+                any("Assertions.requireOrThrow", (e, m) -> Assertions.requireOrThrow(e, m, IllegalStateException::new)),
+                any("Assertions.confirmOrThrow", (e, m) -> Assertions.confirmOrThrow(e, m, IllegalStateException::new)),
+                any("Assertions.ensureOrThrow", (e, m) -> Assertions.ensureOrThrow(e, m, IllegalStateException::new))
         );
     }
 

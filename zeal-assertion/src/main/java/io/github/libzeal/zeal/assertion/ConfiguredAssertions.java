@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.assertion;
 
 import io.github.libzeal.zeal.assertion.config.AssertionConfiguration;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
+import io.github.libzeal.zeal.assertion.error.ExceptionFactory;
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
 import io.github.libzeal.zeal.logic.Expression;
@@ -255,6 +256,55 @@ public final class ConfiguredAssertions {
         REQUIREMENT.evaluate(configuration, expression, message);
     }
 
+    @NullUnmarked
+    public <T, E extends Throwable> T requireOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return requireOrThrow(expression, Messages.PRECONDITION_FAILED, exception);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T requireOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @Nullable String message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return requireOrThrow(expression, () -> message, exception);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T requireOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull Supplier<? extends @Nullable String> message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return REQUIREMENT.evaluateOrThrow(configuration, expression, message, exception);
+    }
+
+    public <E extends Throwable> void requireOrThrow(
+            final Expression expression,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        requireOrThrow(expression, Messages.PRECONDITION_FAILED, exception);
+    }
+
+    public <E extends Throwable> void requireOrThrow(
+            final Expression expression,
+            final @Nullable String message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        requireOrThrow(expression, () -> message, exception);
+    }
+
+    public <E extends Throwable> void requireOrThrow(
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        REQUIREMENT.evaluateOrThrow(configuration, expression, message, exception);
+    }
+
     /**
      * Ensures that the supplied expression (assertion) evaluates to true. If
      * the expression evaluates to false, the exception message starts with a
@@ -425,6 +475,55 @@ public final class ConfiguredAssertions {
         CONFIRMATION.evaluate(configuration, expression, message);
     }
 
+    @NullUnmarked
+    public <T, E extends Throwable> T confirmOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return confirmOrThrow(expression, Messages.ASSERTION_FAILED, exception);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T confirmOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @Nullable String message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return confirmOrThrow(expression, () -> message, exception);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T confirmOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull Supplier<? extends @Nullable String> message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return CONFIRMATION.evaluateOrThrow(configuration, expression, message, exception);
+    }
+
+    public <E extends Throwable> void confirmOrThrow(
+            final Expression expression,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        confirmOrThrow(expression, Messages.ASSERTION_FAILED, exception);
+    }
+
+    public <E extends Throwable> void confirmOrThrow(
+            final Expression expression,
+            final @Nullable String message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        confirmOrThrow(expression, () -> message, exception);
+    }
+
+    public <E extends Throwable> void confirmOrThrow(
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        CONFIRMATION.evaluateOrThrow(configuration, expression, message, exception);
+    }
+
     /**
      * Ensures that the supplied expression (postcondition) evaluates to true.
      * If the expression evaluates to false, the exception message starts with a
@@ -593,5 +692,54 @@ public final class ConfiguredAssertions {
      */
     public void ensure(final Expression expression, final Supplier<? extends @Nullable String> message) {
         ASSURANCE.evaluate(configuration, expression, message);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T ensureOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return ensureOrThrow(expression, Messages.POSTCONDITION_FAILED, exception);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T ensureOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @Nullable String message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return ensureOrThrow(expression, () -> message, exception);
+    }
+
+    @NullUnmarked
+    public <T, E extends Throwable> T ensureOrThrow(
+            final @NonNull UnaryExpression<@NonNull T> expression,
+            final @NonNull Supplier<? extends @Nullable String> message,
+            final @NonNull ExceptionFactory<E> exception
+    ) throws E {
+        return ASSURANCE.evaluateOrThrow(configuration, expression, message, exception);
+    }
+
+    public <E extends Throwable> void ensureOrThrow(
+            final Expression expression,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        ensureOrThrow(expression, Messages.POSTCONDITION_FAILED, exception);
+    }
+
+    public <E extends Throwable> void ensureOrThrow(
+            final Expression expression,
+            final @Nullable String message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        ensureOrThrow(expression, () -> message, exception);
+    }
+
+    public <E extends Throwable> void ensureOrThrow(
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E {
+        ASSURANCE.evaluateOrThrow(configuration, expression, message, exception);
     }
 }

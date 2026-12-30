@@ -40,6 +40,8 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
         static final String NULL_EXPRESSION = "Cannot evaluate null expression";
         static final String NULL_REPORT = "Formatter returned a null report";
         static final String NULL_MESSAGE_SUPPLIER = "Cannot create message from null supplier";
+        static final String NULL_EXCEPTION_FACTORY = "Cannot create exception from null factory";
+        static final String NULL_EXCEPTION = "Exception factory returned a null exception";
 
         private Messages() {
         }
@@ -238,6 +240,58 @@ final class AssertionExpressionEvaluator<N extends Throwable, F extends Throwabl
             else {
                 throw failure.reportedAs(onFailException.create(failure.report()));
             }
+        }
+    }
+
+    <T, E extends Throwable> @Nullable T evaluateOrThrow(
+            final AssertionConfiguration configuration,
+            final UnaryExpression<T> expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E, F {
+
+        verifyOrThrow(configuration, expression, message, exception);
+
+        return expression.subject();
+    }
+
+    <E extends Throwable> void evaluateOrThrow(
+            final AssertionConfiguration configuration,
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E, F {
+        verifyOrThrow(configuration, expression, message, exception);
+    }
+
+    private <E extends Throwable> void verifyOrThrow(
+            final AssertionConfiguration configuration,
+            final Expression expression,
+            final Supplier<? extends @Nullable String> message,
+            final ExceptionFactory<E> exception
+    ) throws E, F {
+
+        requireNonNull(exception, Messages.NULL_EXCEPTION_FACTORY);
+
+        final Failure failure = findFailure(configuration, expression, message);
+
+        if (failure != null) {
+
+            final E thrown;
+
+            try {
+                thrown = requireNonNull(exception.create(failure.report()), Messages.NULL_EXCEPTION);
+            }
+            catch (final Exception e) {
+                // A broken factory must not hide the failed assertion
+                final F fallback = onFailException.create(failure.report());
+
+                fallback.addSuppressed(e);
+
+                throw failure.reportedAs(fallback);
+            }
+
+            throw failure.reportedAs(thrown);
         }
     }
 
