@@ -46,7 +46,7 @@ public final class SequenceConditions {
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final SequenceOperations<T, S> ops) {
         return inclusion(desired, ops)
                 .hint(context -> LookAlikeHint.of(Collections.singletonList(desired), context.subject(), ops)
-                        .orElseGet(Statement::empty))
+                        .orElseGet(() -> notIncluded(desired)))
                 .build();
     }
 
@@ -63,7 +63,13 @@ public final class SequenceConditions {
                 .name(name)
                 .expected(includes)
                 .negatedExpected(excludes)
-                .actual(context -> context.passed() ? includes : excludes);
+                .actual(context -> context.passed() ? includes : excludes)
+                .hint(context -> notIncluded(desired))
+                .explanation(context -> Statement.of("Subject includes '").value(desired).literal("'"));
+    }
+
+    static Statement notIncluded(final @Nullable Object desired) {
+        return Statement.of("Subject does not include '").value(desired).literal("'");
     }
 
     /**

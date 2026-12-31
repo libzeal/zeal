@@ -264,7 +264,7 @@ public final class OrderedSequenceConditions {
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
         return inclusion(desired, ops)
                 .hint(context -> LookAlikeHint.of(Collections.singletonList(desired), context.subject(), ops)
-                        .orElseGet(() -> notIncluded(desired)))
+                        .orElseGet(() -> SequenceConditions.notIncluded(desired)))
                 .build();
     }
 
@@ -283,12 +283,8 @@ public final class OrderedSequenceConditions {
                 .expected(includes)
                 .negatedExpected(excludes)
                 .actual(context -> context.passed() ? includes : excludes)
-                .hint(notIncluded(desired))
+                .hint(SequenceConditions.notIncluded(desired))
                 .explanation(context -> Statement.of("'").value(desired).literal("' found at index ").value(context.observed()));
-    }
-
-    private static Statement notIncluded(final @Nullable Object desired) {
-        return Statement.of("Subject does not include '").value(desired).literal("'");
     }
 
     /**

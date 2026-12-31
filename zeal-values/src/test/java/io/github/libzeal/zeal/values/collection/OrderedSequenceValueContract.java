@@ -11,11 +11,6 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
         return "'a' found at index 0";
     }
 
-    @Override
-    default String excludedHint() {
-        return "Subject does not include 'a'";
-    }
-
     // -------------------------------------------------------------------------
     // includes
     // -------------------------------------------------------------------------
