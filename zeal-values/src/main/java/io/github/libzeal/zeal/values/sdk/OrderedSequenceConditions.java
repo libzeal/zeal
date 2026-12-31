@@ -234,11 +234,14 @@ public final class OrderedSequenceConditions {
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(empty))
                 .hint(context -> context.observed().isPresent() ?
-                        Statement.of("Subject has at least one element, but the " + position + " element is not ")
-                                .value(desired) :
+                        Statement.of("Subject has at least one element, but the " + position + " element is not '")
+                                .value(desired)
+                                .literal("'") :
                         Statement.of(empty)
                 )
-                .explanation(context -> Statement.of("The " + position + " element is ").value(desired))
+                .explanation(context -> Statement.of("The " + position + " element is '")
+                        .value(desired)
+                        .literal("'"))
                 .build();
     }
 

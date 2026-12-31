@@ -201,7 +201,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("startsWith[a]")
             .expected("a")
             .actual("a")
-            .hint("The first element is a")
+            .hint("The first element is 'a'")
             .run();
     }
 
@@ -214,7 +214,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("startsWith[b]")
             .expected("b")
             .actual("a")
-            .hint("Subject has at least one element, but the first element is not b")
+            .hint("Subject has at least one element, but the first element is not 'b'")
             .run();
     }
 
@@ -244,7 +244,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("doesNotStartWith[b]")
             .expected("not[b]")
             .actual("a")
-            .hint("Subject has at least one element, but the first element is not b")
+            .hint("Subject has at least one element, but the first element is not 'b'")
             .run();
     }
 
@@ -257,7 +257,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("doesNotStartWith[a]")
             .expected("not[a]")
             .actual("a")
-            .hint("The first element is a")
+            .hint("The first element is 'a'")
             .run();
     }
 
@@ -287,7 +287,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("endsWith[b]")
             .expected("b")
             .actual("b")
-            .hint("The last element is b")
+            .hint("The last element is 'b'")
             .run();
     }
 
@@ -300,7 +300,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("endsWith[a]")
             .expected("a")
             .actual("b")
-            .hint("Subject has at least one element, but the last element is not a")
+            .hint("Subject has at least one element, but the last element is not 'a'")
             .run();
     }
 
@@ -330,7 +330,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("doesNotEndWith[a]")
             .expected("not[a]")
             .actual("b")
-            .hint("Subject has at least one element, but the last element is not a")
+            .hint("Subject has at least one element, but the last element is not 'a'")
             .run();
     }
 
@@ -343,7 +343,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("doesNotEndWith[b]")
             .expected("not[b]")
             .actual("b")
-            .hint("The last element is b")
+            .hint("The last element is 'b'")
             .run();
     }
 

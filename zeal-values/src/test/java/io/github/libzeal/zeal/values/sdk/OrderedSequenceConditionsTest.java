@@ -139,7 +139,7 @@ class OrderedSequenceConditionsTest {
                 OrderedSequenceConditions.startsWith("Frodo", OPERATIONS),
                 HOBBITS,
                 "startsWith[Frodo]",
-                "The first element is Frodo"
+                "The first element is 'Frodo'"
         );
     }
 
@@ -149,7 +149,7 @@ class OrderedSequenceConditionsTest {
                 OrderedSequenceConditions.startsWith("Sam", OPERATIONS),
                 HOBBITS,
                 "startsWith[Sam]",
-                "Subject has at least one element, but the first element is not Sam"
+                "Subject has at least one element, but the first element is not 'Sam'"
         );
     }
 
@@ -170,7 +170,7 @@ class OrderedSequenceConditionsTest {
                 OrderedSequenceConditions.doesNotStartWith("Frodo", OPERATIONS),
                 HOBBITS,
                 "doesNotStartWith[Frodo]",
-                "The first element is Frodo"
+                "The first element is 'Frodo'"
         );
     }
 
@@ -184,7 +184,7 @@ class OrderedSequenceConditionsTest {
                 OrderedSequenceConditions.endsWith("Frodo", OPERATIONS),
                 HOBBITS,
                 "endsWith[Frodo]",
-                "The last element is Frodo"
+                "The last element is 'Frodo'"
         );
     }
 
@@ -194,7 +194,7 @@ class OrderedSequenceConditionsTest {
                 OrderedSequenceConditions.endsWith("Sam", OPERATIONS),
                 HOBBITS,
                 "endsWith[Sam]",
-                "Subject has at least one element, but the last element is not Sam"
+                "Subject has at least one element, but the last element is not 'Sam'"
         );
     }
 
@@ -208,7 +208,7 @@ class OrderedSequenceConditionsTest {
                 OrderedSequenceConditions.doesNotEndWith("Frodo", OPERATIONS),
                 HOBBITS,
                 "doesNotEndWith[Frodo]",
-                "The last element is Frodo"
+                "The last element is 'Frodo'"
         );
     }
 

@@ -638,11 +638,11 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         return Stream.of(
                 arguments(
                         "aa",
-                        fails("bbaa", "bb", "Subject has at least one element, but the first element is not aa")
+                        fails("bbaa", "bb", "Subject has at least one element, but the first element is not 'aa'")
                 ),
-                arguments("aa", passes("aabb", "aa", "The first element is aa")),
-                arguments("", passes("", "", "The first element is ")),
-                arguments("", passes("abc", "", "The first element is "))
+                arguments("aa", passes("aabb", "aa", "The first element is 'aa'")),
+                arguments("", passes("", "", "The first element is ''")),
+                arguments("", passes("abc", "", "The first element is ''"))
         );
     }
 
@@ -665,7 +665,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[(null)]")
             .expected("(null)")
             .actual("a")
-            .hint("Subject has at least one element, but the first element is not (null)")
+            .hint("Subject has at least one element, but the first element is not '(null)'")
             .run();
     }
 
@@ -691,7 +691,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[ab]")
             .expected("ab")
             .actual("ab")
-            .hint("The first element is ab")
+            .hint("The first element is 'ab'")
             .run();
     }
 
@@ -708,7 +708,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotStartWith[aa]")
             .expected("not[aa]")
             .actual("bb")
-            .hint("Subject has at least one element, but the first element is not aa")
+            .hint("Subject has at least one element, but the first element is not 'aa'")
             .run();
     }
 
@@ -721,7 +721,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotStartWith[aa]")
             .expected("not[aa]")
             .actual("aa")
-            .hint("The first element is aa")
+            .hint("The first element is 'aa'")
             .run();
     }
 
@@ -731,13 +731,13 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
 
     private static Stream<Arguments> endsWithStringCases() {
         return Stream.of(
-                arguments("aa", passes("bbaa", "aa", "The last element is aa")),
+                arguments("aa", passes("bbaa", "aa", "The last element is 'aa'")),
                 arguments(
                         "aa",
-                        fails("aabb", "bb", "Subject has at least one element, but the last element is not aa")
+                        fails("aabb", "bb", "Subject has at least one element, but the last element is not 'aa'")
                 ),
-                arguments("", passes("", "", "The last element is ")),
-                arguments("", passes("abc", "", "The last element is "))
+                arguments("", passes("", "", "The last element is ''")),
+                arguments("", passes("abc", "", "The last element is ''"))
         );
     }
 
@@ -760,7 +760,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[(null)]")
             .expected("(null)")
             .actual("c")
-            .hint("Subject has at least one element, but the last element is not (null)")
+            .hint("Subject has at least one element, but the last element is not '(null)'")
             .run();
     }
 
@@ -786,7 +786,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[bc]")
             .expected("bc")
             .actual("bc")
-            .hint("The last element is bc")
+            .hint("The last element is 'bc'")
             .run();
     }
 
@@ -799,7 +799,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[c]")
             .expected("c")
             .actual("c")
-            .hint("The last element is c")
+            .hint("The last element is 'c'")
             .run();
     }
 
@@ -829,7 +829,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotEndWith[aa]")
             .expected("not[aa]")
             .actual("aa")
-            .hint("The last element is aa")
+            .hint("The last element is 'aa'")
             .run();
     }
 
@@ -842,7 +842,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotEndWith[aa]")
             .expected("not[aa]")
             .actual("bb")
-            .hint("Subject has at least one element, but the last element is not aa")
+            .hint("Subject has at least one element, but the last element is not 'aa'")
             .run();
     }
 
