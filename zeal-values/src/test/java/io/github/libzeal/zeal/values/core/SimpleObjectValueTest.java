@@ -27,7 +27,9 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
         return "bar";
     }
 
-    // ---- equality of primitive and nested arrays ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPrimitiveArrayWithSameElements_whenIsEqualTo_thenTrue() {
@@ -81,6 +83,10 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
+
     @Test
     void givenPrimitiveArrayWithSameElements_whenIsNotEqualTo_thenFalse() {
         newTestCase()
@@ -93,6 +99,10 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .hint("Subject is equal to expected (using equals)")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // toStringIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenArraySubject_whenToStringIs_thenActualIsSubjectToString() {
@@ -107,6 +117,10 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .hint("Subject's toString() value does not equal expected (first difference at index 1)")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isNotNull
+    // -------------------------------------------------------------------------
 
     @Test
     void givenToStringThrows_whenIsNotNull_thenCheckPasses() {

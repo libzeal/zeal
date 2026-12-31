@@ -22,10 +22,18 @@ class ContradictionTest {
         contradiction = new Contradiction();
     }
 
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDefaults_whenName_thenNameIsCorrect() {
         assertEquals(Contradiction.NAME, contradiction.name());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDefault_whenEvaluate_thenEvaluationIsCorrect() {
@@ -44,6 +52,10 @@ class ContradictionTest {
     void givenDefault_whenEvaluateTwice_thenDistinctEvaluationsReturned() {
         assertNotSame(contradiction.evaluate(defaults()), contradiction.evaluate(defaults()));
     }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoContradictions_whenEquals_thenEqual() {

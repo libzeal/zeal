@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LinesTest {
 
+    // -------------------------------------------------------------------------
+    // width and height
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEmpty_whenMeasure_thenNoWidthOrHeight() {
         assertEquals(0, Lines.empty().width());
@@ -28,21 +32,13 @@ class LinesTest {
         assertEquals("a\nabc\nab", lines.toString());
     }
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenLineBreaksAndTabs_whenOf_thenEscaped() {
         assertEquals("a\\r\\n\\tb", Lines.of("a\r\n\tb").toString());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = { "", "\n", "Frodo", "Frodo\nSam", "Frodo\r\nSam\n", "C:\\Shire\\new", "\tSam", "Sam  ", "a\n\n\nb", "\u200B\u00A0" })
-    void givenText_whenVerbatim_thenShownExactlyAsWritten(final String text) {
-        assertEquals(text, Lines.verbatim(text).toString());
-    }
-
-    @Test
-    void givenVerbatimLines_whenArranged_thenNotEscaped() {
-        assertEquals("  a\tb\n  c", Lines.verbatim("a\tb\nc").indent(2).toString());
-        assertEquals("Name: a\tb", Lines.of("Name: ").beside(Lines.verbatim("a\tb")).toString());
     }
 
     @Test
@@ -56,12 +52,50 @@ class LinesTest {
         assertEquals(Lines.of("a"), lines);
     }
 
+    // -------------------------------------------------------------------------
+    // verbatim
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "\n", "Frodo", "Frodo\nSam", "Frodo\r\nSam\n", "C:\\Shire\\new", "\tSam", "Sam  ", "a\n\n\nb", "\u200B\u00A0" })
+    void givenText_whenVerbatim_thenShownExactlyAsWritten(final String text) {
+        assertEquals(text, Lines.verbatim(text).toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // arranged
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenVerbatimLines_whenArranged_thenNotEscaped() {
+        assertEquals("  a\tb\n  c", Lines.verbatim("a\tb\nc").indent(2).toString());
+        assertEquals("Name: a\tb", Lines.of("Name: ").beside(Lines.verbatim("a\tb")).toString());
+    }
+
+    @Test
+    void givenUnescapedText_whenArranged_thenAssertionFails() {
+        assertThrows(AssertionError.class, () -> new ArrangedLine("Not all\nthose who wander"));
+    }
+
+    // -------------------------------------------------------------------------
+    // blank
+    // -------------------------------------------------------------------------
+
     @Test
     void givenCount_whenBlank_thenBlankLines() {
         assertEquals(Lines.of("", ""), Lines.blank(2));
         assertEquals(Lines.empty(), Lines.blank(0));
         assertThrows(IllegalArgumentException.class, () -> Lines.blank(-1));
     }
+
+    @Test
+    void givenVeryLargeCount_whenBlank_thenAtMostMaximumBlankLines() {
+        assertEquals(Lines.MAXIMUM_BLANK_LINES, Lines.blank(Integer.MAX_VALUE).height());
+    }
+
+    // -------------------------------------------------------------------------
+    // above
+    // -------------------------------------------------------------------------
 
     @Test
     void givenLines_whenAboveAndStack_thenInOrder() {
@@ -74,6 +108,10 @@ class LinesTest {
         assertEquals(Lines.of("a"), first);
     }
 
+    // -------------------------------------------------------------------------
+    // beside
+    // -------------------------------------------------------------------------
+
     @Test
     void givenRightIsHigher_whenBeside_thenRightLinedUp() {
         assertEquals(Lines.of("Name: one", "      two"), Lines.of("Name: ").beside(Lines.of("one", "two")));
@@ -84,25 +122,28 @@ class LinesTest {
         assertEquals(Lines.of("abc1", "a"), Lines.of("abc", "a").beside(Lines.of("1")));
     }
 
+    // -------------------------------------------------------------------------
+    // indent
+    // -------------------------------------------------------------------------
+
     @Test
     void givenBlankLine_whenIndent_thenBlankLineNotIndented() {
         assertEquals(Lines.of("  a", "", "  b"), Lines.of("a", "", "b").indent(2));
     }
 
     @Test
+    void givenVeryLargeIndent_whenIndent_thenIndentedByAtMostMaximumWidth() {
+        assertEquals(Block.MAXIMUM_WIDTH + 1, Lines.of("a").indent(Integer.MAX_VALUE).width());
+    }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenSameText_whenEquals_thenEqual() {
         assertEquals(Lines.of("a").hashCode(), Lines.of("a").hashCode());
         assertNotEquals(Lines.of("a"), Lines.of("b"));
-    }
-
-    @Test
-    void givenVeryLargeCount_whenBlank_thenAtMostMaximumBlankLines() {
-        assertEquals(Lines.MAXIMUM_BLANK_LINES, Lines.blank(Integer.MAX_VALUE).height());
-    }
-
-    @Test
-    void givenVeryLargeIndent_whenIndent_thenIndentedByAtMostMaximumWidth() {
-        assertEquals(Block.MAXIMUM_WIDTH + 1, Lines.of("a").indent(Integer.MAX_VALUE).width());
     }
 
     @Test
@@ -121,10 +162,5 @@ class LinesTest {
     @Test
     void givenDifferentLines_whenEquals_thenNotEqual() {
         assertNotEquals(Lines.of("Frodo"), Lines.of("Sam"));
-    }
-
-    @Test
-    void givenUnescapedText_whenArranged_thenAssertionFails() {
-        assertThrows(AssertionError.class, () -> new ArrangedLine("Not all\nthose who wander"));
     }
 }

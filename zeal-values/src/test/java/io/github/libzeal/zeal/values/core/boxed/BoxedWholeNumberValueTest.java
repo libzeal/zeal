@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 public abstract class BoxedWholeNumberValueTest<T extends Number, E extends BoxedWholeNumberValue<T, E>>
     extends BoxedNumberValueTest<T, E> {
 
-    // ---- isEven ----
+    // -------------------------------------------------------------------------
+    // isEven
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveEven_whenIsEven_thenTrue() {
@@ -67,7 +69,9 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .run();
     }
 
-    // ---- isOdd ----
+    // -------------------------------------------------------------------------
+    // isOdd
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveEven_whenIsOdd_thenFalse() {
@@ -129,6 +133,11 @@ public abstract class BoxedWholeNumberValueTest<T extends Number, E extends Boxe
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
     protected abstract T add(T a, short b);
+
     protected abstract T subtract(T a, short b);
 }

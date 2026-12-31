@@ -16,7 +16,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
         return "Subject does not include 'a'";
     }
 
-    // ---- includes (with the index of the desired element as the hint) ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenIncluded_whenIncludes_thenHintHasIndex() {
@@ -44,7 +46,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- excludes (with the index of the desired element as the hint) ----
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenExcluded_whenExcludes_thenHintSaysNotIncluded() {
@@ -72,7 +76,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- hasAtIndex ----
+    // -------------------------------------------------------------------------
+    // hasAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenDesiredAtFirstIndex_whenHasAtIndex_thenTrue() {
@@ -139,7 +145,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- doesNotHaveAtIndex ----
+    // -------------------------------------------------------------------------
+    // doesNotHaveAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOtherElementAtIndex_whenDoesNotHaveAtIndex_thenTrue() {
@@ -180,7 +188,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- startsWith ----
+    // -------------------------------------------------------------------------
+    // startsWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenDesiredFirst_whenStartsWith_thenTrue() {
@@ -221,7 +231,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- doesNotStartWith ----
+    // -------------------------------------------------------------------------
+    // doesNotStartWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOtherElementFirst_whenDoesNotStartWith_thenTrue() {
@@ -262,7 +274,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- endsWith ----
+    // -------------------------------------------------------------------------
+    // endsWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenDesiredLast_whenEndsWith_thenTrue() {
@@ -303,7 +317,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- doesNotEndWith ----
+    // -------------------------------------------------------------------------
+    // doesNotEndWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOtherElementLast_whenDoesNotEndWith_thenTrue() {
@@ -344,7 +360,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- lastIndexOfIs ----
+    // -------------------------------------------------------------------------
+    // lastIndexOfIs
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenSingleOccurrenceAtIndex_whenLastIndexOfIs_thenTrue() {
@@ -411,7 +429,9 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .run();
     }
 
-    // ---- lastIndexOfIsNot ----
+    // -------------------------------------------------------------------------
+    // lastIndexOfIsNot
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOnlyEarlierOccurrenceAtIndex_whenLastIndexOfIsNot_thenTrue() {

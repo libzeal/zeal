@@ -23,6 +23,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ThresholdExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -58,22 +62,6 @@ class ThresholdExpressionTest {
     }
 
     @Test
-    void givenNegativeThreshold_whenUnnamed_thenExceptionThrown() {
-        assertThrows(InvalidExpressionException.class, () -> ThresholdExpression.unnamed(-1));
-    }
-
-    @Test
-    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ThresholdExpression.unnamed(1, (Expression[]) null));
-    }
-
-    @Test
-    void whenUnnamed_thenDefaultNameIncludesThreshold() {
-        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name().toString());
-        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name().toString());
-    }
-
-    @Test
     void whenConstruct_thenThresholdRetained() {
         assertEquals(2, new ThresholdExpression(ConditionName.of("foo"), 2, List.of()).threshold());
     }
@@ -90,6 +78,30 @@ class ThresholdExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNegativeThreshold_whenUnnamed_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> ThresholdExpression.unnamed(-1));
+    }
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> ThresholdExpression.unnamed(1, (Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameIncludesThreshold() {
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2, List.of()).name().toString());
+        assertEquals("Threshold 2", ThresholdExpression.unnamed(2).name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndList_whenNamed_thenNameAndThresholdAndChildrenUsed() {
@@ -121,6 +133,10 @@ class ThresholdExpressionTest {
         assertThrows(NullPointerException.class, () -> ThresholdExpression.named(null, 1, Expressions.of(() -> true)));
     }
 
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameNameAndThresholdAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
@@ -140,6 +156,10 @@ class ThresholdExpressionTest {
         assertNotEquals(new ThresholdExpression(ConditionName.of("foo"), 1, List.of(child)), new ThresholdExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndThresholdAndChildrenIncluded() {
 
@@ -150,6 +170,10 @@ class ThresholdExpressionTest {
                 new ThresholdExpression(ConditionName.of("foo"), 1, List.of(child)).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyChildrenAndThreshold_whenEvaluate_thenTrueOnlyWhenAtLeastThresholdAreTrue() {

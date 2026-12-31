@@ -14,6 +14,10 @@ class CutsTest {
     private static final String FLAG = "\uD83C\uDDEB\uD83C\uDDF7";
     private static final String FAMILY = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67";
 
+    // -------------------------------------------------------------------------
+    // isAllowed
+    // -------------------------------------------------------------------------
+
     @Test
     void givenAsciiText_whenIsAllowed_thenEveryPositionAllowed() {
 
@@ -80,36 +84,13 @@ class CutsTest {
         assertTrue(cuts.isAllowed(2));
     }
 
-    @Test
-    void givenEndInsideCharacter_whenAtOrBefore_thenBeforeCharacter() {
-        assertEquals(3, Cuts.atOrBefore("Sam" + EMOJI, 0, 4));
-    }
+    private static boolean isBoundary(final String text, final int position) {
 
-    @Test
-    void givenCharacterAtEnd_whenCut_thenWholeCharacterLeftOut() {
-        assertEquals("Sam", Cuts.cut("Sam" + EMOJI, 4));
-        assertEquals("", Cuts.cut(FLAG, 2));
-    }
+        final BreakIterator characters = BreakIterator.getCharacterInstance();
 
-    @Test
-    void givenNoPositionAllowedBeforeEnd_whenAtOrBefore_thenStart() {
-        assertEquals(0, Cuts.atOrBefore(FAMILY, 0, 4));
-    }
+        characters.setText(text);
 
-    @Test
-    void givenStretchNoLongerThanMaximum_whenKeptLength_thenWholeStretchKept() {
-        assertEquals(5, Cuts.keptLength(5, 5, kept -> false));
-    }
-
-    @Test
-    void givenStretchLongerThanMaximum_whenKeptLength_thenMostAllowedUpToMaximumKept() {
-        assertEquals(5, Cuts.keptLength(10, 5, kept -> true));
-        assertEquals(3, Cuts.keptLength(10, 5, kept -> kept <= 3));
-    }
-
-    @Test
-    void givenNoCutAllowed_whenKeptLength_thenNothingKept() {
-        assertEquals(0, Cuts.keptLength(10, 5, kept -> false));
+        return characters.isBoundary(position);
     }
 
     @Test
@@ -150,6 +131,18 @@ class CutsTest {
         assertTrue(cuts.isAllowed(clusterStart));
         assertFalse(cuts.isAllowed(clusterStart + 2));
         assertFalse(cuts.isAllowed(clusterStart - 1));
+    }
+
+    private static String joiningText(final java.util.Random random, final int length) {
+
+        final String[] characters = {"e", "\u0301", "\uD83C\uDDEB", "\uD83C\uDDF7", EMOJI, "\u200D", "\u0E33", "a", " "};
+        final StringBuilder text = new StringBuilder();
+
+        while (text.length() < length) {
+            text.append(characters[random.nextInt(characters.length)]);
+        }
+
+        return text.toString();
     }
 
     @Test
@@ -211,24 +204,47 @@ class CutsTest {
         assertTrue(cuts.isAllowed(text.length()));
     }
 
-    private static String joiningText(final java.util.Random random, final int length) {
+    // -------------------------------------------------------------------------
+    // atOrBefore
+    // -------------------------------------------------------------------------
 
-        final String[] characters = {"e", "\u0301", "\uD83C\uDDEB", "\uD83C\uDDF7", EMOJI, "\u200D", "\u0E33", "a", " "};
-        final StringBuilder text = new StringBuilder();
-
-        while (text.length() < length) {
-            text.append(characters[random.nextInt(characters.length)]);
-        }
-
-        return text.toString();
+    @Test
+    void givenEndInsideCharacter_whenAtOrBefore_thenBeforeCharacter() {
+        assertEquals(3, Cuts.atOrBefore("Sam" + EMOJI, 0, 4));
     }
 
-    private static boolean isBoundary(final String text, final int position) {
+    @Test
+    void givenNoPositionAllowedBeforeEnd_whenAtOrBefore_thenStart() {
+        assertEquals(0, Cuts.atOrBefore(FAMILY, 0, 4));
+    }
 
-        final BreakIterator characters = BreakIterator.getCharacterInstance();
+    // -------------------------------------------------------------------------
+    // cut
+    // -------------------------------------------------------------------------
 
-        characters.setText(text);
+    @Test
+    void givenCharacterAtEnd_whenCut_thenWholeCharacterLeftOut() {
+        assertEquals("Sam", Cuts.cut("Sam" + EMOJI, 4));
+        assertEquals("", Cuts.cut(FLAG, 2));
+    }
 
-        return characters.isBoundary(position);
+    // -------------------------------------------------------------------------
+    // keptLength
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenStretchNoLongerThanMaximum_whenKeptLength_thenWholeStretchKept() {
+        assertEquals(5, Cuts.keptLength(5, 5, kept -> false));
+    }
+
+    @Test
+    void givenStretchLongerThanMaximum_whenKeptLength_thenMostAllowedUpToMaximumKept() {
+        assertEquals(5, Cuts.keptLength(10, 5, kept -> true));
+        assertEquals(3, Cuts.keptLength(10, 5, kept -> kept <= 3));
+    }
+
+    @Test
+    void givenNoCutAllowed_whenKeptLength_thenNothingKept() {
+        assertEquals(0, Cuts.keptLength(10, 5, kept -> false));
     }
 }

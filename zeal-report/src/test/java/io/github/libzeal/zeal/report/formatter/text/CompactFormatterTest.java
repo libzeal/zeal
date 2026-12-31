@@ -18,6 +18,10 @@ class CompactFormatterTest {
             .evaluate(EvaluationConfiguration.defaults());
     private static final String SUMMARY = "Gollum failed: expected true, actual false";
 
+    // -------------------------------------------------------------------------
+    // format
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEvaluation_whenFormat_thenOnlySummary() {
 
@@ -25,19 +29,6 @@ class CompactFormatterTest {
 
         assertEquals(SUMMARY, FORMATTER.format(FAILING, CONFIGURATION).text());
         assertEquals("Frodo passed", FORMATTER.format(passing, CONFIGURATION).text());
-    }
-
-    @Test
-    void givenMessage_whenFormatFailure_thenShownAsWrittenAboveSummary() {
-        assertEquals(
-                "Speak friend\n  and enter\n" + SUMMARY,
-                FORMATTER.formatFailure(FailedAssertion.of(FAILING, "Speak friend\n  and enter"), CONFIGURATION).text()
-        );
-    }
-
-    @Test
-    void givenNoMessage_whenFormatFailure_thenOnlySummary() {
-        assertEquals(SUMMARY, FORMATTER.formatFailure(FailedAssertion.of(FAILING, null), CONFIGURATION).text());
     }
 
     @Test
@@ -57,5 +48,22 @@ class CompactFormatterTest {
         assertEquals(1, text.lines().count());
         assertTrue(text.length() <= 120, text);
         assertTrue(text.endsWith("..."), text);
+    }
+
+    // -------------------------------------------------------------------------
+    // formatFailure
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenMessage_whenFormatFailure_thenShownAsWrittenAboveSummary() {
+        assertEquals(
+                "Speak friend\n  and enter\n" + SUMMARY,
+                FORMATTER.formatFailure(FailedAssertion.of(FAILING, "Speak friend\n  and enter"), CONFIGURATION).text()
+        );
+    }
+
+    @Test
+    void givenNoMessage_whenFormatFailure_thenOnlySummary() {
+        assertEquals(SUMMARY, FORMATTER.formatFailure(FailedAssertion.of(FAILING, null), CONFIGURATION).text());
     }
 }

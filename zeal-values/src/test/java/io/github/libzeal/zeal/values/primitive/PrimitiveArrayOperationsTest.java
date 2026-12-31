@@ -12,6 +12,10 @@ class PrimitiveArrayOperationsTest {
     private final PrimitiveArrayOperations<Integer, int[]> operations =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullLength_whenConstruct_thenExceptionThrown() {
         assertThrows(
@@ -34,11 +38,19 @@ class PrimitiveArrayOperationsTest {
         );
     }
 
+    // -------------------------------------------------------------------------
+    // size
+    // -------------------------------------------------------------------------
+
     @Test
     void givenArray_whenSize_thenLengthReturned() {
         assertEquals(0, operations.size(new int[]{}));
         assertEquals(3, operations.size(new int[]{1, 2, 3}));
     }
+
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenArray_whenIncludes_thenOnlyPresentElementsIncluded() {
@@ -50,6 +62,10 @@ class PrimitiveArrayOperationsTest {
         assertFalse(operations.includes(array, null));
     }
 
+    // -------------------------------------------------------------------------
+    // occurrences
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDuplicates_whenOccurrences_thenAllCounted() {
 
@@ -59,6 +75,10 @@ class PrimitiveArrayOperationsTest {
         assertEquals(0, operations.occurrences(array, 4));
         assertEquals(0, operations.occurrences(array, null));
     }
+
+    // -------------------------------------------------------------------------
+    // indexOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDuplicates_whenIndexOf_thenFirstIndexReturned() {
@@ -71,6 +91,10 @@ class PrimitiveArrayOperationsTest {
         assertEquals(-1, operations.indexOf(array, null));
     }
 
+    // -------------------------------------------------------------------------
+    // lastIndexOf
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDuplicates_whenLastIndexOf_thenLastIndexReturned() {
 
@@ -81,6 +105,10 @@ class PrimitiveArrayOperationsTest {
         assertEquals(-1, operations.lastIndexOf(array, 4));
         assertEquals(-1, operations.lastIndexOf(array, null));
     }
+
+    // -------------------------------------------------------------------------
+    // atIndex
+    // -------------------------------------------------------------------------
 
     @Test
     void givenIndexInBounds_whenAtIndex_thenElementFound() {
@@ -96,6 +124,10 @@ class PrimitiveArrayOperationsTest {
         assertTrue(operations.atIndex(array, -1, null).isMissing());
     }
 
+    // -------------------------------------------------------------------------
+    // lastElement
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNonEmpty_whenLastElement_thenLastElementFound() {
         assertTrue(operations.lastElement(new int[]{1, 2, 3}, null).matches(3));
@@ -105,6 +137,10 @@ class PrimitiveArrayOperationsTest {
     void givenEmpty_whenLastElement_thenMissing() {
         assertTrue(operations.lastElement(new int[]{}, null).isMissing());
     }
+
+    // -------------------------------------------------------------------------
+    // findFirstSatisfying
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatches_whenFindFirstSatisfying_thenFirstMatchFound() {

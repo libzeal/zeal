@@ -26,6 +26,10 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -39,7 +43,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
-    // ---- sumIs ----
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenExactSum_whenSumIsWithZeroTolerance_thenTrue() {
@@ -134,7 +140,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
         assertThrows(IllegalArgumentException.class, () -> value.sumIs(1.0, Double.NaN));
     }
 
-    // ---- minIs and maxIs ----
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMin_whenMinIs_thenTrue() {
@@ -146,19 +154,6 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .expected("min = -1.5")
                 .actual("min = -1.5")
                 .hint("The minimum element is -1.5")
-                .run();
-    }
-
-    @Test
-    void givenNegativeZero_whenMinIsPositiveZero_thenFalse() {
-        newTestCase()
-                .subject(new double[]{0.0, -0.0})
-                .expression(value -> value.minimumIs(0.0))
-                .result(false)
-                .name("minIs[0.0]")
-                .expected("min = 0.0")
-                .actual("min = -0.0")
-                .hint("The minimum element is not 0.0")
                 .run();
     }
 
@@ -175,6 +170,27 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // min
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNegativeZero_whenMinIsPositiveZero_thenFalse() {
+        newTestCase()
+                .subject(new double[]{0.0, -0.0})
+                .expression(value -> value.minimumIs(0.0))
+                .result(false)
+                .name("minIs[0.0]")
+                .expected("min = 0.0")
+                .actual("min = -0.0")
+                .hint("The minimum element is not 0.0")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // max
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNaNElement_whenMaxIsNaN_thenTrue() {
         newTestCase()
@@ -187,6 +203,10 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .hint("The maximum element is NaN")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEmpty_whenMaxIs_thenFalse() {
@@ -201,7 +221,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
-    // ---- isAscending and isDescending ----
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaNLast_whenIsAscending_thenTrue() {
@@ -228,6 +250,10 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .hint("Element NaN at index 0 is greater than element 1.0 at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isDescending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDescending_whenIsDescending_thenTrue() {

@@ -23,6 +23,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class NandExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -54,6 +58,23 @@ class NandExpressionTest {
     }
 
     @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final NandExpression expression = new NandExpression(ConditionName.of("foo"), children);
+
+        children.clear();
+
+        assertEquals(List.of(child), expression.children());
+    }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
@@ -68,17 +89,19 @@ class NandExpressionTest {
     }
 
     @Test
-    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+    void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
 
-        final Expression child = TestExpressions.tautology();
-        final List<Expression> children = new ArrayList<>(List.of(child));
+        final Expression child = Expressions.of(() -> true);
+        final List<Expression> children = List.of(child);
 
-        final NandExpression expression = new NandExpression(ConditionName.of("foo"), children);
-
-        children.clear();
+        final NandExpression expression = NandExpression.unnamed(children);
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoChildren_whenEvaluate_thenResultIsFalseAndCauseIsSelf() {
@@ -161,16 +184,9 @@ class NandExpressionTest {
         }
     }
 
-    @Test
-    void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
-
-        final Expression child = Expressions.of(() -> true);
-        final List<Expression> children = List.of(child);
-
-        final NandExpression expression = NandExpression.unnamed(children);
-
-        assertEquals(List.of(child), expression.children());
-    }
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndListOfExpressionSubtype_whenNamed_thenNameAndChildrenUsed() {

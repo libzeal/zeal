@@ -121,10 +121,6 @@ class MaskingTest {
         return values;
     }
 
-    // ------------------------------------------------------------------------
-    // Terminal conditions
-    // ------------------------------------------------------------------------
-
     @Test
     void givenFailingCheck_whenMasked_thenOnlyWordingKept() {
 
@@ -192,10 +188,6 @@ class MaskingTest {
 
         assertHidden(condition.masked().bind(SECRET));
     }
-
-    // ------------------------------------------------------------------------
-    // Compound conditions
-    // ------------------------------------------------------------------------
 
     @Test
     void givenCompoundCondition_whenMasked_thenEveryChildMasked() {
@@ -297,10 +289,6 @@ class MaskingTest {
         assertEquals(1, expression.children().size());
         assertHidden(expression.children().getFirst());
     }
-
-    // ------------------------------------------------------------------------
-    // Exceptions
-    // ------------------------------------------------------------------------
 
     @Test
     void givenThrowingCheck_whenMasked_thenExceptionReplaced() {

@@ -24,6 +24,10 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -36,6 +40,10 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .hint("'2' found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingSum_whenSumIs_thenTrue() {
@@ -76,6 +84,10 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenElementsBeyondIntRange_whenMinIs_thenTrue() {
         newTestCase()
@@ -89,6 +101,10 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenElementsBeyondIntRange_whenMaxIs_thenTrue() {
         newTestCase()
@@ -101,6 +117,10 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .hint("The maximum element is 9223372036854775807")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAscending_whenIsAscending_thenTrue() {

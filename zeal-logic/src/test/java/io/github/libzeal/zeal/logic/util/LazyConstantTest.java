@@ -15,6 +15,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LazyConstantTest {
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullFunction_whenOf_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> LazyConstant.of(null));
@@ -29,6 +33,10 @@ class LazyConstantTest {
 
         assertEquals(0, computations.get());
     }
+
+    // -------------------------------------------------------------------------
+    // get
+    // -------------------------------------------------------------------------
 
     @Test
     void givenRequestedTwice_whenGet_thenComputedOnce() {

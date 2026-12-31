@@ -20,6 +20,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MinorityExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -42,17 +46,6 @@ class MinorityExpressionTest {
     }
 
     @Test
-    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> MinorityExpression.unnamed((Expression[]) null));
-    }
-
-    @Test
-    void whenUnnamed_thenDefaultNameUsed() {
-        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().toString());
-        assertEquals("Minority", MinorityExpression.unnamed().name().toString());
-    }
-
-    @Test
     void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
 
         final Expression child = TestExpressions.tautology();
@@ -64,6 +57,25 @@ class MinorityExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> MinorityExpression.unnamed((Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameUsed() {
+        assertEquals("Minority", MinorityExpression.unnamed(List.of()).name().toString());
+        assertEquals("Minority", MinorityExpression.unnamed().name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndList_whenNamed_thenNameAndChildrenUsed() {
@@ -92,6 +104,10 @@ class MinorityExpressionTest {
     void givenNullName_whenNamed_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> MinorityExpression.named(null, Expressions.of(() -> true)));
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyChildren_whenEvaluate_thenTrueOnlyWhenFewerThanHalfAreTrue() {

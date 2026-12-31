@@ -34,6 +34,10 @@ class SplitDiffFormatterTest {
         return renderDiff(formatter.format(pair.expected(), pair.actual(), width, lines));
     }
 
+    // -------------------------------------------------------------------------
+    // format
+    // -------------------------------------------------------------------------
+
     @Test
     void givenChanges_whenFormat_thenChangesMarkedWithEmptyMarkersForMissingText() {
         assertEquals(
@@ -391,6 +395,10 @@ class SplitDiffFormatterTest {
 
         assertThrows(IllegalArgumentException.class, () -> FORMATTER.format(pair.actual(), pair.expected(), 100, 5));
     }
+
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNegativeContext_whenCreate_thenIllegalArgumentExceptionThrown() {

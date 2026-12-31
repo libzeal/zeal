@@ -10,6 +10,10 @@ class TextBreaksTest {
     private static final String FLAG = "\uD83C\uDDEB\uD83C\uDDF7";
     private static final String FAMILY = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67";
 
+    // -------------------------------------------------------------------------
+    // lastBreak
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSpaces_whenLastBreak_thenStartOfLastRunWithinLimit() {
         assertEquals(7, TextBreaks.lastBreak("Not all  those", 0, 9));
@@ -36,9 +40,37 @@ class TextBreaksTest {
     }
 
     @Test
+    void givenSpaceBeforeAccent_whenLastBreak_thenNotBrokenThere() {
+        assertEquals(-1, TextBreaks.lastBreak("ab \u0301cd", 0, 4));
+    }
+
+    @Test
+    void givenSemicolonBeforeAccent_whenLastBreak_thenNotBrokenThere() {
+        assertEquals(-1, TextBreaks.lastBreak("ab;\u0301cd", 0, 4));
+    }
+
+    @Test
+    void givenSpaceBeforeAccentAfterEarlierSpace_whenLastBreak_thenBrokenAtEarlierSpace() {
+        assertEquals(2, TextBreaks.lastBreak("ab cd \u0301ef", 0, 7));
+    }
+
+    // -------------------------------------------------------------------------
+    // spacesEnd
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenRunOfSpaces_whenSpacesEnd_thenEndOfRun() {
         assertEquals(6, TextBreaks.spacesEnd("Sam   Rosie", 3, 11));
     }
+
+    @Test
+    void givenRunOfSpacesEndingBeforeAccent_whenSpacesEnd_thenSpaceBeforeAccentKept() {
+        assertEquals(1, TextBreaks.spacesEnd("  \u0301x", 0, 4));
+    }
+
+    // -------------------------------------------------------------------------
+    // lineEnd
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSurrogatePairAtLimit_whenLineEnd_thenNotSplit() {
@@ -78,29 +110,13 @@ class TextBreaksTest {
         assertEquals(2, TextBreaks.lineEnd("\\\\nx", 0, 2));
     }
 
+    // -------------------------------------------------------------------------
+    // cut
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEscapeAtEnd_whenCut_thenWholeEscapeLeftOut() {
         assertEquals("Sam", TextBreaks.cut("Sam\\nGamgee", 4));
         assertEquals("", TextBreaks.cut("\\u00A0", 5));
-    }
-
-    @Test
-    void givenSpaceBeforeAccent_whenLastBreak_thenNotBrokenThere() {
-        assertEquals(-1, TextBreaks.lastBreak("ab \u0301cd", 0, 4));
-    }
-
-    @Test
-    void givenSemicolonBeforeAccent_whenLastBreak_thenNotBrokenThere() {
-        assertEquals(-1, TextBreaks.lastBreak("ab;\u0301cd", 0, 4));
-    }
-
-    @Test
-    void givenSpaceBeforeAccentAfterEarlierSpace_whenLastBreak_thenBrokenAtEarlierSpace() {
-        assertEquals(2, TextBreaks.lastBreak("ab cd \u0301ef", 0, 7));
-    }
-
-    @Test
-    void givenRunOfSpacesEndingBeforeAccent_whenSpacesEnd_thenSpaceBeforeAccentKept() {
-        assertEquals(1, TextBreaks.spacesEnd("  \u0301x", 0, 4));
     }
 }

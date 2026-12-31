@@ -48,8 +48,6 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
         return list::iterator;
     }
 
-    // ---- duplicate elements ----
-
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
         newTestCase()
@@ -61,8 +59,6 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
             .actual("found 'a' 2 times")
             .run();
     }
-
-    // ---- collection subjects (size, includes, and occurrences delegate to the collection) ----
 
     @Nested
     class GivenCollectionSubject implements SequenceValueContract<Iterable<String>, IterableValue<String>> {

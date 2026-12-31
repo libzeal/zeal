@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ObservedTest {
 
+    // -------------------------------------------------------------------------
+    // isMissing
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMissing_whenIsMissing_thenTrue() {
 
@@ -14,6 +18,10 @@ class ObservedTest {
         assertTrue(observed.isMissing());
         assertFalse(observed.isPresent());
     }
+
+    // -------------------------------------------------------------------------
+    // isPresent
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFound_whenIsPresent_thenTrue() {
@@ -32,6 +40,10 @@ class ObservedTest {
         assertTrue(observed.isPresent());
         assertFalse(observed.isMissing());
     }
+
+    // -------------------------------------------------------------------------
+    // matches
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFound_whenMatchesSameValue_thenTrue() {
@@ -53,6 +65,10 @@ class ObservedTest {
         assertFalse(Observed.<String>missing().matches(null));
     }
 
+    // -------------------------------------------------------------------------
+    // orElse
+    // -------------------------------------------------------------------------
+
     @Test
     void givenFound_whenOrElse_thenValueReturned() {
         assertEquals("foo", Observed.found("foo").orElse("other"));
@@ -72,6 +88,10 @@ class ObservedTest {
     void givenMissing_whenOrElseNull_thenNullReturned() {
         assertNull(Observed.missing().orElse(null));
     }
+
+    // -------------------------------------------------------------------------
+    // ifPresentOrElseGet
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFound_whenIfPresentOrElseGet_thenValueTransformed() {

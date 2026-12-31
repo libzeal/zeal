@@ -24,6 +24,10 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -36,6 +40,10 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .hint("'2' found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSumBeyondShortRange_whenSumIs_thenSumComputedAsLong() {
@@ -50,6 +58,10 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingMin_whenMinIs_thenTrue() {
         newTestCase()
@@ -63,6 +75,10 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingMax_whenMaxIs_thenTrue() {
         newTestCase()
@@ -75,6 +91,10 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .hint("The maximum element is 2")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOutOfOrder_whenIsAscending_thenFalse() {

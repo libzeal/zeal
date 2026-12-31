@@ -10,7 +10,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
 
     private static final String CANNOT_COMPARE_TO_NULL = "(always fails)";
 
-    // ---- isEqualTo ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEqualNumber_whenIsEqualTo_thenTrue() {
@@ -41,7 +43,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isNotEqualTo ----
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEqualNumber_whenIsNotEqualTo_thenFalse() {
@@ -72,7 +76,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isLessThan ----
+    // -------------------------------------------------------------------------
+    // isLessThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsLessThanZero_thenFalse() {
@@ -115,7 +121,23 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- lt ----
+    @Test
+    void givenNullValue_whenIsLessThan_thenFalse() {
+        final T zero = exampleZeroValue();
+        newTestCase()
+                .subject(zero)
+                .expression(value -> value.isLessThan(null))
+                .result(false)
+                .name("isLessThan[(null)]")
+                .expected(CANNOT_COMPARE_TO_NULL)
+                .actual(described(zero))
+                .hint("Cannot compare to (null)")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // lt
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenLtZero_thenFalse() {
@@ -158,7 +180,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isGreaterThan ----
+    // -------------------------------------------------------------------------
+    // isGreaterThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsGreaterThanZero_thenTrue() {
@@ -201,7 +225,23 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- gt ----
+    @Test
+    void givenNullValue_whenIsGreaterThan_thenFalse() {
+        final T zero = exampleZeroValue();
+        newTestCase()
+                .subject(zero)
+                .expression(value -> value.isGreaterThan(null))
+                .result(false)
+                .name("isGreaterThan[(null)]")
+                .expected(CANNOT_COMPARE_TO_NULL)
+                .actual(described(zero))
+                .hint("Cannot compare to (null)")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // gt
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenGtZero_thenTrue() {
@@ -244,7 +284,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isLessThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isLessThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsLessThanOrEqualToZero_thenFalse() {
@@ -287,7 +329,23 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- lte ----
+    @Test
+    void givenNullValue_whenIsLessThanOrEqualTo_thenFalse() {
+        final T zero = exampleZeroValue();
+        newTestCase()
+                .subject(zero)
+                .expression(value -> value.isLessThanOrEqualTo(null))
+                .result(false)
+                .name("isLessThanOrEqualTo[(null)]")
+                .expected(CANNOT_COMPARE_TO_NULL)
+                .actual(described(zero))
+                .hint("Cannot compare to (null)")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // lte
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenLteZero_thenFalse() {
@@ -330,7 +388,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isGreaterThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isGreaterThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsGreaterThanOrEqualToZero_thenTrue() {
@@ -373,7 +433,23 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- gte ----
+    @Test
+    void givenNullValue_whenIsGreaterThanOrEqualTo_thenFalse() {
+        final T zero = exampleZeroValue();
+        newTestCase()
+                .subject(zero)
+                .expression(value -> value.isGreaterThanOrEqualTo(null))
+                .result(false)
+                .name("isGreaterThanOrEqualTo[(null)]")
+                .expected(CANNOT_COMPARE_TO_NULL)
+                .actual(described(zero))
+                .hint("Cannot compare to (null)")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // gte
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenGteZero_thenTrue() {
@@ -416,7 +492,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isMaxValue ----
+    // -------------------------------------------------------------------------
+    // isMaxValue
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMax_whenIsMaxValue_thenTrue() {
@@ -445,7 +523,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isMinValue ----
+    // -------------------------------------------------------------------------
+    // isMinValue
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMax_whenIsMinValue_thenFalse() {
@@ -474,7 +554,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isZero ----
+    // -------------------------------------------------------------------------
+    // isZero
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsZero_thenFalse() {
@@ -517,7 +599,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isNotZero ----
+    // -------------------------------------------------------------------------
+    // isNotZero
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsNotZero_thenTrue() {
@@ -560,7 +644,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isPositive ----
+    // -------------------------------------------------------------------------
+    // isPositive
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsPositive_thenTrue() {
@@ -603,7 +689,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isNotPositive ----
+    // -------------------------------------------------------------------------
+    // isNotPositive
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsNotPositive_thenFalse() {
@@ -646,7 +734,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isNegative ----
+    // -------------------------------------------------------------------------
+    // isNegative
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsNegative_thenFalse() {
@@ -689,7 +779,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- isNotNegative ----
+    // -------------------------------------------------------------------------
+    // isNotNegative
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositive_whenIsNotNegative_thenTrue() {
@@ -732,63 +824,9 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .run();
     }
 
-    // ---- comparisons to null ----
-
-    @Test
-    void givenNullValue_whenIsLessThan_thenFalse() {
-        final T zero = exampleZeroValue();
-        newTestCase()
-                .subject(zero)
-                .expression(value -> value.isLessThan(null))
-                .result(false)
-                .name("isLessThan[(null)]")
-                .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(described(zero))
-                .hint("Cannot compare to (null)")
-                .run();
-    }
-
-    @Test
-    void givenNullValue_whenIsGreaterThan_thenFalse() {
-        final T zero = exampleZeroValue();
-        newTestCase()
-                .subject(zero)
-                .expression(value -> value.isGreaterThan(null))
-                .result(false)
-                .name("isGreaterThan[(null)]")
-                .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(described(zero))
-                .hint("Cannot compare to (null)")
-                .run();
-    }
-
-    @Test
-    void givenNullValue_whenIsLessThanOrEqualTo_thenFalse() {
-        final T zero = exampleZeroValue();
-        newTestCase()
-                .subject(zero)
-                .expression(value -> value.isLessThanOrEqualTo(null))
-                .result(false)
-                .name("isLessThanOrEqualTo[(null)]")
-                .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(described(zero))
-                .hint("Cannot compare to (null)")
-                .run();
-    }
-
-    @Test
-    void givenNullValue_whenIsGreaterThanOrEqualTo_thenFalse() {
-        final T zero = exampleZeroValue();
-        newTestCase()
-                .subject(zero)
-                .expression(value -> value.isGreaterThanOrEqualTo(null))
-                .result(false)
-                .name("isGreaterThanOrEqualTo[(null)]")
-                .expected(CANNOT_COMPARE_TO_NULL)
-                .actual(described(zero))
-                .hint("Cannot compare to (null)")
-                .run();
-    }
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     @Override
     protected T nonNullValueA() {

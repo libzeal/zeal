@@ -28,7 +28,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
         return null;
     }
 
-    // ---- isEmpty ----
+    // -------------------------------------------------------------------------
+    // isEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenEmpty_whenIsEmpty_thenTrue() {
@@ -54,7 +56,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isNotEmpty ----
+    // -------------------------------------------------------------------------
+    // isNotEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenEmpty_whenIsNotEmpty_thenFalse() {
@@ -80,7 +84,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- hasSizeOf ----
+    // -------------------------------------------------------------------------
+    // hasSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenHasSizeOf_thenFalse() {
@@ -118,7 +124,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- doesNotHaveSizeOf ----
+    // -------------------------------------------------------------------------
+    // doesNotHaveSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenDoesNotHaveSizeOf_thenTrue() {
@@ -156,7 +164,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isShorterThan ----
+    // -------------------------------------------------------------------------
+    // isShorterThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsShorterThan_thenTrue() {
@@ -194,7 +204,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isShorterThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isShorterThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsShorterThanOrEqualTo_thenTrue() {
@@ -232,7 +244,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isLongerThan ----
+    // -------------------------------------------------------------------------
+    // isLongerThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsLongerThan_thenFalse() {
@@ -270,7 +284,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isLongerThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isLongerThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsLongerThanOrEqualTo_thenFalse() {
@@ -308,7 +324,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includes ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenIncluded_whenIncludes_thenTrue() {
@@ -336,7 +354,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- excludes ----
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenIncluded_whenExcludes_thenFalse() {
@@ -364,7 +384,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesAll ----
+    // -------------------------------------------------------------------------
+    // includesAll
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenIncludesAll_thenTrue() {
@@ -408,6 +430,10 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAllOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenAllDesiredPresent_whenIncludesAllOf_thenTrue() {
         newTestCase()
@@ -421,7 +447,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesAny ----
+    // -------------------------------------------------------------------------
+    // includesAny
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenIncludesAny_thenTrue() {
@@ -465,6 +493,10 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAnyOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenOneDesiredPresent_whenIncludesAnyOf_thenTrue() {
         newTestCase()
@@ -478,7 +510,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- excludesAll ----
+    // -------------------------------------------------------------------------
+    // excludesAll
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenExcludesAll_thenTrue() {
@@ -522,6 +556,10 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAllOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenNoDesiredPresent_whenExcludesAllOf_thenTrue() {
         newTestCase()
@@ -535,7 +573,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- excludesAny ----
+    // -------------------------------------------------------------------------
+    // excludesAny
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenExcludesAny_thenTrue() {
@@ -579,6 +619,10 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAnyOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenOneDesiredMissing_whenExcludesAnyOf_thenTrue() {
         newTestCase()
@@ -592,7 +636,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesExactly ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesExactly_thenTrue() {
@@ -618,6 +664,10 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesOnce
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenOneOccurrence_whenIncludesOnce_thenTrue() {
         newTestCase()
@@ -630,7 +680,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesMoreThan ----
+    // -------------------------------------------------------------------------
+    // includesMoreThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesMoreThanZero_thenTrue() {
@@ -668,7 +720,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesMoreThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // includesMoreThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesMoreThanOrEqualTo_thenTrue() {
@@ -694,7 +748,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesLessThan ----
+    // -------------------------------------------------------------------------
+    // includesLessThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNoOccurrences_whenIncludesLessThan_thenTrue() {
@@ -720,7 +776,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesLessThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // includesLessThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesLessThanOrEqualTo_thenTrue() {
@@ -746,7 +804,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- allSatisfy ----
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenAllElementsSatisfy_whenAllSatisfy_thenTrue() {
@@ -787,7 +847,32 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- anySatisfies ----
+    @Test
+    default void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenSearchStopsEarly() {
+
+        final AtomicInteger tests = new AtomicInteger();
+        final String[] elements = IntStream.range(0, 100)
+            .mapToObj(String::valueOf)
+            .toArray(String[]::new);
+
+        newTestCase()
+            .subject(subjectOf(elements))
+            .expression(value -> value.allSatisfy(e -> tests.incrementAndGet() < 0))
+            .result(false)
+            .name("allSatisfy")
+            .expected("All elements satisfy condition")
+            .actual("At least one element does not satisfy condition")
+            .hint("The first element that does not satisfy condition: 0")
+            .run();
+
+        // The search stops at the first element that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
+    }
+
+    // -------------------------------------------------------------------------
+    // anySatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneElementSatisfies_whenAnySatisfies_thenTrue() {
@@ -828,7 +913,9 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- noneSatisfies ----
+    // -------------------------------------------------------------------------
+    // noneSatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNoElementSatisfies_whenNoneSatisfies_thenTrue() {
@@ -867,30 +954,5 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
             .actual("No elements satisfy condition")
             .hint("No elements satisfy condition")
             .run();
-    }
-
-    // ---- optimizations ----
-
-    @Test
-    default void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenSearchStopsEarly() {
-
-        final AtomicInteger tests = new AtomicInteger();
-        final String[] elements = IntStream.range(0, 100)
-            .mapToObj(String::valueOf)
-            .toArray(String[]::new);
-
-        newTestCase()
-            .subject(subjectOf(elements))
-            .expression(value -> value.allSatisfy(e -> tests.incrementAndGet() < 0))
-            .result(false)
-            .name("allSatisfy")
-            .expected("All elements satisfy condition")
-            .actual("At least one element does not satisfy condition")
-            .hint("The first element that does not satisfy condition: 0")
-            .run();
-
-        // The search stops at the first element that does not satisfy the
-        // condition
-        assertEquals(1, tests.get());
     }
 }

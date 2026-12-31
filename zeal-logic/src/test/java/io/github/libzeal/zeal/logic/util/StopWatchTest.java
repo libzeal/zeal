@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StopWatchTest {
 
+    // -------------------------------------------------------------------------
+    // started
+    // -------------------------------------------------------------------------
+
     @Test
     void givenTimingOff_whenStarted_thenSharedInstanceMeasuresNothing() {
 
@@ -22,6 +26,10 @@ class StopWatchTest {
         assertSame(stopWatch, StopWatch.started(defaults()));
         assertEquals(Optional.empty(), stopWatch.stop());
     }
+
+    // -------------------------------------------------------------------------
+    // stop
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTimingOn_whenStop_thenElapsedTimeMeasured() {

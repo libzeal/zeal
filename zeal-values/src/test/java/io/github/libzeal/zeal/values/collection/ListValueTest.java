@@ -40,7 +40,9 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
         return List.of(elements);
     }
 
-    // ---- duplicate elements ----
+    // -------------------------------------------------------------------------
+    // includesAll
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllDesiredPresentAndDuplicateSubjectElements_whenIncludesAll_thenTrue() {
@@ -86,6 +88,10 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAny
+    // -------------------------------------------------------------------------
+
     @Test
     void givenOneDesiredMissingAndDuplicateSubjectElements_whenExcludesAny_thenTrue() {
         newTestCase()
@@ -99,6 +105,10 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
+
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
         newTestCase()
@@ -111,7 +121,9 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .run();
     }
 
-    // ---- null needles in lists that do not permit null elements ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenListNotPermittingNull_whenIncludesNull_thenFalse() {
@@ -127,90 +139,12 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
     }
 
     @Test
-    void givenListNotPermittingNull_whenExcludesNull_thenTrue() {
-        newTestCase()
-            .subject(List.of("a", "b"))
-            .expression(value -> value.excludes(null))
-            .result(true)
-            .name("excludes[(null)]")
-            .expected("excludes[(null)]")
-            .actual("excludes[(null)]")
-            .hint("Subject does not include '(null)'")
-            .run();
-    }
-
-    @Test
-    void givenListNotPermittingNull_whenLastIndexOfNullIsMinusOne_thenTrue() {
-        newTestCase()
-            .subject(List.of("a", "b"))
-            .expression(value -> value.lastIndexOfIs(null, -1))
-            .result(true)
-            .name("lastIndexOfIs[(null), -1]")
-            .expected("-1")
-            .actual("not found")
-            .hint("Desired element last found at index -1")
-            .run();
-    }
-
-    @Test
-    void givenListNotPermittingNull_whenIncludesAllOfWithNull_thenFalse() {
-        newTestCase()
-            .subject(List.of("a", "b"))
-            .expression(value -> value.includesAllOf("a", null))
-            .result(false)
-            .name("includesAll")
-            .expected("All desired elements found in subject")
-            .actual("At least one desired element not found in subject")
-            .hint("The following desired elements were not found: [(null)]")
-            .run();
-    }
-
-    @Test
     void givenListThrowingForNonNullNeedle_whenIncludes_thenExceptionPropagated() {
 
         final ListValue<String> value = new ListValue<>(listThrowingOnSearch("a", "b")).includes("a");
 
         assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
     }
-
-    @Test
-    void givenListThrowingForNonNullNeedle_whenLastIndexOfIs_thenExceptionPropagated() {
-
-        final ListValue<String> value = new ListValue<>(listThrowingOnSearch("a", "b")).lastIndexOfIs("a", 0);
-
-        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
-    }
-
-    // A list that fails when searched, which ensures that only a null needle is treated as not found
-    private static List<String> listThrowingOnSearch(final String... elements) {
-
-        final List<String> list = List.of(elements);
-
-        return new AbstractList<>() {
-
-            @Override
-            public String get(final int index) {
-                return list.get(index);
-            }
-
-            @Override
-            public int size() {
-                return list.size();
-            }
-
-            @Override
-            public int indexOf(final Object o) {
-                throw new NullPointerException("Searched");
-            }
-
-            @Override
-            public int lastIndexOf(final Object o) {
-                throw new NullPointerException("Searched");
-            }
-        };
-    }
-
-    // ---- collections of a subtype of the element type ----
 
     @Test
     void givenCollectionsOfSubtype_whenIncludesAndExcludes_thenAccepted() {
@@ -228,7 +162,68 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
         assertTrue(value.evaluate(defaults()).isTrue());
     }
 
-    // ---- null subject ----
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenListNotPermittingNull_whenExcludesNull_thenTrue() {
+        newTestCase()
+            .subject(List.of("a", "b"))
+            .expression(value -> value.excludes(null))
+            .result(true)
+            .name("excludes[(null)]")
+            .expected("excludes[(null)]")
+            .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // lastIndexOfIs
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenListNotPermittingNull_whenLastIndexOfNullIsMinusOne_thenTrue() {
+        newTestCase()
+            .subject(List.of("a", "b"))
+            .expression(value -> value.lastIndexOfIs(null, -1))
+            .result(true)
+            .name("lastIndexOfIs[(null), -1]")
+            .expected("-1")
+            .actual("not found")
+            .hint("Desired element last found at index -1")
+            .run();
+    }
+
+    @Test
+    void givenListThrowingForNonNullNeedle_whenLastIndexOfIs_thenExceptionPropagated() {
+
+        final ListValue<String> value = new ListValue<>(listThrowingOnSearch("a", "b")).lastIndexOfIs("a", 0);
+
+        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
+    }
+
+    // -------------------------------------------------------------------------
+    // includesAllOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenListNotPermittingNull_whenIncludesAllOfWithNull_thenFalse() {
+        newTestCase()
+            .subject(List.of("a", "b"))
+            .expression(value -> value.includesAllOf("a", null))
+            .result(false)
+            .name("includesAll")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
+            .hint("The following desired elements were not found: [(null)]")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // Several checks
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullSubject_whenSequenceChecks_thenFalseWithNullActual() {
@@ -281,7 +276,9 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
         }
     }
 
-    // ---- satisfy ----
+    // -------------------------------------------------------------------------
+    // allSatisfy, anySatisfies, and noneSatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullPredicate_whenSatisfy_thenExceptionThrown() {
@@ -292,6 +289,10 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
         assertThrows(NullPointerException.class, () -> value.anySatisfies(null));
         assertThrows(NullPointerException.class, () -> value.noneSatisfies(null));
     }
+
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullElement_whenAllSatisfy_thenNullElementReported() {
@@ -322,5 +323,38 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .actual("At least one element does not satisfy condition")
             .hint("The first element that does not satisfy condition: 0")
             .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    // A list that fails when searched, which ensures that only a null needle is treated as not found
+    private static List<String> listThrowingOnSearch(final String... elements) {
+
+        final List<String> list = List.of(elements);
+
+        return new AbstractList<>() {
+
+            @Override
+            public String get(final int index) {
+                return list.get(index);
+            }
+
+            @Override
+            public int size() {
+                return list.size();
+            }
+
+            @Override
+            public int indexOf(final Object o) {
+                throw new NullPointerException("Searched");
+            }
+
+            @Override
+            public int lastIndexOf(final Object o) {
+                throw new NullPointerException("Searched");
+            }
+        };
     }
 }

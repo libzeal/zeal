@@ -52,6 +52,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     private final Comparator<T> lessThanComparator = (a, b) -> -1;
     private final Comparator<T> greaterThanComparator = (a, b) -> 1;
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     final void givenNoEvaluations_whenConstruct_thenCorrectEvaluation() {
 
@@ -65,6 +69,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
         assertion.assertCompoundExpectedValue("all pass");
         assertion.assertCompoundActualValueIs(0, 0, 0);
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     final void givenNotNullFollowsAnotherEvaluation_whenEvaluate_thenNotNullPreemptsOtherEvaluation() {
@@ -87,7 +95,9 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
         assertEquals(List.of(first.evaluation()), second.directCause().decidedBy());
     }
 
-    // ---- nullity ----
+    // -------------------------------------------------------------------------
+    // isNull
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNull_whenIsNull_thenTrue() {
@@ -113,6 +123,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isNotNull
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNull_whenIsNotNull_thenFalse() {
         newTestCase()
@@ -137,7 +151,9 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- type ----
+    // -------------------------------------------------------------------------
+    // isType
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingClass_whenIsType_thenTrue() {
@@ -181,6 +197,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isNotType
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingClass_whenIsNotType_thenFalse() {
         final T v = nonNullValueA();
@@ -222,6 +242,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .hint("Cannot compare to a (null) type")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isInstanceOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingClass_whenIsInstanceOf_thenTrue() {
@@ -279,6 +303,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isNotInstanceOf
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingClass_whenIsNotInstanceOf_thenFalse() {
         final T v = nonNullValueA();
@@ -335,7 +363,9 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- exactly / equal ----
+    // -------------------------------------------------------------------------
+    // isExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameValue_whenIsExactly_thenTrue() {
@@ -379,6 +409,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isNotExactly
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameValue_whenIsNotExactly_thenFalse() {
         final T v = nonNullValueA();
@@ -420,6 +454,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .hint("Subject is identical to (null) (using ==)")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameValue_whenIsEqualTo_thenTrue() {
@@ -463,7 +501,69 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- condition ----
+    @Test
+    void givenNullComparator_whenIsEqualTo_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(b)
+                .expression(value -> value.isEqualTo(a, null))
+                .result(false)
+                .name("isEqualTo[" + described(a) + ", (null)]")
+                .expected("(always fails)")
+                .actual(described(b))
+                .hint("Cannot compare using a (null) comparator")
+                .run();
+    }
+
+    @Test
+    void givenEqualComparator_whenIsEqualTo_thenTrue() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(b)
+                .expression(value -> value.isEqualTo(a, equalComparator))
+                .result(true)
+                .name("isEqualTo[" + described(a) + ", " + described(equalComparator) + "]")
+                .expected(described(a))
+                .actual(described(b))
+                .hint("Subject is equal to expected (using comparator)")
+                .run();
+    }
+
+    @Test
+    void givenLessThanComparator_whenIsEqualTo_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(b)
+                .expression(value -> value.isEqualTo(a, lessThanComparator))
+                .result(false)
+                .name("isEqualTo[" + described(a) + ", " + described(lessThanComparator) + "]")
+                .expected(described(a))
+                .actual(described(b))
+                .hint("Subject is not equal to expected (using comparator)")
+                .run();
+    }
+
+    @Test
+    void givenGreaterThanComparator_whenIsEqualTo_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(b)
+                .expression(value -> value.isEqualTo(a, greaterThanComparator))
+                .result(false)
+                .name("isEqualTo[" + described(a) + ", " + described(greaterThanComparator) + "]")
+                .expected(described(a))
+                .actual(described(b))
+                .hint("Subject is not equal to expected (using comparator)")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // is
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullCondition_whenIs_thenFalse() {
@@ -507,7 +607,9 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- hashCode ----
+    // -------------------------------------------------------------------------
+    // hashCodeIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingHash_whenHashCodeIs_thenTrue() {
@@ -536,6 +638,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // hashCodeIsNot
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingHash_whenHashCodeIsNot_thenFalse() {
         final T v = nonNullValueA();
@@ -563,7 +669,9 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- toString ----
+    // -------------------------------------------------------------------------
+    // toStringIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingToString_whenToStringIs_thenTrue() {
@@ -596,6 +704,10 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // toStringIsNot
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingToString_whenToStringIsNot_thenFalse() {
         final T v = nonNullValueA();
@@ -627,7 +739,9 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- condition ----
+    // -------------------------------------------------------------------------
+    // satisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAlwaysTrue_whenSatisfies_thenTrue() {
@@ -655,37 +769,44 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- comparator ----
-
     @Test
-    void givenNullComparator_whenIsEqualTo_thenFalse() {
-        final T a = nonNullValueA();
-        final T b = nonNullValueB();
+    void givenNameAndAlwaysTrue_whenSatisfies_thenTrueWithName() {
+        final T v = nonNullValueA();
         newTestCase()
-                .subject(b)
-                .expression(value -> value.isEqualTo(a, null))
-                .result(false)
-                .name("isEqualTo[" + described(a) + ", (null)]")
-                .expected("(always fails)")
-                .actual(described(b))
-                .hint("Cannot compare using a (null) comparator")
-                .run();
-    }
-
-    @Test
-    void givenEqualComparator_whenIsEqualTo_thenTrue() {
-        final T a = nonNullValueA();
-        final T b = nonNullValueB();
-        newTestCase()
-                .subject(b)
-                .expression(value -> value.isEqualTo(a, equalComparator))
+                .subject(v)
+                .expression(value -> value.satisfies("a hobbit", o -> true))
                 .result(true)
-                .name("isEqualTo[" + described(a) + ", " + described(equalComparator) + "]")
-                .expected(described(a))
-                .actual(described(b))
-                .hint("Subject is equal to expected (using comparator)")
+                .name("satisfies[a hobbit]")
+                .expected("a hobbit")
+                .actual(described(v))
                 .run();
     }
+
+    @Test
+    void givenNameAndAlwaysFalse_whenSatisfies_thenFalseWithName() {
+        final T v = nonNullValueA();
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.satisfies("a hobbit", o -> false))
+                .result(false)
+                .name("satisfies[a hobbit]")
+                .expected("a hobbit")
+                .actual(described(v))
+                .run();
+    }
+
+    @Test
+    void givenNullName_whenSatisfiesOrDoesNotSatisfy_thenExceptionThrown() {
+
+        final E value = expression(nonNullValueA());
+
+        assertThrows(NullPointerException.class, () -> value.satisfies(null, o -> true));
+        assertThrows(NullPointerException.class, () -> value.doesNotSatisfy(null, o -> true));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
 
 // ---- isNotEqualTo ----
 
@@ -717,8 +838,6 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .hint("Subject is not equal to expected (using equals)")
                 .run();
     }
-
-    // ---- comparator not-equal ----
 
     @Test
     void givenNullComparator_whenIsNotEqualTo_thenFalse() {
@@ -780,33 +899,22 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
-    // ---- satisfies (named) ----
-
     @Test
-    void givenNameAndAlwaysTrue_whenSatisfies_thenTrueWithName() {
-        final T v = nonNullValueA();
+    void givenNull_whenIsNotEqualToNull_thenFalse() {
         newTestCase()
-                .subject(v)
-                .expression(value -> value.satisfies("a hobbit", o -> true))
-                .result(true)
-                .name("satisfies[a hobbit]")
-                .expected("a hobbit")
-                .actual(described(v))
-                .run();
-    }
-
-    @Test
-    void givenNameAndAlwaysFalse_whenSatisfies_thenFalseWithName() {
-        final T v = nonNullValueA();
-        newTestCase()
-                .subject(v)
-                .expression(value -> value.satisfies("a hobbit", o -> false))
+                .subject(null)
+                .expression(value -> value.isNotEqualTo(null))
                 .result(false)
-                .name("satisfies[a hobbit]")
-                .expected("a hobbit")
-                .actual(described(v))
+                .name("isNotEqualTo[(null)]")
+                .expected("not (null)")
+                .actual("(null)")
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // doesNotSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndAlwaysTrue_whenDoesNotSatisfy_thenFalseWithName() {
@@ -835,17 +943,6 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     }
 
     @Test
-    void givenNullName_whenSatisfiesOrDoesNotSatisfy_thenExceptionThrown() {
-
-        final E value = expression(nonNullValueA());
-
-        assertThrows(NullPointerException.class, () -> value.satisfies(null, o -> true));
-        assertThrows(NullPointerException.class, () -> value.doesNotSatisfy(null, o -> true));
-    }
-
-    // ---- doesNotSatisfy ----
-
-    @Test
     void givenAlwaysTrue_whenDoesNotSatisfy_thenFalse() {
         final T v = nonNullValueA();
         newTestCase()
@@ -868,49 +965,6 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .name("doesNotSatisfy")
                 .expected("does not satisfy predicate")
                 .actual(described(v))
-                .run();
-    }
-
-    @Test
-    void givenNull_whenIsNotEqualToNull_thenFalse() {
-        newTestCase()
-                .subject(null)
-                .expression(value -> value.isNotEqualTo(null))
-                .result(false)
-                .name("isNotEqualTo[(null)]")
-                .expected("not (null)")
-                .actual("(null)")
-                .hint("Subject is equal to expected (using equals)")
-                .run();
-    }
-
-    @Test
-    void givenLessThanComparator_whenIsEqualTo_thenFalse() {
-        final T a = nonNullValueA();
-        final T b = nonNullValueB();
-        newTestCase()
-                .subject(b)
-                .expression(value -> value.isEqualTo(a, lessThanComparator))
-                .result(false)
-                .name("isEqualTo[" + described(a) + ", " + described(lessThanComparator) + "]")
-                .expected(described(a))
-                .actual(described(b))
-                .hint("Subject is not equal to expected (using comparator)")
-                .run();
-    }
-
-    @Test
-    void givenGreaterThanComparator_whenIsEqualTo_thenFalse() {
-        final T a = nonNullValueA();
-        final T b = nonNullValueB();
-        newTestCase()
-                .subject(b)
-                .expression(value -> value.isEqualTo(a, greaterThanComparator))
-                .result(false)
-                .name("isEqualTo[" + described(a) + ", " + described(greaterThanComparator) + "]")
-                .expected(described(a))
-                .actual(described(b))
-                .hint("Subject is not equal to expected (using comparator)")
                 .run();
     }
 }

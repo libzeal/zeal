@@ -24,6 +24,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -36,6 +40,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .hint("'b' found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllDigits_whenAllSatisfy_thenTrue() {
@@ -50,6 +58,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // noneSatisfies
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSomeLetters_whenNoneSatisfies_thenFirstMatchingElementInHint() {
         newTestCase()
@@ -62,6 +74,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .hint("The first element that satisfies condition: a")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {

@@ -28,7 +28,9 @@ class IteratorValueTest extends ObjectValueTest<Iterator<String>, IteratorValue<
         return VALUE_B;
     }
 
-    // ---- hasNext ----
+    // -------------------------------------------------------------------------
+    // hasNext
+    // -------------------------------------------------------------------------
 
     @Test
     void givenRemainingElement_whenHasNext_thenTrue() {
@@ -54,7 +56,9 @@ class IteratorValueTest extends ObjectValueTest<Iterator<String>, IteratorValue<
             .run();
     }
 
-    // ---- doesNotHaveNext ----
+    // -------------------------------------------------------------------------
+    // doesNotHaveNext
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoRemainingElements_whenDoesNotHaveNext_thenTrue() {

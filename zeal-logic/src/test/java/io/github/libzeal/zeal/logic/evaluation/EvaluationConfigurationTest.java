@@ -8,10 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EvaluationConfigurationTest {
 
+    // -------------------------------------------------------------------------
+    // defaults
+    // -------------------------------------------------------------------------
+
     @Test
     void whenDefaults_thenTimingOff() {
         assertFalse(EvaluationConfiguration.defaults().isTimingOn());
     }
+
+    // -------------------------------------------------------------------------
+    // withTimingOn
+    // -------------------------------------------------------------------------
 
     @Test
     void whenWithTimingOn_thenOnlyCopyIsChanged() {
@@ -21,6 +29,10 @@ class EvaluationConfigurationTest {
         assertTrue(defaults.withTimingOn().isTimingOn());
         assertFalse(defaults.isTimingOn());
     }
+
+    // -------------------------------------------------------------------------
+    // withTimingOff
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTimingOn_whenWithTimingOff_thenTimingOff() {

@@ -24,6 +24,10 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -36,6 +40,10 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .hint("'false' found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllTrue_whenExcludesFalse_thenTrue() {
@@ -50,6 +58,10 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // hasAtIndex
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDesiredAtIndex_whenHasAtIndex_thenTrue() {
         newTestCase()
@@ -62,6 +74,10 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .hint("Desired element found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {

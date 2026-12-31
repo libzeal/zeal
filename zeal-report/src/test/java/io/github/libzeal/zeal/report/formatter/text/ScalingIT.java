@@ -91,9 +91,9 @@ class ScalingIT {
         return edited.toString();
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Strings
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMillionCharacterStringsWithOneChangeInMiddle_whenFormat_thenFastAndBounded() {
@@ -182,9 +182,9 @@ class ScalingIT {
         formatted(() -> failing(ConditionName.of("startsWith", prefix), "Frodo").evaluate(defaults()));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Collections, maps, and arrays
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenCollectionOfMaximumSize_whenFormat_thenOnlyStartOfCollectionReadAndSizeCounted() {
@@ -227,9 +227,9 @@ class ScalingIT {
         formatted(() -> failing(ConditionName.of("isDescending"), array).evaluate(defaults()));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Expressions
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenCompoundOfManyFailingChildren_whenFormat_thenFastAndBounded() {

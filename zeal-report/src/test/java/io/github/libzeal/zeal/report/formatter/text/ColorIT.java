@@ -62,9 +62,9 @@ class ColorIT {
         return report.substring(report.indexOf("<bold>Evaluation</>\n") + "<bold>Evaluation</>\n".length());
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Reports
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFailure_whenFormat_thenCauseStandsOut() {
@@ -137,9 +137,9 @@ class ColorIT {
         assertFalse(FORMATTER.format(evaluation, FormatConfiguration.defaults()).text().contains("\u001B"));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Evaluations that did not contribute to the result
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenChildBelowEvaluationThatDidNotContribute_whenFormat_thenGrayAsWell() {
@@ -162,9 +162,9 @@ class ColorIT {
         assertFalse(tree.contains("<soft"), tree);
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Themes
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     private static String colored(final Role... roles) {
         return tagged(displayed(Line.of(Run.text("Frodo").as(roles)), FormatConfiguration.defaults().withColorOn()));

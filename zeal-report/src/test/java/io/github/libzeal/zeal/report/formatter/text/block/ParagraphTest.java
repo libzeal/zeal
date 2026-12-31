@@ -14,6 +14,10 @@ class ParagraphTest {
 
     private static final String TEXT = "All we have to decide is what to do with the time that is given to us";
 
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoMaximum_whenRender_thenAllTextShown() {
         assertEquals(
@@ -40,27 +44,6 @@ class ParagraphTest {
         for (int width = -5; width < 5; width++) {
             assertEquals(Lines.of("a...", "(+5 characters)"), Paragraph.of("abcdef").maximumLines(1).render(Space.of(width)));
         }
-    }
-
-    @Test
-    void givenNoLines_whenMaximumLines_thenExceptionThrown() {
-
-        final Paragraph paragraph = Paragraph.of(TEXT);
-
-        assertThrows(IllegalArgumentException.class, () -> paragraph.maximumLines(0));
-    }
-
-    @Test
-    void givenText_whenOfExactly_thenSpacesKeptAtBreak() {
-        assertEquals(Lines.of("Frodo", "  Baggins"), Paragraph.ofExactly("Frodo  Baggins").render(Space.of(10)));
-    }
-
-    @Test
-    void givenRunList_whenOf_thenRunsShownInOrder() {
-        assertEquals(
-                Lines.of("\"Frodo\""),
-                Paragraph.of(List.of(Run.opening("\""), Run.text("Frodo"), Run.closing("\""))).render(Space.of(10))
-        );
     }
 
     @Test
@@ -102,55 +85,6 @@ class ParagraphTest {
     }
 
     @Test
-    void givenDecorationThatDoesNotFit_whenCutShort_thenDecorationLeftOut() {
-        assertEquals(
-                Lines.of("ab...", "(+1 character)"),
-                Paragraph.of(Run.text("ab"), Run.opening("{+"), Run.whole("c"), Run.closing("+}"))
-                        .maximumLines(1)
-                        .render(Space.of(5))
-        );
-    }
-
-    @Test
-    void givenDecorationsWhenCutShort_whenRender_thenDecorationsShownBeforeCut() {
-        assertEquals(
-                Lines.of("<<Frodo...", "(+8 characters)"),
-                Paragraph.of(Run.opening("<<"), Run.text("Frodo Baggins"), Run.closing(">>"))
-                        .maximumLines(1)
-                        .render(Space.of(10))
-        );
-    }
-
-    @Test
-    void givenElidedRunNotShown_whenCutShort_thenElidedCounted() {
-        assertEquals(
-                Lines.of("Frodo...", "(+248 characters)"),
-                Paragraph.of(Run.text("Frodo Baggins"), Run.elided(240)).maximumLines(1).render(Space.of(8))
-        );
-    }
-
-    @Test
-    void givenItemShownInPart_whenCutShort_thenItemNotCounted() {
-        assertEquals(
-                Lines.of("Frodo...", "(+1 more)"),
-                Paragraph.builder()
-                        .addAll(List.of("Frodo Baggins", "Sam"), Run::item, Run.separator(", "))
-                        .counting("more")
-                        .build()
-                        .maximumLines(1)
-                        .render(Space.of(10))
-        );
-    }
-
-    @Test
-    void givenListCutShortAtSeparator_whenRender_thenSeparatorShownBeforeEllipsis() {
-        assertEquals(
-                Lines.of("[Frodo, Sam, ...]", "(+2 more)"),
-                fellowship().maximumLines(1).render(Space.of(18))
-        );
-    }
-
-    @Test
     void givenListWithoutRoomForEllipsisAfterSeparator_whenRender_thenEarlierSeparatorUsed() {
         assertEquals(
                 Lines.of("[Frodo, ...]", "(+3 more)"),
@@ -187,24 +121,6 @@ class ParagraphTest {
         assertEquals(Lines.of("Frodo, ...", "(+2 hobbits)"), hobbits("Frodo", "Peregrin", "Sam").render(Space.of(10)));
     }
 
-    private static Paragraph hobbits(final String... names) {
-        return Paragraph.builder()
-                .addAll(List.of(names), Run::item, Run.separator(", "))
-                .counting("hobbit", "hobbits")
-                .build()
-                .maximumLines(1);
-    }
-
-    @Test
-    void givenNullUnit_whenCounting_thenExceptionThrown() {
-
-        final Paragraph.Builder builder = Paragraph.builder();
-
-        assertThrows(NullPointerException.class, () -> builder.counting(null));
-        assertThrows(NullPointerException.class, () -> builder.counting(null, "hobbits"));
-        assertThrows(NullPointerException.class, () -> builder.counting("hobbit", null));
-    }
-
     @Test
     void givenNoItems_whenRender_thenOnlyOtherRuns() {
         assertEquals(
@@ -216,32 +132,6 @@ class ParagraphTest {
                         .build()
                         .render(Space.of(10))
         );
-    }
-
-    @Test
-    void givenRunAfterClosingRun_whenAdd_thenExceptionThrown() {
-
-        final Paragraph.Builder builder = Paragraph.builder().closing(Run.closing("]"));
-
-        assertThrows(IllegalStateException.class, () -> builder.add(Run.text("Frodo")));
-        assertThrows(IllegalStateException.class, () -> builder.addAll(List.of(), Run::item, Run.separator(", ")));
-    }
-
-    @Test
-    void givenNoUnit_whenCutShort_thenCharactersCounted() {
-        assertEquals(
-                Lines.of("Frodo...", "(+8 characters)"),
-                Paragraph.builder().add(Run.text("Frodo Baggins")).build().maximumLines(1).render(Space.of(8))
-        );
-    }
-
-    private static Paragraph fellowship() {
-        return Paragraph.builder()
-                .add(Run.opening("["))
-                .addAll(List.of("Frodo", "Sam", "Merry", "Pippin"), Run::item, Run.separator(", "))
-                .closing(Run.closing("]"))
-                .counting("more")
-                .build();
     }
 
     @Test
@@ -412,53 +302,9 @@ class ParagraphTest {
     }
 
     @Test
-    void givenCutAfterSpace_whenCutShort_thenSpaceDroppedBeforeEllipsis() {
-        assertEquals(Lines.of("abc...", "(+8 characters)"), Paragraph.of("abc def ghi").maximumLines(1).render(Space.of(7)));
-    }
-
-    @Test
-    void givenDecorationEndingWithSpaceBeforeCut_whenCutShort_thenSpaceKeptAndTextCounted() {
-        assertEquals(
-                Lines.of("> ...", "(+13 characters)"),
-                Paragraph.of(Run.opening("> "), Run.text("Frodo Baggins")).maximumLines(1).render(Space.of(5))
-        );
-    }
-
-    @Test
-    void givenClosingText_whenCutShort_thenClosingEscapedAndNotCounted() {
-        assertEquals(
-                "Frodo...\\n\n(+8 characters)",
-                Paragraph.builder()
-                        .add(Run.text("Frodo Baggins"))
-                        .closing(Run.text("\n"))
-                        .build()
-                        .maximumLines(1)
-                        .render(Space.of(10))
-                        .toString()
-        );
-    }
-
-    @Test
     void givenSemicolonAtEndOfLineBeforeTextRun_whenRender_thenNoBreakBetweenRuns() {
         assertEquals(Lines.of("Frodo;", "Sam"), Paragraph.of(Run.whole("Frodo;"), Run.text("Sam")).render(Space.of(6)));
     }
-
-    @Test
-    void givenAlwaysCountedClosingRun_whenCutShort_thenStillCounted() {
-        assertEquals(
-                Lines.of("Fro......", "(+12 characters)"),
-                Paragraph.builder()
-                        .add(Run.text("Frodo Baggins"))
-                        .closing(Run.omitted(2))
-                        .build()
-                        .maximumLines(1)
-                        .render(Space.of(9))
-        );
-    }
-
-    // ------------------------------------------------------------------------
-    // Text
-    // ------------------------------------------------------------------------
 
     @Test
     void givenShortText_whenWrap_thenOneLine() {
@@ -516,24 +362,21 @@ class ParagraphTest {
         assertEquals(List.of("aaa", "bbb ..."), wrapped.lines());
     }
 
-    // ------------------------------------------------------------------------
-    // Captions
-    // ------------------------------------------------------------------------
+    private static WrappedItems wrapItems(
+            final List<String> items,
+            final String open,
+            final String close,
+            final int omitted,
+            final int width,
+            final int maxLines
+    ) {
 
-    @Test
-    void givenNotTruncated_whenLines_thenOnlyLines() {
-        assertEquals(Lines.of("abc", "def"), Paragraph.of("abc def").render(Space.of(3)));
+        final Paragraph paragraph = items(items, open, close, omitted).maximumLines(maxLines);
+        final List<String> lines = new ArrayList<>(paragraph.render(Space.of(width)).asList());
+        final int hidden = removeCaption(lines);
+
+        return new WrappedItems(lines, hidden);
     }
-
-    @Test
-    void givenTruncated_whenLines_thenHiddenCharactersCounted() {
-        assertEquals(Lines.of("abcdefg...", "(+13 characters)"), Paragraph.of("abcdefghijklmnopqrst").maximumLines(1).render(Space.of(10)));
-        assertEquals(Lines.of("abc...", "(+1 character)"), Paragraph.of(Run.text("abc"), Run.omitted(1)).render(Space.of(10)));
-    }
-
-    // ------------------------------------------------------------------------
-    // Items
-    // ------------------------------------------------------------------------
 
     @Test
     void givenItemsThatFit_whenWrapItems_thenSingleLine() {
@@ -597,16 +440,6 @@ class ParagraphTest {
     }
 
     @Test
-    void givenHiddenItems_whenLines_thenHiddenItemsCounted() {
-        assertEquals(Lines.of("[a, ...]", "(+3 more)"), items(List.of("a", "b", "c", "d"), 0).maximumLines(1).render(Space.of(10)));
-    }
-
-    @Test
-    void givenNoHiddenItems_whenLines_thenOnlyLines() {
-        assertEquals(Lines.of("[a]"), items(List.of("a"), 0).render(Space.of(10)));
-    }
-
-    @Test
     void givenCharacterAtLineEnd_whenWrap_thenCharacterMovedToNextLine() {
         assertEquals(new Wrapped(List.of("Sam", "\uD83D\uDE00Ga", "mgee"), 0), wrap("Sam\uD83D\uDE00Gamgee", 4, 5));
         assertEquals(new Wrapped(List.of("Eowyn", "e\u0301Roha", "n"), 0), wrap("Eowyne\u0301Rohan", 6, 5));
@@ -650,15 +483,6 @@ class ParagraphTest {
 
         assertEquals(50, wrapped.lines().size());
         assertEquals(0, wrapped.hiddenCharacters());
-    }
-
-    @Test
-    void givenLastLineCutShort_whenWrap_thenLineShortenedBeforeEllipsis() {
-
-        final Wrapped wrapped = wrap("abc def ghi", 4, 2);
-
-        assertEquals(List.of("abc", "d..."), wrapped.lines());
-        assertEquals(6, wrapped.hiddenCharacters());
     }
 
     @Test
@@ -775,9 +599,213 @@ class ParagraphTest {
         assertEquals(0, wrapped.hiddenItems());
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // maximumLines
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNoLines_whenMaximumLines_thenExceptionThrown() {
+
+        final Paragraph paragraph = Paragraph.of(TEXT);
+
+        assertThrows(IllegalArgumentException.class, () -> paragraph.maximumLines(0));
+    }
+
+    @Test
+    void givenDecorationThatDoesNotFit_whenCutShort_thenDecorationLeftOut() {
+        assertEquals(
+                Lines.of("ab...", "(+1 character)"),
+                Paragraph.of(Run.text("ab"), Run.opening("{+"), Run.whole("c"), Run.closing("+}"))
+                        .maximumLines(1)
+                        .render(Space.of(5))
+        );
+    }
+
+    @Test
+    void givenDecorationsWhenCutShort_whenRender_thenDecorationsShownBeforeCut() {
+        assertEquals(
+                Lines.of("<<Frodo...", "(+8 characters)"),
+                Paragraph.of(Run.opening("<<"), Run.text("Frodo Baggins"), Run.closing(">>"))
+                        .maximumLines(1)
+                        .render(Space.of(10))
+        );
+    }
+
+    @Test
+    void givenElidedRunNotShown_whenCutShort_thenElidedCounted() {
+        assertEquals(
+                Lines.of("Frodo...", "(+248 characters)"),
+                Paragraph.of(Run.text("Frodo Baggins"), Run.elided(240)).maximumLines(1).render(Space.of(8))
+        );
+    }
+
+    @Test
+    void givenItemShownInPart_whenCutShort_thenItemNotCounted() {
+        assertEquals(
+                Lines.of("Frodo...", "(+1 more)"),
+                Paragraph.builder()
+                        .addAll(List.of("Frodo Baggins", "Sam"), Run::item, Run.separator(", "))
+                        .counting("more")
+                        .build()
+                        .maximumLines(1)
+                        .render(Space.of(10))
+        );
+    }
+
+    @Test
+    void givenListCutShortAtSeparator_whenRender_thenSeparatorShownBeforeEllipsis() {
+        assertEquals(
+                Lines.of("[Frodo, Sam, ...]", "(+2 more)"),
+                fellowship().maximumLines(1).render(Space.of(18))
+        );
+    }
+
+    @Test
+    void givenNoUnit_whenCutShort_thenCharactersCounted() {
+        assertEquals(
+                Lines.of("Frodo...", "(+8 characters)"),
+                Paragraph.builder().add(Run.text("Frodo Baggins")).build().maximumLines(1).render(Space.of(8))
+        );
+    }
+
+    @Test
+    void givenCutAfterSpace_whenCutShort_thenSpaceDroppedBeforeEllipsis() {
+        assertEquals(Lines.of("abc...", "(+8 characters)"), Paragraph.of("abc def ghi").maximumLines(1).render(Space.of(7)));
+    }
+
+    @Test
+    void givenDecorationEndingWithSpaceBeforeCut_whenCutShort_thenSpaceKeptAndTextCounted() {
+        assertEquals(
+                Lines.of("> ...", "(+13 characters)"),
+                Paragraph.of(Run.opening("> "), Run.text("Frodo Baggins")).maximumLines(1).render(Space.of(5))
+        );
+    }
+
+    @Test
+    void givenClosingText_whenCutShort_thenClosingEscapedAndNotCounted() {
+        assertEquals(
+                "Frodo...\\n\n(+8 characters)",
+                Paragraph.builder()
+                        .add(Run.text("Frodo Baggins"))
+                        .closing(Run.text("\n"))
+                        .build()
+                        .maximumLines(1)
+                        .render(Space.of(10))
+                        .toString()
+        );
+    }
+
+    @Test
+    void givenAlwaysCountedClosingRun_whenCutShort_thenStillCounted() {
+        assertEquals(
+                Lines.of("Fro......", "(+12 characters)"),
+                Paragraph.builder()
+                        .add(Run.text("Frodo Baggins"))
+                        .closing(Run.omitted(2))
+                        .build()
+                        .maximumLines(1)
+                        .render(Space.of(9))
+        );
+    }
+
+    @Test
+    void givenNotTruncated_whenLines_thenOnlyLines() {
+        assertEquals(Lines.of("abc", "def"), Paragraph.of("abc def").render(Space.of(3)));
+    }
+
+    @Test
+    void givenTruncated_whenLines_thenHiddenCharactersCounted() {
+        assertEquals(Lines.of("abcdefg...", "(+13 characters)"), Paragraph.of("abcdefghijklmnopqrst").maximumLines(1).render(Space.of(10)));
+        assertEquals(Lines.of("abc...", "(+1 character)"), Paragraph.of(Run.text("abc"), Run.omitted(1)).render(Space.of(10)));
+    }
+
+    @Test
+    void givenHiddenItems_whenLines_thenHiddenItemsCounted() {
+        assertEquals(Lines.of("[a, ...]", "(+3 more)"), items(List.of("a", "b", "c", "d"), 0).maximumLines(1).render(Space.of(10)));
+    }
+
+    @Test
+    void givenNoHiddenItems_whenLines_thenOnlyLines() {
+        assertEquals(Lines.of("[a]"), items(List.of("a"), 0).render(Space.of(10)));
+    }
+
+    @Test
+    void givenLastLineCutShort_whenWrap_thenLineShortenedBeforeEllipsis() {
+
+        final Wrapped wrapped = wrap("abc def ghi", 4, 2);
+
+        assertEquals(List.of("abc", "d..."), wrapped.lines());
+        assertEquals(6, wrapped.hiddenCharacters());
+    }
+
+    // -------------------------------------------------------------------------
+    // ofExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenText_whenOfExactly_thenSpacesKeptAtBreak() {
+        assertEquals(Lines.of("Frodo", "  Baggins"), Paragraph.ofExactly("Frodo  Baggins").render(Space.of(10)));
+    }
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenRunList_whenOf_thenRunsShownInOrder() {
+        assertEquals(
+                Lines.of("\"Frodo\""),
+                Paragraph.of(List.of(Run.opening("\""), Run.text("Frodo"), Run.closing("\""))).render(Space.of(10))
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // counting
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullUnit_whenCounting_thenExceptionThrown() {
+
+        final Paragraph.Builder builder = Paragraph.builder();
+
+        assertThrows(NullPointerException.class, () -> builder.counting(null));
+        assertThrows(NullPointerException.class, () -> builder.counting(null, "hobbits"));
+        assertThrows(NullPointerException.class, () -> builder.counting("hobbit", null));
+    }
+
+    // -------------------------------------------------------------------------
+    // add
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenRunAfterClosingRun_whenAdd_thenExceptionThrown() {
+
+        final Paragraph.Builder builder = Paragraph.builder().closing(Run.closing("]"));
+
+        assertThrows(IllegalStateException.class, () -> builder.add(Run.text("Frodo")));
+        assertThrows(IllegalStateException.class, () -> builder.addAll(List.of(), Run::item, Run.separator(", ")));
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+
+    private static Paragraph hobbits(final String... names) {
+        return Paragraph.builder()
+                .addAll(List.of(names), Run::item, Run.separator(", "))
+                .counting("hobbit", "hobbits")
+                .build()
+                .maximumLines(1);
+    }
+
+    private static Paragraph fellowship() {
+        return Paragraph.builder()
+                .add(Run.opening("["))
+                .addAll(List.of("Frodo", "Sam", "Merry", "Pippin"), Run::item, Run.separator(", "))
+                .closing(Run.closing("]"))
+                .counting("more")
+                .build();
+    }
 
     private record Wrapped(List<String> lines, int hiddenCharacters) {
 
@@ -795,22 +823,6 @@ class ParagraphTest {
         final int hidden = removeCaption(lines);
 
         return new Wrapped(lines, hidden);
-    }
-
-    private static WrappedItems wrapItems(
-            final List<String> items,
-            final String open,
-            final String close,
-            final int omitted,
-            final int width,
-            final int maxLines
-    ) {
-
-        final Paragraph paragraph = items(items, open, close, omitted).maximumLines(maxLines);
-        final List<String> lines = new ArrayList<>(paragraph.render(Space.of(width)).asList());
-        final int hidden = removeCaption(lines);
-
-        return new WrappedItems(lines, hidden);
     }
 
     private static Paragraph items(final List<String> items, final int omitted) {

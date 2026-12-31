@@ -12,6 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DiffExcerptTest {
 
+    // -------------------------------------------------------------------------
+    // between
+    // -------------------------------------------------------------------------
+
     @Test
     void givenPair_whenBetween_thenChangesOfEachString() {
 
@@ -60,6 +64,10 @@ class DiffExcerptTest {
                 DiffExcerpt.between(pair.expected(), pair.actual(), 20).expected().pieces()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDiffByItself_whenOf_thenChangeOfOtherStringIncluded() {

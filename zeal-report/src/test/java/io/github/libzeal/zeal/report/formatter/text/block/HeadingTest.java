@@ -8,6 +8,10 @@ class HeadingTest {
 
     private static final String TITLE = "The Red Book of Westmarch";
 
+    // -------------------------------------------------------------------------
+    // Rule
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoRules_whenRender_thenOnlyTitle() {
         assertEquals(Lines.of(TITLE), Heading.of(TITLE).render(Space.of(30)));
@@ -61,24 +65,6 @@ class HeadingTest {
     }
 
     @Test
-    void givenPattern_whenRender_thenRepeatedAndCutToWidth() {
-        assertEquals(
-                Lines.of("=-=-=-=", "Title", "=-=-="),
-                Heading.of("Title").ruleAbove(Rule.full("=-")).ruleBelow(Rule.matching("=-")).render(Space.of(7))
-        );
-    }
-
-    @Test
-    void givenAnyWidth_whenRender_thenNeverFails() {
-
-        final Heading heading = Heading.of("").ruleAbove(Rule.full("=-")).ruleBelow(Rule.matching("-"));
-
-        for (int width = -5; width < 2; width++) {
-            assertEquals(Lines.of("=-=-", "", ""), heading.render(Space.of(width)));
-        }
-    }
-
-    @Test
     void givenNoText_whenCreateRule_thenExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> Rule.of(""));
         assertThrows(IllegalArgumentException.class, () -> Rule.matching(""));
@@ -98,6 +84,32 @@ class HeadingTest {
         assertEquals(Block.MAXIMUM_WIDTH, Rule.full("=").render(5, Integer.MAX_VALUE).length());
         assertEquals("", Rule.full("=").render(5, -1));
     }
+
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenPattern_whenRender_thenRepeatedAndCutToWidth() {
+        assertEquals(
+                Lines.of("=-=-=-=", "Title", "=-=-="),
+                Heading.of("Title").ruleAbove(Rule.full("=-")).ruleBelow(Rule.matching("=-")).render(Space.of(7))
+        );
+    }
+
+    @Test
+    void givenAnyWidth_whenRender_thenNeverFails() {
+
+        final Heading heading = Heading.of("").ruleAbove(Rule.full("=-")).ruleBelow(Rule.matching("-"));
+
+        for (int width = -5; width < 2; width++) {
+            assertEquals(Lines.of("=-=-", "", ""), heading.render(Space.of(width)));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // ruleBelow
+    // -------------------------------------------------------------------------
 
     @Test
     void givenVeryLargeCount_whenRepeatRule_thenNoWiderThanMaximumWidthAfterCut() {

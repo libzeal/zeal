@@ -1,9 +1,8 @@
 package io.github.libzeal.zeal.logic.evaluation;
 
-import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
+import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,13 +11,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DirectCauseTest {
 
-    private static final Evaluation FIRST = evaluation("first");
-    private static final Evaluation SECOND = evaluation("second");
+    private static final Evaluation FIRST = TestExpressions.evaluation("first", false);
+    private static final Evaluation SECOND = TestExpressions.evaluation("second", false);
+
+    // -------------------------------------------------------------------------
+    // self
+    // -------------------------------------------------------------------------
 
     @Test
     void whenSelf_thenSelfReturned() {
         assertInstanceOf(DirectCause.Self.class, DirectCause.self());
     }
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEvaluation_whenOf_thenDelegatedToEvaluation() {
@@ -46,6 +53,10 @@ class DirectCauseTest {
                 () -> DirectCause.of((Evaluation) null)
         );
     }
+
+    // -------------------------------------------------------------------------
+    // Delegated constructor
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullEvaluations_whenConstructDelegated_thenExceptionThrown() {
@@ -87,9 +98,5 @@ class DirectCauseTest {
         evaluations.add(SECOND);
 
         assertEquals(List.of(FIRST), cause.evaluations());
-    }
-
-    private static Evaluation evaluation(final String name) {
-        return new TerminalEvaluation(false, ConditionName.of(name), new SimpleRationale("expected", "actual"), Duration.ZERO);
     }
 }

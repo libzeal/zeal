@@ -35,7 +35,9 @@ class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, Simp
         return new ArrayDeque<>(List.of(elements));
     }
 
-    // ---- duplicate elements ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
@@ -49,7 +51,9 @@ class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, Simp
             .run();
     }
 
-    // ---- null needles in collections that do not permit null elements ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenCollectionNotPermittingNull_whenIncludesNull_thenFalse() {

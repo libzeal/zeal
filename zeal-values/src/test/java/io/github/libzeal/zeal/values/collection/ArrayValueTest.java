@@ -30,7 +30,9 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
         return elements;
     }
 
-    // ---- duplicate elements ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
@@ -43,6 +45,10 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .actual("found 'a' 2 times")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesAll
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneDesiredMissingAndDuplicateSubjectElements_whenIncludesAll_thenFalse() {
@@ -57,7 +63,9 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .run();
     }
 
-    // ---- equality by contents ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {
@@ -84,6 +92,10 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .hint("Subject is not equal to expected (using equals)")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsNotEqualTo_thenFalse() {

@@ -29,9 +29,9 @@ class RootCausesTest {
     private static final RootCausesConfiguration CONFIGURATION = DetailedLayout.defaults().rootCauses();
     private static final int MAXIMUM_WIDTH = new TextFormatter().maximumLineWidth();
 
-    // ------------------------------------------------------------------------
-    // RootCauses#lines
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneRootCause_whenLines_thenIndentedUnderSingularHeading() {
@@ -293,47 +293,9 @@ class RootCausesTest {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // RootCauses#of
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenMoreRootCausesThanMax_whenOf_thenOnlyMaxListed() {
-
-        final List<String> lines = lines(rootCausesOf(failingParentWithRootCauses(12)));
-
-        assertEquals("Root Causes (12):", lines.getFirst());
-        assertEquals(CONFIGURATION.maximumListed(), listedIn(lines));
+    private static String formatted(final Evaluation evaluation) {
+        return String.join("\n", lines(rootCausesOf(evaluation)));
     }
-
-    @Test
-    void givenConfiguredMaxListed_whenOf_thenOnlyConfiguredMaxListed() {
-
-        final Evaluation evaluation = failingParentWithRootCauses(5);
-        final RootCausesConfiguration configuration = CONFIGURATION.withMaximumListed(2);
-
-        final List<String> lines = lines(RootCauses.of(evaluation, configuration));
-
-        assertEquals(2, listedIn(lines));
-        assertTrue(lines.getLast().contains("3 more root causes"), lines.getLast());
-    }
-
-    @Test
-    void givenNegatedRootCause_whenOf_thenNegatedExpectedAndHintUsed() {
-
-        final Rationale rationale = rationale("someExpected", null, "someActual", "someHint", "someNegatedHint");
-        final Evaluation child = new TerminalEvaluation(true, ConditionName.of("child"), rationale, Duration.ZERO);
-        final Evaluation parent = parent(Duration.ZERO, DirectCause.of(child), child);
-
-        final RootCause rootCause = RootCause.of(parent.cause().traces().getFirst());
-
-        assertEquals(rationale.negatedExpected(), rootCause.expected());
-        assertEquals(rationale.negatedHint().orElseThrow().toString(), rootCause.hint().orElseThrow().toString());
-    }
-
-    // ------------------------------------------------------------------------
-    // Root causes of evaluated expressions
-    // ------------------------------------------------------------------------
 
     @Test
     void givenFailingEvaluationWithMultipleRootCauses_whenFormatted_thenEachRootCauseNumbered() {
@@ -487,33 +449,6 @@ class RootCausesTest {
         assertEquals(expected, formatted(evaluation));
     }
 
-    private static long listedIn(final List<String> lines) {
-        return lines.stream().filter(line -> line.contains("Expression  : ")).count();
-    }
-
-    private static Block rootCausesOf(final Evaluation evaluation) {
-        return RootCauses.of(evaluation.cause().traces(), CONFIGURATION);
-    }
-
-    private static String formatted(final Evaluation evaluation) {
-        return String.join("\n", lines(rootCausesOf(evaluation)));
-    }
-
-    // The lines of the section, without the blank line above it
-    private static List<String> lines(final Block rootCauses) {
-
-        final List<String> lines = rootCauses.render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).toString().lines().toList();
-
-        assertEquals("", lines.getFirst());
-
-        return lines.subList(1, lines.size());
-    }
-
-    // The lines of a single root cause, as indented when it is the only one
-    private static List<String> lines(final RootCause rootCause) {
-        return rootCause.block(CONFIGURATION).render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).indent(2).toString().lines().toList();
-    }
-
     @Test
     void givenFailedWithUnchangedDiff_whenRender_thenValuesShownWithoutDifference() {
 
@@ -559,5 +494,70 @@ class RootCausesTest {
                         "  Cause trace : isRingBearer",
                 formatted(evaluation)
         );
+    }
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
+    private static long listedIn(final List<String> lines) {
+        return lines.stream().filter(line -> line.contains("Expression  : ")).count();
+    }
+
+    @Test
+    void givenMoreRootCausesThanMax_whenOf_thenOnlyMaxListed() {
+
+        final List<String> lines = lines(rootCausesOf(failingParentWithRootCauses(12)));
+
+        assertEquals("Root Causes (12):", lines.getFirst());
+        assertEquals(CONFIGURATION.maximumListed(), listedIn(lines));
+    }
+
+    @Test
+    void givenConfiguredMaxListed_whenOf_thenOnlyConfiguredMaxListed() {
+
+        final Evaluation evaluation = failingParentWithRootCauses(5);
+        final RootCausesConfiguration configuration = CONFIGURATION.withMaximumListed(2);
+
+        final List<String> lines = lines(RootCauses.of(evaluation, configuration));
+
+        assertEquals(2, listedIn(lines));
+        assertTrue(lines.getLast().contains("3 more root causes"), lines.getLast());
+    }
+
+    @Test
+    void givenNegatedRootCause_whenOf_thenNegatedExpectedAndHintUsed() {
+
+        final Rationale rationale = rationale("someExpected", null, "someActual", "someHint", "someNegatedHint");
+        final Evaluation child = new TerminalEvaluation(true, ConditionName.of("child"), rationale, Duration.ZERO);
+        final Evaluation parent = parent(Duration.ZERO, DirectCause.of(child), child);
+
+        final RootCause rootCause = RootCause.of(parent.cause().traces().getFirst());
+
+        assertEquals(rationale.negatedExpected(), rootCause.expected());
+        assertEquals(rationale.negatedHint().orElseThrow().toString(), rootCause.hint().orElseThrow().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static Block rootCausesOf(final Evaluation evaluation) {
+        return RootCauses.of(evaluation.cause().traces(), CONFIGURATION);
+    }
+
+    // The lines of the section, without the blank line above it
+    private static List<String> lines(final Block rootCauses) {
+
+        final List<String> lines = rootCauses.render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).toString().lines().toList();
+
+        assertEquals("", lines.getFirst());
+
+        return lines.subList(1, lines.size());
+    }
+
+    // The lines of a single root cause, as indented when it is the only one
+    private static List<String> lines(final RootCause rootCause) {
+        return rootCause.block(CONFIGURATION).render(new Space(MAXIMUM_WIDTH, Theme.defaults().plainSymbols())).indent(2).toString().lines().toList();
     }
 }

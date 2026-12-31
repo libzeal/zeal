@@ -17,6 +17,10 @@ class PaletteTest {
         return palette.color(Set.of(roles), "Frodo").replace("\u001B", "ESC");
     }
 
+    // -------------------------------------------------------------------------
+    // color
+    // -------------------------------------------------------------------------
+
     @Test
     void givenChangedRole_whenColor_thenCombinedWithOtherRoles() {
 
@@ -47,14 +51,6 @@ class PaletteTest {
     }
 
     @Test
-    void givenColorWithoutMutedVersion_whenMuted_thenSameColor() {
-
-        final Palette palette = DEFAULTS.with(Role.FAILED, Style.color("33"));
-
-        assertEquals("ESC[33mFrodoESC[0m", colored(palette, Role.FAILED, Role.NONCONTRIBUTOR));
-    }
-
-    @Test
     void givenCombinedStyle_whenColor_thenAllPartsUsed() {
 
         final Palette palette = DEFAULTS
@@ -65,11 +61,16 @@ class PaletteTest {
         assertEquals("ESC[1;38;5;136mFrodoESC[0m", colored(palette, Role.CAPTION));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"", "yellow", "\u001B[33m", "33m", "33;", ";33", "38;;5"})
-    void givenInvalidCode_whenCreateStyle_thenExceptionThrown(final String code) {
-        assertThrows(IllegalArgumentException.class, () -> Style.color(code));
-        assertThrows(IllegalArgumentException.class, () -> YELLOW.withMuted(code));
+    // -------------------------------------------------------------------------
+    // Style.muted
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenColorWithoutMutedVersion_whenMuted_thenSameColor() {
+
+        final Palette palette = DEFAULTS.with(Role.FAILED, Style.color("33"));
+
+        assertEquals("ESC[33mFrodoESC[0m", colored(palette, Role.FAILED, Role.NONCONTRIBUTOR));
     }
 
     @Test
@@ -78,6 +79,17 @@ class PaletteTest {
         final Style bold = Style.bold();
 
         assertThrows(IllegalStateException.class, () -> bold.withMuted("33"));
+    }
+
+    // -------------------------------------------------------------------------
+    // Style.color
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "yellow", "\u001B[33m", "33m", "33;", ";33", "38;;5"})
+    void givenInvalidCode_whenCreateStyle_thenExceptionThrown(final String code) {
+        assertThrows(IllegalArgumentException.class, () -> Style.color(code));
+        assertThrows(IllegalArgumentException.class, () -> YELLOW.withMuted(code));
     }
 
     @Test

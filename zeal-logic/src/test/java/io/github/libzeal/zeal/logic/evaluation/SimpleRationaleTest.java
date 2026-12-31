@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SimpleRationaleTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenExpectedAndActualValues_whenConstruct_thenFieldsAreAllCorrect() {
 
@@ -38,6 +42,38 @@ class SimpleRationaleTest {
         assertTrue(rationale.hint().isPresent());
         assertEquals(hint, rationale.hint().get().toString());
     }
+
+    @Test
+    void givenNegatedExpectedAndNegatedHint_whenConstruct_thenNegatedFieldsUsed() {
+
+        final Rationale rationale = rationale("foo", "notFoo", "bar", "baz", "notBaz");
+
+        assertEquals("foo", rationale.expected().toString());
+        assertEquals("bar", rationale.actual().toString());
+        assertEquals("baz", rationale.hint().orElseThrow().toString());
+        assertEquals("notFoo", rationale.negatedExpected().toString());
+        assertEquals("notBaz", rationale.negatedHint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenNullExpectedDescription_whenConstruct_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> new SimpleRationale(null, null, Text.of("bar"), null, null)
+        );
+    }
+
+    @Test
+    void givenNullActualDescription_whenConstruct_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> new SimpleRationale(Text.of("foo"), null, null, null, null)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameExpectedActualAndHint_whenEquals_thenEquals() {
@@ -119,6 +155,38 @@ class SimpleRationaleTest {
     }
 
     @Test
+    void givenSameNegatedFields_whenEquals_thenEqual() {
+
+        final Rationale a = rationale("foo", "notFoo", "bar", "baz", "notBaz");
+        final Rationale b = rationale("foo", "notFoo", "bar", "baz", "notBaz");
+
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void givenDifferentNegatedExpected_whenEquals_thenNotEqual() {
+
+        final Rationale a = rationale("foo", "notFoo1", "bar", "baz", "notBaz");
+        final Rationale b = rationale("foo", "notFoo2", "bar", "baz", "notBaz");
+
+        assertNotEquals(a, b);
+    }
+
+    @Test
+    void givenDifferentNegatedHint_whenEquals_thenNotEqual() {
+
+        final Rationale a = rationale("foo", "notFoo", "bar", "baz", "notBaz1");
+        final Rationale b = rationale("foo", "notFoo", "bar", "baz", "notBaz2");
+
+        assertNotEquals(a, b);
+    }
+
+    // -------------------------------------------------------------------------
+    // hashCode
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenSameExpectedActualAndHint_whenHashCode_thenEquals() {
 
         final String expected = "foo";
@@ -185,6 +253,10 @@ class SimpleRationaleTest {
         assertNotEquals(a.hashCode(), b.hashCode());
     }
 
+    // -------------------------------------------------------------------------
+    // negatedExpected
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSequenceExpectedWithoutNegatedExpected_whenNegatedExpected_thenSequenceNegated() {
 
@@ -213,6 +285,10 @@ class SimpleRationaleTest {
         assertEquals("not[foo]", rationale.negatedExpected().toString());
     }
 
+    // -------------------------------------------------------------------------
+    // negatedHint
+    // -------------------------------------------------------------------------
+
     @Test
     void givenHintAndNoNegatedHint_whenNegatedHint_thenEmpty() {
 
@@ -230,67 +306,11 @@ class SimpleRationaleTest {
     }
 
     @Test
-    void givenNegatedExpectedAndNegatedHint_whenConstruct_thenNegatedFieldsUsed() {
-
-        final Rationale rationale = rationale("foo", "notFoo", "bar", "baz", "notBaz");
-
-        assertEquals("foo", rationale.expected().toString());
-        assertEquals("bar", rationale.actual().toString());
-        assertEquals("baz", rationale.hint().orElseThrow().toString());
-        assertEquals("notFoo", rationale.negatedExpected().toString());
-        assertEquals("notBaz", rationale.negatedHint().orElseThrow().toString());
-    }
-
-    @Test
     void givenNegatedHintAndNoHint_whenNegatedHint_thenNegatedHintUsed() {
 
         final Rationale rationale = rationale("foo", null, "bar", null, "notBaz");
 
         assertTrue(rationale.hint().isEmpty());
         assertEquals("notBaz", rationale.negatedHint().orElseThrow().toString());
-    }
-
-    @Test
-    void givenSameNegatedFields_whenEquals_thenEqual() {
-
-        final Rationale a = rationale("foo", "notFoo", "bar", "baz", "notBaz");
-        final Rationale b = rationale("foo", "notFoo", "bar", "baz", "notBaz");
-
-        assertEquals(a, b);
-        assertEquals(a.hashCode(), b.hashCode());
-    }
-
-    @Test
-    void givenDifferentNegatedExpected_whenEquals_thenNotEqual() {
-
-        final Rationale a = rationale("foo", "notFoo1", "bar", "baz", "notBaz");
-        final Rationale b = rationale("foo", "notFoo2", "bar", "baz", "notBaz");
-
-        assertNotEquals(a, b);
-    }
-
-    @Test
-    void givenDifferentNegatedHint_whenEquals_thenNotEqual() {
-
-        final Rationale a = rationale("foo", "notFoo", "bar", "baz", "notBaz1");
-        final Rationale b = rationale("foo", "notFoo", "bar", "baz", "notBaz2");
-
-        assertNotEquals(a, b);
-    }
-
-    @Test
-    void givenNullExpectedDescription_whenConstruct_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new SimpleRationale(null, null, Text.of("bar"), null, null)
-        );
-    }
-
-    @Test
-    void givenNullActualDescription_whenConstruct_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> new SimpleRationale(Text.of("foo"), null, null, null, null)
-        );
     }
 }

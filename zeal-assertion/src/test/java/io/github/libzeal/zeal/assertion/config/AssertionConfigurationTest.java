@@ -22,6 +22,10 @@ class AssertionConfigurationTest {
         AssertionConfiguration.update(configuration -> AssertionConfiguration.defaults());
     }
 
+    // -------------------------------------------------------------------------
+    // current
+    // -------------------------------------------------------------------------
+
     @Test
     void givenUpdate_whenCurrent_thenChanged() {
 
@@ -30,10 +34,18 @@ class AssertionConfigurationTest {
         assertSame(FORMATTER, AssertionConfiguration.current().exceptionReport().formatter());
     }
 
+    // -------------------------------------------------------------------------
+    // defaults
+    // -------------------------------------------------------------------------
+
     @Test
     void whenDefaults_thenTextFormatterUsed() {
         assertInstanceOf(TextFormatter.class, AssertionConfiguration.defaults().exceptionReport().formatter());
     }
+
+    // -------------------------------------------------------------------------
+    // withFormatter
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFormatter_whenWithFormatter_thenOnlyCopyIsChanged() {
@@ -54,6 +66,10 @@ class AssertionConfigurationTest {
         assertThrows(NullPointerException.class, () -> defaults.withExceptionReport(report -> report.withFormatter(null)));
     }
 
+    // -------------------------------------------------------------------------
+    // withEvaluation
+    // -------------------------------------------------------------------------
+
     @Test
     void givenChange_whenWithEvaluation_thenOnlyEvaluationIsChanged() {
 
@@ -64,6 +80,18 @@ class AssertionConfigurationTest {
         assertSame(defaults.exceptionReport().formatter(), changed.exceptionReport().formatter());
         assertFalse(defaults.evaluation().isTimingOn());
     }
+
+    @Test
+    void givenChangeThatReturnsNull_whenWithEvaluation_thenExceptionThrown() {
+
+        final AssertionConfiguration defaults = AssertionConfiguration.defaults();
+
+        assertThrows(NullPointerException.class, () -> defaults.withEvaluation(evaluation -> null));
+    }
+
+    // -------------------------------------------------------------------------
+    // withExceptionReport
+    // -------------------------------------------------------------------------
 
     @Test
     void givenChange_whenWithExceptionReport_thenOnlyExceptionReportIsChanged() {
@@ -79,6 +107,18 @@ class AssertionConfigurationTest {
     }
 
     @Test
+    void givenChangeThatReturnsNull_whenWithExceptionReport_thenExceptionThrown() {
+
+        final AssertionConfiguration defaults = AssertionConfiguration.defaults();
+
+        assertThrows(NullPointerException.class, () -> defaults.withExceptionReport(report -> null));
+    }
+
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenExceptionReport_whenOtherSettingsChanged_thenExceptionReportKept() {
 
         final AssertionConfiguration colored = AssertionConfiguration.defaults().withExceptionReport(report -> report.withColorOn());
@@ -87,21 +127,5 @@ class AssertionConfigurationTest {
         assertTrue(colored
                 .withExceptionReport(report -> report.withFormatter(FORMATTER))
                 .exceptionReport().formatConfiguration().isColorOn());
-    }
-
-    @Test
-    void givenChangeThatReturnsNull_whenWithExceptionReport_thenExceptionThrown() {
-
-        final AssertionConfiguration defaults = AssertionConfiguration.defaults();
-
-        assertThrows(NullPointerException.class, () -> defaults.withExceptionReport(report -> null));
-    }
-
-    @Test
-    void givenChangeThatReturnsNull_whenWithEvaluation_thenExceptionThrown() {
-
-        final AssertionConfiguration defaults = AssertionConfiguration.defaults();
-
-        assertThrows(NullPointerException.class, () -> defaults.withEvaluation(evaluation -> null));
     }
 }

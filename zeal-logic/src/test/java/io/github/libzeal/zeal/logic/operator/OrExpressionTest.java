@@ -35,6 +35,10 @@ class OrExpressionTest {
         expression = new OrExpression(ConditionName.of(name), List.of());
     }
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -55,6 +59,34 @@ class OrExpressionTest {
     }
 
     @Test
+    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = listWithSingleNull();
+
+        assertThrows(
+                NullPointerException.class,
+                () -> new OrExpression(ConditionName.of("foo"), children)
+        );
+    }
+
+    @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final OrExpression copied = new OrExpression(ConditionName.of(name), children);
+
+        children.clear();
+
+        assertEquals(List.of(child), copied.children());
+    }
+
+    // -------------------------------------------------------------------------
+    // with
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullListChildren_whenWithDefaultName_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
@@ -67,17 +99,6 @@ class OrExpressionTest {
         assertThrows(
                 NullPointerException.class,
                 () -> OrExpression.unnamed((Expression[]) null)
-        );
-    }
-
-    @Test
-    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
-
-        final List<Expression> children = listWithSingleNull();
-
-        assertThrows(
-                NullPointerException.class,
-                () -> new OrExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -102,10 +123,18 @@ class OrExpressionTest {
         assertEquals(OrExpression.DEFAULT_NAME, defaultNameExpression.name().toString());
     }
 
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
     @Test
     void givenValidName_whenName_thenNameIsCorrect() {
         assertEquals(name, expression.name().toString());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoSubPredicate_whenEvaluate_thenEvaluationIsCorrect() {
@@ -192,31 +221,6 @@ class OrExpressionTest {
     }
 
     @Test
-    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
-
-        final Expression child = TestExpressions.tautology();
-        final List<Expression> children = new ArrayList<>(List.of(child));
-
-        final OrExpression copied = new OrExpression(ConditionName.of(name), children);
-
-        children.clear();
-
-        assertEquals(List.of(child), copied.children());
-    }
-
-    @Test
-    void givenExpression_whenModifyChildren_thenExceptionThrown() {
-
-        final List<Expression> children = expression.children();
-        final Expression child = TestExpressions.tautology();
-
-        assertThrows(
-                UnsupportedOperationException.class,
-                () -> children.add(child)
-        );
-    }
-
-    @Test
     void givenEmptyOr_whenEvaluate_thenCauseIsSelf() {
 
         final Evaluation evaluation = or("OR").evaluate(defaults());
@@ -300,6 +304,26 @@ class OrExpressionTest {
         assertTraces(f3, "AND");
     }
 
+    // -------------------------------------------------------------------------
+    // children
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenExpression_whenModifyChildren_thenExceptionThrown() {
+
+        final List<Expression> children = expression.children();
+        final Expression child = TestExpressions.tautology();
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> children.add(child)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
     @Test
     void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
 
@@ -310,6 +334,10 @@ class OrExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndListOfExpressionSubtype_whenNamed_thenNameAndChildrenUsed() {

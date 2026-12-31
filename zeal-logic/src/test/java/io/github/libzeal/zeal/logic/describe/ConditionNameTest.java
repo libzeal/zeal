@@ -13,6 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ConditionNameTest {
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenConditionOnly_whenOf_thenNoArguments() {
 
@@ -72,6 +76,10 @@ class ConditionNameTest {
         assertThrows(NullPointerException.class, () -> ConditionName.of(null, 5, 6));
     }
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullArgumentDescriptions_whenCreate_thenExceptionThrown() {
 
@@ -80,6 +88,10 @@ class ConditionNameTest {
         assertThrows(NullPointerException.class, () -> new ConditionName("isEqualTo", null));
         assertThrows(NullPointerException.class, () -> new ConditionName("isEqualTo", containsNull));
     }
+
+    // -------------------------------------------------------------------------
+    // arguments
+    // -------------------------------------------------------------------------
 
     @Test
     void givenListChangedLater_whenArguments_thenUnchanged() {
@@ -91,6 +103,10 @@ class ConditionNameTest {
 
         assertEquals("isEqualTo[Frodo]", name.toString());
     }
+
+    // -------------------------------------------------------------------------
+    // phrase
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMoreThanTwoArguments_whenPhrase_thenAllArgumentsIncluded() {
@@ -116,6 +132,10 @@ class ConditionNameTest {
         );
     }
 
+    // -------------------------------------------------------------------------
+    // masked
+    // -------------------------------------------------------------------------
+
     @Test
     void givenArguments_whenMasked_thenOnlyArgumentsHidden() {
         assertEquals(
@@ -124,6 +144,10 @@ class ConditionNameTest {
         );
     }
 
+    // -------------------------------------------------------------------------
+    // append
+    // -------------------------------------------------------------------------
+
     @Test
     void givenName_whenAppendToPhrase_thenPartsAddedIndividually() {
         assertEquals(
@@ -131,6 +155,10 @@ class ConditionNameTest {
                 Phrase.of("not ").append(ConditionName.of("isEqualTo", 5))
         );
     }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEqualConditionAndArguments_whenEquals_thenEqual() {

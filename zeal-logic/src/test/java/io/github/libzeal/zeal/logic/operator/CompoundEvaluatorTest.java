@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CompoundEvaluatorTest {
 
+    // -------------------------------------------------------------------------
+    // formatActual
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoSkippedChildren_whenFormatActual_thenSkippedCountOmitted() {
         assertEquals("1 passed, 2 failed", formatActual(new Tally(1, 2, 0)));
@@ -28,6 +32,32 @@ class CompoundEvaluatorTest {
     void givenNoChildren_whenFormatActual_thenZeroCountsShown() {
         assertEquals("0 passed, 0 failed", formatActual(new Tally(0, 0, 0)));
     }
+
+    // -------------------------------------------------------------------------
+    // actualOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenAnySize_whenAllPass_thenCountShown() {
+        for (int count = 0; count <= 40; count++) {
+            assertEquals(count + " passed, 0 failed", actualOf(count, 0));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenFailingOrSkipped_whenEvaluate_thenEachCountShown() {
+        assertEquals("0 passed, 1 failed", actualOf(0, 1));
+        assertEquals("3 passed, 1 failed", actualOf(3, 1));
+        assertEquals("3 passed, 1 failed, 2 skipped", actualOf(3, 3));
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static String actualOf(final int passing, final int failing) {
 
@@ -46,19 +76,5 @@ class CompoundEvaluatorTest {
                 .rationale()
                 .actual()
                 .toString();
-    }
-
-    @Test
-    void givenAnySize_whenAllPass_thenCountShown() {
-        for (int count = 0; count <= 40; count++) {
-            assertEquals(count + " passed, 0 failed", actualOf(count, 0));
-        }
-    }
-
-    @Test
-    void givenFailingOrSkipped_whenEvaluate_thenEachCountShown() {
-        assertEquals("0 passed, 1 failed", actualOf(0, 1));
-        assertEquals("3 passed, 1 failed", actualOf(3, 1));
-        assertEquals("3 passed, 1 failed, 2 skipped", actualOf(3, 3));
     }
 }

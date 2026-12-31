@@ -62,6 +62,10 @@ class JsonFormatterTest {
         return ExactlyExpression.named("Fellowship", passing.length - 1, passing);
     }
 
+    // -------------------------------------------------------------------------
+    // formatFailure
+    // -------------------------------------------------------------------------
+
     @Test
     void givenFailure_whenFormatFailure_thenMessageCausesAndWholeTreeOnOneLine() {
 
@@ -85,6 +89,10 @@ class JsonFormatterTest {
                 FORMATTER.formatFailure(FailedAssertion.of(evaluation, null), CONFIGURATION)
         );
     }
+
+    // -------------------------------------------------------------------------
+    // format
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPassingEvaluation_whenFormat_thenPassedWithDecidingCause() {
@@ -316,21 +324,6 @@ class JsonFormatterTest {
         assertEquals(101, manyCauses.split("'name'", -1).length - 1);
     }
 
-    @Test
-    void givenVeryDeepTree_whenFormat_thenNestedLessThanCommonLimitOfParsers() {
-
-        Expression deep = f("ring");
-
-        for (int i = 0; i < 90; i++) {
-            deep = and("AND", deep);
-        }
-
-        final String json = format(FORMATTER, deep);
-
-        assertTrue(json.contains("\"omitted\":{\"levels\":64}"), json);
-        assertTrue(nestingOf(json) <= 64, () -> "Nesting: " + nestingOf(json));
-    }
-
     // The text in these reports has no braces or brackets
     private static int nestingOf(final String json) {
 
@@ -351,22 +344,18 @@ class JsonFormatterTest {
     }
 
     @Test
-    void whenDefaults_thenDefaultLimits() {
+    void givenVeryDeepTree_whenFormat_thenNestedLessThanCommonLimitOfParsers() {
 
-        assertEquals(100, FORMATTER.causes().maximum());
-        assertEquals(1_000, FORMATTER.tree().maximumEvaluations());
-        assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumChildren());
-        assertEquals(25, FORMATTER.tree().maximumDepth());
-        assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumExpandedDepth());
-    }
+        Expression deep = f("ring");
 
-    @Test
-    void givenInvalidLimits_whenWith_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withCauses(c -> c.withMaximum(0)));
-        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumEvaluations(-1)));
-        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumChildren(-1)));
-        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumDepth(-1)));
-        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumExpandedDepth(-1)));
+        for (int i = 0; i < 90; i++) {
+            deep = and("AND", deep);
+        }
+
+        final String json = format(FORMATTER, deep);
+
+        assertTrue(json.contains("\"omitted\":{\"levels\":64}"), json);
+        assertTrue(nestingOf(json) <= 64, () -> "Nesting: " + nestingOf(json));
     }
 
     @Test
@@ -381,5 +370,32 @@ class JsonFormatterTest {
         assertThrows(NullPointerException.class, () -> FORMATTER.formatFailure(failure, null));
         assertThrows(NullPointerException.class, () -> FORMATTER.withCauses(c -> null));
         assertThrows(NullPointerException.class, () -> FORMATTER.withTree(t -> null));
+    }
+
+    // -------------------------------------------------------------------------
+    // defaults
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenDefaults_thenDefaultLimits() {
+
+        assertEquals(100, FORMATTER.causes().maximum());
+        assertEquals(1_000, FORMATTER.tree().maximumEvaluations());
+        assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumChildren());
+        assertEquals(25, FORMATTER.tree().maximumDepth());
+        assertEquals(Integer.MAX_VALUE, FORMATTER.tree().maximumExpandedDepth());
+    }
+
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenInvalidLimits_whenWith_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withCauses(c -> c.withMaximum(0)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumEvaluations(-1)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumChildren(-1)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumDepth(-1)));
+        assertThrows(IllegalArgumentException.class, () -> FORMATTER.withTree(t -> t.withMaximumExpandedDepth(-1)));
     }
 }

@@ -101,9 +101,9 @@ class CustomExceptionIT {
         return arguments(name + " (expression)", expected, returningSubject);
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Every assertion
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("defaultMessageActions")
@@ -222,9 +222,9 @@ class CustomExceptionIT {
         assertEquals(NULL_EXCEPTION_FACTORY, nullFactory.getMessage());
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Configuration
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFailureListener_whenFails_thenListenerReceivesNameOfCustomException() {

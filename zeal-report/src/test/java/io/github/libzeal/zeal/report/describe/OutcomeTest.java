@@ -18,6 +18,10 @@ class OutcomeTest {
     private static final Evaluation PASSING = t("Frodo").evaluate(EvaluationConfiguration.defaults());
     private static final Evaluation FAILING = f("Gollum").evaluate(EvaluationConfiguration.defaults());
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEvaluation_whenOf_thenPassedOrFailed() {
         assertEquals(Outcome.PASSED, Outcome.of(PASSING));
@@ -31,6 +35,10 @@ class OutcomeTest {
         assertEquals(Outcome.SKIPPED, Outcome.of(Skipped.of(t("Sam"), SkipCause.of(FAILING))));
     }
 
+    // -------------------------------------------------------------------------
+    // count
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEvaluations_whenCount_thenOnlyOutcomesPresentInOrder() {
         assertEquals(
@@ -42,6 +50,10 @@ class OutcomeTest {
                 )).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // text
+    // -------------------------------------------------------------------------
 
     @Test
     void whenText_thenLowercaseWord() {

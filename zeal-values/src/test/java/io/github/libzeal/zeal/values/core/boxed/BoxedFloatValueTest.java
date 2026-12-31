@@ -36,7 +36,9 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
         return -Float.MAX_VALUE;
     }
 
-    // ---- isEqualTo (with tolerance) ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenBelowRange_whenIsEqualToWithTolerance_thenFalse() {
@@ -116,7 +118,22 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .run();
     }
 
-    // ---- isFinite ----
+    @Test
+    void givenDifferenceRoundedToDeltaInFloat_whenIsEqualToWithTolerance_thenTrue() {
+        newTestCase()
+                .subject(1.07f)
+                .expression(value -> value.isEqualTo(0.1f, 0.97f))
+                .result(true)
+                .name("isEqualTo[0.1, 0.97]")
+                .expected("0.1 +/- 0.97")
+                .actual(described(1.07f))
+                .hint("Subject is within 0.97 of 0.1")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isFinite
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveInfinity_whenIsFinite_thenFalse() {
@@ -154,7 +171,9 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .run();
     }
 
-    // ---- isInfinite ----
+    // -------------------------------------------------------------------------
+    // isInfinite
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveInfinity_whenIsInfinite_thenTrue() {
@@ -192,7 +211,9 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .run();
     }
 
-    // ---- isNaN ----
+    // -------------------------------------------------------------------------
+    // isNaN
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaN_whenIsNaN_thenTrue() {
@@ -218,7 +239,9 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .run();
     }
 
-    // ---- isMinValue (the most negative value, not the smallest positive value) ----
+    // -------------------------------------------------------------------------
+    // isMinValue
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSmallestPositive_whenIsMinValue_thenFalse() {
@@ -244,22 +267,9 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .run();
     }
 
-    // ---- isEqualTo (with tolerance) uses float arithmetic ----
-
-    @Test
-    void givenDifferenceRoundedToDeltaInFloat_whenIsEqualToWithTolerance_thenTrue() {
-        newTestCase()
-                .subject(1.07f)
-                .expression(value -> value.isEqualTo(0.1f, 0.97f))
-                .result(true)
-                .name("isEqualTo[0.1, 0.97]")
-                .expected("0.1 +/- 0.97")
-                .actual(described(1.07f))
-                .hint("Subject is within 0.97 of 0.1")
-                .run();
-    }
-
-    // ---- IEEE 754 comparisons ----
+    // -------------------------------------------------------------------------
+    // isPositive
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaN_whenIsPositive_thenFalse() {
@@ -272,6 +282,10 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .actual("NaN")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isNegative
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNegativeZero_whenIsNegative_thenFalse() {

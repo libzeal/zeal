@@ -10,6 +10,10 @@ class EnvironmentTest {
 
     private static final Environment SYSTEM = Environment.system();
 
+    // -------------------------------------------------------------------------
+    // system
+    // -------------------------------------------------------------------------
+
     @Test
     void whenSystem_thenPropertiesAndVariablesOfProcess() {
 
@@ -20,6 +24,10 @@ class EnvironmentTest {
         assertNull(SYSTEM.property("zeal.test.not.set"));
         assertNull(SYSTEM.variable("ZEAL_TEST_NOT_SET"));
     }
+
+    // -------------------------------------------------------------------------
+    // warn
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSystem_whenWarn_thenNoExceptionThrown() {

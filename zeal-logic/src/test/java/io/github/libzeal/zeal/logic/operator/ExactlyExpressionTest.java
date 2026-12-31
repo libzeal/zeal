@@ -21,6 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ExactlyExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -56,22 +60,6 @@ class ExactlyExpressionTest {
     }
 
     @Test
-    void givenNegativeCount_whenUnnamed_thenExceptionThrown() {
-        assertThrows(InvalidExpressionException.class, () -> ExactlyExpression.unnamed(-1));
-    }
-
-    @Test
-    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ExactlyExpression.unnamed(1, (Expression[]) null));
-    }
-
-    @Test
-    void whenUnnamed_thenDefaultNameIncludesCount() {
-        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name().toString());
-        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name().toString());
-    }
-
-    @Test
     void whenConstruct_thenCountRetained() {
         assertEquals(2, new ExactlyExpression(ConditionName.of("foo"), 2, List.of()).count());
     }
@@ -88,6 +76,30 @@ class ExactlyExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNegativeCount_whenUnnamed_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> ExactlyExpression.unnamed(-1));
+    }
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> ExactlyExpression.unnamed(1, (Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameIncludesCount() {
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2, List.of()).name().toString());
+        assertEquals("Exactly 2", ExactlyExpression.unnamed(2).name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndList_whenNamed_thenNameAndCountAndChildrenUsed() {
@@ -119,6 +131,10 @@ class ExactlyExpressionTest {
         assertThrows(NullPointerException.class, () -> ExactlyExpression.named(null, 1, Expressions.of(() -> true)));
     }
 
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameNameAndCountAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
@@ -138,6 +154,10 @@ class ExactlyExpressionTest {
         assertNotEquals(new ExactlyExpression(ConditionName.of("foo"), 1, List.of(child)), new ExactlyExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndCountAndChildrenIncluded() {
 
@@ -148,6 +168,10 @@ class ExactlyExpressionTest {
                 new ExactlyExpression(ConditionName.of("foo"), 1, List.of(child)).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyChildrenAndCount_whenEvaluate_thenTrueOnlyWhenExactlyCountAreTrue() {

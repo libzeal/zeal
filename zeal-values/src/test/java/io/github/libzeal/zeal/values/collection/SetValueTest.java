@@ -39,7 +39,9 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
         return new LinkedHashSet<>(List.of(elements));
     }
 
-    // ---- occurrences (using the set's own membership) ----
+    // -------------------------------------------------------------------------
+    // includesOnce
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSortedSetWithCaseInsensitiveOrder_whenIncludesOnceWithDifferentCase_thenTrue() {
@@ -52,6 +54,10 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .actual("found 'A' 1 time")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSortedSetWithCaseInsensitiveOrder_whenIncludesWithDifferentCase_thenTrue() {
@@ -89,16 +95,6 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .run();
     }
 
-    private static Set<String> caseInsensitiveSetOf(final String... elements) {
-
-        final Set<String> set = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        set.addAll(List.of(elements));
-
-        return set;
-    }
-
-    // ---- null needles in sets that do not permit null elements ----
-
     @Test
     void givenSetNotPermittingNull_whenIncludesNull_thenFalse() {
         newTestCase()
@@ -107,18 +103,6 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .result(false)
             .name("includes[(null)]")
             .expected("includes[(null)]")
-            .actual("excludes[(null)]")
-            .run();
-    }
-
-    @Test
-    void givenSetNotPermittingNull_whenExcludesNull_thenTrue() {
-        newTestCase()
-            .subject(Set.of("a", "b"))
-            .expression(value -> value.excludes(null))
-            .result(true)
-            .name("excludes[(null)]")
-            .expected("excludes[(null)]")
             .actual("excludes[(null)]")
             .run();
     }
@@ -133,14 +117,6 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
             .run();
-    }
-
-    @Test
-    void givenSetThrowingForNonNullNeedle_whenIncludes_thenExceptionPropagated() {
-
-        final SetValue<String> value = new SetValue<>(setThrowingOnSearch("a", "b")).includes("a");
-
-        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
     }
 
     // A set that fails when searched, which ensures that only a null needle is treated as not found
@@ -165,5 +141,41 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
                 throw new NullPointerException("Searched");
             }
         };
+    }
+
+    @Test
+    void givenSetThrowingForNonNullNeedle_whenIncludes_thenExceptionPropagated() {
+
+        final SetValue<String> value = new SetValue<>(setThrowingOnSearch("a", "b")).includes("a");
+
+        assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
+    }
+
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSetNotPermittingNull_whenExcludesNull_thenTrue() {
+        newTestCase()
+            .subject(Set.of("a", "b"))
+            .expression(value -> value.excludes(null))
+            .result(true)
+            .name("excludes[(null)]")
+            .expected("excludes[(null)]")
+            .actual("excludes[(null)]")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static Set<String> caseInsensitiveSetOf(final String... elements) {
+
+        final Set<String> set = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        set.addAll(List.of(elements));
+
+        return set;
     }
 }

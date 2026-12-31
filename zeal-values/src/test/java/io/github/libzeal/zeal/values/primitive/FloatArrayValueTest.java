@@ -24,6 +24,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -37,6 +41,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenExactSum_whenSumIs_thenTrue() {
         newTestCase()
@@ -49,6 +57,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .hint("The sum of the elements is within 0.0 of 0.75")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
 
     // 0.1f is not exactly 0.1, so this only passes because the expected value is compared as a float
     @Test
@@ -64,6 +76,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingMax_whenMaxIs_thenTrue() {
         newTestCase()
@@ -77,6 +93,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNaNLast_whenIsAscending_thenTrue() {
         newTestCase()
@@ -89,6 +109,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .hint("All elements are in ascending order")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isDescending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOutOfOrder_whenIsDescending_thenFalse() {

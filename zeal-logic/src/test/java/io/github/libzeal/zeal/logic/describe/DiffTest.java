@@ -18,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DiffTest {
 
-    // ------------------------------------------------------------------------
-    // Diff#between: changes
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // between
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEqualStrings_whenBetween_thenSingleUnchangedSegmentOnEachSide() {
@@ -156,10 +156,6 @@ class DiffTest {
         assertEquals(List.of(), pair.actual().segments());
     }
 
-    // ------------------------------------------------------------------------
-    // Diff#between: escapes and surrogate pairs
-    // ------------------------------------------------------------------------
-
     @Test
     void givenControlCharacters_whenBetween_thenSegmentTextKeptAsItIs() {
 
@@ -193,10 +189,6 @@ class DiffTest {
         assertEquals(List.of(new Same("smile "), new Updated("😀"), new Same(" please")), pair.expected().segments());
         assertEquals(List.of(new Same("smile "), new Updated("😁"), new Same(" please")), pair.actual().segments());
     }
-
-    // ------------------------------------------------------------------------
-    // Diff#between: bounded storage
-    // ------------------------------------------------------------------------
 
     @Test
     void givenLongUnchangedTextAroundChange_whenBetween_thenUnchangedTextKeptWhole() {
@@ -275,6 +267,18 @@ class DiffTest {
         );
     }
 
+    private static String randomLetters(final long seed, final int length) {
+
+        final Random random = new Random(seed);
+        final StringBuilder text = new StringBuilder(length);
+
+        for (int i = 0; i < length; i++) {
+            text.append((char) ('a' + random.nextInt(26)));
+        }
+
+        return text.toString();
+    }
+
     @Test
     void givenVeryDifferentLongStrings_whenBetween_thenSingleChangeCappedAtMaximumLength() {
 
@@ -343,123 +347,6 @@ class DiffTest {
         assertEquals(1, changes(pair.actual()), pair.toString());
     }
 
-    // ------------------------------------------------------------------------
-    // Text and changes
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenPair_whenText_thenTextOfEachString() {
-
-        final Diff.Pair pair = Diff.between("the cat sat on the mat", "the cat sat on the hat");
-
-        assertEquals("the cat sat on the mat", pair.expected().toString());
-        assertEquals("the cat sat on the hat", pair.actual().toString());
-    }
-
-    @Test
-    void givenOmittedSegments_whenText_thenEllipsisInPlaceOfOmittedText() {
-
-        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
-
-        assertEquals(
-                "..." + "-".repeat(CaptureLimits.MAX_LENGTH) + "X end of the value",
-                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().toString()
-        );
-    }
-
-    @Test
-    void givenInsertionOnly_whenHasChanges_thenOnlyActualHasChanges() {
-
-        final Diff.Pair pair = Diff.between("The cat sat on the mat", "The cat xsat on the mat");
-
-        assertFalse(pair.expected().hasChanges());
-        assertTrue(pair.actual().hasChanges());
-    }
-
-    @Test
-    void givenDifferentStrings_whenFirstDiffIndex_thenIndexOfFirstDifferenceOnBothSides() {
-
-        final Diff.Pair pair = Diff.between("the quick editor", "the quick viewer");
-
-        // The whole word is marked, but the first difference is at the 'e'/'v'
-        assertEquals(OptionalInt.of(10), pair.expected().firstDiffIndex());
-        assertEquals(OptionalInt.of(10), pair.actual().firstDiffIndex());
-    }
-
-    @Test
-    void givenControlCharactersBeforeDifference_whenFirstDiffIndex_thenIndexInUnescapedString() {
-        assertEquals(OptionalInt.of(4), Diff.between("a\nb\tX", "a\nb\tY").expected().firstDiffIndex());
-    }
-
-    @Test
-    void givenEqualStrings_whenFirstDiffIndex_thenEmpty() {
-        assertEquals(OptionalInt.empty(), Diff.between("same", "same").expected().firstDiffIndex());
-    }
-
-    @Test
-    void givenMostlyChangedValues_whenFirstDiffIndex_thenIndexOfFirstDifference() {
-        assertEquals(OptionalInt.of(3), Diff.between("abcdefgh", "abcXYZWV").expected().firstDiffIndex());
-    }
-
-    // ------------------------------------------------------------------------
-    // Pairing
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenDescriptionsOfSamePair_whenIsPair_thenTrue() {
-
-        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
-
-        assertTrue(Diff.isPair(pair.expected(), pair.actual()));
-    }
-
-    @Test
-    void givenSwappedDescriptions_whenIsPair_thenFalse() {
-
-        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
-
-        assertFalse(Diff.isPair(pair.actual(), pair.expected()));
-    }
-
-    @Test
-    void givenDescriptionsOfDifferentPairs_whenIsPair_thenFalse() {
-
-        final Diff.Pair first = Diff.between("abc def", "abc xyz");
-        final Diff.Pair second = Diff.between("abc def", "abc xyz");
-
-        assertFalse(Diff.isPair(first.expected(), second.actual()));
-    }
-
-    @Test
-    void givenEqualComparisons_whenEquals_thenEqualDespiteDifferentPairs() {
-
-        final Diff.Pair first = Diff.between("abc def", "abc xyz");
-        final Diff.Pair second = Diff.between("abc def", "abc xyz");
-
-        assertEquals(first, second);
-        assertEquals(first.hashCode(), second.hashCode());
-        assertEquals(first.expected(), second.expected());
-        assertNotEquals(first.expected(), first.actual());
-    }
-
-    // ------------------------------------------------------------------------
-    // Segments
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenEmptyText_whenSegmentConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Same(""));
-        assertThrows(IllegalArgumentException.class, () -> new Removed(""));
-        assertThrows(IllegalArgumentException.class, () -> new Added(""));
-        assertThrows(IllegalArgumentException.class, () -> new Updated(""));
-    }
-
-    @Test
-    void givenNonPositiveCount_whenOmittedConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Omitted(0));
-        assertThrows(IllegalArgumentException.class, () -> new Omitted(-1));
-    }
-
     @Test
     void givenEmojiBetweenChanges_whenBetween_thenSurrogatePairsKeptWhole() {
 
@@ -467,6 +354,28 @@ class DiffTest {
 
         assertEquals("\uD83D\uDE01\uD83D\uDE00a ", pair.expected().toString());
         assertEquals("\uD83D\uDE00", pair.actual().toString());
+    }
+
+    private static void assertPairsWhole(final Diff diff) {
+        for (final Segment segment : diff.segments()) {
+
+            final String text = assertInstanceOf(Diff.Captured.class, segment).text();
+
+            assertFalse(Character.isLowSurrogate(text.charAt(0)), diff::toString);
+            assertFalse(Character.isHighSurrogate(text.charAt(text.length() - 1)), diff::toString);
+        }
+    }
+
+    private static String randomText(final Random random, final String[] characters) {
+
+        final StringBuilder text = new StringBuilder();
+        final int length = random.nextInt(12);
+
+        for (int i = 0; i < length; i++) {
+            text.append(characters[random.nextInt(characters.length)]);
+        }
+
+        return text.toString();
     }
 
     @Test
@@ -560,6 +469,24 @@ class DiffTest {
         );
     }
 
+    private static void assertSegmentsOnCharacters(final String text, final Diff diff) {
+
+        final BreakIterator characters = BreakIterator.getCharacterInstance();
+        int position = 0;
+
+        characters.setText(text);
+
+        for (final Segment segment : diff.segments()) {
+
+            position += switch (segment) {
+                case final Omitted omitted -> omitted.count();
+                case final Diff.Captured captured -> captured.text().length();
+            };
+
+            assertTrue(characters.isBoundary(position), () -> text + " -> " + diff);
+        }
+    }
+
     @Test
     void givenRandomCharactersThatJoin_whenBetween_thenSegmentsNeverSplitCharacter() {
 
@@ -579,65 +506,145 @@ class DiffTest {
         }
     }
 
-    private static void assertSegmentsOnCharacters(final String text, final Diff diff) {
+    // -------------------------------------------------------------------------
+    // text
+    // -------------------------------------------------------------------------
 
-        final BreakIterator characters = BreakIterator.getCharacterInstance();
-        int position = 0;
+    @Test
+    void givenPair_whenText_thenTextOfEachString() {
 
-        characters.setText(text);
+        final Diff.Pair pair = Diff.between("the cat sat on the mat", "the cat sat on the hat");
 
-        for (final Segment segment : diff.segments()) {
-
-            position += switch (segment) {
-                case final Omitted omitted -> omitted.count();
-                case final Diff.Captured captured -> captured.text().length();
-            };
-
-            assertTrue(characters.isBoundary(position), () -> text + " -> " + diff);
-        }
+        assertEquals("the cat sat on the mat", pair.expected().toString());
+        assertEquals("the cat sat on the hat", pair.actual().toString());
     }
 
-    private static void assertPairsWhole(final Diff diff) {
-        for (final Segment segment : diff.segments()) {
+    @Test
+    void givenOmittedSegments_whenText_thenEllipsisInPlaceOfOmittedText() {
 
-            final String text = assertInstanceOf(Diff.Captured.class, segment).text();
+        final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
 
-            assertFalse(Character.isLowSurrogate(text.charAt(0)), diff::toString);
-            assertFalse(Character.isHighSurrogate(text.charAt(text.length() - 1)), diff::toString);
-        }
+        assertEquals(
+                "..." + "-".repeat(CaptureLimits.MAX_LENGTH) + "X end of the value",
+                Diff.between(prefix + "X end of the value", prefix + "Y end of the value").expected().toString()
+        );
     }
 
-    private static String randomText(final Random random, final String[] characters) {
+    // -------------------------------------------------------------------------
+    // hasChanges
+    // -------------------------------------------------------------------------
 
-        final StringBuilder text = new StringBuilder();
-        final int length = random.nextInt(12);
+    @Test
+    void givenInsertionOnly_whenHasChanges_thenOnlyActualHasChanges() {
 
-        for (int i = 0; i < length; i++) {
-            text.append(characters[random.nextInt(characters.length)]);
-        }
+        final Diff.Pair pair = Diff.between("The cat sat on the mat", "The cat xsat on the mat");
 
-        return text.toString();
+        assertFalse(pair.expected().hasChanges());
+        assertTrue(pair.actual().hasChanges());
     }
 
-    // The number of segments that mark a change
-    private static long changes(final Diff diff) {
-        return diff.segments()
-                .stream()
-                .filter(segment -> !(segment instanceof Same || segment instanceof Omitted))
-                .count();
+    // -------------------------------------------------------------------------
+    // firstDiffIndex
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenDifferentStrings_whenFirstDiffIndex_thenIndexOfFirstDifferenceOnBothSides() {
+
+        final Diff.Pair pair = Diff.between("the quick editor", "the quick viewer");
+
+        // The whole word is marked, but the first difference is at the 'e'/'v'
+        assertEquals(OptionalInt.of(10), pair.expected().firstDiffIndex());
+        assertEquals(OptionalInt.of(10), pair.actual().firstDiffIndex());
     }
 
-    private static String randomLetters(final long seed, final int length) {
-
-        final Random random = new Random(seed);
-        final StringBuilder text = new StringBuilder(length);
-
-        for (int i = 0; i < length; i++) {
-            text.append((char) ('a' + random.nextInt(26)));
-        }
-
-        return text.toString();
+    @Test
+    void givenControlCharactersBeforeDifference_whenFirstDiffIndex_thenIndexInUnescapedString() {
+        assertEquals(OptionalInt.of(4), Diff.between("a\nb\tX", "a\nb\tY").expected().firstDiffIndex());
     }
+
+    @Test
+    void givenEqualStrings_whenFirstDiffIndex_thenEmpty() {
+        assertEquals(OptionalInt.empty(), Diff.between("same", "same").expected().firstDiffIndex());
+    }
+
+    @Test
+    void givenMostlyChangedValues_whenFirstDiffIndex_thenIndexOfFirstDifference() {
+        assertEquals(OptionalInt.of(3), Diff.between("abcdefgh", "abcXYZWV").expected().firstDiffIndex());
+    }
+
+    // -------------------------------------------------------------------------
+    // isPair
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenDescriptionsOfSamePair_whenIsPair_thenTrue() {
+
+        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
+
+        assertTrue(Diff.isPair(pair.expected(), pair.actual()));
+    }
+
+    @Test
+    void givenSwappedDescriptions_whenIsPair_thenFalse() {
+
+        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
+
+        assertFalse(Diff.isPair(pair.actual(), pair.expected()));
+    }
+
+    @Test
+    void givenDescriptionsOfDifferentPairs_whenIsPair_thenFalse() {
+
+        final Diff.Pair first = Diff.between("abc def", "abc xyz");
+        final Diff.Pair second = Diff.between("abc def", "abc xyz");
+
+        assertFalse(Diff.isPair(first.expected(), second.actual()));
+    }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEqualComparisons_whenEquals_thenEqualDespiteDifferentPairs() {
+
+        final Diff.Pair first = Diff.between("abc def", "abc xyz");
+        final Diff.Pair second = Diff.between("abc def", "abc xyz");
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+        assertEquals(first.expected(), second.expected());
+        assertNotEquals(first.expected(), first.actual());
+    }
+
+    // -------------------------------------------------------------------------
+    // Constructors of segments and changes
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEmptyText_whenSegmentConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Same(""));
+        assertThrows(IllegalArgumentException.class, () -> new Removed(""));
+        assertThrows(IllegalArgumentException.class, () -> new Added(""));
+        assertThrows(IllegalArgumentException.class, () -> new Updated(""));
+    }
+
+    @Test
+    void givenNonPositiveCount_whenOmittedConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Omitted(0));
+        assertThrows(IllegalArgumentException.class, () -> new Omitted(-1));
+    }
+
+    @Test
+    void givenNegativeCount_whenCreateChanges_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(-1, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(0, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(0, 0, -1));
+    }
+
+    // -------------------------------------------------------------------------
+    // changes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenChangeOfSameLength_whenChanges_thenCharactersCountedAsChanged() {
@@ -702,10 +709,15 @@ class DiffTest {
         assertThrows(IllegalArgumentException.class, () -> Diff.changes(expected, actual));
     }
 
-    @Test
-    void givenNegativeCount_whenCreateChanges_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(-1, 0, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(0, -1, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Diff.Changes(0, 0, -1));
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    // The number of segments that mark a change
+    private static long changes(final Diff diff) {
+        return diff.segments()
+                .stream()
+                .filter(segment -> !(segment instanceof Same || segment instanceof Omitted))
+                .count();
     }
 }

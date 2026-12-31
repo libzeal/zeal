@@ -20,6 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PhraseTest {
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void givenLiteralsAndValues_whenText_thenPartsJoined() {
         assertEquals(
@@ -35,12 +39,31 @@ class PhraseTest {
     }
 
     @Test
+    void givenValueChangedAfterwards_whenText_thenValueAtCaptureShown() {
+
+        final List<String> hobbits = new ArrayList<>(List.of("Frodo"));
+        final Phrase phrase = Phrase.of("Found ").value(hobbits);
+
+        hobbits.add("Sam");
+
+        assertEquals("Found [Frodo]", phrase.toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // fragments
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenLiteralsAndValues_whenParts_thenKeptApart() {
         assertEquals(
                 List.of(new Literal("Key "), new Value(Description.of("Frodo"))),
                 Phrase.of("Key ").value("Frodo").fragments()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // literal and value
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPhrase_whenAdd_thenOriginalUnchanged() {
@@ -52,16 +75,9 @@ class PhraseTest {
         assertEquals("Frodo", phrase.toString());
     }
 
-    @Test
-    void givenValueChangedAfterwards_whenText_thenValueAtCaptureShown() {
-
-        final List<String> hobbits = new ArrayList<>(List.of("Frodo"));
-        final Phrase phrase = Phrase.of("Found ").value(hobbits);
-
-        hobbits.add("Sam");
-
-        assertEquals("Found [Frodo]", phrase.toString());
-    }
+    // -------------------------------------------------------------------------
+    // append
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPhrase_whenAppend_thenPartsAdded() {
@@ -86,6 +102,18 @@ class PhraseTest {
     }
 
     @Test
+    void givenManyElementsDescribedInFull_whenAppend_thenAllElementsKept() {
+
+        final Description full = Description.of(IntStream.range(0, 100).boxed().toList());
+
+        assertEquals(new Phrase(List.of(new Phrase.Value(full))), new Phrase(List.of()).append(full));
+    }
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNulls_whenCreate_thenExceptionThrown() {
 
         final Phrase phrase = Phrase.of("Frodo");
@@ -95,6 +123,10 @@ class PhraseTest {
         assertThrows(NullPointerException.class, () -> phrase.append(null));
         assertThrows(NullPointerException.class, () -> new Value(null));
     }
+
+    // -------------------------------------------------------------------------
+    // value
+    // -------------------------------------------------------------------------
 
     @Test
     void givenManyElements_whenValue_thenSummarized() {
@@ -106,13 +138,9 @@ class PhraseTest {
         assertEquals(new Phrase(List.of(new Phrase.Value(summary))), Phrase.ofValue(many));
     }
 
-    @Test
-    void givenManyElementsDescribedInFull_whenAppend_thenAllElementsKept() {
-
-        final Description full = Description.of(IntStream.range(0, 100).boxed().toList());
-
-        assertEquals(new Phrase(List.of(new Phrase.Value(full))), new Phrase(List.of()).append(full));
-    }
+    // -------------------------------------------------------------------------
+    // labeled
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValue_whenLabeled_thenLabelThenValue() {
@@ -127,10 +155,6 @@ class PhraseTest {
     void givenNullLabel_whenLabeled_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Phrase.labeled(null, "Frodo"));
     }
-
-    // ------------------------------------------------------------------------
-    // Limits on the values
-    // ------------------------------------------------------------------------
 
     private static String described(final Object value) {
 
