@@ -183,6 +183,11 @@ final class StringDiffer {
     private sealed interface Piece permits ComparedPiece, Skip {
     }
 
+    /**
+     * A piece found by comparing the strings. Text is only skipped once the
+     * comparison is done (see {@link #bound(List)}), so the steps before that
+     * never have to handle a {@link Skip}.
+     */
     private sealed interface ComparedPiece extends Piece permits Common, Change {
     }
 
@@ -190,7 +195,9 @@ final class StringDiffer {
      * Unchanged text. Both ranges have the same length, but their text may
      * differ if the matcher treats different characters as the same.
      */
-    private record Common(Range expected, Range actual) implements ComparedPiece {
+    private record Common(
+            Range expected, Range actual
+    ) implements ComparedPiece {
 
         private int length() {
             return expected.length();
@@ -201,7 +208,9 @@ final class StringDiffer {
         }
     }
 
-    private record Change(Range expected, Range actual) implements ComparedPiece {
+    private record Change(
+            Range expected, Range actual
+    ) implements ComparedPiece {
     }
 
     private record Skip(Range expected, Range actual) implements Piece {
