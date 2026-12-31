@@ -55,6 +55,7 @@
 
         <jacoco.plugin.version>0.8.14</jacoco.plugin.version>
         <deploy.plugin.version>3.1.2</deploy.plugin.version>
+        <failsafe.plugin.version>3.5.4</failsafe.plugin.version>
 
         <!-- Modules with benchmarks (in src/jmh/java) set this to false -->
         <benchmarks.skip>true</benchmarks.skip>
@@ -175,6 +176,11 @@
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${failsafe.plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-deploy-plugin</artifactId>
                     <version>${deploy.plugin.version}</version>
                 </plugin>
@@ -224,6 +230,26 @@
                         <id>prepare-agent</id>
                         <goals>
                             <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <!-- Records the coverage of integration tests in a separate file (jacoco-it.exec) -->
+                    <execution>
+                        <id>prepare-agent-integration</id>
+                        <goals>
+                            <goal>prepare-agent-integration</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Runs the integration tests (classes ending in IT) in the verify phase -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
                         </goals>
                     </execution>
                 </executions>

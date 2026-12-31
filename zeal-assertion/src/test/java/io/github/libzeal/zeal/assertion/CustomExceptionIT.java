@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-class CustomExceptionTest {
+class CustomExceptionIT {
 
     private static final Object SUBJECT = "Frodo";
     private static final String CUSTOM_MESSAGE = "The Ring needs a bearer";

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * quadratically with the length of a string), and checks that the output keeps
  * within the configured line width and stays small.
  */
-class ScalingTest {
+class ScalingIT {
 
     private static final Duration TIME_LIMIT = Duration.ofSeconds(10);
     private static final int MAXIMUM_OUTPUT_LENGTH = 100_000;

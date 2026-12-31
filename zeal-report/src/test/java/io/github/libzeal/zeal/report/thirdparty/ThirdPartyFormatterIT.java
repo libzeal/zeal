@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * package and using only its public SDK, to check that the SDK is enough to
  * build them.
  */
-class ThirdPartyFormatterTest {
+class ThirdPartyFormatterIT {
 
     private static Evaluation failedDiff(final String expected, final String actual) {
 

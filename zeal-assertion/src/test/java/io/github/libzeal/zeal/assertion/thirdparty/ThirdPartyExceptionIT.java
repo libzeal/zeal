@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * exceptions can be used, including checked ones and ones that need more than
  * the report.
  */
-class ThirdPartyExceptionTest {
+class ThirdPartyExceptionIT {
 
     /**
      * Has several constructors, so {@code IllegalNameException::new} only

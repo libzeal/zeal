@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * check that a formatter outside Zeal can be configured in the same way as
  * Zeal's formatters.
  */
-class ThirdPartySettingsTest {
+class ThirdPartySettingsIT {
 
     private record PalantirFormatter(int stones) implements Formatter {
 

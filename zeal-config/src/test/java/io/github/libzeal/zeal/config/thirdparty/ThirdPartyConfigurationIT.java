@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Configures something the way a third party would, using only the public SDK
  * and no other part of Zeal, to check that the SDK is enough to do so.
  */
-class ThirdPartyConfigurationTest {
+class ThirdPartyConfigurationIT {
 
     private record JourneyConfiguration(int companions, boolean isSecret) {
 

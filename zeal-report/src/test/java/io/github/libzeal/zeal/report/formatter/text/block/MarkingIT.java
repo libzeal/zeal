@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class MarkingTest {
+class MarkingIT {
 
     private static final Symbols SYMBOLS = role -> switch (role) {
         case ADDED -> new Symbols.Pair("{", "}");
