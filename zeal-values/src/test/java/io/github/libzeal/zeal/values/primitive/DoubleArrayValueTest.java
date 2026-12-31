@@ -149,18 +149,18 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
     void whenMinimumIs_thenOutcomeIsCorrect(final double minimum, final Case<double[]> testCase) {
         newTestCase(testCase)
                 .expression(value -> value.minimumIs(minimum))
-                .name("minIs[" + minimum + "]")
+                .name("minimumIs[" + minimum + "]")
                 .expected("min = " + minimum)
                 .run();
     }
 
     @Test
-    void givenDifferentMin_whenMinIs_thenFalse() {
+    void givenDifferentMin_whenMinimumIs_thenFalse() {
         newTestCase()
                 .subject(new double[]{0.5, 0.25})
                 .expression(value -> value.minimumIs(0.5))
                 .result(false)
-                .name("minIs[0.5]")
+                .name("minimumIs[0.5]")
                 .expected("min = 0.5")
                 .actual("min = 0.25")
                 .hint("The minimum element is not 0.5")
@@ -177,7 +177,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .subject(new double[]{1, Double.NaN})
                 .expression(value -> value.maximumIs(Double.NaN))
                 .result(true)
-                .name("maxIs[NaN]")
+                .name("maximumIs[NaN]")
                 .expected("max = NaN")
                 .actual("max = NaN")
                 .hint("The maximum element is NaN")
@@ -185,12 +185,12 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
     }
 
     @Test
-    void givenEmpty_whenMaxIs_thenFalse() {
+    void givenEmpty_whenMaximumIs_thenFalse() {
         newTestCase()
                 .subject(new double[]{})
                 .expression(value -> value.maximumIs(0.0))
                 .result(false)
-                .name("maxIs[0.0]")
+                .name("maximumIs[0.0]")
                 .expected("max = 0.0")
                 .actual("empty")
                 .hint("An empty array has no maximum element")
@@ -198,12 +198,12 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
     }
 
     @Test
-    void givenDifferentMax_whenMaxIs_thenFalse() {
+    void givenDifferentMax_whenMaximumIs_thenFalse() {
         newTestCase()
                 .subject(new double[]{0.5, 0.25})
                 .expression(value -> value.maximumIs(0.25))
                 .result(false)
-                .name("maxIs[0.25]")
+                .name("maximumIs[0.25]")
                 .expected("max = 0.25")
                 .actual("max = 0.5")
                 .hint("The maximum element is not 0.25")

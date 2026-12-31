@@ -64,12 +64,12 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
 
     // 0.1f is not exactly 0.1, so this only passes because the expected value is compared as a float
     @Test
-    void givenInexactFloatElement_whenMinIs_thenTrue() {
+    void givenInexactFloatElement_whenMinimumIs_thenTrue() {
         newTestCase()
                 .subject(new float[]{0.5f, 0.1f})
                 .expression(value -> value.minimumIs(0.1f))
                 .result(true)
-                .name("minIs[0.1]")
+                .name("minimumIs[0.1]")
                 .expected("min = 0.1")
                 .actual("min = 0.1")
                 .hint("The minimum element is 0.1")
@@ -77,12 +77,12 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
     }
 
     @Test
-    void givenDifferentMin_whenMinIs_thenFalse() {
+    void givenDifferentMin_whenMinimumIs_thenFalse() {
         newTestCase()
                 .subject(new float[]{0.5f, 0.25f})
                 .expression(value -> value.minimumIs(0.5f))
                 .result(false)
-                .name("minIs[0.5]")
+                .name("minimumIs[0.5]")
                 .expected("min = 0.5")
                 .actual("min = 0.25")
                 .hint("The minimum element is not 0.5")
@@ -94,12 +94,12 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenMatchingMax_whenMaxIs_thenTrue() {
+    void givenMatchingMax_whenMaximumIs_thenTrue() {
         newTestCase()
                 .subject(new float[]{0.5f, 0.1f})
                 .expression(value -> value.maximumIs(0.5f))
                 .result(true)
-                .name("maxIs[0.5]")
+                .name("maximumIs[0.5]")
                 .expected("max = 0.5")
                 .actual("max = 0.5")
                 .hint("The maximum element is 0.5")
@@ -107,12 +107,12 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
     }
 
     @Test
-    void givenDifferentMax_whenMaxIs_thenFalse() {
+    void givenDifferentMax_whenMaximumIs_thenFalse() {
         newTestCase()
                 .subject(new float[]{0.5f, 0.25f})
                 .expression(value -> value.maximumIs(0.25f))
                 .result(false)
-                .name("maxIs[0.25]")
+                .name("maximumIs[0.25]")
                 .expected("max = 0.25")
                 .actual("max = 0.5")
                 .hint("The maximum element is not 0.25")

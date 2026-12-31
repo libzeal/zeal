@@ -216,7 +216,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
     void whenMinimumIs_thenOutcomeIsCorrect(final int minimum, final Case<int[]> testCase) {
         newTestCase(testCase)
                 .expression(value -> value.minimumIs(minimum))
-                .name("minIs[" + minimum + "]")
+                .name("minimumIs[" + minimum + "]")
                 .expected("min = " + minimum)
                 .run();
     }
@@ -238,7 +238,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
     void whenMaximumIs_thenOutcomeIsCorrect(final int maximum, final Case<int[]> testCase) {
         newTestCase(testCase)
                 .expression(value -> value.maximumIs(maximum))
-                .name("maxIs[" + maximum + "]")
+                .name("maximumIs[" + maximum + "]")
                 .expected("max = " + maximum)
                 .run();
     }
