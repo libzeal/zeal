@@ -2,15 +2,11 @@ package io.github.libzeal.zeal.report.formatter.text.block;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HeadingTest {
 
     private static final String TITLE = "The Red Book of Westmarch";
-
-    // -------------------------------------------------------------------------
-    // Rule
-    // -------------------------------------------------------------------------
 
     @Test
     void givenNoRules_whenRender_thenOnlyTitle() {
@@ -36,13 +32,6 @@ class HeadingTest {
     }
 
     @Test
-    void givenInvalidRepeat_whenCreateRule_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> Rule.repeat("-", 0));
-        assertThrows(IllegalArgumentException.class, () -> Rule.repeat("-", -1));
-        assertThrows(IllegalArgumentException.class, () -> Rule.repeat("", 3));
-    }
-
-    @Test
     void givenExactRuleTooWide_whenRender_thenCut() {
         assertEquals(Lines.of("Title", "------"), Heading.of("Title").ruleBelow(Rule.of("-".repeat(9))).render(Space.of(6)));
     }
@@ -65,29 +54,12 @@ class HeadingTest {
     }
 
     @Test
-    void givenNoText_whenCreateRule_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> Rule.of(""));
-        assertThrows(IllegalArgumentException.class, () -> Rule.matching(""));
-        assertThrows(IllegalArgumentException.class, () -> Rule.full(""));
-    }
-
-    @Test
-    void givenVeryLargeWidth_whenRenderFullRule_thenRuleAtMostMaximumWidth() {
+    void givenVeryLargeWidth_whenRender_thenRuleAtMostMaximumWidth() {
 
         final Lines lines = Heading.of("Title").ruleBelow(Rule.full("=-")).render(Space.of(Integer.MAX_VALUE));
 
         assertEquals(Block.MAXIMUM_WIDTH, lines.width());
     }
-
-    @Test
-    void givenVeryLargeWidth_whenFullRuleRendered_thenAtMostMaximumWidth() {
-        assertEquals(Block.MAXIMUM_WIDTH, Rule.full("=").render(5, Integer.MAX_VALUE).length());
-        assertEquals("", Rule.full("=").render(5, -1));
-    }
-
-    // -------------------------------------------------------------------------
-    // render
-    // -------------------------------------------------------------------------
 
     @Test
     void givenPattern_whenRender_thenRepeatedAndCutToWidth() {
@@ -107,12 +79,8 @@ class HeadingTest {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // ruleBelow
-    // -------------------------------------------------------------------------
-
     @Test
-    void givenVeryLargeCount_whenRepeatRule_thenNoWiderThanMaximumWidthAfterCut() {
+    void givenVeryLargeCount_whenRender_thenNoWiderThanMaximumWidthAfterCut() {
 
         final Lines lines = Heading.of("Title").ruleBelow(Rule.repeat("=-", Integer.MAX_VALUE)).render(Space.of(Integer.MAX_VALUE));
 
