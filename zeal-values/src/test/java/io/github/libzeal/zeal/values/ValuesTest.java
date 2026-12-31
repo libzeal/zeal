@@ -1,12 +1,17 @@
 package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
-import io.github.libzeal.zeal.values.collection.MapValue;
+import io.github.libzeal.zeal.values.collection.*;
+import io.github.libzeal.zeal.values.core.SimpleEnumValue;
 import io.github.libzeal.zeal.values.core.boxed.BoxedShortValue;
+import io.github.libzeal.zeal.values.core.test.MockEnum;
 import io.github.libzeal.zeal.values.primitive.*;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -267,5 +272,46 @@ class ValuesTest {
         final UnaryExpression<?> expression = Values.value((double[]) null);
 
         assertInstanceOf(DoubleArrayValue.class, expression);
+    }
+
+    @Test
+    void givenEnum_whenValue_thenSimpleEnumValueReturned() {
+        assertInstanceOf(SimpleEnumValue.class, Values.value(MockEnum.YES));
+    }
+
+    @Test
+    void givenArray_whenValue_thenArrayValueReturned() {
+        assertInstanceOf(ArrayValue.class, Values.value(new String[] { "Frodo" }));
+    }
+
+    @Test
+    void givenIterator_whenValue_thenIteratorValueReturned() {
+        assertInstanceOf(IteratorValue.class, Values.value(List.of("Frodo").iterator()));
+    }
+
+    @Test
+    void givenIterable_whenValue_thenIterableValueReturned() {
+
+        final Iterable<String> hobbits = List.of("Frodo");
+
+        assertInstanceOf(IterableValue.class, Values.value(hobbits));
+    }
+
+    @Test
+    void givenCollection_whenValue_thenSimpleCollectionValueReturned() {
+
+        final Collection<String> hobbits = List.of("Frodo");
+
+        assertInstanceOf(SimpleCollectionValue.class, Values.value(hobbits));
+    }
+
+    @Test
+    void givenList_whenValue_thenListValueReturned() {
+        assertInstanceOf(ListValue.class, Values.value(List.of("Frodo")));
+    }
+
+    @Test
+    void givenSet_whenValue_thenSetValueReturned() {
+        assertInstanceOf(SetValue.class, Values.value(Set.of("Frodo")));
     }
 }

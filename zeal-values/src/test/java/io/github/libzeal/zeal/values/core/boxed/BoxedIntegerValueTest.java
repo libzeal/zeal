@@ -56,16 +56,11 @@ class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedInte
     // -------------------------------------------------------------------------
 
     @Test
-    void givenPredicatesOfSupertype_whenSatisfiesAndDoesNotSatisfy_thenAccepted() {
+    void givenPredicateOfSupertype_whenSatisfies_thenAccepted() {
 
         final Predicate<Object> nonNull = Objects::nonNull;
-        final Predicate<Number> negative = n -> n.doubleValue() < 0;
 
-        final BoxedIntegerValue value = new BoxedIntegerValue(1)
-            .satisfies(nonNull)
-            .doesNotSatisfy(negative);
-
-        assertTrue(value.evaluate(defaults()).isTrue());
+        assertTrue(new BoxedIntegerValue(1).satisfies(nonNull).evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------
@@ -73,14 +68,34 @@ class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedInte
     // -------------------------------------------------------------------------
 
     @Test
-    void givenComparatorOfSupertype_whenIsEqualToAndIsNotEqualTo_thenAccepted() {
+    void givenComparatorOfSupertype_whenIsEqualTo_thenAccepted() {
 
         final Comparator<Number> byValue = Comparator.comparingDouble(Number::doubleValue);
 
-        final BoxedIntegerValue value = new BoxedIntegerValue(1)
-            .isEqualTo(1, byValue)
-            .isNotEqualTo(2, byValue);
+        assertTrue(new BoxedIntegerValue(1).isEqualTo(1, byValue).evaluate(defaults()).isTrue());
+    }
 
-        assertTrue(value.evaluate(defaults()).isTrue());
+    // -------------------------------------------------------------------------
+    // doesNotSatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenPredicateOfSupertype_whenDoesNotSatisfy_thenAccepted() {
+
+        final Predicate<Number> negative = number -> number.doubleValue() < 0;
+
+        assertTrue(new BoxedIntegerValue(1).doesNotSatisfy(negative).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenComparatorOfSupertype_whenIsNotEqualTo_thenAccepted() {
+
+        final Comparator<Number> byValue = Comparator.comparingDouble(Number::doubleValue);
+
+        assertTrue(new BoxedIntegerValue(1).isNotEqualTo(2, byValue).evaluate(defaults()).isTrue());
     }
 }

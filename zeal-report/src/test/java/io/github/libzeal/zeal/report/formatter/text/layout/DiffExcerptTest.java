@@ -79,4 +79,26 @@ class DiffExcerptTest {
                 DiffExcerpt.of(pair.expected(), 20).pieces()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // text
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenChange_whenText_thenChangeNotMarked() {
+
+        final Diff.Pair pair = Diff.between("Frodo of the Shire", "Frodo in the Shire");
+
+        assertEquals("Frodo of the Shire", DiffExcerpt.of(pair.expected(), 20).text());
+    }
+
+    @Test
+    void givenTextLeftOutAtEndOfChangeAndAfterIt_whenText_thenSingleEllipsis() {
+
+        final String end = "-".repeat(40_000);
+        final Diff.Pair pair = Diff.between("x".repeat(15_000) + end, "y".repeat(15_000) + end);
+        final String text = DiffExcerpt.of(pair.expected(), 0).text();
+
+        assertEquals("...", text.replace("x", ""));
+    }
 }

@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.report.formatter.text.block;
 
+import io.github.libzeal.zeal.report.formatter.text.theme.Role;
+import io.github.libzeal.zeal.report.formatter.text.theme.Symbols;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -784,6 +786,33 @@ class ParagraphTest {
 
         assertThrows(IllegalStateException.class, () -> builder.add(Run.text("Frodo")));
         assertThrows(IllegalStateException.class, () -> builder.addAll(List.of(), Run::item, Run.separator(", ")));
+    }
+
+    // -------------------------------------------------------------------------
+    // as
+    // -------------------------------------------------------------------------
+
+    private static final Symbols ADDED_IN_BRACES =
+            role -> role == Role.ADDED ? new Symbols.Pair("{+", "+}") : Symbols.Pair.NONE;
+
+    @Test
+    void givenRoleWithSymbols_whenAs_thenSymbolsAroundWholeParagraph() {
+        assertEquals(
+                Lines.of("{+Frodo Baggins+}"),
+                Paragraph.of("Frodo Baggins").as(Role.ADDED).render(new Space(30, ADDED_IN_BRACES))
+        );
+    }
+
+    @Test
+    void givenRoleWithSymbolsAndMaximumLines_whenAs_thenClosingSymbolKeptAfterEllipsis() {
+
+        final String text = Paragraph.of("Frodo Baggins")
+                .as(Role.ADDED)
+                .maximumLines(1)
+                .render(new Space(12, ADDED_IN_BRACES))
+                .toString();
+
+        assertTrue(text.startsWith("{+Frodo...+}"), text);
     }
 
     // -------------------------------------------------------------------------

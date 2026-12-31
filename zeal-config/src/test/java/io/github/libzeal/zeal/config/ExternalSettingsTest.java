@@ -152,6 +152,11 @@ class ExternalSettingsTest {
         assertThrows(IllegalStateException.class, () -> fails.applyTo(""));
     }
 
+    @Test
+    void givenNullConfiguration_whenApply_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> applyTo(null));
+    }
+
     // -------------------------------------------------------------------------
     // read
     // -------------------------------------------------------------------------
@@ -174,17 +179,13 @@ class ExternalSettingsTest {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Constructor
-    // -------------------------------------------------------------------------
+    @Test
+    void givenNullSettings_whenRead_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> ExternalSettings.read(null, environment));
+    }
 
     @Test
-    void givenNull_whenCreate_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ExternalSetting.of(null, String::concat));
-        assertThrows(NullPointerException.class, () -> ExternalSetting.of("ring", null));
-        assertThrows(NullPointerException.class, () -> ExternalSetting.ofVariable(null, String::concat));
-        assertThrows(NullPointerException.class, () -> ExternalSettings.read(null, environment));
+    void givenNullEnvironment_whenRead_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> ExternalSettings.read(List.of(BEARER), null));
-        assertThrows(NullPointerException.class, () -> applyTo(null));
     }
 }

@@ -10,10 +10,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
+import static io.github.libzeal.zeal.assertion.ConfiguredAssertions.Messages.*;
 
 @SuppressWarnings("java:S2699")
 class AssertionsTest {
 
+    private static final String CUSTOM_MESSAGE = "The Ring needs a bearer";
     private static final String CASES = "io.github.libzeal.zeal.assertion.AssertionTestCases#";
 
     private AssertionTestCases helper;
@@ -366,5 +368,64 @@ class AssertionsTest {
     @MethodSource("supplierActions")
     void givenNullExpressionOrSupplier_whenAssertWithSupplier_thenExceptionThrown(final String name, final UnarySupplierAction action) {
         AssertionTestCases.whenNullExpressionOrSupplier_thenExceptionThrown(action);
+    }
+
+    // -------------------------------------------------------------------------
+    // requireOrThrow, confirmOrThrow, and ensureOrThrow
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> throwingActions() {
+        return Stream.of(
+                throwingAction("requireOrThrow", PRECONDITION_FAILED, Assertions::requireOrThrow),
+                throwingAction(
+                        "requireOrThrow with message", CUSTOM_MESSAGE,
+                        (e, x) -> Assertions.requireOrThrow(e, CUSTOM_MESSAGE, x)
+                ),
+                expressionThrowingAction("requireOrThrow", PRECONDITION_FAILED, Assertions::requireOrThrow),
+                expressionThrowingAction(
+                        "requireOrThrow with message", CUSTOM_MESSAGE,
+                        (e, x) -> Assertions.requireOrThrow(e, CUSTOM_MESSAGE, x)
+                ),
+                throwingAction("confirmOrThrow", ASSERTION_FAILED, Assertions::confirmOrThrow),
+                throwingAction(
+                        "confirmOrThrow with message", CUSTOM_MESSAGE,
+                        (e, x) -> Assertions.confirmOrThrow(e, CUSTOM_MESSAGE, x)
+                ),
+                expressionThrowingAction("confirmOrThrow", ASSERTION_FAILED, Assertions::confirmOrThrow),
+                expressionThrowingAction(
+                        "confirmOrThrow with message", CUSTOM_MESSAGE,
+                        (e, x) -> Assertions.confirmOrThrow(e, CUSTOM_MESSAGE, x)
+                ),
+                throwingAction("ensureOrThrow", POSTCONDITION_FAILED, Assertions::ensureOrThrow),
+                throwingAction(
+                        "ensureOrThrow with message", CUSTOM_MESSAGE,
+                        (e, x) -> Assertions.ensureOrThrow(e, CUSTOM_MESSAGE, x)
+                ),
+                expressionThrowingAction("ensureOrThrow", POSTCONDITION_FAILED, Assertions::ensureOrThrow),
+                expressionThrowingAction(
+                        "ensureOrThrow with message", CUSTOM_MESSAGE,
+                        (e, x) -> Assertions.ensureOrThrow(e, CUSTOM_MESSAGE, x)
+                )
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("throwingActions")
+    void givenFailingExpression_whenAssertOrThrow_thenCustomExceptionThrown(
+            final String name,
+            final String message,
+            final UnaryThrowingAction action
+    ) {
+        AssertionTestCases.whenFails_thenCustomExceptionThrown(message, action);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("throwingActions")
+    void givenPassingExpression_whenAssertOrThrow_thenSubjectReturned(
+            final String name,
+            final String message,
+            final UnaryThrowingAction action
+    ) {
+        AssertionTestCases.whenPasses_thenSubjectReturned(action);
     }
 }

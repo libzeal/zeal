@@ -51,4 +51,9 @@ class LineTest {
 
         assertEquals(Block.MAXIMUM_WIDTH, Line.of(text).minimumWidth(Integer.MAX_VALUE).render(Space.of(10)).width());
     }
+
+    @Test
+    void givenOnlySymbolsAndTooWide_whenRender_thenSymbolsShownAfterEllipsis() {
+        assertEquals(Lines.of("...{+++}"), Line.of(Run.opening("{++"), Run.closing("+}")).render(Space.of(4)));
+    }
 }

@@ -54,4 +54,45 @@ class ArrangedLineTest {
     void givenEmptyText_whenAdd_thenNoSpan() {
         assertEquals(new ArrangedLine(""), new ArrangedLine.Builder(0).add("", ADDED).build());
     }
+
+    // -------------------------------------------------------------------------
+    // escaped
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEscapedText_whenEscaped_thenLineOfText() {
+        assertEquals(new ArrangedLine("a\\nb", List.of()), ArrangedLine.escaped("a\\nb", List.of()));
+    }
+
+    @Test
+    void givenTextThatIsNotEscaped_whenEscaped_thenErrorThrown() {
+        assertThrows(AssertionError.class, () -> ArrangedLine.escaped("a\nb", List.of()));
+    }
+
+    // -------------------------------------------------------------------------
+    // colorTo
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSpans_whenColorTo_thenOnlySpansColored() {
+
+        final StringBuilder colored = new StringBuilder();
+
+        new ArrangedLine("Hi Sam!", List.of(new Span(3, 6, ADDED))).colorTo(colored, (roles, text) -> "<" + text + ">");
+
+        assertEquals("Hi <Sam>!", colored.toString());
+    }
+
+    @Test
+    void givenNeighborsWithSameRoles_whenColorTo_thenColoredAsOne() {
+
+        final StringBuilder colored = new StringBuilder();
+        final List<Span> spans = List.of(
+                new Span(0, 2, ADDED), new Span(2, 5, ADDED), new Span(5, 6, Roles.of(Role.REMOVED)), new Span(7, 8, ADDED)
+        );
+
+        new ArrangedLine("Frodo Sam", spans).colorTo(colored, (roles, text) -> "<" + text + ">");
+
+        assertEquals("<Frodo>< >S<a>m", colored.toString());
+    }
 }

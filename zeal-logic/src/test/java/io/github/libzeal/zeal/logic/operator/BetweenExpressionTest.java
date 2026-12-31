@@ -176,6 +176,14 @@ class BetweenExpressionTest {
                 List.of(child)));
     }
 
+    @Test
+    void givenDifferentName_whenEquals_thenNotEqual() {
+        assertNotEquals(
+                new BetweenExpression(ConditionName.of("foo"), 1, 3, List.of()),
+                new BetweenExpression(ConditionName.of("bar"), 1, 3, List.of())
+        );
+    }
+
     // -------------------------------------------------------------------------
     // toString
     // -------------------------------------------------------------------------

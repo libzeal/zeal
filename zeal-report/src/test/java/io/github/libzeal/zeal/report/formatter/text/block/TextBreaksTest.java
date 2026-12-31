@@ -110,6 +110,11 @@ class TextBreaksTest {
         assertEquals(2, TextBreaks.lineEnd("\\\\nx", 0, 2));
     }
 
+    @Test
+    void givenEscapeSequenceBeforeSurrogatePairAtLimit_whenLineEnd_thenPairNotSplit() {
+        assertEquals(2, TextBreaks.lineEnd("\\n" + EMOJI, 0, 3));
+    }
+
     // -------------------------------------------------------------------------
     // cut
     // -------------------------------------------------------------------------

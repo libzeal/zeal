@@ -11,6 +11,8 @@ import java.util.List;
 
 import static io.github.libzeal.zeal.logic.operator.CompoundEvaluator.formatActual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CompoundEvaluatorTest {
 
@@ -53,6 +55,22 @@ class CompoundEvaluatorTest {
         assertEquals("0 passed, 1 failed", actualOf(0, 1));
         assertEquals("3 passed, 1 failed", actualOf(3, 1));
         assertEquals("3 passed, 1 failed, 2 skipped", actualOf(3, 3));
+    }
+
+    // -------------------------------------------------------------------------
+    // Tally.isImplied
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOneTrueAndOneFalse_whenIsImplied_thenFalse() {
+        assertFalse(new Tally(1, 1, 0).isImplied());
+    }
+
+    @Test
+    void givenAnyOtherResults_whenIsImplied_thenTrue() {
+        assertTrue(new Tally(1, 0, 1).isImplied());
+        assertTrue(new Tally(2, 0, 0).isImplied());
+        assertTrue(new Tally(0, 1, 1).isImplied());
     }
 
     // -------------------------------------------------------------------------

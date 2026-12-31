@@ -506,12 +506,35 @@ class DiffTest {
         }
     }
 
+    @Test
+    void givenOnlyActualLongerThanMaximumLength_whenBetween_thenRestOfActualLeftOut() {
+
+        final Diff.Pair pair = Diff.between("Gandalf the Grey", "b".repeat(CaptureLimits.MAX_LENGTH + 30));
+
+        assertEquals(List.of(new Updated("Gandalf the Grey")), pair.expected().segments());
+        assertEquals(
+                List.of(new Updated("b".repeat(CaptureLimits.MAX_LENGTH)), new Omitted(30)),
+                pair.actual().segments()
+        );
+    }
+
+    @Test
+    void givenChangeNextToUnderscore_whenBetween_thenUnderscoreIsPartOfWord() {
+
+        final Diff.Pair pair = Diff.between("the a_xy ring of Sauron", "the a_zw ring of Sauron");
+
+        assertEquals(
+                List.of(new Same("the a_"), new Updated("xy"), new Same(" ring of Sauron")),
+                pair.expected().segments()
+        );
+    }
+
     // -------------------------------------------------------------------------
-    // text
+    // toString
     // -------------------------------------------------------------------------
 
     @Test
-    void givenPair_whenText_thenTextOfEachString() {
+    void givenPair_whenToString_thenTextOfEachString() {
 
         final Diff.Pair pair = Diff.between("the cat sat on the mat", "the cat sat on the hat");
 
@@ -520,7 +543,7 @@ class DiffTest {
     }
 
     @Test
-    void givenOmittedSegments_whenText_thenEllipsisInPlaceOfOmittedText() {
+    void givenOmittedSegments_whenToString_thenEllipsisInPlaceOfOmittedText() {
 
         final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
 
@@ -541,6 +564,14 @@ class DiffTest {
 
         assertFalse(pair.expected().hasChanges());
         assertTrue(pair.actual().hasChanges());
+    }
+
+    @Test
+    void givenEqualStringsLeftOutInPart_whenHasChanges_thenFalse() {
+
+        final String text = "a".repeat(CaptureLimits.MAX_LENGTH + 30);
+
+        assertFalse(Diff.between(text, text).expected().hasChanges());
     }
 
     // -------------------------------------------------------------------------
@@ -601,6 +632,15 @@ class DiffTest {
         assertFalse(Diff.isPair(first.expected(), second.actual()));
     }
 
+    @Test
+    void givenSameDescriptionTwice_whenIsPair_thenFalse() {
+
+        final Diff.Pair pair = Diff.between("abc def", "abc xyz");
+
+        assertFalse(Diff.isPair(pair.expected(), pair.expected()));
+        assertFalse(Diff.isPair(pair.actual(), pair.actual()));
+    }
+
     // -------------------------------------------------------------------------
     // equals
     // -------------------------------------------------------------------------
@@ -615,6 +655,29 @@ class DiffTest {
         assertEquals(first.hashCode(), second.hashCode());
         assertEquals(first.expected(), second.expected());
         assertNotEquals(first.expected(), first.actual());
+    }
+
+    @Test
+    void givenSameInstance_whenEquals_thenEqual() {
+
+        final Diff diff = Diff.between("abc def", "abc xyz").expected();
+
+        assertEquals(diff, diff);
+    }
+
+    @Test
+    void givenOtherObject_whenEquals_thenNotEqual() {
+        assertNotEquals(Diff.between("abc def", "abc xyz").expected(), "abc def");
+    }
+
+    @Test
+    void givenSameSegmentsAndDifferentFirstDiffIndex_whenEquals_thenNotEqual() {
+
+        final Diff second = Diff.between("bc abc", "bc axy").expected();
+        final Diff first = Diff.between("bc abc", "bc xyz").expected();
+
+        assertEquals(first.segments(), second.segments());
+        assertNotEquals(first, second);
     }
 
     // -------------------------------------------------------------------------

@@ -154,6 +154,14 @@ class ExactlyExpressionTest {
         assertNotEquals(new ExactlyExpression(ConditionName.of("foo"), 1, List.of(child)), new ExactlyExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
+    @Test
+    void givenDifferentName_whenEquals_thenNotEqual() {
+        assertNotEquals(
+                new ExactlyExpression(ConditionName.of("foo"), 1, List.of()),
+                new ExactlyExpression(ConditionName.of("bar"), 1, List.of())
+        );
+    }
+
     // -------------------------------------------------------------------------
     // toString
     // -------------------------------------------------------------------------

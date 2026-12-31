@@ -120,4 +120,27 @@ class BlocksTest {
     void givenNoLines_whenLongestFit_thenExceptionThrown() {
         assertThrows(IllegalArgumentException.class, () -> Blocks.longestFit(0, BlocksTest::hobbits, Line.of("otherwise")));
     }
+
+    // -------------------------------------------------------------------------
+    // bounded
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSpaceWithinBounds_whenBounded_thenWidthOfSpaceUsed() {
+        assertEquals(Lines.of("Frodo", "Sam"), Blocks.bounded(3, 20, Paragraph.of("Frodo Sam")).render(Space.of(8)));
+    }
+
+    @Test
+    void givenSpaceOutsideBounds_whenBounded_thenNearestBoundUsed() {
+        assertEquals(Lines.of("Frodo Sam"), Blocks.bounded(9, 20, Paragraph.of("Frodo Sam")).render(Space.of(5)));
+        assertEquals(Lines.of("Frodo", "Sam"), Blocks.bounded(3, 8, Paragraph.of("Frodo Sam")).render(Space.of(50)));
+    }
+
+    @Test
+    void givenMinimumGreaterThanMaximum_whenBounded_thenExceptionThrown() {
+
+        final Block content = Paragraph.of("Frodo");
+
+        assertThrows(IllegalArgumentException.class, () -> Blocks.bounded(5, 4, content));
+    }
 }

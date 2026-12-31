@@ -156,6 +156,14 @@ class ThresholdExpressionTest {
         assertNotEquals(new ThresholdExpression(ConditionName.of("foo"), 1, List.of(child)), new ThresholdExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
+    @Test
+    void givenDifferentName_whenEquals_thenNotEqual() {
+        assertNotEquals(
+                new ThresholdExpression(ConditionName.of("foo"), 1, List.of()),
+                new ThresholdExpression(ConditionName.of("bar"), 1, List.of())
+        );
+    }
+
     // -------------------------------------------------------------------------
     // toString
     // -------------------------------------------------------------------------

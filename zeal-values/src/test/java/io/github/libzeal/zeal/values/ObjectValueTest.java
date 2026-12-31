@@ -20,9 +20,14 @@ import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
+
+    private static final String WRAPPED_VALUE = "Cannot compare to a wrapped value. Pass the value itself, such as "
+            + "value(name).isEqualTo(\"Frodo\"), instead of value(name).isEqualTo(value(\"Frodo\")). If either one is "
+            + "secret, mark the value being checked, such as secret(value(password)).isNotEqualTo(username).";
 
     protected abstract E expression(T value);
 
@@ -418,6 +423,23 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    @Test
+    void givenWrappedValue_whenIsExactly_thenFalse() {
+
+        final T v = nonNullValueA();
+        final E wrapped = expression(v);
+
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.isExactly(wrapped))
+                .result(false)
+                .name("isExactly[" + described(wrapped) + "]")
+                .expected("(always fails)")
+                .actual(described(v))
+                .hint(WRAPPED_VALUE)
+                .run();
+    }
+
     // -------------------------------------------------------------------------
     // isNotExactly
     // -------------------------------------------------------------------------
@@ -461,6 +483,23 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .expected("not (null)")
                 .actual("(null)")
                 .hint("Subject is identical to (null) (using ==)")
+                .run();
+    }
+
+    @Test
+    void givenWrappedValue_whenIsNotExactly_thenFalse() {
+
+        final T v = nonNullValueA();
+        final E wrapped = expression(v);
+
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.isNotExactly(wrapped))
+                .result(false)
+                .name("isNotExactly[" + described(wrapped) + "]")
+                .expected("(always fails)")
+                .actual(described(v))
+                .hint(WRAPPED_VALUE)
                 .run();
     }
 
@@ -567,6 +606,23 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .expected(described(a))
                 .actual(described(b))
                 .hint("Subject is not equal to expected (using comparator)")
+                .run();
+    }
+
+    @Test
+    void givenWrappedValue_whenIsEqualTo_thenFalse() {
+
+        final T v = nonNullValueA();
+        final E wrapped = expression(v);
+
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.isEqualTo(wrapped))
+                .result(false)
+                .name("isEqualTo[" + described(wrapped) + "]")
+                .expected("(always fails)")
+                .actual(described(v))
+                .hint(WRAPPED_VALUE)
                 .run();
     }
 
@@ -817,8 +873,6 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     // isNotEqualTo
     // -------------------------------------------------------------------------
 
-// ---- isNotEqualTo ----
-
     @Test
     void givenSame_whenIsNotEqualTo_thenFalse() {
         T v = nonNullValueA();
@@ -921,6 +975,23 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .run();
     }
 
+    @Test
+    void givenWrappedValue_whenIsNotEqualTo_thenFalse() {
+
+        final T v = nonNullValueA();
+        final E wrapped = expression(v);
+
+        newTestCase()
+                .subject(v)
+                .expression(value -> value.isNotEqualTo(wrapped))
+                .result(false)
+                .name("isNotEqualTo[" + described(wrapped) + "]")
+                .expected("(always fails)")
+                .actual(described(v))
+                .hint(WRAPPED_VALUE)
+                .run();
+    }
+
     // -------------------------------------------------------------------------
     // doesNotSatisfy
     // -------------------------------------------------------------------------
@@ -975,5 +1046,51 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
                 .expected("does not satisfy predicate")
                 .actual(described(v))
                 .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // markSecret
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenMarkSecret_thenNameMasked() {
+
+        final E value = expression(nonNullValueA());
+
+        value.markSecret();
+
+        assertTrue(value.isSecret());
+        assertTrue(value.name().toString().contains("(secret)"), value.name().toString());
+    }
+
+    @Test
+    void givenConditionAdded_whenMarkSecret_thenExceptionThrown() {
+
+        final E value = expression(nonNullValueA()).isNotNull();
+
+        assertThrows(PossibleSecretLeakException.class, value::markSecret);
+    }
+
+    @Test
+    void givenSecretWithCondition_whenMarkSecretAgain_thenStillSecret() {
+
+        final E value = expression(nonNullValueA());
+
+        value.markSecret();
+        value.isNotNull();
+        value.markSecret();
+
+        assertTrue(value.isSecret());
+    }
+
+    @Test
+    void whenMarkSecret_thenParametersOfConditionsMasked() {
+
+        final E value = expression(nonNullValueA());
+
+        value.markSecret();
+        value.isEqualTo(nonNullValueB());
+
+        assertEquals("isEqualTo[(secret)]", value.children().getFirst().name().toString());
     }
 }
