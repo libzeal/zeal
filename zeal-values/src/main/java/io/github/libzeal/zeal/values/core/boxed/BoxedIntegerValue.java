@@ -11,7 +11,7 @@ public final class BoxedIntegerValue
         extends BoxedWholeNumberValue<Integer, BoxedIntegerValue> {
 
     // These conditions have no arguments, so every value shares them
-    private static final NumberConditions<Integer> CONDITIONS = NumberConditions.of(new WholeNumberOperations<>(
+    private static final NumberConditions<Integer> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(
             0,
             Integer.MIN_VALUE,
             Integer.MAX_VALUE

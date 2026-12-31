@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, BoxedFloatValue> {
 
     // These conditions have no arguments, so every value shares them
-    private static final NumberConditions<Float> CONDITIONS = NumberConditions.of(new FloatingPointOperations<>(
+    private static final NumberConditions<Float> CONDITIONS = new NumberConditions<>(new FloatingPointOperations<>(
             0.0f,
             -Float.MAX_VALUE,
             Float.MAX_VALUE

@@ -11,36 +11,33 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
 
-record NumberConditions<N extends Number>(
-        BoxedNumberOperations<N> operations,
-        Condition<N> isMaxValue,
-        Condition<N> isMinValue,
-        Condition<N> isZero,
-        Condition<N> isNotZero,
-        Condition<N> isPositive,
-        Condition<N> isNotPositive,
-        Condition<N> isNegative,
-        Condition<N> isNotNegative
-) {
+final class NumberConditions<N extends Number> {
 
     private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
 
-    static <N extends Number> NumberConditions<N> of(final BoxedNumberOperations<N> operations) {
+    private final BoxedNumberOperations<N> operations;
+    final Condition<N> isMaxValue;
+    final Condition<N> isMinValue;
+    final Condition<N> isZero;
+    final Condition<N> isNotZero;
+    final Condition<N> isPositive;
+    final Condition<N> isNotPositive;
+    final Condition<N> isNegative;
+    final Condition<N> isNotNegative;
+
+    NumberConditions(final BoxedNumberOperations<N> operations) {
 
         final N zero = operations.zero();
-        final Condition<N> isZero = equalTo("isZero", zero, operations);
 
-        return new NumberConditions<>(
-                operations,
-                equalTo("isMaxValue", operations.max(), operations),
-                equalTo("isMinValue", operations.min(), operations),
-                isZero,
-                isZero.negated(ConditionName.of("isNotZero")),
-                comparison(ConditionName.of("isPositive"), ">", zero, operations::gt),
-                comparison(ConditionName.of("isNotPositive"), "<=", zero, operations::lte),
-                comparison(ConditionName.of("isNegative"), "<", zero, operations::lt),
-                comparison(ConditionName.of("isNotNegative"), ">=", zero, operations::gte)
-        );
+        this.operations = operations;
+        this.isMaxValue = equalTo("isMaxValue", operations.max(), operations);
+        this.isMinValue = equalTo("isMinValue", operations.min(), operations);
+        this.isZero = equalTo("isZero", zero, operations);
+        this.isNotZero = isZero.negated(ConditionName.of("isNotZero"));
+        this.isPositive = comparison(ConditionName.of("isPositive"), ">", zero, operations::gt);
+        this.isNotPositive = comparison(ConditionName.of("isNotPositive"), "<=", zero, operations::lte);
+        this.isNegative = comparison(ConditionName.of("isNegative"), "<", zero, operations::lt);
+        this.isNotNegative = comparison(ConditionName.of("isNotNegative"), ">=", zero, operations::gte);
     }
 
     private static <N extends Number> Condition<N> equalTo(

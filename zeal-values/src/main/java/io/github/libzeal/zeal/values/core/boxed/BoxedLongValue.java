@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 public final class BoxedLongValue extends BoxedWholeNumberValue<Long, BoxedLongValue> {
 
     // These conditions have no arguments, so every value shares them
-    private static final NumberConditions<Long> CONDITIONS = NumberConditions.of(new WholeNumberOperations<>(
+    private static final NumberConditions<Long> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(
             0L,
             Long.MIN_VALUE,
             Long.MAX_VALUE

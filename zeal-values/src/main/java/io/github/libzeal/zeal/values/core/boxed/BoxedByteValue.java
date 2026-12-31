@@ -11,7 +11,7 @@ public final class BoxedByteValue
         extends BoxedWholeNumberValue<Byte, BoxedByteValue> {
 
     // These conditions have no arguments, so every value shares them
-    private static final NumberConditions<Byte> CONDITIONS = NumberConditions.of(new WholeNumberOperations<>(
+    private static final NumberConditions<Byte> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(
             (byte) 0,
             Byte.MIN_VALUE,
             Byte.MAX_VALUE
