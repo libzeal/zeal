@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
-    implements OrderedSequenceValueTest<List<String>, ListValue<String>> {
+    implements OrderedSequenceValueContract<List<String>, ListValue<String>> {
 
     @Override
     protected ListValue<String> expression(final List<String> value) {

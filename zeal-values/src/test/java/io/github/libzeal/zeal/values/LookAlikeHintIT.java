@@ -29,7 +29,7 @@ import static io.github.libzeal.zeal.values.Values.value;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class LookAlikeHintTest {
+class LookAlikeHintIT {
 
     private static final String INCLUDES_LONG = "Subject does not include 1 (Integer), but it includes 1 (Long)";
 

@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
-    implements OrderedSequenceValueTest<String[], ArrayValue<String>> {
+    implements OrderedSequenceValueContract<String[], ArrayValue<String>> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final String[] VALUE_A = {"foo"};

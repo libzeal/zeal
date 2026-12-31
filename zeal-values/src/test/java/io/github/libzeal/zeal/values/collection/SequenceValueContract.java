@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
+interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
 
     String NULL_DESIRED_HINT = "Desired elements is (null), which passes by default";
 

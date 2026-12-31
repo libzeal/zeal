@@ -16,7 +16,7 @@ import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.de
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
-    implements SequenceValueTest<Set<String>, SetValue<String>> {
+    implements SequenceValueContract<Set<String>, SetValue<String>> {
 
     @Override
     protected SetValue<String> expression(final Set<String> value) {

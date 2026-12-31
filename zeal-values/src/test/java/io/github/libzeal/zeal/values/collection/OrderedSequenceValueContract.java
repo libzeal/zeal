@@ -3,8 +3,8 @@ package io.github.libzeal.zeal.values.collection;
 import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.junit.jupiter.api.Test;
 
-interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, E>>
-    extends SequenceValueTest<S, E> {
+interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, String, E>>
+    extends SequenceValueContract<S, E> {
 
     @Override
     default String includedHint() {

@@ -3,12 +3,18 @@ package io.github.libzeal.zeal.assertion;
 import io.github.libzeal.zeal.report.formatter.text.TextFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.ArgumentsSource;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 
 @SuppressWarnings("java:S2699")
 class AssertionsTest {
+
+    private static final String CASES = "io.github.libzeal.zeal.assertion.AssertionTestCases#";
 
     private AssertionTestCases helper;
 
@@ -22,8 +28,8 @@ class AssertionsTest {
     // ------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredRequireTest.ExceptionThrownArgumentsProvider.class)
-    void whenRequire(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @MethodSource(CASES + "requireCases")
+    void whenRequire(final ExceptionTestCaseData testData) {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 Assertions::require,
@@ -32,8 +38,8 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredRequireTest.ExceptionThrownArgumentsProvider.class)
-    void whenRequireWithMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @MethodSource(CASES + "requireCases")
+    void whenRequireWithMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
                 Assertions::require
@@ -41,8 +47,8 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredRequireTest.ExceptionThrownArgumentsProvider.class)
-    void whenRequireWithMissingMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @MethodSource(CASES + "requireCases")
+    void whenRequireWithMissingMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
                 Assertions::require
@@ -72,7 +78,7 @@ class AssertionsTest {
     // ------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredRequireTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "requireExpressionCases")
     void whenRequireExpression(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
@@ -82,7 +88,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredRequireTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "requireExpressionCases")
     void whenRequireExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
@@ -91,7 +97,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredRequireTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "requireExpressionCases")
     void whenRequireExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
@@ -122,8 +128,8 @@ class AssertionsTest {
     // ------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredConfirmTest.ExceptionThrownArgumentsProvider.class)
-    void whenConfirm(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @MethodSource(CASES + "confirmCases")
+    void whenConfirm(final ExceptionTestCaseData testData) {
         helper.whenCall_thenExceptionThrown(
                 testData,
                 Assertions::confirm,
@@ -132,8 +138,8 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredConfirmTest.ExceptionThrownArgumentsProvider.class)
-    void whenConfirmWithMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @MethodSource(CASES + "confirmCases")
+    void whenConfirmWithMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
                 Assertions::confirm
@@ -141,8 +147,8 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredConfirmTest.ExceptionThrownArgumentsProvider.class)
-    void whenConfirmWithMissingMessage(final AssertionTestCases.ExceptionTestCaseData testData) {
+    @MethodSource(CASES + "confirmCases")
+    void whenConfirmWithMissingMessage(final ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
                 Assertions::confirm
@@ -172,7 +178,7 @@ class AssertionsTest {
     // ------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredConfirmTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "confirmExpressionCases")
     void whenConfirmExpression(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
@@ -182,7 +188,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredConfirmTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "confirmExpressionCases")
     void whenConfirmExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
@@ -191,7 +197,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredConfirmTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "confirmExpressionCases")
     void whenConfirmExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
@@ -222,7 +228,7 @@ class AssertionsTest {
     // ------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredEnsureTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "ensureExpressionCases")
     void whenEnsureExpression(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpression_thenExceptionThrown(
                 testData,
@@ -232,7 +238,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredEnsureTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "ensureExpressionCases")
     void whenEnsureExpressionWithMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMessage_thenExceptionThrown(
                 testData,
@@ -241,7 +247,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredEnsureTest.ExpressionFailureArgumentsProvider.class)
+    @MethodSource(CASES + "ensureExpressionCases")
     void whenEnsureExpressionWithMissingMessage(final ExpressionExceptionTestCaseData testData) {
         helper.whenCallExpressionWithMissingMessage_thenExceptionThrown(
                 testData,
@@ -272,7 +278,7 @@ class AssertionsTest {
     // ------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredEnsureTest.ExceptionThrownArgumentsProvider.class)
+    @MethodSource(CASES + "ensureCases")
     void whenEnsure_thenExceptionThrown(final ExceptionTestCaseData testData) {
         helper.whenCall_thenExceptionThrown(
                 testData,
@@ -282,7 +288,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredEnsureTest.ExceptionThrownArgumentsProvider.class)
+    @MethodSource(CASES + "ensureCases")
     void whenEnsureWithMessage_thenExceptionThrown(final ExceptionTestCaseData testData) {
         helper.whenCallWithMessage_thenExceptionThrown(
                 testData,
@@ -291,7 +297,7 @@ class AssertionsTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ArgumentsSource(ConfiguredEnsureTest.ExceptionThrownArgumentsProvider.class)
+    @MethodSource(CASES + "ensureCases")
     void whenEnsureWithMissingMessage_thenExceptionThrown(final ExceptionTestCaseData testData) {
         helper.whenCallWithMissingMessage_thenExceptionThrown(
                 testData,
@@ -315,5 +321,50 @@ class AssertionsTest {
                 testData,
                 Assertions::ensure
         );
+    }
+
+    // -------------------------------------------------------------------------
+    // Message suppliers
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> supplierActions() {
+        return Stream.of(
+                supplierAction("require", Assertions::require),
+                expressionSupplierAction("require", Assertions::require),
+                supplierAction("requireOrThrow", (e, m) -> Assertions.requireOrThrow(e, m, IllegalStateException::new)),
+                expressionSupplierAction("requireOrThrow", (e, m) -> Assertions.requireOrThrow(e, m, IllegalStateException::new)),
+                supplierAction("confirm", Assertions::confirm),
+                expressionSupplierAction("confirm", Assertions::confirm),
+                supplierAction("confirmOrThrow", (e, m) -> Assertions.confirmOrThrow(e, m, IllegalStateException::new)),
+                expressionSupplierAction("confirmOrThrow", (e, m) -> Assertions.confirmOrThrow(e, m, IllegalStateException::new)),
+                supplierAction("ensure", Assertions::ensure),
+                expressionSupplierAction("ensure", Assertions::ensure),
+                supplierAction("ensureOrThrow", (e, m) -> Assertions.ensureOrThrow(e, m, IllegalStateException::new)),
+                expressionSupplierAction("ensureOrThrow", (e, m) -> Assertions.ensureOrThrow(e, m, IllegalStateException::new))
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("supplierActions")
+    void givenFailingExpression_whenAssertWithSupplier_thenSuppliedMessageUsed(final String name, final UnarySupplierAction action) {
+        AssertionTestCases.whenFailsWithMessageSupplier_thenSuppliedMessageUsed(action);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("supplierActions")
+    void givenPassingExpression_whenAssertWithSupplier_thenSupplierNotCalled(final String name, final UnarySupplierAction action) {
+        AssertionTestCases.whenPassesWithMessageSupplier_thenSupplierNotCalled(action);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("supplierActions")
+    void givenSupplierOfNull_whenAssertWithSupplier_thenNoMessageIncluded(final String name, final UnarySupplierAction action) {
+        AssertionTestCases.whenFailsWithSupplierOfNull_thenNoMessageIncluded(action);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("supplierActions")
+    void givenNullExpressionOrSupplier_whenAssertWithSupplier_thenExceptionThrown(final String name, final UnarySupplierAction action) {
+        AssertionTestCases.whenNullExpressionOrSupplier_thenExceptionThrown(action);
     }
 }
