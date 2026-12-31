@@ -154,6 +154,14 @@ class LimitExpressionTest {
         assertNotEquals(new LimitExpression(ConditionName.of("foo"), 1, List.of(child)), new LimitExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
+    @Test
+    void givenDifferentName_whenEquals_thenNotEqual() {
+        assertNotEquals(
+                new LimitExpression(ConditionName.of("foo"), 1, List.of()),
+                new LimitExpression(ConditionName.of("bar"), 1, List.of())
+        );
+    }
+
     // -------------------------------------------------------------------------
     // toString
     // -------------------------------------------------------------------------

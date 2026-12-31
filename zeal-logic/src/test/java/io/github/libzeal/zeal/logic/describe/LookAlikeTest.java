@@ -7,8 +7,10 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -127,6 +129,11 @@ class LookAlikeTest {
         };
 
         assertNotFound(List.of(2), endless);
+    }
+
+    @Test
+    void givenMapsImplementedDifferently_whenFind_thenNotFound() {
+        assertNotFound(List.of(Map.of(1, "Frodo")), List.of(new TreeMap<>(Map.of(1L, "Frodo"))));
     }
 
     // -------------------------------------------------------------------------

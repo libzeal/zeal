@@ -382,4 +382,18 @@ class PhraseTest {
         // can be, rather than all 25
         assertEquals("[[[" + "z".repeat(CaptureLimits.MAX_LENGTH) + ", ...], ...], ...]", described(outer));
     }
+
+    // -------------------------------------------------------------------------
+    // masked
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenValueAtStart_whenMasked_thenHidden() {
+        assertEquals("(secret) is a friend", Phrase.ofValue("mellon").literal(" is a friend").masked().toString());
+    }
+
+    @Test
+    void givenOnlyLiterals_whenMasked_thenUnchanged() {
+        assertEquals(Phrase.of("Speak, ").literal("friend"), Phrase.of("Speak, ").literal("friend").masked());
+    }
 }

@@ -120,4 +120,55 @@ class RootCauseTest {
                 RootCause.of(evaluation.cause().traces().getFirst()).block(configuration).render(Space.of(80))
         );
     }
+
+    @Test
+    void givenOnlyExpectedIsDiff_whenBlock_thenValuesShown() {
+
+        final Diff diff = Diff.between("the cat sat", "the cat sit").expected();
+
+        assertValuesShown("the cat sat", "the cat ran", diff, Description.of("the cat ran"));
+    }
+
+    @Test
+    void givenDiffWithoutChanges_whenBlock_thenValuesShown() {
+
+        final Diff.Pair diff = Diff.between("the cat sat", "the cat sat");
+
+        assertValuesShown("the cat sat", "the cat sat", diff.expected(), diff.actual());
+    }
+
+    private static void assertValuesShown(
+            final String expectedText,
+            final String actualText,
+            final Description expected,
+            final Description actual
+    ) {
+
+        final Rationale rationale = new SimpleRationale(expected, null, actual, null, null);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("cat"), rationale, null);
+
+        assertEquals(
+                Lines.of(
+                        "Expression  : cat",
+                        "Expected    : " + expectedText,
+                        "Actual      : " + actualText,
+                        "Cause trace : cat"
+                ),
+                RootCause.of(evaluation.cause().traces().getFirst()).block(CONFIGURATION).render(Space.of(80))
+        );
+    }
+
+    @Test
+    void givenDiffWithOnlyInsertion_whenBlock_thenDifferenceShown() {
+
+        final Diff.Pair diff = Diff.between("The cat sat on the mat", "The cat xsat on the mat");
+        final Rationale rationale = new SimpleRationale(diff.expected(), null, diff.actual(), null, null);
+        final Evaluation evaluation = new TerminalEvaluation(false, ConditionName.of("cat"), rationale, null);
+        final String text = RootCause.of(evaluation.cause().traces().getFirst())
+                .block(CONFIGURATION)
+                .render(Space.of(80))
+                .toString();
+
+        assertTrue(text.contains("Changes"), text);
+    }
 }

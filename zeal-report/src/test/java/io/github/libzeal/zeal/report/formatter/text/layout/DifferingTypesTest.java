@@ -205,4 +205,33 @@ class DifferingTypesTest {
             }
         }
     }
+
+    @Test
+    void givenTextOfSameTypeAsSequence_whenAddedTo_thenNoTypeAdded() {
+
+        final Description list = new Description.Sequence(List.of(Description.of(1)), 0, List.class);
+        final Description text = new Description.Text("[1]", 0, List.class);
+
+        assertEquals(list, DifferingTypes.addedTo(list, text));
+        assertEquals(text, DifferingTypes.addedTo(text, list));
+    }
+
+    @Test
+    void givenTextOfSameTypeAsMap_whenAddedTo_thenNoTypeAdded() {
+
+        final Description map = new Description.Map(List.of(), 1, Map.class);
+        final Description text = new Description.Text("{...}", 0, Map.class);
+
+        assertEquals(map, DifferingTypes.addedTo(map, text));
+        assertEquals(text, DifferingTypes.addedTo(text, map));
+    }
+
+    @Test
+    void givenNegated_whenAddedTo_thenNoTypeAdded() {
+
+        final Description negated = new Description.Negated(Description.of(1));
+
+        assertEquals(negated, DifferingTypes.addedTo(negated, Description.of(1L)));
+        assertEquals(Description.of(1L), DifferingTypes.addedTo(Description.of(1L), negated));
+    }
 }

@@ -262,6 +262,11 @@ class EscaperTest {
         assertEquals(6, Escaper.unescapedLength(escaped, 5, escaped.length()));
     }
 
+    @Test
+    void givenBackslashAtEnd_whenUnescapedLength_thenCountedOnce() {
+        assertEquals(4, Escaper.unescapedLength("Sam\\", 0, 4));
+    }
+
     // -------------------------------------------------------------------------
     // isWithinEscape
     // -------------------------------------------------------------------------
@@ -318,5 +323,15 @@ class EscaperTest {
     @Test
     void givenUnicodeEscapeCutShort_whenIsEscaped_thenFalse() {
         assertFalse(Escaper.isEscaped("\\u12"));
+    }
+
+    @Test
+    void givenLoneLowSurrogateAtStart_whenIsEscaped_thenFalse() {
+        assertFalse(Escaper.isEscaped("\uDE00"));
+    }
+
+    @Test
+    void givenPrivateUsePairInLastPlane_whenIsEscaped_thenTrue() {
+        assertTrue(Escaper.isEscaped("\uDBFF\uDFFD"));
     }
 }

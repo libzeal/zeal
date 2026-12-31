@@ -160,6 +160,14 @@ class CauseTest {
         assertEquals("first -> second", new Cause.Trace(List.of(FIRST, SECOND)).toString());
     }
 
+    @Test
+    void givenCause_whenToString_thenEvaluationAndDirectCauseIncluded() {
+
+        final DirectCause direct = DirectCause.of(SECOND);
+
+        assertEquals("Cause[evaluation=" + FIRST + ", direct=" + direct + "]", new Cause(FIRST, direct).toString());
+    }
+
     // -------------------------------------------------------------------------
     // isNegated
     // -------------------------------------------------------------------------
@@ -277,6 +285,28 @@ class CauseTest {
         assertEquals(cause.hashCode(), traced.hashCode());
         assertNotEquals(cause, new Cause(SECOND, DirectCause.self()));
         assertNotEquals(cause, new Cause(FIRST, DirectCause.of(SECOND)));
+    }
+
+    @Test
+    void givenSameInstance_whenEquals_thenEqual() {
+
+        final Cause cause = new Cause(FIRST, DirectCause.self());
+
+        assertEquals(cause, cause);
+    }
+
+    @Test
+    void givenOtherObject_whenEquals_thenNotEqual() {
+        assertNotEquals(new Cause(FIRST, DirectCause.self()), FIRST);
+    }
+
+    // -------------------------------------------------------------------------
+    // evaluation
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenEvaluation_thenSuppliedEvaluationReturned() {
+        assertSame(FIRST, new Cause(FIRST, DirectCause.self()).evaluation());
     }
 
     // -------------------------------------------------------------------------

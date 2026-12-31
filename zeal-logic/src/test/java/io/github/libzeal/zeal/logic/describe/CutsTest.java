@@ -204,6 +204,25 @@ class CutsTest {
         assertTrue(cuts.isAllowed(text.length()));
     }
 
+    @Test
+    void givenLineBreakBeforeAccent_whenIsAllowed_thenAllowedBetweenThem() {
+
+        final String text = "Sam\r\n\u0301\rx\u0301";
+
+        for (int position = 0; position <= text.length(); position++) {
+            assertEquals(isBoundary(text, position), Cuts.cursor(text, 0).isAllowed(position), "Position " + position);
+        }
+    }
+
+    @Test
+    void givenPositionBeforeStart_whenIsAllowed_thenSameAsGraphemeClusters() {
+
+        final String text = "Eowyne\u0301 of Rohan";
+
+        assertFalse(Cuts.cursor(text, 10).isAllowed(6));
+        assertTrue(Cuts.cursor(text, 10).isAllowed(7));
+    }
+
     // -------------------------------------------------------------------------
     // atOrBefore
     // -------------------------------------------------------------------------

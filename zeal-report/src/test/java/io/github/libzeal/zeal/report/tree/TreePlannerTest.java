@@ -1,11 +1,17 @@
 package io.github.libzeal.zeal.report.tree;
 
 import io.github.libzeal.zeal.logic.Expression;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
+import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation;
 import io.github.libzeal.zeal.logic.operator.ExactlyExpression;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.report.test.NamedExpressions.and;
@@ -19,9 +25,10 @@ class TreePlannerTest {
     private static final TreeLimits LIMITS = new TreeLimits(10, 10, 100, 10, 10);
 
     private static List<String> plan(final Expression expression, final TreeLimits limits) {
+        return plan(expression.evaluate(defaults()), limits);
+    }
 
-        final Evaluation evaluation = expression.evaluate(defaults());
-
+    private static List<String> plan(final Evaluation evaluation, final TreeLimits limits) {
         return new TreePlanner().plan(evaluation, evaluation.cause().traces(), limits)
                 .stream()
                 .map(entry -> entry.depth() + " " + describe(entry))
@@ -123,6 +130,48 @@ class TreePlannerTest {
         assertEquals(
                 List.of("0 AND", "1 OR (noncontributor)", "2 collapsed 1", "1 b (root cause 1 of 1)"),
                 plan(and("AND", or("OR", t("a")), f("b")), new TreeLimits(10, 10, 100, 1, 10))
+        );
+    }
+
+    @Test
+    void givenRootCauseAtMaximumDepth_whenPlan_thenItsChildrenCollapsed() {
+        assertEquals(
+                List.of("0 AND", "1 OR (root cause 1 of 1)", "2 collapsed 2"),
+                plan(and("AND", or("OR", f("a"), f("b"))), new TreeLimits(10, 10, 100, 1, 10))
+        );
+    }
+
+    @Test
+    void givenSkippedGroupAtMaximumDepth_whenPlan_thenItsChildrenCollapsed() {
+        assertEquals(
+                List.of("0 AND", "1 a (root cause 1 of 1)", "1 NEXT (skipped)", "2 collapsed 1"),
+                plan(and("AND", f("a"), and("NEXT", t("b"))), new TreeLimits(10, 10, 100, 1, 10))
+        );
+    }
+
+    @Test
+    void givenSkippedGroupAtMaximumExpandedDepth_whenPlan_thenItsChildrenCollapsed() {
+        assertEquals(
+                List.of("0 AND", "1 a (root cause 1 of 1)", "1 NEXT (skipped)", "2 collapsed 1"),
+                plan(and("AND", f("a"), and("NEXT", t("b"))), new TreeLimits(10, 10, 100, 10, 1))
+        );
+    }
+
+    private static Evaluation causedBy(final String name, final Evaluation... children) {
+        return new CompoundEvaluation(
+                false, ConditionName.of(name), children[0].rationale(), null, DirectCause.of(List.of(children)),
+                Stream.of(children).<SkippableEvaluation>map(Evaluated::new).toList()
+        );
+    }
+
+    @Test
+    void givenSameRootCauseBelowMaximumDepthTwice_whenPlan_thenShownOnce() {
+
+        final Evaluation shared = f("a").evaluate(defaults());
+
+        assertEquals(
+                List.of("0 AND", "1 elided 1", "2 a (root cause 1 of 2)"),
+                plan(causedBy("AND", causedBy("OR", shared), causedBy("NOR", shared)), new TreeLimits(10, 10, 100, 0, 10))
         );
     }
 }

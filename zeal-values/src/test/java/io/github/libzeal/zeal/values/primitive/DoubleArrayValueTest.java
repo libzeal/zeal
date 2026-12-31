@@ -154,6 +154,19 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
+    @Test
+    void givenDifferentMin_whenMinIs_thenFalse() {
+        newTestCase()
+                .subject(new double[]{0.5, 0.25})
+                .expression(value -> value.minimumIs(0.5))
+                .result(false)
+                .name("minIs[0.5]")
+                .expected("min = 0.5")
+                .actual("min = 0.25")
+                .hint("The minimum element is not 0.5")
+                .run();
+    }
+
     // -------------------------------------------------------------------------
     // maximumIs
     // -------------------------------------------------------------------------
@@ -181,6 +194,19 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .expected("max = 0.0")
                 .actual("empty")
                 .hint("An empty array has no maximum element")
+                .run();
+    }
+
+    @Test
+    void givenDifferentMax_whenMaxIs_thenFalse() {
+        newTestCase()
+                .subject(new double[]{0.5, 0.25})
+                .expression(value -> value.maximumIs(0.25))
+                .result(false)
+                .name("maxIs[0.25]")
+                .expected("max = 0.25")
+                .actual("max = 0.5")
+                .hint("The maximum element is not 0.25")
                 .run();
     }
 

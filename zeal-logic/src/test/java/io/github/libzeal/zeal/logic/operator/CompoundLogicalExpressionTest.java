@@ -278,6 +278,11 @@ class CompoundLogicalExpressionTest {
         assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("foo"), List.of()));
     }
 
+    @Test
+    void givenOtherObject_whenEquals_thenNotEqual() {
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), "foo");
+    }
+
     // -------------------------------------------------------------------------
     // toString
     // -------------------------------------------------------------------------

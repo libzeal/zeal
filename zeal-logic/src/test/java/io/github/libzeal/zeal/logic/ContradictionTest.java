@@ -7,6 +7,9 @@ import io.github.libzeal.zeal.logic.operator.Operators;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.util.Optional;
+
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertDepthFirstTraversalIsTerminal;
 import static io.github.libzeal.zeal.logic.test.Assertions.assertRationaleEquals;
@@ -51,6 +54,16 @@ class ContradictionTest {
     @Test
     void givenDefault_whenEvaluateTwice_thenDistinctEvaluationsReturned() {
         assertNotSame(contradiction.evaluate(defaults()), contradiction.evaluate(defaults()));
+    }
+
+    @Test
+    void givenTimingOff_whenEvaluate_thenNoDuration() {
+        assertEquals(Optional.empty(), contradiction.evaluate(defaults().withTimingOff()).duration());
+    }
+
+    @Test
+    void givenTimingOn_whenEvaluate_thenDurationIsZero() {
+        assertEquals(Optional.of(Duration.ZERO), contradiction.evaluate(defaults().withTimingOn()).duration());
     }
 
     // -------------------------------------------------------------------------

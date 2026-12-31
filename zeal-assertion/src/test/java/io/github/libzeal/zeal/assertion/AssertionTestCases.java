@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.assertion;
 import io.github.libzeal.zeal.assertion.error.AssertionFailedError;
 import io.github.libzeal.zeal.assertion.error.PostconditionFailedException;
 import io.github.libzeal.zeal.assertion.error.PreconditionFailedException;
+import io.github.libzeal.zeal.assertion.error.ExceptionFactory;
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Condition;
@@ -233,6 +234,38 @@ public class AssertionTestCases {
         );
 
         assertTrue(thrown.getMessage().startsWith("\n\n"), thrown.getMessage());
+    }
+
+    public static Arguments throwingAction(final String name, final String message, final UnaryThrowingAction action) {
+        return Arguments.of(name + " (unary expression)", message, action);
+    }
+
+    public static Arguments expressionThrowingAction(
+            final String name,
+            final String message,
+            final ExpressionThrowingAction action
+    ) {
+
+        final UnaryThrowingAction returningSubject = (expression, exception) -> {
+            action.perform(expression, exception);
+            return expression.subject();
+        };
+
+        return Arguments.of(name + " (expression)", message, returningSubject);
+    }
+
+    public static void whenFails_thenCustomExceptionThrown(final String message, final UnaryThrowingAction action) {
+
+        final IllegalStateException thrown = assertThrows(
+                IllegalStateException.class,
+                () -> action.perform(expression(false, SUBJECT), IllegalStateException::new)
+        );
+
+        assertTrue(thrown.getMessage().startsWith(message + "\n\n"), thrown.getMessage());
+    }
+
+    public static void whenPasses_thenSubjectReturned(final UnaryThrowingAction action) {
+        assertEquals(SUBJECT, action.perform(expression(true, SUBJECT), IllegalStateException::new));
     }
 
     public static void whenNullExpressionOrSupplier_thenExceptionThrown(final UnarySupplierAction action) {
@@ -519,5 +552,15 @@ public class AssertionTestCases {
     @FunctionalInterface
     public interface ExpressionSupplierAction {
         void perform(Expression expression, Supplier<String> message);
+    }
+
+    @FunctionalInterface
+    public interface UnaryThrowingAction {
+        Object perform(UnaryExpression<Object> expression, ExceptionFactory<IllegalStateException> exception);
+    }
+
+    @FunctionalInterface
+    public interface ExpressionThrowingAction {
+        void perform(Expression expression, ExceptionFactory<IllegalStateException> exception);
     }
 }

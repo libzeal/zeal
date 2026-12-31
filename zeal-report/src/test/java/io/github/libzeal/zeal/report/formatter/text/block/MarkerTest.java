@@ -145,4 +145,12 @@ class MarkerTest {
 
         assertEquals(Set.of(Role.LABEL), marked.getFirst().roles());
     }
+
+    @Test
+    void givenGroup_whenMarked_thenRunsOfGroupAdded() {
+        assertEquals(
+                List.of("Frodo", "Sam"),
+                textsOf(MARKER.marked(List.of(Run.group(List.of(Run.text("Frodo"), Run.text("Sam")), Role.LABEL))))
+        );
+    }
 }

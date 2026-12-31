@@ -218,6 +218,20 @@ class SkippableEvaluationTest {
     }
 
     // -------------------------------------------------------------------------
+    // outline
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenCompoundExpression_whenOutline_thenOutlineOfExpression() {
+
+        final AndExpression expression = AndExpression.named(ConditionName.of("compound"), List.of(EXPRESSION));
+        final SkippedCompound skipped =
+                assertInstanceOf(SkippedCompound.class, Skipped.of(expression, SkipCause.of(DECIDER)));
+
+        assertEquals(ExpressionOutline.of(expression), skipped.outline());
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 

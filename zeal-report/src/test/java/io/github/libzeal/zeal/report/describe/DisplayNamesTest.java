@@ -5,8 +5,10 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Cause;
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
+import io.github.libzeal.zeal.logic.evaluation.DirectCause;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.SkipCause;
+import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.SkippedCompound;
 import io.github.libzeal.zeal.logic.operator.Operators;
@@ -184,6 +186,18 @@ class DisplayNamesTest {
         final Cause.Trace trace = new Cause.Trace(List.of(compound, f("b").evaluate(defaults())));
 
         assertThrows(IllegalArgumentException.class, () -> DisplayNames.ofTrace(trace));
+    }
+
+    @Test
+    void givenSkippedSiblingBeforeRootCause_whenOfTrace_thenRootCauseNumberedByPosition() {
+
+        final Evaluation cause = f("a").evaluate(defaults());
+        final Evaluation evaluation = new CompoundEvaluation(
+                false, ConditionName.of("GROUP"), cause.rationale(), null, DirectCause.of(cause),
+                List.of(Skipped.of(t("a"), SkipCause.of(cause)), new Evaluated(cause))
+        );
+
+        assertEquals(List.of("GROUP", "a #2"), texts(DisplayNames.ofTrace(firstTraceOf(evaluation))));
     }
 
     // -------------------------------------------------------------------------

@@ -76,6 +76,19 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .run();
     }
 
+    @Test
+    void givenDifferentMin_whenMinIs_thenFalse() {
+        newTestCase()
+                .subject(new float[]{0.5f, 0.25f})
+                .expression(value -> value.minimumIs(0.5f))
+                .result(false)
+                .name("minIs[0.5]")
+                .expected("min = 0.5")
+                .actual("min = 0.25")
+                .hint("The minimum element is not 0.5")
+                .run();
+    }
+
     // -------------------------------------------------------------------------
     // maximumIs
     // -------------------------------------------------------------------------
@@ -90,6 +103,19 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .expected("max = 0.5")
                 .actual("max = 0.5")
                 .hint("The maximum element is 0.5")
+                .run();
+    }
+
+    @Test
+    void givenDifferentMax_whenMaxIs_thenFalse() {
+        newTestCase()
+                .subject(new float[]{0.5f, 0.25f})
+                .expression(value -> value.maximumIs(0.25f))
+                .result(false)
+                .name("maxIs[0.25]")
+                .expected("max = 0.25")
+                .actual("max = 0.5")
+                .hint("The maximum element is not 0.25")
                 .run();
     }
 

@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.operator.StopRule.never;
+import static io.github.libzeal.zeal.logic.operator.StopRule.unanimous;
 import static io.github.libzeal.zeal.logic.operator.StopRule.when;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.f;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.t;
@@ -50,5 +51,40 @@ class StopRuleTest {
         final Progress progress = new Progress(latest, List.of(latest), List.of(), 0);
 
         assertEquals(Optional.empty(), never().decide(progress));
+    }
+
+    // -------------------------------------------------------------------------
+    // unanimous
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEveryResultSame_whenUnanimous_thenEvaluationContinues() {
+
+        final Evaluation first = t("a").evaluate(defaults());
+        final Evaluation latest = t("b").evaluate(defaults());
+        final Progress progress = new Progress(latest, List.of(first, latest), List.of(), 1);
+
+        assertEquals(Optional.empty(), unanimous().decide(progress));
+    }
+
+    @Test
+    void givenLatestIsFirstToDiffer_whenUnanimous_thenFirstAndLatestAreDecidingCause() {
+
+        final Evaluation first = t("a").evaluate(defaults());
+        final Evaluation latest = f("b").evaluate(defaults());
+        final Progress progress = new Progress(latest, List.of(first), List.of(latest), 1);
+
+        assertEquals(Optional.of(DirectCause.of(List.of(first, latest))), unanimous().decide(progress));
+    }
+
+    @Test
+    void givenEarlierResultsDiffer_whenUnanimous_thenEvaluationContinues() {
+
+        final Evaluation first = t("a").evaluate(defaults());
+        final Evaluation second = f("b").evaluate(defaults());
+        final Evaluation latest = f("c").evaluate(defaults());
+        final Progress progress = new Progress(latest, List.of(first), List.of(second, latest), 1);
+
+        assertEquals(Optional.empty(), unanimous().decide(progress));
     }
 }

@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.report.formatter.json;
 
 import io.github.libzeal.zeal.logic.describe.Description;
+import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Diff;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,7 @@ class JsonValueTest {
                 Arguments.of(Description.of(null), "{'kind':'null','text':'(null)'}"),
                 Arguments.of(new Description.Secret(), "{'kind':'secret','text':'(secret)'}"),
                 Arguments.of(Phrase.of("is ").value(1), "{'kind':'phrase','text':'is 1'}"),
+                Arguments.of(ConditionName.of("isNull"), "{'kind':'phrase','text':'isNull'}"),
                 Arguments.of(Description.of("Frodo"), "{'kind':'value','text':'Frodo','type':'java.lang.String'}"),
                 Arguments.of(
                         new Description.Text("Fro", 2, String.class),
