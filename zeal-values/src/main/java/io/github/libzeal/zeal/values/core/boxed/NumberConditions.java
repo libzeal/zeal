@@ -11,6 +11,19 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
 
+/**
+ * The conditions of a boxed number.
+ * <p>
+ * The conditions without arguments, such as {@code isPositive}, are created
+ * once for each type of number and shared by every value of that type. The
+ * conditions with an argument, such as {@code isLessThan}, are created each
+ * time they are used.
+ *
+ * @param <N>
+ *         The type of the number.
+ *
+ * @author Justin Albano
+ */
 final class NumberConditions<N extends Number> {
 
     private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
@@ -25,6 +38,12 @@ final class NumberConditions<N extends Number> {
     private final Condition<N> isNegative;
     private final Condition<N> isNotNegative;
 
+    /**
+     * Creates the conditions of a type of number.
+     *
+     * @param operations
+     *         The operations used to compare numbers of that type.
+     */
     NumberConditions(final BoxedNumberOperations<N> operations) {
 
         final N zero = operations.zero();

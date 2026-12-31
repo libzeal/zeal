@@ -9,8 +9,37 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Function;
 
+/**
+ * The conditions that check the order of the elements in an array.
+ * <p>
+ * These conditions have no arguments, so they are created once for each type of
+ * array and shared by every value of that type.
+ *
+ * @param isAscending
+ *         Checks if no element is greater than the next element.
+ * @param isDescending
+ *         Checks if no element is less than the next element.
+ * @param <A>
+ *         The type of the array (such as {@code int[]}).
+ *
+ * @author Justin Albano
+ */
 record OrderConditions<A>(Condition<A> isAscending, Condition<A> isDescending) {
 
+    /**
+     * Creates the order conditions of a type of array.
+     *
+     * @param operations
+     *         The operations used to read the elements of an array.
+     * @param order
+     *         The comparator that defines the ascending order of the elements.
+     * @param <A>
+     *         The type of the array (such as {@code int[]}).
+     * @param <T>
+     *         The type of the elements in the array (such as {@link Integer}).
+     *
+     * @return The order conditions of the type of array.
+     */
     static <A, T> OrderConditions<A> of(
             final PrimitiveArrayOperations<T, A> operations,
             final Comparator<? super T> order
@@ -49,6 +78,8 @@ record OrderConditions<A>(Condition<A> isAscending, Condition<A> isDescending) {
      *
      * @param array
      *         The array to search for the out-of-order element.
+     * @param operations
+     *         The operations used to read the elements of the array.
      * @param comparator
      *         The comparator used to compare each subsequent element.
      *
