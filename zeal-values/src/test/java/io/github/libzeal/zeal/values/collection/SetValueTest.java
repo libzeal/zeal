@@ -68,6 +68,7 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .name("includes[A]")
             .expected("includes[A]")
             .actual("includes[A]")
+            .hint("Subject includes 'A'")
             .run();
     }
 
@@ -104,6 +105,7 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -116,6 +118,7 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 
@@ -164,6 +167,7 @@ class SetValueTest extends ObjectValueTest<Set<String>, SetValue<String>>
             .name("excludes[(null)]")
             .expected("excludes[(null)]")
             .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 

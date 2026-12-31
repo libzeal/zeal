@@ -89,12 +89,12 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenElementsBeyondIntRange_whenMinIs_thenTrue() {
+    void givenElementsBeyondIntRange_whenMinimumIs_thenTrue() {
         newTestCase()
                 .subject(new long[]{Long.MAX_VALUE, Long.MIN_VALUE})
                 .expression(value -> value.minimumIs(Long.MIN_VALUE))
                 .result(true)
-                .name("minIs[-9223372036854775808]")
+                .name("minimumIs[-9223372036854775808]")
                 .expected("min = -9223372036854775808")
                 .actual("min = -9223372036854775808")
                 .hint("The minimum element is -9223372036854775808")
@@ -106,12 +106,12 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenElementsBeyondIntRange_whenMaxIs_thenTrue() {
+    void givenElementsBeyondIntRange_whenMaximumIs_thenTrue() {
         newTestCase()
                 .subject(new long[]{Long.MAX_VALUE, Long.MIN_VALUE})
                 .expression(value -> value.maximumIs(Long.MAX_VALUE))
                 .result(true)
-                .name("maxIs[9223372036854775807]")
+                .name("maximumIs[9223372036854775807]")
                 .expected("max = 9223372036854775807")
                 .actual("max = 9223372036854775807")
                 .hint("The maximum element is 9223372036854775807")

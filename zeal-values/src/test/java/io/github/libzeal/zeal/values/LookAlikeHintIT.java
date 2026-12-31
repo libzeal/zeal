@@ -81,7 +81,7 @@ class LookAlikeHintIT {
     @Test
     void givenSequenceWithoutLookAlike_whenIncludes_thenHintUnchanged() {
         assertEquals("Subject does not include '3'", hintOfFailed(value(longs()).includes(3)));
-        assertEquals(null, hintOfFailed(value(Set.<Object>of(1L)).includes(3)));
+        assertEquals("Subject does not include '3'", hintOfFailed(value(Set.<Object>of(1L)).includes(3)));
     }
 
     @Test
@@ -141,7 +141,10 @@ class LookAlikeHintIT {
 
         final Stream<Object> elements = Stream.of(1L);
 
-        assertEquals(null, hintOfFailed(value((Iterable<Object>) elements::iterator).includes(1)));
+        assertEquals(
+                "Subject does not include '1'",
+                hintOfFailed(value((Iterable<Object>) elements::iterator).includes(1))
+        );
     }
 
     @Test
@@ -176,7 +179,7 @@ class LookAlikeHintIT {
                 "The following desired elements were not found: [1]",
                 hintOfFailed(value(list).includesAll(List.of(1)))
         );
-        assertEquals(null, hintOfFailed(value(set).includes(1)));
+        assertEquals("Subject does not include '1'", hintOfFailed(value(set).includes(1)));
         assertEquals(null, hintOfFailed(value(map).includesKey(1)));
         assertEquals(null, hintOfFailed(value(map).includesValue(2)));
         assertEquals(
@@ -188,7 +191,7 @@ class LookAlikeHintIT {
     @Test
     void givenLookAlike_whenExcludesPasses_thenHintUnchanged() {
         assertEquals("Subject does not include '1'", hintOf(conditionOf(value(longs()).excludes(1))));
-        assertEquals(null, hintOf(conditionOf(value(Set.<Object>of(1L)).excludes(1))));
+        assertEquals("Subject does not include '1'", hintOf(conditionOf(value(Set.<Object>of(1L)).excludes(1))));
         assertEquals(null, hintOf(conditionOf(value(members()).excludesKey(1))));
         assertEquals(
                 "The following desired elements were not found: [1]",

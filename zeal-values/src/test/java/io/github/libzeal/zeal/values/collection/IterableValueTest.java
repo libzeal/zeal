@@ -114,6 +114,7 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
                 .name("includes[e99]")
                 .expected("includes[e99]")
                 .actual("includes[e99]")
+                .hint("Subject includes 'e99'")
                 .run();
 
             assertTrue(collection.read() <= NAMED_ELEMENTS, "Read " + collection.read() + " elements");
@@ -128,6 +129,7 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
                 .name("includes[(null)]")
                 .expected("includes[(null)]")
                 .actual("excludes[(null)]")
+                .hint("Subject does not include '(null)'")
                 .run();
         }
 

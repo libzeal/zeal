@@ -123,7 +123,7 @@ final class StringDiffer {
             return split(bound(withoutEmptyPieces(List.of(new Common(wholeExpected, wholeActual)))), -1);
         }
 
-        List<Piece> pieces = compare(wholeExpected, wholeActual, prefix);
+        List<ComparedPiece> pieces = compare(wholeExpected, wholeActual, prefix);
 
         pieces = alignToCharacters(pieces);
         pieces = mergeCloseChanges(pieces);
@@ -180,14 +180,24 @@ final class StringDiffer {
         }
     }
 
-    private sealed interface Piece permits Common, Change, Skip {
+    private sealed interface Piece permits ComparedPiece, Skip {
+    }
+
+    /**
+     * A piece found by comparing the strings. Text is only skipped once the
+     * comparison is done (see {@link #bound(List)}), so the steps before that
+     * never have to handle a {@link Skip}.
+     */
+    private sealed interface ComparedPiece extends Piece permits Common, Change {
     }
 
     /**
      * Unchanged text. Both ranges have the same length, but their text may
      * differ if the matcher treats different characters as the same.
      */
-    private record Common(Range expected, Range actual) implements Piece {
+    private record Common(
+            Range expected, Range actual
+    ) implements ComparedPiece {
 
         private int length() {
             return expected.length();
@@ -198,13 +208,15 @@ final class StringDiffer {
         }
     }
 
-    private record Change(Range expected, Range actual) implements Piece {
+    private record Change(
+            Range expected, Range actual
+    ) implements ComparedPiece {
     }
 
     private record Skip(Range expected, Range actual) implements Piece {
     }
 
-    private static List<Piece> withoutEmptyPieces(final List<Piece> pieces) {
+    private static List<ComparedPiece> withoutEmptyPieces(final List<ComparedPiece> pieces) {
         return pieces.stream()
                 .filter(piece -> !(piece instanceof Common common && common.length() == 0))
                 .toList();
@@ -244,12 +256,12 @@ final class StringDiffer {
         return isSecondHalf ? index - 1 : index;
     }
 
-    private List<Piece> compare(final Range wholeExpected, final Range wholeActual, final int prefix) {
+    private List<ComparedPiece> compare(final Range wholeExpected, final Range wholeActual, final int prefix) {
 
         final int suffix = commonSuffix(prefix);
         final int expectedEnd = expected.length() - suffix;
         final int actualEnd = actual.length() - suffix;
-        final List<Piece> pieces = new ArrayList<>();
+        final List<ComparedPiece> pieces = new ArrayList<>();
 
         pieces.add(new Common(wholeExpected.slice(0, prefix), wholeActual.slice(0, prefix)));
         pieces.addAll(compareMiddle(new Range(prefix, expectedEnd), new Range(prefix, actualEnd)));
@@ -285,15 +297,15 @@ final class StringDiffer {
         return suffix;
     }
 
-    private List<Piece> compareMiddle(final Range expectedMiddle, final Range actualMiddle) {
+    private List<ComparedPiece> compareMiddle(final Range expectedMiddle, final Range actualMiddle) {
 
-        final List<Piece> whole = List.of(new Change(expectedMiddle, actualMiddle));
+        final List<ComparedPiece> whole = List.of(new Change(expectedMiddle, actualMiddle));
 
         if (expectedMiddle.isEmpty() || actualMiddle.isEmpty()) {
             return whole;
         }
 
-        final List<Piece> pieces = myers(expectedMiddle, actualMiddle);
+        final List<ComparedPiece> pieces = myers(expectedMiddle, actualMiddle);
 
         return pieces == null ? whole : pieces;
     }
@@ -319,7 +331,7 @@ final class StringDiffer {
      * differences takes more than {@link CaptureLimits.Diff#MAX_COMPARISONS}
      * comparisons.
      */
-    private @Nullable List<Piece> myers(final Range expectedRange, final Range actualRange) {
+    private @Nullable List<ComparedPiece> myers(final Range expectedRange, final Range actualRange) {
 
         final int n = expectedRange.length();
         final int m = actualRange.length();
@@ -371,13 +383,13 @@ final class StringDiffer {
      * Walks the trace of the comparison backwards, from the end of both ranges,
      * recording each run of matching characters and each change between runs.
      */
-    private static List<Piece> backtrack(
+    private static List<ComparedPiece> backtrack(
             final Range expectedRange,
             final Range actualRange,
             final List<int[]> trace
     ) {
 
-        final List<Piece> pieces = new ArrayList<>();
+        final List<ComparedPiece> pieces = new ArrayList<>();
         int x = expectedRange.length();
         int y = actualRange.length();
         int changeEndX = x;
@@ -413,7 +425,7 @@ final class StringDiffer {
         return pieces;
     }
 
-    private static void addChange(final List<Piece> pieces, final Range expected, final Range actual) {
+    private static void addChange(final List<ComparedPiece> pieces, final Range expected, final Range actual) {
         if (!expected.isEmpty() || !actual.isEmpty()) {
             pieces.add(new Change(expected, actual));
         }
@@ -428,9 +440,9 @@ final class StringDiffer {
      * unchanged text next to it. Changes that come to touch are merged later
      * (see {@link #mergeCloseChanges(List)}).
      */
-    private List<Piece> alignToCharacters(final List<Piece> pieces) {
+    private List<ComparedPiece> alignToCharacters(final List<ComparedPiece> pieces) {
 
-        final List<Piece> aligned = new ArrayList<>(pieces);
+        final List<ComparedPiece> aligned = new ArrayList<>(pieces);
 
         for (int i = 0; i < aligned.size(); i++) {
             if (aligned.get(i) instanceof Change change) {
@@ -501,11 +513,11 @@ final class StringDiffer {
         return expectedCuts.isAllowed(expectedPosition) && actualCuts.isAllowed(actualPosition);
     }
 
-    private static List<Piece> mergeCloseChanges(final List<Piece> pieces) {
+    private static List<ComparedPiece> mergeCloseChanges(final List<ComparedPiece> pieces) {
 
-        final List<Piece> merged = new ArrayList<>();
+        final List<ComparedPiece> merged = new ArrayList<>();
 
-        for (final Piece piece : pieces) {
+        for (final ComparedPiece piece : pieces) {
 
             final int size = merged.size();
 
@@ -540,9 +552,9 @@ final class StringDiffer {
         return merged;
     }
 
-    private List<Piece> expandToWords(final List<Piece> pieces) {
+    private List<ComparedPiece> expandToWords(final List<ComparedPiece> pieces) {
 
-        final List<Piece> expanded = new ArrayList<>(pieces);
+        final List<ComparedPiece> expanded = new ArrayList<>(pieces);
 
         for (int i = 0; i < expanded.size(); i++) {
             if (expanded.get(i) instanceof Change change) {
@@ -623,12 +635,12 @@ final class StringDiffer {
         };
     }
 
-    private boolean isMostlyChanged(final List<Piece> pieces) {
+    private boolean isMostlyChanged(final List<ComparedPiece> pieces) {
 
         int expectedMarked = 0;
         int actualMarked = 0;
 
-        for (final Piece piece : pieces) {
+        for (final ComparedPiece piece : pieces) {
             if (piece instanceof Change(final Range e, final Range a)) {
                 expectedMarked += e.length();
                 actualMarked += a.length();
@@ -640,7 +652,7 @@ final class StringDiffer {
 
     // ---- Bounding -----------------------------------------------------------
 
-    private List<Piece> bound(final List<Piece> pieces) {
+    private List<Piece> bound(final List<ComparedPiece> pieces) {
 
         final boolean hasChanges = pieces.stream().anyMatch(Change.class::isInstance);
         final List<Piece> bounded = new ArrayList<>();
@@ -656,7 +668,6 @@ final class StringDiffer {
                 case Common common ->
                         boundContext(bounded, common, !isFirst, !isLast);
                 case Change change -> boundChange(bounded, change);
-                case Skip skip -> bounded.add(skip);
             }
         }
 

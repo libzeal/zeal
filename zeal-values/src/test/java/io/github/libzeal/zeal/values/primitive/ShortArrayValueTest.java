@@ -63,12 +63,12 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenMatchingMin_whenMinIs_thenTrue() {
+    void givenMatchingMin_whenMinimumIs_thenTrue() {
         newTestCase()
                 .subject(new short[]{1, -3, 2})
                 .expression(value -> value.minimumIs(-3))
                 .result(true)
-                .name("minIs[-3]")
+                .name("minimumIs[-3]")
                 .expected("min = -3")
                 .actual("min = -3")
                 .hint("The minimum element is -3")
@@ -80,12 +80,12 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenMatchingMax_whenMaxIs_thenTrue() {
+    void givenMatchingMax_whenMaximumIs_thenTrue() {
         newTestCase()
                 .subject(new short[]{1, -3, 2})
                 .expression(value -> value.maximumIs(2))
                 .result(true)
-                .name("maxIs[2]")
+                .name("maximumIs[2]")
                 .expected("max = 2")
                 .actual("max = 2")
                 .hint("The maximum element is 2")

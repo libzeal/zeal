@@ -28,12 +28,17 @@ class SequenceConditionsTest {
 
     @Test
     void givenElement_whenIncludes_thenPasses() {
-        assertPasses(SequenceConditions.includes("Sam", OPERATIONS), HOBBITS, "includes[Sam]", null);
+        assertPasses(SequenceConditions.includes("Sam", OPERATIONS), HOBBITS, "includes[Sam]", "Subject includes 'Sam'");
     }
 
     @Test
     void givenMissingElement_whenIncludes_thenFails() {
-        assertFails(SequenceConditions.includes("Gollum", OPERATIONS), HOBBITS, "includes[Gollum]", null);
+        assertFails(
+                SequenceConditions.includes("Gollum", OPERATIONS),
+                HOBBITS,
+                "includes[Gollum]",
+                "Subject does not include 'Gollum'"
+        );
     }
 
     @Test
@@ -52,12 +57,17 @@ class SequenceConditionsTest {
 
     @Test
     void givenElement_whenExcludes_thenFails() {
-        assertFails(SequenceConditions.excludes("Sam", OPERATIONS), HOBBITS, "excludes[Sam]", null);
+        assertFails(SequenceConditions.excludes("Sam", OPERATIONS), HOBBITS, "excludes[Sam]", "Subject includes 'Sam'");
     }
 
     @Test
     void givenMissingElement_whenExcludes_thenPasses() {
-        assertPasses(SequenceConditions.excludes("Gollum", OPERATIONS), HOBBITS, "excludes[Gollum]", null);
+        assertPasses(
+                SequenceConditions.excludes("Gollum", OPERATIONS),
+                HOBBITS,
+                "excludes[Gollum]",
+                "Subject does not include 'Gollum'"
+        );
     }
 
     // -------------------------------------------------------------------------

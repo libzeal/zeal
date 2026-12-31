@@ -47,11 +47,15 @@ public final class OrderedSequenceConditions {
                 .name(ConditionName.of("lastIndexOfIs", desired, index))
                 .expectedValue(index)
                 .actualValue(context -> context.observed() == -1 ? NOT_FOUND : context.observed())
-                .hint(context -> context.observed() == -1 ?
-                        Statement.of("Desired element not found in subject") :
-                        Statement.of("Desired element last found at index ").value(context.observed()))
-                .explanation(Statement.of("Desired element last found at index ").value(index))
+                .hint(context -> lastFoundAt(context.observed()))
+                .explanation(context -> lastFoundAt(context.observed()))
                 .build();
+    }
+
+    private static Statement lastFoundAt(final int index) {
+        return index == -1 ?
+                Statement.of("Desired element not found in subject") :
+                Statement.of("Desired element last found at index ").value(index);
     }
 
     /**
@@ -230,11 +234,14 @@ public final class OrderedSequenceConditions {
                 .expectedValue(desired)
                 .actualValue(context -> context.observed().orElse(empty))
                 .hint(context -> context.observed().isPresent() ?
-                        Statement.of("Subject has at least one element, but the " + position + " element is not ")
-                                .value(desired) :
+                        Statement.of("Subject has at least one element, but the " + position + " element is not '")
+                                .value(desired)
+                                .literal("'") :
                         Statement.of(empty)
                 )
-                .explanation(context -> Statement.of("The " + position + " element is ").value(desired))
+                .explanation(context -> Statement.of("The " + position + " element is '")
+                        .value(desired)
+                        .literal("'"))
                 .build();
     }
 
@@ -257,7 +264,7 @@ public final class OrderedSequenceConditions {
     public static <T extends @Nullable Object, S> Condition<S> includes(final @Nullable T desired, final OrderedSequenceOperations<T, S> ops) {
         return inclusion(desired, ops)
                 .hint(context -> LookAlikeHint.of(Collections.singletonList(desired), context.subject(), ops)
-                        .orElseGet(() -> notIncluded(desired)))
+                        .orElseGet(() -> SequenceConditions.notIncluded(desired)))
                 .build();
     }
 
@@ -276,12 +283,8 @@ public final class OrderedSequenceConditions {
                 .expected(includes)
                 .negatedExpected(excludes)
                 .actual(context -> context.passed() ? includes : excludes)
-                .hint(notIncluded(desired))
+                .hint(SequenceConditions.notIncluded(desired))
                 .explanation(context -> Statement.of("'").value(desired).literal("' found at index ").value(context.observed()));
-    }
-
-    private static Statement notIncluded(final @Nullable Object desired) {
-        return Statement.of("Subject does not include '").value(desired).literal("'");
     }
 
     /**

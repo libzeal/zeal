@@ -73,11 +73,11 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     final V minimumIs(final Object expected, final Predicate<? super T> matches) {
-        return append(minIsCondition(expected, matches));
+        return append(minimumIsCondition(expected, matches));
     }
 
-    private Condition<A> minIsCondition(final Object expected, final Predicate<? super T> matches) {
-        return extremeCondition("minIs", "min", "minimum", expected, matches, this::min);
+    private Condition<A> minimumIsCondition(final Object expected, final Predicate<? super T> matches) {
+        return extremeCondition("minimumIs", "min", "minimum", expected, matches, this::min);
     }
 
     private Optional<T> min(final A array) {
@@ -85,11 +85,11 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
     }
 
     final V maximumIs(final Object expected, final Predicate<? super T> matches) {
-        return append(maxIsCondition(expected, matches));
+        return append(maximumIsCondition(expected, matches));
     }
 
-    private Condition<A> maxIsCondition(final Object expected, final Predicate<? super T> matches) {
-        return extremeCondition("maxIs", "max", "maximum", expected, matches, this::max);
+    private Condition<A> maximumIsCondition(final Object expected, final Predicate<? super T> matches) {
+        return extremeCondition("maximumIs", "max", "maximum", expected, matches, this::max);
     }
 
     private Condition<A> extremeCondition(

@@ -115,6 +115,11 @@ class TextBreaksTest {
         assertEquals(2, TextBreaks.lineEnd("\\n" + EMOJI, 0, 3));
     }
 
+    @Test
+    void givenNoRoomBeforeEscapeSequence_whenLineEnd_thenWholeEscapeSequenceKept() {
+        assertEquals(2, TextBreaks.lineEnd("\\nx", 0, 0));
+    }
+
     // -------------------------------------------------------------------------
     // cut
     // -------------------------------------------------------------------------

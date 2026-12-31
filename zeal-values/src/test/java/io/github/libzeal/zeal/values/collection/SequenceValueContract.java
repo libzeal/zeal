@@ -2,7 +2,6 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import io.github.libzeal.zeal.values.sequence.SequenceValue;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -20,12 +19,12 @@ interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
 
     S subjectOf(String... elements);
 
-    default @Nullable String includedHint() {
-        return null;
+    default String includedHint() {
+        return "Subject includes 'a'";
     }
 
-    default @Nullable String excludedHint() {
-        return null;
+    default String excludedHint() {
+        return "Subject does not include 'a'";
     }
 
     // -------------------------------------------------------------------------
