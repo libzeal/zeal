@@ -1,5 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.values.sdk.SizeConditions;
 import io.github.libzeal.zeal.values.sequence.SequenceValue;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +20,10 @@ import java.util.SortedSet;
  */
 public final class SetValue<T extends @Nullable Object> extends SequenceValue<Set<T>, T, SetValue<T>> {
 
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<Set<?>> IS_EMPTY = SizeConditions.isEmpty(Set::size);
+    private static final Condition<Set<?>> IS_NOT_EMPTY = SizeConditions.isNotEmpty(Set::size);
+
     /**
      * Creates a set value from the supplied subject.
      *
@@ -26,6 +32,16 @@ public final class SetValue<T extends @Nullable Object> extends SequenceValue<Se
      */
     public SetValue(final @Nullable Set<T> subject) {
         super(subject, "Set value", new SetOperations<>());
+    }
+
+    @Override
+    public SetValue<T> isEmpty() {
+        return append(IS_EMPTY);
+    }
+
+    @Override
+    public SetValue<T> isNotEmpty() {
+        return append(IS_NOT_EMPTY);
     }
 
     /**

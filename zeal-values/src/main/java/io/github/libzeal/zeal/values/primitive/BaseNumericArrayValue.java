@@ -33,16 +33,19 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     private final PrimitiveArrayOperations<T, A> operations;
     private final Comparator<? super T> order;
+    private final OrderConditions<A> orderConditions;
 
     BaseNumericArrayValue(
             final @Nullable A subject,
             final String name,
             final PrimitiveArrayOperations<T, A> operations,
-            final Comparator<? super T> order
+            final Comparator<? super T> order,
+            final OrderConditions<A> orderConditions
     ) {
         super(subject, name, operations);
         this.operations = requireNonNull(operations);
         this.order = requireNonNull(order);
+        this.orderConditions = requireNonNull(orderConditions);
     }
 
     final PrimitiveArrayOperations<T, A> operations() {
@@ -56,11 +59,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
      * @return This value (fluent interface).
      */
     public V isAscending() {
-        return append(isAscendingCondition());
-    }
-
-    private Condition<A> isAscendingCondition() {
-        return orderCondition("isAscending", "ascending", "greater", this::firstDescent);
+        return append(orderConditions.isAscending());
     }
 
     /**
@@ -70,30 +69,7 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
      * @return This value (fluent interface).
      */
     public V isDescending() {
-        return append(isDescendingCondition());
-    }
-
-    private Condition<A> isDescendingCondition() {
-        return orderCondition("isDescending", "descending", "less", this::firstAscent);
-    }
-
-    private Condition<A> orderCondition(
-            final String method,
-            final String order,
-            final String comparison,
-            final Function<A, Optional<OutOfOrder<T>>> findOutOfOrder
-    ) {
-        return observing(findOutOfOrder)
-                .passesIf(Optional::isEmpty)
-                .name(ConditionName.of(method))
-                .expected(order)
-                .actual(context -> Statement.of(context.passed() ? order : "not " + order))
-                .hint(context -> context.observed()
-                        .map(pair -> pair.describe(comparison))
-                        .orElseGet(() -> Statement.of(""))
-                )
-                .explanation("All elements are in " + order + " order")
-                .build();
+        return append(orderConditions.isDescending());
     }
 
     final V minimumIs(final Object expected, final Predicate<? super T> matches) {
@@ -164,55 +140,5 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         }
 
         return Optional.of(smallest);
-    }
-
-    private Optional<OutOfOrder<T>> firstDescent(final A array) {
-        return firstOutOfOrder(array, order);
-    }
-
-    private Optional<OutOfOrder<T>> firstAscent(final A array) {
-        return firstOutOfOrder(array, order.reversed());
-    }
-
-    /**
-     * Finds the first element that is greater than its next element using the
-     * supplied comparator.
-     *
-     * @param array
-     *         The array to search for the out-of-order element.
-     * @param comparator
-     *         The comparator used to compare each subsequent element.
-     *
-     * @return An {@link Optional} populated with the first out-of-order element
-     * if an out-of-order element is found; an empty {@link Optional}
-     * otherwise.
-     */
-    private Optional<OutOfOrder<T>> firstOutOfOrder(final A array, final Comparator<? super T> comparator) {
-
-        for (int i = 0; i + 1 < operations.size(array); i++) {
-
-            final T current = operations.elementAt(array, i);
-            final T next = operations.elementAt(array, i + 1);
-
-            if (comparator.compare(current, next) > 0) {
-                return Optional.of(new OutOfOrder<>(i, current, next));
-            }
-        }
-
-        return Optional.empty();
-    }
-
-    private record OutOfOrder<T>(int index, T current, T next) {
-
-        Statement describe(final String comparison) {
-            return Statement.of("Element ")
-                    .value(current)
-                    .literal(" at index ")
-                    .value(index)
-                    .literal(" is " + comparison + " than element ")
-                    .value(next)
-                    .literal(" at index ")
-                    .value(index + 1);
-        }
     }
 }

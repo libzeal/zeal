@@ -5,8 +5,6 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import static java.util.Objects.requireNonNull;
@@ -95,6 +93,6 @@ class UnaryExpressionChain<S> {
             bound[i] = conditions.get(i).bind(subject);
         }
 
-        return Collections.unmodifiableList(Arrays.asList(bound));
+        return List.of(bound);
     }
 }

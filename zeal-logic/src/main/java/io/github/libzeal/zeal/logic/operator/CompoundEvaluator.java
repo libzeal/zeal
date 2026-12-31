@@ -16,6 +16,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * A common evaluator used to evaluate {@link CompoundExpression}s.
@@ -25,6 +26,11 @@ import java.util.List;
 final class CompoundEvaluator {
 
     private static final String SEPARATOR = ", ";
+
+    // Most groups are small and pass, so they share the text of their result
+    private static final Phrase[] ALL_PASSED = IntStream.rangeClosed(0, 16)
+            .mapToObj(count -> Phrase.of(formatActual(new Tally(count, 0, 0))))
+            .toArray(Phrase[]::new);
 
     private CompoundEvaluator() {
     }
@@ -65,7 +71,7 @@ final class CompoundEvaluator {
 
         final StopWatch stopWatch = StopWatch.started(configuration);
         final List<Expression> expressions = expression.children();
-        final List<SkippableEvaluation> children = Lists.sizedFor(expressions.size());
+        final SkippableEvaluation[] results = new SkippableEvaluation[expressions.size()];
         final List<Evaluation> evaluated = Lists.sizedFor(expressions.size());
         final List<Evaluation> trues = new ArrayList<>();
         final List<Evaluation> falses = new ArrayList<>();
@@ -79,13 +85,13 @@ final class CompoundEvaluator {
             final Expression child = expressions.get(index);
 
             if (decidingCause != null) {
-                children.add(Skipped.of(child, SkipCause.of(decidingCause.evaluations())));
+                results[index] = Skipped.of(child, SkipCause.of(decidingCause.evaluations()));
                 continue;
             }
 
             final Evaluation evaluation = child.evaluate(configuration);
             size = requireWithinMaximumSize(expression, size + evaluation.size());
-            children.add(new Evaluated(evaluation));
+            results[index] = new Evaluated(evaluation);
             evaluated.add(evaluation);
             (evaluation.isTrue() ? trues : falses).add(evaluation);
 
@@ -96,11 +102,12 @@ final class CompoundEvaluator {
         }
 
         final Duration elapsedTime = stopWatch.stop().orElse(null);
+        final List<SkippableEvaluation> children = List.of(results);
         final Tally tally = Tally.of(children);
         final Rationale rationale = new SimpleRationale(
                 criterion.expected(),
                 criterion.negatedExpected(),
-                Phrase.of(formatActual(tally)),
+                actualOf(tally),
                 null,
                 null
         );
@@ -144,6 +151,17 @@ final class CompoundEvaluator {
         }
 
         return size;
+    }
+
+    private static Phrase actualOf(final Tally tally) {
+
+        final boolean allPassed = tally.falseCount() == 0 && tally.skippedCount() == 0;
+
+        if (allPassed && tally.trueCount() < ALL_PASSED.length) {
+            return ALL_PASSED[tally.trueCount()];
+        }
+
+        return Phrase.of(formatActual(tally));
     }
 
     static String formatActual(final Tally tally) {

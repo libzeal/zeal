@@ -12,6 +12,9 @@ public final class IntArrayValue extends BaseWholeNumberArrayValue<int[], Intege
     private static final PrimitiveArrayOperations<Integer, int[]> OPERATIONS =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
+    // These conditions have no arguments, so every value shares them
+    private static final OrderConditions<int[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, order());
+
     /**
      * Creates a new {@code int[]} value.
      *
@@ -19,6 +22,6 @@ public final class IntArrayValue extends BaseWholeNumberArrayValue<int[], Intege
      *         The desired subject.
      */
     public IntArrayValue(final int @Nullable [] subject) {
-        super(subject, "Int array value", OPERATIONS);
+        super(subject, "Int array value", OPERATIONS, ORDER_CONDITIONS);
     }
 }

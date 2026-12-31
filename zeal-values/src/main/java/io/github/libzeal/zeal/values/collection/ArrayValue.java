@@ -1,7 +1,9 @@
 package io.github.libzeal.zeal.values.collection;
 
+import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
+import io.github.libzeal.zeal.values.sdk.SizeConditions;
 import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +20,10 @@ import java.util.function.Predicate;
  */
 public final class ArrayValue<T extends @Nullable Object> extends OrderedSequenceValue<T[], T, ArrayValue<T>> {
 
+    // These conditions have no arguments, so every value shares them
+    private static final Condition<@Nullable Object[]> IS_EMPTY = SizeConditions.isEmpty(array -> array.length);
+    private static final Condition<@Nullable Object[]> IS_NOT_EMPTY = SizeConditions.isNotEmpty(array -> array.length);
+
     /**
      * Creates a new array value using the supplied subject.
      *
@@ -26,6 +32,16 @@ public final class ArrayValue<T extends @Nullable Object> extends OrderedSequenc
      */
     public ArrayValue(final T @Nullable [] subject) {
         super(subject, "Array value", new ArrayOperations<>());
+    }
+
+    @Override
+    public ArrayValue<T> isEmpty() {
+        return append(IS_EMPTY);
+    }
+
+    @Override
+    public ArrayValue<T> isNotEmpty() {
+        return append(IS_NOT_EMPTY);
     }
 
     private static final class ArrayOperations<T extends @Nullable Object>

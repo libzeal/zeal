@@ -13,6 +13,9 @@ public final class ShortArrayValue
     private static final PrimitiveArrayOperations<Short, short[]> OPERATIONS =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
+    // These conditions have no arguments, so every value shares them
+    private static final OrderConditions<short[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, order());
+
     /**
      * Creates a new {@code short[]} value.
      *
@@ -20,6 +23,6 @@ public final class ShortArrayValue
      *         The desired subject.
      */
     public ShortArrayValue(final short @Nullable [] subject) {
-        super(subject, "Short array value", OPERATIONS);
+        super(subject, "Short array value", OPERATIONS, ORDER_CONDITIONS);
     }
 }

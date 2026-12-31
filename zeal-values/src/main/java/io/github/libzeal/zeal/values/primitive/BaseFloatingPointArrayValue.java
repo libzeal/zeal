@@ -31,8 +31,14 @@ import java.util.function.ToDoubleFunction;
 abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFloatingPointArrayValue<A, T, V>>
         extends BaseNumericArrayValue<A, T, V> {
 
-    BaseFloatingPointArrayValue(final @Nullable A subject, final String name, final PrimitiveArrayOperations<T, A> operations) {
-        super(subject, name, operations, Comparator.comparingDouble(Number::doubleValue));
+    private static final Comparator<Number> ORDER = Comparator.comparingDouble(Number::doubleValue);
+
+    BaseFloatingPointArrayValue(final @Nullable A subject, final String name, final PrimitiveArrayOperations<T, A> operations, final OrderConditions<A> orderConditions) {
+        super(subject, name, operations, ORDER, orderConditions);
+    }
+
+    static Comparator<Number> order() {
+        return ORDER;
     }
 
     /**

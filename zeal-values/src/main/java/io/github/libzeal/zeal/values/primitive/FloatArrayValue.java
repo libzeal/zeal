@@ -12,6 +12,9 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
     private static final PrimitiveArrayOperations<Float, float[]> OPERATIONS =
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
+    // These conditions have no arguments, so every value shares them
+    private static final OrderConditions<float[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, order());
+
     /**
      * Creates a new {@code float[]} value.
      *
@@ -19,7 +22,7 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
      *         The desired subject.
      */
     public FloatArrayValue(final float @Nullable [] subject) {
-        super(subject, "Float array value", OPERATIONS);
+        super(subject, "Float array value", OPERATIONS, ORDER_CONDITIONS);
     }
 
     /**

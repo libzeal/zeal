@@ -1,14 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.logic.describe.Description;
-import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
-import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.ObjectValue;
 import org.jspecify.annotations.Nullable;
-
-import java.util.function.BiPredicate;
 
 /**
  * A value representing a boxed {@link Number}.
@@ -24,13 +17,11 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
         extends ObjectValue<N, V>
         permits BoxedWholeNumberValue, BaseBoxedFloatingPointValue {
 
-    private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
+    private final NumberConditions<N> conditions;
 
-    private final BoxedNumberOperations<N> operations;
-
-    BoxedNumberValue(final @Nullable N subject, final String name, final BoxedNumberOperations<N> operations) {
+    BoxedNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name);
-        this.operations = operations;
+        this.conditions = conditions;
     }
 
     /**
@@ -43,7 +34,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isLessThan(final @Nullable N value) {
-        return append(comparison(ConditionName.of("isLessThan", value), "<", value, operations::lt));
+        return append(conditions.isLessThan(value));
     }
 
     /**
@@ -56,7 +47,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isGreaterThan(final @Nullable N value) {
-        return append(comparison(ConditionName.of("isGreaterThan", value), ">", value, operations::gt));
+        return append(conditions.isGreaterThan(value));
     }
 
     /**
@@ -69,7 +60,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isLessThanOrEqualTo(final @Nullable N value) {
-        return append(comparison(ConditionName.of("isLessThanOrEqualTo", value), "<=", value, operations::lte));
+        return append(conditions.isLessThanOrEqualTo(value));
     }
 
     /**
@@ -82,24 +73,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isGreaterThanOrEqualTo(final @Nullable N value) {
-        return append(comparison(ConditionName.of("isGreaterThanOrEqualTo", value), ">=", value, operations::gte));
-    }
-
-    private Condition<N> comparison(
-            final Description name,
-            final String operator,
-            final @Nullable N value,
-            final BiPredicate<N, N> test
-    ) {
-
-        if (value == null) {
-            return Conditions.fail(name, CANNOT_COMPARE_TO_NULL);
-        }
-
-        return expression(n -> test.test(n, value))
-                .name(name)
-                .expected(Statement.of(operator + " ").value(value))
-                .build();
+        return append(conditions.isGreaterThanOrEqualTo(value));
     }
 
     /**
@@ -108,12 +82,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isMaxValue() {
-        return append(
-                expression(n -> operations.eq(n, operations.max()))
-                        .name(ConditionName.of("isMaxValue"))
-                        .expectedValue(operations.max())
-                        .build()
-        );
+        return append(conditions.isMaxValue());
     }
 
     /**
@@ -122,12 +91,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isMinValue() {
-        return append(
-                expression(n -> operations.eq(n, operations.min()))
-                        .name(ConditionName.of("isMinValue"))
-                        .expectedValue(operations.min())
-                        .build()
-        );
+        return append(conditions.isMinValue());
     }
 
     /**
@@ -136,7 +100,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isZero() {
-        return append(zeroCondition());
+        return append(conditions.isZero());
     }
 
     /**
@@ -145,14 +109,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNotZero() {
-        return append(zeroCondition().negated(ConditionName.of("isNotZero")));
-    }
-
-    private Condition<N> zeroCondition() {
-        return expression(n -> operations.eq(n, operations.zero()))
-                .name(ConditionName.of("isZero"))
-                .expectedValue(operations.zero())
-                .build();
+        return append(conditions.isNotZero());
     }
 
     /**
@@ -161,7 +118,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isPositive() {
-        return append(comparison(ConditionName.of("isPositive"), ">", operations.zero(), operations::gt));
+        return append(conditions.isPositive());
     }
 
     /**
@@ -170,7 +127,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNotPositive() {
-        return append(comparison(ConditionName.of("isNotPositive"), "<=", operations.zero(), operations::lte));
+        return append(conditions.isNotPositive());
     }
 
     /**
@@ -179,7 +136,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNegative() {
-        return append(comparison(ConditionName.of("isNegative"), "<", operations.zero(), operations::lt));
+        return append(conditions.isNegative());
     }
 
     /**
@@ -188,7 +145,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNotNegative() {
-        return append(comparison(ConditionName.of("isNotNegative"), ">=", operations.zero(), operations::gte));
+        return append(conditions.isNotNegative());
     }
 
     /**

@@ -10,11 +10,12 @@ import org.jspecify.annotations.Nullable;
 public final class BoxedByteValue
         extends BoxedWholeNumberValue<Byte, BoxedByteValue> {
 
-    private static final WholeNumberOperations<Byte> OPERATIONS = new WholeNumberOperations<>(
+    // These conditions have no arguments, so every value shares them
+    private static final NumberConditions<Byte> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(
             (byte) 0,
             Byte.MIN_VALUE,
             Byte.MAX_VALUE
-    );
+    ));
 
     /**
      * Creates a new Byte value.
@@ -23,6 +24,6 @@ public final class BoxedByteValue
      *         The desired subject.
      */
     public BoxedByteValue(final @Nullable Byte subject) {
-        super(subject, "Byte value", OPERATIONS);
+        super(subject, "Byte value", CONDITIONS);
     }
 }
