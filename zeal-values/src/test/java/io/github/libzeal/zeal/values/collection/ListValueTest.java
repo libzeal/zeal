@@ -148,6 +148,7 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
             .actual("not found")
+            .hint("Desired element last found at index -1")
             .run();
     }
 

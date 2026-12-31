@@ -46,6 +46,7 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .name("sumIs[65534]")
                 .expected("sum = 65534")
                 .actual("sum = 65534")
+                .hint("The sum of the elements is 65534")
                 .run();
     }
 
@@ -58,6 +59,7 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .name("minIs[-3]")
                 .expected("min = -3")
                 .actual("min = -3")
+                .hint("The minimum element is -3")
                 .run();
     }
 
@@ -70,6 +72,7 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
                 .name("maxIs[2]")
                 .expected("max = 2")
                 .actual("max = 2")
+                .hint("The maximum element is 2")
                 .run();
     }
 

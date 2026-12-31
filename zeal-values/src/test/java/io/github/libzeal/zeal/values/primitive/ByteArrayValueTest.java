@@ -46,6 +46,7 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .name("sumIs[254]")
                 .expected("sum = 254")
                 .actual("sum = 254")
+                .hint("The sum of the elements is 254")
                 .run();
     }
 
@@ -58,6 +59,7 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .name("minIs[-3]")
                 .expected("min = -3")
                 .actual("min = -3")
+                .hint("The minimum element is -3")
                 .run();
     }
 
@@ -70,6 +72,7 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .name("maxIs[2]")
                 .expected("max = 2")
                 .actual("max = 2")
+                .hint("The maximum element is 2")
                 .run();
     }
 

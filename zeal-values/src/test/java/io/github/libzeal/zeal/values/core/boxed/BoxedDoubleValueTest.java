@@ -60,6 +60,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(0.0))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -72,6 +73,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(0.1))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -84,6 +86,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(1.9))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -96,6 +99,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(2.0))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -108,6 +112,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(2.1))
+                .hint("Subject is not within 1.0 of 1.0")
                 .run();
     }
 

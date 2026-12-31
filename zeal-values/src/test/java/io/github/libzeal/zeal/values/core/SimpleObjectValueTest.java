@@ -38,6 +38,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .name("isEqualTo[[1, 2]]")
             .expected("[1, 2]")
             .actual("[1, 2]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -50,6 +51,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .name("isEqualTo[[2, 1]]")
             .expected("[2, 1]")
             .actual("[1, 2]")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 
@@ -62,6 +64,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .name("isEqualTo[[1, 2]]")
             .expected("[1, 2]")
             .actual("[1, 2]")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 
@@ -74,6 +77,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .name("isEqualTo[[[1], [2, 3]]]")
             .expected("[[1], [2, 3]]")
             .actual("[[1], [2, 3]]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -86,6 +90,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .name("isNotEqualTo[[1, 2]]")
             .expected("anything except [1, 2]")
             .actual("[1, 2]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -99,6 +104,7 @@ class SimpleObjectValueTest extends ObjectValueTest<Object, SimpleObjectValue<Ob
             .name("toStringIs[[1, 2]]")
             .expected("[1, 2]")
             .actual(subject.toString())
+            .hint("Subject's toString() value does not equal expected (first difference at index 1)")
             .run();
     }
 

@@ -36,6 +36,16 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         return "bar";
     }
 
+    @Override
+    protected String equalHint() {
+        return "Subject is equal to expected";
+    }
+
+    @Override
+    protected String notEqualHint() {
+        return "Subject is not equal to expected (first difference at index 0)";
+    }
+
     // ---- isEmpty ----
 
     @Test
@@ -687,6 +697,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[aa]")
             .expected("aa")
             .actual("bb")
+            .hint("Subject has at least one element, but the first element is not aa")
             .run();
     }
 
@@ -699,6 +710,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[aa]")
             .expected("aa")
             .actual("aa")
+            .hint("The first element is aa")
             .run();
     }
 
@@ -713,6 +725,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotStartWith[aa]")
             .expected("not[aa]")
             .actual("bb")
+            .hint("Subject has at least one element, but the first element is not aa")
             .run();
     }
 
@@ -725,6 +738,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotStartWith[aa]")
             .expected("not[aa]")
             .actual("aa")
+            .hint("The first element is aa")
             .run();
     }
 
@@ -739,6 +753,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[aa]")
             .expected("aa")
             .actual("aa")
+            .hint("The last element is aa")
             .run();
     }
 
@@ -751,6 +766,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[aa]")
             .expected("aa")
             .actual("bb")
+            .hint("Subject has at least one element, but the last element is not aa")
             .run();
     }
 
@@ -765,6 +781,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotEndWith[aa]")
             .expected("not[aa]")
             .actual("aa")
+            .hint("The last element is aa")
             .run();
     }
 
@@ -777,6 +794,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotEndWith[aa]")
             .expected("not[aa]")
             .actual("bb")
+            .hint("Subject has at least one element, but the last element is not aa")
             .run();
     }
 
@@ -791,6 +809,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("matches[a*b]")
             .expected("matches[a*b]")
             .actual("aab")
+            .hint("Subject matches 'a*b'")
             .run();
     }
 
@@ -857,6 +876,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotMatch[a*b]")
             .expected("not[matches[a*b]]")
             .actual("ccc")
+            .hint("Subject does not match 'a*b' (the regex must match the entire string)")
             .run();
     }
 
@@ -871,6 +891,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("isCaseInsensitiveEqualTo[foo]")
             .expected("foo")
             .actual("foo")
+            .hint("Subject is equal to expected, ignoring case")
             .run();
     }
 
@@ -883,6 +904,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("isCaseInsensitiveEqualTo[Foo]")
             .expected("Foo")
             .actual("foo")
+            .hint("Subject is equal to expected, ignoring case")
             .run();
     }
 
@@ -986,6 +1008,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -998,6 +1021,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1010,6 +1034,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[z, 0]")
             .expected("z")
             .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1022,6 +1047,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1034,6 +1060,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
+            .hint("Index 3 is out of bounds")
             .run();
     }
 
@@ -1046,6 +1073,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1058,6 +1086,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1070,6 +1099,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[z, 0]")
             .expected("z")
             .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1082,6 +1112,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1094,6 +1125,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
+            .hint("Index 3 is out of bounds")
             .run();
     }
 
@@ -1106,6 +1138,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[bc, 1]")
             .expected("bc")
             .actual("bc")
+            .hint("Desired element found at index 1")
             .run();
     }
 
@@ -1118,6 +1151,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[bc, 4]")
             .expected("bc")
             .actual("bc")
+            .hint("Desired element found at index 4")
             .run();
     }
 
@@ -1130,6 +1164,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, -1]")
             .expected("c")
             .actual("Index -1 is out of bounds")
+            .hint("Index -1 is out of bounds")
             .run();
     }
 
@@ -1142,6 +1177,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, -1]")
             .expected("c")
             .actual("Index -1 is out of bounds")
+            .hint("Index -1 is out of bounds")
             .run();
     }
 
@@ -1156,6 +1192,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1168,6 +1205,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1180,6 +1218,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[z, 0]")
             .expected("not[z]")
             .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1192,6 +1231,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 2]")
             .expected("not[c]")
             .actual("c")
+            .hint("Desired element found at index 2")
             .run();
     }
 
@@ -1204,6 +1244,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 3]")
             .expected("not[c]")
             .actual("Index 3 is out of bounds")
+            .hint("Index 3 is out of bounds")
             .run();
     }
 
@@ -1216,6 +1257,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1228,6 +1270,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 0]")
             .expected("not[c]")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1240,6 +1283,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[z, 0]")
             .expected("not[z]")
             .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1252,6 +1296,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[c, 2]")
             .expected("not[c]")
             .actual("c")
+            .hint("Desired element found at index 2")
             .run();
     }
 
@@ -1264,6 +1309,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotHaveAtIndex[bc, 1]")
             .expected("not[bc]")
             .actual("bc")
+            .hint("Desired element found at index 1")
             .run();
     }
 
@@ -1278,6 +1324,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[c, 3]")
             .expected("3")
             .actual("3")
+            .hint("Desired element last found at index 3")
             .run();
     }
 
@@ -1290,6 +1337,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[z, 0]")
             .expected("0")
             .actual("not found")
+            .hint("Desired element not found in subject")
             .run();
     }
 
@@ -1302,6 +1350,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[bc, 4]")
             .expected("4")
             .actual("4")
+            .hint("Desired element last found at index 4")
             .run();
     }
 
@@ -1314,6 +1363,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[bc, 1]")
             .expected("1")
             .actual("4")
+            .hint("Desired element last found at index 4")
             .run();
     }
 
@@ -1328,6 +1378,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIsNot[c, 0]")
             .expected("not[0]")
             .actual("3")
+            .hint("Desired element last found at index 3")
             .run();
     }
 
@@ -1340,6 +1391,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIsNot[c, 3]")
             .expected("not[3]")
             .actual("3")
+            .hint("Desired element last found at index 3")
             .run();
     }
 
@@ -1352,6 +1404,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIsNot[bc, 1]")
             .expected("not[1]")
             .actual("4")
+            .hint("Desired element last found at index 4")
             .run();
     }
 
@@ -1364,6 +1417,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIsNot[bc, 4]")
             .expected("not[4]")
             .actual("4")
+            .hint("Desired element last found at index 4")
             .run();
     }
 
@@ -1432,6 +1486,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
             .actual("not found")
+            .hint("Desired element last found at index -1")
             .run();
     }
 
@@ -1536,6 +1591,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[ab]")
             .expected("ab")
             .actual("ab")
+            .hint("The first element is ab")
             .run();
     }
 
@@ -1548,6 +1604,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[bc]")
             .expected("bc")
             .actual("bc")
+            .hint("The last element is bc")
             .run();
     }
 
@@ -1560,6 +1617,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[b, 1]")
             .expected("b")
             .actual("b")
+            .hint("Desired element found at index 1")
             .run();
     }
 
@@ -1586,6 +1644,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("includes[]")
             .expected("includes[]")
             .actual("includes[]")
+            .hint("'' found at index 0")
             .run();
     }
 
@@ -1598,6 +1657,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[]")
             .expected("")
             .actual("")
+            .hint("The first element is ")
             .run();
     }
 
@@ -1610,6 +1670,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[]")
             .expected("")
             .actual("")
+            .hint("The first element is ")
             .run();
     }
 
@@ -1622,6 +1683,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[]")
             .expected("")
             .actual("")
+            .hint("The last element is ")
             .run();
     }
 
@@ -1634,6 +1696,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[]")
             .expected("")
             .actual("")
+            .hint("The last element is ")
             .run();
     }
 
@@ -1646,6 +1709,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[, 3]")
             .expected("")
             .actual("")
+            .hint("Desired element found at index 3")
             .run();
     }
 
@@ -1684,6 +1748,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[cd, 2]")
             .expected("cd")
             .actual("c")
+            .hint("Index 2 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1696,6 +1761,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[, 3]")
             .expected("3")
             .actual("3")
+            .hint("Desired element last found at index 3")
             .run();
     }
 
@@ -1858,6 +1924,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
             .actual("not found")
+            .hint("Desired element last found at index -1")
             .run();
     }
 
@@ -1938,6 +2005,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("All elements satisfy condition")
+            .hint("All elements satisfy condition")
             .run();
     }
 
@@ -1976,6 +2044,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("noneSatisfies")
             .expected("No elements satisfy condition")
             .actual("No elements satisfy condition")
+            .hint("No elements satisfy condition")
             .run();
     }
 
@@ -1991,6 +2060,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
+            .hint("The first element that does not satisfy condition: a")
             .run();
 
         // The search stops at the first element that does not satisfy the

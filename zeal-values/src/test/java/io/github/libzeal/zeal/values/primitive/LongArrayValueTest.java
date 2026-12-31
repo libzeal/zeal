@@ -46,6 +46,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .name("sumIs[6]")
                 .expected("sum = 6")
                 .actual("sum = 6")
+                .hint("The sum of the elements is 6")
                 .run();
     }
 
@@ -71,6 +72,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .name("sumIs[9223372036854775807]")
                 .expected("sum = 9223372036854775807")
                 .actual("sum overflows a long")
+                .hint("The sum of the elements is outside the range of a long")
                 .run();
     }
 
@@ -83,6 +85,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .name("minIs[-9223372036854775808]")
                 .expected("min = -9223372036854775808")
                 .actual("min = -9223372036854775808")
+                .hint("The minimum element is -9223372036854775808")
                 .run();
     }
 
@@ -95,6 +98,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .name("maxIs[9223372036854775807]")
                 .expected("max = 9223372036854775807")
                 .actual("max = 9223372036854775807")
+                .hint("The maximum element is 9223372036854775807")
                 .run();
     }
 
@@ -107,6 +111,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
 }

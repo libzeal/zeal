@@ -46,6 +46,7 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .name("excludes[false]")
                 .expected("excludes[false]")
                 .actual("excludes[false]")
+                .hint("Subject does not include 'false'")
                 .run();
     }
 
@@ -58,6 +59,7 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .name("hasAtIndex[false, 1]")
                 .expected("false")
                 .actual("false")
+                .hint("Desired element found at index 1")
                 .run();
     }
 
@@ -70,6 +72,7 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .name("isEqualTo[[true, false]]")
                 .expected("[true, false]")
                 .actual("[true, false]")
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 }

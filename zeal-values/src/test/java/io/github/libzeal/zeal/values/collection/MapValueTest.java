@@ -439,6 +439,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("hasKeysExactly")
             .expected("keys = [a]")
             .actual("keys = [a]")
+            .hint("Subject has exactly the desired keys")
             .run();
     }
 
@@ -477,6 +478,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("hasKeysExactly")
             .expected("keys = [A, B]")
             .actual("keys = [a, b]")
+            .hint("Subject has exactly the desired keys")
             .run();
     }
 
@@ -591,6 +593,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesAnyValues")
             .expected("At least one desired value found in subject")
             .actual("No desired values found in subject")
+            .hint("No desired values found in subject")
             .run();
     }
 
@@ -603,6 +606,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAllValues")
             .expected("No desired values found in subject")
             .actual("No desired values found in subject")
+            .hint("No desired values found in subject")
             .run();
     }
 
@@ -628,6 +632,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAnyValues")
             .expected("At least one desired value not found in subject")
             .actual("All desired values found in subject")
+            .hint("All desired values found in subject")
             .run();
     }
 
@@ -780,6 +785,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesEntry[a, (null)]")
             .expected("entry[a=(null)]")
             .actual("entry[a=(null)]")
+            .hint("Subject includes entry[a=(null)]")
             .run();
     }
 
@@ -792,6 +798,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesEntry[z, (null)]")
             .expected("entry[z=(null)]")
             .actual("no entry for key 'z'")
+            .hint("Key 'z' not found in subject")
             .run();
     }
 
@@ -804,6 +811,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesEntry[(null), 1]")
             .expected("entry[(null)=1]")
             .actual("no entry for key '(null)'")
+            .hint("Key '(null)' not found in subject")
             .run();
     }
 
@@ -881,6 +889,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("hasValueMatching[a]")
             .expected("value for key 'a' satisfies condition")
             .actual("value for key 'a' satisfies condition")
+            .hint("Key 'a' maps to '(null)'")
             .run();
     }
 
@@ -927,6 +936,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesAllEntries")
             .expected("All desired entries found in subject")
             .actual("All desired entries found in subject")
+            .hint("All desired entries found in subject")
             .run();
     }
 
@@ -965,6 +975,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesAnyEntries")
             .expected("At least one desired entry found in subject")
             .actual("No desired entries found in subject")
+            .hint("No desired entries found in subject")
             .run();
     }
 
@@ -977,6 +988,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAllEntries")
             .expected("No desired entries found in subject")
             .actual("No desired entries found in subject")
+            .hint("No desired entries found in subject")
             .run();
     }
 
@@ -1015,6 +1027,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAnyEntries")
             .expected("At least one desired entry not found in subject")
             .actual("All desired entries found in subject")
+            .hint("All desired entries found in subject")
             .run();
     }
 
@@ -1139,6 +1152,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allEntriesSatisfy")
             .expected("All entries satisfy condition")
             .actual("All entries satisfy condition")
+            .hint("All entries satisfy condition")
             .run();
     }
 
@@ -1164,6 +1178,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allEntriesSatisfy")
             .expected("All entries satisfy condition")
             .actual("All entries satisfy condition")
+            .hint("All entries satisfy condition")
             .run();
     }
 
@@ -1189,6 +1204,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyEntrySatisfies")
             .expected("At least one entry satisfies condition")
             .actual("No entries satisfy condition")
+            .hint("No entries satisfy condition")
             .run();
     }
 
@@ -1201,6 +1217,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("noEntrySatisfies")
             .expected("No entries satisfy condition")
             .actual("No entries satisfy condition")
+            .hint("No entries satisfy condition")
             .run();
     }
 
@@ -1226,6 +1243,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allEntriesSatisfy")
             .expected("All entries satisfy condition")
             .actual("All entries satisfy condition")
+            .hint("All entries satisfy condition")
             .run();
     }
 
@@ -1251,6 +1269,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allValuesSatisfy")
             .expected("All values satisfy condition")
             .actual("All values satisfy condition")
+            .hint("All values satisfy condition")
             .run();
     }
 
@@ -1340,6 +1359,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("No keys satisfy condition")
+            .hint("No keys satisfy condition")
             .run();
     }
 
@@ -1365,6 +1385,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("No keys satisfy condition")
+            .hint("No keys satisfy condition")
             .run();
     }
 
@@ -1425,6 +1446,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("noKeySatisfies")
             .expected("No keys satisfy condition")
             .actual("No keys satisfy condition")
+            .hint("No keys satisfy condition")
             .run();
     }
 
@@ -1511,6 +1533,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyValueSatisfies")
             .expected("At least one value satisfies condition")
             .actual("No values satisfy condition")
+            .hint("No values satisfy condition")
             .run();
     }
 
@@ -1584,6 +1607,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("noValueSatisfies")
             .expected("No values satisfy condition")
             .actual("No values satisfy condition")
+            .hint("No values satisfy condition")
             .run();
     }
 

@@ -46,6 +46,7 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("sumIs[0.75, 0.0]")
                 .expected("sum within 0.0 of 0.75")
                 .actual("sum = 0.75")
+                .hint("The sum of the elements is within 0.0 of 0.75")
                 .run();
     }
 
@@ -59,6 +60,7 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("minIs[0.1]")
                 .expected("min = 0.1")
                 .actual("min = 0.1")
+                .hint("The minimum element is 0.1")
                 .run();
     }
 
@@ -71,6 +73,7 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("maxIs[0.5]")
                 .expected("max = 0.5")
                 .actual("max = 0.5")
+                .hint("The maximum element is 0.5")
                 .run();
     }
 
@@ -83,6 +86,7 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
 

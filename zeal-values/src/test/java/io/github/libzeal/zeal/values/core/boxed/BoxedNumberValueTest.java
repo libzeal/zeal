@@ -22,6 +22,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isEqualTo[" + described(a) + "]")
                 .expected(described(a))
                 .actual(described(a))
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 
@@ -36,6 +37,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isEqualTo[" + described(a) + "]")
                 .expected(described(a))
                 .actual(described(b))
+                .hint("Subject is not equal to expected (using equals)")
                 .run();
     }
 
@@ -51,6 +53,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isNotEqualTo[" + described(a) + "]")
                 .expected("anything except " + described(a))
                 .actual(described(a))
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 
@@ -65,6 +68,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isNotEqualTo[" + described(a) + "]")
                 .expected("anything except " + described(a))
                 .actual(described(b))
+                .hint("Subject is not equal to expected (using equals)")
                 .run();
     }
 
@@ -740,6 +744,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isLessThan[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
                 .actual(described(zero))
+                .hint("Cannot compare to (null)")
                 .run();
     }
 
@@ -753,6 +758,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isGreaterThan[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
                 .actual(described(zero))
+                .hint("Cannot compare to (null)")
                 .run();
     }
 
@@ -766,6 +772,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isLessThanOrEqualTo[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
                 .actual(described(zero))
+                .hint("Cannot compare to (null)")
                 .run();
     }
 
@@ -779,6 +786,7 @@ public abstract class BoxedNumberValueTest<T extends Number, E extends BoxedNumb
                 .name("isGreaterThanOrEqualTo[(null)]")
                 .expected(CANNOT_COMPARE_TO_NULL)
                 .actual(described(zero))
+                .hint("Cannot compare to (null)")
                 .run();
     }
 

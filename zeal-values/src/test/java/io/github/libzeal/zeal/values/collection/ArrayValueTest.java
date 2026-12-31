@@ -68,6 +68,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isEqualTo[[foo, bar]]")
             .expected("[foo, bar]")
             .actual("[foo, bar]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -80,6 +81,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isEqualTo[[bar, foo]]")
             .expected("[bar, foo]")
             .actual("[foo, bar]")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 
@@ -92,6 +94,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isNotEqualTo[[foo, bar]]")
             .expected("anything except [foo, bar]")
             .actual("[foo, bar]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -104,6 +107,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isNotEqualTo[[foo]]")
             .expected("anything except [foo]")
             .actual("[foo, bar]")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 }

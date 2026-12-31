@@ -63,6 +63,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("sumIs[0.3, 1.0E-9]")
                 .expected("sum within 1.0E-9 of 0.3")
                 .actual("sum = 0.30000000000000004")
+                .hint("The sum of the elements is within 1.0E-9 of 0.3")
                 .run();
     }
 
@@ -88,6 +89,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("sumIs[1.0, 100.0]")
                 .expected("sum within 100.0 of 1.0")
                 .actual("sum = NaN")
+                .hint("The sum of the elements differs from 1.0 by more than 100.0")
                 .run();
     }
 
@@ -100,6 +102,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("sumIs[0.0, 0.0]")
                 .expected("sum within 0.0 of 0.0")
                 .actual("sum = 0.0")
+                .hint("The sum of the elements is within 0.0 of 0.0")
                 .run();
     }
 
@@ -168,6 +171,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("minIs[1.0]")
                 .expected("min = 1.0")
                 .actual("min = 1.0")
+                .hint("The minimum element is 1.0")
                 .run();
     }
 
@@ -180,6 +184,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("maxIs[NaN]")
                 .expected("max = NaN")
                 .actual("max = NaN")
+                .hint("The maximum element is NaN")
                 .run();
     }
 
@@ -207,6 +212,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
 
@@ -232,6 +238,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("isDescending")
                 .expected("descending")
                 .actual("descending")
+                .hint("All elements are in descending order")
                 .run();
     }
 }

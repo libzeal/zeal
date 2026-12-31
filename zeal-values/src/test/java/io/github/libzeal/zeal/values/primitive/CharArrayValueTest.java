@@ -46,6 +46,7 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .name("allSatisfy")
                 .expected("All elements satisfy condition")
                 .actual("All elements satisfy condition")
+                .hint("All elements satisfy condition")
                 .run();
     }
 
@@ -71,6 +72,7 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .name("isEqualTo[[a, b]]")
                 .expected("[a, b]")
                 .actual("[a, b]")
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 }

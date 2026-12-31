@@ -60,6 +60,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(0.0f))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -72,6 +73,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(0.1f))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -84,6 +86,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(1.9f))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -96,6 +99,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(2.0f))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -108,6 +112,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(2.1f))
+                .hint("Subject is not within 1.0 of 1.0")
                 .run();
     }
 
@@ -250,6 +255,7 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
                 .name("isEqualTo[0.1, 0.97]")
                 .expected("0.1 +/- 0.97")
                 .actual(described(1.07f))
+                .hint("Subject is within 0.97 of 0.1")
                 .run();
     }
 

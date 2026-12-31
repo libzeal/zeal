@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import io.github.libzeal.zeal.values.sequence.SequenceValue;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +19,14 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
     ValueTestCaseBuilder<S, E> newTestCase();
 
     S subjectOf(String... elements);
+
+    default @Nullable String includedHint() {
+        return null;
+    }
+
+    default @Nullable String excludedHint() {
+        return null;
+    }
 
     // ---- isEmpty ----
 
@@ -310,6 +319,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("includes[a]")
+            .hint(includedHint())
             .run();
     }
 
@@ -322,6 +332,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("excludes[a]")
+            .hint(excludedHint())
             .run();
     }
 
@@ -336,6 +347,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("includes[a]")
+            .hint(includedHint())
             .run();
     }
 
@@ -348,6 +360,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("excludes[a]")
+            .hint(excludedHint())
             .run();
     }
 
@@ -404,6 +417,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includesAll")
             .expected("All desired elements found in subject")
             .actual("All desired elements found in subject")
+            .hint("All desired elements found in subject")
             .run();
     }
 
@@ -460,6 +474,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includesAny")
             .expected("At least one desired element found in subject")
             .actual("At least one desired element found in subject")
+            .hint("At least one desired element found in subject: [b]")
             .run();
     }
 
@@ -516,6 +531,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludesAll")
             .expected("No desired elements found in subject")
             .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
 
@@ -572,6 +588,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludesAny")
             .expected("At least one desired element not found in subject")
             .actual("At least one desired element not found in subject")
+            .hint("The following desired elements were not found: [c]")
             .run();
     }
 
@@ -766,6 +783,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("All elements satisfy condition")
+            .hint("All elements satisfy condition")
             .run();
     }
 
@@ -806,6 +824,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("anySatisfies")
             .expected("At least one element satisfies condition")
             .actual("No elements satisfy condition")
+            .hint("No elements satisfy condition")
             .run();
     }
 
@@ -846,6 +865,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("noneSatisfies")
             .expected("No elements satisfy condition")
             .actual("No elements satisfy condition")
+            .hint("No elements satisfy condition")
             .run();
     }
 
@@ -866,6 +886,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("At least one element does not satisfy condition")
+            .hint("The first element that does not satisfy condition: 0")
             .run();
 
         // The search stops at the first element that does not satisfy the
