@@ -127,17 +127,14 @@ class SkippableEvaluationTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenExpressionChangesAfterSkipped_whenNameAndChildren_thenUnchanged() {
+    void givenExpressionChangesAfterSkipped_whenName_thenUnchanged() {
 
         final List<Expression> children = new ArrayList<>(List.of(EXPRESSION));
-        final Expression expression = new ChangingExpression(children);
-        final SkippedCompound skipped =
-                assertInstanceOf(SkippedCompound.class, Skipped.of(expression, SkipCause.of(DECIDER)));
+        final Skipped skipped = Skipped.of(new ChangingExpression(children), SkipCause.of(DECIDER));
 
         children.add(EXPRESSION);
 
         assertEquals("has1", skipped.name().toString());
-        assertEquals(1, skipped.children().size());
     }
 
     // -------------------------------------------------------------------------
@@ -215,6 +212,19 @@ class SkippableEvaluationTest {
         assertEquals(new SkipCause.Inherited(skipped), children.get(1).directCause());
         assertEquals(new SkipCause.Inherited(children.get(1)), grandchild.directCause());
         assertEquals(List.of(DECIDER), grandchild.directCause().decidedBy());
+    }
+
+    @Test
+    void givenExpressionChangesAfterSkipped_whenChildren_thenUnchanged() {
+
+        final List<Expression> children = new ArrayList<>(List.of(EXPRESSION));
+        final Expression expression = new ChangingExpression(children);
+        final SkippedCompound skipped =
+                assertInstanceOf(SkippedCompound.class, Skipped.of(expression, SkipCause.of(DECIDER)));
+
+        children.add(EXPRESSION);
+
+        assertEquals(1, skipped.children().size());
     }
 
     // -------------------------------------------------------------------------

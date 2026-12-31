@@ -149,7 +149,7 @@ class ConditionNameTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenName_whenAppendToPhrase_thenPartsAddedIndividually() {
+    void givenName_whenAppendToPhrase_thenFragmentsAddedIndividually() {
         assertEquals(
                 Phrase.of("not ").literal("isEqualTo[").value(5).literal("]"),
                 Phrase.of("not ").append(ConditionName.of("isEqualTo", 5))

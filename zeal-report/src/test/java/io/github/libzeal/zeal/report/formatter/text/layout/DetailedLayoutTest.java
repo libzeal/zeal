@@ -123,21 +123,40 @@ class DetailedLayoutTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenChanges_whenWithRootCausesAndWithTree_thenAppliedToCurrentSettings() {
+    void givenChanges_whenWithRootCauses_thenAppliedToCurrentSettings() {
 
-        final DetailedLayout layout = DEFAULTS
-                .withRootCauses(rootCauses -> rootCauses.withMaximumListed(3))
-                .withRootCauses(rootCauses -> rootCauses.withMaximumValueLines(2))
-                .withTree(tree -> tree.withMaximumChildren(4));
+        final RootCausesConfiguration rootCauses = DEFAULTS
+                .withRootCauses(settings -> settings.withMaximumListed(3))
+                .withRootCauses(settings -> settings.withMaximumValueLines(2))
+                .rootCauses();
 
-        assertEquals(3, layout.rootCauses().maximumListed());
-        assertEquals(2, layout.rootCauses().maximumValueLines());
-        assertEquals(4, layout.tree().maximumChildren());
+        assertEquals(3, rootCauses.maximumListed());
+        assertEquals(2, rootCauses.maximumValueLines());
     }
 
     @Test
-    void givenChangesThatReturnNull_whenWithRootCausesAndWithTree_thenExceptionThrown() {
+    void givenChangeThatReturnsNull_whenWithRootCauses_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses(rootCauses -> null));
+    }
+
+    // -------------------------------------------------------------------------
+    // withTree
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenChanges_whenWithTree_thenAppliedToCurrentSettings() {
+
+        final TreeConfiguration tree = DEFAULTS
+                .withTree(settings -> settings.withMaximumChildren(4))
+                .withTree(settings -> settings.withMaximumDepth(3))
+                .tree();
+
+        assertEquals(4, tree.maximumChildren());
+        assertEquals(3, tree.maximumDepth());
+    }
+
+    @Test
+    void givenChangeThatReturnsNull_whenWithTree_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> DEFAULTS.withTree(tree -> null));
     }
 }

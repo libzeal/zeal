@@ -530,11 +530,11 @@ class DiffTest {
     }
 
     // -------------------------------------------------------------------------
-    // text
+    // toString
     // -------------------------------------------------------------------------
 
     @Test
-    void givenPair_whenText_thenTextOfEachString() {
+    void givenPair_whenToString_thenTextOfEachString() {
 
         final Diff.Pair pair = Diff.between("the cat sat on the mat", "the cat sat on the hat");
 
@@ -543,7 +543,7 @@ class DiffTest {
     }
 
     @Test
-    void givenOmittedSegments_whenText_thenEllipsisInPlaceOfOmittedText() {
+    void givenOmittedSegments_whenToString_thenEllipsisInPlaceOfOmittedText() {
 
         final String prefix = "a".repeat(100) + "-".repeat(CaptureLimits.MAX_LENGTH);
 

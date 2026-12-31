@@ -761,18 +761,12 @@ class CompoundEvaluationTest {
     }
 
     @Test
-    void givenDeepEvaluation_whenEqualsHashCodeAndToString_thenCompleteQuickly() {
+    void givenDeepEvaluation_whenEquals_thenCompletesQuickly() {
 
         final CompoundEvaluation a = chainOf(100);
         final CompoundEvaluation b = chainOf(100);
 
-        assertTimeoutPreemptively(
-                Duration.ofSeconds(5), () -> {
-                    assertEquals(a, b);
-                    assertEquals(a.hashCode(), b.hashCode());
-                    assertFalse(a.toString().isEmpty());
-                }
-        );
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertEquals(a, b));
     }
 
     @Test
@@ -829,27 +823,12 @@ class CompoundEvaluationTest {
     }
 
     @Test
-    void givenWideEvaluation_whenEqualsHashCodeAndToString_thenCompleteQuickly() {
+    void givenWideEvaluation_whenEquals_thenCompletesQuickly() {
 
-        final List<Evaluation> evaluations = IntStream.range(0, 10_000)
-                .mapToObj(i -> (Evaluation) new TerminalEvaluation(true, ConditionName.of("child"), RATIONALE, ELAPSED_TIME))
-                .toList();
-        final List<SkippableEvaluation> children = evaluations.stream()
-                .map(evaluation -> (SkippableEvaluation) new Evaluated(evaluation))
-                .toList();
+        final CompoundEvaluation a = wideEvaluation();
+        final CompoundEvaluation b = wideEvaluation();
 
-        final CompoundEvaluation a = new CompoundEvaluation(
-                false, ConditionName.of(NAME), RATIONALE, ELAPSED_TIME, new DirectCause.Delegated(evaluations), children);
-        final CompoundEvaluation b = new CompoundEvaluation(
-                false, ConditionName.of(NAME), RATIONALE, ELAPSED_TIME, new DirectCause.Delegated(evaluations), children);
-
-        assertTimeoutPreemptively(
-                Duration.ofSeconds(5), () -> {
-                    assertEquals(a, b);
-                    assertEquals(a.hashCode(), b.hashCode());
-                    assertFalse(a.toString().isEmpty());
-                }
-        );
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertEquals(a, b));
     }
 
     private static Stream<Arguments> differentEvaluations() {
@@ -1059,6 +1038,44 @@ class CompoundEvaluationTest {
         );
     }
 
+    @Test
+    void givenDeepEvaluation_whenToString_thenCompletesQuickly() {
+
+        final CompoundEvaluation evaluation = chainOf(100);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertFalse(evaluation.toString().isEmpty()));
+    }
+
+    @Test
+    void givenWideEvaluation_whenToString_thenCompletesQuickly() {
+
+        final CompoundEvaluation evaluation = wideEvaluation();
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertFalse(evaluation.toString().isEmpty()));
+    }
+
+    // -------------------------------------------------------------------------
+    // hashCode
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenDeepEvaluation_whenHashCode_thenCompletesQuickly() {
+
+        final CompoundEvaluation a = chainOf(100);
+        final CompoundEvaluation b = chainOf(100);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertEquals(a.hashCode(), b.hashCode()));
+    }
+
+    @Test
+    void givenWideEvaluation_whenHashCode_thenCompletesQuickly() {
+
+        final CompoundEvaluation a = wideEvaluation();
+        final CompoundEvaluation b = wideEvaluation();
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> assertEquals(a.hashCode(), b.hashCode()));
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
@@ -1079,6 +1096,22 @@ class CompoundEvaluationTest {
     private static CompoundEvaluation wrap(final Evaluation child) {
         return new CompoundEvaluation(
                 false, ConditionName.of(NAME), RATIONALE, ELAPSED_TIME, DirectCause.of(child), List.of(new Evaluated(child))
+        );
+    }
+
+    private static final List<Evaluation> MANY_EVALUATIONS = IntStream.range(0, 10_000)
+            .mapToObj(i -> (Evaluation) new TerminalEvaluation(true, ConditionName.of("child"), RATIONALE, ELAPSED_TIME))
+            .toList();
+
+    // A compound evaluation with 10,000 children that are all direct causes
+    private static CompoundEvaluation wideEvaluation() {
+
+        final List<SkippableEvaluation> children = MANY_EVALUATIONS.stream()
+                .map(evaluation -> (SkippableEvaluation) new Evaluated(evaluation))
+                .toList();
+
+        return new CompoundEvaluation(
+                false, ConditionName.of(NAME), RATIONALE, ELAPSED_TIME, DirectCause.of(MANY_EVALUATIONS), children
         );
     }
 }

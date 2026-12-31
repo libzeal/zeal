@@ -63,16 +63,36 @@ class ThemeTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenColorSetting_whenSymbolsForAndColorsFor_thenMatchingPartsOfTheme() {
+    void givenColorOff_whenSymbolsFor_thenSymbolsOfTheme() {
+    
+        final Theme theme = Theme.defaults();
+
+        assertSame(theme.plainSymbols(), theme.symbolsFor(FormatConfiguration.defaults()));
+    }
+
+    @Test
+    void givenColorOn_whenSymbolsFor_thenColorSymbolsOfTheme() {
 
         final Theme theme = Theme.defaults();
-        final FormatConfiguration plain = FormatConfiguration.defaults();
-        final FormatConfiguration color = plain.withColorOn();
 
-        assertEquals("[-", theme.symbolsFor(plain).around(Role.REMOVED).opening());
-        assertSame(Colors.none(), theme.colorsFor(plain));
-        assertSame(theme.colorSymbols(), theme.symbolsFor(color));
-        assertSame(theme.colors(), theme.colorsFor(color));
+        assertSame(theme.colorSymbols(), theme.symbolsFor(FormatConfiguration.defaults().withColorOn()));
+    }
+
+    // -------------------------------------------------------------------------
+    // colorsFor
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenColorOff_whenColorsFor_thenNoColors() {
+        assertSame(Colors.none(), Theme.defaults().colorsFor(FormatConfiguration.defaults()));
+    }
+
+    @Test
+    void givenColorOn_whenColorsFor_thenColorsOfTheme() {
+
+        final Theme theme = Theme.defaults();
+
+        assertSame(theme.colors(), theme.colorsFor(FormatConfiguration.defaults().withColorOn()));
     }
 
     // -------------------------------------------------------------------------

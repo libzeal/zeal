@@ -88,6 +88,15 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .run();
     }
 
+    @Test
+    void givenCollectionOfSubtype_whenIncludesAll_thenAccepted() {
+
+        final List<Integer> integers = List.of(1, 2);
+        final ListValue<Number> value = new ListValue<Number>(List.of(1, 2, 3)).includesAll(integers);
+
+        assertTrue(value.evaluate(defaults()).isTrue());
+    }
+
     // -------------------------------------------------------------------------
     // excludesAny
     // -------------------------------------------------------------------------
@@ -103,6 +112,15 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .actual("At least one desired element not found in subject")
             .hint("The following desired elements were not found: [c]")
             .run();
+    }
+
+    @Test
+    void givenCollectionOfSubtype_whenExcludesAny_thenAccepted() {
+
+        final List<Integer> integers = List.of(1, 4);
+        final ListValue<Number> value = new ListValue<Number>(List.of(1, 2, 3)).excludesAny(integers);
+
+        assertTrue(value.evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------
@@ -144,22 +162,6 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
         final ListValue<String> value = new ListValue<>(listThrowingOnSearch("a", "b")).includes("a");
 
         assertThrows(NullPointerException.class, () -> value.evaluate(defaults()));
-    }
-
-    @Test
-    void givenCollectionsOfSubtype_whenIncludesAndExcludes_thenAccepted() {
-
-        final List<Integer> included = List.of(1, 2);
-        final List<Integer> excluded = List.of(4, 5);
-        final List<Integer> partiallyIncluded = List.of(1, 4);
-
-        final ListValue<Number> value = new ListValue<Number>(List.of(1, 2, 3))
-            .includesAll(included)
-            .includesAny(partiallyIncluded)
-            .excludesAll(excluded)
-            .excludesAny(partiallyIncluded);
-
-        assertTrue(value.evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------
@@ -323,6 +325,32 @@ class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
             .actual("At least one element does not satisfy condition")
             .hint("The first element that does not satisfy condition: 0")
             .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesAny
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenCollectionOfSubtype_whenIncludesAny_thenAccepted() {
+
+        final List<Integer> integers = List.of(1, 4);
+        final ListValue<Number> value = new ListValue<Number>(List.of(1, 2, 3)).includesAny(integers);
+
+        assertTrue(value.evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesAll
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenCollectionOfSubtype_whenExcludesAll_thenAccepted() {
+
+        final List<Integer> integers = List.of(4, 5);
+        final ListValue<Number> value = new ListValue<Number>(List.of(1, 2, 3)).excludesAll(integers);
+
+        assertTrue(value.evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------

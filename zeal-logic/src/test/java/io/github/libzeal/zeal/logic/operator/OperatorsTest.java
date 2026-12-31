@@ -8,12 +8,17 @@ import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.test.TestExpressions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.logic.test.NamedExpressions.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class OperatorsTest {
 
@@ -474,30 +479,37 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.ifThenElse(operand, operand, null));
     }
 
-    @Test
-    void givenDescriptionName_whenNamed_thenValuesInNameKept() {
+    private static Stream<Arguments> namedOperators() {
 
         final Description name = ConditionName.of("isMemberOf", List.of("Frodo", "Sam"));
         final Expression child = Expressions.tautology();
         final List<Expression> children = List.of(child);
 
-        assertEquals(name, AndExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, OrExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, NorExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, NotExpression.named(name, child).evaluate(defaults()).name());
-        assertEquals(name, NandExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, XorExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, XnorExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, MajorityExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, MinorityExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, UnanimityExpression.named(name, children).evaluate(defaults()).name());
-        assertEquals(name, ThresholdExpression.named(name, 1, children).evaluate(defaults()).name());
-        assertEquals(name, LimitExpression.named(name, 1, children).evaluate(defaults()).name());
-        assertEquals(name, ExactlyExpression.named(name, 1, children).evaluate(defaults()).name());
-        assertEquals(name, BetweenExpression.named(name, 0, 1, children).evaluate(defaults()).name());
-        assertEquals(name, ImplicationExpression.named(name, child, child).evaluate(defaults()).name());
-        assertEquals(name, EquivalenceExpression.named(name, child, child).evaluate(defaults()).name());
-        assertEquals(name, IfThenElseExpression.named(name, child, child, child).evaluate(defaults()).name());
+        return Stream.of(
+                arguments(name, AndExpression.named(name, children)),
+                arguments(name, OrExpression.named(name, children)),
+                arguments(name, NorExpression.named(name, children)),
+                arguments(name, NotExpression.named(name, child)),
+                arguments(name, NandExpression.named(name, children)),
+                arguments(name, XorExpression.named(name, children)),
+                arguments(name, XnorExpression.named(name, children)),
+                arguments(name, MajorityExpression.named(name, children)),
+                arguments(name, MinorityExpression.named(name, children)),
+                arguments(name, UnanimityExpression.named(name, children)),
+                arguments(name, ThresholdExpression.named(name, 1, children)),
+                arguments(name, LimitExpression.named(name, 1, children)),
+                arguments(name, ExactlyExpression.named(name, 1, children)),
+                arguments(name, BetweenExpression.named(name, 0, 1, children)),
+                arguments(name, ImplicationExpression.named(name, child, child)),
+                arguments(name, EquivalenceExpression.named(name, child, child)),
+                arguments(name, IfThenElseExpression.named(name, child, child, child))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("namedOperators")
+    void givenDescriptionName_whenNamed_thenValuesInNameKept(final Description name, final Expression expression) {
+        assertEquals(name, expression.evaluate(defaults()).name());
     }
 
     @Test

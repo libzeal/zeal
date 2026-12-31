@@ -25,7 +25,7 @@ class PhraseTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenLiteralsAndValues_whenText_thenPartsJoined() {
+    void givenLiteralsAndValues_whenToString_thenFragmentsJoined() {
         assertEquals(
                 "Key 'Frodo' maps to [Sam, Pippin]",
                 Phrase.of("Key '").value("Frodo").literal("' maps to ").value(List.of("Sam", "Pippin")).toString()
@@ -33,13 +33,13 @@ class PhraseTest {
     }
 
     @Test
-    void givenNullValue_whenText_thenNullShown() {
+    void givenNullValue_whenToString_thenNullShown() {
         assertEquals("(null) found", Phrase.ofValue(null).literal(" found").toString());
         assertEquals("found (null)", Phrase.of("found ").value(null).toString());
     }
 
     @Test
-    void givenValueChangedAfterwards_whenText_thenValueAtCaptureShown() {
+    void givenValueChangedAfterwards_whenToString_thenValueAtCaptureShown() {
 
         final List<String> hobbits = new ArrayList<>(List.of("Frodo"));
         final Phrase phrase = Phrase.of("Found ").value(hobbits);
@@ -54,7 +54,7 @@ class PhraseTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenLiteralsAndValues_whenParts_thenKeptApart() {
+    void givenLiteralsAndValues_whenFragments_thenKeptApart() {
         assertEquals(
                 List.of(new Literal("Key "), new Value(Description.of("Frodo"))),
                 Phrase.of("Key ").value("Frodo").fragments()
@@ -80,7 +80,7 @@ class PhraseTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenPhrase_whenAppend_thenPartsAdded() {
+    void givenPhrase_whenAppend_thenFragmentsAdded() {
 
         final Phrase entry = Phrase.of("entry[").value("Frodo").literal("]");
 

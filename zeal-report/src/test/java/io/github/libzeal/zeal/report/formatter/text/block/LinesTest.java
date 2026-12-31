@@ -98,13 +98,17 @@ class LinesTest {
     // -------------------------------------------------------------------------
 
     @Test
-    void givenLines_whenAboveAndStack_thenInOrder() {
+    void givenLines_whenAbove_thenInOrder() {
+        assertEquals(Lines.of("a", "b", "c"), Lines.of("a").above(Lines.of("b", "c")));
+    }
+
+    @Test
+    void givenLines_whenAbove_thenOriginalUnchanged() {
 
         final Lines first = Lines.of("a");
-        final Lines second = Lines.of("b", "c");
 
-        assertEquals(Lines.of("a", "b", "c"), first.above(second));
-        assertEquals(Lines.of("a", "b", "c", "a"), Lines.stack(List.of(first, second, first)));
+        first.above(Lines.of("b", "c"));
+
         assertEquals(Lines.of("a"), first);
     }
 
@@ -162,5 +166,18 @@ class LinesTest {
     @Test
     void givenDifferentLines_whenEquals_thenNotEqual() {
         assertNotEquals(Lines.of("Frodo"), Lines.of("Sam"));
+    }
+
+    // -------------------------------------------------------------------------
+    // stack
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLines_whenStack_thenInOrder() {
+
+        final Lines first = Lines.of("a");
+        final Lines second = Lines.of("b", "c");
+
+        assertEquals(Lines.of("a", "b", "c", "a"), Lines.stack(List.of(first, second, first)));
     }
 }
