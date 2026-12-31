@@ -13,6 +13,7 @@ import java.text.BreakIterator;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Random;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -527,6 +528,75 @@ class DiffTest {
                 List.of(new Same("the a_"), new Updated("xy"), new Same(" ring of Sauron")),
                 pair.expected().segments()
         );
+    }
+
+    @Test
+    void givenEqualStringsWithCharacterLongerThanMaximumLength_whenBetween_thenWholeCharacterOmitted() {
+
+        final String text = "e" + "\u0301".repeat(CaptureLimits.MAX_LENGTH);
+
+        assertEquals(List.of(new Omitted(text.length())), Diff.between(text, text).expected().segments());
+    }
+
+    @Test
+    void givenRandomStrings_whenBetween_thenChangeBetweenUnchangedSegments() {
+
+        final String[] characters = {"a", "b", " ", "\n", "e", "\u0301", "\uD83D\uDE00", "\u200D"};
+        final Random random = new Random(25);
+
+        for (int i = 0; i < 20_000; i++) {
+
+            final Diff.Pair pair = randomPair(random, characters);
+            final List<Integer> expected = positionsOfUnchanged(pair.expected());
+            final List<Integer> actual = positionsOfUnchanged(pair.actual());
+
+            for (int j = 1; j < expected.size(); j++) {
+
+                final boolean expectedHasChange = expected.get(j) - expected.get(j - 1) > 1;
+                final boolean actualHasChange = actual.get(j) - actual.get(j - 1) > 1;
+
+                assertTrue(expectedHasChange || actualHasChange, pair.toString());
+            }
+        }
+    }
+
+    @Test
+    void givenRandomStrings_whenBetween_thenSameNumberOfUnchangedSegmentsOnBothSides() {
+
+        final String[] characters = {"a", "b", " ", "\n", "e", "\u0301", "\uD83D\uDE00", "\u200D"};
+        final Random random = new Random(26);
+
+        for (int i = 0; i < 20_000; i++) {
+
+            final Diff.Pair pair = randomPair(random, characters);
+
+            assertEquals(
+                    positionsOfUnchanged(pair.expected()).size(),
+                    positionsOfUnchanged(pair.actual()).size(),
+                    pair.toString()
+            );
+        }
+    }
+
+    // Strings that share text at their start and end, so that they have unchanged
+    // segments around the changes
+    private static Diff.Pair randomPair(final Random random, final String[] characters) {
+
+        final String start = randomText(random, characters);
+        final String middle = randomText(random, characters);
+        final String end = randomText(random, characters);
+
+        return Diff.between(
+                start + randomText(random, characters) + middle + end,
+                start + middle + randomText(random, characters) + end
+        );
+    }
+
+    private static List<Integer> positionsOfUnchanged(final Diff diff) {
+        return IntStream.range(0, diff.segments().size())
+                .filter(i -> diff.segments().get(i) instanceof Same)
+                .boxed()
+                .toList();
     }
 
     // -------------------------------------------------------------------------
