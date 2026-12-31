@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class MarkingTest {
+class MarkingIT {
 
     private static final Symbols SYMBOLS = role -> switch (role) {
         case ADDED -> new Symbols.Pair("{", "}");
@@ -35,9 +35,9 @@ class MarkingTest {
         return block.render(Space.of(width)).toText(ROLES);
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Paragraphs
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenRunWithRole_whenRenderWithSymbols_thenSymbolsAroundText() {
@@ -116,9 +116,9 @@ class MarkingTest {
         assertEquals("{Merry}, {Pippin}", marked(names, 40));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Lines
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenLine_whenRenderWithSymbols_thenPrefixTextAndSuffixMarked() {
@@ -154,9 +154,9 @@ class MarkingTest {
         assertEquals("{Samwise}", marked(line, 9));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Composed blocks
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenHeading_whenRenderWithSymbols_thenRuleAsWideAsMarkedTitle() {
@@ -212,9 +212,9 @@ class MarkingTest {
         assertThrows(IllegalArgumentException.class, () -> Blocks.bounded(9, 8, content));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Roles and colors
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNeighborsWithSameRoles_whenToText_thenColoredTogether() {

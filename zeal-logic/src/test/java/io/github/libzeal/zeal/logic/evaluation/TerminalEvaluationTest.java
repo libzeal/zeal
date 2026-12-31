@@ -14,6 +14,10 @@ class TerminalEvaluationTest {
     private static final Rationale RATIONALE = new SimpleRationale("expected", "actual");
     private static final Duration ELAPSED_TIME = Duration.ofMillis(7);
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
         assertThrows(
@@ -58,6 +62,10 @@ class TerminalEvaluationTest {
         assertEquals(DirectCause.self(), evaluation.cause().direct());
     }
 
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
     @Test
     void givenMatchingEvaluations_whenEquals_thenEqual() {
 
@@ -89,6 +97,10 @@ class TerminalEvaluationTest {
         assertNotEquals(evaluation, new Object());
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenContainsParts() {
 
@@ -99,10 +111,18 @@ class TerminalEvaluationTest {
         assertTrue(string.contains("duration=PT0.007S"));
     }
 
+    // -------------------------------------------------------------------------
+    // depth
+    // -------------------------------------------------------------------------
+
     @Test
     void whenDepth_thenZero() {
         assertEquals(0, new TerminalEvaluation(true, ConditionName.of(NAME), RATIONALE, ELAPSED_TIME).depth());
     }
+
+    // -------------------------------------------------------------------------
+    // size
+    // -------------------------------------------------------------------------
 
     @Test
     void whenSize_thenOne() {

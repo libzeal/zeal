@@ -24,6 +24,10 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -37,6 +41,10 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSumBeyondByteRange_whenSumIs_thenSumComputedAsLong() {
         newTestCase()
@@ -46,8 +54,13 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .name("sumIs[254]")
                 .expected("sum = 254")
                 .actual("sum = 254")
+                .hint("The sum of the elements is 254")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMin_whenMinIs_thenTrue() {
@@ -58,8 +71,13 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .name("minIs[-3]")
                 .expected("min = -3")
                 .actual("min = -3")
+                .hint("The minimum element is -3")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMax_whenMaxIs_thenTrue() {
@@ -70,8 +88,13 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
                 .name("maxIs[2]")
                 .expected("max = 2")
                 .actual("max = 2")
+                .hint("The maximum element is 2")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOutOfOrder_whenIsAscending_thenFalse() {

@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BooleanExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
         assertThrows(
@@ -40,10 +44,18 @@ class BooleanExpressionTest {
         assertEquals(Expression.DEFAULT_NAME, new BooleanExpression(() -> true).name());
     }
 
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
     @Test
     void givenName_whenName_thenNameIsCorrect() {
         assertEquals("foo", new BooleanExpression(ConditionName.of("foo"), () -> true).name().toString());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTrueTerminal_whenEvaluate_thenCauseIsSelf() {

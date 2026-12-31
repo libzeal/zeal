@@ -18,6 +18,10 @@ class ImplicitConfigurationTest {
 
     private static final UnaryOperator<String> EXTERNAL = code -> code + " (external)";
 
+    // -------------------------------------------------------------------------
+    // current
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoUpdate_whenCurrent_thenDefaultsWithExternal() {
         assertEquals("Frodo (external)", new ImplicitConfiguration<>("Frodo", EXTERNAL).current());
@@ -33,6 +37,10 @@ class ImplicitConfigurationTest {
 
         assertEquals("Frodo, Sam, Pippin (external)", implicit.current());
     }
+
+    // -------------------------------------------------------------------------
+    // update
+    // -------------------------------------------------------------------------
 
     @Test
     void givenChangeThatFails_whenUpdate_thenNothingChanged() {
@@ -60,13 +68,6 @@ class ImplicitConfigurationTest {
         implicit.update(code -> code + ", Sam");
 
         assertEquals("Frodo, Sam", implicit.current());
-    }
-
-    @Test
-    void givenNull_whenCreate_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new ImplicitConfiguration<>(null, EXTERNAL));
-        assertThrows(NullPointerException.class, () -> new ImplicitConfiguration<>("Frodo", null));
-        assertThrows(NullPointerException.class, () -> new ImplicitConfiguration<>("Frodo", code -> null));
     }
 
     @Test
@@ -102,5 +103,16 @@ class ImplicitConfigurationTest {
         }
 
         assertEquals(threads * updates, implicit.current());
+    }
+
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNull_whenCreate_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new ImplicitConfiguration<>(null, EXTERNAL));
+        assertThrows(NullPointerException.class, () -> new ImplicitConfiguration<>("Frodo", null));
+        assertThrows(NullPointerException.class, () -> new ImplicitConfiguration<>("Frodo", code -> null));
     }
 }

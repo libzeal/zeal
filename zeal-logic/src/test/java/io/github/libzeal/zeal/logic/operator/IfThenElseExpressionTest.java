@@ -20,6 +20,10 @@ class IfThenElseExpressionTest {
     private static final Expression T = Expressions.contradiction();
     private static final Expression E = Expressions.tautology();
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new IfThenElseExpression(null, C, T, E));
@@ -27,6 +31,10 @@ class IfThenElseExpressionTest {
         assertThrows(NullPointerException.class, () -> new IfThenElseExpression(ConditionName.of("foo"), C, null, E));
         assertThrows(NullPointerException.class, () -> new IfThenElseExpression(ConditionName.of("foo"), C, T, null));
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
 
     @Test
     void whenUnnamed_thenDefaultNameAndOperandsUsed() {
@@ -38,6 +46,10 @@ class IfThenElseExpressionTest {
         assertSame(T, expression.then());
         assertSame(E, expression.otherwise());
     }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void whenNamed_thenNameAndOperandsUsed() {
@@ -56,6 +68,10 @@ class IfThenElseExpressionTest {
         assertThrows(NullPointerException.class, () -> IfThenElseExpression.named((Description) null, C, T, E));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
@@ -63,6 +79,10 @@ class IfThenElseExpressionTest {
                 new IfThenElseExpression(ConditionName.of("foo"), C, T, E).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyOperands_whenEvaluate_thenResultIsChosenBranch() {

@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<String>>
-    implements SequenceValueTest<Iterable<String>, IterableValue<String>> {
+    implements SequenceValueContract<Iterable<String>, IterableValue<String>> {
 
     // Plain iterables use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final Iterable<String> VALUE_A = iterableOf("foo");
@@ -48,8 +48,6 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
         return list::iterator;
     }
 
-    // ---- duplicate elements ----
-
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
         newTestCase()
@@ -62,10 +60,8 @@ class IterableValueTest extends ObjectValueTest<Iterable<String>, IterableValue<
             .run();
     }
 
-    // ---- collection subjects (size, includes, and occurrences delegate to the collection) ----
-
     @Nested
-    class GivenCollectionSubject implements SequenceValueTest<Iterable<String>, IterableValue<String>> {
+    class GivenCollectionSubject implements SequenceValueContract<Iterable<String>, IterableValue<String>> {
 
         @Override
         public ValueTestCaseBuilder<Iterable<String>, IterableValue<String>> newTestCase() {

@@ -3,10 +3,22 @@ package io.github.libzeal.zeal.values.collection;
 import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
 import org.junit.jupiter.api.Test;
 
-interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, E>>
-    extends SequenceValueTest<S, E> {
+interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, String, E>>
+    extends SequenceValueContract<S, E> {
 
-    // ---- includes (with the index of the desired element as the hint) ----
+    @Override
+    default String includedHint() {
+        return "'a' found at index 0";
+    }
+
+    @Override
+    default String excludedHint() {
+        return "Subject does not include 'a'";
+    }
+
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenIncluded_whenIncludes_thenHintHasIndex() {
@@ -34,7 +46,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- excludes (with the index of the desired element as the hint) ----
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenExcluded_whenExcludes_thenHintSaysNotIncluded() {
@@ -62,7 +76,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- hasAtIndex ----
+    // -------------------------------------------------------------------------
+    // hasAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenDesiredAtFirstIndex_whenHasAtIndex_thenTrue() {
@@ -86,6 +102,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("hasAtIndex[b, 1]")
             .expected("b")
             .actual("b")
+            .hint("Desired element found at index 1")
             .run();
     }
 
@@ -128,7 +145,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- doesNotHaveAtIndex ----
+    // -------------------------------------------------------------------------
+    // doesNotHaveAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOtherElementAtIndex_whenDoesNotHaveAtIndex_thenTrue() {
@@ -139,6 +158,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("doesNotHaveAtIndex[b, 0]")
             .expected("not[b]")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -151,6 +171,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("doesNotHaveAtIndex[a, 0]")
             .expected("not[a]")
             .actual("a")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -163,10 +184,13 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("doesNotHaveAtIndex[a, 2]")
             .expected("not[a]")
             .actual("Index 2 is out of bounds")
+            .hint("Index 2 is out of bounds")
             .run();
     }
 
-    // ---- startsWith ----
+    // -------------------------------------------------------------------------
+    // startsWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenDesiredFirst_whenStartsWith_thenTrue() {
@@ -207,7 +231,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- doesNotStartWith ----
+    // -------------------------------------------------------------------------
+    // doesNotStartWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOtherElementFirst_whenDoesNotStartWith_thenTrue() {
@@ -248,7 +274,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- endsWith ----
+    // -------------------------------------------------------------------------
+    // endsWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenDesiredLast_whenEndsWith_thenTrue() {
@@ -289,7 +317,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- doesNotEndWith ----
+    // -------------------------------------------------------------------------
+    // doesNotEndWith
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOtherElementLast_whenDoesNotEndWith_thenTrue() {
@@ -330,7 +360,9 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .run();
     }
 
-    // ---- lastIndexOfIs ----
+    // -------------------------------------------------------------------------
+    // lastIndexOfIs
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenSingleOccurrenceAtIndex_whenLastIndexOfIs_thenTrue() {
@@ -341,6 +373,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIs[b, 1]")
             .expected("1")
             .actual("1")
+            .hint("Desired element last found at index 1")
             .run();
     }
 
@@ -353,6 +386,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIs[a, 2]")
             .expected("2")
             .actual("2")
+            .hint("Desired element last found at index 2")
             .run();
     }
 
@@ -391,10 +425,13 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIs[c, -1]")
             .expected("-1")
             .actual("not found")
+            .hint("Desired element last found at index -1")
             .run();
     }
 
-    // ---- lastIndexOfIsNot ----
+    // -------------------------------------------------------------------------
+    // lastIndexOfIsNot
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOnlyEarlierOccurrenceAtIndex_whenLastIndexOfIsNot_thenTrue() {
@@ -405,6 +442,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIsNot[a, 0]")
             .expected("not[0]")
             .actual("2")
+            .hint("Desired element last found at index 2")
             .run();
     }
 
@@ -417,6 +455,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIsNot[a, 2]")
             .expected("not[2]")
             .actual("2")
+            .hint("Desired element last found at index 2")
             .run();
     }
 
@@ -429,6 +468,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIsNot[c, 0]")
             .expected("not[0]")
             .actual("not found")
+            .hint("Desired element not found in subject")
             .run();
     }
 
@@ -441,6 +481,7 @@ interface OrderedSequenceValueTest<S, E extends OrderedSequenceValue<S, String, 
             .name("lastIndexOfIsNot[c, -1]")
             .expected("not[-1]")
             .actual("not found")
+            .hint("Desired element last found at index -1")
             .run();
     }
 }

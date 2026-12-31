@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-class CustomExceptionTest {
+class CustomExceptionIT {
 
     private static final Object SUBJECT = "Frodo";
     private static final String CUSTOM_MESSAGE = "The Ring needs a bearer";
@@ -101,9 +101,9 @@ class CustomExceptionTest {
         return arguments(name + " (expression)", expected, returningSubject);
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Every assertion
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("defaultMessageActions")
@@ -222,9 +222,9 @@ class CustomExceptionTest {
         assertEquals(NULL_EXCEPTION_FACTORY, nullFactory.getMessage());
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Configuration
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFailureListener_whenFails_thenListenerReceivesNameOfCustomException() {

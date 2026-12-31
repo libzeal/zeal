@@ -28,6 +28,10 @@ class ExternalSettingsTest {
         return ExternalSettings.read(List.of(BEARER), environment).applyTo(code);
     }
 
+    // -------------------------------------------------------------------------
+    // apply
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNothingSet_whenApply_thenCodeUnchanged() {
 
@@ -130,24 +134,6 @@ class ExternalSettingsTest {
     }
 
     @Test
-    void givenSystemEnvironment_whenRead_thenJvmPropertyUsed() {
-
-        final String property = "zeal.test.external.settings";
-
-        System.setProperty(property, "Frodo");
-
-        try {
-            assertEquals(
-                    "Frodo",
-                    ExternalSettings.read(List.of(ExternalSetting.of(property, String::concat))).applyTo("")
-            );
-        }
-        finally {
-            System.clearProperty(property);
-        }
-    }
-
-    @Test
     void givenHandlerWithBug_whenApply_thenNotTreatedAsInvalidValue() {
 
         environment.properties().put("ring", "Frodo");
@@ -165,6 +151,32 @@ class ExternalSettingsTest {
         assertThrows(NullPointerException.class, () -> returnsNull.applyTo(""));
         assertThrows(IllegalStateException.class, () -> fails.applyTo(""));
     }
+
+    // -------------------------------------------------------------------------
+    // read
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSystemEnvironment_whenRead_thenJvmPropertyUsed() {
+
+        final String property = "zeal.test.external.settings";
+
+        System.setProperty(property, "Frodo");
+
+        try {
+            assertEquals(
+                    "Frodo",
+                    ExternalSettings.read(List.of(ExternalSetting.of(property, String::concat))).applyTo("")
+            );
+        }
+        finally {
+            System.clearProperty(property);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNull_whenCreate_thenExceptionThrown() {

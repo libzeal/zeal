@@ -17,6 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class StopRuleTest {
 
+    // -------------------------------------------------------------------------
+    // when
+    // -------------------------------------------------------------------------
+
     @Test
     void givenLatestMatchesCondition_whenWhen_thenLatestIsDecidingCause() {
 
@@ -34,6 +38,10 @@ class StopRuleTest {
 
         assertEquals(Optional.empty(), when(Evaluation::isFalse).decide(progress));
     }
+
+    // -------------------------------------------------------------------------
+    // never
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyProgress_whenNever_thenEvaluationContinues() {

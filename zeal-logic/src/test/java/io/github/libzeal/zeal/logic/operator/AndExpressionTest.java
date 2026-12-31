@@ -36,6 +36,10 @@ class AndExpressionTest {
         expression = new AndExpression(ConditionName.of(name), List.of());
     }
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -56,6 +60,34 @@ class AndExpressionTest {
     }
 
     @Test
+    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
+
+        final List<Expression> children = listWithSingleNull();
+
+        assertThrows(
+                NullPointerException.class,
+                () -> new AndExpression(ConditionName.of("foo"), children)
+        );
+    }
+
+    @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final AndExpression copied = new AndExpression(ConditionName.of(name), children);
+
+        children.clear();
+
+        assertEquals(List.of(child), copied.children());
+    }
+
+    // -------------------------------------------------------------------------
+    // with
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullListChildren_whenWithDefaultName_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
@@ -68,17 +100,6 @@ class AndExpressionTest {
         assertThrows(
                 NullPointerException.class,
                 () -> AndExpression.unnamed((Expression[]) null)
-        );
-    }
-
-    @Test
-    void givenNullChildEntry_whenConstruct_thenExceptionThrown() {
-
-        final List<Expression> children = listWithSingleNull();
-
-        assertThrows(
-                NullPointerException.class,
-                () -> new AndExpression(ConditionName.of("foo"), children)
         );
     }
 
@@ -103,10 +124,18 @@ class AndExpressionTest {
         assertEquals(AndExpression.DEFAULT_NAME, defaultNameExpression.name().toString());
     }
 
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
     @Test
     void givenValidName_whenName_thenNameIsCorrect() {
         assertEquals(name, expression.name().toString());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoSubExpression_whenEvaluate_thenEvaluationIsCorrect() {
@@ -190,31 +219,6 @@ class AndExpressionTest {
         assertEquals(formatActual(new Tally(1, 1, 0)), rationale.actual().toString());
         assertFalse(rationale.hint().isPresent());
         assertEquals(1, failingSubExpression.count());
-    }
-
-    @Test
-    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
-
-        final Expression child = TestExpressions.tautology();
-        final List<Expression> children = new ArrayList<>(List.of(child));
-
-        final AndExpression copied = new AndExpression(ConditionName.of(name), children);
-
-        children.clear();
-
-        assertEquals(List.of(child), copied.children());
-    }
-
-    @Test
-    void givenExpression_whenModifyChildren_thenExceptionThrown() {
-
-        final List<Expression> children = expression.children();
-        final Expression child = TestExpressions.tautology();
-
-        assertThrows(
-                UnsupportedOperationException.class,
-                () -> children.add(child)
-        );
     }
 
     @Test
@@ -404,6 +408,26 @@ class AndExpressionTest {
         assertEquals("f4", skipped(evaluation, 3).name().toString());
     }
 
+    // -------------------------------------------------------------------------
+    // children
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenExpression_whenModifyChildren_thenExceptionThrown() {
+
+        final List<Expression> children = expression.children();
+        final Expression child = TestExpressions.tautology();
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> children.add(child)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
     @Test
     void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
 
@@ -414,6 +438,10 @@ class AndExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndListOfExpressionSubtype_whenNamed_thenNameAndChildrenUsed() {

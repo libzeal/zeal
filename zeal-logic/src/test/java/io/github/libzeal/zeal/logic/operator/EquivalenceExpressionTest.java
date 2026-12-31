@@ -17,12 +17,20 @@ class EquivalenceExpressionTest {
     private static final Expression A = Expressions.tautology();
     private static final Expression B = Expressions.contradiction();
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new EquivalenceExpression(null, A, B));
         assertThrows(NullPointerException.class, () -> new EquivalenceExpression(ConditionName.of("foo"), null, B));
         assertThrows(NullPointerException.class, () -> new EquivalenceExpression(ConditionName.of("foo"), A, null));
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
 
     @Test
     void whenUnnamed_thenDefaultNameAndOperandsUsed() {
@@ -33,6 +41,10 @@ class EquivalenceExpressionTest {
         assertSame(A, expression.left());
         assertSame(B, expression.right());
     }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void whenNamed_thenNameAndOperandsUsed() {
@@ -50,6 +62,10 @@ class EquivalenceExpressionTest {
         assertThrows(NullPointerException.class, () -> EquivalenceExpression.named((Description) null, A, B));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
@@ -57,6 +73,10 @@ class EquivalenceExpressionTest {
                 new EquivalenceExpression(ConditionName.of("foo"), A, B).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyOperands_whenEvaluate_thenTrueOnlyWhenBothAgree() {

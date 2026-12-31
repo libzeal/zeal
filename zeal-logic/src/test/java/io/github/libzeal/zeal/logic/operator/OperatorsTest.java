@@ -17,6 +17,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OperatorsTest {
 
+    // -------------------------------------------------------------------------
+    // not
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullWrappedExpression_whenNot_thenExceptionThrown() {
         assertThrows(
@@ -34,6 +38,10 @@ class OperatorsTest {
         assertNotNull(expression);
         assertInstanceOf(NotExpression.class, expression);
     }
+
+    // -------------------------------------------------------------------------
+    // and
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullExpression_whenAnd_thenExceptionThrown() {
@@ -54,78 +62,6 @@ class OperatorsTest {
     }
 
     @Test
-    void givenNullExpression_whenOr_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> Operators.or((Expression[]) null)
-        );
-    }
-
-    @Test
-    void givenValidWrappedExpressions_whenOr_thenCorrectExpressionReturned() {
-
-        final Expression wrappedExpression = TestExpressions.tautology();
-        final OrExpression expression = Operators.or(wrappedExpression);
-
-        assertNotNull(expression);
-        assertInstanceOf(OrExpression.class, expression);
-    }
-
-    @Test
-    void givenNullExpression_whenNand_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> Operators.nand((Expression[]) null)
-        );
-    }
-
-    @Test
-    void givenValidWrappedExpressions_whenNand_thenCorrectExpressionReturned() {
-
-        final Expression wrappedExpression = TestExpressions.tautology();
-        final Expression expression = Operators.nand(wrappedExpression);
-
-        assertNotNull(expression);
-        assertInstanceOf(NandExpression.class, expression);
-    }
-
-    @Test
-    void givenNullExpression_whenNor_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> Operators.nor((Expression[]) null)
-        );
-    }
-
-    @Test
-    void givenValidWrappedExpressions_whenNor_thenCorrectExpressionReturned() {
-
-        final Expression wrappedExpression = TestExpressions.tautology();
-        final Expression expression = Operators.nor(wrappedExpression);
-
-        assertNotNull(expression);
-        assertInstanceOf(NorExpression.class, expression);
-    }
-
-    @Test
-    void givenNullExpression_whenXor_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> Operators.xor((Expression[]) null)
-        );
-    }
-
-    @Test
-    void givenValidWrappedExpressions_whenXor_thenCorrectExpressionReturned() {
-
-        final Expression wrappedExpression = TestExpressions.tautology();
-        final Expression expression = Operators.xor(wrappedExpression);
-
-        assertNotNull(expression);
-        assertInstanceOf(XorExpression.class, expression);
-    }
-
-    @Test
     void givenListOfExpressionSubtype_whenAnd_thenUnnamedExpressionWithChildrenReturned() {
 
         final Expression first = Expressions.of(() -> true);
@@ -141,6 +77,28 @@ class OperatorsTest {
     @Test
     void givenNullList_whenAnd_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Operators.and((List<Expression>) null));
+    }
+
+    // -------------------------------------------------------------------------
+    // or
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullExpression_whenOr_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> Operators.or((Expression[]) null)
+        );
+    }
+
+    @Test
+    void givenValidWrappedExpressions_whenOr_thenCorrectExpressionReturned() {
+
+        final Expression wrappedExpression = TestExpressions.tautology();
+        final OrExpression expression = Operators.or(wrappedExpression);
+
+        assertNotNull(expression);
+        assertInstanceOf(OrExpression.class, expression);
     }
 
     @Test
@@ -161,6 +119,28 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.or((List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // nand
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullExpression_whenNand_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> Operators.nand((Expression[]) null)
+        );
+    }
+
+    @Test
+    void givenValidWrappedExpressions_whenNand_thenCorrectExpressionReturned() {
+
+        final Expression wrappedExpression = TestExpressions.tautology();
+        final Expression expression = Operators.nand(wrappedExpression);
+
+        assertNotNull(expression);
+        assertInstanceOf(NandExpression.class, expression);
+    }
+
     @Test
     void givenListOfExpressionSubtype_whenNand_thenUnnamedExpressionWithChildrenReturned() {
 
@@ -177,6 +157,28 @@ class OperatorsTest {
     @Test
     void givenNullList_whenNand_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Operators.nand((List<Expression>) null));
+    }
+
+    // -------------------------------------------------------------------------
+    // nor
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullExpression_whenNor_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> Operators.nor((Expression[]) null)
+        );
+    }
+
+    @Test
+    void givenValidWrappedExpressions_whenNor_thenCorrectExpressionReturned() {
+
+        final Expression wrappedExpression = TestExpressions.tautology();
+        final Expression expression = Operators.nor(wrappedExpression);
+
+        assertNotNull(expression);
+        assertInstanceOf(NorExpression.class, expression);
     }
 
     @Test
@@ -197,6 +199,28 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.nor((List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // xor
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullExpression_whenXor_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> Operators.xor((Expression[]) null)
+        );
+    }
+
+    @Test
+    void givenValidWrappedExpressions_whenXor_thenCorrectExpressionReturned() {
+
+        final Expression wrappedExpression = TestExpressions.tautology();
+        final Expression expression = Operators.xor(wrappedExpression);
+
+        assertNotNull(expression);
+        assertInstanceOf(XorExpression.class, expression);
+    }
+
     @Test
     void givenListOfExpressionSubtype_whenXor_thenUnnamedExpressionWithChildrenReturned() {
 
@@ -214,6 +238,10 @@ class OperatorsTest {
     void givenNullList_whenXor_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Operators.xor((List<Expression>) null));
     }
+
+    // -------------------------------------------------------------------------
+    // xnor
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullExpression_whenXnor_thenExceptionThrown() {
@@ -251,6 +279,10 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.xnor((List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // majority
+    // -------------------------------------------------------------------------
+
     @Test
     void givenVarargs_whenMajority_thenUnnamedExpressionWithChildrenReturned() {
 
@@ -281,6 +313,10 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.majority((List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // minority
+    // -------------------------------------------------------------------------
+
     @Test
     void givenVarargs_whenMinority_thenUnnamedExpressionWithChildrenReturned() {
 
@@ -310,6 +346,10 @@ class OperatorsTest {
     void givenNullList_whenMinority_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Operators.minority((List<Expression>) null));
     }
+
+    // -------------------------------------------------------------------------
+    // exactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenVarargs_whenExactly_thenUnnamedExpressionWithChildrenReturned() {
@@ -343,6 +383,10 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.exactly(2, (List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // exactlyOne
+    // -------------------------------------------------------------------------
+
     @Test
     void givenVarargs_whenExactlyOne_thenUnnamedExpressionWithChildrenReturned() {
 
@@ -375,6 +419,10 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.exactlyOne((List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // unanimous
+    // -------------------------------------------------------------------------
+
     @Test
     void givenVarargs_whenUnanimous_thenUnnamedExpressionWithChildrenReturned() {
 
@@ -405,153 +453,15 @@ class OperatorsTest {
         assertThrows(NullPointerException.class, () -> Operators.unanimous((List<Expression>) null));
     }
 
+    // -------------------------------------------------------------------------
+    // Several operators
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNegativeCount_whenCountingExpression_thenExceptionThrown() {
         assertThrows(InvalidExpressionException.class, () -> Operators.threshold(-1));
         assertThrows(InvalidExpressionException.class, () -> Operators.limit(-1));
         assertThrows(InvalidExpressionException.class, () -> Operators.exactly(-1));
-    }
-    @Test
-    void givenVarargs_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
-
-        final Expression first = Expressions.of(() -> true);
-        final Expression second = Expressions.of(() -> false);
-
-        final ThresholdExpression expression = Operators.threshold(2, first, second);
-
-        assertEquals("Threshold 2", expression.name().toString());
-        assertEquals(2, expression.threshold());
-        assertEquals(List.of(first, second), expression.children());
-    }
-
-    @Test
-    void givenList_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
-
-        final Expression first = Expressions.of(() -> true);
-        final Expression second = Expressions.of(() -> false);
-        final List<Expression> children = List.of(first, second);
-
-        final ThresholdExpression expression = Operators.threshold(2, children);
-
-        assertEquals("Threshold 2", expression.name().toString());
-        assertEquals(2, expression.threshold());
-        assertEquals(List.of(first, second), expression.children());
-    }
-
-    @Test
-    void givenNullList_whenAtLeast_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Operators.threshold(2, (List<Expression>) null));
-    }
-
-    @Test
-    void givenVarargs_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
-
-        final Expression first = Expressions.of(() -> true);
-        final Expression second = Expressions.of(() -> false);
-
-        final LimitExpression expression = Operators.limit(2, first, second);
-
-        assertEquals("Limit 2", expression.name().toString());
-        assertEquals(2, expression.limit());
-        assertEquals(List.of(first, second), expression.children());
-    }
-
-    @Test
-    void givenList_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
-
-        final Expression first = Expressions.of(() -> true);
-        final Expression second = Expressions.of(() -> false);
-        final List<Expression> children = List.of(first, second);
-
-        final LimitExpression expression = Operators.limit(2, children);
-
-        assertEquals("Limit 2", expression.name().toString());
-        assertEquals(2, expression.limit());
-        assertEquals(List.of(first, second), expression.children());
-    }
-
-    @Test
-    void givenNullList_whenAtMost_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Operators.limit(2, (List<Expression>) null));
-    }
-
-    @Test
-    void givenVarargs_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
-
-        final Expression first = Expressions.of(() -> true);
-        final Expression second = Expressions.of(() -> false);
-
-        final BetweenExpression expression = Operators.between(1, 2, first, second);
-
-        assertEquals("Between 1 and 2", expression.name().toString());
-        assertEquals(1, expression.minimum());
-        assertEquals(2, expression.maximum());
-        assertEquals(List.of(first, second), expression.children());
-    }
-
-    @Test
-    void givenList_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
-
-        final Expression first = Expressions.of(() -> true);
-        final Expression second = Expressions.of(() -> false);
-        final List<Expression> children = List.of(first, second);
-
-        final BetweenExpression expression = Operators.between(1, 2, children);
-
-        assertEquals("Between 1 and 2", expression.name().toString());
-        assertEquals(List.of(first, second), expression.children());
-    }
-
-    @Test
-    void givenNullList_whenBetween_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Operators.between(1, 2, (List<Expression>) null));
-    }
-
-    @Test
-    void givenInvalidRange_whenBetween_thenExceptionThrown() {
-        assertThrows(InvalidExpressionException.class, () -> Operators.between(-1, 2));
-        assertThrows(InvalidExpressionException.class, () -> Operators.between(3, 2));
-    }
-
-    @Test
-    void givenOperands_whenImplies_thenUnnamedExpressionWithOperandsReturned() {
-
-        final Expression antecedent = Expressions.of(() -> true);
-        final Expression consequent = Expressions.of(() -> false);
-
-        final ImplicationExpression expression = Operators.implies(antecedent, consequent);
-
-        assertEquals("Implies", expression.name().toString());
-        assertSame(antecedent, expression.antecedent());
-        assertSame(consequent, expression.consequent());
-    }
-
-    @Test
-    void givenOperands_whenIff_thenUnnamedExpressionWithOperandsReturned() {
-
-        final Expression left = Expressions.of(() -> true);
-        final Expression right = Expressions.of(() -> false);
-
-        final EquivalenceExpression expression = Operators.iff(left, right);
-
-        assertEquals("Iff", expression.name().toString());
-        assertSame(left, expression.left());
-        assertSame(right, expression.right());
-    }
-
-    @Test
-    void givenOperands_whenIfThenElse_thenUnnamedExpressionWithOperandsReturned() {
-
-        final Expression condition = Expressions.of(() -> true);
-        final Expression then = Expressions.of(() -> false);
-        final Expression otherwise = Expressions.of(() -> true);
-
-        final IfThenElseExpression expression = Operators.ifThenElse(condition, then, otherwise);
-
-        assertEquals("If-Then-Else", expression.name().toString());
-        assertSame(condition, expression.condition());
-        assertSame(then, expression.then());
-        assertSame(otherwise, expression.otherwise());
     }
 
     @Test
@@ -609,5 +519,172 @@ class OperatorsTest {
             assertEquals(rationale.negatedExpected(), rationale.negatedExpected().masked());
             assertEquals(rationale.actual(), rationale.actual().masked());
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // threshold
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenVarargs_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
+
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+
+        final ThresholdExpression expression = Operators.threshold(2, first, second);
+
+        assertEquals("Threshold 2", expression.name().toString());
+        assertEquals(2, expression.threshold());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenAtLeast_thenUnnamedExpressionWithChildrenReturned() {
+
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
+
+        final ThresholdExpression expression = Operators.threshold(2, children);
+
+        assertEquals("Threshold 2", expression.name().toString());
+        assertEquals(2, expression.threshold());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenAtLeast_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Operators.threshold(2, (List<Expression>) null));
+    }
+
+    // -------------------------------------------------------------------------
+    // limit
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenVarargs_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
+
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+
+        final LimitExpression expression = Operators.limit(2, first, second);
+
+        assertEquals("Limit 2", expression.name().toString());
+        assertEquals(2, expression.limit());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenAtMost_thenUnnamedExpressionWithChildrenReturned() {
+
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
+
+        final LimitExpression expression = Operators.limit(2, children);
+
+        assertEquals("Limit 2", expression.name().toString());
+        assertEquals(2, expression.limit());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenAtMost_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Operators.limit(2, (List<Expression>) null));
+    }
+
+    // -------------------------------------------------------------------------
+    // between
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenVarargs_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
+
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+
+        final BetweenExpression expression = Operators.between(1, 2, first, second);
+
+        assertEquals("Between 1 and 2", expression.name().toString());
+        assertEquals(1, expression.minimum());
+        assertEquals(2, expression.maximum());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenList_whenBetween_thenUnnamedExpressionWithRangeAndChildrenReturned() {
+
+        final Expression first = Expressions.of(() -> true);
+        final Expression second = Expressions.of(() -> false);
+        final List<Expression> children = List.of(first, second);
+
+        final BetweenExpression expression = Operators.between(1, 2, children);
+
+        assertEquals("Between 1 and 2", expression.name().toString());
+        assertEquals(List.of(first, second), expression.children());
+    }
+
+    @Test
+    void givenNullList_whenBetween_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Operators.between(1, 2, (List<Expression>) null));
+    }
+
+    @Test
+    void givenInvalidRange_whenBetween_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> Operators.between(-1, 2));
+        assertThrows(InvalidExpressionException.class, () -> Operators.between(3, 2));
+    }
+
+    // -------------------------------------------------------------------------
+    // implies
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOperands_whenImplies_thenUnnamedExpressionWithOperandsReturned() {
+
+        final Expression antecedent = Expressions.of(() -> true);
+        final Expression consequent = Expressions.of(() -> false);
+
+        final ImplicationExpression expression = Operators.implies(antecedent, consequent);
+
+        assertEquals("Implies", expression.name().toString());
+        assertSame(antecedent, expression.antecedent());
+        assertSame(consequent, expression.consequent());
+    }
+
+    // -------------------------------------------------------------------------
+    // iff
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOperands_whenIff_thenUnnamedExpressionWithOperandsReturned() {
+
+        final Expression left = Expressions.of(() -> true);
+        final Expression right = Expressions.of(() -> false);
+
+        final EquivalenceExpression expression = Operators.iff(left, right);
+
+        assertEquals("Iff", expression.name().toString());
+        assertSame(left, expression.left());
+        assertSame(right, expression.right());
+    }
+
+    // -------------------------------------------------------------------------
+    // ifThenElse
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOperands_whenIfThenElse_thenUnnamedExpressionWithOperandsReturned() {
+
+        final Expression condition = Expressions.of(() -> true);
+        final Expression then = Expressions.of(() -> false);
+        final Expression otherwise = Expressions.of(() -> true);
+
+        final IfThenElseExpression expression = Operators.ifThenElse(condition, then, otherwise);
+
+        assertEquals("If-Then-Else", expression.name().toString());
+        assertSame(condition, expression.condition());
+        assertSame(then, expression.then());
+        assertSame(otherwise, expression.otherwise());
     }
 }

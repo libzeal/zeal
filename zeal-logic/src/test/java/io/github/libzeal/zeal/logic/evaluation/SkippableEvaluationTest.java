@@ -26,6 +26,10 @@ class SkippableEvaluationTest {
     private static final Evaluation DECIDER = TestExpressions.evaluation("decider", false);
     private static final TerminalExpression EXPRESSION = Expressions.of("skipped", () -> true);
 
+    // -------------------------------------------------------------------------
+    // Evaluated
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullEvaluation_whenEvaluated_thenExceptionThrown() {
         assertThrows(
@@ -42,6 +46,10 @@ class SkippableEvaluationTest {
         assertEquals(DECIDER.name(), evaluated.name());
         assertSame(DECIDER, evaluated.evaluation());
     }
+
+    // -------------------------------------------------------------------------
+    // Skipped.of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullExpression_whenSkipped_thenExceptionThrown() {
@@ -92,6 +100,33 @@ class SkippableEvaluationTest {
     }
 
     @Test
+    void givenSharedChildren_whenSkipped_thenCopiedComparedAndMaskedQuickly() {
+
+        Expression shared = EXPRESSION;
+
+        for (int i = 0; i < Expression.MAXIMUM_DEPTH; i++) {
+            shared = AndExpression.named(ConditionName.of("level"), List.of(shared, shared));
+        }
+
+        final Expression expression = shared;
+        final SkipCause cause = SkipCause.of(DECIDER);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+
+            final Skipped a = Skipped.of(expression, cause);
+            final Skipped b = Skipped.of(expression, cause);
+
+            assertEquals(a, b);
+            assertEquals(a.hashCode(), b.hashCode());
+            assertEquals(a, a.masked(cause));
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenExpressionChangesAfterSkipped_whenNameAndChildren_thenUnchanged() {
 
         final List<Expression> children = new ArrayList<>(List.of(EXPRESSION));
@@ -104,6 +139,10 @@ class SkippableEvaluationTest {
         assertEquals("has1", skipped.name().toString());
         assertEquals(1, skipped.children().size());
     }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameStructure_whenEquals_thenEqualWithSameHashCode() {
@@ -127,33 +166,18 @@ class SkippableEvaluationTest {
         assertNotEquals(skipped, Skipped.of(EXPRESSION, SkipCause.of(DECIDER)));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void givenCompound_whenToString_thenNameIncluded() {
         assertTrue(Skipped.of(compound("a"), SkipCause.of(DECIDER)).toString().startsWith("SkippedCompound[name=compound, "));
     }
 
-    @Test
-    void givenSharedChildren_whenSkipped_thenCopiedComparedAndMaskedQuickly() {
-
-        Expression shared = EXPRESSION;
-
-        for (int i = 0; i < Expression.MAXIMUM_DEPTH; i++) {
-            shared = AndExpression.named(ConditionName.of("level"), List.of(shared, shared));
-        }
-
-        final Expression expression = shared;
-        final SkipCause cause = SkipCause.of(DECIDER);
-
-        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
-
-            final Skipped a = Skipped.of(expression, cause);
-            final Skipped b = Skipped.of(expression, cause);
-
-            assertEquals(a, b);
-            assertEquals(a.hashCode(), b.hashCode());
-            assertEquals(a, a.masked(cause));
-        });
-    }
+    // -------------------------------------------------------------------------
+    // masked
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValuesInNames_whenMasked_thenHiddenAndCausedBySuppliedCause() {
@@ -171,12 +195,9 @@ class SkippableEvaluationTest {
         assertSame(other, masked.children().getFirst().directCause().decidedBy().getFirst());
     }
 
-    private static Expression compound(final String... children) {
-        return AndExpression.named(
-                ConditionName.of("compound"),
-                Stream.of(children).<Expression>map(name -> Expressions.of(name, () -> true)).toList()
-        );
-    }
+    // -------------------------------------------------------------------------
+    // children
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNestedExpressions_whenChildren_thenEachCausedByItsParentAndDecidedByDecider() {
@@ -194,6 +215,17 @@ class SkippableEvaluationTest {
         assertEquals(new SkipCause.Inherited(skipped), children.get(1).directCause());
         assertEquals(new SkipCause.Inherited(children.get(1)), grandchild.directCause());
         assertEquals(List.of(DECIDER), grandchild.directCause().decidedBy());
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static Expression compound(final String... children) {
+        return AndExpression.named(
+                ConditionName.of("compound"),
+                Stream.of(children).<Expression>map(name -> Expressions.of(name, () -> true)).toList()
+        );
     }
 
     private static final class ChangingExpression extends UnaryAndExpression<String> {

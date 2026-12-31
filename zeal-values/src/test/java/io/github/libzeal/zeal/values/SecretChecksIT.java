@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * A check with a new type of parameter fails this test until arguments are
  * added for it, so that no check can be left out.
  */
-class SecretChecksTest {
+class SecretChecksIT {
 
     private static final String LABEL = "is safe";
     private static final Description SECRET = new Description.Secret();
@@ -46,9 +46,9 @@ class SecretChecksTest {
 
     private enum Door { MELLON, FRIEND }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Subjects and arguments
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     /**
      * Two secrets of the type accepted by an overload of
@@ -275,9 +275,9 @@ class SecretChecksTest {
         return partsOf(secret).toString();
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Checks
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     private static ObjectValue<?, ?> secret(final Secrets secrets, final Object subject) {
         try {
@@ -462,9 +462,9 @@ class SecretChecksTest {
         return text.replaceAll("@[0-9a-f]+", "");
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Assertions
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     private static void assertHidden(final SecretEvaluationException exception, final Secrets secrets) {
         assertHidden(exception.toString(), secrets);
@@ -487,8 +487,8 @@ class SecretChecksTest {
         assertHidden(rationale.expected());
         assertHidden(rationale.negatedExpected());
         assertHidden(rationale.actual());
-        rationale.hint().ifPresent(SecretChecksTest::assertHidden);
-        rationale.negatedHint().ifPresent(SecretChecksTest::assertHidden);
+        rationale.hint().ifPresent(SecretChecksIT::assertHidden);
+        rationale.negatedHint().ifPresent(SecretChecksIT::assertHidden);
 
         if (evaluation instanceof final CompoundEvaluation compound) {
             for (final SkippableEvaluation child : compound.children()) {
@@ -508,7 +508,7 @@ class SecretChecksTest {
         assertHidden(skipped.name());
 
         if (skipped instanceof final SkippedCompound compound) {
-            compound.children().forEach(SecretChecksTest::assertSkippedHidden);
+            compound.children().forEach(SecretChecksIT::assertSkippedHidden);
         }
     }
 
@@ -528,7 +528,7 @@ class SecretChecksTest {
                     final String ignored,
                     final List<Description> arguments
             ) ->
-                    arguments.forEach(SecretChecksTest::assertHidden);
+                    arguments.forEach(SecretChecksIT::assertHidden);
             default -> fail("A value is shown: " + description);
         }
     }

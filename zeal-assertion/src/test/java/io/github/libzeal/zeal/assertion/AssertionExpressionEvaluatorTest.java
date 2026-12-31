@@ -15,7 +15,6 @@ import org.junit.jupiter.params.provider.ArgumentsSource;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
-import static io.github.libzeal.zeal.assertion.AssertionExpressionEvaluator.Messages.NULL_EXPRESSION;
 import static io.github.libzeal.zeal.assertion.AssertionTestCases.*;
 import static io.github.libzeal.zeal.assertion.config.AssertionConfiguration.defaults;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
@@ -138,30 +137,7 @@ class AssertionExpressionEvaluatorTest {
 
         @Override
         public Stream<? extends Arguments> provideArguments(final ExtensionContext extensionContext) {
-            return Stream.of(
-                    Arguments.of(
-                            new ExceptionTestCaseData(
-                                    "Null expression",
-                                    null,
-                                    NullPointerException.class,
-                                    NULL_EXPRESSION
-                            )
-                    ),
-                    Arguments.of(
-                            new ExceptionTestCaseData(
-                                    "Failed evaluation and null subject",
-                                    expression(false, null),
-                                    TestRuntimeException.class
-                            )
-                    ),
-                    Arguments.of(
-                            new ExceptionTestCaseData(
-                                    "Failed evaluation and non-null subject",
-                                    expression(false, new Object()),
-                                    TestRuntimeException.class
-                            )
-                    )
-            );
+            return exceptionThrownCases(TestRuntimeException.class, TestRuntimeException.class);
         }
     }
 }

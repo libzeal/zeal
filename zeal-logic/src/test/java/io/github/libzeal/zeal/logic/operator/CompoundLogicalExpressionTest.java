@@ -21,9 +21,9 @@ class CompoundLogicalExpressionTest {
 
     private static final Expression LEAF = Expressions.contradiction();
 
-    // ------------------------------------------------------------------------
-    // Depth
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // depth
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTerminalChildren_whenDepth_thenOne() {
@@ -50,6 +50,10 @@ class CompoundLogicalExpressionTest {
         assertEquals(1, Operators.and(children).depth());
     }
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSharedChildren_whenConstructed_thenCompletesQuickly() {
 
@@ -67,19 +71,16 @@ class CompoundLogicalExpressionTest {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // Maximum depth
-    // ------------------------------------------------------------------------
+    private static void assertBeyondMaximumDepthThrows(final UnaryOperator<Expression> wrap, final String name) {
 
-    @Test
-    void givenChainAtMaximumDepth_whenEvaluated_thenSucceeds() {
+        final Expression atMaximum = chain(MAXIMUM_DEPTH, wrap);
 
-        final Expression expression = chain(MAXIMUM_DEPTH, Operators::not);
+        final InvalidExpressionException exception = assertThrows(
+                InvalidExpressionException.class,
+                () -> wrap.apply(atMaximum)
+        );
 
-        final Evaluation evaluation = expression.evaluate(defaults());
-
-        assertEquals(MAXIMUM_DEPTH, expression.depth());
-        assertEquals(MAXIMUM_DEPTH, evaluation.depth());
+        assertEquals("Expression '" + name + "' exceeds the maximum depth of " + MAXIMUM_DEPTH, exception.getMessage());
     }
 
     @Test
@@ -167,51 +168,33 @@ class CompoundLogicalExpressionTest {
         assertBeyondMaximumDepthThrows(e -> Operators.ifThenElse(LEAF, e, LEAF), "If-Then-Else");
     }
 
-    // ------------------------------------------------------------------------
-    // Equality and string representation
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
-    void givenSameTypeNameAndChildren_whenEquals_thenEqualWithSameHashCode() {
+    void givenChainAtMaximumDepth_whenEvaluated_thenSucceeds() {
 
-        final Expression a = new AndExpression(ConditionName.of("foo"), List.of(LEAF));
-        final Expression b = new AndExpression(ConditionName.of("foo"), List.of(LEAF));
+        final Expression expression = chain(MAXIMUM_DEPTH, Operators::not);
 
-        assertEquals(a, b);
-        assertEquals(a.hashCode(), b.hashCode());
+        final Evaluation evaluation = expression.evaluate(defaults());
+
+        assertEquals(MAXIMUM_DEPTH, expression.depth());
+        assertEquals(MAXIMUM_DEPTH, evaluation.depth());
     }
 
-    @Test
-    void givenDifferentType_whenEquals_thenNotEqual() {
-        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new OrExpression(ConditionName.of("foo"), List.of(LEAF)));
-    }
+    // An AND of the supplied operand with itself, nested to the supplied
+    // depth, so that the fully expanded tree doubles in size at each level
+    private static Expression doubling(final int depth, final Expression operand) {
 
-    @Test
-    void givenDifferentName_whenEquals_thenNotEqual() {
-        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("bar"), List.of(LEAF)));
-    }
+        Expression expression = operand;
 
-    @Test
-    void givenDifferentChildren_whenEquals_thenNotEqual() {
-        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("foo"), List.of()));
-    }
+        for (int i = 0; i < depth; i++) {
+            expression = Operators.and(expression, expression);
+        }
 
-    @Test
-    void givenCompound_whenToString_thenNameAndChildrenIncluded() {
-        assertEquals(
-                "AndExpression[name=foo, children=[" + LEAF + "]]",
-                new AndExpression(ConditionName.of("foo"), List.of(LEAF)).toString()
-        );
+        return expression;
     }
-
-    @Test
-    void givenNot_whenToString_thenNameAndWrappedIncluded() {
-        assertEquals("NotExpression[name=foo, wrapped=" + LEAF + "]", new NotExpression(ConditionName.of("foo"), LEAF).toString());
-    }
-
-    // ------------------------------------------------------------------------
-    // Size
-    // ------------------------------------------------------------------------
 
     @Test
     void givenSharedOperandsThatAllPass_whenEvaluated_thenStopsNearMaximumSize() {
@@ -239,6 +222,12 @@ class CompoundLogicalExpressionTest {
         assertEquals(MAXIMUM_DEPTH + 1, expression.evaluate(defaults()).size());
     }
 
+    private static List<Expression> passing(final int count) {
+        return IntStream.range(0, count)
+                .<Expression>mapToObj(i -> Expressions.of(() -> true))
+                .toList();
+    }
+
     @Test
     void givenChildrenAtMaximumSize_whenEvaluated_thenEvaluated() {
 
@@ -260,36 +249,55 @@ class CompoundLogicalExpressionTest {
         assertEquals("Evaluation 'AND' exceeds the maximum size of " + Evaluation.MAXIMUM_SIZE, exception.getMessage());
     }
 
-    // An AND of the supplied operand with itself, nested to the supplied
-    // depth, so that the fully expanded tree doubles in size at each level
-    private static Expression doubling(final int depth, final Expression operand) {
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
 
-        Expression expression = operand;
+    @Test
+    void givenSameTypeNameAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
-        for (int i = 0; i < depth; i++) {
-            expression = Operators.and(expression, expression);
-        }
+        final Expression a = new AndExpression(ConditionName.of("foo"), List.of(LEAF));
+        final Expression b = new AndExpression(ConditionName.of("foo"), List.of(LEAF));
 
-        return expression;
+        assertEquals(a, b);
+        assertEquals(a.hashCode(), b.hashCode());
     }
 
-    private static List<Expression> passing(final int count) {
-        return IntStream.range(0, count)
-                .<Expression>mapToObj(i -> Expressions.of(() -> true))
-                .toList();
+    @Test
+    void givenDifferentType_whenEquals_thenNotEqual() {
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new OrExpression(ConditionName.of("foo"), List.of(LEAF)));
     }
 
-    private static void assertBeyondMaximumDepthThrows(final UnaryOperator<Expression> wrap, final String name) {
+    @Test
+    void givenDifferentName_whenEquals_thenNotEqual() {
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("bar"), List.of(LEAF)));
+    }
 
-        final Expression atMaximum = chain(MAXIMUM_DEPTH, wrap);
+    @Test
+    void givenDifferentChildren_whenEquals_thenNotEqual() {
+        assertNotEquals(new AndExpression(ConditionName.of("foo"), List.of(LEAF)), new AndExpression(ConditionName.of("foo"), List.of()));
+    }
 
-        final InvalidExpressionException exception = assertThrows(
-                InvalidExpressionException.class,
-                () -> wrap.apply(atMaximum)
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenCompound_whenToString_thenNameAndChildrenIncluded() {
+        assertEquals(
+                "AndExpression[name=foo, children=[" + LEAF + "]]",
+                new AndExpression(ConditionName.of("foo"), List.of(LEAF)).toString()
         );
-
-        assertEquals("Expression '" + name + "' exceeds the maximum depth of " + MAXIMUM_DEPTH, exception.getMessage());
     }
+
+    @Test
+    void givenNot_whenToString_thenNameAndWrappedIncluded() {
+        assertEquals("NotExpression[name=foo, wrapped=" + LEAF + "]", new NotExpression(ConditionName.of("foo"), LEAF).toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static Expression chain(final int depth, final UnaryOperator<Expression> wrap) {
 

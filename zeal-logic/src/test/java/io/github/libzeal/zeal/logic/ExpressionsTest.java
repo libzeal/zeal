@@ -17,6 +17,10 @@ class ExpressionsTest {
     private static final String TRUE = "true";
     private static final String FALSE = "false";
 
+    // -------------------------------------------------------------------------
+    // tautology
+    // -------------------------------------------------------------------------
+
     @Test
     void givenTautology_whenName_thenNameIsCorrect() {
         assertEquals(Tautology.NAME, Expressions.tautology().name());
@@ -36,6 +40,10 @@ class ExpressionsTest {
         assertDepthFirstTraversalIsTerminal(evaluation);
     }
 
+    // -------------------------------------------------------------------------
+    // contradiction
+    // -------------------------------------------------------------------------
+
     @Test
     void givenContradiction_whenName_thenNameIsCorrect() {
         assertEquals(Contradiction.NAME, Expressions.contradiction().name());
@@ -54,6 +62,10 @@ class ExpressionsTest {
         assertEquals(DirectCause.self(), evaluation.cause().direct());
         assertDepthFirstTraversalIsTerminal(evaluation);
     }
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullSupplier_whenOf_thenExceptionThrown() {

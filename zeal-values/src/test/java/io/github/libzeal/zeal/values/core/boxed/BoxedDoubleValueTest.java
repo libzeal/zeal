@@ -36,7 +36,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
         return -Double.MAX_VALUE;
     }
 
-    // ---- isEqualTo (with tolerance) ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenBelowRange_whenIsEqualToWithTolerance_thenFalse() {
@@ -60,6 +62,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(0.0))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -72,6 +75,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(0.1))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -84,6 +88,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(1.9))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -96,6 +101,7 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(2.0))
+                .hint("Subject is within 1.0 of 1.0")
                 .run();
     }
 
@@ -108,10 +114,13 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
                 .actual(described(2.1))
+                .hint("Subject is not within 1.0 of 1.0")
                 .run();
     }
 
-    // ---- isFinite ----
+    // -------------------------------------------------------------------------
+    // isFinite
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveInfinity_whenIsFinite_thenFalse() {
@@ -149,7 +158,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .run();
     }
 
-    // ---- isInfinite ----
+    // -------------------------------------------------------------------------
+    // isInfinite
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveInfinity_whenIsInfinite_thenTrue() {
@@ -187,7 +198,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .run();
     }
 
-    // ---- isNaN ----
+    // -------------------------------------------------------------------------
+    // isNaN
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaN_whenIsNaN_thenTrue() {
@@ -213,7 +226,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .run();
     }
 
-    // ---- isMinValue (the most negative value, not the smallest positive value) ----
+    // -------------------------------------------------------------------------
+    // isMinValue
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSmallestPositive_whenIsMinValue_thenFalse() {
@@ -239,7 +254,9 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .run();
     }
 
-    // ---- IEEE 754 comparisons ----
+    // -------------------------------------------------------------------------
+    // isPositive
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaN_whenIsPositive_thenFalse() {
@@ -252,6 +269,10 @@ class BoxedDoubleValueTest extends BoxedNumberValueTest<Double, BoxedDoubleValue
                 .actual("NaN")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isNegative
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNegativeZero_whenIsNegative_thenFalse() {

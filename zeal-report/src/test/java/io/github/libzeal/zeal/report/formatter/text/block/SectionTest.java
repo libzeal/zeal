@@ -8,6 +8,10 @@ class SectionTest {
 
     private static final Block CONTENT = Line.of("content");
 
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNothingSet_whenRender_thenOnlyContent() {
         assertEquals(Lines.of("content"), Section.of(CONTENT).render(Space.of(20)));
@@ -33,15 +37,6 @@ class SectionTest {
     }
 
     @Test
-    void givenNegativeSpace_whenSet_thenExceptionThrown() {
-
-        final Section section = Section.of(CONTENT);
-
-        assertThrows(IllegalArgumentException.class, () -> section.spaceAbove(-1));
-        assertThrows(IllegalArgumentException.class, () -> section.spaceBelow(-1));
-    }
-
-    @Test
     void givenVeryLargeSpace_whenRender_thenAtMostMaximumBlankLines() {
 
         final Lines lines = Section.of(Line.of("a"))
@@ -50,5 +45,18 @@ class SectionTest {
                 .render(Space.of(80));
 
         assertEquals(2 * Lines.MAXIMUM_BLANK_LINES + 1, lines.height());
+    }
+
+    // -------------------------------------------------------------------------
+    // spaceAbove and spaceBelow
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNegativeSpace_whenSet_thenExceptionThrown() {
+
+        final Section section = Section.of(CONTENT);
+
+        assertThrows(IllegalArgumentException.class, () -> section.spaceAbove(-1));
+        assertThrows(IllegalArgumentException.class, () -> section.spaceBelow(-1));
     }
 }

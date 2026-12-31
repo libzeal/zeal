@@ -24,6 +24,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -37,6 +41,10 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
+
     @Test
     void givenExactSum_whenSumIs_thenTrue() {
         newTestCase()
@@ -46,8 +54,13 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("sumIs[0.75, 0.0]")
                 .expected("sum within 0.0 of 0.75")
                 .actual("sum = 0.75")
+                .hint("The sum of the elements is within 0.0 of 0.75")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
 
     // 0.1f is not exactly 0.1, so this only passes because the expected value is compared as a float
     @Test
@@ -59,8 +72,13 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("minIs[0.1]")
                 .expected("min = 0.1")
                 .actual("min = 0.1")
+                .hint("The minimum element is 0.1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMax_whenMaxIs_thenTrue() {
@@ -71,8 +89,13 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("maxIs[0.5]")
                 .expected("max = 0.5")
                 .actual("max = 0.5")
+                .hint("The maximum element is 0.5")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaNLast_whenIsAscending_thenTrue() {
@@ -83,8 +106,13 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isDescending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOutOfOrder_whenIsDescending_thenFalse() {

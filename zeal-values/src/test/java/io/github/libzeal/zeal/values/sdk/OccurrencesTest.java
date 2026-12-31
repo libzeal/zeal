@@ -25,6 +25,10 @@ class OccurrencesTest {
         return condition.bind(SUBJECT).evaluate(defaults());
     }
 
+    // -------------------------------------------------------------------------
+    // counting
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullMethod_whenCounting_thenExceptionThrown() {
         assertThrows(
@@ -37,6 +41,18 @@ class OccurrencesTest {
     void givenNullCount_whenCounting_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Occurrences.counting("includes", null));
     }
+
+    @Test
+    void givenCustomPrefix_whenEvaluate_thenNameUsesPrefix() {
+
+        final Occurrences<String, List<String>> occurrences = Occurrences.counting("includesValue", Collections::frequency);
+
+        assertEquals("includesValueMoreThan[a, 1]", evaluate(occurrences.of("a").moreThan(1)).name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // exactly
+    // -------------------------------------------------------------------------
 
     @ParameterizedTest
     @CsvSource({
@@ -77,37 +93,6 @@ class OccurrencesTest {
     }
 
     @Test
-    void givenComparisons_whenEvaluate_thenNamesAndExpectedIncludeComparison() {
-
-        final Occurrences.Of<String, List<String>> of = occurrences().of("a");
-
-        assertNameAndExpected(of.moreThan(2), "includesMoreThan[a, 2]", "found 'a' more than 2 times");
-        assertNameAndExpected(
-                of.moreThanOrEqualTo(2),
-                "includesMoreThanOrEqualTo[a, 2]",
-                "found 'a' more than or equal to 2 times"
-        );
-        assertNameAndExpected(of.lessThan(2), "includesLessThan[a, 2]", "found 'a' less than 2 times");
-        assertNameAndExpected(
-                of.lessThanOrEqualTo(2),
-                "includesLessThanOrEqualTo[a, 2]",
-                "found 'a' less than or equal to 2 times"
-        );
-    }
-
-    private static void assertNameAndExpected(
-            final Condition<List<String>> condition,
-            final String name,
-            final String expected
-    ) {
-
-        final Evaluation evaluation = evaluate(condition);
-
-        assertEquals(name, evaluation.name().toString());
-        assertEquals(expected, evaluation.rationale().expected().toString());
-    }
-
-    @Test
     void givenOneTime_whenEvaluate_thenSingularUsed() {
 
         final Evaluation evaluation = evaluate(occurrences().of("b").exactly(1));
@@ -138,14 +123,6 @@ class OccurrencesTest {
     }
 
     @Test
-    void givenCustomPrefix_whenEvaluate_thenNameUsesPrefix() {
-
-        final Occurrences<String, List<String>> occurrences = Occurrences.counting("includesValue", Collections::frequency);
-
-        assertEquals("includesValueMoreThan[a, 1]", evaluate(occurrences.of("a").moreThan(1)).name().toString());
-    }
-
-    @Test
     void givenNegated_whenEvaluate_thenResultInverted() {
 
         final Evaluation evaluation = occurrences().of("a").exactly(3)
@@ -156,5 +133,40 @@ class OccurrencesTest {
         assertFalse(evaluation.isTrue());
         assertEquals("notIncludesExactly[a, 3]", evaluation.name().toString());
         assertEquals("not[found 'a' 3 times]", evaluation.rationale().expected().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // Comparisons
+    // -------------------------------------------------------------------------
+
+    private static void assertNameAndExpected(
+            final Condition<List<String>> condition,
+            final String name,
+            final String expected
+    ) {
+
+        final Evaluation evaluation = evaluate(condition);
+
+        assertEquals(name, evaluation.name().toString());
+        assertEquals(expected, evaluation.rationale().expected().toString());
+    }
+
+    @Test
+    void givenComparisons_whenEvaluate_thenNamesAndExpectedIncludeComparison() {
+
+        final Occurrences.Of<String, List<String>> of = occurrences().of("a");
+
+        assertNameAndExpected(of.moreThan(2), "includesMoreThan[a, 2]", "found 'a' more than 2 times");
+        assertNameAndExpected(
+                of.moreThanOrEqualTo(2),
+                "includesMoreThanOrEqualTo[a, 2]",
+                "found 'a' more than or equal to 2 times"
+        );
+        assertNameAndExpected(of.lessThan(2), "includesLessThan[a, 2]", "found 'a' less than 2 times");
+        assertNameAndExpected(
+                of.lessThanOrEqualTo(2),
+                "includesLessThanOrEqualTo[a, 2]",
+                "found 'a' less than or equal to 2 times"
+        );
     }
 }

@@ -71,10 +71,6 @@ class ImplicitAssertionConfigurationTest {
         return assertInstanceOf(TextFormatter.class, configuration.exceptionReport().formatter()).maximumLineWidth();
     }
 
-    // ------------------------------------------------------------------------
-    // Priority
-    // ------------------------------------------------------------------------
-
     @Test
     void givenNothingSet_whenUpdate_thenCodeUnchanged() {
 
@@ -127,10 +123,6 @@ class ImplicitAssertionConfigurationTest {
         assertTrue(implicit.current().evaluation().isTimingOn());
     }
 
-    // ------------------------------------------------------------------------
-    // Timing
-    // ------------------------------------------------------------------------
-
     @Test
     void givenTimingTrue_whenUpdate_thenTimingOn() {
 
@@ -161,10 +153,6 @@ class ImplicitAssertionConfigurationTest {
                 warnings
         );
     }
-
-    // ------------------------------------------------------------------------
-    // Color
-    // ------------------------------------------------------------------------
 
     static Stream<Arguments> colors() {
         return Stream.of(
@@ -219,10 +207,6 @@ class ImplicitAssertionConfigurationTest {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // Line width
-    // ------------------------------------------------------------------------
-
     @Test
     void givenLineWidth_whenUpdate_thenOtherReportSettingsKept() {
 
@@ -275,10 +259,6 @@ class ImplicitAssertionConfigurationTest {
 
         assertEquals(code.failureListeners(), updateTo(code).failureListeners());
     }
-
-    // ------------------------------------------------------------------------
-    // Format
-    // ------------------------------------------------------------------------
 
     private static AssertionConfiguration withFormatter(final Formatter formatter) {
         return AssertionConfiguration.defaults().withExceptionReport(report -> report.withFormatter(formatter));

@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import io.github.libzeal.zeal.values.sequence.SequenceValue;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.stream.IntStream;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
+interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
 
     String NULL_DESIRED_HINT = "Desired elements is (null), which passes by default";
 
@@ -19,7 +20,17 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
 
     S subjectOf(String... elements);
 
-    // ---- isEmpty ----
+    default @Nullable String includedHint() {
+        return null;
+    }
+
+    default @Nullable String excludedHint() {
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
+    // isEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenEmpty_whenIsEmpty_thenTrue() {
@@ -45,7 +56,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isNotEmpty ----
+    // -------------------------------------------------------------------------
+    // isNotEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenEmpty_whenIsNotEmpty_thenFalse() {
@@ -71,7 +84,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- hasSizeOf ----
+    // -------------------------------------------------------------------------
+    // hasSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenHasSizeOf_thenFalse() {
@@ -109,7 +124,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- doesNotHaveSizeOf ----
+    // -------------------------------------------------------------------------
+    // doesNotHaveSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenDoesNotHaveSizeOf_thenTrue() {
@@ -147,7 +164,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isShorterThan ----
+    // -------------------------------------------------------------------------
+    // isShorterThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsShorterThan_thenTrue() {
@@ -185,7 +204,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isShorterThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isShorterThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsShorterThanOrEqualTo_thenTrue() {
@@ -223,7 +244,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isLongerThan ----
+    // -------------------------------------------------------------------------
+    // isLongerThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsLongerThan_thenFalse() {
@@ -261,7 +284,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- isLongerThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isLongerThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenShorter_whenIsLongerThanOrEqualTo_thenFalse() {
@@ -299,7 +324,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includes ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenIncluded_whenIncludes_thenTrue() {
@@ -310,6 +337,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("includes[a]")
+            .hint(includedHint())
             .run();
     }
 
@@ -322,10 +350,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includes[a]")
             .expected("includes[a]")
             .actual("excludes[a]")
+            .hint(excludedHint())
             .run();
     }
 
-    // ---- excludes ----
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenIncluded_whenExcludes_thenFalse() {
@@ -336,6 +367,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("includes[a]")
+            .hint(includedHint())
             .run();
     }
 
@@ -348,10 +380,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludes[a]")
             .expected("excludes[a]")
             .actual("excludes[a]")
+            .hint(excludedHint())
             .run();
     }
 
-    // ---- includesAll ----
+    // -------------------------------------------------------------------------
+    // includesAll
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenIncludesAll_thenTrue() {
@@ -395,6 +430,10 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAllOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenAllDesiredPresent_whenIncludesAllOf_thenTrue() {
         newTestCase()
@@ -404,10 +443,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includesAll")
             .expected("All desired elements found in subject")
             .actual("All desired elements found in subject")
+            .hint("All desired elements found in subject")
             .run();
     }
 
-    // ---- includesAny ----
+    // -------------------------------------------------------------------------
+    // includesAny
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenIncludesAny_thenTrue() {
@@ -451,6 +493,10 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAnyOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenOneDesiredPresent_whenIncludesAnyOf_thenTrue() {
         newTestCase()
@@ -460,10 +506,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("includesAny")
             .expected("At least one desired element found in subject")
             .actual("At least one desired element found in subject")
+            .hint("At least one desired element found in subject: [b]")
             .run();
     }
 
-    // ---- excludesAll ----
+    // -------------------------------------------------------------------------
+    // excludesAll
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenExcludesAll_thenTrue() {
@@ -507,6 +556,10 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAllOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenNoDesiredPresent_whenExcludesAllOf_thenTrue() {
         newTestCase()
@@ -516,10 +569,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludesAll")
             .expected("No desired elements found in subject")
             .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
 
-    // ---- excludesAny ----
+    // -------------------------------------------------------------------------
+    // excludesAny
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNullDesired_whenExcludesAny_thenTrue() {
@@ -563,6 +619,10 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAnyOf
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenOneDesiredMissing_whenExcludesAnyOf_thenTrue() {
         newTestCase()
@@ -572,10 +632,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("excludesAny")
             .expected("At least one desired element not found in subject")
             .actual("At least one desired element not found in subject")
+            .hint("The following desired elements were not found: [c]")
             .run();
     }
 
-    // ---- includesExactly ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesExactly_thenTrue() {
@@ -601,6 +664,10 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesOnce
+    // -------------------------------------------------------------------------
+
     @Test
     default void givenOneOccurrence_whenIncludesOnce_thenTrue() {
         newTestCase()
@@ -613,7 +680,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesMoreThan ----
+    // -------------------------------------------------------------------------
+    // includesMoreThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesMoreThanZero_thenTrue() {
@@ -651,7 +720,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesMoreThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // includesMoreThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesMoreThanOrEqualTo_thenTrue() {
@@ -677,7 +748,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesLessThan ----
+    // -------------------------------------------------------------------------
+    // includesLessThan
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNoOccurrences_whenIncludesLessThan_thenTrue() {
@@ -703,7 +776,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- includesLessThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // includesLessThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneOccurrence_whenIncludesLessThanOrEqualTo_thenTrue() {
@@ -729,7 +804,9 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .run();
     }
 
-    // ---- allSatisfy ----
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenAllElementsSatisfy_whenAllSatisfy_thenTrue() {
@@ -766,10 +843,36 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("All elements satisfy condition")
+            .hint("All elements satisfy condition")
             .run();
     }
 
-    // ---- anySatisfies ----
+    @Test
+    default void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenSearchStopsEarly() {
+
+        final AtomicInteger tests = new AtomicInteger();
+        final String[] elements = IntStream.range(0, 100)
+            .mapToObj(String::valueOf)
+            .toArray(String[]::new);
+
+        newTestCase()
+            .subject(subjectOf(elements))
+            .expression(value -> value.allSatisfy(e -> tests.incrementAndGet() < 0))
+            .result(false)
+            .name("allSatisfy")
+            .expected("All elements satisfy condition")
+            .actual("At least one element does not satisfy condition")
+            .hint("The first element that does not satisfy condition: 0")
+            .run();
+
+        // The search stops at the first element that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
+    }
+
+    // -------------------------------------------------------------------------
+    // anySatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenOneElementSatisfies_whenAnySatisfies_thenTrue() {
@@ -806,10 +909,13 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("anySatisfies")
             .expected("At least one element satisfies condition")
             .actual("No elements satisfy condition")
+            .hint("No elements satisfy condition")
             .run();
     }
 
-    // ---- noneSatisfies ----
+    // -------------------------------------------------------------------------
+    // noneSatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     default void givenNoElementSatisfies_whenNoneSatisfies_thenTrue() {
@@ -846,30 +952,7 @@ interface SequenceValueTest<S, E extends SequenceValue<S, String, E>> {
             .name("noneSatisfies")
             .expected("No elements satisfy condition")
             .actual("No elements satisfy condition")
+            .hint("No elements satisfy condition")
             .run();
-    }
-
-    // ---- optimizations ----
-
-    @Test
-    default void givenManyElementsDoNotSatisfy_whenAllSatisfy_thenSearchStopsEarly() {
-
-        final AtomicInteger tests = new AtomicInteger();
-        final String[] elements = IntStream.range(0, 100)
-            .mapToObj(String::valueOf)
-            .toArray(String[]::new);
-
-        newTestCase()
-            .subject(subjectOf(elements))
-            .expression(value -> value.allSatisfy(e -> tests.incrementAndGet() < 0))
-            .result(false)
-            .name("allSatisfy")
-            .expected("All elements satisfy condition")
-            .actual("At least one element does not satisfy condition")
-            .run();
-
-        // The search stops at the first element that does not satisfy the
-        // condition
-        assertEquals(1, tests.get());
     }
 }

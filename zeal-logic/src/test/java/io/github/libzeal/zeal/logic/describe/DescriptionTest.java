@@ -22,9 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DescriptionTest {
 
-    // ------------------------------------------------------------------------
-    // Description.Text
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenText_whenOf_thenWholeTextWithNothingOmitted() {
@@ -50,142 +50,9 @@ class DescriptionTest {
         assertTrue(description.isTruncated());
     }
 
-
-    @Test
-    void givenNegativeOmitted_whenConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Text("a", -1, String.class));
-    }
-
-    // ------------------------------------------------------------------------
-    // Description.Sequence
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenCollection_whenSequenceOf_thenEachElementDescribed() {
-        assertEquals(
-                new Sequence(List.of(Text.of("a"), Text.of("b")), 0, List.of("a", "b").getClass()),
-                Sequence.of(List.of("a", "b"))
-        );
-    }
-
-    @Test
-    void givenNullElement_whenSequenceOf_thenNullPlaceholderDescribed() {
-        assertEquals("[a, (null)]", Sequence.of(Arrays.asList("a", null)).toString());
-    }
-
-    @Test
-    void givenEmptyCollection_whenToString_thenEmptyBrackets() {
-        assertEquals("[]", Sequence.of(List.of()).toString());
-    }
-
-    @Test
-    void givenNestedCollection_whenSequenceOf_thenNestedSequenceDescribed() {
-
-        final Sequence sequence = Sequence.of(List.of(List.of(1, 2), List.of(3)));
-
-        assertInstanceOf(Sequence.class, sequence.elements().getFirst());
-        assertEquals("[[1, 2], [3]]", sequence.toString());
-    }
-
-    @Test
-    void givenOmittedElements_whenToString_thenEllipsisAppended() {
-        assertEquals("[a, b, ...]", new Sequence(List.of(Text.of("a"), Text.of("b")), 3, List.class).toString());
-    }
-
-    @Test
-    void givenOmittedElements_whenIsTruncated_thenTrue() {
-        assertTrue(new Sequence(List.of(Text.of("a")), 1, List.class).isTruncated());
-        assertFalse(new Sequence(List.of(Text.of("a")), 0, List.class).isTruncated());
-    }
-
-    @Test
-    void givenNegativeOmittedElements_whenSequenceConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Sequence(List.of(), -1, List.class));
-    }
-
-    @Test
-    void givenNullCollection_whenSequenceOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Sequence.of(null));
-    }
-
-    // ------------------------------------------------------------------------
-    // Description.Map
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenMap_whenMapOf_thenEachEntryDescribed() {
-
-        final java.util.Map<String, Integer> map = new LinkedHashMap<>();
-        map.put("a", 1);
-        map.put("b", 2);
-
-        assertEquals(
-                new Description.Map(
-                        List.of(
-                                new Description.Map.Entry(Text.of("a"), Text.of(1)),
-                                new Description.Map.Entry(Text.of("b"), Text.of(2))
-                        ),
-                        0,
-                        LinkedHashMap.class
-                ),
-                Description.Map.of(map)
-        );
-    }
-
-    @Test
-    void givenMap_whenToString_thenEntriesInBraces() {
-
-        final java.util.Map<String, List<Integer>> map = new LinkedHashMap<>();
-        map.put("a", List.of(1, 2));
-        map.put("b", List.of());
-
-        assertEquals("{a=[1, 2], b=[]}", Description.Map.of(map).toString());
-    }
-
-    @Test
-    void givenOmittedEntries_whenToString_thenEllipsisAppended() {
-
-        final Description.Map map = new Description.Map(
-                List.of(new Description.Map.Entry(Text.of("a"), Text.of(1))),
-                4,
-                Map.class
-        );
-
-        assertEquals("{a=1, ...}", map.toString());
-        assertTrue(map.isTruncated());
-    }
-
-    @Test
-    void givenNegativeOmittedEntries_whenMapConstructed_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, () -> new Description.Map(List.of(), -1, Map.class));
-    }
-
-    @Test
-    void givenNullKey_whenEntryConstructed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new Description.Map.Entry(null, Text.of(1)));
-    }
-
-    // ------------------------------------------------------------------------
-    // Description.Text#of
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenNull_whenTextOf_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Text.of(null));
-    }
-
-    // ------------------------------------------------------------------------
-    // Description.Null
-    // ------------------------------------------------------------------------
-
     @Test
     void givenNull_whenOf_thenNullReturned() {
         assertEquals(new Description.Null(), Description.of(null));
-    }
-
-    @Test
-    void givenNull_whenToString_thenNullPlaceholderReturned() {
-        assertEquals("(null)", new Description.Null().toString());
     }
 
     @Test
@@ -220,10 +87,6 @@ class DescriptionTest {
         assertEquals("[[[(null)]]]", Description.of(nested).toString());
     }
 
-    // ------------------------------------------------------------------------
-    // Types
-    // ------------------------------------------------------------------------
-
     @Test
     void givenValue_whenOf_thenTypeRecorded() {
 
@@ -241,83 +104,6 @@ class DescriptionTest {
         assertEquals(String[].class, ((Sequence) Description.of(new String[]{"Frodo"})).type());
         assertEquals(LinkedHashMap.class, ((Description.Map) Description.of(new LinkedHashMap<>())).type());
     }
-
-    @Test
-    void givenNullType_whenConstructed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new Text("Frodo", 0, null));
-        assertThrows(NullPointerException.class, () -> new Sequence(List.of(), 0, null));
-        assertThrows(NullPointerException.class, () -> new Description.Map(List.of(), 0, null));
-    }
-
-    // ------------------------------------------------------------------------
-    // Description.Negated
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenNegatedText_whenToString_thenWrappedInNot() {
-        assertEquals("not[Mordor]", new Description.Negated(Text.of("Mordor")).toString());
-    }
-
-    @Test
-    void givenNegatedTextWithOmittedCharacters_whenToString_thenEllipsisInsideNot() {
-        assertEquals("not[Mor...]", new Description.Negated(new Text("Mor", 3, String.class)).toString());
-    }
-
-    @Test
-    void givenNegatedSequence_whenToString_thenSequenceWrappedInNot() {
-        assertEquals("not[[Frodo, Sam]]", new Description.Negated(Description.of(List.of("Frodo", "Sam"))).toString());
-    }
-
-    @Test
-    void givenNullNegatedDescription_whenNegated_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> new Description.Negated(null));
-    }
-
-    @Test
-    void givenObject_whenTextOf_thenToStringReturned() {
-        assertEquals("foo", Text.of("foo").toString());
-    }
-
-    @Test
-    void givenObjectArray_whenTextOf_thenElementsReturned() {
-        assertEquals("[foo, null]", Text.of(new String[]{"foo", null}).toString());
-    }
-
-    @Test
-    void givenEmptyArray_whenTextOf_thenEmptyBracketsReturned() {
-        assertEquals("[]", Text.of(new String[0]).toString());
-    }
-
-    @Test
-    void givenPrimitiveArray_whenTextOf_thenElementsReturned() {
-        assertEquals("[1, 2]", Text.of(new int[]{1, 2}).toString());
-        assertEquals("[true, false]", Text.of(new boolean[]{true, false}).toString());
-        assertEquals("[a, b]", Text.of(new char[]{'a', 'b'}).toString());
-    }
-
-    @Test
-    void givenNestedArray_whenTextOf_thenNestedElementsReturned() {
-        assertEquals("[[1], [2, 3]]", Text.of(new int[][]{{1}, {2, 3}}).toString());
-        assertEquals("[[a], [b]]", Text.of(new Object[]{new String[]{"a"}, new String[]{"b"}}).toString());
-    }
-
-    @Test
-    void givenVeryLongValue_whenTextOf_thenCappedWithEllipsis() {
-
-        final String result = Text.of("a".repeat(20_000)).toString();
-
-        assertEquals(10_003, result.length());
-        assertTrue(result.endsWith("a..."));
-    }
-
-    @Test
-    void givenValueWithNewline_whenTextOf_thenNewlineKept() {
-        assertEquals("a\nb", Text.of("a\nb").toString());
-    }
-
-    // ------------------------------------------------------------------------
-    // Description#of
-    // ------------------------------------------------------------------------
 
     @Test
     void givenValue_whenOf_thenWholeTextWithNothingOmitted() {
@@ -379,23 +165,6 @@ class DescriptionTest {
     }
 
     @Test
-    void givenLargeValues_whenSummaryOf_thenOmittedCounted() {
-
-        final Sequence list = (Sequence) Description.summaryOf(Collections.nCopies(50, 1));
-        final Sequence array = (Sequence) Description.summaryOf(new int[100]);
-        final Description.Map map = (Description.Map) Description.summaryOf(
-                IntStream.range(0, 30).boxed().collect(Collectors.toMap(i -> i, i -> i))
-        );
-
-        assertEquals(25, list.elements().size());
-        assertEquals(25, list.omitted());
-        assertEquals(25, array.elements().size());
-        assertEquals(75, array.omitted());
-        assertEquals(25, map.entries().size());
-        assertEquals(5, map.omitted());
-    }
-
-    @Test
     void givenSingleElementOverMaximumLength_whenOf_thenElementStillDescribed() {
 
         final Description.Sequence sequence = (Description.Sequence) Description.of(List.of("x".repeat(20_000), "y"));
@@ -403,11 +172,6 @@ class DescriptionTest {
         assertEquals(1, sequence.elements().size());
         assertTrue(((Text) sequence.elements().getFirst()).isTruncated());
         assertEquals(1, sequence.omitted());
-    }
-
-    @Test
-    void givenCollection_whenTextOf_thenOwnStringRepresentationUsed() {
-        assertEquals("[a, null]", Text.of(java.util.Arrays.asList("a", null)).toString());
     }
 
     @Test
@@ -441,74 +205,6 @@ class DescriptionTest {
 
         assertEquals("[[[[...], {...}, [...], []]]]", first.toString());
         assertEquals(new Sequence(List.of(), Integer.MAX_VALUE, HugeCollection.class), third.elements().getFirst());
-    }
-
-    /**
-     * A collection that reports holding as many elements as possible, without
-     * holding any, and fails if its string representation is used.
-     */
-    static final class HugeCollection extends AbstractCollection<Object> {
-
-        @Override
-        public Iterator<Object> iterator() {
-            return Collections.emptyIterator();
-        }
-
-        @Override
-        public int size() {
-            return Integer.MAX_VALUE;
-        }
-
-        @Override
-        public String toString() {
-            throw new AssertionError("The string representation was used");
-        }
-    }
-
-    @Test
-    void givenPrimitiveArraysOfEveryType_whenTextOf_thenEachDescribedAsArray() {
-        assertEquals("[1, 2]", Text.of(new long[]{1, 2}).toString());
-        assertEquals("[1.5]", Text.of(new double[]{1.5}).toString());
-        assertEquals("[2.5]", Text.of(new float[]{2.5f}).toString());
-        assertEquals("[3]", Text.of(new short[]{3}).toString());
-        assertEquals("[4]", Text.of(new byte[]{4}).toString());
-        assertEquals("[5]", Text.of(new int[]{5}).toString());
-        assertEquals("[a]", Text.of(new char[]{'a'}).toString());
-        assertEquals("[true]", Text.of(new boolean[]{true}).toString());
-        assertEquals("[Frodo]", Text.of(new Object[]{"Frodo"}).toString());
-    }
-
-    @Test
-    void givenWholeText_whenIsTruncated_thenFalse() {
-        assertFalse(Text.of("Frodo").isTruncated());
-    }
-
-    @Test
-    void givenCutText_whenIsTruncated_thenTrue() {
-        assertTrue(new Text("Frodo", 1, String.class).isTruncated());
-    }
-
-    @Test
-    void givenWholeMap_whenIsTruncated_thenFalse() {
-        assertFalse(((Description.Map) Description.of(Map.of("Frodo", 1))).isTruncated());
-    }
-
-    @Test
-    void givenCutMap_whenIsTruncated_thenTrue() {
-        assertTrue(new Description.Map(List.of(), 1, Map.class).isTruncated());
-    }
-
-    // ------------------------------------------------------------------------
-    // Values that cannot be read
-    // ------------------------------------------------------------------------
-
-    private static Object withToString(final Supplier<String> toString) {
-        return new Object() {
-            @Override
-            public String toString() {
-                return toString.get();
-            }
-        };
     }
 
     private static Object failing() {
@@ -564,9 +260,273 @@ class DescriptionTest {
         assertEquals("[(reading elements failed: IllegalStateException)]", Description.of(List.of(unreadable)).toString());
     }
 
-    // ------------------------------------------------------------------------
-    // Description#summaryOf
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // Constructors
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNegativeOmitted_whenConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Text("a", -1, String.class));
+    }
+
+    @Test
+    void givenNegativeOmittedElements_whenSequenceConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Sequence(List.of(), -1, List.class));
+    }
+
+    @Test
+    void givenNegativeOmittedEntries_whenMapConstructed_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, () -> new Description.Map(List.of(), -1, Map.class));
+    }
+
+    @Test
+    void givenNullKey_whenEntryConstructed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Description.Map.Entry(null, Text.of(1)));
+    }
+
+    @Test
+    void givenNullType_whenConstructed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Text("Frodo", 0, null));
+        assertThrows(NullPointerException.class, () -> new Sequence(List.of(), 0, null));
+        assertThrows(NullPointerException.class, () -> new Description.Map(List.of(), 0, null));
+    }
+
+    @Test
+    void givenNullNegatedDescription_whenNegated_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> new Description.Negated(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // Sequence.of
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenCollection_whenSequenceOf_thenEachElementDescribed() {
+        assertEquals(
+                new Sequence(List.of(Text.of("a"), Text.of("b")), 0, List.of("a", "b").getClass()),
+                Sequence.of(List.of("a", "b"))
+        );
+    }
+
+    @Test
+    void givenNullElement_whenSequenceOf_thenNullPlaceholderDescribed() {
+        assertEquals("[a, (null)]", Sequence.of(Arrays.asList("a", null)).toString());
+    }
+
+    @Test
+    void givenNestedCollection_whenSequenceOf_thenNestedSequenceDescribed() {
+
+        final Sequence sequence = Sequence.of(List.of(List.of(1, 2), List.of(3)));
+
+        assertInstanceOf(Sequence.class, sequence.elements().getFirst());
+        assertEquals("[[1, 2], [3]]", sequence.toString());
+    }
+
+    @Test
+    void givenNullCollection_whenSequenceOf_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Sequence.of(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEmptyCollection_whenToString_thenEmptyBrackets() {
+        assertEquals("[]", Sequence.of(List.of()).toString());
+    }
+
+    @Test
+    void givenOmittedElements_whenToString_thenEllipsisAppended() {
+        assertEquals("[a, b, ...]", new Sequence(List.of(Text.of("a"), Text.of("b")), 3, List.class).toString());
+    }
+
+    @Test
+    void givenMap_whenToString_thenEntriesInBraces() {
+
+        final java.util.Map<String, List<Integer>> map = new LinkedHashMap<>();
+        map.put("a", List.of(1, 2));
+        map.put("b", List.of());
+
+        assertEquals("{a=[1, 2], b=[]}", Description.Map.of(map).toString());
+    }
+
+    @Test
+    void givenOmittedEntries_whenToString_thenEllipsisAppended() {
+
+        final Description.Map map = new Description.Map(
+                List.of(new Description.Map.Entry(Text.of("a"), Text.of(1))),
+                4,
+                Map.class
+        );
+
+        assertEquals("{a=1, ...}", map.toString());
+        assertTrue(map.isTruncated());
+    }
+
+    @Test
+    void givenNull_whenToString_thenNullPlaceholderReturned() {
+        assertEquals("(null)", new Description.Null().toString());
+    }
+
+    @Test
+    void givenNegatedText_whenToString_thenWrappedInNot() {
+        assertEquals("not[Mordor]", new Description.Negated(Text.of("Mordor")).toString());
+    }
+
+    @Test
+    void givenNegatedTextWithOmittedCharacters_whenToString_thenEllipsisInsideNot() {
+        assertEquals("not[Mor...]", new Description.Negated(new Text("Mor", 3, String.class)).toString());
+    }
+
+    @Test
+    void givenNegatedSequence_whenToString_thenSequenceWrappedInNot() {
+        assertEquals("not[[Frodo, Sam]]", new Description.Negated(Description.of(List.of("Frodo", "Sam"))).toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // isTruncated
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOmittedElements_whenIsTruncated_thenTrue() {
+        assertTrue(new Sequence(List.of(Text.of("a")), 1, List.class).isTruncated());
+        assertFalse(new Sequence(List.of(Text.of("a")), 0, List.class).isTruncated());
+    }
+
+    @Test
+    void givenWholeText_whenIsTruncated_thenFalse() {
+        assertFalse(Text.of("Frodo").isTruncated());
+    }
+
+    @Test
+    void givenCutText_whenIsTruncated_thenTrue() {
+        assertTrue(new Text("Frodo", 1, String.class).isTruncated());
+    }
+
+    @Test
+    void givenWholeMap_whenIsTruncated_thenFalse() {
+        assertFalse(((Description.Map) Description.of(Map.of("Frodo", 1))).isTruncated());
+    }
+
+    @Test
+    void givenCutMap_whenIsTruncated_thenTrue() {
+        assertTrue(new Description.Map(List.of(), 1, Map.class).isTruncated());
+    }
+
+    // -------------------------------------------------------------------------
+    // Map.of
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenMap_whenMapOf_thenEachEntryDescribed() {
+
+        final java.util.Map<String, Integer> map = new LinkedHashMap<>();
+        map.put("a", 1);
+        map.put("b", 2);
+
+        assertEquals(
+                new Description.Map(
+                        List.of(
+                                new Description.Map.Entry(Text.of("a"), Text.of(1)),
+                                new Description.Map.Entry(Text.of("b"), Text.of(2))
+                        ),
+                        0,
+                        LinkedHashMap.class
+                ),
+                Description.Map.of(map)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Text.of
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNull_whenTextOf_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Text.of(null));
+    }
+
+    @Test
+    void givenObject_whenTextOf_thenToStringReturned() {
+        assertEquals("foo", Text.of("foo").toString());
+    }
+
+    @Test
+    void givenObjectArray_whenTextOf_thenElementsReturned() {
+        assertEquals("[foo, null]", Text.of(new String[]{"foo", null}).toString());
+    }
+
+    @Test
+    void givenEmptyArray_whenTextOf_thenEmptyBracketsReturned() {
+        assertEquals("[]", Text.of(new String[0]).toString());
+    }
+
+    @Test
+    void givenPrimitiveArray_whenTextOf_thenElementsReturned() {
+        assertEquals("[1, 2]", Text.of(new int[]{1, 2}).toString());
+        assertEquals("[true, false]", Text.of(new boolean[]{true, false}).toString());
+        assertEquals("[a, b]", Text.of(new char[]{'a', 'b'}).toString());
+    }
+
+    @Test
+    void givenNestedArray_whenTextOf_thenNestedElementsReturned() {
+        assertEquals("[[1], [2, 3]]", Text.of(new int[][]{{1}, {2, 3}}).toString());
+        assertEquals("[[a], [b]]", Text.of(new Object[]{new String[]{"a"}, new String[]{"b"}}).toString());
+    }
+
+    @Test
+    void givenVeryLongValue_whenTextOf_thenCappedWithEllipsis() {
+
+        final String result = Text.of("a".repeat(20_000)).toString();
+
+        assertEquals(10_003, result.length());
+        assertTrue(result.endsWith("a..."));
+    }
+
+    @Test
+    void givenValueWithNewline_whenTextOf_thenNewlineKept() {
+        assertEquals("a\nb", Text.of("a\nb").toString());
+    }
+
+    @Test
+    void givenCollection_whenTextOf_thenOwnStringRepresentationUsed() {
+        assertEquals("[a, null]", Text.of(java.util.Arrays.asList("a", null)).toString());
+    }
+
+    @Test
+    void givenPrimitiveArraysOfEveryType_whenTextOf_thenEachDescribedAsArray() {
+        assertEquals("[1, 2]", Text.of(new long[]{1, 2}).toString());
+        assertEquals("[1.5]", Text.of(new double[]{1.5}).toString());
+        assertEquals("[2.5]", Text.of(new float[]{2.5f}).toString());
+        assertEquals("[3]", Text.of(new short[]{3}).toString());
+        assertEquals("[4]", Text.of(new byte[]{4}).toString());
+        assertEquals("[5]", Text.of(new int[]{5}).toString());
+        assertEquals("[a]", Text.of(new char[]{'a'}).toString());
+        assertEquals("[true]", Text.of(new boolean[]{true}).toString());
+        assertEquals("[Frodo]", Text.of(new Object[]{"Frodo"}).toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // summaryOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLargeValues_whenSummaryOf_thenOmittedCounted() {
+
+        final Sequence list = (Sequence) Description.summaryOf(Collections.nCopies(50, 1));
+        final Sequence array = (Sequence) Description.summaryOf(new int[100]);
+        final Description.Map map = (Description.Map) Description.summaryOf(
+                IntStream.range(0, 30).boxed().collect(Collectors.toMap(i -> i, i -> i))
+        );
+
+        assertEquals(25, list.elements().size());
+        assertEquals(25, list.omitted());
+        assertEquals(25, array.elements().size());
+        assertEquals(75, array.omitted());
+        assertEquals(25, map.entries().size());
+        assertEquals(5, map.omitted());
+    }
 
     @Test
     void givenManyElements_whenSummaryOf_thenOnlyFirstElementsDescribed() {
@@ -583,9 +543,9 @@ class DescriptionTest {
         assertEquals(Description.of(null), Description.summaryOf(null));
     }
 
-    // ------------------------------------------------------------------------
-    // Description#masked
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // masked
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNull_whenMasked_thenUnchanged() {
@@ -632,5 +592,40 @@ class DescriptionTest {
         assertEquals("not[(secret)]", new Description.Negated(Text.of("mellon")).masked().toString());
         assertEquals("not[= (secret)]", new Description.Negated(Phrase.of("= ").value("mellon")).masked().toString());
         assertEquals("not[(null)]", new Description.Negated(new Description.Null()).masked().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    /**
+     * A collection that reports holding as many elements as possible, without
+     * holding any, and fails if its string representation is used.
+     */
+    static final class HugeCollection extends AbstractCollection<Object> {
+
+        @Override
+        public Iterator<Object> iterator() {
+            return Collections.emptyIterator();
+        }
+
+        @Override
+        public int size() {
+            return Integer.MAX_VALUE;
+        }
+
+        @Override
+        public String toString() {
+            throw new AssertionError("The string representation was used");
+        }
+    }
+
+    private static Object withToString(final Supplier<String> toString) {
+        return new Object() {
+            @Override
+            public String toString() {
+                return toString.get();
+            }
+        };
     }
 }

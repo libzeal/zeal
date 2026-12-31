@@ -14,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BlocksTest {
 
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
+
     @Test
     void givenBlocks_whenRender_thenStackedInOrderWithFullWidth() {
 
@@ -30,6 +34,15 @@ class BlocksTest {
     }
 
     @Test
+    void givenNoBlocks_whenRender_thenEmpty() {
+        assertEquals(Lines.empty(), Blocks.stacked().render(Space.of(40)));
+    }
+
+    // -------------------------------------------------------------------------
+    // addIf
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenCondition_whenAddIf_thenBlockOnlyCreatedIfTrue() {
         assertEquals(
                 Lines.of("a"),
@@ -40,10 +53,9 @@ class BlocksTest {
         );
     }
 
-    @Test
-    void givenNoBlocks_whenRender_thenEmpty() {
-        assertEquals(Lines.empty(), Blocks.stacked().render(Space.of(40)));
-    }
+    // -------------------------------------------------------------------------
+    // indented
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFailedEvaluation_whenRebuiltFromBlocks_thenSameAsDetailedFormatter() {
@@ -68,6 +80,10 @@ class BlocksTest {
 
         assertTrue(detailed.contains("\n" + rebuilt + "\n"), detailed);
     }
+
+    // -------------------------------------------------------------------------
+    // longestFit
+    // -------------------------------------------------------------------------
 
     private static Paragraph hobbits(final int length) {
 

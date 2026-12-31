@@ -36,7 +36,19 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         return "bar";
     }
 
-    // ---- isEmpty ----
+    @Override
+    protected String equalHint() {
+        return "Subject is equal to expected";
+    }
+
+    @Override
+    protected String notEqualHint() {
+        return "Subject is not equal to expected (first difference at index 0)";
+    }
+
+    // -------------------------------------------------------------------------
+    // isEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNonEmpty_whenIsEmpty_thenFalse() {
@@ -74,7 +86,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isNotEmpty ----
+    // -------------------------------------------------------------------------
+    // isNotEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNonEmpty_whenIsNotEmpty_thenTrue() {
@@ -112,7 +126,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isBlank ----
+    // -------------------------------------------------------------------------
+    // isBlank
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNonBlank_whenIsBlank_thenFalse() {
@@ -150,7 +166,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isNotBlank ----
+    // -------------------------------------------------------------------------
+    // isNotBlank
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNonBlank_whenIsNotBlank_thenTrue() {
@@ -188,7 +206,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- hasSizeOf ----
+    // -------------------------------------------------------------------------
+    // hasSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameLength_whenHasSizeOf_thenTrue() {
@@ -226,7 +246,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isLongerThan ----
+    // -------------------------------------------------------------------------
+    // isLongerThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameLength_whenIsLongerThan_thenFalse() {
@@ -264,7 +286,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isLongerThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isLongerThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameLength_whenIsLongerThanOrEqualTo_thenTrue() {
@@ -302,7 +326,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isShorterThan ----
+    // -------------------------------------------------------------------------
+    // isShorterThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameLength_whenIsShorterThan_thenFalse() {
@@ -340,7 +366,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isShorterThanOrEqualTo ----
+    // -------------------------------------------------------------------------
+    // isShorterThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameLength_whenIsShorterThanOrEqualTo_thenTrue() {
@@ -378,7 +406,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- includes ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenIncludedChar_whenIncludes_thenTrue() {
@@ -432,7 +462,73 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- excludes ----
+    @Test
+    void givenNullChar_whenIncludes_thenFalse() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.includes((Character) null))
+            .result(false)
+            .name("includes[(null)]")
+            .expected("includes[(null)]")
+            .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
+            .run();
+    }
+
+    @Test
+    void givenNullCharSequenceAndSubjectOfNullText_whenIncludes_thenFalse() {
+        newTestCase()
+            .subject("null")
+            .expression(value -> value.includes((CharSequence) null))
+            .result(false)
+            .name("includes[(null)]")
+            .expected("includes[(null)]")
+            .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
+            .run();
+    }
+
+    @Test
+    void givenStringBuilder_whenIncludes_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.includes(new StringBuilder("bc")))
+            .result(true)
+            .name("includes[bc]")
+            .expected("includes[bc]")
+            .actual("includes[bc]")
+            .hint("'bc' found at index 1")
+            .run();
+    }
+
+    @Test
+    void givenEmptySubject_whenIncludesEmpty_thenTrue() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.includes(""))
+            .result(true)
+            .name("includes[]")
+            .expected("includes[]")
+            .actual("includes[]")
+            .hint("'' found at index 0")
+            .run();
+    }
+
+    @Test
+    void givenEmptySubject_whenIncludesEmptyOnce_thenTrue() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.includesOnce(""))
+            .result(true)
+            .name("includesExactly[, 1]")
+            .expected("found '' 1 time")
+            .actual("found '' 1 time")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenIncludedChar_whenExcludes_thenFalse() {
@@ -486,7 +582,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- includesExactly ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneOccurrence_whenIncludesExactly_thenTrue() {
@@ -524,7 +622,93 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- includesMoreThan ----
+    @Test
+    void givenNullCharSequence_whenIncludesExactlyZeroTimes_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.includesExactly((CharSequence) null, 0))
+            .result(true)
+            .name("includesExactly[(null), 0]")
+            .expected("found '(null)' 0 times")
+            .actual("found '(null)' 0 times")
+            .run();
+    }
+
+    @Test
+    void givenStringBuilder_whenIncludesExactly_thenTrue() {
+        newTestCase()
+            .subject("abab")
+            .expression(value -> value.includesExactly(new StringBuilder("ab"), 2))
+            .result(true)
+            .name("includesExactly[ab, 2]")
+            .expected("found 'ab' 2 times")
+            .actual("found 'ab' 2 times")
+            .run();
+    }
+
+    @Test
+    void givenOverlappingOccurrences_whenIncludesExactly_thenCountedWithoutOverlap() {
+        newTestCase()
+            .subject("aaa")
+            .expression(value -> value.includesExactly("aa", 1))
+            .result(true)
+            .name("includesExactly[aa, 1]")
+            .expected("found 'aa' 1 time")
+            .actual("found 'aa' 1 time")
+            .run();
+    }
+
+    @Test
+    void givenSeparateOccurrences_whenIncludesExactly_thenTrue() {
+        newTestCase()
+            .subject("abcab")
+            .expression(value -> value.includesExactly("ab", 2))
+            .result(true)
+            .name("includesExactly[ab, 2]")
+            .expected("found 'ab' 2 times")
+            .actual("found 'ab' 2 times")
+            .run();
+    }
+
+    @Test
+    void givenNoOccurrences_whenIncludesExactlyCharSequence_thenFalse() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.includesExactly("cd", 1))
+            .result(false)
+            .name("includesExactly[cd, 1]")
+            .expected("found 'cd' 1 time")
+            .actual("found 'cd' 0 times")
+            .run();
+    }
+
+    @Test
+    void givenEmpty_whenIncludesExactlyLengthPlusOne_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.includesExactly("", 4))
+            .result(true)
+            .name("includesExactly[, 4]")
+            .expected("found '' 4 times")
+            .actual("found '' 4 times")
+            .run();
+    }
+
+    @Test
+    void givenNullChar_whenIncludesExactlyZeroTimes_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.includesExactly((Character) null, 0))
+            .result(true)
+            .name("includesExactly[(null), 0]")
+            .expected("found '(null)' 0 times")
+            .actual("found '(null)' 0 times")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesMoreThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneOccurrence_whenIncludesMoreThan_thenFalse() {
@@ -562,7 +746,21 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- includesMoreThanOrEqualTo ----
+    @Test
+    void givenTwoOccurrences_whenIncludesMoreThanCharSequence_thenTrue() {
+        newTestCase()
+            .subject("abab")
+            .expression(value -> value.includesMoreThan("ab", 1))
+            .result(true)
+            .name("includesMoreThan[ab, 1]")
+            .expected("found 'ab' more than 1 time")
+            .actual("found 'ab' 2 times")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesMoreThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneOccurrence_whenIncludesMoreThanOrEqualTo_thenTrue() {
@@ -600,7 +798,21 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- includesLessThan ----
+    @Test
+    void givenOneOccurrence_whenIncludesMoreThanOrEqualToCharSequence_thenTrue() {
+        newTestCase()
+            .subject("ab")
+            .expression(value -> value.includesMoreThanOrEqualTo("ab", 1))
+            .result(true)
+            .name("includesMoreThanOrEqualTo[ab, 1]")
+            .expected("found 'ab' more than or equal to 1 time")
+            .actual("found 'ab' 1 time")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesLessThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneOccurrence_whenIncludesLessThan_thenFalse() {
@@ -638,7 +850,21 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- includesLessThanOrEqualTo ----
+    @Test
+    void givenTwoOccurrences_whenIncludesLessThanCharSequence_thenFalse() {
+        newTestCase()
+            .subject("abab")
+            .expression(value -> value.includesLessThan("ab", 2))
+            .result(false)
+            .name("includesLessThan[ab, 2]")
+            .expected("found 'ab' less than 2 times")
+            .actual("found 'ab' 2 times")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesLessThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneOccurrence_whenIncludesLessThanOrEqualTo_thenTrue() {
@@ -676,7 +902,21 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- startsWith ----
+    @Test
+    void givenTwoOccurrences_whenIncludesLessThanOrEqualToCharSequence_thenTrue() {
+        newTestCase()
+            .subject("abab")
+            .expression(value -> value.includesLessThanOrEqualTo("ab", 2))
+            .result(true)
+            .name("includesLessThanOrEqualTo[ab, 2]")
+            .expected("found 'ab' less than or equal to 2 times")
+            .actual("found 'ab' 2 times")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // startsWith
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentPrefix_whenStartsWith_thenFalse() {
@@ -687,6 +927,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[aa]")
             .expected("aa")
             .actual("bb")
+            .hint("Subject has at least one element, but the first element is not aa")
             .run();
     }
 
@@ -699,10 +940,78 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("startsWith[aa]")
             .expected("aa")
             .actual("aa")
+            .hint("The first element is aa")
             .run();
     }
 
-    // ---- doesNotStartWith ----
+    @Test
+    void givenNullCharSequence_whenStartsWith_thenFalse() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.startsWith((CharSequence) null))
+            .result(false)
+            .name("startsWith[(null)]")
+            .expected("(null)")
+            .actual("a")
+            .hint("Subject has at least one element, but the first element is not (null)")
+            .run();
+    }
+
+    @Test
+    void givenNullCharSequenceAndEmptySubject_whenStartsWith_thenFalse() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.startsWith((CharSequence) null))
+            .result(false)
+            .name("startsWith[(null)]")
+            .expected("(null)")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
+            .run();
+    }
+
+    @Test
+    void givenStringBuilder_whenStartsWith_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.startsWith(new StringBuilder("ab")))
+            .result(true)
+            .name("startsWith[ab]")
+            .expected("ab")
+            .actual("ab")
+            .hint("The first element is ab")
+            .run();
+    }
+
+    @Test
+    void givenEmptySubject_whenStartsWithEmpty_thenTrue() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.startsWith(""))
+            .result(true)
+            .name("startsWith[]")
+            .expected("")
+            .actual("")
+            .hint("The first element is ")
+            .run();
+    }
+
+    @Test
+    void givenNonEmptySubject_whenStartsWithEmpty_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.startsWith(""))
+            .result(true)
+            .name("startsWith[]")
+            .expected("")
+            .actual("")
+            .hint("The first element is ")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotStartWith
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentPrefix_whenDoesNotStartWith_thenTrue() {
@@ -713,6 +1022,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotStartWith[aa]")
             .expected("not[aa]")
             .actual("bb")
+            .hint("Subject has at least one element, but the first element is not aa")
             .run();
     }
 
@@ -725,10 +1035,13 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotStartWith[aa]")
             .expected("not[aa]")
             .actual("aa")
+            .hint("The first element is aa")
             .run();
     }
 
-    // ---- endsWith ----
+    // -------------------------------------------------------------------------
+    // endsWith
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingSuffix_whenEndsWith_thenTrue() {
@@ -739,6 +1052,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[aa]")
             .expected("aa")
             .actual("aa")
+            .hint("The last element is aa")
             .run();
     }
 
@@ -751,10 +1065,104 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("endsWith[aa]")
             .expected("aa")
             .actual("bb")
+            .hint("Subject has at least one element, but the last element is not aa")
             .run();
     }
 
-    // ---- doesNotEndWith ----
+    @Test
+    void givenNullCharSequence_whenEndsWith_thenFalse() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.endsWith((CharSequence) null))
+            .result(false)
+            .name("endsWith[(null)]")
+            .expected("(null)")
+            .actual("c")
+            .hint("Subject has at least one element, but the last element is not (null)")
+            .run();
+    }
+
+    @Test
+    void givenNullCharSequenceAndEmptySubject_whenEndsWith_thenFalse() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.endsWith((CharSequence) null))
+            .result(false)
+            .name("endsWith[(null)]")
+            .expected("(null)")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
+            .run();
+    }
+
+    @Test
+    void givenStringBuilder_whenEndsWith_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.endsWith(new StringBuilder("bc")))
+            .result(true)
+            .name("endsWith[bc]")
+            .expected("bc")
+            .actual("bc")
+            .hint("The last element is bc")
+            .run();
+    }
+
+    @Test
+    void givenEmptySubject_whenEndsWithEmpty_thenTrue() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.endsWith(""))
+            .result(true)
+            .name("endsWith[]")
+            .expected("")
+            .actual("")
+            .hint("The last element is ")
+            .run();
+    }
+
+    @Test
+    void givenNonEmptySubject_whenEndsWithEmpty_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.endsWith(""))
+            .result(true)
+            .name("endsWith[]")
+            .expected("")
+            .actual("")
+            .hint("The last element is ")
+            .run();
+    }
+
+    @Test
+    void givenMatchingLastChar_whenEndsWith_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.endsWith('c'))
+            .result(true)
+            .name("endsWith[c]")
+            .expected("c")
+            .actual("c")
+            .hint("The last element is c")
+            .run();
+    }
+
+    @Test
+    void givenEmptySubject_whenEndsWithChar_thenFalse() {
+        newTestCase()
+            .subject("")
+            .expression(value -> value.endsWith('c'))
+            .result(false)
+            .name("endsWith[c]")
+            .expected("c")
+            .actual("Subject is empty")
+            .hint("Subject is empty")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotEndWith
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingSuffix_whenDoesNotEndWith_thenFalse() {
@@ -765,6 +1173,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotEndWith[aa]")
             .expected("not[aa]")
             .actual("aa")
+            .hint("The last element is aa")
             .run();
     }
 
@@ -777,10 +1186,13 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotEndWith[aa]")
             .expected("not[aa]")
             .actual("bb")
+            .hint("Subject has at least one element, but the last element is not aa")
             .run();
     }
 
-    // ---- matches ----
+    // -------------------------------------------------------------------------
+    // matches
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingString_whenMatches_thenTrue() {
@@ -791,6 +1203,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("matches[a*b]")
             .expected("matches[a*b]")
             .actual("aab")
+            .hint("Subject matches 'a*b'")
             .run();
     }
 
@@ -820,7 +1233,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- doesNotMatch ----
+    // -------------------------------------------------------------------------
+    // doesNotMatch
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullRegex_whenDoesNotMatch_thenFalse() {
@@ -857,10 +1272,13 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("doesNotMatch[a*b]")
             .expected("not[matches[a*b]]")
             .actual("ccc")
+            .hint("Subject does not match 'a*b' (the regex must match the entire string)")
             .run();
     }
 
-    // ---- isCaseInsensitiveEqualTo ----
+    // -------------------------------------------------------------------------
+    // isCaseInsensitiveEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameCase_whenIsCaseInsensitiveEqualTo_thenTrue() {
@@ -871,6 +1289,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("isCaseInsensitiveEqualTo[foo]")
             .expected("foo")
             .actual("foo")
+            .hint("Subject is equal to expected, ignoring case")
             .run();
     }
 
@@ -883,6 +1302,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("isCaseInsensitiveEqualTo[Foo]")
             .expected("Foo")
             .actual("foo")
+            .hint("Subject is equal to expected, ignoring case")
             .run();
     }
 
@@ -936,7 +1356,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- isEqualTo ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentString_whenIsEqualTo_thenDifferenceShown() {
@@ -975,7 +1397,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- hasAtIndex ----
+    // -------------------------------------------------------------------------
+    // hasAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     void givenLetterNotAtIndex_whenHasAtIndexChar_thenFalse() {
@@ -986,6 +1410,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -998,6 +1423,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1010,6 +1436,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[z, 0]")
             .expected("z")
             .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1022,6 +1449,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1034,6 +1462,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
+            .hint("Index 3 is out of bounds")
             .run();
     }
 
@@ -1046,6 +1475,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1058,6 +1488,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1070,6 +1501,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[z, 0]")
             .expected("z")
             .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
             .run();
     }
 
@@ -1082,6 +1514,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 0]")
             .expected("c")
             .actual("c")
+            .hint("Desired element found at index 0")
             .run();
     }
 
@@ -1094,6 +1527,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, 3]")
             .expected("c")
             .actual("Index 3 is out of bounds")
+            .hint("Index 3 is out of bounds")
             .run();
     }
 
@@ -1106,6 +1540,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[bc, 1]")
             .expected("bc")
             .actual("bc")
+            .hint("Desired element found at index 1")
             .run();
     }
 
@@ -1118,6 +1553,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[bc, 4]")
             .expected("bc")
             .actual("bc")
+            .hint("Desired element found at index 4")
             .run();
     }
 
@@ -1130,6 +1566,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, -1]")
             .expected("c")
             .actual("Index -1 is out of bounds")
+            .hint("Index -1 is out of bounds")
             .run();
     }
 
@@ -1142,360 +1579,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[c, -1]")
             .expected("c")
             .actual("Index -1 is out of bounds")
-            .run();
-    }
-
-    // ---- doesNotHaveAtIndex ----
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtIndex('c', 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("a")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex('c', 0))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("c")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex('z', 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[z, 0]")
-            .expected("not[z]")
-            .actual("c")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndEarlier_whenDoesNotHaveAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cbc")
-            .expression(value -> value.doesNotHaveAtIndex('c', 2))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 2]")
-            .expected("not[c]")
-            .actual("c")
-            .run();
-    }
-
-    @Test
-    void givenIndexOutOfBounds_whenDoesNotHaveAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex('c', 3))
-            .result(true)
-            .name("doesNotHaveAtIndex[c, 3]")
-            .expected("not[c]")
-            .actual("Index 3 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtIndex("c", 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("a")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex("c", 0))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("c")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex("z", 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[z, 0]")
-            .expected("not[z]")
-            .actual("c")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndEarlier_whenDoesNotHaveAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cbc")
-            .expression(value -> value.doesNotHaveAtIndex("c", 2))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 2]")
-            .expected("not[c]")
-            .actual("c")
-            .run();
-    }
-
-    @Test
-    void givenMultiCharacterNeedleAfterFirstIndex_whenDoesNotHaveAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtIndex("bc", 1))
-            .result(false)
-            .name("doesNotHaveAtIndex[bc, 1]")
-            .expected("not[bc]")
-            .actual("bc")
-            .run();
-    }
-
-    // ---- lastIndexOfIs ----
-
-    @Test
-    void givenLastOccurrenceAtIndex_whenLastIndexOfIsCharacter_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.lastIndexOfIs((Character) 'c', 3))
-            .result(true)
-            .name("lastIndexOfIs[c, 3]")
-            .expected("3")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenLastIndexOfIsCharacter_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.lastIndexOfIs((Character) 'z', 0))
-            .result(false)
-            .name("lastIndexOfIs[z, 0]")
-            .expected("0")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenLastOccurrenceAtIndex_whenLastIndexOfIsCharSequence_thenTrue() {
-        newTestCase()
-            .subject("abcabc")
-            .expression(value -> value.lastIndexOfIs((CharSequence) "bc", 4))
-            .result(true)
-            .name("lastIndexOfIs[bc, 4]")
-            .expected("4")
-            .actual("4")
-            .run();
-    }
-
-    @Test
-    void givenOnlyEarlierOccurrenceAtIndex_whenLastIndexOfIsCharSequence_thenFalse() {
-        newTestCase()
-            .subject("abcabc")
-            .expression(value -> value.lastIndexOfIs((CharSequence) "bc", 1))
-            .result(false)
-            .name("lastIndexOfIs[bc, 1]")
-            .expected("1")
-            .actual("4")
-            .run();
-    }
-
-    // ---- lastIndexOfIsNot ----
-
-    @Test
-    void givenLastOccurrenceElsewhere_whenLastIndexOfIsNotCharacter_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.lastIndexOfIsNot((Character) 'c', 0))
-            .result(true)
-            .name("lastIndexOfIsNot[c, 0]")
-            .expected("not[0]")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenLastOccurrenceAtIndex_whenLastIndexOfIsNotCharacter_thenFalse() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.lastIndexOfIsNot((Character) 'c', 3))
-            .result(false)
-            .name("lastIndexOfIsNot[c, 3]")
-            .expected("not[3]")
-            .actual("3")
-            .run();
-    }
-
-    @Test
-    void givenLastOccurrenceElsewhere_whenLastIndexOfIsNotCharSequence_thenTrue() {
-        newTestCase()
-            .subject("abcabc")
-            .expression(value -> value.lastIndexOfIsNot((CharSequence) "bc", 1))
-            .result(true)
-            .name("lastIndexOfIsNot[bc, 1]")
-            .expected("not[1]")
-            .actual("4")
-            .run();
-    }
-
-    @Test
-    void givenLastOccurrenceAtIndex_whenLastIndexOfIsNotCharSequence_thenFalse() {
-        newTestCase()
-            .subject("abcabc")
-            .expression(value -> value.lastIndexOfIsNot((CharSequence) "bc", 4))
-            .result(false)
-            .name("lastIndexOfIsNot[bc, 4]")
-            .expected("not[4]")
-            .actual("4")
-            .run();
-    }
-
-    // ---- null character ----
-
-    @Test
-    void givenNullChar_whenIncludes_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includes((Character) null))
-            .result(false)
-            .name("includes[(null)]")
-            .expected("includes[(null)]")
-            .actual("excludes[(null)]")
-            .hint("Subject does not include '(null)'")
-            .run();
-    }
-
-    @Test
-    void givenNullChar_whenIncludesAllOf_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includesAllOf('a', null))
-            .result(false)
-            .name("includesAll")
-            .expected("All desired elements found in subject")
-            .actual("At least one desired element not found in subject")
-            .hint("The following desired elements were not found: [(null)]")
-            .run();
-    }
-
-    @Test
-    void givenOnlyNullChar_whenIncludesAnyOf_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includesAnyOf((Character) null))
-            .result(false)
-            .name("includesAny")
-            .expected("At least one desired element found in subject")
-            .actual("No desired elements found in subject")
-            .hint("No desired elements found in subject")
-            .run();
-    }
-
-    // ---- null character sequence ----
-
-    @Test
-    void givenNullCharSequenceAndSubjectOfNullText_whenIncludes_thenFalse() {
-        newTestCase()
-            .subject("null")
-            .expression(value -> value.includes((CharSequence) null))
-            .result(false)
-            .name("includes[(null)]")
-            .expected("includes[(null)]")
-            .actual("excludes[(null)]")
-            .hint("Subject does not include '(null)'")
-            .run();
-    }
-
-    @Test
-    void givenNullCharSequenceAndSubjectOfNullText_whenLastIndexOfIs_thenMinusOne() {
-        newTestCase()
-            .subject("null")
-            .expression(value -> value.lastIndexOfIs((CharSequence) null, -1))
-            .result(true)
-            .name("lastIndexOfIs[(null), -1]")
-            .expected("-1")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenNullCharSequence_whenIncludesExactlyZeroTimes_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includesExactly((CharSequence) null, 0))
-            .result(true)
-            .name("includesExactly[(null), 0]")
-            .expected("found '(null)' 0 times")
-            .actual("found '(null)' 0 times")
-            .run();
-    }
-
-    @Test
-    void givenNullCharSequence_whenStartsWith_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.startsWith((CharSequence) null))
-            .result(false)
-            .name("startsWith[(null)]")
-            .expected("(null)")
-            .actual("a")
-            .hint("Subject has at least one element, but the first element is not (null)")
-            .run();
-    }
-
-    @Test
-    void givenNullCharSequenceAndEmptySubject_whenStartsWith_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.startsWith((CharSequence) null))
-            .result(false)
-            .name("startsWith[(null)]")
-            .expected("(null)")
-            .actual("Subject is empty")
-            .hint("Subject is empty")
-            .run();
-    }
-
-    @Test
-    void givenNullCharSequence_whenEndsWith_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.endsWith((CharSequence) null))
-            .result(false)
-            .name("endsWith[(null)]")
-            .expected("(null)")
-            .actual("c")
-            .hint("Subject has at least one element, but the last element is not (null)")
-            .run();
-    }
-
-    @Test
-    void givenNullCharSequenceAndEmptySubject_whenEndsWith_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.endsWith((CharSequence) null))
-            .result(false)
-            .name("endsWith[(null)]")
-            .expected("(null)")
-            .actual("Subject is empty")
-            .hint("Subject is empty")
+            .hint("Index -1 is out of bounds")
             .run();
     }
 
@@ -1512,45 +1596,6 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    // ---- non-string character sequence ----
-
-    @Test
-    void givenStringBuilder_whenIncludes_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includes(new StringBuilder("bc")))
-            .result(true)
-            .name("includes[bc]")
-            .expected("includes[bc]")
-            .actual("includes[bc]")
-            .hint("'bc' found at index 1")
-            .run();
-    }
-
-    @Test
-    void givenStringBuilder_whenStartsWith_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.startsWith(new StringBuilder("ab")))
-            .result(true)
-            .name("startsWith[ab]")
-            .expected("ab")
-            .actual("ab")
-            .run();
-    }
-
-    @Test
-    void givenStringBuilder_whenEndsWith_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.endsWith(new StringBuilder("bc")))
-            .result(true)
-            .name("endsWith[bc]")
-            .expected("bc")
-            .actual("bc")
-            .run();
-    }
-
     @Test
     void givenStringBuilder_whenHasAtIndex_thenTrue() {
         newTestCase()
@@ -1560,80 +1605,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[b, 1]")
             .expected("b")
             .actual("b")
-            .run();
-    }
-
-    @Test
-    void givenStringBuilder_whenIncludesExactly_thenTrue() {
-        newTestCase()
-            .subject("abab")
-            .expression(value -> value.includesExactly(new StringBuilder("ab"), 2))
-            .result(true)
-            .name("includesExactly[ab, 2]")
-            .expected("found 'ab' 2 times")
-            .actual("found 'ab' 2 times")
-            .run();
-    }
-
-    // ---- empty character sequence ----
-
-    @Test
-    void givenEmptySubject_whenIncludesEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.includes(""))
-            .result(true)
-            .name("includes[]")
-            .expected("includes[]")
-            .actual("includes[]")
-            .run();
-    }
-
-    @Test
-    void givenEmptySubject_whenStartsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.startsWith(""))
-            .result(true)
-            .name("startsWith[]")
-            .expected("")
-            .actual("")
-            .run();
-    }
-
-    @Test
-    void givenNonEmptySubject_whenStartsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.startsWith(""))
-            .result(true)
-            .name("startsWith[]")
-            .expected("")
-            .actual("")
-            .run();
-    }
-
-    @Test
-    void givenEmptySubject_whenEndsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.endsWith(""))
-            .result(true)
-            .name("endsWith[]")
-            .expected("")
-            .actual("")
-            .run();
-    }
-
-    @Test
-    void givenNonEmptySubject_whenEndsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.endsWith(""))
-            .result(true)
-            .name("endsWith[]")
-            .expected("")
-            .actual("")
+            .hint("Desired element found at index 1")
             .run();
     }
 
@@ -1646,6 +1618,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[, 3]")
             .expected("")
             .actual("")
+            .hint("Desired element found at index 3")
             .run();
     }
 
@@ -1684,6 +1657,210 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("hasAtIndex[cd, 2]")
             .expected("cd")
             .actual("c")
+            .hint("Index 2 is within bounds, but the desired element was not found there")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveAtIndex
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLetterNotAtIndex_whenDoesNotHaveAtIndexChar_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.doesNotHaveAtIndex('c', 0))
+            .result(true)
+            .name("doesNotHaveAtIndex[c, 0]")
+            .expected("not[c]")
+            .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
+            .run();
+    }
+
+    @Test
+    void givenLetterAtIndex_whenDoesNotHaveAtIndexChar_thenFalse() {
+        newTestCase()
+            .subject("cba")
+            .expression(value -> value.doesNotHaveAtIndex('c', 0))
+            .result(false)
+            .name("doesNotHaveAtIndex[c, 0]")
+            .expected("not[c]")
+            .actual("c")
+            .hint("Desired element found at index 0")
+            .run();
+    }
+
+    @Test
+    void givenMissingLetter_whenDoesNotHaveAtIndexChar_thenTrue() {
+        newTestCase()
+            .subject("cba")
+            .expression(value -> value.doesNotHaveAtIndex('z', 0))
+            .result(true)
+            .name("doesNotHaveAtIndex[z, 0]")
+            .expected("not[z]")
+            .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
+            .run();
+    }
+
+    @Test
+    void givenLetterAtIndexAndEarlier_whenDoesNotHaveAtIndexChar_thenFalse() {
+        newTestCase()
+            .subject("cbc")
+            .expression(value -> value.doesNotHaveAtIndex('c', 2))
+            .result(false)
+            .name("doesNotHaveAtIndex[c, 2]")
+            .expected("not[c]")
+            .actual("c")
+            .hint("Desired element found at index 2")
+            .run();
+    }
+
+    @Test
+    void givenIndexOutOfBounds_whenDoesNotHaveAtIndexChar_thenTrue() {
+        newTestCase()
+            .subject("cba")
+            .expression(value -> value.doesNotHaveAtIndex('c', 3))
+            .result(true)
+            .name("doesNotHaveAtIndex[c, 3]")
+            .expected("not[c]")
+            .actual("Index 3 is out of bounds")
+            .hint("Index 3 is out of bounds")
+            .run();
+    }
+
+    @Test
+    void givenLetterNotAtIndex_whenDoesNotHaveAtIndexString_thenTrue() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.doesNotHaveAtIndex("c", 0))
+            .result(true)
+            .name("doesNotHaveAtIndex[c, 0]")
+            .expected("not[c]")
+            .actual("a")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
+            .run();
+    }
+
+    @Test
+    void givenLetterAtIndex_whenDoesNotHaveAtIndexString_thenFalse() {
+        newTestCase()
+            .subject("cba")
+            .expression(value -> value.doesNotHaveAtIndex("c", 0))
+            .result(false)
+            .name("doesNotHaveAtIndex[c, 0]")
+            .expected("not[c]")
+            .actual("c")
+            .hint("Desired element found at index 0")
+            .run();
+    }
+
+    @Test
+    void givenMissingLetter_whenDoesNotHaveAtIndexString_thenTrue() {
+        newTestCase()
+            .subject("cba")
+            .expression(value -> value.doesNotHaveAtIndex("z", 0))
+            .result(true)
+            .name("doesNotHaveAtIndex[z, 0]")
+            .expected("not[z]")
+            .actual("c")
+            .hint("Index 0 is within bounds, but the desired element was not found there")
+            .run();
+    }
+
+    @Test
+    void givenLetterAtIndexAndEarlier_whenDoesNotHaveAtIndexString_thenFalse() {
+        newTestCase()
+            .subject("cbc")
+            .expression(value -> value.doesNotHaveAtIndex("c", 2))
+            .result(false)
+            .name("doesNotHaveAtIndex[c, 2]")
+            .expected("not[c]")
+            .actual("c")
+            .hint("Desired element found at index 2")
+            .run();
+    }
+
+    @Test
+    void givenMultiCharacterNeedleAfterFirstIndex_whenDoesNotHaveAtIndexString_thenFalse() {
+        newTestCase()
+            .subject("abc")
+            .expression(value -> value.doesNotHaveAtIndex("bc", 1))
+            .result(false)
+            .name("doesNotHaveAtIndex[bc, 1]")
+            .expected("not[bc]")
+            .actual("bc")
+            .hint("Desired element found at index 1")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // lastIndexOfIs
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLastOccurrenceAtIndex_whenLastIndexOfIsCharacter_thenTrue() {
+        newTestCase()
+            .subject("cabc")
+            .expression(value -> value.lastIndexOfIs((Character) 'c', 3))
+            .result(true)
+            .name("lastIndexOfIs[c, 3]")
+            .expected("3")
+            .actual("3")
+            .hint("Desired element last found at index 3")
+            .run();
+    }
+
+    @Test
+    void givenMissingLetter_whenLastIndexOfIsCharacter_thenFalse() {
+        newTestCase()
+            .subject("cba")
+            .expression(value -> value.lastIndexOfIs((Character) 'z', 0))
+            .result(false)
+            .name("lastIndexOfIs[z, 0]")
+            .expected("0")
+            .actual("not found")
+            .hint("Desired element not found in subject")
+            .run();
+    }
+
+    @Test
+    void givenLastOccurrenceAtIndex_whenLastIndexOfIsCharSequence_thenTrue() {
+        newTestCase()
+            .subject("abcabc")
+            .expression(value -> value.lastIndexOfIs((CharSequence) "bc", 4))
+            .result(true)
+            .name("lastIndexOfIs[bc, 4]")
+            .expected("4")
+            .actual("4")
+            .hint("Desired element last found at index 4")
+            .run();
+    }
+
+    @Test
+    void givenOnlyEarlierOccurrenceAtIndex_whenLastIndexOfIsCharSequence_thenFalse() {
+        newTestCase()
+            .subject("abcabc")
+            .expression(value -> value.lastIndexOfIs((CharSequence) "bc", 1))
+            .result(false)
+            .name("lastIndexOfIs[bc, 1]")
+            .expected("1")
+            .actual("4")
+            .hint("Desired element last found at index 4")
+            .run();
+    }
+
+    @Test
+    void givenNullCharSequenceAndSubjectOfNullText_whenLastIndexOfIs_thenMinusOne() {
+        newTestCase()
+            .subject("null")
+            .expression(value -> value.lastIndexOfIs((CharSequence) null, -1))
+            .result(true)
+            .name("lastIndexOfIs[(null), -1]")
+            .expected("-1")
+            .actual("not found")
+            .hint("Desired element last found at index -1")
             .run();
     }
 
@@ -1696,70 +1873,116 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[, 3]")
             .expected("3")
             .actual("3")
-            .run();
-    }
-
-    // ---- character sequence occurrences ----
-
-    @Test
-    void givenOverlappingOccurrences_whenIncludesExactly_thenCountedWithoutOverlap() {
-        newTestCase()
-            .subject("aaa")
-            .expression(value -> value.includesExactly("aa", 1))
-            .result(true)
-            .name("includesExactly[aa, 1]")
-            .expected("found 'aa' 1 time")
-            .actual("found 'aa' 1 time")
+            .hint("Desired element last found at index 3")
             .run();
     }
 
     @Test
-    void givenSeparateOccurrences_whenIncludesExactly_thenTrue() {
-        newTestCase()
-            .subject("abcab")
-            .expression(value -> value.includesExactly("ab", 2))
-            .result(true)
-            .name("includesExactly[ab, 2]")
-            .expected("found 'ab' 2 times")
-            .actual("found 'ab' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenNoOccurrences_whenIncludesExactlyCharSequence_thenFalse() {
+    void givenNullChar_whenLastIndexOfIs_thenMinusOne() {
         newTestCase()
             .subject("abc")
-            .expression(value -> value.includesExactly("cd", 1))
+            .expression(value -> value.lastIndexOfIs((Character) null, -1))
+            .result(true)
+            .name("lastIndexOfIs[(null), -1]")
+            .expected("-1")
+            .actual("not found")
+            .hint("Desired element last found at index -1")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // lastIndexOfIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLastOccurrenceElsewhere_whenLastIndexOfIsNotCharacter_thenTrue() {
+        newTestCase()
+            .subject("cabc")
+            .expression(value -> value.lastIndexOfIsNot((Character) 'c', 0))
+            .result(true)
+            .name("lastIndexOfIsNot[c, 0]")
+            .expected("not[0]")
+            .actual("3")
+            .hint("Desired element last found at index 3")
+            .run();
+    }
+
+    @Test
+    void givenLastOccurrenceAtIndex_whenLastIndexOfIsNotCharacter_thenFalse() {
+        newTestCase()
+            .subject("cabc")
+            .expression(value -> value.lastIndexOfIsNot((Character) 'c', 3))
             .result(false)
-            .name("includesExactly[cd, 1]")
-            .expected("found 'cd' 1 time")
-            .actual("found 'cd' 0 times")
+            .name("lastIndexOfIsNot[c, 3]")
+            .expected("not[3]")
+            .actual("3")
+            .hint("Desired element last found at index 3")
             .run();
     }
 
     @Test
-    void givenEmpty_whenIncludesExactlyLengthPlusOne_thenTrue() {
+    void givenLastOccurrenceElsewhere_whenLastIndexOfIsNotCharSequence_thenTrue() {
+        newTestCase()
+            .subject("abcabc")
+            .expression(value -> value.lastIndexOfIsNot((CharSequence) "bc", 1))
+            .result(true)
+            .name("lastIndexOfIsNot[bc, 1]")
+            .expected("not[1]")
+            .actual("4")
+            .hint("Desired element last found at index 4")
+            .run();
+    }
+
+    @Test
+    void givenLastOccurrenceAtIndex_whenLastIndexOfIsNotCharSequence_thenFalse() {
+        newTestCase()
+            .subject("abcabc")
+            .expression(value -> value.lastIndexOfIsNot((CharSequence) "bc", 4))
+            .result(false)
+            .name("lastIndexOfIsNot[bc, 4]")
+            .expected("not[4]")
+            .actual("4")
+            .hint("Desired element last found at index 4")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesAllOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullChar_whenIncludesAllOf_thenFalse() {
         newTestCase()
             .subject("abc")
-            .expression(value -> value.includesExactly("", 4))
-            .result(true)
-            .name("includesExactly[, 4]")
-            .expected("found '' 4 times")
-            .actual("found '' 4 times")
+            .expression(value -> value.includesAllOf('a', null))
+            .result(false)
+            .name("includesAll")
+            .expected("All desired elements found in subject")
+            .actual("At least one desired element not found in subject")
+            .hint("The following desired elements were not found: [(null)]")
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAnyOf
+    // -------------------------------------------------------------------------
+
     @Test
-    void givenEmptySubject_whenIncludesEmptyOnce_thenTrue() {
+    void givenOnlyNullChar_whenIncludesAnyOf_thenFalse() {
         newTestCase()
-            .subject("")
-            .expression(value -> value.includesOnce(""))
-            .result(true)
-            .name("includesExactly[, 1]")
-            .expected("found '' 1 time")
-            .actual("found '' 1 time")
+            .subject("abc")
+            .expression(value -> value.includesAnyOf((Character) null))
+            .result(false)
+            .name("includesAny")
+            .expected("At least one desired element found in subject")
+            .actual("No desired elements found in subject")
+            .hint("No desired elements found in subject")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesOnce
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneOccurrence_whenIncludesOnceCharSequence_thenTrue() {
@@ -1773,107 +1996,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    @Test
-    void givenTwoOccurrences_whenIncludesMoreThanCharSequence_thenTrue() {
-        newTestCase()
-            .subject("abab")
-            .expression(value -> value.includesMoreThan("ab", 1))
-            .result(true)
-            .name("includesMoreThan[ab, 1]")
-            .expected("found 'ab' more than 1 time")
-            .actual("found 'ab' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenOneOccurrence_whenIncludesMoreThanOrEqualToCharSequence_thenTrue() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includesMoreThanOrEqualTo("ab", 1))
-            .result(true)
-            .name("includesMoreThanOrEqualTo[ab, 1]")
-            .expected("found 'ab' more than or equal to 1 time")
-            .actual("found 'ab' 1 time")
-            .run();
-    }
-
-    @Test
-    void givenTwoOccurrences_whenIncludesLessThanCharSequence_thenFalse() {
-        newTestCase()
-            .subject("abab")
-            .expression(value -> value.includesLessThan("ab", 2))
-            .result(false)
-            .name("includesLessThan[ab, 2]")
-            .expected("found 'ab' less than 2 times")
-            .actual("found 'ab' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenTwoOccurrences_whenIncludesLessThanOrEqualToCharSequence_thenTrue() {
-        newTestCase()
-            .subject("abab")
-            .expression(value -> value.includesLessThanOrEqualTo("ab", 2))
-            .result(true)
-            .name("includesLessThanOrEqualTo[ab, 2]")
-            .expected("found 'ab' less than or equal to 2 times")
-            .actual("found 'ab' 2 times")
-            .run();
-    }
-
-    // ---- character endsWith ----
-
-    @Test
-    void givenMatchingLastChar_whenEndsWith_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.endsWith('c'))
-            .result(true)
-            .name("endsWith[c]")
-            .expected("c")
-            .actual("c")
-            .hint("The last element is c")
-            .run();
-    }
-
-    @Test
-    void givenEmptySubject_whenEndsWithChar_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.endsWith('c'))
-            .result(false)
-            .name("endsWith[c]")
-            .expected("c")
-            .actual("Subject is empty")
-            .hint("Subject is empty")
-            .run();
-    }
-
-    @Test
-    void givenNullChar_whenLastIndexOfIs_thenMinusOne() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.lastIndexOfIs((Character) null, -1))
-            .result(true)
-            .name("lastIndexOfIs[(null), -1]")
-            .expected("-1")
-            .actual("not found")
-            .run();
-    }
-
-    @Test
-    void givenNullChar_whenIncludesExactlyZeroTimes_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includesExactly((Character) null, 0))
-            .result(true)
-            .name("includesExactly[(null), 0]")
-            .expected("found '(null)' 0 times")
-            .actual("found '(null)' 0 times")
-            .run();
-    }
-
-    // ---- is ----
+    // -------------------------------------------------------------------------
+    // is
+    // -------------------------------------------------------------------------
 
     @Test
     void givenConditionOfSupertype_whenIs_thenConditionChecked() {
@@ -1885,7 +2010,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         assertTrue(new StringValue("").is(notNull).is(notEmpty).evaluate(defaults()).isFalse());
     }
 
-    // ---- null subject ----
+    // -------------------------------------------------------------------------
+    // Several checks
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullSubject_whenStringChecks_thenFalseWithNullActual() {
@@ -1927,7 +2054,9 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
         }
     }
 
-    // ---- satisfy ----
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllCharactersSatisfy_whenAllSatisfy_thenTrue() {
@@ -1938,6 +2067,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("allSatisfy")
             .expected("All elements satisfy condition")
             .actual("All elements satisfy condition")
+            .hint("All elements satisfy condition")
             .run();
     }
 
@@ -1955,6 +2085,30 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     }
 
     @Test
+    void givenManyCharactersDoNotSatisfy_whenAllSatisfy_thenSearchStopsEarly() {
+
+        final AtomicInteger tests = new AtomicInteger();
+
+        newTestCase()
+            .subject("a".repeat(100))
+            .expression(value -> value.allSatisfy(c -> tests.incrementAndGet() < 0))
+            .result(false)
+            .name("allSatisfy")
+            .expected("All elements satisfy condition")
+            .actual("At least one element does not satisfy condition")
+            .hint("The first element that does not satisfy condition: a")
+            .run();
+
+        // The search stops at the first element that does not satisfy the
+        // condition
+        assertEquals(1, tests.get());
+    }
+
+    // -------------------------------------------------------------------------
+    // anySatisfies
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenOneCharacterSatisfies_whenAnySatisfies_thenTrue() {
         newTestCase()
             .subject("abC")
@@ -1967,6 +2121,10 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // noneSatisfies
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoCharacterSatisfies_whenNoneSatisfies_thenTrue() {
         newTestCase()
@@ -1976,25 +2134,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("noneSatisfies")
             .expected("No elements satisfy condition")
             .actual("No elements satisfy condition")
+            .hint("No elements satisfy condition")
             .run();
-    }
-
-    @Test
-    void givenManyCharactersDoNotSatisfy_whenAllSatisfy_thenSearchStopsEarly() {
-
-        final AtomicInteger tests = new AtomicInteger();
-
-        newTestCase()
-            .subject("a".repeat(100))
-            .expression(value -> value.allSatisfy(c -> tests.incrementAndGet() < 0))
-            .result(false)
-            .name("allSatisfy")
-            .expected("All elements satisfy condition")
-            .actual("At least one element does not satisfy condition")
-            .run();
-
-        // The search stops at the first element that does not satisfy the
-        // condition
-        assertEquals(1, tests.get());
     }
 }

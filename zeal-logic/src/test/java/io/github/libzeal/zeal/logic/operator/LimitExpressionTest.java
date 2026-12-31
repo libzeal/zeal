@@ -21,6 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LimitExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -56,22 +60,6 @@ class LimitExpressionTest {
     }
 
     @Test
-    void givenNegativeLimit_whenUnnamed_thenExceptionThrown() {
-        assertThrows(InvalidExpressionException.class, () -> LimitExpression.unnamed(-1));
-    }
-
-    @Test
-    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> LimitExpression.unnamed(1, (Expression[]) null));
-    }
-
-    @Test
-    void whenUnnamed_thenDefaultNameIncludesLimit() {
-        assertEquals("Limit 2", LimitExpression.unnamed(2, List.of()).name().toString());
-        assertEquals("Limit 2", LimitExpression.unnamed(2).name().toString());
-    }
-
-    @Test
     void whenConstruct_thenLimitRetained() {
         assertEquals(2, new LimitExpression(ConditionName.of("foo"), 2, List.of()).limit());
     }
@@ -88,6 +76,30 @@ class LimitExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNegativeLimit_whenUnnamed_thenExceptionThrown() {
+        assertThrows(InvalidExpressionException.class, () -> LimitExpression.unnamed(-1));
+    }
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> LimitExpression.unnamed(1, (Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameIncludesLimit() {
+        assertEquals("Limit 2", LimitExpression.unnamed(2, List.of()).name().toString());
+        assertEquals("Limit 2", LimitExpression.unnamed(2).name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndList_whenNamed_thenNameAndLimitAndChildrenUsed() {
@@ -119,6 +131,10 @@ class LimitExpressionTest {
         assertThrows(NullPointerException.class, () -> LimitExpression.named(null, 1, Expressions.of(() -> true)));
     }
 
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameNameAndLimitAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
@@ -138,6 +154,10 @@ class LimitExpressionTest {
         assertNotEquals(new LimitExpression(ConditionName.of("foo"), 1, List.of(child)), new LimitExpression(ConditionName.of("foo"), 2, List.of(child)));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndLimitAndChildrenIncluded() {
 
@@ -148,6 +168,10 @@ class LimitExpressionTest {
                 new LimitExpression(ConditionName.of("foo"), 1, List.of(child)).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyChildrenAndLimit_whenEvaluate_thenTrueOnlyWhenAtMostLimitAreTrue() {

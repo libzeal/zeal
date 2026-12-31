@@ -24,6 +24,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class XnorExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -55,6 +59,23 @@ class XnorExpressionTest {
     }
 
     @Test
+    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+
+        final Expression child = TestExpressions.tautology();
+        final List<Expression> children = new ArrayList<>(List.of(child));
+
+        final XnorExpression expression = new XnorExpression(ConditionName.of("foo"), children);
+
+        children.clear();
+
+        assertEquals(List.of(child), expression.children());
+    }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
         assertThrows(
                 NullPointerException.class,
@@ -69,17 +90,19 @@ class XnorExpressionTest {
     }
 
     @Test
-    void givenMutableChildren_whenConstruct_thenChildrenAreCopied() {
+    void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
 
-        final Expression child = TestExpressions.tautology();
-        final List<Expression> children = new ArrayList<>(List.of(child));
+        final Expression child = Expressions.of(() -> true);
+        final List<Expression> children = List.of(child);
 
-        final XnorExpression expression = new XnorExpression(ConditionName.of("foo"), children);
-
-        children.clear();
+        final XnorExpression expression = XnorExpression.unnamed(children);
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoChildren_whenEvaluate_thenResultIsTrueAndCauseIsSelf() {
@@ -173,16 +196,9 @@ class XnorExpressionTest {
         assertRootCauses(evaluation, evaluation);
     }
 
-    @Test
-    void givenListOfExpressionSubtype_whenUnnamed_thenChildrenUsed() {
-
-        final Expression child = Expressions.of(() -> true);
-        final List<Expression> children = List.of(child);
-
-        final XnorExpression expression = XnorExpression.unnamed(children);
-
-        assertEquals(List.of(child), expression.children());
-    }
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndListOfExpressionSubtype_whenNamed_thenNameAndChildrenUsed() {
@@ -212,6 +228,10 @@ class XnorExpressionTest {
     void givenNullName_whenNamed_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> XnorExpression.named(null, Expressions.of(() -> true)));
     }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static Expression child(final String name, final int combination, final int bit) {
         return (combination & (1 << bit)) != 0 ? t(name) : f(name);

@@ -18,6 +18,10 @@ class ThemeTest {
         return new TextFormatter(theme).format(evaluation, output).text();
     }
 
+    // -------------------------------------------------------------------------
+    // symbolsFor and colorsFor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenTheme_whenFormat_thenColorSettingDecidesWhichPartsAreUsed() {
 
@@ -54,6 +58,10 @@ class ThemeTest {
         assertEquals(formatted(Theme.defaults(), output), formatted(theme, output));
     }
 
+    // -------------------------------------------------------------------------
+    // symbolsFor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenColorSetting_whenSymbolsForAndColorsFor_thenMatchingPartsOfTheme() {
 
@@ -66,6 +74,10 @@ class ThemeTest {
         assertSame(theme.colorSymbols(), theme.symbolsFor(color));
         assertSame(theme.colors(), theme.colorsFor(color));
     }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static final class HeadingTheme implements Theme {
 

@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.values.ObjectValueTest;
 import org.junit.jupiter.api.Test;
 
 class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
-    implements OrderedSequenceValueTest<String[], ArrayValue<String>> {
+    implements OrderedSequenceValueContract<String[], ArrayValue<String>> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final String[] VALUE_A = {"foo"};
@@ -30,7 +30,9 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
         return elements;
     }
 
-    // ---- duplicate elements ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
@@ -43,6 +45,10 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .actual("found 'a' 2 times")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesAll
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneDesiredMissingAndDuplicateSubjectElements_whenIncludesAll_thenFalse() {
@@ -57,7 +63,9 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .run();
     }
 
-    // ---- equality by contents ----
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {
@@ -68,6 +76,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isEqualTo[[foo, bar]]")
             .expected("[foo, bar]")
             .actual("[foo, bar]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -80,8 +89,13 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isEqualTo[[bar, foo]]")
             .expected("[bar, foo]")
             .actual("[foo, bar]")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsNotEqualTo_thenFalse() {
@@ -92,6 +106,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isNotEqualTo[[foo, bar]]")
             .expected("anything except [foo, bar]")
             .actual("[foo, bar]")
+            .hint("Subject is equal to expected (using equals)")
             .run();
     }
 
@@ -104,6 +119,7 @@ class ArrayValueTest extends ObjectValueTest<String[], ArrayValue<String>>
             .name("isNotEqualTo[[foo]]")
             .expected("anything except [foo]")
             .actual("[foo, bar]")
+            .hint("Subject is not equal to expected (using equals)")
             .run();
     }
 }

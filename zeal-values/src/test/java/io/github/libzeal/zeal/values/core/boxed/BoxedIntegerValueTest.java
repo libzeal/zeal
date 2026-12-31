@@ -51,7 +51,9 @@ class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedInte
         return a - b;
     }
 
-    // ---- predicates and comparators of a supertype ----
+    // -------------------------------------------------------------------------
+    // satisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPredicatesOfSupertype_whenSatisfiesAndDoesNotSatisfy_thenAccepted() {
@@ -65,6 +67,10 @@ class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedInte
 
         assertTrue(value.evaluate(defaults()).isTrue());
     }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenComparatorOfSupertype_whenIsEqualToAndIsNotEqualTo_thenAccepted() {

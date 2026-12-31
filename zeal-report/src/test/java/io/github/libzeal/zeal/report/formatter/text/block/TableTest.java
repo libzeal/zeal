@@ -10,6 +10,10 @@ class TableTest {
 
     private static final Divider COLON = Divider.onlyFirstLine(" : ");
 
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
+
     @Test
     void givenLabelsOfDifferentWidths_whenRender_thenValuesLineUpAndUseRemainingWidth() {
         assertEquals(
@@ -71,17 +75,6 @@ class TableTest {
     }
 
     @Test
-    void givenCondition_whenRowIf_thenRowOnlyCreatedIfTrue() {
-        assertEquals(
-                Lines.of("a : 1"),
-                Table.dividedBy(COLON)
-                        .rowIf(true, () -> Table.Row.of("a", Line.of("1")))
-                        .rowIf(false, () -> fail("The row should not be created"))
-                        .render(Space.of(30))
-        );
-    }
-
-    @Test
     void givenNoRoomForValues_whenRender_thenNeverFails() {
 
         final Table table = Table.dividedBy(COLON).row("Expected", Line.of("abcdef"));
@@ -97,15 +90,34 @@ class TableTest {
     }
 
     @Test
-    void givenNoCells_whenRowOf_thenExceptionThrown() {
-        assertThrows(IllegalArgumentException.class, Table.Row::of);
-    }
-
-    @Test
     void givenVeryLargeWidth_whenRender_thenRendered() {
 
         final Table table = Table.dividedBy(Divider.everyLine(" | ")).row(Table.Row.of(Line.of("Frodo"), Line.of("Baggins")));
 
         assertEquals(Lines.of("Frodo | Baggins"), table.render(Space.of(Integer.MAX_VALUE)));
+    }
+
+    // -------------------------------------------------------------------------
+    // rowIf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenCondition_whenRowIf_thenRowOnlyCreatedIfTrue() {
+        assertEquals(
+                Lines.of("a : 1"),
+                Table.dividedBy(COLON)
+                        .rowIf(true, () -> Table.Row.of("a", Line.of("1")))
+                        .rowIf(false, () -> fail("The row should not be created"))
+                        .render(Space.of(30))
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // row
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNoCells_whenRowOf_thenExceptionThrown() {
+        assertThrows(IllegalArgumentException.class, Table.Row::of);
     }
 }

@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class JsonWriterTest {
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNestedParts_whenToString_thenSeparatedByCommas() {
 
@@ -28,6 +32,10 @@ class JsonWriterTest {
                 json.toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // value
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTextThatEndsWithSeparator_whenValue_thenStillSeparated() {

@@ -27,7 +27,7 @@ import static io.github.libzeal.zeal.assertion.Assertions.using;
 import static io.github.libzeal.zeal.assertion.test.Expressions.expression;
 import static org.junit.jupiter.api.Assertions.*;
 
-class FailureListenerTest {
+class FailureListenerIT {
 
     private static final AssertionConfiguration DEFAULTS = AssertionConfiguration.defaults();
     private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");

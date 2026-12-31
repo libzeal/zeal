@@ -16,6 +16,10 @@ class ReportConfigurationTest {
     private static final ReportConfiguration DEFAULTS = ReportConfiguration.defaults();
     private static final Formatter FORMATTER = new TextFormatter().withMaximumLineWidth(80);
 
+    // -------------------------------------------------------------------------
+    // defaults
+    // -------------------------------------------------------------------------
+
     @Test
     void whenDefaults_thenTextWithoutColor() {
         assertEquals(new TextFormatter(), DEFAULTS.formatter());
@@ -23,17 +27,29 @@ class ReportConfigurationTest {
         assertFalse(FormatConfiguration.defaults().isColorOn());
     }
 
+    // -------------------------------------------------------------------------
+    // withColorOn
+    // -------------------------------------------------------------------------
+
     @Test
     void whenWithColorOn_thenOnlyCopyIsChanged() {
         assertTrue(DEFAULTS.withColorOn().formatConfiguration().isColorOn());
         assertFalse(DEFAULTS.formatConfiguration().isColorOn());
     }
 
+    // -------------------------------------------------------------------------
+    // withColorOff
+    // -------------------------------------------------------------------------
+
     @Test
     void givenColorOn_whenWithColorOff_thenColorIsOff() {
         assertEquals(DEFAULTS, DEFAULTS.withColorOn().withColorOff());
         assertEquals(FormatConfiguration.defaults(), FormatConfiguration.defaults().withColorOn().withColorOff());
     }
+
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFormatterAndColor_whenChanged_thenOtherSettingKept() {
@@ -46,6 +62,10 @@ class ReportConfigurationTest {
         assertTrue(colorFirst.formatConfiguration().isColorOn());
         assertSame(FORMATTER, colorFirst.withColorOff().formatter());
     }
+
+    // -------------------------------------------------------------------------
+    // withFormatter
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNull_whenWithFormatter_thenExceptionThrown() {

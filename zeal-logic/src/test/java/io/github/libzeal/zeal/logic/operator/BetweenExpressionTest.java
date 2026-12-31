@@ -21,6 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BetweenExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
 
@@ -75,17 +79,6 @@ class BetweenExpressionTest {
     }
 
     @Test
-    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> BetweenExpression.unnamed(1, 2, (Expression[]) null));
-    }
-
-    @Test
-    void whenUnnamed_thenDefaultNameIncludesRange() {
-        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4, List.of()).name().toString());
-        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4).name().toString());
-    }
-
-    @Test
     void whenConstruct_thenRangeRetained() {
 
         final BetweenExpression expression = new BetweenExpression(ConditionName.of("foo"), 2, 4, List.of());
@@ -106,6 +99,25 @@ class BetweenExpressionTest {
 
         assertEquals(List.of(child), expression.children());
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullVarargsChildren_whenUnnamed_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> BetweenExpression.unnamed(1, 2, (Expression[]) null));
+    }
+
+    @Test
+    void whenUnnamed_thenDefaultNameIncludesRange() {
+        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4, List.of()).name().toString());
+        assertEquals("Between 2 and 4", BetweenExpression.unnamed(2, 4).name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndList_whenNamed_thenNameAndRangeAndChildrenUsed() {
@@ -138,6 +150,10 @@ class BetweenExpressionTest {
                 Expressions.of(() -> true)));
     }
 
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameNameRangeAndChildren_whenEquals_thenEqualWithSameHashCode() {
 
@@ -160,6 +176,10 @@ class BetweenExpressionTest {
                 List.of(child)));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndRangeAndChildrenIncluded() {
 
@@ -170,6 +190,10 @@ class BetweenExpressionTest {
                 new BetweenExpression(ConditionName.of("foo"), 1, 2, List.of(child)).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyChildrenAndRange_whenEvaluate_thenTrueOnlyWhenTrueCountIsInRange() {

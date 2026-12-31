@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * quadratically with the length of a string), and checks that the output keeps
  * within the configured line width and stays small.
  */
-class ScalingTest {
+class ScalingIT {
 
     private static final Duration TIME_LIMIT = Duration.ofSeconds(10);
     private static final int MAXIMUM_OUTPUT_LENGTH = 100_000;
@@ -91,9 +91,9 @@ class ScalingTest {
         return edited.toString();
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Strings
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMillionCharacterStringsWithOneChangeInMiddle_whenFormat_thenFastAndBounded() {
@@ -182,9 +182,9 @@ class ScalingTest {
         formatted(() -> failing(ConditionName.of("startsWith", prefix), "Frodo").evaluate(defaults()));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Collections, maps, and arrays
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenCollectionOfMaximumSize_whenFormat_thenOnlyStartOfCollectionReadAndSizeCounted() {
@@ -227,9 +227,9 @@ class ScalingTest {
         formatted(() -> failing(ConditionName.of("isDescending"), array).evaluate(defaults()));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Expressions
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenCompoundOfManyFailingChildren_whenFormat_thenFastAndBounded() {

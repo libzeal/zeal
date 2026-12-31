@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ConfigurationTest {
+class ConfigurationIT {
 
     private static final UnaryExpression<Object> FAILING = expression(false, "Sauron");
     private static final AssertionConfiguration CUSTOM = withFormatter((failure, configuration) -> new Report("Mellon"));

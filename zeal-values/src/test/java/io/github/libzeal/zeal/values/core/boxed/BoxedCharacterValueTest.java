@@ -21,7 +21,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
         return 'b';
     }
 
-    // ---- isLowerCase ----
+    // -------------------------------------------------------------------------
+    // isLowerCase
+    // -------------------------------------------------------------------------
 
     @Test
     void givenLowerCase_whenIsLowerCase_thenTrue() {
@@ -47,7 +49,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isUpperCase ----
+    // -------------------------------------------------------------------------
+    // isUpperCase
+    // -------------------------------------------------------------------------
 
     @Test
     void givenLowerCase_whenIsUpperCase_thenFalse() {
@@ -73,7 +77,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isLetter ----
+    // -------------------------------------------------------------------------
+    // isLetter
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsLetter_thenFalse() {
@@ -99,7 +105,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isNotLetter ----
+    // -------------------------------------------------------------------------
+    // isNotLetter
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsNotLetter_thenTrue() {
@@ -125,7 +133,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isDigit ----
+    // -------------------------------------------------------------------------
+    // isDigit
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsDigit_thenTrue() {
@@ -151,7 +161,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isNotDigit ----
+    // -------------------------------------------------------------------------
+    // isNotDigit
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsNotDigit_thenFalse() {
@@ -177,7 +189,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isLetterOrDigit ----
+    // -------------------------------------------------------------------------
+    // isLetterOrDigit
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsLetterOrDigit_thenTrue() {
@@ -215,7 +229,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isNotLetterOrDigit ----
+    // -------------------------------------------------------------------------
+    // isNotLetterOrDigit
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsNotLetterOrDigit_thenFalse() {
@@ -253,7 +269,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isWhitespace ----
+    // -------------------------------------------------------------------------
+    // isWhitespace
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsWhitespace_thenFalse() {
@@ -291,7 +309,9 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
             .run();
     }
 
-    // ---- isNotWhitespace ----
+    // -------------------------------------------------------------------------
+    // isNotWhitespace
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDigit_whenIsNotWhitespace_thenTrue() {

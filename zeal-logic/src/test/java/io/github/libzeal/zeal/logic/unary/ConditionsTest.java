@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ConditionsTest {
 
-    // ------------------------------------------------------------------------
-    // Conditions#of(String, Predicate)
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullName_whenOf_thenExceptionThrown() {
@@ -73,10 +73,6 @@ class ConditionsTest {
         assertFalse(condition.bind(subject).evaluate(defaults()).isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#of(Predicate)
-    // ------------------------------------------------------------------------
-
     @Test
     void givenNullPredicate_whenOfPredicateOnly_thenExceptionThrown() {
         assertThrows(
@@ -113,9 +109,29 @@ class ConditionsTest {
         assertFalse(condition.bind(subject).evaluate(defaults()).isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#exactly(Object)
-    // ------------------------------------------------------------------------
+    @Test
+    void givenPredicateOfSupertype_whenOf_thenConditionOfSubtypeCreated() {
+
+        final Predicate<Object> nonNull = Objects::nonNull;
+
+        final Condition<String> condition = Conditions.of(nonNull);
+
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenNamedPredicateOfSupertype_whenOf_thenConditionOfSubtypeCreated() {
+
+        final Predicate<Object> nonNull = Objects::nonNull;
+
+        final Condition<String> condition = Conditions.of("nonNull", nonNull);
+
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // exactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingValue_whenExactly_thenCorrectConditionCreated() {
@@ -156,14 +172,6 @@ class ConditionsTest {
         assertEquals(Conditions.exactlyHint(desired).describe(Capture.FULL), evaluation.rationale().hint().get());
     }
 
-    private static final class AlwaysUnequalValue {
-
-        @Override
-        public boolean equals(final Object other) {
-            return false;
-        }
-    }
-
     @Test
     void givenEqualButNotIdenticalValue_whenExactly_thenCorrectConditionCreated() {
 
@@ -184,17 +192,30 @@ class ConditionsTest {
         assertEquals(Conditions.exactlyHint(desired).describe(Capture.FULL), evaluation.rationale().hint().get());
     }
 
-    private static final class AlwaysEqualValue {
+    @Test
+    void givenValue_whenExactly_thenNegatedHintIsExplanation() {
 
-        @Override
-        public boolean equals(final Object other) {
-            return true;
-        }
+        final Evaluation evaluation = Conditions.exactly("CLOSED").bind("CLOSED").evaluate(defaults());
+
+        assertEquals(
+            "Subject is identical to CLOSED (using ==)",
+            evaluation.rationale().negatedHint().orElseThrow().toString()
+        );
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#equalTo(Object)
-    // ------------------------------------------------------------------------
+    @Test
+    void givenNullAndArray_whenExactlyHints_thenValuesStringified() {
+
+        final int[] array = {1, 2};
+
+        assertEquals("not (null)", Conditions.anyInstanceExcept(Description.of(null)).toString());
+        assertEquals("Subject is not identical to (null) (using ==)", Conditions.exactlyHint(null).describe(Capture.FULL).toString());
+        assertEquals("Subject is identical to [1, 2] (using ==)", Conditions.exactlyExplanation(array).describe(Capture.FULL).toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // equalTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingValue_whenEqualTo_thenCorrectConditionCreated() {
@@ -234,27 +255,6 @@ class ConditionsTest {
         assertEquals(subject.toString(), evaluation.rationale().actual().toString());
         assertTrue(evaluation.rationale().hint().isPresent());
         assertEquals(Conditions.equalToHint(desired), evaluation.rationale().hint().get().toString());
-    }
-
-    @Test
-    void givenValue_whenExactly_thenNegatedHintIsExplanation() {
-
-        final Evaluation evaluation = Conditions.exactly("CLOSED").bind("CLOSED").evaluate(defaults());
-
-        assertEquals(
-            "Subject is identical to CLOSED (using ==)",
-            evaluation.rationale().negatedHint().orElseThrow().toString()
-        );
-    }
-
-    @Test
-    void givenNullAndArray_whenExactlyHints_thenValuesStringified() {
-
-        final int[] array = {1, 2};
-
-        assertEquals("not (null)", Conditions.anyInstanceExcept(Description.of(null)).toString());
-        assertEquals("Subject is not identical to (null) (using ==)", Conditions.exactlyHint(null).describe(Capture.FULL).toString());
-        assertEquals("Subject is identical to [1, 2] (using ==)", Conditions.exactlyExplanation(array).describe(Capture.FULL).toString());
     }
 
     @Test
@@ -301,9 +301,23 @@ class ConditionsTest {
         assertEquals("[b]", evaluation.rationale().actual().toString());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#anyOf(Condition[])
-    // ------------------------------------------------------------------------
+    @Test
+    void givenEqualTo_whenNegated_thenNegatedRationaleUsed() {
+
+        final Evaluation evaluation = Conditions.equalTo("CLOSED")
+                .negated("isNotEqualTo[CLOSED]")
+                .bind("CLOSED")
+                .evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+        assertEquals("isNotEqualTo[CLOSED]", evaluation.name().toString());
+        assertEquals("anything except CLOSED", evaluation.rationale().expected().toString());
+        assertEquals(Conditions.equalToExplanation("CLOSED"), evaluation.rationale().hint().orElseThrow().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // anyOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullConditions_whenAnyOfCondition_thenExceptionThrown() {
@@ -323,21 +337,6 @@ class ConditionsTest {
         final Evaluation evaluation = condition.bind(new EqualityEvaluatingValue()).evaluate(defaults());
 
         assertTrue(evaluation.isTrue());
-    }
-
-    /**
-     * This class is needed so that the equality of the object under evaluation is used to check the equality, rather
-     * than this object itself. This allows for special objects whose {@link Object#equals(Object)} method always result
-     * in true or false to be used. If a {@code new Object()} is used instead, the special equality method is never used
-     * (the {@link Object#equals(Object)} or {@link Object} is used instead since it's the first argument in the
-     * {@link Objects#equals(Object, Object)}} evaluation).
-     */
-    private static final class EqualityEvaluatingValue {
-
-        @Override
-        public boolean equals(final Object other) {
-            return other != null && other.equals(this);
-        }
     }
 
     @Test
@@ -404,9 +403,88 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#oneOf(Object[])
-    // ------------------------------------------------------------------------
+    @Test
+    void givenConditionOfSupertype_whenAnyOf_thenConditionOfSubtypeCreated() {
+
+        final Condition<Object> isNull = Conditions.of(Objects::isNull);
+        final Condition<String> isEmpty = Conditions.of(String::isEmpty);
+
+        final Condition<String> condition = Conditions.anyOf(isNull, isEmpty);
+
+        assertTrue(condition.bind("").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenConditions_whenAnyOfCondition_thenNamedAnyOf() {
+
+        final Condition<String> isNull = Conditions.of(Objects::isNull);
+
+        assertEquals("anyOf", Conditions.anyOf(isNull).bind("foo").name().toString());
+    }
+
+    @Test
+    void givenAnyOf_whenEvaluate_thenNoHint() {
+
+        final Evaluation evaluation = Conditions.<String>anyOf(Conditions.equalTo("bar"), Conditions.equalTo("baz"))
+                .bind("foo")
+                .evaluate(defaults());
+
+        assertFalse(evaluation.rationale().hint().isPresent());
+        assertFalse(evaluation.rationale().negatedHint().isPresent());
+    }
+
+    @Test
+    void givenConditions_whenAnyOfCondition_thenNoHint() {
+
+        final Condition<String> isNull = Conditions.of(Objects::isNull);
+
+        assertTrue(Conditions.anyOf(isNull).bind("foo").evaluate(defaults()).rationale().hint().isEmpty());
+    }
+
+    @Test
+    void givenNullList_whenAnyOfConditionList_thenExceptionThrown() {
+        assertThrows(
+            NullPointerException.class,
+            () -> Conditions.anyOf((List<Condition<Object>>) null)
+        );
+    }
+
+    @Test
+    void givenMixedConditions_whenAnyOfConditionList_thenResultIsTrue() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
+
+        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenTrueConditions_whenAnyOfConditionList_thenResultIsTrue() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
+
+        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenFalseConditions_whenAnyOfConditionList_thenResultIsFalse() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
+
+        assertFalse(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenConditionListOfSupertype_whenAnyOf_thenConditionOfSubtypeCreated() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology());
+        final Condition<String> condition = Conditions.anyOf(conditions);
+
+        assertEquals("anyOf", condition.bind("foo").name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // oneOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullValues_whenOneOfValues_thenExceptionThrown() {
@@ -492,9 +570,46 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#in(List)
-    // ------------------------------------------------------------------------
+    @Test
+    void givenValues_whenOneOfValues_thenNamedOneOf() {
+        assertEquals("oneOf", Conditions.oneOf("a", "b").bind("foo").name().toString());
+    }
+
+    @Test
+    void givenNonMatchingSubject_whenOneOf_thenHintListsValues() {
+
+        final Evaluation evaluation = Conditions.oneOf("OPEN", "PENDING").bind("CLOSED").evaluate(defaults());
+
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenSingleListCandidate_whenOneOf_thenListIsSingleCandidate() {
+
+        final Condition<List<String>> condition = Conditions.oneOf(List.of("a", "b"));
+
+        assertTrue(condition.bind(List.of("a", "b")).evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenValueLooksTheSame_whenOneOfOrIn_thenTypesInHint() {
+
+        final String hint = "1 (Integer) is not one of [1, 2], but 1 (Long) is";
+
+        assertEquals(hint, hintOf(Conditions.oneOf(1L, 2L), 1));
+        assertEquals(hint, hintOf(Conditions.in(List.of(1L, 2L)), 1));
+    }
+
+    @Test
+    void givenNoValueLooksTheSame_whenOneOf_thenHintHasNoTypes() {
+        assertEquals("3 is not one of [1, 2]", hintOf(Conditions.oneOf(1L, 2L), 3));
+        assertEquals("(null) is not one of [1, 2]", hintOf(Conditions.oneOf(1L, 2L), null));
+    }
+
+    // -------------------------------------------------------------------------
+    // in
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullValues_whenIn_thenExceptionThrown() {
@@ -580,9 +695,69 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#allOf(Condition[])
-    // ------------------------------------------------------------------------
+    @Test
+    void givenListOfSubtype_whenIn_thenConditionOfSupertypeCreated() {
+
+        final List<Integer> values = List.of(1, 2);
+
+        final Condition<Number> condition = Conditions.in(values);
+
+        assertTrue(condition.bind(2).evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenList_whenIn_thenNamedIn() {
+        assertEquals("in", Conditions.in(asList("a", "b")).bind("foo").name().toString());
+    }
+
+    @Test
+    void givenNonMatchingSubject_whenIn_thenHintListsValues() {
+
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
+
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenMatchingSubject_whenIn_thenExplanationAndNegatedHintUsed() {
+
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenNullSubjectAndValue_whenIn_thenHintFormatsNulls() {
+
+        final Evaluation evaluation = Conditions.in(asList("OPEN", null)).bind(null).evaluate(defaults());
+
+        assertEquals("(null) is one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenArrayValues_whenIn_thenHintFormatsArrays() {
+
+        final Evaluation evaluation = Conditions.<Object>in(asList(new int[]{1, 2}, "a")).bind(new int[]{3}).evaluate(defaults());
+
+        assertEquals("[3] is not one of [[1, 2], a]", evaluation.rationale().hint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenHint_whenIn_thenExpectedAndActualKept() {
+
+        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
+
+        assertEquals("at least one passes", evaluation.rationale().expected().toString());
+        assertEquals("none pass", evaluation.rationale().negatedExpected().toString());
+        assertEquals("0 passed, 2 failed", evaluation.rationale().actual().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // allOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullConditions_whenAllOfCondition_thenExceptionThrown() {
@@ -668,9 +843,80 @@ class ConditionsTest {
         assertFalse(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#noneOf(Condition[])
-    // ------------------------------------------------------------------------
+    @Test
+    void givenConditionOfSupertype_whenAllOf_thenConditionOfSubtypeCreated() {
+
+        final Condition<Object> nonNull = Conditions.of(Objects::nonNull);
+        final Condition<String> notEmpty = Conditions.of(s -> !s.isEmpty());
+
+        final Condition<String> condition = Conditions.allOf(nonNull, notEmpty);
+
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenConditions_whenAllOfCondition_thenNamedAllOf() {
+
+        final Condition<String> isNull = Conditions.of(Objects::isNull);
+
+        assertEquals("allOf", Conditions.allOf(isNull).bind("foo").name().toString());
+    }
+
+    @Test
+    void givenNullList_whenAllOfConditionList_thenExceptionThrown() {
+        assertThrows(
+            NullPointerException.class,
+            () -> Conditions.allOf((List<Condition<Object>>) null)
+        );
+    }
+
+    @Test
+    void givenMixedConditions_whenAllOfConditionList_thenResultIsFalse() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
+
+        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenTrueConditions_whenAllOfConditionList_thenResultIsTrue() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
+
+        assertTrue(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenFalseConditions_whenAllOfConditionList_thenResultIsFalse() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
+
+        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenConditionListOfSupertype_whenAllOf_thenConditionOfSubtypeCreated() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology());
+        final Condition<String> condition = Conditions.allOf(conditions);
+
+        assertEquals("allOf", condition.bind("foo").name().toString());
+    }
+
+    @Test
+    void givenCompoundCondition_whenNegated_thenWrappedInNot() {
+
+        final Condition<Object> condition = Conditions.allOf(Conditions.of(s -> true)).negated("notAll");
+        final Expression expression = condition.bind("foo");
+
+        assertInstanceOf(CompoundUnaryExpression.class, expression);
+        assertEquals("notAll", expression.name().toString());
+        assertFalse(expression.evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // noneOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullConditions_whenNoneOfCondition_thenExceptionThrown() {
@@ -756,9 +1002,69 @@ class ConditionsTest {
         assertTrue(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#notOneOf(Object[])
-    // ------------------------------------------------------------------------
+    @Test
+    void givenConditionOfSupertype_whenNoneOf_thenConditionOfSubtypeCreated() {
+
+        final Condition<Object> isNull = Conditions.of(Objects::isNull);
+        final Condition<String> isEmpty = Conditions.of(String::isEmpty);
+
+        final Condition<String> condition = Conditions.noneOf(isNull, isEmpty);
+
+        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenConditions_whenNoneOfCondition_thenNamedNoneOf() {
+
+        final Condition<String> isNull = Conditions.of(Objects::isNull);
+
+        assertEquals("noneOf", Conditions.noneOf(isNull).bind("foo").name().toString());
+    }
+
+    @Test
+    void givenNullList_whenNoneOfConditionList_thenExceptionThrown() {
+        assertThrows(
+            NullPointerException.class,
+            () -> Conditions.noneOf((List<Condition<Object>>) null)
+        );
+    }
+
+    @Test
+    void givenMixedConditions_whenNoneOfConditionList_thenResultIsFalse() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
+
+        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenTrueConditions_whenNoneOfConditionList_thenResultIsFalse() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
+
+        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenFalseConditions_whenNoneOfConditionList_thenResultIsTrue() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
+
+        assertTrue(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenConditionListOfSupertype_whenNoneOf_thenConditionOfSubtypeCreated() {
+
+        final List<Condition<Object>> conditions = List.of(Condition.tautology());
+        final Condition<String> condition = Conditions.noneOf(conditions);
+
+        assertEquals("noneOf", condition.bind("foo").name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // notOneOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullValues_whenNotOneOfValues_thenExceptionThrown() {
@@ -844,9 +1150,37 @@ class ConditionsTest {
         assertTrue(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Conditions#notIn(List)
-    // ------------------------------------------------------------------------
+    @Test
+    void givenValues_whenNotOneOfValues_thenNamedNotOneOf() {
+        assertEquals("notOneOf", Conditions.notOneOf("a", "b").bind("foo").name().toString());
+    }
+
+    @Test
+    void givenMatchingSubject_whenNotOneOf_thenHintListsValues() {
+
+        final Evaluation evaluation = Conditions.notOneOf("OPEN", "CLOSED").bind("CLOSED").evaluate(defaults());
+
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().toString());
+        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().toString());
+    }
+
+    @Test
+    void givenSingleListCandidate_whenNotOneOf_thenListIsSingleCandidate() {
+
+        final Condition<List<String>> condition = Conditions.notOneOf(List.of("a", "b"));
+
+        assertFalse(condition.bind(List.of("a", "b")).evaluate(defaults()).isTrue());
+    }
+
+    @Test
+    void givenValueLooksTheSame_whenNotOneOf_thenHintHasNoTypes() {
+        assertEquals("1 is not one of [1, 2]", hintOf(Conditions.notOneOf(1L, 2L), 1));
+        assertEquals("1 is not one of [1, 2]", hintOf(Conditions.notIn(List.of(1L, 2L)), 1));
+    }
+
+    // -------------------------------------------------------------------------
+    // notIn
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullValues_whenNotIn_thenExceptionThrown() {
@@ -932,40 +1266,6 @@ class ConditionsTest {
         assertTrue(evaluation.isTrue());
     }
 
-    // ------------------------------------------------------------------------
-    // Wildcard parameters
-    // ------------------------------------------------------------------------
-
-    @Test
-    void givenPredicateOfSupertype_whenOf_thenConditionOfSubtypeCreated() {
-
-        final Predicate<Object> nonNull = Objects::nonNull;
-
-        final Condition<String> condition = Conditions.of(nonNull);
-
-        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenNamedPredicateOfSupertype_whenOf_thenConditionOfSubtypeCreated() {
-
-        final Predicate<Object> nonNull = Objects::nonNull;
-
-        final Condition<String> condition = Conditions.of("nonNull", nonNull);
-
-        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenListOfSubtype_whenIn_thenConditionOfSupertypeCreated() {
-
-        final List<Integer> values = List.of(1, 2);
-
-        final Condition<Number> condition = Conditions.in(values);
-
-        assertTrue(condition.bind(2).evaluate(defaults()).isTrue());
-    }
-
     @Test
     void givenListOfSubtype_whenNotIn_thenConditionOfSupertypeCreated() {
 
@@ -977,98 +1277,8 @@ class ConditionsTest {
     }
 
     @Test
-    void givenConditionOfSupertype_whenAnyOf_thenConditionOfSubtypeCreated() {
-
-        final Condition<Object> isNull = Conditions.of(Objects::isNull);
-        final Condition<String> isEmpty = Conditions.of(String::isEmpty);
-
-        final Condition<String> condition = Conditions.anyOf(isNull, isEmpty);
-
-        assertTrue(condition.bind("").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenConditionOfSupertype_whenAllOf_thenConditionOfSubtypeCreated() {
-
-        final Condition<Object> nonNull = Conditions.of(Objects::nonNull);
-        final Condition<String> notEmpty = Conditions.of(s -> !s.isEmpty());
-
-        final Condition<String> condition = Conditions.allOf(nonNull, notEmpty);
-
-        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenConditionOfSupertype_whenNoneOf_thenConditionOfSubtypeCreated() {
-
-        final Condition<Object> isNull = Conditions.of(Objects::isNull);
-        final Condition<String> isEmpty = Conditions.of(String::isEmpty);
-
-        final Condition<String> condition = Conditions.noneOf(isNull, isEmpty);
-
-        assertTrue(condition.bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenConditions_whenAnyOfCondition_thenNamedAnyOf() {
-
-        final Condition<String> isNull = Conditions.of(Objects::isNull);
-
-        assertEquals("anyOf", Conditions.anyOf(isNull).bind("foo").name().toString());
-    }
-
-    @Test
-    void givenValues_whenOneOfValues_thenNamedOneOf() {
-        assertEquals("oneOf", Conditions.oneOf("a", "b").bind("foo").name().toString());
-    }
-
-    @Test
-    void givenList_whenIn_thenNamedIn() {
-        assertEquals("in", Conditions.in(asList("a", "b")).bind("foo").name().toString());
-    }
-
-    @Test
-    void givenConditions_whenAllOfCondition_thenNamedAllOf() {
-
-        final Condition<String> isNull = Conditions.of(Objects::isNull);
-
-        assertEquals("allOf", Conditions.allOf(isNull).bind("foo").name().toString());
-    }
-
-    @Test
-    void givenConditions_whenNoneOfCondition_thenNamedNoneOf() {
-
-        final Condition<String> isNull = Conditions.of(Objects::isNull);
-
-        assertEquals("noneOf", Conditions.noneOf(isNull).bind("foo").name().toString());
-    }
-
-    @Test
-    void givenValues_whenNotOneOfValues_thenNamedNotOneOf() {
-        assertEquals("notOneOf", Conditions.notOneOf("a", "b").bind("foo").name().toString());
-    }
-
-    @Test
     void givenList_whenNotIn_thenNamedNotIn() {
         assertEquals("notIn", Conditions.notIn(asList("a", "b")).bind("foo").name().toString());
-    }
-
-    @Test
-    void givenNonMatchingSubject_whenIn_thenHintListsValues() {
-
-        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
-
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().toString());
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().toString());
-    }
-
-    @Test
-    void givenNonMatchingSubject_whenOneOf_thenHintListsValues() {
-
-        final Evaluation evaluation = Conditions.oneOf("OPEN", "PENDING").bind("CLOSED").evaluate(defaults());
-
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().hint().orElseThrow().toString());
-        assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
     @Test
@@ -1076,25 +1286,6 @@ class ConditionsTest {
 
         final Evaluation evaluation = Conditions.notIn(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate(defaults());
 
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().toString());
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().toString());
-    }
-
-    @Test
-    void givenMatchingSubject_whenNotOneOf_thenHintListsValues() {
-
-        final Evaluation evaluation = Conditions.notOneOf("OPEN", "CLOSED").bind("CLOSED").evaluate(defaults());
-
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().toString());
-        assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().toString());
-    }
-
-    @Test
-    void givenMatchingSubject_whenIn_thenExplanationAndNegatedHintUsed() {
-
-        final Evaluation evaluation = Conditions.in(asList("OPEN", "CLOSED")).bind("CLOSED").evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().hint().orElseThrow().toString());
         assertEquals("CLOSED is one of [OPEN, CLOSED]", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
@@ -1109,193 +1300,9 @@ class ConditionsTest {
         assertEquals("CLOSED is not one of [OPEN, PENDING]", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
-    @Test
-    void givenAnyOf_whenEvaluate_thenNoHint() {
-
-        final Evaluation evaluation = Conditions.<String>anyOf(Conditions.equalTo("bar"), Conditions.equalTo("baz"))
-                .bind("foo")
-                .evaluate(defaults());
-
-        assertFalse(evaluation.rationale().hint().isPresent());
-        assertFalse(evaluation.rationale().negatedHint().isPresent());
-    }
-
-    @Test
-    void givenNullSubjectAndValue_whenIn_thenHintFormatsNulls() {
-
-        final Evaluation evaluation = Conditions.in(asList("OPEN", null)).bind(null).evaluate(defaults());
-
-        assertEquals("(null) is one of [OPEN, (null)]", evaluation.rationale().hint().orElseThrow().toString());
-    }
-
-    @Test
-    void givenArrayValues_whenIn_thenHintFormatsArrays() {
-
-        final Evaluation evaluation = Conditions.<Object>in(asList(new int[]{1, 2}, "a")).bind(new int[]{3}).evaluate(defaults());
-
-        assertEquals("[3] is not one of [[1, 2], a]", evaluation.rationale().hint().orElseThrow().toString());
-    }
-
-    @Test
-    void givenHint_whenIn_thenExpectedAndActualKept() {
-
-        final Evaluation evaluation = Conditions.in(asList("OPEN", "PENDING")).bind("CLOSED").evaluate(defaults());
-
-        assertEquals("at least one passes", evaluation.rationale().expected().toString());
-        assertEquals("none pass", evaluation.rationale().negatedExpected().toString());
-        assertEquals("0 passed, 2 failed", evaluation.rationale().actual().toString());
-    }
-
-    @Test
-    void givenConditions_whenAnyOfCondition_thenNoHint() {
-
-        final Condition<String> isNull = Conditions.of(Objects::isNull);
-
-        assertTrue(Conditions.anyOf(isNull).bind("foo").evaluate(defaults()).rationale().hint().isEmpty());
-    }
-
-    @Test
-    void givenNullList_whenAnyOfConditionList_thenExceptionThrown() {
-        assertThrows(
-            NullPointerException.class,
-            () -> Conditions.anyOf((List<Condition<Object>>) null)
-        );
-    }
-
-    @Test
-    void givenMixedConditions_whenAnyOfConditionList_thenResultIsTrue() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
-
-        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenTrueConditions_whenAnyOfConditionList_thenResultIsTrue() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
-
-        assertTrue(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenFalseConditions_whenAnyOfConditionList_thenResultIsFalse() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
-
-        assertFalse(Conditions.anyOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenConditionListOfSupertype_whenAnyOf_thenConditionOfSubtypeCreated() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology());
-        final Condition<String> condition = Conditions.anyOf(conditions);
-
-        assertEquals("anyOf", condition.bind("foo").name().toString());
-    }
-
-    @Test
-    void givenNullList_whenAllOfConditionList_thenExceptionThrown() {
-        assertThrows(
-            NullPointerException.class,
-            () -> Conditions.allOf((List<Condition<Object>>) null)
-        );
-    }
-
-    @Test
-    void givenMixedConditions_whenAllOfConditionList_thenResultIsFalse() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
-
-        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenTrueConditions_whenAllOfConditionList_thenResultIsTrue() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
-
-        assertTrue(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenFalseConditions_whenAllOfConditionList_thenResultIsFalse() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
-
-        assertFalse(Conditions.allOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenConditionListOfSupertype_whenAllOf_thenConditionOfSubtypeCreated() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology());
-        final Condition<String> condition = Conditions.allOf(conditions);
-
-        assertEquals("allOf", condition.bind("foo").name().toString());
-    }
-
-    @Test
-    void givenNullList_whenNoneOfConditionList_thenExceptionThrown() {
-        assertThrows(
-            NullPointerException.class,
-            () -> Conditions.noneOf((List<Condition<Object>>) null)
-        );
-    }
-
-    @Test
-    void givenMixedConditions_whenNoneOfConditionList_thenResultIsFalse() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.contradiction());
-
-        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenTrueConditions_whenNoneOfConditionList_thenResultIsFalse() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology(), Condition.tautology());
-
-        assertFalse(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenFalseConditions_whenNoneOfConditionList_thenResultIsTrue() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.contradiction(), Condition.contradiction());
-
-        assertTrue(Conditions.noneOf(conditions).bind("foo").evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenConditionListOfSupertype_whenNoneOf_thenConditionOfSubtypeCreated() {
-
-        final List<Condition<Object>> conditions = List.of(Condition.tautology());
-        final Condition<String> condition = Conditions.noneOf(conditions);
-
-        assertEquals("noneOf", condition.bind("foo").name().toString());
-    }
-
-    @Test
-    void givenSingleListCandidate_whenOneOf_thenListIsSingleCandidate() {
-
-        final Condition<List<String>> condition = Conditions.oneOf(List.of("a", "b"));
-
-        assertTrue(condition.bind(List.of("a", "b")).evaluate(defaults()).isTrue());
-    }
-
-    @Test
-    void givenSingleListCandidate_whenNotOneOf_thenListIsSingleCandidate() {
-
-        final Condition<List<String>> condition = Conditions.notOneOf(List.of("a", "b"));
-
-        assertFalse(condition.bind(List.of("a", "b")).evaluate(defaults()).isTrue());
-    }
-
-    // ------------------------------------------------------------------------
-    // Conditions#fail(String, String) and Conditions#pass(String, String)
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // fail
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFail_whenEvaluate_thenFailsWithReasonAsHint() {
@@ -1324,6 +1331,16 @@ class ConditionsTest {
     }
 
     @Test
+    void givenNullName_whenFail_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> Conditions.fail((String) null, "reason"));
+        assertThrows(NullPointerException.class, () -> Conditions.fail((Description) null, "reason"));
+    }
+
+    // -------------------------------------------------------------------------
+    // pass
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenPass_whenNegated_thenFailsWithNewNameAndSameReason() {
 
         final Evaluation evaluation = Conditions.pass("includesAll", "reason")
@@ -1338,43 +1355,43 @@ class ConditionsTest {
     }
 
     @Test
-    void givenNullName_whenFail_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> Conditions.fail((String) null, "reason"));
-        assertThrows(NullPointerException.class, () -> Conditions.fail((Description) null, "reason"));
-    }
-
-    @Test
     void givenNullReason_whenPass_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> Conditions.pass("name", null));
     }
 
-    // ------------------------------------------------------------------------
-    // Condition#negated(String)
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
-    @Test
-    void givenEqualTo_whenNegated_thenNegatedRationaleUsed() {
+    private static final class AlwaysUnequalValue {
 
-        final Evaluation evaluation = Conditions.equalTo("CLOSED")
-                .negated("isNotEqualTo[CLOSED]")
-                .bind("CLOSED")
-                .evaluate(defaults());
-
-        assertFalse(evaluation.isTrue());
-        assertEquals("isNotEqualTo[CLOSED]", evaluation.name().toString());
-        assertEquals("anything except CLOSED", evaluation.rationale().expected().toString());
-        assertEquals(Conditions.equalToExplanation("CLOSED"), evaluation.rationale().hint().orElseThrow().toString());
+        @Override
+        public boolean equals(final Object other) {
+            return false;
+        }
     }
 
-    @Test
-    void givenCompoundCondition_whenNegated_thenWrappedInNot() {
+    private static final class AlwaysEqualValue {
 
-        final Condition<Object> condition = Conditions.allOf(Conditions.of(s -> true)).negated("notAll");
-        final Expression expression = condition.bind("foo");
+        @Override
+        public boolean equals(final Object other) {
+            return true;
+        }
+    }
 
-        assertInstanceOf(CompoundUnaryExpression.class, expression);
-        assertEquals("notAll", expression.name().toString());
-        assertFalse(expression.evaluate(defaults()).isTrue());
+    /**
+     * This class is needed so that the equality of the object under evaluation is used to check the equality, rather
+     * than this object itself. This allows for special objects whose {@link Object#equals(Object)} method always result
+     * in true or false to be used. If a {@code new Object()} is used instead, the special equality method is never used
+     * (the {@link Object#equals(Object)} or {@link Object} is used instead since it's the first argument in the
+     * {@link Objects#equals(Object, Object)}} evaluation).
+     */
+    private static final class EqualityEvaluatingValue {
+
+        @Override
+        public boolean equals(final Object other) {
+            return other != null && other.equals(this);
+        }
     }
 
     private static String hintOf(final Condition<Object> condition, final Object subject) {
@@ -1384,26 +1401,5 @@ class ConditionsTest {
                 .hint()
                 .orElseThrow()
                 .toString();
-    }
-
-    @Test
-    void givenValueLooksTheSame_whenOneOfOrIn_thenTypesInHint() {
-
-        final String hint = "1 (Integer) is not one of [1, 2], but 1 (Long) is";
-
-        assertEquals(hint, hintOf(Conditions.oneOf(1L, 2L), 1));
-        assertEquals(hint, hintOf(Conditions.in(List.of(1L, 2L)), 1));
-    }
-
-    @Test
-    void givenNoValueLooksTheSame_whenOneOf_thenHintHasNoTypes() {
-        assertEquals("3 is not one of [1, 2]", hintOf(Conditions.oneOf(1L, 2L), 3));
-        assertEquals("(null) is not one of [1, 2]", hintOf(Conditions.oneOf(1L, 2L), null));
-    }
-
-    @Test
-    void givenValueLooksTheSame_whenNotOneOf_thenHintHasNoTypes() {
-        assertEquals("1 is not one of [1, 2]", hintOf(Conditions.notOneOf(1L, 2L), 1));
-        assertEquals("1 is not one of [1, 2]", hintOf(Conditions.notIn(List.of(1L, 2L)), 1));
     }
 }

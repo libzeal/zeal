@@ -22,9 +22,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DisplayNamesTest {
 
-    // ------------------------------------------------------------------------
-    // DisplayNames#ofChildren(SkippedCompound)
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // ofChildren
+    // -------------------------------------------------------------------------
+
+    private static SkippedCompound skipped(final Expression expression) {
+        return (SkippedCompound) Skipped.of(expression, SkipCause.of(f("decider").evaluate(defaults())));
+    }
 
     @Test
     void givenRepeatedNames_whenOfChildrenOfSkipped_thenRepeatsNumberedInOrder() {
@@ -43,10 +47,6 @@ class DisplayNamesTest {
     void givenNoChildren_whenOfChildrenOfSkipped_thenEmpty() {
         assertEquals(List.of(), texts(DisplayNames.ofChildren(skipped(or("OR")))));
     }
-
-    // ------------------------------------------------------------------------
-    // DisplayNames#ofChildren(CompoundEvaluation)
-    // ------------------------------------------------------------------------
 
     @Test
     void givenDuplicateSiblings_whenOfChildrenOfEvaluation_thenSiblingsNumbered() {
@@ -73,9 +73,61 @@ class DisplayNamesTest {
         assertEquals(List.of("a #1", "a #2"), texts(DisplayNames.ofChildren(evaluation)));
     }
 
-    // ------------------------------------------------------------------------
-    // DisplayNames#ofTrace
-    // ------------------------------------------------------------------------
+    @Test
+    void givenNamesWithSameTextButDifferentParts_whenOfChildren_thenNumbered() {
+
+        final Condition<Integer> withValue = Conditions.of(ConditionName.of("isEqualTo", 5), i -> false);
+        final Condition<Integer> withText = Conditions.of("isEqualTo[5]", i -> false);
+        final CompoundEvaluation evaluation = Operators.or(withValue.bind(1), withText.bind(1)).evaluate(defaults());
+
+        assertEquals(List.of("isEqualTo[5] #1", "isEqualTo[5] #2"), texts(DisplayNames.ofChildren(evaluation)));
+    }
+
+    @Test
+    void givenNumberedName_whenOfChildren_thenValuesInNameKept() {
+
+        final Condition<Integer> condition = Conditions.of(ConditionName.of("isEqualTo", 5), i -> false);
+        final CompoundEvaluation evaluation = Operators.or(condition.bind(1), condition.bind(1)).evaluate(defaults());
+
+        assertEquals(ConditionName.of("isEqualTo", 5).phrase().literal(" #1"), DisplayNames.ofChildren(evaluation).getFirst());
+    }
+
+    @Test
+    void givenManyUniqueSiblings_whenOfChildrenOfEvaluation_thenNamesUnchanged() {
+
+        final Expression[] children = new Expression[20];
+
+        for (int i = 0; i < children.length; i++) {
+            children[i] = f("hobbit " + i);
+        }
+
+        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", children).evaluate(defaults());
+
+        assertEquals("hobbit 19", texts(DisplayNames.ofChildren(evaluation)).getLast());
+    }
+
+    @Test
+    void givenManySiblingsWithRepeatedName_whenOfChildrenOfEvaluation_thenRepeatsNumbered() {
+
+        final Expression[] children = new Expression[20];
+
+        for (int i = 0; i < children.length; i++) {
+            children[i] = f(i == 19 ? "hobbit 0" : "hobbit " + i);
+        }
+
+        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", children).evaluate(defaults());
+
+        assertEquals("hobbit 0 #1", texts(DisplayNames.ofChildren(evaluation)).getFirst());
+        assertEquals("hobbit 0 #2", texts(DisplayNames.ofChildren(evaluation)).getLast());
+    }
+
+    // -------------------------------------------------------------------------
+    // ofTrace
+    // -------------------------------------------------------------------------
+
+    private static Cause.Trace firstTraceOf(final Evaluation evaluation) {
+        return evaluation.cause().traces().getFirst();
+    }
 
     @Test
     void givenSingleEvaluationTrace_whenOfTrace_thenEvaluationKeepsItsName() {
@@ -126,39 +178,6 @@ class DisplayNamesTest {
     }
 
     @Test
-    void givenNamesWithSameTextButDifferentParts_whenOfChildren_thenNumbered() {
-
-        final Condition<Integer> withValue = Conditions.of(ConditionName.of("isEqualTo", 5), i -> false);
-        final Condition<Integer> withText = Conditions.of("isEqualTo[5]", i -> false);
-        final CompoundEvaluation evaluation = Operators.or(withValue.bind(1), withText.bind(1)).evaluate(defaults());
-
-        assertEquals(List.of("isEqualTo[5] #1", "isEqualTo[5] #2"), texts(DisplayNames.ofChildren(evaluation)));
-    }
-
-    @Test
-    void givenNumberedName_whenOfChildren_thenValuesInNameKept() {
-
-        final Condition<Integer> condition = Conditions.of(ConditionName.of("isEqualTo", 5), i -> false);
-        final CompoundEvaluation evaluation = Operators.or(condition.bind(1), condition.bind(1)).evaluate(defaults());
-
-        assertEquals(ConditionName.of("isEqualTo", 5).phrase().literal(" #1"), DisplayNames.ofChildren(evaluation).getFirst());
-    }
-
-    private static List<String> texts(final List<Description> names) {
-        return names.stream()
-                .map(Description::toString)
-                .toList();
-    }
-
-    private static SkippedCompound skipped(final Expression expression) {
-        return (SkippedCompound) Skipped.of(expression, SkipCause.of(f("decider").evaluate(defaults())));
-    }
-
-    private static Cause.Trace firstTraceOf(final Evaluation evaluation) {
-        return evaluation.cause().traces().getFirst();
-    }
-
-    @Test
     void givenTraceThroughCompoundWithoutTheNextEvaluation_whenOfTrace_thenIllegalArgumentExceptionThrown() {
 
         final Evaluation compound = and("AND", f("a")).evaluate(defaults());
@@ -167,32 +186,13 @@ class DisplayNamesTest {
         assertThrows(IllegalArgumentException.class, () -> DisplayNames.ofTrace(trace));
     }
 
-    @Test
-    void givenManyUniqueSiblings_whenOfChildrenOfEvaluation_thenNamesUnchanged() {
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
-        final Expression[] children = new Expression[20];
-
-        for (int i = 0; i < children.length; i++) {
-            children[i] = f("hobbit " + i);
-        }
-
-        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", children).evaluate(defaults());
-
-        assertEquals("hobbit 19", texts(DisplayNames.ofChildren(evaluation)).getLast());
-    }
-
-    @Test
-    void givenManySiblingsWithRepeatedName_whenOfChildrenOfEvaluation_thenRepeatsNumbered() {
-
-        final Expression[] children = new Expression[20];
-
-        for (int i = 0; i < children.length; i++) {
-            children[i] = f(i == 19 ? "hobbit 0" : "hobbit " + i);
-        }
-
-        final CompoundEvaluation evaluation = (CompoundEvaluation) or("OR", children).evaluate(defaults());
-
-        assertEquals("hobbit 0 #1", texts(DisplayNames.ofChildren(evaluation)).getFirst());
-        assertEquals("hobbit 0 #2", texts(DisplayNames.ofChildren(evaluation)).getLast());
+    private static List<String> texts(final List<Description> names) {
+        return names.stream()
+                .map(Description::toString)
+                .toList();
     }
 }

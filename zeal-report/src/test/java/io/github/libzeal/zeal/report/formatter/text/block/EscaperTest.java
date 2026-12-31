@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EscaperTest {
 
+    // -------------------------------------------------------------------------
+    // escape
+    // -------------------------------------------------------------------------
+
     @Test
     void givenControlCharacters_whenEscape_thenEscaped() {
         assertEquals("a\\rb\\nc\\td\\be\\ff", Escaper.escape("a\rb\nc\td\be\ff"));
@@ -39,34 +43,6 @@ class EscaperTest {
     }
 
     @Test
-    void givenText_whenEscapedLength_thenLengthOfEscapedText() {
-        assertEquals("Sam\\\\\\n\\u00A0".length(), Escaper.escapedLength("Sam\\\n\u00A0", 100));
-    }
-
-    @Test
-    void givenUnicodeEscapeAtLength_whenEscapeStart_thenWholeEscapeIncluded() {
-        assertEquals("ab\\u00A0", Escaper.escapeStart("ab\u00A0cd", 3));
-    }
-
-    @Test
-    void givenEscapedText_whenUnescapedLength_thenEachEscapeCountsOnce() {
-
-        final String escaped = "Sam\\nGam\\\\gee\\u00A0";
-
-        assertEquals(12, Escaper.unescapedLength(escaped, 0, escaped.length()));
-        assertEquals(4, Escaper.unescapedLength(escaped, 0, 5));
-    }
-
-    @Test
-    void givenStartOfEscapedText_whenUnescapedLength_thenCountedFromStart() {
-
-        final String escaped = "Sam\\nGamgee";
-
-        assertEquals(7, Escaper.unescapedLength(escaped, 3, escaped.length()));
-        assertEquals(6, Escaper.unescapedLength(escaped, 5, escaped.length()));
-    }
-
-    @Test
     void givenBuilder_whenEscape_thenEscapedTextAppended() {
 
         final StringBuilder escaped = new StringBuilder("Frodo ");
@@ -75,43 +51,6 @@ class EscaperTest {
         Escaper.escape(escaped, " of the Shire");
 
         assertEquals("Frodo Sam\\tGamgee\\n of the Shire", escaped.toString());
-    }
-
-    @Test
-    void givenEscapeSequences_whenIsWithinEscape_thenOnlyInsideSequences() {
-
-        final String escaped = "a\\nb\\u00A0c";
-
-        assertFalse(Escaper.isWithinEscape(escaped, 0, 1));
-        assertTrue(Escaper.isWithinEscape(escaped, 0, 2));
-        assertFalse(Escaper.isWithinEscape(escaped, 0, 3));
-        assertFalse(Escaper.isWithinEscape(escaped, 0, 4));
-
-        for (int position = 5; position < 10; position++) {
-            assertTrue(Escaper.isWithinEscape(escaped, 0, position));
-        }
-
-        assertFalse(Escaper.isWithinEscape(escaped, 0, 10));
-        assertFalse(Escaper.isWithinEscape(escaped, 0, escaped.length() + 1));
-    }
-
-    @Test
-    void givenEscapedBackslashBeforeLetter_whenIsWithinEscape_thenLetterNotPartOfEscape() {
-
-        // An escaped backslash followed by an n, rather than a newline
-        final String escaped = "\\\\n";
-
-        assertTrue(Escaper.isWithinEscape(escaped, 0, 1));
-        assertFalse(Escaper.isWithinEscape(escaped, 0, 2));
-    }
-
-    @Test
-    void givenText_whenIsEscaped_thenTrueOnlyForEscapedText() {
-        assertTrue(Escaper.isEscaped("Sam\\n\\\\\\u00A0"));
-        assertFalse(Escaper.isEscaped("Sam\n"));
-        assertFalse(Escaper.isEscaped("C:\\new\\"));
-        assertFalse(Escaper.isEscaped("\\u00G0"));
-        assertFalse(Escaper.isEscaped("\\q"));
     }
 
     @Test
@@ -159,22 +98,6 @@ class EscaperTest {
 
         assertEquals("\uD83D\uDE00\\uD83D", Escaper.escape(text));
         assertEquals(8, Escaper.escapedLength(text, Integer.MAX_VALUE - 1));
-    }
-
-    @Test
-    void givenSurrogatePairAtLength_whenEscapeStart_thenPairKeptWhole() {
-
-        // The 4th escaped character is the first half of the emoji, so its
-        // second half is included rather than escaped as missing
-        assertEquals("abc\uD83D\uDE00", Escaper.escapeStart("abc\uD83D\uDE00def", 3));
-    }
-
-    @Test
-    void givenSurrogates_whenIsEscaped_thenTrueOnlyForPairsAndEscapedHalves() {
-        assertTrue(Escaper.isEscaped("\uD83D\uDE00"));
-        assertTrue(Escaper.isEscaped("\\uD83D"));
-        assertFalse(Escaper.isEscaped("\uD83D"));
-        assertFalse(Escaper.isEscaped("a\uDE00"));
     }
 
     @Test
@@ -235,16 +158,6 @@ class EscaperTest {
     }
 
     @Test
-    void givenFormatCharacterOutsideBasicPlane_whenEscapedLength_thenBothEscapesCounted() {
-
-        final String text = "a\uD834\uDD73";
-
-        assertEquals(13, Escaper.escapedLength(text, Integer.MAX_VALUE - 1));
-        assertTrue(Escaper.isEscaped(Escaper.escape(text)));
-        assertFalse(Escaper.isEscaped(text));
-    }
-
-    @Test
     void givenEveryCharacterOutsideBasicPlane_whenEscape_thenEscapedOnlyIfRuleSaysSo() {
         for (int character = Character.MIN_SUPPLEMENTARY_CODE_POINT; character <= Character.MAX_CODE_POINT; character++) {
 
@@ -279,11 +192,6 @@ class EscaperTest {
     }
 
     @Test
-    void givenUnicodeEscapeCutShort_whenIsEscaped_thenFalse() {
-        assertFalse(Escaper.isEscaped("\\u12"));
-    }
-
-    @Test
     void givenLoneLowSurrogateAtStart_whenEscape_thenEscaped() {
         assertEquals("\\uDE00Frodo", Escaper.escape("\uDE00Frodo"));
     }
@@ -294,5 +202,121 @@ class EscaperTest {
         assertEquals("\\uD82F\\uDCA0", Escaper.escape("\uD82F\uDCA0"));
         assertEquals("\\uD834\\uDD73", Escaper.escape("\uD834\uDD73"));
         assertEquals("\\uDB43\\uDC00", Escaper.escape("\uDB43\uDC00"));
+    }
+
+    // -------------------------------------------------------------------------
+    // escapedLength
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenText_whenEscapedLength_thenLengthOfEscapedText() {
+        assertEquals("Sam\\\\\\n\\u00A0".length(), Escaper.escapedLength("Sam\\\n\u00A0", 100));
+    }
+
+    @Test
+    void givenFormatCharacterOutsideBasicPlane_whenEscapedLength_thenBothEscapesCounted() {
+
+        final String text = "a\uD834\uDD73";
+
+        assertEquals(13, Escaper.escapedLength(text, Integer.MAX_VALUE - 1));
+        assertTrue(Escaper.isEscaped(Escaper.escape(text)));
+        assertFalse(Escaper.isEscaped(text));
+    }
+
+    // -------------------------------------------------------------------------
+    // escapeStart
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenUnicodeEscapeAtLength_whenEscapeStart_thenWholeEscapeIncluded() {
+        assertEquals("ab\\u00A0", Escaper.escapeStart("ab\u00A0cd", 3));
+    }
+
+    @Test
+    void givenSurrogatePairAtLength_whenEscapeStart_thenPairKeptWhole() {
+
+        // The 4th escaped character is the first half of the emoji, so its
+        // second half is included rather than escaped as missing
+        assertEquals("abc\uD83D\uDE00", Escaper.escapeStart("abc\uD83D\uDE00def", 3));
+    }
+
+    // -------------------------------------------------------------------------
+    // unescapedLength
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEscapedText_whenUnescapedLength_thenEachEscapeCountsOnce() {
+
+        final String escaped = "Sam\\nGam\\\\gee\\u00A0";
+
+        assertEquals(12, Escaper.unescapedLength(escaped, 0, escaped.length()));
+        assertEquals(4, Escaper.unescapedLength(escaped, 0, 5));
+    }
+
+    @Test
+    void givenStartOfEscapedText_whenUnescapedLength_thenCountedFromStart() {
+
+        final String escaped = "Sam\\nGamgee";
+
+        assertEquals(7, Escaper.unescapedLength(escaped, 3, escaped.length()));
+        assertEquals(6, Escaper.unescapedLength(escaped, 5, escaped.length()));
+    }
+
+    // -------------------------------------------------------------------------
+    // isWithinEscape
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEscapeSequences_whenIsWithinEscape_thenOnlyInsideSequences() {
+
+        final String escaped = "a\\nb\\u00A0c";
+
+        assertFalse(Escaper.isWithinEscape(escaped, 0, 1));
+        assertTrue(Escaper.isWithinEscape(escaped, 0, 2));
+        assertFalse(Escaper.isWithinEscape(escaped, 0, 3));
+        assertFalse(Escaper.isWithinEscape(escaped, 0, 4));
+
+        for (int position = 5; position < 10; position++) {
+            assertTrue(Escaper.isWithinEscape(escaped, 0, position));
+        }
+
+        assertFalse(Escaper.isWithinEscape(escaped, 0, 10));
+        assertFalse(Escaper.isWithinEscape(escaped, 0, escaped.length() + 1));
+    }
+
+    @Test
+    void givenEscapedBackslashBeforeLetter_whenIsWithinEscape_thenLetterNotPartOfEscape() {
+
+        // An escaped backslash followed by an n, rather than a newline
+        final String escaped = "\\\\n";
+
+        assertTrue(Escaper.isWithinEscape(escaped, 0, 1));
+        assertFalse(Escaper.isWithinEscape(escaped, 0, 2));
+    }
+
+    // -------------------------------------------------------------------------
+    // isEscaped
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenText_whenIsEscaped_thenTrueOnlyForEscapedText() {
+        assertTrue(Escaper.isEscaped("Sam\\n\\\\\\u00A0"));
+        assertFalse(Escaper.isEscaped("Sam\n"));
+        assertFalse(Escaper.isEscaped("C:\\new\\"));
+        assertFalse(Escaper.isEscaped("\\u00G0"));
+        assertFalse(Escaper.isEscaped("\\q"));
+    }
+
+    @Test
+    void givenSurrogates_whenIsEscaped_thenTrueOnlyForPairsAndEscapedHalves() {
+        assertTrue(Escaper.isEscaped("\uD83D\uDE00"));
+        assertTrue(Escaper.isEscaped("\\uD83D"));
+        assertFalse(Escaper.isEscaped("\uD83D"));
+        assertFalse(Escaper.isEscaped("a\uDE00"));
+    }
+
+    @Test
+    void givenUnicodeEscapeCutShort_whenIsEscaped_thenFalse() {
+        assertFalse(Escaper.isEscaped("\\u12"));
     }
 }

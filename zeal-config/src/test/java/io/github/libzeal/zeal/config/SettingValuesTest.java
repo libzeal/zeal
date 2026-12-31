@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SettingValuesTest {
 
+    // -------------------------------------------------------------------------
+    // parseBoolean
+    // -------------------------------------------------------------------------
+
     @Test
     void givenTrueOrFalse_whenParseBoolean_thenParsed() {
         assertTrue(SettingValues.parseBoolean("true"));
@@ -26,6 +30,10 @@ class SettingValuesTest {
 
         assertEquals("Expected true or false, but was '" + value + "'", thrown.getMessage());
     }
+
+    // -------------------------------------------------------------------------
+    // parsePositiveNumber
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPositiveNumber_whenParsePositiveNumber_thenParsed() {

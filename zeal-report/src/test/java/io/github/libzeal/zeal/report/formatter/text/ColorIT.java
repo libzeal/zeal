@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ColorTest {
+class ColorIT {
 
     private static final TextFormatter FORMATTER = new TextFormatter();
     private static final FormatConfiguration COLOR = FormatConfiguration.defaults().withColorOn();
@@ -62,9 +62,9 @@ class ColorTest {
         return report.substring(report.indexOf("<bold>Evaluation</>\n") + "<bold>Evaluation</>\n".length());
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Reports
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFailure_whenFormat_thenCauseStandsOut() {
@@ -137,9 +137,9 @@ class ColorTest {
         assertFalse(FORMATTER.format(evaluation, FormatConfiguration.defaults()).text().contains("\u001B"));
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Evaluations that did not contribute to the result
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     @Test
     void givenChildBelowEvaluationThatDidNotContribute_whenFormat_thenGrayAsWell() {
@@ -162,9 +162,9 @@ class ColorTest {
         assertFalse(tree.contains("<soft"), tree);
     }
 
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     // Themes
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
 
     private static String colored(final Role... roles) {
         return tagged(displayed(Line.of(Run.text("Frodo").as(roles)), FormatConfiguration.defaults().withColorOn()));

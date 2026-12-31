@@ -24,6 +24,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -37,6 +41,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
+
     @Test
     void givenAllDigits_whenAllSatisfy_thenTrue() {
         newTestCase()
@@ -46,8 +54,13 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .name("allSatisfy")
                 .expected("All elements satisfy condition")
                 .actual("All elements satisfy condition")
+                .hint("All elements satisfy condition")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // noneSatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSomeLetters_whenNoneSatisfies_thenFirstMatchingElementInHint() {
@@ -62,6 +75,10 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {
         newTestCase()
@@ -71,6 +88,7 @@ class CharArrayValueTest extends ObjectValueTest<char[], CharArrayValue> {
                 .name("isEqualTo[[a, b]]")
                 .expected("[a, b]")
                 .actual("[a, b]")
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 }

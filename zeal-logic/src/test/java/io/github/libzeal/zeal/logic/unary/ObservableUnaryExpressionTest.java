@@ -49,6 +49,14 @@ class ObservableUnaryExpressionTest {
         );
     }
 
+    private static final Hints<Object, Object> ALL_HINTS = new Hints<>(
+            context -> Statement.of("hint"), context -> Statement.of("explanation"), context -> Statement.of("negatedHint"), context -> Statement.of("negatedExplanation")
+    );
+
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
         assertThrows(
@@ -98,6 +106,10 @@ class ObservableUnaryExpressionTest {
         assertThrows(NullPointerException.class, () -> new RationaleTemplate<>(capture -> EXPECTED, null, VALUES, null));
     }
 
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoHints_whenEvaluate_thenNoHint() {
 
@@ -107,9 +119,9 @@ class ObservableUnaryExpressionTest {
         assertFalse(expression.evaluate(defaults()).rationale().negatedHint().isPresent());
     }
 
-    @Test
-    void givenExpression_whenName_thenNameIsCorrect() {
-        assertEquals(NAME, expression(new Object(), false, o -> true, HINTS).name().toString());
+    private static void assertRationaleIsCorrect(final Rationale rationale) {
+        assertEquals("foo", rationale.expected().toString());
+        assertEquals("bar", rationale.actual().toString());
     }
 
     @Test
@@ -131,11 +143,6 @@ class ObservableUnaryExpressionTest {
         assertFalse(evaluation.isTrue());
         assertRationaleIsCorrect(evaluation.rationale());
         assertEquals("hint", evaluation.rationale().hint().map(Description::toString).orElse(null));
-    }
-
-    private static void assertRationaleIsCorrect(final Rationale rationale) {
-        assertEquals("foo", rationale.expected().toString());
-        assertEquals("bar", rationale.actual().toString());
     }
 
     @Test
@@ -221,6 +228,28 @@ class ObservableUnaryExpressionTest {
     }
 
     @Test
+    void givenNullSubjectAndNullable_whenEvaluate_thenNullIsObservedAndTested() {
+
+        final Evaluation evaluation = expression(null, true, o -> o == null, HINTS).evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+        assertRationaleIsCorrect(evaluation.rationale());
+    }
+
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenExpression_whenName_thenNameIsCorrect() {
+        assertEquals(NAME, expression(new Object(), false, o -> true, HINTS).name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // negated
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullSubjectAndNotNullable_whenNegatedAndEvaluated_thenStillFails() {
 
         final Evaluation evaluation = expression(null, false, o -> false, HINTS)
@@ -229,15 +258,6 @@ class ObservableUnaryExpressionTest {
 
         assertFalse(evaluation.isTrue());
         assertEquals("not[foo]", evaluation.rationale().expected().toString());
-    }
-
-    @Test
-    void givenNullSubjectAndNullable_whenEvaluate_thenNullIsObservedAndTested() {
-
-        final Evaluation evaluation = expression(null, true, o -> o == null, HINTS).evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
-        assertRationaleIsCorrect(evaluation.rationale());
     }
 
     @Test
@@ -271,9 +291,27 @@ class ObservableUnaryExpressionTest {
         assertEquals("explanation", evaluation.rationale().hint().map(Description::toString).orElse(null));
     }
 
-    private static final Hints<Object, Object> ALL_HINTS = new Hints<>(
-            context -> Statement.of("hint"), context -> Statement.of("explanation"), context -> Statement.of("negatedHint"), context -> Statement.of("negatedExplanation")
-    );
+    @Test
+    void givenHints_whenNegated_thenHintsSwappedWithNegatedHints() {
+
+        final Hints<Object, Object> negated = ALL_HINTS.negated();
+        final Context<Object, Object> failed = new Context<>("foo", "foo", false);
+        final Context<Object, Object> passed = new Context<>("foo", "foo", true);
+
+        assertEquals(Phrase.of("negatedHint"), negated.forOutcome(failed, Capture.FULL));
+        assertEquals(Phrase.of("negatedExplanation"), negated.forOutcome(passed, Capture.FULL));
+        assertEquals(Phrase.of("explanation"), negated.negatedForOutcome(failed, Capture.FULL));
+        assertEquals(Phrase.of("hint"), negated.negatedForOutcome(passed, Capture.FULL));
+    }
+
+    @Test
+    void givenHints_whenNegatedTwice_thenOriginalHintsRestored() {
+        assertEquals(ALL_HINTS, ALL_HINTS.negated().negated());
+    }
+
+    // -------------------------------------------------------------------------
+    // forOutcome
+    // -------------------------------------------------------------------------
 
     @Test
     void givenFailedContext_whenForOutcome_thenHintUsed() {
@@ -300,23 +338,5 @@ class ObservableUnaryExpressionTest {
 
         assertNull(Hints.none().forOutcome(context, Capture.FULL));
         assertNull(Hints.none().negatedForOutcome(context, Capture.FULL));
-    }
-
-    @Test
-    void givenHints_whenNegated_thenHintsSwappedWithNegatedHints() {
-
-        final Hints<Object, Object> negated = ALL_HINTS.negated();
-        final Context<Object, Object> failed = new Context<>("foo", "foo", false);
-        final Context<Object, Object> passed = new Context<>("foo", "foo", true);
-
-        assertEquals(Phrase.of("negatedHint"), negated.forOutcome(failed, Capture.FULL));
-        assertEquals(Phrase.of("negatedExplanation"), negated.forOutcome(passed, Capture.FULL));
-        assertEquals(Phrase.of("explanation"), negated.negatedForOutcome(failed, Capture.FULL));
-        assertEquals(Phrase.of("hint"), negated.negatedForOutcome(passed, Capture.FULL));
-    }
-
-    @Test
-    void givenHints_whenNegatedTwice_thenOriginalHintsRestored() {
-        assertEquals(ALL_HINTS, ALL_HINTS.negated().negated());
     }
 }

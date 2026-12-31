@@ -24,6 +24,10 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -37,6 +41,10 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenAllTrue_whenExcludesFalse_thenTrue() {
         newTestCase()
@@ -46,8 +54,13 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .name("excludes[false]")
                 .expected("excludes[false]")
                 .actual("excludes[false]")
+                .hint("Subject does not include 'false'")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // hasAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDesiredAtIndex_whenHasAtIndex_thenTrue() {
@@ -58,8 +71,13 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .name("hasAtIndex[false, 1]")
                 .expected("false")
                 .actual("false")
+                .hint("Desired element found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {
@@ -70,6 +88,7 @@ class BooleanArrayValueTest extends ObjectValueTest<boolean[], BooleanArrayValue
                 .name("isEqualTo[[true, false]]")
                 .expected("[true, false]")
                 .actual("[true, false]")
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 }

@@ -19,9 +19,9 @@ class SummaryTest {
 
     private static final int WIDTH = new TextFormatter().maximumLineWidth();
 
-    // ------------------------------------------------------------------------
-    // Summary#of
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPassingEvaluation_whenOf_thenPassedWithoutRootCause() {
@@ -47,9 +47,9 @@ class SummaryTest {
         assertTrue(line.startsWith("3 root causes; first: e1 failed"), line);
     }
 
-    // ------------------------------------------------------------------------
-    // Summary#of (root cause)
-    // ------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPassed_whenLines_thenPassed() {
@@ -141,10 +141,6 @@ class SummaryTest {
         assertEquals("n".repeat(117) + "...", line);
     }
 
-    // ------------------------------------------------------------------------
-    // Summary of evaluated expressions
-    // ------------------------------------------------------------------------
-
     @Test
     void givenPassingCompound_whenSummarized_thenSummaryIsPassed() {
         assertEquals("OR passed", lineOf(or("OR", f("a"), t("b")).evaluate(defaults())));
@@ -172,6 +168,10 @@ class SummaryTest {
     void givenDuplicateRootCause_whenSummarized_thenSummaryUsesDisplayName() {
         assertEquals("a #2 failed: expected true, actual false", lineOf(and("AND", t("a"), f("a")).evaluate(defaults())));
     }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static String lineOf(final Evaluation evaluation) {
         return lineOf(Summary.of(evaluation));

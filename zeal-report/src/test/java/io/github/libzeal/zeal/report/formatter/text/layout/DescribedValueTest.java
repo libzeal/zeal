@@ -14,6 +14,10 @@ class DescribedValueTest {
 
     private static final Description HOBBITS = Description.of(List.of("Frodo", "Sam", "Merry", "Pippin"));
 
+    // -------------------------------------------------------------------------
+    // render
+    // -------------------------------------------------------------------------
+
     @Test
     void givenText_whenRender_thenWrappedBetweenWords() {
         assertEquals(
@@ -140,14 +144,6 @@ class DescribedValueTest {
     }
 
     @Test
-    void givenNoLines_whenMaximumLines_thenExceptionThrown() {
-
-        final DescribedValue value = DescribedValue.of(HOBBITS);
-
-        assertThrows(IllegalArgumentException.class, () -> value.maximumLines(0));
-    }
-
-    @Test
     void givenLongCapturedText_whenRender_thenOnlyCharactersOfValueCountedAsHidden() {
 
         final Lines lines = DescribedValue.of(Description.of("a".repeat(20_000))).maximumLines(1).render(Space.of(20));
@@ -186,5 +182,17 @@ class DescribedValueTest {
     @Test
     void givenOnlyOmittedElements_whenRender_thenEllipsisInBrackets() {
         assertEquals(Lines.of("[...]", "(+5 more)"), DescribedValue.of(new Description.Sequence(List.of(), 5, List.class)).render(Space.of(20)));
+    }
+
+    // -------------------------------------------------------------------------
+    // maximumLines
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNoLines_whenMaximumLines_thenExceptionThrown() {
+
+        final DescribedValue value = DescribedValue.of(HOBBITS);
+
+        assertThrows(IllegalArgumentException.class, () -> value.maximumLines(0));
     }
 }

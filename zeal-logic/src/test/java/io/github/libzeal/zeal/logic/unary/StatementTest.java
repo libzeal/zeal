@@ -19,6 +19,10 @@ class StatementTest {
         assertEquals(expected, statement.describe(Capture.FULL));
     }
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNull_whenCreateOrAdd_thenExceptionThrown() {
 
@@ -29,6 +33,10 @@ class StatementTest {
         assertThrows(NullPointerException.class, () -> statement.literal(null));
         assertThrows(NullPointerException.class, () -> statement.append(null));
     }
+
+    // -------------------------------------------------------------------------
+    // describe
+    // -------------------------------------------------------------------------
 
     @Test
     void givenText_whenDescribe_thenPhrase() {
@@ -57,6 +65,54 @@ class StatementTest {
                 Statement.ofValue("Gollum").literal(" is not one of ").value(List.of("Frodo", "Sam")).literal(" or ").value(null)
         );
     }
+
+    @Test
+    void givenText_whenDescribeAgain_thenSameDescription() {
+
+        final Statement statement = Statement.of("Frodo");
+
+        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.SUMMARY));
+        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.FULL));
+        assertEquals(Phrase.of("Frodo").literal(" and Sam"), statement.literal(" and Sam").describe(Capture.FULL));
+    }
+
+    @Test
+    void givenManyElements_whenDescribe_thenCapturedAsRequested() {
+
+        final Statement statement = Statement.of("values = ").append(Statement.ofValue(MANY));
+
+        assertEquals(Phrase.of("values = ").append(Description.of(MANY)), statement.describe(Capture.FULL));
+        assertEquals(Phrase.of("values = ").append(Description.summaryOf(MANY)), statement.describe(Capture.SUMMARY));
+    }
+
+    @Test
+    void givenValueChanged_whenDescribe_thenDescriptionCreatedBeforeIsUnchanged() {
+
+        final List<String> hobbits = new ArrayList<>(List.of("Frodo"));
+        final Statement statement = Statement.ofValue(hobbits);
+        final Description before = statement.describe(Capture.FULL);
+
+        hobbits.add("Sam");
+
+        assertEquals("[Frodo]", before.toString());
+        assertEquals("[Frodo, Sam]", statement.describe(Capture.FULL).toString());
+    }
+
+    @Test
+    void givenThousandsOfParts_whenDescribe_thenAllPartsDescribed() {
+
+        Statement statement = Statement.of("");
+
+        for (int i = 0; i < 50_000; i++) {
+            statement = statement.value(i);
+        }
+
+        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).fragments().size());
+    }
+
+    // -------------------------------------------------------------------------
+    // Phrases made of statements
+    // -------------------------------------------------------------------------
 
     @Test
     void givenConditionNameAtStart_whenAddTo_thenPartsOfNameAddedIndividually() {
@@ -101,14 +157,20 @@ class StatementTest {
     }
 
     @Test
-    void givenText_whenDescribeAgain_thenSameDescription() {
+    void givenSharedStart_whenAddTo_thenOriginalUnchanged() {
 
-        final Statement statement = Statement.of("Frodo");
+        final Statement start = Statement.of("Found ");
+        final Statement frodo = start.value("Frodo");
+        final Statement sam = start.value("Sam");
 
-        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.SUMMARY));
-        assertEquals(Phrase.of("Frodo"), statement.describe(Capture.FULL));
-        assertEquals(Phrase.of("Frodo").literal(" and Sam"), statement.literal(" and Sam").describe(Capture.FULL));
+        assertDescribedAs(Phrase.of("Found "), start);
+        assertDescribedAs(Phrase.of("Found ").value("Frodo"), frodo);
+        assertDescribedAs(Phrase.of("Found ").value("Sam"), sam);
     }
+
+    // -------------------------------------------------------------------------
+    // append
+    // -------------------------------------------------------------------------
 
     @Test
     void givenStatements_whenAppend_thenPartsAddedIndividually() {
@@ -127,52 +189,6 @@ class StatementTest {
         final Statement statement = Statement.of("values = ").append(Statement.of(description));
 
         assertEquals(Phrase.of("values = ").append(description), statement.describe(Capture.SUMMARY));
-    }
-
-    @Test
-    void givenSharedStart_whenAddTo_thenOriginalUnchanged() {
-
-        final Statement start = Statement.of("Found ");
-        final Statement frodo = start.value("Frodo");
-        final Statement sam = start.value("Sam");
-
-        assertDescribedAs(Phrase.of("Found "), start);
-        assertDescribedAs(Phrase.of("Found ").value("Frodo"), frodo);
-        assertDescribedAs(Phrase.of("Found ").value("Sam"), sam);
-    }
-
-    @Test
-    void givenManyElements_whenDescribe_thenCapturedAsRequested() {
-
-        final Statement statement = Statement.of("values = ").append(Statement.ofValue(MANY));
-
-        assertEquals(Phrase.of("values = ").append(Description.of(MANY)), statement.describe(Capture.FULL));
-        assertEquals(Phrase.of("values = ").append(Description.summaryOf(MANY)), statement.describe(Capture.SUMMARY));
-    }
-
-    @Test
-    void givenValueChanged_whenDescribe_thenDescriptionCreatedBeforeIsUnchanged() {
-
-        final List<String> hobbits = new ArrayList<>(List.of("Frodo"));
-        final Statement statement = Statement.ofValue(hobbits);
-        final Description before = statement.describe(Capture.FULL);
-
-        hobbits.add("Sam");
-
-        assertEquals("[Frodo]", before.toString());
-        assertEquals("[Frodo, Sam]", statement.describe(Capture.FULL).toString());
-    }
-
-    @Test
-    void givenThousandsOfParts_whenDescribe_thenAllPartsDescribed() {
-
-        Statement statement = Statement.of("");
-
-        for (int i = 0; i < 50_000; i++) {
-            statement = statement.value(i);
-        }
-
-        assertEquals(50_001, ((Phrase) statement.describe(Capture.FULL)).fragments().size());
     }
 
     @Test

@@ -19,51 +19,13 @@ class StringEqualityBuilderTest {
     private record Person(String name) {
     }
 
+    // -------------------------------------------------------------------------
+    // observing
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullObservation_whenObserving_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> StringEqualityBuilder.observing(null));
-    }
-
-    @Test
-    void givenNullText_whenSet_thenExceptionThrown() {
-
-        final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
-
-        assertThrows(NullPointerException.class, () -> builder.name((String) null));
-        assertThrows(NullPointerException.class, () -> builder.name((Description) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExpected((String) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.hint(null));
-        assertThrows(NullPointerException.class, () -> builder.explanation(null));
-    }
-
-    @Test
-    void givenEqualStrings_whenEvaluate_thenPassesWithPlainValues() {
-
-        final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").build().bind("foo").evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
-        assertEquals("isEqualTo[foo]", evaluation.name().toString());
-        assertPlain("foo", "foo", evaluation.rationale());
-        assertHint("Subject is equal to expected", evaluation);
-    }
-
-    @Test
-    void givenDifferentStrings_whenEvaluate_thenFailsWithDiff() {
-
-        final Evaluation evaluation = StringEqualityBuilder.equalTo("Hello, world!")
-                .build()
-                .bind("Hello, wrld!")
-                .evaluate(defaults());
-
-        final Rationale rationale = evaluation.rationale();
-        final Diff.Pair diff = Diff.between("Hello, world!", "Hello, wrld!");
-
-        assertFalse(evaluation.isTrue());
-        assertEquals(diff.expected(), rationale.expected());
-        assertEquals(diff.actual(), rationale.actual());
-        assertTrue(Diff.isPair((Diff) rationale.expected(), (Diff) rationale.actual()));
-        assertHint("Subject is not equal to expected (first difference at index 8)", evaluation);
     }
 
     @Test
@@ -102,26 +64,6 @@ class StringEqualityBuilderTest {
     }
 
     @Test
-    void givenNullSubjectAndNotNullable_whenEvaluate_thenFailsWithoutHint() {
-
-        final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").build().bind(null).evaluate(defaults());
-
-        assertFalse(evaluation.isTrue());
-        assertPlain("foo", "(null)", evaluation.rationale());
-        assertTrue(evaluation.rationale().hint().isEmpty());
-    }
-
-    @Test
-    void givenNullSubjectAndNullable_whenEvaluate_thenFailsWithoutIndex() {
-
-        final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").nullable().build().bind(null).evaluate(defaults());
-
-        assertFalse(evaluation.isTrue());
-        assertPlain("foo", "(null)", evaluation.rationale());
-        assertHint("Subject is not equal to expected", evaluation);
-    }
-
-    @Test
     void givenNullObservedString_whenEvaluate_thenFailsWithoutIndex() {
 
         final Evaluation evaluation = StringEqualityBuilder.observing(Person::name)
@@ -133,6 +75,56 @@ class StringEqualityBuilderTest {
         assertFalse(evaluation.isTrue());
         assertPlain("foo", "(null)", evaluation.rationale());
         assertHint("Subject is not equal to expected", evaluation);
+    }
+
+    // -------------------------------------------------------------------------
+    // Null arguments
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullText_whenSet_thenExceptionThrown() {
+
+        final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
+
+        assertThrows(NullPointerException.class, () -> builder.name((String) null));
+        assertThrows(NullPointerException.class, () -> builder.name((Description) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((String) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.hint(null));
+        assertThrows(NullPointerException.class, () -> builder.explanation(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // equalTo
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEqualStrings_whenEvaluate_thenPassesWithPlainValues() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").build().bind("foo").evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("isEqualTo[foo]", evaluation.name().toString());
+        assertPlain("foo", "foo", evaluation.rationale());
+        assertHint("Subject is equal to expected", evaluation);
+    }
+
+    @Test
+    void givenDifferentStrings_whenEvaluate_thenFailsWithDiff() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("Hello, world!")
+                .build()
+                .bind("Hello, wrld!")
+                .evaluate(defaults());
+
+        final Rationale rationale = evaluation.rationale();
+        final Diff.Pair diff = Diff.between("Hello, world!", "Hello, wrld!");
+
+        assertFalse(evaluation.isTrue());
+        assertEquals(diff.expected(), rationale.expected());
+        assertEquals(diff.actual(), rationale.actual());
+        assertTrue(Diff.isPair((Diff) rationale.expected(), (Diff) rationale.actual()));
+        assertHint("Subject is not equal to expected (first difference at index 8)", evaluation);
     }
 
     @Test
@@ -161,6 +153,34 @@ class StringEqualityBuilderTest {
         assertPlain("anything except foo", "foo", evaluation.rationale());
         assertHint("Subject is equal to expected", evaluation);
     }
+
+    // -------------------------------------------------------------------------
+    // nullable
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullSubjectAndNotNullable_whenEvaluate_thenFailsWithoutHint() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").build().bind(null).evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+        assertPlain("foo", "(null)", evaluation.rationale());
+        assertTrue(evaluation.rationale().hint().isEmpty());
+    }
+
+    @Test
+    void givenNullSubjectAndNullable_whenEvaluate_thenFailsWithoutIndex() {
+
+        final Evaluation evaluation = StringEqualityBuilder.equalTo("foo").nullable().build().bind(null).evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+        assertPlain("foo", "(null)", evaluation.rationale());
+        assertHint("Subject is not equal to expected", evaluation);
+    }
+
+    // -------------------------------------------------------------------------
+    // negatedExpected
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNegatedExpectedDescription_whenNegated_thenNegatedExpectedUsed() {
@@ -192,6 +212,10 @@ class StringEqualityBuilderTest {
         assertHint("Subject is not equal to expected (first difference at index 2)", evaluation);
     }
 
+    // -------------------------------------------------------------------------
+    // build
+    // -------------------------------------------------------------------------
+
     @Test
     void givenBuiltCondition_whenBuilderChanged_thenConditionUnchanged() {
 
@@ -205,6 +229,21 @@ class StringEqualityBuilderTest {
         assertEquals("before", evaluation.name().toString());
         assertHint("before (first difference at index 0)", evaluation);
     }
+
+    @Test
+    void givenBuiltCondition_whenBuilderIgnoresCaseLater_thenConditionUnchanged() {
+
+        final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
+        final Condition<String> condition = builder.build();
+
+        builder.ignoringCase();
+
+        assertFalse(condition.bind("FOO").evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // ignoringCase
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentCase_whenIgnoringCase_thenPasses() {
@@ -259,16 +298,9 @@ class StringEqualityBuilderTest {
         assertFalse(isFoo.bind(null).evaluate(defaults()).isTrue());
     }
 
-    @Test
-    void givenBuiltCondition_whenBuilderIgnoresCaseLater_thenConditionUnchanged() {
-
-        final StringEqualityBuilder<String> builder = StringEqualityBuilder.equalTo("foo");
-        final Condition<String> condition = builder.build();
-
-        builder.ignoringCase();
-
-        assertFalse(condition.bind("FOO").evaluate(defaults()).isTrue());
-    }
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static void assertPlain(final String expected, final String actual, final Rationale rationale) {
         assertEquals(expected, rationale.expected().toString());

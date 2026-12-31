@@ -17,6 +17,10 @@ class FixedUnaryExpressionTest {
     private static final String NAME = "someName";
     private static final String REASON = "someReason";
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullName_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new FixedUnaryExpression<>(null, "foo", true, REASON));
@@ -26,6 +30,10 @@ class FixedUnaryExpressionTest {
     void givenNullReason_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new FixedUnaryExpression<>(ConditionName.of(NAME), "foo", true, null));
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPassing_whenEvaluate_thenPassesWithReason() {
@@ -72,6 +80,10 @@ class FixedUnaryExpressionTest {
 
         assertEquals(Optional.of(Duration.ZERO), evaluation.duration());
     }
+
+    // -------------------------------------------------------------------------
+    // negated
+    // -------------------------------------------------------------------------
 
     @Test
     void givenPassing_whenNegated_thenFailsWithNewName() {

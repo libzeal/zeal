@@ -23,10 +23,33 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ConditionBuilderTest {
 
+    private static final List<Integer> MANY = IntStream.range(0, 100).boxed().toList();
+
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullCondition_whenOf_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> ConditionBuilder.of(null));
     }
+
+    @Test
+    void givenPredicateOfSupertype_whenOf_thenBuilderOfSubtypeCreated() {
+
+        final Predicate<Object> nonNull = Objects::nonNull;
+
+        final Evaluation evaluation = ConditionBuilder.<String>of(nonNull)
+                .build()
+                .bind("foo")
+                .evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // observing
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullObservation_whenObserving_thenExceptionThrown() {
@@ -34,15 +57,55 @@ class ConditionBuilderTest {
     }
 
     @Test
+    void givenObserving_whenEvaluate_thenConditionTestsObservedValueAndActualDefaultsToIt() {
+
+        final Evaluation evaluation = ConditionBuilder.observing(String::length)
+                .passesIf(length -> length == 3)
+                .build()
+                .bind("abc")
+                .evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+        assertEquals("3", evaluation.rationale().actual().toString());
+    }
+
+    @Test
+    void givenFunctionAndPredicateOfSupertypes_whenObservingAndPassesIf_thenBuilderCreated() {
+
+        final Function<Object, String> describe = Object::toString;
+        final Predicate<CharSequence> notEmpty = s -> !s.isEmpty();
+
+        final Evaluation evaluation = ConditionBuilder.<Integer, CharSequence>observing(describe)
+                .passesIf(notEmpty)
+                .build()
+                .bind(1)
+                .evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // passesIf
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullCondition_whenPassesIf_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> ConditionBuilder.observing(Object::hashCode).passesIf(null));
     }
+
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullName_whenName_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> ConditionBuilder.of(o -> true).name((String) null));
         assertThrows(NullPointerException.class, () -> ConditionBuilder.of(o -> true).name((Description) null));
     }
+
+    // -------------------------------------------------------------------------
+    // build
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoFieldsSet_whenEvaluate_thenDefaultsUsed() {
@@ -79,6 +142,78 @@ class ConditionBuilderTest {
     }
 
     @Test
+    void givenBuilderChangedAfterBuild_whenEvaluate_thenBuiltExpressionUnchanged() {
+
+        final ConditionBuilder<String, String> builder = ConditionBuilder.of((String s) -> true)
+                .name("before");
+        final Condition<String> expression = builder.build();
+
+        builder.name("after");
+
+        assertEquals("before", expression.bind("foo").evaluate(defaults()).name().toString());
+    }
+
+    private static Condition<List<Integer>> manyIsExpected(final boolean passes) {
+        return ConditionBuilder.of((List<Integer> list) -> passes)
+                .expectedValue(MANY)
+                .build();
+    }
+
+    @Test
+    void givenManyElements_whenEvaluationIsFalse_thenValuesCapturedInFull() {
+        assertCaptured(Description.of(MANY), manyIsExpected(false).bind(MANY).evaluate(defaults()));
+    }
+
+    @Test
+    void givenManyElements_whenEvaluationIsTrue_thenValuesSummarized() {
+        assertCaptured(Description.summaryOf(MANY), manyIsExpected(true).bind(MANY).evaluate(defaults()));
+    }
+
+    @Test
+    void givenManyElements_whenNegationIsFalse_thenValuesCapturedInFull() {
+
+        final Evaluation evaluation = manyIsExpected(true).negated(Phrase.of("negated")).bind(MANY).evaluate(defaults());
+
+        assertTrue(evaluation.isFalse());
+        assertEquals(Description.of(MANY), evaluation.rationale().negatedExpected());
+        assertEquals(Description.of(MANY), evaluation.rationale().actual());
+    }
+
+    @Test
+    void givenManyElements_whenNegationIsTrue_thenValuesSummarized() {
+
+        final Evaluation evaluation = manyIsExpected(false).negated(Phrase.of("negated")).bind(MANY).evaluate(defaults());
+
+        assertTrue(evaluation.isTrue());
+        assertEquals(Description.summaryOf(MANY), evaluation.rationale().negatedExpected());
+        assertEquals(Description.summaryOf(MANY), evaluation.rationale().actual());
+    }
+
+    private static void assertAllDescribedAs(final Description expected, final Rationale rationale) {
+        assertEquals(expected, rationale.expected());
+        assertEquals(expected, rationale.negatedExpected());
+        assertEquals(expected, rationale.actual());
+        assertEquals(expected, rationale.hint().orElseThrow());
+        assertEquals(expected, rationale.negatedHint().orElseThrow());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, false", "false, false", "true, true", "false, true"})
+    void givenStatementsWithManyElements_whenEvaluate_thenCapturedBasedOnResult(final boolean passes, final boolean negated) {
+
+        final Condition<List<Integer>> condition = manyInStatements(passes).build();
+        final Evaluation evaluation = (negated ? condition.negated("negated") : condition).bind(MANY).evaluate(defaults());
+        final Description captured = evaluation.isTrue() ? Description.summaryOf(MANY) : Description.of(MANY);
+
+        assertEquals(passes != negated, evaluation.isTrue());
+        assertAllDescribedAs(Phrase.of("values = ").append(captured), evaluation.rationale());
+    }
+
+    // -------------------------------------------------------------------------
+    // expectedValue
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenExpectedValue_whenEvaluate_thenExpectedIsDescribed() {
 
         final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
@@ -104,6 +239,10 @@ class ConditionBuilderTest {
         assertTrue(((Text) evaluation.rationale().expected()).isTruncated());
     }
 
+    // -------------------------------------------------------------------------
+    // actual
+    // -------------------------------------------------------------------------
+
     @Test
     void givenAbnormallyLongComputedActual_whenEvaluate_thenOmittedCharactersRecorded() {
 
@@ -128,6 +267,36 @@ class ConditionBuilderTest {
     }
 
     @Test
+    void givenActualUsingPassed_whenNegated_thenActualReflectsCheckOutcome() {
+
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .actual(context -> Statement.of(context.passed() ? "satisfied" : "unsatisfied"))
+                .build()
+                .negated("negated")
+                .bind("foo")
+                .evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+        assertEquals("satisfied", evaluation.rationale().actual().toString());
+    }
+
+    @Test
+    void givenActualDescription_whenEvaluate_thenActualComputedFromContext() {
+
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .actual(context -> Statement.of(Description.of(List.of(context.subject(), "Sam"))))
+                .build()
+                .bind("Frodo")
+                .evaluate(defaults());
+
+        assertEquals(Description.of(List.of("Frodo", "Sam")), evaluation.rationale().actual());
+    }
+
+    // -------------------------------------------------------------------------
+    // actualValue
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenActualValue_whenEvaluate_thenActualIsDescribed() {
 
         final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
@@ -138,6 +307,22 @@ class ConditionBuilderTest {
 
         assertEquals("3", evaluation.rationale().actual().toString());
     }
+
+    @Test
+    void givenActualValueWithManyElements_whenEvaluationIsTrue_thenSummarized() {
+
+        final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
+                .actualValue(context -> MANY)
+                .build()
+                .bind("foo")
+                .evaluate(defaults());
+
+        assertEquals(Description.summaryOf(MANY), evaluation.rationale().actual());
+    }
+
+    // -------------------------------------------------------------------------
+    // hint and explanation
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllHints_whenConditionPasses_thenExplanationAndNegatedHintUsed() {
@@ -181,49 +366,65 @@ class ConditionBuilderTest {
     }
 
     @Test
+    void givenNullNegatedHintField_whenNegatedHint_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> ConditionBuilder.of(s -> true).negatedHint((ConditionBuilder.Message<Object, Object>) null)
+        );
+    }
+
+    @Test
+    void givenNullNegatedHintString_whenNegatedHint_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> ConditionBuilder.of(s -> true).negatedHint((String) null));
+    }
+
+    @Test
+    void givenHintDescriptions_whenEvaluate_thenHintsKeptAsDescriptions() {
+
+        final Description hint = Phrase.of("hint ").value(1);
+        final Description explanation = Phrase.of("explanation ").value(2);
+        final Description negatedHint = Phrase.of("negated hint ").value(3);
+        final Description negatedExplanation = Phrase.of("negated explanation ").value(4);
+        final Condition<String> condition = ConditionBuilder.<String>of("Frodo"::equals)
+                .hint(Statement.of(hint))
+                .explanation(Statement.of(explanation))
+                .negatedHint(Statement.of(negatedHint))
+                .negatedExplanation(Statement.of(negatedExplanation))
+                .build();
+        final Rationale passed = condition.bind("Frodo").evaluate(defaults()).rationale();
+        final Rationale failed = condition.bind("Sam").evaluate(defaults()).rationale();
+
+        assertEquals(explanation, passed.hint().orElseThrow());
+        assertEquals(negatedHint, passed.negatedHint().orElseThrow());
+        assertEquals(hint, failed.hint().orElseThrow());
+        assertEquals(negatedExplanation, failed.negatedHint().orElseThrow());
+    }
+
+    @Test
+    void givenEmptyStatement_whenEvaluate_thenNoHint() {
+
+        final Condition<Integer> condition = ConditionBuilder.of((Integer i) -> i > 0)
+                .name("isPositive")
+                .hint(context -> context.subject() == 0 ? Statement.of("Subject is zero") : Statement.empty())
+                .build();
+
+        assertEquals(
+                "Subject is zero",
+                condition.bind(0).evaluate(defaults()).rationale().hint().orElseThrow().toString()
+        );
+        assertFalse(condition.bind(-1).evaluate(defaults()).rationale().hint().isPresent());
+    }
+
+    // -------------------------------------------------------------------------
+    // nullable
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNullSubjectAndNotNullable_whenNegatedEvaluated_thenStillFails() {
 
         final Evaluation evaluation = allHints(false).negated("negated").bind(null).evaluate(defaults());
 
         assertFalse(evaluation.isTrue());
-    }
-
-    @Test
-    void givenActualUsingPassed_whenNegated_thenActualReflectsCheckOutcome() {
-
-        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .actual(context -> Statement.of(context.passed() ? "satisfied" : "unsatisfied"))
-                .build()
-                .negated("negated")
-                .bind("foo")
-                .evaluate(defaults());
-
-        assertFalse(evaluation.isTrue());
-        assertEquals("satisfied", evaluation.rationale().actual().toString());
-    }
-
-    private static Condition<String> allHints(final boolean passes) {
-        return ConditionBuilder.<String>of(s -> passes)
-                .expected("foo")
-                .negatedExpected("notFoo")
-                .hint("hint")
-                .explanation("explanation")
-                .negatedHint("negatedHint")
-                .negatedExplanation("negatedExplanation")
-                .build();
-    }
-
-    @Test
-    void givenObserving_whenEvaluate_thenConditionTestsObservedValueAndActualDefaultsToIt() {
-
-        final Evaluation evaluation = ConditionBuilder.observing(String::length)
-                .passesIf(length -> length == 3)
-                .build()
-                .bind("abc")
-                .evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
-        assertEquals("3", evaluation.rationale().actual().toString());
     }
 
     @Test
@@ -252,75 +453,22 @@ class ConditionBuilderTest {
     }
 
     @Test
-    void givenBuilderChangedAfterBuild_whenEvaluate_thenBuiltExpressionUnchanged() {
+    void givenNullSubjectAndNotNullable_whenEvaluate_thenStatementsCapturedInFull() {
 
-        final ConditionBuilder<String, String> builder = ConditionBuilder.of((String s) -> true)
-                .name("before");
-        final Condition<String> expression = builder.build();
+        final Rationale rationale = manyInStatements(true).build().bind(null).evaluate(defaults()).rationale();
+        final Description expected = Phrase.of("values = ").append(Description.of(MANY));
 
-        builder.name("after");
-
-        assertEquals("before", expression.bind("foo").evaluate(defaults()).name().toString());
+        assertEquals(expected, rationale.expected());
+        assertEquals(expected, rationale.negatedExpected());
     }
 
-    @Test
-    void givenPredicateOfSupertype_whenOf_thenBuilderOfSubtypeCreated() {
-
-        final Predicate<Object> nonNull = Objects::nonNull;
-
-        final Evaluation evaluation = ConditionBuilder.<String>of(nonNull)
-                .build()
-                .bind("foo")
-                .evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
-    }
-
-    @Test
-    void givenFunctionAndPredicateOfSupertypes_whenObservingAndPassesIf_thenBuilderCreated() {
-
-        final Function<Object, String> describe = Object::toString;
-        final Predicate<CharSequence> notEmpty = s -> !s.isEmpty();
-
-        final Evaluation evaluation = ConditionBuilder.<Integer, CharSequence>observing(describe)
-                .passesIf(notEmpty)
-                .build()
-                .bind(1)
-                .evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
-    }
+    // -------------------------------------------------------------------------
+    // negatedExpected
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNullNegatedExpectedString_whenNegatedExpected_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> ConditionBuilder.of(s -> true).negatedExpected((String) null));
-    }
-
-    @Test
-    void givenNullNegatedHintField_whenNegatedHint_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> ConditionBuilder.of(s -> true).negatedHint((ConditionBuilder.Message<Object, Object>) null)
-        );
-    }
-
-    @Test
-    void givenNullNegatedHintString_whenNegatedHint_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> ConditionBuilder.of(s -> true).negatedHint((String) null));
-    }
-
-    @Test
-    void givenExpectedDescription_whenEvaluate_thenExpectedUsed() {
-
-        final Description expected = Description.of(List.of("Frodo", "Sam"));
-        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .expected(Statement.of(expected))
-                .build()
-                .bind("Frodo")
-                .evaluate(defaults());
-
-        assertEquals(expected, evaluation.rationale().expected());
-        assertEquals(new Description.Negated(expected), evaluation.rationale().negatedExpected());
     }
 
     @Test
@@ -338,38 +486,40 @@ class ConditionBuilderTest {
     }
 
     @Test
-    void givenActualDescription_whenEvaluate_thenActualComputedFromContext() {
+    void givenNullSubjectAndNotNullable_whenEvaluate_thenNegatedExpectedComputed() {
 
         final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .actual(context -> Statement.of(Description.of(List.of(context.subject(), "Sam"))))
+                .expected("foo")
+                .negatedExpected("notFoo")
+                .build()
+                .bind(null)
+                .evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+        assertEquals("notFoo", evaluation.rationale().negatedExpected().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // expected
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenExpectedDescription_whenEvaluate_thenExpectedUsed() {
+
+        final Description expected = Description.of(List.of("Frodo", "Sam"));
+        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
+                .expected(Statement.of(expected))
                 .build()
                 .bind("Frodo")
                 .evaluate(defaults());
 
-        assertEquals(Description.of(List.of("Frodo", "Sam")), evaluation.rationale().actual());
+        assertEquals(expected, evaluation.rationale().expected());
+        assertEquals(new Description.Negated(expected), evaluation.rationale().negatedExpected());
     }
 
-    @Test
-    void givenHintDescriptions_whenEvaluate_thenHintsKeptAsDescriptions() {
-
-        final Description hint = Phrase.of("hint ").value(1);
-        final Description explanation = Phrase.of("explanation ").value(2);
-        final Description negatedHint = Phrase.of("negated hint ").value(3);
-        final Description negatedExplanation = Phrase.of("negated explanation ").value(4);
-        final Condition<String> condition = ConditionBuilder.<String>of("Frodo"::equals)
-                .hint(Statement.of(hint))
-                .explanation(Statement.of(explanation))
-                .negatedHint(Statement.of(negatedHint))
-                .negatedExplanation(Statement.of(negatedExplanation))
-                .build();
-        final Rationale passed = condition.bind("Frodo").evaluate(defaults()).rationale();
-        final Rationale failed = condition.bind("Sam").evaluate(defaults()).rationale();
-
-        assertEquals(explanation, passed.hint().orElseThrow());
-        assertEquals(negatedHint, passed.negatedHint().orElseThrow());
-        assertEquals(hint, failed.hint().orElseThrow());
-        assertEquals(negatedExplanation, failed.negatedHint().orElseThrow());
-    }
+    // -------------------------------------------------------------------------
+    // negatedHint and negatedExplanation
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoNegatedHint_whenEvaluate_thenExplanationComputedOnce() {
@@ -384,20 +534,6 @@ class ConditionBuilderTest {
 
         assertEquals(1, computed.get());
         assertEquals(rationale.hint(), rationale.negatedHint());
-    }
-
-    @Test
-    void givenNullDescriptions_whenSet_thenExceptionThrown() {
-
-        final ConditionBuilder<Object, Object> builder = ConditionBuilder.of(s -> true);
-
-        assertThrows(NullPointerException.class, () -> builder.expected((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.hint((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.explanation((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedHint((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.negatedExplanation((Statement) null));
-        assertThrows(NullPointerException.class, () -> builder.actual((ConditionBuilder.Message<Object, Object>) null));
     }
 
     @Test
@@ -481,74 +617,27 @@ class ConditionBuilderTest {
         assertEquals("Subject baz passed: true", evaluation.rationale().negatedHint().orElseThrow().toString());
     }
 
-    @Test
-    void givenNullSubjectAndNotNullable_whenEvaluate_thenNegatedExpectedComputed() {
-
-        final Evaluation evaluation = ConditionBuilder.<String>of(s -> true)
-                .expected("foo")
-                .negatedExpected("notFoo")
-                .build()
-                .bind(null)
-                .evaluate(defaults());
-
-        assertFalse(evaluation.isTrue());
-        assertEquals("notFoo", evaluation.rationale().negatedExpected().toString());
-    }
-
-    private static final List<Integer> MANY = IntStream.range(0, 100).boxed().toList();
-
-    private static Condition<List<Integer>> manyIsExpected(final boolean passes) {
-        return ConditionBuilder.of((List<Integer> list) -> passes)
-                .expectedValue(MANY)
-                .build();
-    }
-
-    private static void assertCaptured(final Description expected, final Evaluation evaluation) {
-        assertEquals(expected, evaluation.rationale().expected());
-        assertEquals(expected, evaluation.rationale().actual());
-    }
+    // -------------------------------------------------------------------------
+    // Null arguments
+    // -------------------------------------------------------------------------
 
     @Test
-    void givenManyElements_whenEvaluationIsFalse_thenValuesCapturedInFull() {
-        assertCaptured(Description.of(MANY), manyIsExpected(false).bind(MANY).evaluate(defaults()));
+    void givenNullDescriptions_whenSet_thenExceptionThrown() {
+
+        final ConditionBuilder<Object, Object> builder = ConditionBuilder.of(s -> true);
+
+        assertThrows(NullPointerException.class, () -> builder.expected((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExpected((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.hint((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.explanation((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedHint((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.negatedExplanation((Statement) null));
+        assertThrows(NullPointerException.class, () -> builder.actual((ConditionBuilder.Message<Object, Object>) null));
     }
 
-    @Test
-    void givenManyElements_whenEvaluationIsTrue_thenValuesSummarized() {
-        assertCaptured(Description.summaryOf(MANY), manyIsExpected(true).bind(MANY).evaluate(defaults()));
-    }
-
-    @Test
-    void givenManyElements_whenNegationIsFalse_thenValuesCapturedInFull() {
-
-        final Evaluation evaluation = manyIsExpected(true).negated(Phrase.of("negated")).bind(MANY).evaluate(defaults());
-
-        assertTrue(evaluation.isFalse());
-        assertEquals(Description.of(MANY), evaluation.rationale().negatedExpected());
-        assertEquals(Description.of(MANY), evaluation.rationale().actual());
-    }
-
-    @Test
-    void givenManyElements_whenNegationIsTrue_thenValuesSummarized() {
-
-        final Evaluation evaluation = manyIsExpected(false).negated(Phrase.of("negated")).bind(MANY).evaluate(defaults());
-
-        assertTrue(evaluation.isTrue());
-        assertEquals(Description.summaryOf(MANY), evaluation.rationale().negatedExpected());
-        assertEquals(Description.summaryOf(MANY), evaluation.rationale().actual());
-    }
-
-    @Test
-    void givenActualValueWithManyElements_whenEvaluationIsTrue_thenSummarized() {
-
-        final Evaluation evaluation = ConditionBuilder.of((String s) -> true)
-                .actualValue(context -> MANY)
-                .build()
-                .bind("foo")
-                .evaluate(defaults());
-
-        assertEquals(Description.summaryOf(MANY), evaluation.rationale().actual());
-    }
+    // -------------------------------------------------------------------------
+    // rationale
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValuesChangedAfterEvaluation_whenRationale_thenValuesAreThoseEvaluated() {
@@ -565,6 +654,26 @@ class ConditionBuilderTest {
         assertCaptured(Description.of(new ArrayList<>(List.of(1, 2))), evaluation);
     }
 
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static Condition<String> allHints(final boolean passes) {
+        return ConditionBuilder.<String>of(s -> passes)
+                .expected("foo")
+                .negatedExpected("notFoo")
+                .hint("hint")
+                .explanation("explanation")
+                .negatedHint("negatedHint")
+                .negatedExplanation("negatedExplanation")
+                .build();
+    }
+
+    private static void assertCaptured(final Description expected, final Evaluation evaluation) {
+        assertEquals(expected, evaluation.rationale().expected());
+        assertEquals(expected, evaluation.rationale().actual());
+    }
+
     private static ConditionBuilder<List<Integer>, List<Integer>> manyInStatements(final boolean passes) {
 
         final Statement statement = Statement.of("values = ").value(MANY);
@@ -575,50 +684,5 @@ class ConditionBuilderTest {
                 .actual(context -> statement)
                 .hint(statement)
                 .explanation(statement);
-    }
-
-    private static void assertAllDescribedAs(final Description expected, final Rationale rationale) {
-        assertEquals(expected, rationale.expected());
-        assertEquals(expected, rationale.negatedExpected());
-        assertEquals(expected, rationale.actual());
-        assertEquals(expected, rationale.hint().orElseThrow());
-        assertEquals(expected, rationale.negatedHint().orElseThrow());
-    }
-
-    @ParameterizedTest
-    @CsvSource({"true, false", "false, false", "true, true", "false, true"})
-    void givenStatementsWithManyElements_whenEvaluate_thenCapturedBasedOnResult(final boolean passes, final boolean negated) {
-
-        final Condition<List<Integer>> condition = manyInStatements(passes).build();
-        final Evaluation evaluation = (negated ? condition.negated("negated") : condition).bind(MANY).evaluate(defaults());
-        final Description captured = evaluation.isTrue() ? Description.summaryOf(MANY) : Description.of(MANY);
-
-        assertEquals(passes != negated, evaluation.isTrue());
-        assertAllDescribedAs(Phrase.of("values = ").append(captured), evaluation.rationale());
-    }
-
-    @Test
-    void givenNullSubjectAndNotNullable_whenEvaluate_thenStatementsCapturedInFull() {
-
-        final Rationale rationale = manyInStatements(true).build().bind(null).evaluate(defaults()).rationale();
-        final Description expected = Phrase.of("values = ").append(Description.of(MANY));
-
-        assertEquals(expected, rationale.expected());
-        assertEquals(expected, rationale.negatedExpected());
-    }
-
-    @Test
-    void givenEmptyStatement_whenEvaluate_thenNoHint() {
-
-        final Condition<Integer> condition = ConditionBuilder.of((Integer i) -> i > 0)
-                .name("isPositive")
-                .hint(context -> context.subject() == 0 ? Statement.of("Subject is zero") : Statement.empty())
-                .build();
-
-        assertEquals(
-                "Subject is zero",
-                condition.bind(0).evaluate(defaults()).rationale().hint().orElseThrow().toString()
-        );
-        assertFalse(condition.bind(-1).evaluate(defaults()).rationale().hint().isPresent());
     }
 }

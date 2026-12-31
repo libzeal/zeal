@@ -26,7 +26,9 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
         return VALUE_B;
     }
 
-    // ---- inherited sequence checks ----
+    // -------------------------------------------------------------------------
+    // hasSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNonEmpty_whenHasSizeOf_thenTrue() {
@@ -39,6 +41,10 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .actual("size = 2")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenIncluded_whenIncludes_thenHintHasIndex() {
@@ -62,8 +68,13 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("includes[3]")
                 .expected("includes[3]")
                 .actual("excludes[3]")
+                .hint("Subject does not include '3'")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // hasAtIndex
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDesiredAtIndex_whenHasAtIndex_thenTrue() {
@@ -74,8 +85,13 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("hasAtIndex[2, 1]")
                 .expected("2")
                 .actual("2")
+                .hint("Desired element found at index 1")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
@@ -88,6 +104,10 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .actual("found '1' 2 times")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // allSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSomeElementsFail_whenAllSatisfy_thenFirstFailingElementInHint() {
@@ -102,6 +122,10 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDifferentInstanceWithSameElements_whenIsEqualTo_thenTrue() {
         newTestCase()
@@ -111,10 +135,13 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("isEqualTo[[1, 2]]")
                 .expected("[1, 2]")
                 .actual("[1, 2]")
+                .hint("Subject is equal to expected (using equals)")
                 .run();
     }
 
-    // ---- sumIs ----
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingSum_whenSumIs_thenTrue() {
@@ -151,6 +178,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("sumIs[-3]")
                 .expected("sum = -3")
                 .actual("sum = -3")
+                .hint("The sum of the elements is -3")
                 .run();
     }
 
@@ -163,6 +191,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("sumIs[4294967294]")
                 .expected("sum = 4294967294")
                 .actual("sum = 4294967294")
+                .hint("The sum of the elements is 4294967294")
                 .run();
     }
 
@@ -175,6 +204,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("sumIs[0]")
                 .expected("sum = 0")
                 .actual("sum = 0")
+                .hint("The sum of the elements is 0")
                 .run();
     }
 
@@ -190,7 +220,9 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .run();
     }
 
-    // ---- minIs ----
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMin_whenMinIs_thenTrue() {
@@ -243,7 +275,9 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .run();
     }
 
-    // ---- maxIs ----
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMax_whenMaxIs_thenTrue() {
@@ -284,7 +318,9 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .run();
     }
 
-    // ---- isAscending ----
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAscendingWithDuplicates_whenIsAscending_thenTrue() {
@@ -321,6 +357,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
 
@@ -333,6 +370,7 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
 
@@ -348,7 +386,9 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .run();
     }
 
-    // ---- isDescending ----
+    // -------------------------------------------------------------------------
+    // isDescending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDescendingWithDuplicates_whenIsDescending_thenTrue() {

@@ -19,12 +19,20 @@ class ImplicationExpressionTest {
     private static final Expression A = Expressions.tautology();
     private static final Expression B = Expressions.contradiction();
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullArguments_whenConstruct_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> new ImplicationExpression(null, A, B));
         assertThrows(NullPointerException.class, () -> new ImplicationExpression(ConditionName.of("foo"), null, B));
         assertThrows(NullPointerException.class, () -> new ImplicationExpression(ConditionName.of("foo"), A, null));
     }
+
+    // -------------------------------------------------------------------------
+    // unnamed
+    // -------------------------------------------------------------------------
 
     @Test
     void whenUnnamed_thenDefaultNameAndOperandsUsed() {
@@ -35,6 +43,10 @@ class ImplicationExpressionTest {
         assertSame(A, expression.antecedent());
         assertSame(B, expression.consequent());
     }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void whenNamed_thenNameAndOperandsUsed() {
@@ -52,6 +64,10 @@ class ImplicationExpressionTest {
         assertThrows(NullPointerException.class, () -> ImplicationExpression.named((Description) null, A, B));
     }
 
+    // -------------------------------------------------------------------------
+    // toString
+    // -------------------------------------------------------------------------
+
     @Test
     void whenToString_thenNameAndOperandsIncluded() {
         assertEquals(
@@ -59,6 +75,10 @@ class ImplicationExpressionTest {
                 new ImplicationExpression(ConditionName.of("foo"), A, B).toString()
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAnyOperands_whenEvaluate_thenFalseOnlyWhenAntecedentPassesAndConsequentFails() {

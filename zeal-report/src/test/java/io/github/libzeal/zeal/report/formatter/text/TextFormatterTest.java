@@ -47,26 +47,6 @@ class TextFormatterTest {
         formatter = new TextFormatter();
     }
 
-    @Test
-    void givenNullEvaluation_whenFormat_thenExceptionThrown() {
-        assertThrows(
-                NullPointerException.class,
-                () -> formatter.format(null, FormatConfiguration.defaults())
-        );
-        assertThrows(
-                NullPointerException.class,
-                () -> formatter.formatFailure(null, FormatConfiguration.defaults())
-        );
-    }
-
-    // ------------------------------------------------------------------------
-    // Failed assertions
-    // ------------------------------------------------------------------------
-
-    private static Evaluation failing() {
-        return f("isRingBearer").evaluate(EvaluationConfiguration.defaults());
-    }
-
     private static final String FAILING_REPORT = """
             isRingBearer failed: expected true, actual false
 
@@ -79,59 +59,20 @@ class TextFormatterTest {
             Evaluation:
             [F] isRingBearer""";
 
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "",
-            "Only the Ring-bearer may enter",
-            "First line\nSecond line\r\n",
-            "C:\\Shire\\new\\table",
-            "Name:\tFrodo  ",
-            "A message that is far wider than the maximum line width"
-    })
-    void givenMessage_whenFormatFailure_thenShownExactlyAsWrittenAboveReport(final String message) {
+    // -------------------------------------------------------------------------
+    // format
+    // -------------------------------------------------------------------------
 
-        final FailedAssertion failure = FailedAssertion.of(failing(), message);
-        final Formatter narrow = new TextFormatter().withMaximumLineWidth(50);
-
-        assertEquals(
-                message + "\n\n" + FAILING_REPORT + "\n\nStack trace:",
-                narrow.formatFailure(failure, FormatConfiguration.defaults()).text()
+    @Test
+    void givenNullEvaluation_whenFormat_thenExceptionThrown() {
+        assertThrows(
+                NullPointerException.class,
+                () -> formatter.format(null, FormatConfiguration.defaults())
         );
-    }
-
-    @Test
-    void givenNoMessage_whenFormatFailure_thenReportStillBelowEmptyMessage() {
-
-        final FailedAssertion failure = FailedAssertion.of(failing(), null);
-
-        assertEquals(
-                "\n\n" + FAILING_REPORT + "\n\nStack trace:",
-                formatter.formatFailure(failure, FormatConfiguration.defaults()).text()
+        assertThrows(
+                NullPointerException.class,
+                () -> formatter.formatFailure(null, FormatConfiguration.defaults())
         );
-    }
-
-    @Test
-    void givenVeryNarrowWidth_whenFormatFailure_thenStackTraceHeadingNotCut() {
-
-        final FailedAssertion failure = FailedAssertion.of(failing(), "Mellon");
-        final Formatter narrow = new TextFormatter().withMaximumLineWidth(1);
-
-        final String report = narrow.formatFailure(failure, FormatConfiguration.defaults()).text();
-
-        assertTrue(report.startsWith("Mellon\n\n"), report);
-        assertTrue(report.endsWith("\n\nStack trace:"), report);
-    }
-
-    @Test
-    void givenDiffValues_whenFormatWithDefaults_thenChangesMarkedInlineAndCounted() {
-
-        final String result = formatter.format(diffEvaluation(), FormatConfiguration.defaults()).text();
-
-        assertTrue(result.contains(
-                "  Expected    : \"the cat s[-a-]t\"\n"
-                        + "  Actual      : \"the cat s{+i+}t\"\n"
-                        + "  Changes     : ~1\n"
-        ), result);
     }
 
     private static Evaluation diffEvaluation() {
@@ -144,6 +85,18 @@ class TextFormatterTest {
                 new SimpleRationale(diff.expected(), null, diff.actual(), null, null),
                 Duration.ZERO
         );
+    }
+
+    @Test
+    void givenDiffValues_whenFormatWithDefaults_thenChangesMarkedInlineAndCounted() {
+
+        final String result = formatter.format(diffEvaluation(), FormatConfiguration.defaults()).text();
+
+        assertTrue(result.contains(
+                "  Expected    : \"the cat s[-a-]t\"\n"
+                        + "  Actual      : \"the cat s{+i+}t\"\n"
+                        + "  Changes     : ~1\n"
+        ), result);
     }
 
     @Test
@@ -189,14 +142,6 @@ class TextFormatterTest {
                 Conditions.allOf(passing, Conditions.anyOf(failing, failing), passing),
                 Conditions.allOf(failing, Conditions.anyOf(passing, failing))
         );
-    }
-
-    private static Condition<String> secretCondition(final String name, final Predicate<String> predicate) {
-        return ConditionBuilder.of(predicate)
-                .name(ConditionName.of(name, "mellon"))
-                .expected(Statement.of("is ").value("mellon"))
-                .hint("Subject starts with m")
-                .build();
     }
 
     @ParameterizedTest
@@ -418,6 +363,57 @@ class TextFormatterTest {
         assertEquals(expected, result);
     }
 
+    // -------------------------------------------------------------------------
+    // formatFailure
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "",
+            "Only the Ring-bearer may enter",
+            "First line\nSecond line\r\n",
+            "C:\\Shire\\new\\table",
+            "Name:\tFrodo  ",
+            "A message that is far wider than the maximum line width"
+    })
+    void givenMessage_whenFormatFailure_thenShownExactlyAsWrittenAboveReport(final String message) {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), message);
+        final Formatter narrow = new TextFormatter().withMaximumLineWidth(50);
+
+        assertEquals(
+                message + "\n\n" + FAILING_REPORT + "\n\nStack trace:",
+                narrow.formatFailure(failure, FormatConfiguration.defaults()).text()
+        );
+    }
+
+    @Test
+    void givenNoMessage_whenFormatFailure_thenReportStillBelowEmptyMessage() {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), null);
+
+        assertEquals(
+                "\n\n" + FAILING_REPORT + "\n\nStack trace:",
+                formatter.formatFailure(failure, FormatConfiguration.defaults()).text()
+        );
+    }
+
+    @Test
+    void givenVeryNarrowWidth_whenFormatFailure_thenStackTraceHeadingNotCut() {
+
+        final FailedAssertion failure = FailedAssertion.of(failing(), "Mellon");
+        final Formatter narrow = new TextFormatter().withMaximumLineWidth(1);
+
+        final String report = narrow.formatFailure(failure, FormatConfiguration.defaults()).text();
+
+        assertTrue(report.startsWith("Mellon\n\n"), report);
+        assertTrue(report.endsWith("\n\nStack trace:"), report);
+    }
+
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
+
     @Test
     void givenChanges_whenWith_thenOnlyThatPartIsChanged() {
 
@@ -434,6 +430,10 @@ class TextFormatterTest {
         );
     }
 
+    // -------------------------------------------------------------------------
+    // withMaximumLineWidth
+    // -------------------------------------------------------------------------
+
     @ParameterizedTest
     @ValueSource(ints = { 0, -1, Integer.MIN_VALUE })
     void givenWidthLessThanOne_whenWithMaximumLineWidth_thenExceptionThrown(final int width) {
@@ -441,5 +441,21 @@ class TextFormatterTest {
         final TextFormatter defaults = new TextFormatter();
 
         assertThrows(IllegalArgumentException.class, () -> defaults.withMaximumLineWidth(width));
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static Evaluation failing() {
+        return f("isRingBearer").evaluate(EvaluationConfiguration.defaults());
+    }
+
+    private static Condition<String> secretCondition(final String name, final Predicate<String> predicate) {
+        return ConditionBuilder.of(predicate)
+                .name(ConditionName.of(name, "mellon"))
+                .expected(Statement.of("is ").value("mellon"))
+                .hint("Subject starts with m")
+                .build();
     }
 }

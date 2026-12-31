@@ -21,6 +21,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class NotExpressionTest {
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullWrappedExpression_whenConstruct_thenExceptionThrown() {
         assertThrows(
@@ -28,6 +32,10 @@ class NotExpressionTest {
                 () -> NotExpression.unnamed(null)
         );
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTrueExpression_whenEvaluate_thenEvaluationIsCorrect() {
@@ -128,6 +136,10 @@ class NotExpressionTest {
         assertTrue(evaluation.isTrue());
         assertTraces(evaluation, "NOT -> OR");
     }
+
+    // -------------------------------------------------------------------------
+    // named
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNameAndWrapped_whenNamed_thenNameAndWrappedUsed() {

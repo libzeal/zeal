@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.values.core.test;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 
 public class ValueAssertion<T> {
@@ -38,7 +39,7 @@ public class ValueAssertion<T> {
         assertActualIs(trueCount + " passed, " + falseCount + " failed" + skipped);
     }
 
-    public void assertHintIs(final String hint) {
-        Assertions.assertEquals(hint, eval.rationale().hint().map(Description::toString).orElse(null));
+    public void assertHintIs(final @Nullable String hint) {
+        Assertions.assertEquals(hint, eval.rationale().hint().map(Description::toString).orElse(null), "Hint is incorrect (" + eval.name().toString() + ")");
     }
 }

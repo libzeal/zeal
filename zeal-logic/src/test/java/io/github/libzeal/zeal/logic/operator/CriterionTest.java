@@ -9,12 +9,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CriterionTest {
 
+    // -------------------------------------------------------------------------
+    // atLeast
+    // -------------------------------------------------------------------------
+
     @Test
     void givenCount_whenAtLeast_thenVerbAgreesWithCount() {
         assertEquals("at least 0 pass", Criterion.atLeast(0).expected().toString());
         assertEquals("at least 1 passes", Criterion.atLeast(1).expected().toString());
         assertEquals("at least 2 pass", Criterion.atLeast(2).expected().toString());
     }
+
+    // -------------------------------------------------------------------------
+    // moreThanHalf
+    // -------------------------------------------------------------------------
 
     @ParameterizedTest
     @ValueSource(ints = { 0, 1, 2, 3, 4, 5, 6, 7 })
@@ -26,6 +34,10 @@ class CriterionTest {
             assertEquals(2 * trues > total, Criterion.moreThanHalf(total).isMet().test(tally));
         }
     }
+
+    // -------------------------------------------------------------------------
+    // fewerThanHalf
+    // -------------------------------------------------------------------------
 
     @ParameterizedTest
     @ValueSource(ints = { 0, 1, 2, 3, 4, 5, 6, 7 })

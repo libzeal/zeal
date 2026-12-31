@@ -10,6 +10,10 @@ class DetailedLayoutTest {
 
     private static final DetailedLayout DEFAULTS = DetailedLayout.defaults();
 
+    // -------------------------------------------------------------------------
+    // Settings
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDefaults_whenAccessed_thenDefaultValues() {
 
@@ -89,6 +93,22 @@ class DetailedLayoutTest {
     }
 
     @Test
+    void givenNull_whenWith_thenExceptionThrown() {
+
+        final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
+        final TreeConfiguration tree = DEFAULTS.tree();
+
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses(null));
+        assertThrows(NullPointerException.class, () -> DEFAULTS.withTree(null));
+        assertThrows(NullPointerException.class, () -> rootCauses.withDiffFormatter(null));
+        assertThrows(NullPointerException.class, () -> tree.withStyle(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // withTraceNames
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenMaximumTraceNamesLessThanBothEnds_whenWithTraceNames_thenExceptionThrown() {
 
         final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
@@ -97,6 +117,10 @@ class DetailedLayoutTest {
         assertThrows(IllegalArgumentException.class, () -> rootCauses.withTraceNames(10, Integer.MAX_VALUE));
         assertDoesNotThrow(() -> rootCauses.withTraceNames(4, 2));
     }
+
+    // -------------------------------------------------------------------------
+    // withRootCauses
+    // -------------------------------------------------------------------------
 
     @Test
     void givenChanges_whenWithRootCausesAndWithTree_thenAppliedToCurrentSettings() {
@@ -115,17 +139,5 @@ class DetailedLayoutTest {
     void givenChangesThatReturnNull_whenWithRootCausesAndWithTree_thenExceptionThrown() {
         assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses(rootCauses -> null));
         assertThrows(NullPointerException.class, () -> DEFAULTS.withTree(tree -> null));
-    }
-
-    @Test
-    void givenNull_whenWith_thenExceptionThrown() {
-
-        final RootCausesConfiguration rootCauses = DEFAULTS.rootCauses();
-        final TreeConfiguration tree = DEFAULTS.tree();
-
-        assertThrows(NullPointerException.class, () -> DEFAULTS.withRootCauses(null));
-        assertThrows(NullPointerException.class, () -> DEFAULTS.withTree(null));
-        assertThrows(NullPointerException.class, () -> rootCauses.withDiffFormatter(null));
-        assertThrows(NullPointerException.class, () -> tree.withStyle(null));
     }
 }

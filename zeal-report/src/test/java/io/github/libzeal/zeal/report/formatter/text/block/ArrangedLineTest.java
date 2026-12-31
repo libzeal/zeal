@@ -12,6 +12,10 @@ class ArrangedLineTest {
 
     private static final Set<Role> ADDED = Roles.of(Role.ADDED);
 
+    // -------------------------------------------------------------------------
+    // build
+    // -------------------------------------------------------------------------
+
     @Test
     void givenPaddedParts_whenBuild_thenSpansMoved() {
 
@@ -26,6 +30,10 @@ class ArrangedLineTest {
         assertEquals(new ArrangedLine("Frodo  Sam", List.of(new Span(7, 10, ADDED))), line);
     }
 
+    // -------------------------------------------------------------------------
+    // cutTo
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSpansPastCut_whenCutTo_thenCutOrRemoved() {
 
@@ -37,6 +45,10 @@ class ArrangedLineTest {
 
         assertEquals(new ArrangedLine("Fro", List.of(new Span(0, 3, ADDED))), line);
     }
+
+    // -------------------------------------------------------------------------
+    // add
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEmptyText_whenAdd_thenNoSpan() {

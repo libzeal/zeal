@@ -22,10 +22,18 @@ class TautologyTest {
         tautology = new Tautology();
     }
 
+    // -------------------------------------------------------------------------
+    // name
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDefaults_whenName_thenNameIsCorrect() {
         assertEquals(Tautology.NAME, tautology.name());
     }
+
+    // -------------------------------------------------------------------------
+    // evaluate
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDefault_whenEvaluate_thenEvaluationIsCorrect() {
@@ -44,6 +52,10 @@ class TautologyTest {
     void givenDefault_whenEvaluateTwice_thenDistinctEvaluationsReturned() {
         assertNotSame(tautology.evaluate(defaults()), tautology.evaluate(defaults()));
     }
+
+    // -------------------------------------------------------------------------
+    // equals
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoTautologies_whenEquals_thenEqual() {

@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class OrderedSequenceValueConstructorTest {
+class OrderedSequenceValueTest {
 
     @Test
     void givenNullOperations_whenConstruct_thenExceptionThrown() {

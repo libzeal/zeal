@@ -13,6 +13,10 @@ class SkipCauseTest {
     private static final Evaluation FIRST = TestExpressions.evaluation("first", false);
     private static final Evaluation SECOND = TestExpressions.evaluation("second", false);
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEvaluations_whenOf_thenDecidedByEvaluations() {
         assertEquals(List.of(FIRST), SkipCause.of(FIRST).decidedBy());
@@ -28,13 +32,6 @@ class SkipCauseTest {
     }
 
     @Test
-    void givenNull_whenConstruct_thenExceptionThrown() {
-        assertThrows(NullPointerException.class, () -> SkipCause.of((Evaluation) null));
-        assertThrows(NullPointerException.class, () -> new SkipCause.Decided(null));
-        assertThrows(NullPointerException.class, () -> new SkipCause.Inherited(null));
-    }
-
-    @Test
     void givenMutableEvaluations_whenOf_thenEvaluationsAreCopied() {
 
         final List<Evaluation> evaluations = new ArrayList<>(List.of(FIRST));
@@ -43,5 +40,16 @@ class SkipCauseTest {
         evaluations.add(SECOND);
 
         assertEquals(List.of(FIRST), cause.decidedBy());
+    }
+
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNull_whenConstruct_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> SkipCause.of((Evaluation) null));
+        assertThrows(NullPointerException.class, () -> new SkipCause.Decided(null));
+        assertThrows(NullPointerException.class, () -> new SkipCause.Inherited(null));
     }
 }

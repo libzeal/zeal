@@ -26,6 +26,10 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
         return VALUE_B;
     }
 
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
+
     @Test
     void givenIncluded_whenIncludes_thenTrue() {
         newTestCase()
@@ -39,7 +43,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
-    // ---- sumIs ----
+    // -------------------------------------------------------------------------
+    // sumIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenExactSum_whenSumIsWithZeroTolerance_thenTrue() {
@@ -63,6 +69,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("sumIs[0.3, 1.0E-9]")
                 .expected("sum within 1.0E-9 of 0.3")
                 .actual("sum = 0.30000000000000004")
+                .hint("The sum of the elements is within 1.0E-9 of 0.3")
                 .run();
     }
 
@@ -88,6 +95,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("sumIs[1.0, 100.0]")
                 .expected("sum within 100.0 of 1.0")
                 .actual("sum = NaN")
+                .hint("The sum of the elements differs from 1.0 by more than 100.0")
                 .run();
     }
 
@@ -100,6 +108,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("sumIs[0.0, 0.0]")
                 .expected("sum within 0.0 of 0.0")
                 .actual("sum = 0.0")
+                .hint("The sum of the elements is within 0.0 of 0.0")
                 .run();
     }
 
@@ -131,7 +140,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
         assertThrows(IllegalArgumentException.class, () -> value.sumIs(1.0, Double.NaN));
     }
 
-    // ---- minIs and maxIs ----
+    // -------------------------------------------------------------------------
+    // minIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingMin_whenMinIs_thenTrue() {
@@ -147,6 +158,23 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
     }
 
     @Test
+    void givenNaNElement_whenMinIs_thenNaNIgnored() {
+        newTestCase()
+                .subject(new double[]{Double.NaN, 1})
+                .expression(value -> value.minimumIs(1.0))
+                .result(true)
+                .name("minIs[1.0]")
+                .expected("min = 1.0")
+                .actual("min = 1.0")
+                .hint("The minimum element is 1.0")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // min
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNegativeZero_whenMinIsPositiveZero_thenFalse() {
         newTestCase()
                 .subject(new double[]{0.0, -0.0})
@@ -159,17 +187,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
-    @Test
-    void givenNaNElement_whenMinIs_thenNaNIgnored() {
-        newTestCase()
-                .subject(new double[]{Double.NaN, 1})
-                .expression(value -> value.minimumIs(1.0))
-                .result(true)
-                .name("minIs[1.0]")
-                .expected("min = 1.0")
-                .actual("min = 1.0")
-                .run();
-    }
+    // -------------------------------------------------------------------------
+    // max
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaNElement_whenMaxIsNaN_thenTrue() {
@@ -180,8 +200,13 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("maxIs[NaN]")
                 .expected("max = NaN")
                 .actual("max = NaN")
+                .hint("The maximum element is NaN")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // maxIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEmpty_whenMaxIs_thenFalse() {
@@ -196,7 +221,9 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
-    // ---- isAscending and isDescending ----
+    // -------------------------------------------------------------------------
+    // isAscending
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNaNLast_whenIsAscending_thenTrue() {
@@ -207,6 +234,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("isAscending")
                 .expected("ascending")
                 .actual("ascending")
+                .hint("All elements are in ascending order")
                 .run();
     }
 
@@ -223,6 +251,10 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isDescending
+    // -------------------------------------------------------------------------
+
     @Test
     void givenDescending_whenIsDescending_thenTrue() {
         newTestCase()
@@ -232,6 +264,7 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .name("isDescending")
                 .expected("descending")
                 .actual("descending")
+                .hint("All elements are in descending order")
                 .run();
     }
 }

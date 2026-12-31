@@ -20,7 +20,9 @@ public class BoxedBooleanValueTest extends ObjectValueTest<Boolean, BoxedBoolean
         return Boolean.FALSE;
     }
 
-    // ---- isTrue ----
+    // -------------------------------------------------------------------------
+    // isTrue
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTrue_whenIsTrue_thenTrue() {
@@ -46,7 +48,9 @@ public class BoxedBooleanValueTest extends ObjectValueTest<Boolean, BoxedBoolean
             .run();
     }
 
-    // ---- isFalse ----
+    // -------------------------------------------------------------------------
+    // isFalse
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTrue_whenIsFalse_thenFalse() {

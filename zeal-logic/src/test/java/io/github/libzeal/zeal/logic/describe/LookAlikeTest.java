@@ -33,6 +33,10 @@ class LookAlikeTest {
         assertEquals(Optional.empty(), LookAlike.find(desired, candidates));
     }
 
+    // -------------------------------------------------------------------------
+    // find
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameTextAndDifferentTypes_whenFind_thenBothTypesNamed() {
         assertFound("1 (Integer)", "1 (Long)", List.of(1), List.of(2L, 1L));
@@ -125,6 +129,10 @@ class LookAlikeTest {
         assertNotFound(List.of(2), endless);
     }
 
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullPart_whenCreate_thenExceptionThrown() {
 
@@ -133,6 +141,10 @@ class LookAlikeTest {
         assertThrows(NullPointerException.class, () -> new LookAlike(null, phrase));
         assertThrows(NullPointerException.class, () -> new LookAlike(phrase, null));
     }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static final class Shire {
         private static final class Ring {

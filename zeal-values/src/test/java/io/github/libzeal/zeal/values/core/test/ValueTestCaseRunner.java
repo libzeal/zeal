@@ -28,10 +28,7 @@ public class ValueTestCaseRunner {
         assertion.assertNameIs(testCase.expectedName());
         assertion.assertExpectedIs(testCase.expectedExpected());
         assertion.assertActualIs(testCase.expectedActual());
-
-        if (testCase.expectedHint() != null) {
-            assertion.assertHintIs(testCase.expectedHint());
-        }
+        assertion.assertHintIs(testCase.expectedHint());
     }
 
     private static Evaluation terminalOf(Evaluation evaluation) {

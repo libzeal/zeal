@@ -17,11 +17,19 @@ class MessageFormatterTest {
     private static final Formatter FORMATTER = new MessageFormatter();
     private static final Evaluation EVALUATION = f("Gollum").evaluate(EvaluationConfiguration.defaults());
 
+    // -------------------------------------------------------------------------
+    // formatFailure
+    // -------------------------------------------------------------------------
+
     @Test
     void whenFormatFailure_thenOnlyMessage() {
         assertEquals("Mellon\n", FORMATTER.formatFailure(FailedAssertion.of(EVALUATION, "Mellon\n"), CONFIGURATION).text());
         assertEquals("", FORMATTER.formatFailure(FailedAssertion.of(EVALUATION, null), CONFIGURATION).text());
     }
+
+    // -------------------------------------------------------------------------
+    // format
+    // -------------------------------------------------------------------------
 
     @Test
     void whenFormat_thenEmpty() {

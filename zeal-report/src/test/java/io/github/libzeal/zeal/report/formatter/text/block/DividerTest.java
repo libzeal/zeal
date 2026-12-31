@@ -6,15 +6,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DividerTest {
 
+    // -------------------------------------------------------------------------
+    // onlyFirstLine
+    // -------------------------------------------------------------------------
+
     @Test
     void givenOnlyFirstLine_whenCreate_thenRemainingLinesAreSpaces() {
         assertEquals(new Divider(" : ", "   "), Divider.onlyFirstLine(" : "));
     }
 
+    // -------------------------------------------------------------------------
+    // everyLine
+    // -------------------------------------------------------------------------
+
     @Test
     void givenEveryLine_whenCreate_thenRepeated() {
         assertEquals(new Divider(" | ", " | "), Divider.everyLine(" | "));
     }
+
+    // -------------------------------------------------------------------------
+    // Constructor
+    // -------------------------------------------------------------------------
 
     @Test
     void givenDifferentWidths_whenCreate_thenShorterPadded() {

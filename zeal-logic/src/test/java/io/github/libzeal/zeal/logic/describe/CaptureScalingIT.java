@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * rather than with the size of the value. Each check is arranged so that a
  * single limit stops the capture.
  */
-class CaptureScalingTest {
+class CaptureScalingIT {
 
     @Test
     void givenHugeCollectionOfShortElements_whenOf_thenOnlyMaximumNumberOfElementsRead() {

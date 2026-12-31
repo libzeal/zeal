@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, SimpleCollectionValue<String>>
-    implements SequenceValueTest<Collection<String>, SimpleCollectionValue<String>> {
+    implements SequenceValueContract<Collection<String>, SimpleCollectionValue<String>> {
 
     // ArrayDeque uses identity for equals and hashCode, so the same instances must be returned each time
     private static final Collection<String> VALUE_A = new ArrayDeque<>(List.of("foo"));
@@ -35,7 +35,9 @@ class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, Simp
         return new ArrayDeque<>(List.of(elements));
     }
 
-    // ---- duplicate elements ----
+    // -------------------------------------------------------------------------
+    // includesExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenTwoOccurrences_whenIncludesExactlyTwice_thenTrue() {
@@ -49,7 +51,9 @@ class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, Simp
             .run();
     }
 
-    // ---- null needles in collections that do not permit null elements ----
+    // -------------------------------------------------------------------------
+    // includes
+    // -------------------------------------------------------------------------
 
     @Test
     void givenCollectionNotPermittingNull_whenIncludesNull_thenFalse() {

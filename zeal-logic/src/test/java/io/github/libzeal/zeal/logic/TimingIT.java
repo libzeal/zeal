@@ -19,7 +19,7 @@ import static io.github.libzeal.zeal.logic.operator.Operators.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class TimingTest {
+class TimingIT {
 
     private static final EvaluationConfiguration TIMED = defaults().withTimingOn();
 

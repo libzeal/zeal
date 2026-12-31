@@ -62,7 +62,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         return map;
     }
 
-    // ---- size ----
+    // -------------------------------------------------------------------------
+    // isEmpty
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEmptyMap_whenIsEmpty_thenTrue() {
@@ -100,6 +102,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isNotEmpty
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNonEmptyMap_whenIsNotEmpty_thenTrue() {
         newTestCase()
@@ -111,6 +117,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("size = 1")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // hasSizeOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameSize_whenHasSizeOf_thenTrue() {
@@ -124,6 +134,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // doesNotHaveSizeOf
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameSize_whenDoesNotHaveSizeOf_thenFalse() {
         newTestCase()
@@ -135,6 +149,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("size = 2")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isLongerThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameSize_whenIsLongerThan_thenFalse() {
@@ -148,6 +166,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isLongerThanOrEqualTo
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameSize_whenIsLongerThanOrEqualTo_thenTrue() {
         newTestCase()
@@ -159,6 +181,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("size = 2")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isShorterThan
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameSize_whenIsShorterThan_thenFalse() {
@@ -172,6 +198,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // isShorterThanOrEqualTo
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameSize_whenIsShorterThanOrEqualTo_thenTrue() {
         newTestCase()
@@ -184,7 +214,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    // ---- keys ----
+    // -------------------------------------------------------------------------
+    // includesKey
+    // -------------------------------------------------------------------------
 
     @Test
     void givenKeyPresent_whenIncludesKey_thenTrue() {
@@ -258,6 +290,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesKey
+    // -------------------------------------------------------------------------
+
     @Test
     void givenKeyPresent_whenExcludesKey_thenFalse() {
         newTestCase()
@@ -282,6 +318,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAllKeysOf
+    // -------------------------------------------------------------------------
+
     @Test
     void givenAllKeysPresent_whenIncludesAllKeysOf_thenTrue() {
         newTestCase()
@@ -294,6 +334,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint("All desired keys found in subject")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesAllKeys
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneKeyMissing_whenIncludesAllKeys_thenFalse() {
@@ -337,6 +381,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAnyKeysOf
+    // -------------------------------------------------------------------------
+
     @Test
     void givenOneKeyPresent_whenIncludesAnyKeysOf_thenTrue() {
         newTestCase()
@@ -349,6 +397,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint("The following desired keys were found: [b]")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesAnyKeys
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoKeysPresent_whenIncludesAnyKeys_thenFalse() {
@@ -363,6 +415,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAllKeysOf
+    // -------------------------------------------------------------------------
+
     @Test
     void givenOneKeyPresent_whenExcludesAllKeysOf_thenFalse() {
         newTestCase()
@@ -375,6 +431,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint("The following desired keys were found: [a]")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludesAllKeys
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoKeysPresent_whenExcludesAllKeys_thenTrue() {
@@ -390,6 +450,23 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     }
 
     @Test
+    void givenNullUndesired_whenExcludesAllKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAllKeys(null))
+            .result(true)
+            .name("excludesAllKeys")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_KEYS_HINT)
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesAnyKeysOf
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenOneKeyMissing_whenExcludesAnyKeysOf_thenTrue() {
         newTestCase()
             .subject(mapOf("a", 1))
@@ -401,6 +478,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint("The following desired keys were not found: [z]")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludesAnyKeys
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllKeysPresent_whenExcludesAnyKeys_thenFalse() {
@@ -415,7 +496,22 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    // ---- hasKeysExactly ----
+    @Test
+    void givenNullUndesired_whenExcludesAnyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAnyKeys(null))
+            .result(true)
+            .name("excludesAnyKeys")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_KEYS_HINT)
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // hasKeysExactlyOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameKeys_whenHasKeysExactlyOf_thenTrue() {
@@ -439,8 +535,13 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("hasKeysExactly")
             .expected("keys = [a]")
             .actual("keys = [a]")
+            .hint("Subject has exactly the desired keys")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // hasKeysExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenUnexpectedKey_whenHasKeysExactly_thenFalse() {
@@ -477,6 +578,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("hasKeysExactly")
             .expected("keys = [A, B]")
             .actual("keys = [a, b]")
+            .hint("Subject has exactly the desired keys")
             .run();
     }
 
@@ -493,7 +595,26 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    // ---- values ----
+    @Test
+    void givenLongKeysThatDifferAtTheirEnds_whenHasKeysExactly_thenExpectedAndActualDiffer() {
+
+        final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
+        final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
+        final Rationale rationale = new MapValue<>(Map.of(actual, 1)).hasKeysExactly(List.of(expected))
+                .evaluate(defaults())
+                .cause()
+                .traces()
+                .getFirst()
+                .rootCause()
+                .rationale();
+
+        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
+    }
+
+    // -------------------------------------------------------------------------
+    // includesValue
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValuePresent_whenIncludesValue_thenTrue() {
@@ -531,6 +652,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesValue
+    // -------------------------------------------------------------------------
+
     @Test
     void givenValuePresent_whenExcludesValue_thenFalse() {
         newTestCase()
@@ -542,6 +667,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("includesValue[1]")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesAllValuesOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneValueMissing_whenIncludesAllValuesOf_thenFalse() {
@@ -556,6 +685,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAllValues
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNullDesired_whenIncludesAllValues_thenTrue() {
         newTestCase()
@@ -568,6 +701,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint(NULL_VALUES_HINT)
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesAnyValuesOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneValuePresent_whenIncludesAnyValuesOf_thenTrue() {
@@ -582,6 +719,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesAnyValues
+    // -------------------------------------------------------------------------
+
     @Test
     void givenNoValuesPresent_whenIncludesAnyValues_thenFalse() {
         newTestCase()
@@ -591,8 +732,13 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesAnyValues")
             .expected("At least one desired value found in subject")
             .actual("No desired values found in subject")
+            .hint("No desired values found in subject")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludesAllValuesOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoValuesPresent_whenExcludesAllValuesOf_thenTrue() {
@@ -603,8 +749,13 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAllValues")
             .expected("No desired values found in subject")
             .actual("No desired values found in subject")
+            .hint("No desired values found in subject")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludesAllValues
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneValuePresent_whenExcludesAllValues_thenFalse() {
@@ -620,6 +771,23 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     }
 
     @Test
+    void givenNullUndesired_whenExcludesAllValues_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAllValues(null))
+            .result(true)
+            .name("excludesAllValues")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_VALUES_HINT)
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesAnyValuesOf
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenAllValuesPresent_whenExcludesAnyValuesOf_thenFalse() {
         newTestCase()
             .subject(mapOf("a", 1, "b", 2))
@@ -628,8 +796,13 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAnyValues")
             .expected("At least one desired value not found in subject")
             .actual("All desired values found in subject")
+            .hint("All desired values found in subject")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludesAnyValues
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneValueMissing_whenExcludesAnyValues_thenTrue() {
@@ -644,7 +817,22 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    // ---- value occurrences ----
+    @Test
+    void givenNullUndesired_whenExcludesAnyValues_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAnyValues(null))
+            .result(true)
+            .name("excludesAnyValues")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_VALUES_HINT)
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesValueExactly
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValueTwice_whenIncludesValueExactlyTwice_thenTrue() {
@@ -657,6 +845,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("found '1' 2 times")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesValueOnce
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValueTwice_whenIncludesValueOnce_thenFalse() {
@@ -682,6 +874,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesValueMoreThan
+    // -------------------------------------------------------------------------
+
     @Test
     void givenValueTwice_whenIncludesValueMoreThanOnce_thenTrue() {
         newTestCase()
@@ -693,6 +889,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("found '1' 2 times")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesValueMoreThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValueTwice_whenIncludesValueMoreThanOrEqualToTwice_thenTrue() {
@@ -706,6 +906,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // includesValueLessThan
+    // -------------------------------------------------------------------------
+
     @Test
     void givenValueMissing_whenIncludesValueLessThanOnce_thenTrue() {
         newTestCase()
@@ -717,6 +921,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .actual("found '3' 0 times")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // includesValueLessThanOrEqualTo
+    // -------------------------------------------------------------------------
 
     @Test
     void givenValueTwice_whenIncludesValueLessThanOrEqualToOnce_thenFalse() {
@@ -730,7 +938,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    // ---- entries ----
+    // -------------------------------------------------------------------------
+    // includesEntry
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEntryPresent_whenIncludesEntry_thenTrue() {
@@ -780,6 +990,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesEntry[a, (null)]")
             .expected("entry[a=(null)]")
             .actual("entry[a=(null)]")
+            .hint("Subject includes entry[a=(null)]")
             .run();
     }
 
@@ -792,6 +1003,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesEntry[z, (null)]")
             .expected("entry[z=(null)]")
             .actual("no entry for key 'z'")
+            .hint("Key 'z' not found in subject")
             .run();
     }
 
@@ -804,8 +1016,31 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesEntry[(null), 1]")
             .expected("entry[(null)=1]")
             .actual("no entry for key '(null)'")
+            .hint("Key '(null)' not found in subject")
             .run();
     }
+
+    @Test
+    void givenLongValuesThatDifferAtTheirEnds_whenIncludesEntry_thenExpectedAndActualDiffer() {
+
+        final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
+        final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
+        final Rationale rationale = new MapValue<>(Map.of("k", actual)).includesEntry("k", expected)
+                .evaluate(defaults())
+                .cause()
+                .traces()
+                .getFirst()
+                .rootCause()
+                .rationale();
+
+        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
+        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
+        assertTrue(rationale.hint().orElseThrow().toString().endsWith("29, 30]'"));
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesEntry
+    // -------------------------------------------------------------------------
 
     @Test
     void givenEntryPresent_whenExcludesEntry_thenFalse() {
@@ -832,6 +1067,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint("Key 'a' maps to '1'")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // hasValueMatching
+    // -------------------------------------------------------------------------
 
     @Test
     void givenMatchingValue_whenHasValueMatching_thenTrue() {
@@ -881,6 +1120,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("hasValueMatching[a]")
             .expected("value for key 'a' satisfies condition")
             .actual("value for key 'a' satisfies condition")
+            .hint("Key 'a' maps to '(null)'")
             .run();
     }
 
@@ -891,6 +1131,10 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
 
         assertThrows(NullPointerException.class, () -> value.hasValueMatching("a", null));
     }
+
+    // -------------------------------------------------------------------------
+    // includesAllEntries
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllEntriesPresent_whenIncludesAllEntries_thenTrue() {
@@ -904,6 +1148,23 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .hint("All desired entries found in subject")
             .run();
     }
+
+    @Test
+    void givenNullDesired_whenIncludesAllEntries_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.includesAllEntries(null))
+            .result(true)
+            .name("includesAllEntries")
+            .expected("(always passes)")
+            .actual(described(mapOf("a", 1)))
+            .hint(NULL_ENTRIES_HINT)
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesAllEntriesOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneEntryWithDifferentValue_whenIncludesAllEntriesOf_thenFalse() {
@@ -927,21 +1188,21 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesAllEntries")
             .expected("All desired entries found in subject")
             .actual("All desired entries found in subject")
+            .hint("All desired entries found in subject")
             .run();
     }
 
     @Test
-    void givenNullDesired_whenIncludesAllEntries_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.includesAllEntries(null))
-            .result(true)
-            .name("includesAllEntries")
-            .expected("(always passes)")
-            .actual(described(mapOf("a", 1)))
-            .hint(NULL_ENTRIES_HINT)
-            .run();
+    void givenNullEntry_whenIncludesAllEntriesOf_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(mapOf("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.includesAllEntriesOf(entry("a", 1), null));
     }
+
+    // -------------------------------------------------------------------------
+    // includesAnyEntriesOf
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneEntryPresent_whenIncludesAnyEntriesOf_thenTrue() {
@@ -957,6 +1218,18 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     }
 
     @Test
+    void givenNullEntry_whenIncludesAnyEntriesOf_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(mapOf("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.includesAnyEntriesOf(entry("a", 1), null));
+    }
+
+    // -------------------------------------------------------------------------
+    // includesAnyEntries
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenNoEntriesPresent_whenIncludesAnyEntries_thenFalse() {
         newTestCase()
             .subject(mapOf("a", 1))
@@ -965,8 +1238,13 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesAnyEntries")
             .expected("At least one desired entry found in subject")
             .actual("No desired entries found in subject")
+            .hint("No desired entries found in subject")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // excludesAllEntries
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoEntriesPresent_whenExcludesAllEntries_thenTrue() {
@@ -977,96 +1255,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("excludesAllEntries")
             .expected("No desired entries found in subject")
             .actual("No desired entries found in subject")
-            .run();
-    }
-
-    @Test
-    void givenOneEntryPresent_whenExcludesAllEntriesOf_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.excludesAllEntriesOf(entry("a", 1), entry("b", 1)))
-            .result(false)
-            .name("excludesAllEntries")
-            .expected("No desired entries found in subject")
-            .actual("At least one desired entry found in subject")
-            .hint("The following desired entries were found: [a=1]")
-            .run();
-    }
-
-    @Test
-    void givenOneEntryMissing_whenExcludesAnyEntries_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.excludesAnyEntries(mapOf("a", 1, "b", 2)))
-            .result(true)
-            .name("excludesAnyEntries")
-            .expected("At least one desired entry not found in subject")
-            .actual("At least one desired entry not found in subject")
-            .hint("The following desired entries were not found: [b=2]")
-            .run();
-    }
-
-    @Test
-    void givenAllEntriesPresent_whenExcludesAnyEntriesOf_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1, "b", 2))
-            .expression(value -> value.excludesAnyEntriesOf(entry("a", 1), entry("b", 2)))
-            .result(false)
-            .name("excludesAnyEntries")
-            .expected("At least one desired entry not found in subject")
-            .actual("All desired entries found in subject")
-            .run();
-    }
-
-    @Test
-    void givenNullUndesired_whenExcludesAllKeys_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.excludesAllKeys(null))
-            .result(true)
-            .name("excludesAllKeys")
-            .expected("(always passes)")
-            .actual(described(mapOf("a", 1)))
-            .hint(NULL_KEYS_HINT)
-            .run();
-    }
-
-    @Test
-    void givenNullUndesired_whenExcludesAnyKeys_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.excludesAnyKeys(null))
-            .result(true)
-            .name("excludesAnyKeys")
-            .expected("(always passes)")
-            .actual(described(mapOf("a", 1)))
-            .hint(NULL_KEYS_HINT)
-            .run();
-    }
-
-    @Test
-    void givenNullUndesired_whenExcludesAllValues_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.excludesAllValues(null))
-            .result(true)
-            .name("excludesAllValues")
-            .expected("(always passes)")
-            .actual(described(mapOf("a", 1)))
-            .hint(NULL_VALUES_HINT)
-            .run();
-    }
-
-    @Test
-    void givenNullUndesired_whenExcludesAnyValues_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.excludesAnyValues(null))
-            .result(true)
-            .name("excludesAnyValues")
-            .expected("(always passes)")
-            .actual(described(mapOf("a", 1)))
-            .hint(NULL_VALUES_HINT)
+            .hint("No desired entries found in subject")
             .run();
     }
 
@@ -1083,6 +1272,48 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
+    // -------------------------------------------------------------------------
+    // excludesAllEntriesOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOneEntryPresent_whenExcludesAllEntriesOf_thenFalse() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAllEntriesOf(entry("a", 1), entry("b", 1)))
+            .result(false)
+            .name("excludesAllEntries")
+            .expected("No desired entries found in subject")
+            .actual("At least one desired entry found in subject")
+            .hint("The following desired entries were found: [a=1]")
+            .run();
+    }
+
+    @Test
+    void givenNullEntry_whenExcludesAllEntriesOf_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(mapOf("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.excludesAllEntriesOf(entry("a", 1), null));
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesAnyEntries
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOneEntryMissing_whenExcludesAnyEntries_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.excludesAnyEntries(mapOf("a", 1, "b", 2)))
+            .result(true)
+            .name("excludesAnyEntries")
+            .expected("At least one desired entry not found in subject")
+            .actual("At least one desired entry not found in subject")
+            .hint("The following desired entries were not found: [b=2]")
+            .run();
+    }
+
     @Test
     void givenNullUndesired_whenExcludesAnyEntries_thenTrue() {
         newTestCase()
@@ -1096,28 +1327,21 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    @Test
-    void givenNullEntry_whenIncludesAllEntriesOf_thenExceptionThrown() {
-
-        final MapValue<String, Integer> value = expression(mapOf("a", 1));
-
-        assertThrows(NullPointerException.class, () -> value.includesAllEntriesOf(entry("a", 1), null));
-    }
+    // -------------------------------------------------------------------------
+    // excludesAnyEntriesOf
+    // -------------------------------------------------------------------------
 
     @Test
-    void givenNullEntry_whenIncludesAnyEntriesOf_thenExceptionThrown() {
-
-        final MapValue<String, Integer> value = expression(mapOf("a", 1));
-
-        assertThrows(NullPointerException.class, () -> value.includesAnyEntriesOf(entry("a", 1), null));
-    }
-
-    @Test
-    void givenNullEntry_whenExcludesAllEntriesOf_thenExceptionThrown() {
-
-        final MapValue<String, Integer> value = expression(mapOf("a", 1));
-
-        assertThrows(NullPointerException.class, () -> value.excludesAllEntriesOf(entry("a", 1), null));
+    void givenAllEntriesPresent_whenExcludesAnyEntriesOf_thenFalse() {
+        newTestCase()
+            .subject(mapOf("a", 1, "b", 2))
+            .expression(value -> value.excludesAnyEntriesOf(entry("a", 1), entry("b", 2)))
+            .result(false)
+            .name("excludesAnyEntries")
+            .expected("At least one desired entry not found in subject")
+            .actual("All desired entries found in subject")
+            .hint("All desired entries found in subject")
+            .run();
     }
 
     @Test
@@ -1128,7 +1352,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         assertThrows(NullPointerException.class, () -> value.excludesAnyEntriesOf(entry("a", 1), null));
     }
 
-    // ---- predicates over all elements ----
+    // -------------------------------------------------------------------------
+    // allEntriesSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenAllEntriesMatch_whenAllEntriesSatisfy_thenTrue() {
@@ -1139,6 +1365,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allEntriesSatisfy")
             .expected("All entries satisfy condition")
             .actual("All entries satisfy condition")
+            .hint("All entries satisfy condition")
             .run();
     }
 
@@ -1164,8 +1391,34 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allEntriesSatisfy")
             .expected("All entries satisfy condition")
             .actual("All entries satisfy condition")
+            .hint("All entries satisfy condition")
             .run();
     }
+
+    @Test
+    void givenEntryWithNullValue_whenAllEntriesSatisfy_thenNullValuePassedToPredicate() {
+        newTestCase()
+            .subject(mapOf("a", null))
+            .expression(value -> value.allEntriesSatisfy((k, v) -> v == null))
+            .result(true)
+            .name("allEntriesSatisfy")
+            .expected("All entries satisfy condition")
+            .actual("All entries satisfy condition")
+            .hint("All entries satisfy condition")
+            .run();
+    }
+
+    @Test
+    void givenNullPredicate_whenAllEntriesSatisfy_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(mapOf("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.allEntriesSatisfy(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // anyEntrySatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneEntryMatches_whenAnyEntrySatisfies_thenTrue() {
@@ -1189,8 +1442,13 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyEntrySatisfies")
             .expected("At least one entry satisfies condition")
             .actual("No entries satisfy condition")
+            .hint("No entries satisfy condition")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // noEntrySatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoEntriesMatch_whenNoEntrySatisfies_thenTrue() {
@@ -1201,6 +1459,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("noEntrySatisfies")
             .expected("No entries satisfy condition")
             .actual("No entries satisfy condition")
+            .hint("No entries satisfy condition")
             .run();
     }
 
@@ -1217,17 +1476,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .run();
     }
 
-    @Test
-    void givenEntryWithNullValue_whenAllEntriesSatisfy_thenNullValuePassedToPredicate() {
-        newTestCase()
-            .subject(mapOf("a", null))
-            .expression(value -> value.allEntriesSatisfy((k, v) -> v == null))
-            .result(true)
-            .name("allEntriesSatisfy")
-            .expected("All entries satisfy condition")
-            .actual("All entries satisfy condition")
-            .run();
-    }
+    // -------------------------------------------------------------------------
+    // allKeysSatisfy
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneKeyDoesNotMatch_whenAllKeysSatisfy_thenFalse() {
@@ -1243,6 +1494,18 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     }
 
     @Test
+    void givenNullPredicate_whenAllKeysSatisfy_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(mapOf("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.allKeysSatisfy(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // allValuesSatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
     void givenAllValuesMatch_whenAllValuesSatisfy_thenTrue() {
         newTestCase()
             .subject(mapOf("a", 1, "b", 2))
@@ -1251,6 +1514,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("allValuesSatisfy")
             .expected("All values satisfy condition")
             .actual("All values satisfy condition")
+            .hint("All values satisfy condition")
             .run();
     }
 
@@ -1290,7 +1554,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         assertEquals(1, tests.get());
     }
 
-    // ---- anyKeySatisfies ----
+    // -------------------------------------------------------------------------
+    // anyKeySatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneKeyMatches_whenAnyKeySatisfies_thenTrue() {
@@ -1340,6 +1606,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("No keys satisfy condition")
+            .hint("No keys satisfy condition")
             .run();
     }
 
@@ -1365,6 +1632,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyKeySatisfies")
             .expected("At least one key satisfies condition")
             .actual("No keys satisfy condition")
+            .hint("No keys satisfy condition")
             .run();
     }
 
@@ -1388,7 +1656,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         assertThrows(NullPointerException.class, () -> value.anyKeySatisfies(null));
     }
 
-    // ---- noKeySatisfies ----
+    // -------------------------------------------------------------------------
+    // noKeySatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoKeysMatch_whenNoKeySatisfies_thenTrue() {
@@ -1425,6 +1695,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("noKeySatisfies")
             .expected("No keys satisfy condition")
             .actual("No keys satisfy condition")
+            .hint("No keys satisfy condition")
             .run();
     }
 
@@ -1461,7 +1732,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         assertThrows(NullPointerException.class, () -> value.noKeySatisfies(null));
     }
 
-    // ---- anyValueSatisfies ----
+    // -------------------------------------------------------------------------
+    // anyValueSatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenOneValueMatches_whenAnyValueSatisfies_thenTrue() {
@@ -1511,6 +1784,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("anyValueSatisfies")
             .expected("At least one value satisfies condition")
             .actual("No values satisfy condition")
+            .hint("No values satisfy condition")
             .run();
     }
 
@@ -1547,7 +1821,9 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         assertThrows(NullPointerException.class, () -> value.anyValueSatisfies(null));
     }
 
-    // ---- noValueSatisfies ----
+    // -------------------------------------------------------------------------
+    // noValueSatisfies
+    // -------------------------------------------------------------------------
 
     @Test
     void givenNoValuesMatch_whenNoValueSatisfies_thenTrue() {
@@ -1584,6 +1860,7 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("noValueSatisfies")
             .expected("No values satisfy condition")
             .actual("No values satisfy condition")
+            .hint("No values satisfy condition")
             .run();
     }
 
@@ -1618,56 +1895,5 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
         final MapValue<String, Integer> value = expression(mapOf("a", 1));
 
         assertThrows(NullPointerException.class, () -> value.noValueSatisfies(null));
-    }
-
-    @Test
-    void givenNullPredicate_whenAllEntriesSatisfy_thenExceptionThrown() {
-
-        final MapValue<String, Integer> value = expression(mapOf("a", 1));
-
-        assertThrows(NullPointerException.class, () -> value.allEntriesSatisfy(null));
-    }
-
-    @Test
-    void givenNullPredicate_whenAllKeysSatisfy_thenExceptionThrown() {
-
-        final MapValue<String, Integer> value = expression(mapOf("a", 1));
-
-        assertThrows(NullPointerException.class, () -> value.allKeysSatisfy(null));
-    }
-
-    @Test
-    void givenLongValuesThatDifferAtTheirEnds_whenIncludesEntry_thenExpectedAndActualDiffer() {
-
-        final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
-        final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
-        final Rationale rationale = new MapValue<>(Map.of("k", actual)).includesEntry("k", expected)
-                .evaluate(defaults())
-                .cause()
-                .traces()
-                .getFirst()
-                .rootCause()
-                .rationale();
-
-        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
-        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
-        assertTrue(rationale.hint().orElseThrow().toString().endsWith("29, 30]'"));
-    }
-
-    @Test
-    void givenLongKeysThatDifferAtTheirEnds_whenHasKeysExactly_thenExpectedAndActualDiffer() {
-
-        final List<Integer> actual = IntStream.rangeClosed(1, 30).boxed().toList();
-        final List<Integer> expected = Stream.concat(actual.stream().limit(29), Stream.of(99)).toList();
-        final Rationale rationale = new MapValue<>(Map.of(actual, 1)).hasKeysExactly(List.of(expected))
-                .evaluate(defaults())
-                .cause()
-                .traces()
-                .getFirst()
-                .rootCause()
-                .rationale();
-
-        assertTrue(rationale.expected().toString().endsWith("29, 99]]"));
-        assertTrue(rationale.actual().toString().endsWith("29, 30]]"));
     }
 }

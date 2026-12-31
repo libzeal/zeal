@@ -6,7 +6,9 @@ import org.junit.jupiter.api.Test;
 @SuppressWarnings("java:S2187")
 abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, SimpleEnumValue<T>> {
 
-    // ---- ordinalIs ----
+    // -------------------------------------------------------------------------
+    // ordinalIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameOrdinal_whenOrdinalIs_thenTrue() {
@@ -35,7 +37,9 @@ abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, Simpl
             .run();
     }
 
-    // ---- ordinalIsNot ----
+    // -------------------------------------------------------------------------
+    // ordinalIsNot
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameOrdinal_whenOrdinalIsNot_thenFalse() {
@@ -64,7 +68,9 @@ abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, Simpl
             .run();
     }
 
-    // ---- nameIs ----
+    // -------------------------------------------------------------------------
+    // nameIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameName_whenNameIs_thenTrue() {
@@ -93,7 +99,9 @@ abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, Simpl
             .run();
     }
 
-    // ---- nameIsNot ----
+    // -------------------------------------------------------------------------
+    // nameIsNot
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameName_whenNameIsNot_thenFalse() {
@@ -122,7 +130,9 @@ abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, Simpl
             .run();
     }
 
-    // ---- caseInsensitiveNameIs ----
+    // -------------------------------------------------------------------------
+    // caseInsensitiveNameIs
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameName_whenCaseInsensitiveNameIs_thenTrue() {
@@ -164,7 +174,9 @@ abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, Simpl
             .run();
     }
 
-    // ---- caseInsensitiveNameIsNot ----
+    // -------------------------------------------------------------------------
+    // caseInsensitiveNameIsNot
+    // -------------------------------------------------------------------------
 
     @Test
     void givenSameName_whenCaseInsensitiveNameIsNot_thenFalse() {
