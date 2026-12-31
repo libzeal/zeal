@@ -191,7 +191,7 @@ class LookAlikeHintIT {
     @Test
     void givenLookAlike_whenExcludesPasses_thenHintUnchanged() {
         assertEquals("Subject does not include '1'", hintOf(conditionOf(value(longs()).excludes(1))));
-        assertEquals(null, hintOf(conditionOf(value(Set.<Object>of(1L)).excludes(1))));
+        assertEquals("Subject does not include '1'", hintOf(conditionOf(value(Set.<Object>of(1L)).excludes(1))));
         assertEquals(null, hintOf(conditionOf(value(members()).excludesKey(1))));
         assertEquals(
                 "The following desired elements were not found: [1]",

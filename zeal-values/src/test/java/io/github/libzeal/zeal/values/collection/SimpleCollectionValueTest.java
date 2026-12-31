@@ -64,6 +64,7 @@ class SimpleCollectionValueTest extends ObjectValueTest<Collection<String>, Simp
             .name("includes[(null)]")
             .expected("includes[(null)]")
             .actual("excludes[(null)]")
+            .hint("Subject does not include '(null)'")
             .run();
     }
 }
