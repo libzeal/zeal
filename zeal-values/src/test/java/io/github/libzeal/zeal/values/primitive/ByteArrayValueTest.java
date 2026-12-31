@@ -59,7 +59,7 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // minIs
+    // minimumIs
     // -------------------------------------------------------------------------
 
     @Test
@@ -76,7 +76,7 @@ class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // maxIs
+    // maximumIs
     // -------------------------------------------------------------------------
 
     @Test

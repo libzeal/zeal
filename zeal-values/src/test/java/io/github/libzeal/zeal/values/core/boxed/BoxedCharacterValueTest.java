@@ -1,7 +1,15 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
+
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
 
 public class BoxedCharacterValueTest extends ObjectValueTest<Character,
         BoxedCharacterValue> {
@@ -193,159 +201,87 @@ public class BoxedCharacterValueTest extends ObjectValueTest<Character,
     // isLetterOrDigit
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenDigit_whenIsLetterOrDigit_thenTrue() {
-        newTestCase()
-            .subject('1')
-            .expression(BoxedCharacterValue::isLetterOrDigit)
-            .result(true)
-            .name("isLetterOrDigit")
-            .expected("a letter or digit")
-            .actual("1")
-            .run();
+    private static Stream<Case<Character>> isLetterOrDigitCases() {
+        return Stream.of(
+                passes('1', "1"),
+                passes('C', "C"),
+                fails('-', "-")
+        );
     }
 
-    @Test
-    void givenLetter_whenIsLetterOrDigit_thenTrue() {
-        newTestCase()
-            .subject('C')
-            .expression(BoxedCharacterValue::isLetterOrDigit)
-            .result(true)
-            .name("isLetterOrDigit")
-            .expected("a letter or digit")
-            .actual("C")
-            .run();
-    }
-
-    @Test
-    void givenSymbol_whenIsLetterOrDigit_thenFalse() {
-        newTestCase()
-            .subject('-')
-            .expression(BoxedCharacterValue::isLetterOrDigit)
-            .result(false)
-            .name("isLetterOrDigit")
-            .expected("a letter or digit")
-            .actual("-")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isLetterOrDigitCases")
+    void whenIsLetterOrDigit_thenOutcomeIsCorrect(final Case<Character> testCase) {
+        newTestCase(testCase)
+                .expression(BoxedCharacterValue::isLetterOrDigit)
+                .name("isLetterOrDigit")
+                .expected("a letter or digit")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isNotLetterOrDigit
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenDigit_whenIsNotLetterOrDigit_thenFalse() {
-        newTestCase()
-            .subject('1')
-            .expression(BoxedCharacterValue::isNotLetterOrDigit)
-            .result(false)
-            .name("isNotLetterOrDigit")
-            .expected("not a letter or digit")
-            .actual("1")
-            .run();
+    private static Stream<Case<Character>> isNotLetterOrDigitCases() {
+        return Stream.of(
+                fails('1', "1"),
+                fails('C', "C"),
+                passes('-', "-")
+        );
     }
 
-    @Test
-    void givenLetter_whenIsNotLetterOrDigit_thenFalse() {
-        newTestCase()
-            .subject('C')
-            .expression(BoxedCharacterValue::isNotLetterOrDigit)
-            .result(false)
-            .name("isNotLetterOrDigit")
-            .expected("not a letter or digit")
-            .actual("C")
-            .run();
-    }
-
-    @Test
-    void givenSymbol_whenIsNotLetterOrDigit_thenTrue() {
-        newTestCase()
-            .subject('-')
-            .expression(BoxedCharacterValue::isNotLetterOrDigit)
-            .result(true)
-            .name("isNotLetterOrDigit")
-            .expected("not a letter or digit")
-            .actual("-")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotLetterOrDigitCases")
+    void whenIsNotLetterOrDigit_thenOutcomeIsCorrect(final Case<Character> testCase) {
+        newTestCase(testCase)
+                .expression(BoxedCharacterValue::isNotLetterOrDigit)
+                .name("isNotLetterOrDigit")
+                .expected("not a letter or digit")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isWhitespace
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenDigit_whenIsWhitespace_thenFalse() {
-        newTestCase()
-            .subject('1')
-            .expression(BoxedCharacterValue::isWhitespace)
-            .result(false)
-            .name("isWhitespace")
-            .expected("whitespace")
-            .actual("1")
-            .run();
+    private static Stream<Case<Character>> isWhitespaceCases() {
+        return Stream.of(
+                fails('1', "1"),
+                fails('C', "C"),
+                passes(' ', " ")
+        );
     }
 
-    @Test
-    void givenLetter_whenIsWhitespace_thenFalse() {
-        newTestCase()
-            .subject('C')
-            .expression(BoxedCharacterValue::isWhitespace)
-            .result(false)
-            .name("isWhitespace")
-            .expected("whitespace")
-            .actual("C")
-            .run();
-    }
-
-    @Test
-    void givenWhitespace_whenIsWhitespace_thenTrue() {
-        newTestCase()
-            .subject(' ')
-            .expression(BoxedCharacterValue::isWhitespace)
-            .result(true)
-            .name("isWhitespace")
-            .expected("whitespace")
-            .actual(" ")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isWhitespaceCases")
+    void whenIsWhitespace_thenOutcomeIsCorrect(final Case<Character> testCase) {
+        newTestCase(testCase)
+                .expression(BoxedCharacterValue::isWhitespace)
+                .name("isWhitespace")
+                .expected("whitespace")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isNotWhitespace
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenDigit_whenIsNotWhitespace_thenTrue() {
-        newTestCase()
-            .subject('1')
-            .expression(BoxedCharacterValue::isNotWhitespace)
-            .result(true)
-            .name("isNotWhitespace")
-            .expected("not whitespace")
-            .actual("1")
-            .run();
+    private static Stream<Case<Character>> isNotWhitespaceCases() {
+        return Stream.of(
+                passes('1', "1"),
+                passes('C', "C"),
+                fails(' ', " ")
+        );
     }
 
-    @Test
-    void givenLetter_whenIsNotWhitespace_thenTrue() {
-        newTestCase()
-            .subject('C')
-            .expression(BoxedCharacterValue::isNotWhitespace)
-            .result(true)
-            .name("isNotWhitespace")
-            .expected("not whitespace")
-            .actual("C")
-            .run();
-    }
-
-    @Test
-    void givenWhitespace_whenIsNotWhitespace_thenFalse() {
-        newTestCase()
-            .subject(' ')
-            .expression(BoxedCharacterValue::isNotWhitespace)
-            .result(false)
-            .name("isNotWhitespace")
-            .expected("not whitespace")
-            .actual(" ")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotWhitespaceCases")
+    void whenIsNotWhitespace_thenOutcomeIsCorrect(final Case<Character> testCase) {
+        newTestCase(testCase)
+                .expression(BoxedCharacterValue::isNotWhitespace)
+                .name("isNotWhitespace")
+                .expected("not whitespace")
+                .run();
     }
 }

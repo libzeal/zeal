@@ -1,7 +1,17 @@
 package io.github.libzeal.zeal.values.primitive;
 
 import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
+
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 // Covers the sequence checks inherited by every primitive array (through the shared operations) and the checks shared
 // by the whole-number arrays. The other whole-number array tests only cover what differs for their element type.
@@ -143,29 +153,22 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
     // sumIs
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenMatchingSum_whenSumIs_thenTrue() {
-        newTestCase()
-                .subject(new int[]{1, 2, 3})
-                .expression(value -> value.sumIs(6))
-                .result(true)
-                .name("sumIs[6]")
-                .expected("sum = 6")
-                .actual("sum = 6")
-                .hint("The sum of the elements is 6")
-                .run();
+    private static Stream<Arguments> sumIsCases() {
+        return Stream.of(
+                arguments(6, passes(new int[]{1, 2, 3}, "sum = 6", "The sum of the elements is 6")),
+                arguments(7, fails(new int[]{1, 2, 3}, "sum = 6", "The sum of the elements is not 7")),
+                arguments(0, passes(new int[]{}, "sum = 0", "The sum of the elements is 0")),
+                arguments(0, fails(null, "(null)"))
+        );
     }
 
-    @Test
-    void givenDifferentSum_whenSumIs_thenFalse() {
-        newTestCase()
-                .subject(new int[]{1, 2, 3})
-                .expression(value -> value.sumIs(7))
-                .result(false)
-                .name("sumIs[7]")
-                .expected("sum = 7")
-                .actual("sum = 6")
-                .hint("The sum of the elements is not 7")
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("sumIsCases")
+    void whenSumIs_thenOutcomeIsCorrect(final int sum, final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.sumIs(sum))
+                .name("sumIs[" + sum + "]")
+                .expected("sum = " + sum)
                 .run();
     }
 
@@ -195,126 +198,48 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
                 .run();
     }
 
-    @Test
-    void givenEmpty_whenSumIsZero_thenTrue() {
-        newTestCase()
-                .subject(new int[]{})
-                .expression(value -> value.sumIs(0))
-                .result(true)
-                .name("sumIs[0]")
-                .expected("sum = 0")
-                .actual("sum = 0")
-                .hint("The sum of the elements is 0")
-                .run();
+    // -------------------------------------------------------------------------
+    // minimumIs
+    // -------------------------------------------------------------------------
+
+    private static Stream<Arguments> minimumIsCases() {
+        return Stream.of(
+                arguments(1, passes(new int[]{3, 1, 2}, "min = 1", "The minimum element is 1")),
+                arguments(2, fails(new int[]{3, 1, 2}, "min = 1", "The minimum element is not 2")),
+                arguments(0, fails(new int[]{}, "empty", "An empty array has no minimum element")),
+                arguments(0, fails(null, "(null)"))
+        );
     }
 
-    @Test
-    void givenNullSubject_whenSumIs_thenFalse() {
-        newTestCase()
-                .subject(null)
-                .expression(value -> value.sumIs(0))
-                .result(false)
-                .name("sumIs[0]")
-                .expected("sum = 0")
-                .actual("(null)")
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("minimumIsCases")
+    void whenMinimumIs_thenOutcomeIsCorrect(final int minimum, final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.minimumIs(minimum))
+                .name("minIs[" + minimum + "]")
+                .expected("min = " + minimum)
                 .run();
     }
 
     // -------------------------------------------------------------------------
-    // minIs
+    // maximumIs
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenMatchingMin_whenMinIs_thenTrue() {
-        newTestCase()
-                .subject(new int[]{3, 1, 2})
-                .expression(value -> value.minimumIs(1))
-                .result(true)
-                .name("minIs[1]")
-                .expected("min = 1")
-                .actual("min = 1")
-                .hint("The minimum element is 1")
-                .run();
+    private static Stream<Arguments> maximumIsCases() {
+        return Stream.of(
+                arguments(3, passes(new int[]{1, 3, 2}, "max = 3", "The maximum element is 3")),
+                arguments(2, fails(new int[]{1, 3, 2}, "max = 3", "The maximum element is not 2")),
+                arguments(0, fails(new int[]{}, "empty", "An empty array has no maximum element"))
+        );
     }
 
-    @Test
-    void givenDifferentMin_whenMinIs_thenFalse() {
-        newTestCase()
-                .subject(new int[]{3, 1, 2})
-                .expression(value -> value.minimumIs(2))
-                .result(false)
-                .name("minIs[2]")
-                .expected("min = 2")
-                .actual("min = 1")
-                .hint("The minimum element is not 2")
-                .run();
-    }
-
-    @Test
-    void givenEmpty_whenMinIs_thenFalse() {
-        newTestCase()
-                .subject(new int[]{})
-                .expression(value -> value.minimumIs(0))
-                .result(false)
-                .name("minIs[0]")
-                .expected("min = 0")
-                .actual("empty")
-                .hint("An empty array has no minimum element")
-                .run();
-    }
-
-    @Test
-    void givenNullSubject_whenMinIs_thenFalse() {
-        newTestCase()
-                .subject(null)
-                .expression(value -> value.minimumIs(0))
-                .result(false)
-                .name("minIs[0]")
-                .expected("min = 0")
-                .actual("(null)")
-                .run();
-    }
-
-    // -------------------------------------------------------------------------
-    // maxIs
-    // -------------------------------------------------------------------------
-
-    @Test
-    void givenMatchingMax_whenMaxIs_thenTrue() {
-        newTestCase()
-                .subject(new int[]{1, 3, 2})
-                .expression(value -> value.maximumIs(3))
-                .result(true)
-                .name("maxIs[3]")
-                .expected("max = 3")
-                .actual("max = 3")
-                .hint("The maximum element is 3")
-                .run();
-    }
-
-    @Test
-    void givenDifferentMax_whenMaxIs_thenFalse() {
-        newTestCase()
-                .subject(new int[]{1, 3, 2})
-                .expression(value -> value.maximumIs(2))
-                .result(false)
-                .name("maxIs[2]")
-                .expected("max = 2")
-                .actual("max = 3")
-                .hint("The maximum element is not 2")
-                .run();
-    }
-
-    @Test
-    void givenEmpty_whenMaxIs_thenFalse() {
-        newTestCase()
-                .subject(new int[]{})
-                .expression(value -> value.maximumIs(0))
-                .result(false)
-                .name("maxIs[0]")
-                .expected("max = 0")
-                .actual("empty")
-                .hint("An empty array has no maximum element")
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("maximumIsCases")
+    void whenMaximumIs_thenOutcomeIsCorrect(final int maximum, final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.maximumIs(maximum))
+                .name("maxIs[" + maximum + "]")
+                .expected("max = " + maximum)
                 .run();
     }
 
@@ -322,67 +247,27 @@ class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
     // isAscending
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenAscendingWithDuplicates_whenIsAscending_thenTrue() {
-        newTestCase()
-                .subject(new int[]{1, 2, 2, 3})
-                .expression(BaseNumericArrayValue::isAscending)
-                .result(true)
-                .name("isAscending")
-                .expected("ascending")
-                .actual("ascending")
-                .hint("All elements are in ascending order")
-                .run();
+    private static Stream<Case<int[]>> isAscendingCases() {
+        return Stream.of(
+                passes(new int[]{1, 2, 2, 3}, "ascending", "All elements are in ascending order"),
+                fails(
+                        new int[]{1, 3, 2, 0},
+                        "not ascending",
+                        "Element 3 at index 1 is greater than element 2 at index 2"
+                ),
+                passes(new int[]{}, "ascending", "All elements are in ascending order"),
+                passes(new int[]{5}, "ascending", "All elements are in ascending order"),
+                fails(null, "(null)")
+        );
     }
 
-    @Test
-    void givenOutOfOrder_whenIsAscending_thenFalse() {
-        newTestCase()
-                .subject(new int[]{1, 3, 2, 0})
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isAscendingCases")
+    void whenIsAscending_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
                 .expression(BaseNumericArrayValue::isAscending)
-                .result(false)
                 .name("isAscending")
                 .expected("ascending")
-                .actual("not ascending")
-                .hint("Element 3 at index 1 is greater than element 2 at index 2")
-                .run();
-    }
-
-    @Test
-    void givenEmpty_whenIsAscending_thenTrue() {
-        newTestCase()
-                .subject(new int[]{})
-                .expression(BaseNumericArrayValue::isAscending)
-                .result(true)
-                .name("isAscending")
-                .expected("ascending")
-                .actual("ascending")
-                .hint("All elements are in ascending order")
-                .run();
-    }
-
-    @Test
-    void givenSingleElement_whenIsAscending_thenTrue() {
-        newTestCase()
-                .subject(new int[]{5})
-                .expression(BaseNumericArrayValue::isAscending)
-                .result(true)
-                .name("isAscending")
-                .expected("ascending")
-                .actual("ascending")
-                .hint("All elements are in ascending order")
-                .run();
-    }
-
-    @Test
-    void givenNullSubject_whenIsAscending_thenFalse() {
-        newTestCase()
-                .subject(null)
-                .expression(BaseNumericArrayValue::isAscending)
-                .result(false)
-                .name("isAscending")
-                .expected("ascending")
-                .actual("(null)")
                 .run();
     }
 

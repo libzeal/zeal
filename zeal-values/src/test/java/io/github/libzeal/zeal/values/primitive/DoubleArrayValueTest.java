@@ -1,9 +1,18 @@
 package io.github.libzeal.zeal.values.primitive;
 
 import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.stream.Stream;
+
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
 
@@ -47,16 +56,48 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
     // sumIs
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenExactSum_whenSumIsWithZeroTolerance_thenTrue() {
-        newTestCase()
-                .subject(new double[]{1.5, 2.5})
-                .expression(value -> value.sumIs(4.0, 0.0))
-                .result(true)
-                .name("sumIs[4.0, 0.0]")
-                .expected("sum within 0.0 of 4.0")
-                .actual("sum = 4.0")
-                .hint("The sum of the elements is within 0.0 of 4.0")
+    private static Stream<Arguments> sumIsCases() {
+        return Stream.of(
+                arguments(
+                        4.0,
+                        0.0,
+                        passes(new double[]{1.5, 2.5}, "sum = 4.0", "The sum of the elements is within 0.0 of 4.0")
+                ),
+                arguments(
+                        0.3,
+                        0.0,
+                        fails(
+                                new double[]{0.1, 0.2},
+                                "sum = 0.30000000000000004",
+                                "The sum of the elements differs from 0.3 by more than 0.0"
+                        )
+                ),
+                // NaN is never within a tolerance
+                arguments(
+                        1.0,
+                        100.0,
+                        fails(
+                                new double[]{1, Double.NaN},
+                                "sum = NaN",
+                                "The sum of the elements differs from 1.0 by more than 100.0"
+                        )
+                ),
+                arguments(
+                        0.0,
+                        0.0,
+                        passes(new double[]{}, "sum = 0.0", "The sum of the elements is within 0.0 of 0.0")
+                ),
+                arguments(0.0, 0.0, fails(null, "(null)"))
+        );
+    }
+
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("sumIsCases")
+    void whenSumIs_thenOutcomeIsCorrect(final double sum, final double tolerance, final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.sumIs(sum, tolerance))
+                .name("sumIs[" + sum + ", " + tolerance + "]")
+                .expected("sum within " + tolerance + " of " + sum)
                 .run();
     }
 
@@ -70,57 +111,6 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .expected("sum within 1.0E-9 of 0.3")
                 .actual("sum = 0.30000000000000004")
                 .hint("The sum of the elements is within 1.0E-9 of 0.3")
-                .run();
-    }
-
-    @Test
-    void givenInexactSumOutsideTolerance_whenSumIs_thenFalse() {
-        newTestCase()
-                .subject(new double[]{0.1, 0.2})
-                .expression(value -> value.sumIs(0.3, 0.0))
-                .result(false)
-                .name("sumIs[0.3, 0.0]")
-                .expected("sum within 0.0 of 0.3")
-                .actual("sum = 0.30000000000000004")
-                .hint("The sum of the elements differs from 0.3 by more than 0.0")
-                .run();
-    }
-
-    @Test
-    void givenNaNElement_whenSumIs_thenFalse() {
-        newTestCase()
-                .subject(new double[]{1, Double.NaN})
-                .expression(value -> value.sumIs(1.0, 100.0))
-                .result(false)
-                .name("sumIs[1.0, 100.0]")
-                .expected("sum within 100.0 of 1.0")
-                .actual("sum = NaN")
-                .hint("The sum of the elements differs from 1.0 by more than 100.0")
-                .run();
-    }
-
-    @Test
-    void givenEmpty_whenSumIsZero_thenTrue() {
-        newTestCase()
-                .subject(new double[]{})
-                .expression(value -> value.sumIs(0.0, 0.0))
-                .result(true)
-                .name("sumIs[0.0, 0.0]")
-                .expected("sum within 0.0 of 0.0")
-                .actual("sum = 0.0")
-                .hint("The sum of the elements is within 0.0 of 0.0")
-                .run();
-    }
-
-    @Test
-    void givenNullSubject_whenSumIs_thenFalse() {
-        newTestCase()
-                .subject(null)
-                .expression(value -> value.sumIs(0.0, 0.0))
-                .result(false)
-                .name("sumIs[0.0, 0.0]")
-                .expected("sum within 0.0 of 0.0")
-                .actual("(null)")
                 .run();
     }
 
@@ -141,54 +131,31 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // minIs
+    // minimumIs
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenMatchingMin_whenMinIs_thenTrue() {
-        newTestCase()
-                .subject(new double[]{2.5, -1.5})
-                .expression(value -> value.minimumIs(-1.5))
-                .result(true)
-                .name("minIs[-1.5]")
-                .expected("min = -1.5")
-                .actual("min = -1.5")
-                .hint("The minimum element is -1.5")
-                .run();
+    private static Stream<Arguments> minimumIsCases() {
+        return Stream.of(
+                arguments(-1.5, passes(new double[]{2.5, -1.5}, "min = -1.5", "The minimum element is -1.5")),
+                // NaN is ignored
+                arguments(1.0, passes(new double[]{Double.NaN, 1}, "min = 1.0", "The minimum element is 1.0")),
+                // Negative zero is less than positive zero
+                arguments(0.0, fails(new double[]{0.0, -0.0}, "min = -0.0", "The minimum element is not 0.0"))
+        );
     }
 
-    @Test
-    void givenNaNElement_whenMinIs_thenNaNIgnored() {
-        newTestCase()
-                .subject(new double[]{Double.NaN, 1})
-                .expression(value -> value.minimumIs(1.0))
-                .result(true)
-                .name("minIs[1.0]")
-                .expected("min = 1.0")
-                .actual("min = 1.0")
-                .hint("The minimum element is 1.0")
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("minimumIsCases")
+    void whenMinimumIs_thenOutcomeIsCorrect(final double minimum, final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.minimumIs(minimum))
+                .name("minIs[" + minimum + "]")
+                .expected("min = " + minimum)
                 .run();
     }
 
     // -------------------------------------------------------------------------
-    // min
-    // -------------------------------------------------------------------------
-
-    @Test
-    void givenNegativeZero_whenMinIsPositiveZero_thenFalse() {
-        newTestCase()
-                .subject(new double[]{0.0, -0.0})
-                .expression(value -> value.minimumIs(0.0))
-                .result(false)
-                .name("minIs[0.0]")
-                .expected("min = 0.0")
-                .actual("min = -0.0")
-                .hint("The minimum element is not 0.0")
-                .run();
-    }
-
-    // -------------------------------------------------------------------------
-    // max
+    // maximumIs
     // -------------------------------------------------------------------------
 
     @Test
@@ -203,10 +170,6 @@ class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
                 .hint("The maximum element is NaN")
                 .run();
     }
-
-    // -------------------------------------------------------------------------
-    // maxIs
-    // -------------------------------------------------------------------------
 
     @Test
     void givenEmpty_whenMaxIs_thenFalse() {

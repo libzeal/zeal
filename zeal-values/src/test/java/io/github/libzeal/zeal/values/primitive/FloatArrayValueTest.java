@@ -59,7 +59,7 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // minIs
+    // minimumIs
     // -------------------------------------------------------------------------
 
     // 0.1f is not exactly 0.1, so this only passes because the expected value is compared as a float
@@ -77,7 +77,7 @@ class FloatArrayValueTest extends ObjectValueTest<float[], FloatArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // maxIs
+    // maximumIs
     // -------------------------------------------------------------------------
 
     @Test

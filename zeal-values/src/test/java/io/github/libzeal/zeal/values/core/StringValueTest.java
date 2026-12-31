@@ -7,19 +7,30 @@ import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class StringValueTest extends ObjectValueTest<String, StringValue> {
+
+    private static final String NOT_AT_INDEX_0 =
+            "Index 0 is within bounds, but the desired element was not found there";
 
     @Override
     protected StringValue expression(String value) {
@@ -50,360 +61,198 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // isEmpty
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenNonEmpty_whenIsEmpty_thenFalse() {
-        newTestCase()
-            .subject("a")
-            .expression(StringValue::isEmpty)
-            .result(false)
-            .name("isEmpty")
-            .expected("size = 0")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> isEmptyCases() {
+        return Stream.of(
+                fails("a", "size = 1"),
+                passes("", "size = 0"),
+                fails(" ", "size = 1")
+        );
     }
 
-    @Test
-    void givenEmpty_whenIsEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(StringValue::isEmpty)
-            .result(true)
-            .name("isEmpty")
-            .expected("size = 0")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenWhitespace_whenIsEmpty_thenFalse() {
-        newTestCase()
-            .subject(" ")
-            .expression(StringValue::isEmpty)
-            .result(false)
-            .name("isEmpty")
-            .expected("size = 0")
-            .actual("size = 1")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isEmptyCases")
+    void whenIsEmpty_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(StringValue::isEmpty)
+                .name("isEmpty")
+                .expected("size = 0")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isNotEmpty
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenNonEmpty_whenIsNotEmpty_thenTrue() {
-        newTestCase()
-            .subject("a")
-            .expression(StringValue::isNotEmpty)
-            .result(true)
-            .name("isNotEmpty")
-            .expected("size > 0")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> isNotEmptyCases() {
+        return Stream.of(
+                passes("a", "size = 1"),
+                fails("", "size = 0"),
+                passes(" ", "size = 1")
+        );
     }
 
-    @Test
-    void givenEmpty_whenIsNotEmpty_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(StringValue::isNotEmpty)
-            .result(false)
-            .name("isNotEmpty")
-            .expected("size > 0")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenWhitespace_whenIsNotEmpty_thenTrue() {
-        newTestCase()
-            .subject(" ")
-            .expression(StringValue::isNotEmpty)
-            .result(true)
-            .name("isNotEmpty")
-            .expected("size > 0")
-            .actual("size = 1")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotEmptyCases")
+    void whenIsNotEmpty_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(StringValue::isNotEmpty)
+                .name("isNotEmpty")
+                .expected("size > 0")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isBlank
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenNonBlank_whenIsBlank_thenFalse() {
-        newTestCase()
-            .subject("a")
-            .expression(StringValue::isBlank)
-            .result(false)
-            .name("isBlank")
-            .expected("blank")
-            .actual("not blank")
-            .run();
+    private static Stream<Case<String>> isBlankCases() {
+        return Stream.of(
+                fails("a", "not blank"),
+                passes("", "blank"),
+                passes(" ", "blank")
+        );
     }
 
-    @Test
-    void givenEmpty_whenIsBlank_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(StringValue::isBlank)
-            .result(true)
-            .name("isBlank")
-            .expected("blank")
-            .actual("blank")
-            .run();
-    }
-
-    @Test
-    void givenWhitespace_whenIsBlank_thenTrue() {
-        newTestCase()
-            .subject(" ")
-            .expression(StringValue::isBlank)
-            .result(true)
-            .name("isBlank")
-            .expected("blank")
-            .actual("blank")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isBlankCases")
+    void whenIsBlank_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(StringValue::isBlank)
+                .name("isBlank")
+                .expected("blank")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isNotBlank
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenNonBlank_whenIsNotBlank_thenTrue() {
-        newTestCase()
-            .subject("a")
-            .expression(StringValue::isNotBlank)
-            .result(true)
-            .name("isNotBlank")
-            .expected("not blank")
-            .actual("not blank")
-            .run();
+    private static Stream<Case<String>> isNotBlankCases() {
+        return Stream.of(
+                passes("a", "not blank"),
+                fails("", "blank"),
+                fails(" ", "blank")
+        );
     }
 
-    @Test
-    void givenEmpty_whenIsNotBlank_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(StringValue::isNotBlank)
-            .result(false)
-            .name("isNotBlank")
-            .expected("not blank")
-            .actual("blank")
-            .run();
-    }
-
-    @Test
-    void givenWhitespace_whenIsNotBlank_thenFalse() {
-        newTestCase()
-            .subject(" ")
-            .expression(StringValue::isNotBlank)
-            .result(false)
-            .name("isNotBlank")
-            .expected("not blank")
-            .actual("blank")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotBlankCases")
+    void whenIsNotBlank_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(StringValue::isNotBlank)
+                .name("isNotBlank")
+                .expected("not blank")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // hasSizeOf
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenSameLength_whenHasSizeOf_thenTrue() {
-        newTestCase()
-            .subject("a")
-            .expression(value -> value.hasSizeOf(1))
-            .result(true)
-            .name("hasSizeOf[1]")
-            .expected("size = 1")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> hasSizeOfCases() {
+        return Stream.of(
+                passes("a", "size = 1"),
+                fails("", "size = 0"),
+                fails("aa", "size = 2")
+        );
     }
 
-    @Test
-    void givenShorter_whenHasSizeOf_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.hasSizeOf(1))
-            .result(false)
-            .name("hasSizeOf[1]")
-            .expected("size = 1")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenLonger_whenHasSizeOf_thenFalse() {
-        newTestCase()
-            .subject("aa")
-            .expression(value -> value.hasSizeOf(1))
-            .result(false)
-            .name("hasSizeOf[1]")
-            .expected("size = 1")
-            .actual("size = 2")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("hasSizeOfCases")
+    void whenHasSizeOf_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.hasSizeOf(1))
+                .name("hasSizeOf[1]")
+                .expected("size = 1")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isLongerThan
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenSameLength_whenIsLongerThan_thenFalse() {
-        newTestCase()
-            .subject("a")
-            .expression(value -> value.isLongerThan(1))
-            .result(false)
-            .name("isLongerThan[1]")
-            .expected("size > 1")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> isLongerThanCases() {
+        return Stream.of(
+                fails("a", "size = 1"),
+                fails("", "size = 0"),
+                passes("aa", "size = 2")
+        );
     }
 
-    @Test
-    void givenShorter_whenIsLongerThan_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.isLongerThan(1))
-            .result(false)
-            .name("isLongerThan[1]")
-            .expected("size > 1")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenLonger_whenIsLongerThan_thenTrue() {
-        newTestCase()
-            .subject("aa")
-            .expression(value -> value.isLongerThan(1))
-            .result(true)
-            .name("isLongerThan[1]")
-            .expected("size > 1")
-            .actual("size = 2")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isLongerThanCases")
+    void whenIsLongerThan_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isLongerThan(1))
+                .name("isLongerThan[1]")
+                .expected("size > 1")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isLongerThanOrEqualTo
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenSameLength_whenIsLongerThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("a")
-            .expression(value -> value.isLongerThanOrEqualTo(1))
-            .result(true)
-            .name("isLongerThanOrEqualTo[1]")
-            .expected("size >= 1")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> isLongerThanOrEqualToCases() {
+        return Stream.of(
+                passes("a", "size = 1"),
+                fails("", "size = 0"),
+                passes("aa", "size = 2")
+        );
     }
 
-    @Test
-    void givenShorter_whenIsLongerThanOrEqualTo_thenFalse() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.isLongerThanOrEqualTo(1))
-            .result(false)
-            .name("isLongerThanOrEqualTo[1]")
-            .expected("size >= 1")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenLonger_whenIsLongerThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("aa")
-            .expression(value -> value.isLongerThanOrEqualTo(1))
-            .result(true)
-            .name("isLongerThanOrEqualTo[1]")
-            .expected("size >= 1")
-            .actual("size = 2")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isLongerThanOrEqualToCases")
+    void whenIsLongerThanOrEqualTo_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isLongerThanOrEqualTo(1))
+                .name("isLongerThanOrEqualTo[1]")
+                .expected("size >= 1")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isShorterThan
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenSameLength_whenIsShorterThan_thenFalse() {
-        newTestCase()
-            .subject("a")
-            .expression(value -> value.isShorterThan(1))
-            .result(false)
-            .name("isShorterThan[1]")
-            .expected("size < 1")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> isShorterThanCases() {
+        return Stream.of(
+                fails("a", "size = 1"),
+                passes("", "size = 0"),
+                fails("aa", "size = 2")
+        );
     }
 
-    @Test
-    void givenShorter_whenIsShorterThan_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.isShorterThan(1))
-            .result(true)
-            .name("isShorterThan[1]")
-            .expected("size < 1")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenLonger_whenIsShorterThan_thenFalse() {
-        newTestCase()
-            .subject("aa")
-            .expression(value -> value.isShorterThan(1))
-            .result(false)
-            .name("isShorterThan[1]")
-            .expected("size < 1")
-            .actual("size = 2")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isShorterThanCases")
+    void whenIsShorterThan_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isShorterThan(1))
+                .name("isShorterThan[1]")
+                .expected("size < 1")
+                .run();
     }
 
     // -------------------------------------------------------------------------
     // isShorterThanOrEqualTo
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenSameLength_whenIsShorterThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("a")
-            .expression(value -> value.isShorterThanOrEqualTo(1))
-            .result(true)
-            .name("isShorterThanOrEqualTo[1]")
-            .expected("size <= 1")
-            .actual("size = 1")
-            .run();
+    private static Stream<Case<String>> isShorterThanOrEqualToCases() {
+        return Stream.of(
+                passes("a", "size = 1"),
+                passes("", "size = 0"),
+                fails("aa", "size = 2")
+        );
     }
 
-    @Test
-    void givenShorter_whenIsShorterThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.isShorterThanOrEqualTo(1))
-            .result(true)
-            .name("isShorterThanOrEqualTo[1]")
-            .expected("size <= 1")
-            .actual("size = 0")
-            .run();
-    }
-
-    @Test
-    void givenLonger_whenIsShorterThanOrEqualTo_thenFalse() {
-        newTestCase()
-            .subject("aa")
-            .expression(value -> value.isShorterThanOrEqualTo(1))
-            .result(false)
-            .name("isShorterThanOrEqualTo[1]")
-            .expected("size <= 1")
-            .actual("size = 2")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isShorterThanOrEqualToCases")
+    void whenIsShorterThanOrEqualTo_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isShorterThanOrEqualTo(1))
+                .name("isShorterThanOrEqualTo[1]")
+                .expected("size <= 1")
+                .run();
     }
 
     // -------------------------------------------------------------------------
@@ -436,30 +285,22 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    @Test
-    void givenIncludedString_whenIncludes_thenTrue() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includes("a"))
-            .result(true)
-            .name("includes[a]")
-            .expected("includes[a]")
-            .actual("includes[a]")
-            .hint("'a' found at index 0")
-            .run();
+    private static Stream<Arguments> includesStringCases() {
+        return Stream.of(
+                arguments("a", passes("ab", "includes[a]", "'a' found at index 0")),
+                arguments("a", fails("b", "excludes[a]", "Subject does not include 'a'")),
+                arguments("", passes("", "includes[]", "'' found at index 0"))
+        );
     }
 
-    @Test
-    void givenExcludedString_whenIncludes_thenFalse() {
-        newTestCase()
-            .subject("b")
-            .expression(value -> value.includes("a"))
-            .result(false)
-            .name("includes[a]")
-            .expected("includes[a]")
-            .actual("excludes[a]")
-            .hint("Subject does not include 'a'")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("includesStringCases")
+    void givenString_whenIncludes_thenOutcomeIsCorrect(final String desired, final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includes(desired))
+                .name("includes[" + desired + "]")
+                .expected("includes[" + desired + "]")
+                .run();
     }
 
     @Test
@@ -498,19 +339,6 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .expected("includes[bc]")
             .actual("includes[bc]")
             .hint("'bc' found at index 1")
-            .run();
-    }
-
-    @Test
-    void givenEmptySubject_whenIncludesEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.includes(""))
-            .result(true)
-            .name("includes[]")
-            .expected("includes[]")
-            .actual("includes[]")
-            .hint("'' found at index 0")
             .run();
     }
 
@@ -586,40 +414,22 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // includesExactly
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenOneOccurrence_whenIncludesExactly_thenTrue() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includesExactly('a', 1))
-            .result(true)
-            .name("includesExactly[a, 1]")
-            .expected("found 'a' 1 time")
-            .actual("found 'a' 1 time")
-            .run();
+    private static Stream<Case<String>> includesExactlyCharacterCases() {
+        return Stream.of(
+                passes("ab", "found 'a' 1 time"),
+                fails("aab", "found 'a' 2 times"),
+                fails("b", "found 'a' 0 times")
+        );
     }
 
-    @Test
-    void givenTwoOccurrences_whenIncludesExactly_thenFalse() {
-        newTestCase()
-            .subject("aab")
-            .expression(value -> value.includesExactly('a', 1))
-            .result(false)
-            .name("includesExactly[a, 1]")
-            .expected("found 'a' 1 time")
-            .actual("found 'a' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenNoOccurrences_whenIncludesExactly_thenFalse() {
-        newTestCase()
-            .subject("b")
-            .expression(value -> value.includesExactly('a', 1))
-            .result(false)
-            .name("includesExactly[a, 1]")
-            .expected("found 'a' 1 time")
-            .actual("found 'a' 0 times")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesExactlyCharacterCases")
+    void givenCharacter_whenIncludesExactly_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesExactly('a', 1))
+                .name("includesExactly[a, 1]")
+                .expected("found 'a' 1 time")
+                .run();
     }
 
     @Test
@@ -646,52 +456,30 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    @Test
-    void givenOverlappingOccurrences_whenIncludesExactly_thenCountedWithoutOverlap() {
-        newTestCase()
-            .subject("aaa")
-            .expression(value -> value.includesExactly("aa", 1))
-            .result(true)
-            .name("includesExactly[aa, 1]")
-            .expected("found 'aa' 1 time")
-            .actual("found 'aa' 1 time")
-            .run();
+    private static Stream<Arguments> includesExactlyStringCases() {
+        return Stream.of(
+                // Occurrences that overlap are only counted once
+                arguments("aa", 1, passes("aaa", "found 'aa' 1 time")),
+                arguments("ab", 2, passes("abcab", "found 'ab' 2 times")),
+                arguments("cd", 1, fails("abc", "found 'cd' 0 times")),
+                // Found before every character and at the end
+                arguments("", 4, passes("abc", "found '' 4 times"))
+        );
     }
 
-    @Test
-    void givenSeparateOccurrences_whenIncludesExactly_thenTrue() {
-        newTestCase()
-            .subject("abcab")
-            .expression(value -> value.includesExactly("ab", 2))
-            .result(true)
-            .name("includesExactly[ab, 2]")
-            .expected("found 'ab' 2 times")
-            .actual("found 'ab' 2 times")
-            .run();
-    }
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("includesExactlyStringCases")
+    void givenString_whenIncludesExactly_thenOutcomeIsCorrect(
+            final String desired,
+            final int times,
+            final Case<String> testCase
+    ) {
 
-    @Test
-    void givenNoOccurrences_whenIncludesExactlyCharSequence_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includesExactly("cd", 1))
-            .result(false)
-            .name("includesExactly[cd, 1]")
-            .expected("found 'cd' 1 time")
-            .actual("found 'cd' 0 times")
-            .run();
-    }
-
-    @Test
-    void givenEmpty_whenIncludesExactlyLengthPlusOne_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.includesExactly("", 4))
-            .result(true)
-            .name("includesExactly[, 4]")
-            .expected("found '' 4 times")
-            .actual("found '' 4 times")
-            .run();
+        newTestCase(testCase)
+                .expression(value -> value.includesExactly(desired, times))
+                .name("includesExactly[" + desired + ", " + times + "]")
+                .expected("found '" + desired + "' " + times + (times == 1 ? " time" : " times"))
+                .run();
     }
 
     @Test
@@ -710,40 +498,22 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // includesMoreThan
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenOneOccurrence_whenIncludesMoreThan_thenFalse() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includesMoreThan('a', 1))
-            .result(false)
-            .name("includesMoreThan[a, 1]")
-            .expected("found 'a' more than 1 time")
-            .actual("found 'a' 1 time")
-            .run();
+    private static Stream<Case<String>> includesMoreThanCharacterCases() {
+        return Stream.of(
+                fails("ab", "found 'a' 1 time"),
+                passes("aab", "found 'a' 2 times"),
+                fails("b", "found 'a' 0 times")
+        );
     }
 
-    @Test
-    void givenTwoOccurrences_whenIncludesMoreThan_thenTrue() {
-        newTestCase()
-            .subject("aab")
-            .expression(value -> value.includesMoreThan('a', 1))
-            .result(true)
-            .name("includesMoreThan[a, 1]")
-            .expected("found 'a' more than 1 time")
-            .actual("found 'a' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenNoOccurrences_whenIncludesMoreThan_thenFalse() {
-        newTestCase()
-            .subject("b")
-            .expression(value -> value.includesMoreThan('a', 1))
-            .result(false)
-            .name("includesMoreThan[a, 1]")
-            .expected("found 'a' more than 1 time")
-            .actual("found 'a' 0 times")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesMoreThanCharacterCases")
+    void givenCharacter_whenIncludesMoreThan_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesMoreThan('a', 1))
+                .name("includesMoreThan[a, 1]")
+                .expected("found 'a' more than 1 time")
+                .run();
     }
 
     @Test
@@ -762,40 +532,22 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // includesMoreThanOrEqualTo
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenOneOccurrence_whenIncludesMoreThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
-            .result(true)
-            .name("includesMoreThanOrEqualTo[a, 1]")
-            .expected("found 'a' more than or equal to 1 time")
-            .actual("found 'a' 1 time")
-            .run();
+    private static Stream<Case<String>> includesMoreThanOrEqualToCharacterCases() {
+        return Stream.of(
+                passes("ab", "found 'a' 1 time"),
+                passes("aab", "found 'a' 2 times"),
+                fails("b", "found 'a' 0 times")
+        );
     }
 
-    @Test
-    void givenTwoOccurrences_whenIncludesMoreThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("aab")
-            .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
-            .result(true)
-            .name("includesMoreThanOrEqualTo[a, 1]")
-            .expected("found 'a' more than or equal to 1 time")
-            .actual("found 'a' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenNoOccurrences_whenIncludesMoreThanOrEqualTo_thenFalse() {
-        newTestCase()
-            .subject("b")
-            .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
-            .result(false)
-            .name("includesMoreThanOrEqualTo[a, 1]")
-            .expected("found 'a' more than or equal to 1 time")
-            .actual("found 'a' 0 times")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesMoreThanOrEqualToCharacterCases")
+    void givenCharacter_whenIncludesMoreThanOrEqualTo_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesMoreThanOrEqualTo('a', 1))
+                .name("includesMoreThanOrEqualTo[a, 1]")
+                .expected("found 'a' more than or equal to 1 time")
+                .run();
     }
 
     @Test
@@ -814,40 +566,22 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // includesLessThan
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenOneOccurrence_whenIncludesLessThan_thenFalse() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includesLessThan('a', 1))
-            .result(false)
-            .name("includesLessThan[a, 1]")
-            .expected("found 'a' less than 1 time")
-            .actual("found 'a' 1 time")
-            .run();
+    private static Stream<Case<String>> includesLessThanCharacterCases() {
+        return Stream.of(
+                fails("ab", "found 'a' 1 time"),
+                fails("aab", "found 'a' 2 times"),
+                passes("b", "found 'a' 0 times")
+        );
     }
 
-    @Test
-    void givenTwoOccurrences_whenIncludesLessThan_thenFalse() {
-        newTestCase()
-            .subject("aab")
-            .expression(value -> value.includesLessThan('a', 1))
-            .result(false)
-            .name("includesLessThan[a, 1]")
-            .expected("found 'a' less than 1 time")
-            .actual("found 'a' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenNoOccurrences_whenIncludesLessThan_thenTrue() {
-        newTestCase()
-            .subject("b")
-            .expression(value -> value.includesLessThan('a', 1))
-            .result(true)
-            .name("includesLessThan[a, 1]")
-            .expected("found 'a' less than 1 time")
-            .actual("found 'a' 0 times")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesLessThanCharacterCases")
+    void givenCharacter_whenIncludesLessThan_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesLessThan('a', 1))
+                .name("includesLessThan[a, 1]")
+                .expected("found 'a' less than 1 time")
+                .run();
     }
 
     @Test
@@ -866,40 +600,22 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // includesLessThanOrEqualTo
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenOneOccurrence_whenIncludesLessThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("ab")
-            .expression(value -> value.includesLessThanOrEqualTo('a', 1))
-            .result(true)
-            .name("includesLessThanOrEqualTo[a, 1]")
-            .expected("found 'a' less than or equal to 1 time")
-            .actual("found 'a' 1 time")
-            .run();
+    private static Stream<Case<String>> includesLessThanOrEqualToCharacterCases() {
+        return Stream.of(
+                passes("ab", "found 'a' 1 time"),
+                fails("aab", "found 'a' 2 times"),
+                passes("b", "found 'a' 0 times")
+        );
     }
 
-    @Test
-    void givenTwoOccurrences_whenIncludesLessThanOrEqualTo_thenFalse() {
-        newTestCase()
-            .subject("aab")
-            .expression(value -> value.includesLessThanOrEqualTo('a', 1))
-            .result(false)
-            .name("includesLessThanOrEqualTo[a, 1]")
-            .expected("found 'a' less than or equal to 1 time")
-            .actual("found 'a' 2 times")
-            .run();
-    }
-
-    @Test
-    void givenNoOccurrences_whenIncludesLessThanOrEqualTo_thenTrue() {
-        newTestCase()
-            .subject("b")
-            .expression(value -> value.includesLessThanOrEqualTo('a', 1))
-            .result(true)
-            .name("includesLessThanOrEqualTo[a, 1]")
-            .expected("found 'a' less than or equal to 1 time")
-            .actual("found 'a' 0 times")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesLessThanOrEqualToCharacterCases")
+    void givenCharacter_whenIncludesLessThanOrEqualTo_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesLessThanOrEqualTo('a', 1))
+                .name("includesLessThanOrEqualTo[a, 1]")
+                .expected("found 'a' less than or equal to 1 time")
+                .run();
     }
 
     @Test
@@ -918,30 +634,26 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // startsWith
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenDifferentPrefix_whenStartsWith_thenFalse() {
-        newTestCase()
-            .subject("bbaa")
-            .expression(value -> value.startsWith("aa"))
-            .result(false)
-            .name("startsWith[aa]")
-            .expected("aa")
-            .actual("bb")
-            .hint("Subject has at least one element, but the first element is not aa")
-            .run();
+    private static Stream<Arguments> startsWithStringCases() {
+        return Stream.of(
+                arguments(
+                        "aa",
+                        fails("bbaa", "bb", "Subject has at least one element, but the first element is not aa")
+                ),
+                arguments("aa", passes("aabb", "aa", "The first element is aa")),
+                arguments("", passes("", "", "The first element is ")),
+                arguments("", passes("abc", "", "The first element is "))
+        );
     }
 
-    @Test
-    void givenMatchingPrefix_whenStartsWith_thenTrue() {
-        newTestCase()
-            .subject("aabb")
-            .expression(value -> value.startsWith("aa"))
-            .result(true)
-            .name("startsWith[aa]")
-            .expected("aa")
-            .actual("aa")
-            .hint("The first element is aa")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("startsWithStringCases")
+    void givenString_whenStartsWith_thenOutcomeIsCorrect(final String desired, final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.startsWith(desired))
+                .name("startsWith[" + desired + "]")
+                .expected(desired)
+                .run();
     }
 
     @Test
@@ -983,32 +695,6 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    @Test
-    void givenEmptySubject_whenStartsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.startsWith(""))
-            .result(true)
-            .name("startsWith[]")
-            .expected("")
-            .actual("")
-            .hint("The first element is ")
-            .run();
-    }
-
-    @Test
-    void givenNonEmptySubject_whenStartsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.startsWith(""))
-            .result(true)
-            .name("startsWith[]")
-            .expected("")
-            .actual("")
-            .hint("The first element is ")
-            .run();
-    }
-
     // -------------------------------------------------------------------------
     // doesNotStartWith
     // -------------------------------------------------------------------------
@@ -1043,30 +729,26 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // endsWith
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenMatchingSuffix_whenEndsWith_thenTrue() {
-        newTestCase()
-            .subject("bbaa")
-            .expression(value -> value.endsWith("aa"))
-            .result(true)
-            .name("endsWith[aa]")
-            .expected("aa")
-            .actual("aa")
-            .hint("The last element is aa")
-            .run();
+    private static Stream<Arguments> endsWithStringCases() {
+        return Stream.of(
+                arguments("aa", passes("bbaa", "aa", "The last element is aa")),
+                arguments(
+                        "aa",
+                        fails("aabb", "bb", "Subject has at least one element, but the last element is not aa")
+                ),
+                arguments("", passes("", "", "The last element is ")),
+                arguments("", passes("abc", "", "The last element is "))
+        );
     }
 
-    @Test
-    void givenDifferentSuffix_whenEndsWith_thenFalse() {
-        newTestCase()
-            .subject("aabb")
-            .expression(value -> value.endsWith("aa"))
-            .result(false)
-            .name("endsWith[aa]")
-            .expected("aa")
-            .actual("bb")
-            .hint("Subject has at least one element, but the last element is not aa")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("endsWithStringCases")
+    void givenString_whenEndsWith_thenOutcomeIsCorrect(final String desired, final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.endsWith(desired))
+                .name("endsWith[" + desired + "]")
+                .expected(desired)
+                .run();
     }
 
     @Test
@@ -1105,32 +787,6 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .expected("bc")
             .actual("bc")
             .hint("The last element is bc")
-            .run();
-    }
-
-    @Test
-    void givenEmptySubject_whenEndsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("")
-            .expression(value -> value.endsWith(""))
-            .result(true)
-            .name("endsWith[]")
-            .expected("")
-            .actual("")
-            .hint("The last element is ")
-            .run();
-    }
-
-    @Test
-    void givenNonEmptySubject_whenEndsWithEmpty_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.endsWith(""))
-            .result(true)
-            .name("endsWith[]")
-            .expected("")
-            .actual("")
-            .hint("The last element is ")
             .run();
     }
 
@@ -1280,43 +936,29 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // isCaseInsensitiveEqualTo
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenSameCase_whenIsCaseInsensitiveEqualTo_thenTrue() {
-        newTestCase()
-            .subject("foo")
-            .expression(value -> value.isCaseInsensitiveEqualTo("foo"))
-            .result(true)
-            .name("isCaseInsensitiveEqualTo[foo]")
-            .expected("foo")
-            .actual("foo")
-            .hint("Subject is equal to expected, ignoring case")
-            .run();
+    private static Stream<Arguments> isCaseInsensitiveEqualToCases() {
+        return Stream.of(
+                arguments("foo", passes("foo", "foo", "Subject is equal to expected, ignoring case")),
+                arguments("Foo", passes("foo", "foo", "Subject is equal to expected, ignoring case")),
+                arguments(
+                        "bar",
+                        fails(
+                                "foo",
+                                "foo",
+                                "Subject is not equal to expected, ignoring case (first difference at index 0)"
+                        )
+                )
+        );
     }
 
-    @Test
-    void givenDifferentCase_whenIsCaseInsensitiveEqualTo_thenTrue() {
-        newTestCase()
-            .subject("foo")
-            .expression(value -> value.isCaseInsensitiveEqualTo("Foo"))
-            .result(true)
-            .name("isCaseInsensitiveEqualTo[Foo]")
-            .expected("Foo")
-            .actual("foo")
-            .hint("Subject is equal to expected, ignoring case")
-            .run();
-    }
-
-    @Test
-    void givenDifferentValue_whenIsCaseInsensitiveEqualTo_thenFalse() {
-        newTestCase()
-            .subject("foo")
-            .expression(value -> value.isCaseInsensitiveEqualTo("bar"))
-            .result(false)
-            .name("isCaseInsensitiveEqualTo[bar]")
-            .expected("bar")
-            .actual("foo")
-            .hint("Subject is not equal to expected, ignoring case (first difference at index 0)")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("isCaseInsensitiveEqualToCases")
+    void whenIsCaseInsensitiveEqualTo_thenOutcomeIsCorrect(final String desired, final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isCaseInsensitiveEqualTo(desired))
+                .name("isCaseInsensitiveEqualTo[" + desired + "]")
+                .expected(desired)
+                .run();
     }
 
     @Test
@@ -1401,186 +1043,66 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
     // hasAtIndex
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenLetterNotAtIndex_whenHasAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex('c', 0))
-            .result(false)
-            .name("hasAtIndex[c, 0]")
-            .expected("c")
-            .actual("a")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
+    private static Stream<Arguments> hasAtIndexCharacterCases() {
+        return Stream.of(
+                arguments('c', 0, fails("abc", "a", NOT_AT_INDEX_0)),
+                arguments('c', 0, passes("cba", "c", "Desired element found at index 0")),
+                arguments('z', 0, fails("cba", "c", NOT_AT_INDEX_0)),
+                arguments('c', 0, passes("cabc", "c", "Desired element found at index 0")),
+                arguments('c', 3, fails("cba", "Index 3 is out of bounds", "Index 3 is out of bounds")),
+                arguments('c', -1, fails("cba", "Index -1 is out of bounds", "Index -1 is out of bounds"))
+        );
     }
 
-    @Test
-    void givenLetterAtIndex_whenHasAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex('c', 0))
-            .result(true)
-            .name("hasAtIndex[c, 0]")
-            .expected("c")
-            .actual("c")
-            .hint("Desired element found at index 0")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("hasAtIndexCharacterCases")
+    void givenCharacter_whenHasAtIndex_thenOutcomeIsCorrect(
+            final char desired,
+            final int index,
+            final Case<String> testCase
+    ) {
+
+        newTestCase(testCase)
+                .expression(value -> value.hasAtIndex(desired, index))
+                .name("hasAtIndex[" + desired + ", " + index + "]")
+                .expected(String.valueOf(desired))
+                .run();
     }
 
-    @Test
-    void givenMissingLetter_whenHasAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex('z', 0))
-            .result(false)
-            .name("hasAtIndex[z, 0]")
-            .expected("z")
-            .actual("c")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
+    private static Stream<Arguments> hasAtIndexStringCases() {
+        return Stream.of(
+                arguments("c", 0, fails("abc", "a", NOT_AT_INDEX_0)),
+                arguments("c", 0, passes("cba", "c", "Desired element found at index 0")),
+                arguments("z", 0, fails("cba", "c", NOT_AT_INDEX_0)),
+                arguments("c", 0, passes("cabc", "c", "Desired element found at index 0")),
+                arguments("c", 3, fails("cba", "Index 3 is out of bounds", "Index 3 is out of bounds")),
+                arguments("bc", 1, passes("abc", "bc", "Desired element found at index 1")),
+                arguments("bc", 4, passes("abcabc", "bc", "Desired element found at index 4")),
+                arguments("c", -1, fails("cba", "Index -1 is out of bounds", "Index -1 is out of bounds")),
+                arguments("", 3, passes("abc", "", "Desired element found at index 3")),
+                arguments("", 4, fails("abc", "Index 4 is out of bounds", "Index 4 is out of bounds")),
+                arguments("c", 3, fails("abc", "Index 3 is out of bounds", "Index 3 is out of bounds")),
+                arguments(
+                        "cd",
+                        2,
+                        fails("abc", "c", "Index 2 is within bounds, but the desired element was not found there")
+                )
+        );
     }
 
-    @Test
-    void givenLetterAtIndexAndLater_whenHasAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.hasAtIndex('c', 0))
-            .result(true)
-            .name("hasAtIndex[c, 0]")
-            .expected("c")
-            .actual("c")
-            .hint("Desired element found at index 0")
-            .run();
-    }
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("hasAtIndexStringCases")
+    void givenString_whenHasAtIndex_thenOutcomeIsCorrect(
+            final String desired,
+            final int index,
+            final Case<String> testCase
+    ) {
 
-    @Test
-    void givenIndexOutOfBounds_whenHasAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex('c', 3))
-            .result(false)
-            .name("hasAtIndex[c, 3]")
-            .expected("c")
-            .actual("Index 3 is out of bounds")
-            .hint("Index 3 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenHasAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex("c", 0))
-            .result(false)
-            .name("hasAtIndex[c, 0]")
-            .expected("c")
-            .actual("a")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenHasAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex("c", 0))
-            .result(true)
-            .name("hasAtIndex[c, 0]")
-            .expected("c")
-            .actual("c")
-            .hint("Desired element found at index 0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenHasAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex("z", 0))
-            .result(false)
-            .name("hasAtIndex[z, 0]")
-            .expected("z")
-            .actual("c")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndLater_whenHasAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("cabc")
-            .expression(value -> value.hasAtIndex("c", 0))
-            .result(true)
-            .name("hasAtIndex[c, 0]")
-            .expected("c")
-            .actual("c")
-            .hint("Desired element found at index 0")
-            .run();
-    }
-
-    @Test
-    void givenIndexOutOfBounds_whenHasAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex("c", 3))
-            .result(false)
-            .name("hasAtIndex[c, 3]")
-            .expected("c")
-            .actual("Index 3 is out of bounds")
-            .hint("Index 3 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenMultiCharacterNeedleAfterFirstIndex_whenHasAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex("bc", 1))
-            .result(true)
-            .name("hasAtIndex[bc, 1]")
-            .expected("bc")
-            .actual("bc")
-            .hint("Desired element found at index 1")
-            .run();
-    }
-
-    @Test
-    void givenMultiCharacterNeedleAtIndexPastNeedleLength_whenHasAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("abcabc")
-            .expression(value -> value.hasAtIndex("bc", 4))
-            .result(true)
-            .name("hasAtIndex[bc, 4]")
-            .expected("bc")
-            .actual("bc")
-            .hint("Desired element found at index 4")
-            .run();
-    }
-
-    @Test
-    void givenNegativeIndex_whenHasAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex('c', -1))
-            .result(false)
-            .name("hasAtIndex[c, -1]")
-            .expected("c")
-            .actual("Index -1 is out of bounds")
-            .hint("Index -1 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenNegativeIndex_whenHasAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.hasAtIndex("c", -1))
-            .result(false)
-            .name("hasAtIndex[c, -1]")
-            .expected("c")
-            .actual("Index -1 is out of bounds")
-            .hint("Index -1 is out of bounds")
-            .run();
+        newTestCase(testCase)
+                .expression(value -> value.hasAtIndex(desired, index))
+                .name("hasAtIndex[" + desired + ", " + index + "]")
+                .expected(desired)
+                .run();
     }
 
     @Test
@@ -1609,190 +1131,58 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .run();
     }
 
-    @Test
-    void givenIndexEqualToLength_whenHasAtIndexEmpty_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex("", 3))
-            .result(true)
-            .name("hasAtIndex[, 3]")
-            .expected("")
-            .actual("")
-            .hint("Desired element found at index 3")
-            .run();
-    }
-
-    @Test
-    void givenIndexPastLength_whenHasAtIndexEmpty_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex("", 4))
-            .result(false)
-            .name("hasAtIndex[, 4]")
-            .expected("")
-            .actual("Index 4 is out of bounds")
-            .hint("Index 4 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenIndexEqualToLength_whenHasAtIndexNonEmpty_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex("c", 3))
-            .result(false)
-            .name("hasAtIndex[c, 3]")
-            .expected("c")
-            .actual("Index 3 is out of bounds")
-            .hint("Index 3 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenDesiredLongerThanRemainder_whenHasAtIndex_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.hasAtIndex("cd", 2))
-            .result(false)
-            .name("hasAtIndex[cd, 2]")
-            .expected("cd")
-            .actual("c")
-            .hint("Index 2 is within bounds, but the desired element was not found there")
-            .run();
-    }
-
     // -------------------------------------------------------------------------
     // doesNotHaveAtIndex
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtIndex('c', 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("a")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
+    private static Stream<Arguments> doesNotHaveAtIndexCharacterCases() {
+        return Stream.of(
+                arguments('c', 0, passes("abc", "a", NOT_AT_INDEX_0)),
+                arguments('c', 0, fails("cba", "c", "Desired element found at index 0")),
+                arguments('z', 0, passes("cba", "c", NOT_AT_INDEX_0)),
+                arguments('c', 2, fails("cbc", "c", "Desired element found at index 2")),
+                arguments('c', 3, passes("cba", "Index 3 is out of bounds", "Index 3 is out of bounds"))
+        );
     }
 
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex('c', 0))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("c")
-            .hint("Desired element found at index 0")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("doesNotHaveAtIndexCharacterCases")
+    void givenCharacter_whenDoesNotHaveAtIndex_thenOutcomeIsCorrect(
+            final char desired,
+            final int index,
+            final Case<String> testCase
+    ) {
+
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveAtIndex(desired, index))
+                .name("doesNotHaveAtIndex[" + desired + ", " + index + "]")
+                .expected("not[" + desired + "]")
+                .run();
     }
 
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex('z', 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[z, 0]")
-            .expected("not[z]")
-            .actual("c")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
+    private static Stream<Arguments> doesNotHaveAtIndexStringCases() {
+        return Stream.of(
+                arguments("c", 0, passes("abc", "a", NOT_AT_INDEX_0)),
+                arguments("c", 0, fails("cba", "c", "Desired element found at index 0")),
+                arguments("z", 0, passes("cba", "c", NOT_AT_INDEX_0)),
+                arguments("c", 2, fails("cbc", "c", "Desired element found at index 2")),
+                arguments("bc", 1, fails("abc", "bc", "Desired element found at index 1"))
+        );
     }
 
-    @Test
-    void givenLetterAtIndexAndEarlier_whenDoesNotHaveAtIndexChar_thenFalse() {
-        newTestCase()
-            .subject("cbc")
-            .expression(value -> value.doesNotHaveAtIndex('c', 2))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 2]")
-            .expected("not[c]")
-            .actual("c")
-            .hint("Desired element found at index 2")
-            .run();
-    }
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("doesNotHaveAtIndexStringCases")
+    void givenString_whenDoesNotHaveAtIndex_thenOutcomeIsCorrect(
+            final String desired,
+            final int index,
+            final Case<String> testCase
+    ) {
 
-    @Test
-    void givenIndexOutOfBounds_whenDoesNotHaveAtIndexChar_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex('c', 3))
-            .result(true)
-            .name("doesNotHaveAtIndex[c, 3]")
-            .expected("not[c]")
-            .actual("Index 3 is out of bounds")
-            .hint("Index 3 is out of bounds")
-            .run();
-    }
-
-    @Test
-    void givenLetterNotAtIndex_whenDoesNotHaveAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtIndex("c", 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("a")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndex_whenDoesNotHaveAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex("c", 0))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 0]")
-            .expected("not[c]")
-            .actual("c")
-            .hint("Desired element found at index 0")
-            .run();
-    }
-
-    @Test
-    void givenMissingLetter_whenDoesNotHaveAtIndexString_thenTrue() {
-        newTestCase()
-            .subject("cba")
-            .expression(value -> value.doesNotHaveAtIndex("z", 0))
-            .result(true)
-            .name("doesNotHaveAtIndex[z, 0]")
-            .expected("not[z]")
-            .actual("c")
-            .hint("Index 0 is within bounds, but the desired element was not found there")
-            .run();
-    }
-
-    @Test
-    void givenLetterAtIndexAndEarlier_whenDoesNotHaveAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("cbc")
-            .expression(value -> value.doesNotHaveAtIndex("c", 2))
-            .result(false)
-            .name("doesNotHaveAtIndex[c, 2]")
-            .expected("not[c]")
-            .actual("c")
-            .hint("Desired element found at index 2")
-            .run();
-    }
-
-    @Test
-    void givenMultiCharacterNeedleAfterFirstIndex_whenDoesNotHaveAtIndexString_thenFalse() {
-        newTestCase()
-            .subject("abc")
-            .expression(value -> value.doesNotHaveAtIndex("bc", 1))
-            .result(false)
-            .name("doesNotHaveAtIndex[bc, 1]")
-            .expected("not[bc]")
-            .actual("bc")
-            .hint("Desired element found at index 1")
-            .run();
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveAtIndex(desired, index))
+                .name("doesNotHaveAtIndex[" + desired + ", " + index + "]")
+                .expected("not[" + desired + "]")
+                .run();
     }
 
     // -------------------------------------------------------------------------
