@@ -27,10 +27,14 @@ import java.util.OptionalLong;
 abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWholeNumberArrayValue<A, T, V>>
         extends BaseNumericArrayValue<A, T, V> {
 
-    static final Comparator<Number> ORDER = Comparator.comparingLong(Number::longValue);
+    private static final Comparator<Number> ORDER = Comparator.comparingLong(Number::longValue);
 
     BaseWholeNumberArrayValue(final @Nullable A subject, final String name, final PrimitiveArrayOperations<T, A> operations, final OrderConditions<A> orderConditions) {
         super(subject, name, operations, ORDER, orderConditions);
+    }
+
+    static Comparator<Number> order() {
+        return ORDER;
     }
 
     /**

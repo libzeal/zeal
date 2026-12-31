@@ -14,7 +14,7 @@ public final class ShortArrayValue
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
     // These conditions have no arguments, so every value shares them
-    private static final OrderConditions<short[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, ORDER);
+    private static final OrderConditions<short[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, order());
 
     /**
      * Creates a new {@code short[]} value.

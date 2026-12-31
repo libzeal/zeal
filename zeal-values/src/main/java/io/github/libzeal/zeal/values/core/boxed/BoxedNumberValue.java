@@ -82,7 +82,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isMaxValue() {
-        return append(conditions.isMaxValue);
+        return append(conditions.isMaxValue());
     }
 
     /**
@@ -91,7 +91,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isMinValue() {
-        return append(conditions.isMinValue);
+        return append(conditions.isMinValue());
     }
 
     /**
@@ -100,7 +100,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isZero() {
-        return append(conditions.isZero);
+        return append(conditions.isZero());
     }
 
     /**
@@ -109,7 +109,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNotZero() {
-        return append(conditions.isNotZero);
+        return append(conditions.isNotZero());
     }
 
     /**
@@ -118,7 +118,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isPositive() {
-        return append(conditions.isPositive);
+        return append(conditions.isPositive());
     }
 
     /**
@@ -127,7 +127,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNotPositive() {
-        return append(conditions.isNotPositive);
+        return append(conditions.isNotPositive());
     }
 
     /**
@@ -136,7 +136,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNegative() {
-        return append(conditions.isNegative);
+        return append(conditions.isNegative());
     }
 
     /**
@@ -145,7 +145,7 @@ public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedN
      * @return This value (fluent interface).
      */
     public V isNotNegative() {
-        return append(conditions.isNotNegative);
+        return append(conditions.isNotNegative());
     }
 
     /**

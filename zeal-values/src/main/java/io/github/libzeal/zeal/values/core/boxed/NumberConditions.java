@@ -16,14 +16,14 @@ final class NumberConditions<N extends Number> {
     private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
 
     private final BoxedNumberOperations<N> operations;
-    final Condition<N> isMaxValue;
-    final Condition<N> isMinValue;
-    final Condition<N> isZero;
-    final Condition<N> isNotZero;
-    final Condition<N> isPositive;
-    final Condition<N> isNotPositive;
-    final Condition<N> isNegative;
-    final Condition<N> isNotNegative;
+    private final Condition<N> isMaxValue;
+    private final Condition<N> isMinValue;
+    private final Condition<N> isZero;
+    private final Condition<N> isNotZero;
+    private final Condition<N> isPositive;
+    private final Condition<N> isNotPositive;
+    private final Condition<N> isNegative;
+    private final Condition<N> isNotNegative;
 
     NumberConditions(final BoxedNumberOperations<N> operations) {
 
@@ -66,6 +66,38 @@ final class NumberConditions<N extends Number> {
                 .name(name)
                 .expected(Statement.of(operator + " ").value(value))
                 .build();
+    }
+
+    Condition<N> isMaxValue() {
+        return isMaxValue;
+    }
+
+    Condition<N> isMinValue() {
+        return isMinValue;
+    }
+
+    Condition<N> isZero() {
+        return isZero;
+    }
+
+    Condition<N> isNotZero() {
+        return isNotZero;
+    }
+
+    Condition<N> isPositive() {
+        return isPositive;
+    }
+
+    Condition<N> isNotPositive() {
+        return isNotPositive;
+    }
+
+    Condition<N> isNegative() {
+        return isNegative;
+    }
+
+    Condition<N> isNotNegative() {
+        return isNotNegative;
     }
 
     Condition<N> isLessThan(final @Nullable N value) {

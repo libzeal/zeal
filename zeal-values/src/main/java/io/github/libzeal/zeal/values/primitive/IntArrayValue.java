@@ -13,7 +13,7 @@ public final class IntArrayValue extends BaseWholeNumberArrayValue<int[], Intege
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
     // These conditions have no arguments, so every value shares them
-    private static final OrderConditions<int[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, ORDER);
+    private static final OrderConditions<int[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, order());
 
     /**
      * Creates a new {@code int[]} value.

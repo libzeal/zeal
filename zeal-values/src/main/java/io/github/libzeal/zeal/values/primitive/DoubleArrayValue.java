@@ -13,7 +13,7 @@ public final class DoubleArrayValue extends BaseFloatingPointArrayValue<double[]
             new PrimitiveArrayOperations<>(array -> array.length, (array, index) -> array[index]);
 
     // These conditions have no arguments, so every value shares them
-    private static final OrderConditions<double[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, ORDER);
+    private static final OrderConditions<double[]> ORDER_CONDITIONS = OrderConditions.of(OPERATIONS, order());
 
     /**
      * Creates a new {@code double[]} value.
