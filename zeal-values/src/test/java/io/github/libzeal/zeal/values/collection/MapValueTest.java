@@ -2,7 +2,11 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.AbstractMap.SimpleEntry;
 import java.util.LinkedHashMap;
@@ -15,11 +19,14 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String, Integer>> {
 
@@ -66,40 +73,22 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     // isEmpty
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenEmptyMap_whenIsEmpty_thenTrue() {
-        newTestCase()
-            .subject(Map.of())
-            .expression(MapValue::isEmpty)
-            .result(true)
-            .name("isEmpty")
-            .expected("size = 0")
-            .actual("size = 0")
-            .run();
+    private static Stream<Case<Map<String, Integer>>> isEmptyCases() {
+        return Stream.of(
+                passes(Map.of(), "size = 0"),
+                fails(mapOf("a", 1), "size = 1"),
+                fails(null, "(null)")
+        );
     }
 
-    @Test
-    void givenNonEmptyMap_whenIsEmpty_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(MapValue::isEmpty)
-            .result(false)
-            .name("isEmpty")
-            .expected("size = 0")
-            .actual("size = 1")
-            .run();
-    }
-
-    @Test
-    void givenNullMap_whenIsEmpty_thenFalse() {
-        newTestCase()
-            .subject(null)
-            .expression(MapValue::isEmpty)
-            .result(false)
-            .name("isEmpty")
-            .expected("size = 0")
-            .actual("(null)")
-            .run();
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isEmptyCases")
+    void whenIsEmpty_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(MapValue::isEmpty)
+                .name("isEmpty")
+                .expected("size = 0")
+                .run();
     }
 
     // -------------------------------------------------------------------------
@@ -218,28 +207,23 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     // includesKey
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenKeyPresent_whenIncludesKey_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.includesKey("a"))
-            .result(true)
-            .name("includesKey[a]")
-            .expected("includesKey[a]")
-            .actual("includesKey[a]")
-            .run();
+    private static Stream<Arguments> includesKeyCases() {
+        return Stream.of(
+                arguments("a", passes(mapOf("a", 1), "includesKey[a]")),
+                arguments("z", fails(mapOf("a", 1), "excludesKey[z]")),
+                arguments("A", passes(caseInsensitiveMapOf("a", 1), "includesKey[A]")),
+                arguments("a", fails(null, "(null)"))
+        );
     }
 
-    @Test
-    void givenKeyMissing_whenIncludesKey_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.includesKey("z"))
-            .result(false)
-            .name("includesKey[z]")
-            .expected("includesKey[z]")
-            .actual("excludesKey[z]")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("includesKeyCases")
+    void whenIncludesKey_thenOutcomeIsCorrect(final String key, final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesKey(key))
+                .name("includesKey[" + key + "]")
+                .expected("includesKey[" + key + "]")
+                .run();
     }
 
     @Test
@@ -263,30 +247,6 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
             .name("includesKey[(null)]")
             .expected("includesKey[(null)]")
             .actual("includesKey[(null)]")
-            .run();
-    }
-
-    @Test
-    void givenSortedMapWithCaseInsensitiveOrder_whenIncludesKeyWithDifferentCase_thenTrue() {
-        newTestCase()
-            .subject(caseInsensitiveMapOf("a", 1))
-            .expression(value -> value.includesKey("A"))
-            .result(true)
-            .name("includesKey[A]")
-            .expected("includesKey[A]")
-            .actual("includesKey[A]")
-            .run();
-    }
-
-    @Test
-    void givenNullMap_whenIncludesKey_thenFalse() {
-        newTestCase()
-            .subject(null)
-            .expression(value -> value.includesKey("a"))
-            .result(false)
-            .name("includesKey[a]")
-            .expected("includesKey[a]")
-            .actual("(null)")
             .run();
     }
 
@@ -942,43 +902,27 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     // includesEntry
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenEntryPresent_whenIncludesEntry_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1, "b", 2))
-            .expression(value -> value.includesEntry("a", 1))
-            .result(true)
-            .name("includesEntry[a, 1]")
-            .expected("entry[a=1]")
-            .actual("entry[a=1]")
-            .hint("Subject includes entry[a=1]")
-            .run();
+    private static Stream<Arguments> includesEntryCases() {
+        return Stream.of(
+                arguments("a", 1, passes(mapOf("a", 1, "b", 2), "entry[a=1]", "Subject includes entry[a=1]")),
+                arguments("a", 2, fails(mapOf("a", 1), "entry[a=1]", "Key 'a' maps to '1'")),
+                arguments("z", 1, fails(mapOf("a", 1), "no entry for key 'z'", "Key 'z' not found in subject"))
+        );
     }
 
-    @Test
-    void givenKeyWithDifferentValue_whenIncludesEntry_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.includesEntry("a", 2))
-            .result(false)
-            .name("includesEntry[a, 2]")
-            .expected("entry[a=2]")
-            .actual("entry[a=1]")
-            .hint("Key 'a' maps to '1'")
-            .run();
-    }
+    @ParameterizedTest(name = "{0}, {1}, {2}")
+    @MethodSource("includesEntryCases")
+    void whenIncludesEntry_thenOutcomeIsCorrect(
+            final String key,
+            final int entryValue,
+            final Case<Map<String, Integer>> testCase
+    ) {
 
-    @Test
-    void givenKeyMissing_whenIncludesEntry_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1))
-            .expression(value -> value.includesEntry("z", 1))
-            .result(false)
-            .name("includesEntry[z, 1]")
-            .expected("entry[z=1]")
-            .actual("no entry for key 'z'")
-            .hint("Key 'z' not found in subject")
-            .run();
+        newTestCase(testCase)
+                .expression(value -> value.includesEntry(key, entryValue))
+                .name("includesEntry[" + key + ", " + entryValue + "]")
+                .expected("entry[" + key + "=" + entryValue + "]")
+                .run();
     }
 
     @Test
@@ -1558,43 +1502,36 @@ class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String
     // anyKeySatisfies
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenOneKeyMatches_whenAnyKeySatisfies_thenTrue() {
-        newTestCase()
-            .subject(mapOf("a", 1, "bb", 2))
-            .expression(value -> value.anyKeySatisfies(k -> k.length() == 2))
-            .result(true)
-            .name("anyKeySatisfies")
-            .expected("At least one key satisfies condition")
-            .actual("At least one key satisfies condition")
-            .hint("The first key that satisfies condition: bb")
-            .run();
+    private static Stream<Arguments> anyKeySatisfiesCases() {
+        return Stream.of(
+                arguments(
+                        2,
+                        passes(
+                                mapOf("a", 1, "bb", 2),
+                                "At least one key satisfies condition",
+                                "The first key that satisfies condition: bb"
+                        )
+                ),
+                arguments(
+                        1,
+                        passes(
+                                mapOf("a", 1, "b", 2),
+                                "At least one key satisfies condition",
+                                "The first key that satisfies condition: a"
+                        )
+                ),
+                arguments(2, fails(mapOf("a", 1, "b", 2), "No keys satisfy condition", "No keys satisfy condition"))
+        );
     }
 
-    @Test
-    void givenAllKeysMatch_whenAnyKeySatisfies_thenFirstMatchingKeyInHint() {
-        newTestCase()
-            .subject(mapOf("a", 1, "b", 2))
-            .expression(value -> value.anyKeySatisfies(k -> k.length() == 1))
-            .result(true)
-            .name("anyKeySatisfies")
-            .expected("At least one key satisfies condition")
-            .actual("At least one key satisfies condition")
-            .hint("The first key that satisfies condition: a")
-            .run();
-    }
-
-    @Test
-    void givenNoKeysMatch_whenAnyKeySatisfies_thenFalse() {
-        newTestCase()
-            .subject(mapOf("a", 1, "b", 2))
-            .expression(value -> value.anyKeySatisfies(k -> k.length() == 2))
-            .result(false)
-            .name("anyKeySatisfies")
-            .expected("At least one key satisfies condition")
-            .actual("No keys satisfy condition")
-            .hint("No keys satisfy condition")
-            .run();
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("anyKeySatisfiesCases")
+    void whenAnyKeySatisfies_thenOutcomeIsCorrect(final int length, final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.anyKeySatisfies(key -> key.length() == length))
+                .name("anyKeySatisfies")
+                .expected("At least one key satisfies condition")
+                .run();
     }
 
     @Test

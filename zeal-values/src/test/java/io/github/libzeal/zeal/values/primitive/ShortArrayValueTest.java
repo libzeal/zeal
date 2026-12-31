@@ -59,7 +59,7 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // minIs
+    // minimumIs
     // -------------------------------------------------------------------------
 
     @Test
@@ -76,7 +76,7 @@ class ShortArrayValueTest extends ObjectValueTest<short[], ShortArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // maxIs
+    // maximumIs
     // -------------------------------------------------------------------------
 
     @Test

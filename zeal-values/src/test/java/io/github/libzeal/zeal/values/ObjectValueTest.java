@@ -7,6 +7,7 @@ import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Evaluated;
 import io.github.libzeal.zeal.logic.evaluation.SkippableEvaluation.Skipped;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.core.test.ValueAssertion;
+import io.github.libzeal.zeal.values.core.test.Case;
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -39,6 +40,14 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
 
     public ValueTestCaseBuilder<T, E> newTestCase() {
         return ValueTestCaseBuilder.forValue(this::expression);
+    }
+
+    public ValueTestCaseBuilder<T, E> newTestCase(final Case<T> testCase) {
+        return newTestCase()
+                .subject(testCase.subject())
+                .result(testCase.result())
+                .actual(testCase.actual())
+                .hint(testCase.hint());
     }
 
     private static final class UnrelatedClass {

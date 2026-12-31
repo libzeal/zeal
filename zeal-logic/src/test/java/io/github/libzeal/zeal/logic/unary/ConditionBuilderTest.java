@@ -8,7 +8,8 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,9 +18,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class ConditionBuilderTest {
 
@@ -197,8 +200,17 @@ class ConditionBuilderTest {
         assertEquals(expected, rationale.negatedHint().orElseThrow());
     }
 
-    @ParameterizedTest
-    @CsvSource({"true, false", "false, false", "true, true", "false, true"})
+    private static Stream<Arguments> resultsAndNegations() {
+        return Stream.of(
+                arguments(true, false),
+                arguments(false, false),
+                arguments(true, true),
+                arguments(false, true)
+        );
+    }
+
+    @ParameterizedTest(name = "passes: {0}, negated: {1}")
+    @MethodSource("resultsAndNegations")
     void givenStatementsWithManyElements_whenEvaluate_thenCapturedBasedOnResult(final boolean passes, final boolean negated) {
 
         final Condition<List<Integer>> condition = manyInStatements(passes).build();

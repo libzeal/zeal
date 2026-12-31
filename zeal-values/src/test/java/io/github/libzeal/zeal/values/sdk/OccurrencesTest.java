@@ -4,14 +4,16 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.function.LongFunction;
+import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class OccurrencesTest {
 
@@ -54,32 +56,34 @@ class OccurrencesTest {
     // exactly
     // -------------------------------------------------------------------------
 
-    @ParameterizedTest
-    @CsvSource({
-            "exactly, 3, true",
-            "exactly, 2, false",
-            "moreThan, 2, true",
-            "moreThan, 3, false",
-            "moreThanOrEqualTo, 3, true",
-            "moreThanOrEqualTo, 4, false",
-            "lessThan, 4, true",
-            "lessThan, 3, false",
-            "lessThanOrEqualTo, 3, true",
-            "lessThanOrEqualTo, 2, false"
-    })
-    void givenComparison_whenEvaluate_thenResultIsCorrect(final String comparison, final long times, final boolean expected) {
+    private static Stream<Arguments> comparisons() {
 
         final Occurrences.Of<String, List<String>> of = occurrences().of("a");
-        final LongFunction<Condition<List<String>>> condition = switch (comparison) {
-            case "exactly" -> of::exactly;
-            case "moreThan" -> of::moreThan;
-            case "moreThanOrEqualTo" -> of::moreThanOrEqualTo;
-            case "lessThan" -> of::lessThan;
-            case "lessThanOrEqualTo" -> of::lessThanOrEqualTo;
-            default -> throw new IllegalArgumentException(comparison);
-        };
 
-        assertEquals(expected, evaluate(condition.apply(times)).isTrue());
+        return Stream.of(
+                arguments(of.exactly(3), true),
+                arguments(of.exactly(2), false),
+                arguments(of.moreThan(2), true),
+                arguments(of.moreThan(3), false),
+                arguments(of.moreThanOrEqualTo(3), true),
+                arguments(of.moreThanOrEqualTo(4), false),
+                arguments(of.lessThan(4), true),
+                arguments(of.lessThan(3), false),
+                arguments(of.lessThanOrEqualTo(3), true),
+                arguments(of.lessThanOrEqualTo(2), false)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("comparisons")
+    void givenComparison_whenEvaluate_thenResultIsCorrect(
+            final Condition<List<String>> condition,
+            final boolean expected
+    ) {
+
+        final Evaluation evaluation = evaluate(condition);
+
+        assertEquals(expected, evaluation.isTrue(), evaluation.name().toString());
     }
 
     @Test

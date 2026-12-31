@@ -85,7 +85,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // minIs
+    // minimumIs
     // -------------------------------------------------------------------------
 
     @Test
@@ -102,7 +102,7 @@ class LongArrayValueTest extends ObjectValueTest<long[], LongArrayValue> {
     }
 
     // -------------------------------------------------------------------------
-    // maxIs
+    // maximumIs
     // -------------------------------------------------------------------------
 
     @Test

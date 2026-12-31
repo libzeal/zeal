@@ -1,7 +1,14 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.stream.Stream;
+
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 
 class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
@@ -40,81 +47,24 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
     // isEqualTo
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenBelowRange_whenIsEqualToWithTolerance_thenFalse() {
-        newTestCase()
-                .subject(-0.1f)
-                .expression(value -> value.isEqualTo(1.0f, 1.0f))
-                .result(false)
-                .name("isEqualTo[1.0, 1.0]")
-                .expected("1.0 +/- 1.0")
-                .actual(described(-0.1f))
-                .hint("Subject is not within 1.0 of 1.0")
-                .run();
+    private static Stream<Case<Float>> isEqualToWithToleranceCases() {
+        return Stream.of(
+                fails(-0.1f, described(-0.1f), "Subject is not within 1.0 of 1.0"),
+                passes(0.0f, described(0.0f), "Subject is within 1.0 of 1.0"),
+                passes(0.1f, described(0.1f), "Subject is within 1.0 of 1.0"),
+                passes(1.9f, described(1.9f), "Subject is within 1.0 of 1.0"),
+                passes(2.0f, described(2.0f), "Subject is within 1.0 of 1.0"),
+                fails(2.1f, described(2.1f), "Subject is not within 1.0 of 1.0")
+        );
     }
 
-    @Test
-    void givenLowerBound_whenIsEqualToWithTolerance_thenTrue() {
-        newTestCase()
-                .subject(0.0f)
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isEqualToWithToleranceCases")
+    void whenIsEqualToWithTolerance_thenOutcomeIsCorrect(final Case<Float> testCase) {
+        newTestCase(testCase)
                 .expression(value -> value.isEqualTo(1.0f, 1.0f))
-                .result(true)
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .actual(described(0.0f))
-                .hint("Subject is within 1.0 of 1.0")
-                .run();
-    }
-
-    @Test
-    void givenNearLowerBound_whenIsEqualToWithTolerance_thenTrue() {
-        newTestCase()
-                .subject(0.1f)
-                .expression(value -> value.isEqualTo(1.0f, 1.0f))
-                .result(true)
-                .name("isEqualTo[1.0, 1.0]")
-                .expected("1.0 +/- 1.0")
-                .actual(described(0.1f))
-                .hint("Subject is within 1.0 of 1.0")
-                .run();
-    }
-
-    @Test
-    void givenNearUpperBound_whenIsEqualToWithTolerance_thenTrue() {
-        newTestCase()
-                .subject(1.9f)
-                .expression(value -> value.isEqualTo(1.0f, 1.0f))
-                .result(true)
-                .name("isEqualTo[1.0, 1.0]")
-                .expected("1.0 +/- 1.0")
-                .actual(described(1.9f))
-                .hint("Subject is within 1.0 of 1.0")
-                .run();
-    }
-
-    @Test
-    void givenUpperBound_whenIsEqualToWithTolerance_thenTrue() {
-        newTestCase()
-                .subject(2.0f)
-                .expression(value -> value.isEqualTo(1.0f, 1.0f))
-                .result(true)
-                .name("isEqualTo[1.0, 1.0]")
-                .expected("1.0 +/- 1.0")
-                .actual(described(2.0f))
-                .hint("Subject is within 1.0 of 1.0")
-                .run();
-    }
-
-    @Test
-    void givenAboveRange_whenIsEqualToWithTolerance_thenFalse() {
-        newTestCase()
-                .subject(2.1f)
-                .expression(value -> value.isEqualTo(1.0f, 1.0f))
-                .result(false)
-                .name("isEqualTo[1.0, 1.0]")
-                .expected("1.0 +/- 1.0")
-                .actual(described(2.1f))
-                .hint("Subject is not within 1.0 of 1.0")
                 .run();
     }
 
@@ -135,39 +85,21 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
     // isFinite
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenPositiveInfinity_whenIsFinite_thenFalse() {
-        newTestCase()
-                .subject(Float.POSITIVE_INFINITY)
-                .expression(BoxedFloatValue::isFinite)
-                .result(false)
-                .name("isFinite")
-                .expected("finite")
-                .actual(described(Float.POSITIVE_INFINITY))
-                .run();
+    private static Stream<Case<Float>> isFiniteCases() {
+        return Stream.of(
+                fails(Float.POSITIVE_INFINITY, described(Float.POSITIVE_INFINITY)),
+                fails(Float.NEGATIVE_INFINITY, described(Float.NEGATIVE_INFINITY)),
+                passes(0.0f, described(0.0f))
+        );
     }
 
-    @Test
-    void givenNegativeInfinity_whenIsFinite_thenFalse() {
-        newTestCase()
-                .subject(Float.NEGATIVE_INFINITY)
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isFiniteCases")
+    void whenIsFinite_thenOutcomeIsCorrect(final Case<Float> testCase) {
+        newTestCase(testCase)
                 .expression(BoxedFloatValue::isFinite)
-                .result(false)
                 .name("isFinite")
                 .expected("finite")
-                .actual(described(Float.NEGATIVE_INFINITY))
-                .run();
-    }
-
-    @Test
-    void givenZero_whenIsFinite_thenTrue() {
-        newTestCase()
-                .subject(exampleZeroValue())
-                .expression(BoxedFloatValue::isFinite)
-                .result(true)
-                .name("isFinite")
-                .expected("finite")
-                .actual(described(exampleZeroValue()))
                 .run();
     }
 
@@ -175,39 +107,21 @@ class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
     // isInfinite
     // -------------------------------------------------------------------------
 
-    @Test
-    void givenPositiveInfinity_whenIsInfinite_thenTrue() {
-        newTestCase()
-                .subject(Float.POSITIVE_INFINITY)
-                .expression(BoxedFloatValue::isInfinite)
-                .result(true)
-                .name("isInfinite")
-                .expected("infinite")
-                .actual(described(Float.POSITIVE_INFINITY))
-                .run();
+    private static Stream<Case<Float>> isInfiniteCases() {
+        return Stream.of(
+                passes(Float.POSITIVE_INFINITY, described(Float.POSITIVE_INFINITY)),
+                passes(Float.NEGATIVE_INFINITY, described(Float.NEGATIVE_INFINITY)),
+                fails(0.0f, described(0.0f))
+        );
     }
 
-    @Test
-    void givenNegativeInfinity_whenIsInfinite_thenTrue() {
-        newTestCase()
-                .subject(Float.NEGATIVE_INFINITY)
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isInfiniteCases")
+    void whenIsInfinite_thenOutcomeIsCorrect(final Case<Float> testCase) {
+        newTestCase(testCase)
                 .expression(BoxedFloatValue::isInfinite)
-                .result(true)
                 .name("isInfinite")
                 .expected("infinite")
-                .actual(described(Float.NEGATIVE_INFINITY))
-                .run();
-    }
-
-    @Test
-    void givenZero_whenIsInfinite_thenFalse() {
-        newTestCase()
-                .subject(exampleZeroValue())
-                .expression(BoxedFloatValue::isInfinite)
-                .result(false)
-                .name("isInfinite")
-                .expected("infinite")
-                .actual(described(exampleZeroValue()))
                 .run();
     }
 
