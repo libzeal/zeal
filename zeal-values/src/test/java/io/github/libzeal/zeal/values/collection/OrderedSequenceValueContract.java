@@ -425,7 +425,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("lastIndexOfIs[c, -1]")
             .expected("-1")
             .actual("not found")
-            .hint("Desired element last found at index -1")
+            .hint("Desired element not found in subject")
             .run();
     }
 
@@ -481,7 +481,7 @@ interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, Stri
             .name("lastIndexOfIsNot[c, -1]")
             .expected("not[-1]")
             .actual("not found")
-            .hint("Desired element last found at index -1")
+            .hint("Desired element not found in subject")
             .run();
     }
 }

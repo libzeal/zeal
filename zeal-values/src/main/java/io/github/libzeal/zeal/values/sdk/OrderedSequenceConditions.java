@@ -47,11 +47,15 @@ public final class OrderedSequenceConditions {
                 .name(ConditionName.of("lastIndexOfIs", desired, index))
                 .expectedValue(index)
                 .actualValue(context -> context.observed() == -1 ? NOT_FOUND : context.observed())
-                .hint(context -> context.observed() == -1 ?
-                        Statement.of("Desired element not found in subject") :
-                        Statement.of("Desired element last found at index ").value(context.observed()))
-                .explanation(Statement.of("Desired element last found at index ").value(index))
+                .hint(context -> lastFoundAt(context.observed()))
+                .explanation(context -> lastFoundAt(context.observed()))
                 .build();
+    }
+
+    private static Statement lastFoundAt(final int index) {
+        return index == -1 ?
+                Statement.of("Desired element not found in subject") :
+                Statement.of("Desired element last found at index ").value(index);
     }
 
     /**

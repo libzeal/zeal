@@ -1250,7 +1250,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
             .actual("not found")
-            .hint("Desired element last found at index -1")
+            .hint("Desired element not found in subject")
             .run();
     }
 
@@ -1276,7 +1276,7 @@ class StringValueTest extends ObjectValueTest<String, StringValue> {
             .name("lastIndexOfIs[(null), -1]")
             .expected("-1")
             .actual("not found")
-            .hint("Desired element last found at index -1")
+            .hint("Desired element not found in subject")
             .run();
     }
 
