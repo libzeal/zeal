@@ -8,6 +8,7 @@ import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
@@ -18,7 +19,6 @@ import java.util.regex.PatternSyntaxException;
 public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue>
         implements ComparableLike<String, StringValue> {
 
-    private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private static final StringOperations CHARACTER_OPERATIONS = new StringOperations();
     private static final StringOnStringOperations STRING_OPERATIONS = new StringOnStringOperations();
 
@@ -76,6 +76,78 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      */
     public StringValue isNotBlank() {
         return append(IS_NOT_BLANK);
+    }
+
+    public StringValue isSingleLine() {
+        return append(StringConditions.isSingleLine());
+    }
+
+    public StringValue isNotSingleLine() {
+        return append(StringConditions.isNotSingleLine());
+    }
+
+    public StringValue hasSurroundingWhitespace() {
+        return append(StringConditions.hasSurroundingWhitespace());
+    }
+
+    public StringValue doesNotHaveSurroundingWhitespace() {
+        return append(StringConditions.doesNotHaveSurroundingWhitespace());
+    }
+
+    public StringValue isUpperCase() {
+        return append(StringConditions.isUpperCase());
+    }
+
+    public StringValue isNotUpperCase() {
+        return append(StringConditions.isNotUpperCase());
+    }
+
+    public StringValue isLowerCase() {
+        return append(StringConditions.isLowerCase());
+    }
+
+    public StringValue isNotLowerCase() {
+        return append(StringConditions.isNotLowerCase());
+    }
+
+    public StringValue isAscii() {
+        return append(StringConditions.isAscii());
+    }
+
+    public StringValue isNotAscii() {
+        return append(StringConditions.isNotAscii());
+    }
+
+    public StringValue isHexadecimal() {
+        return append(StringConditions.isHexadecimal());
+    }
+
+    public StringValue isNotHexadecimal() {
+        return append(StringConditions.isNotHexadecimal());
+    }
+
+    public StringValue includesOnlyDigits() {
+        return append(StringConditions.includesOnlyDigits());
+    }
+
+    public StringValue doesNotIncludeOnlyDigits() {
+        return append(StringConditions.doesNotIncludeOnlyDigits());
+    }
+
+    public StringValue includesOnlyLetters() {
+        return append(StringConditions.includesOnlyLetters());
+    }
+
+    public StringValue doesNotIncludeOnlyLetters() {
+        return append(StringConditions.doesNotIncludeOnlyLetters());
+    }
+
+    public StringValue includesOnlyLettersOrDigits() {
+        return append(StringConditions.includesOnlyLettersOrDigits());
+    }
+
+    public StringValue doesNotIncludeOnlyLettersOrDigits() {
+        return append(StringConditions.doesNotIncludeOnlyLettersOrDigits());
     }
 
     /**
@@ -326,6 +398,14 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         );
     }
 
+    public StringValue hasLineCountOf(final int count) {
+        return append(StringConditions.hasLineCountOf(count));
+    }
+
+    public StringValue doesNotHaveLineCountOf(final int count) {
+        return append(StringConditions.doesNotHaveLineCountOf(count));
+    }
+
     /**
      * Checks if the value has a last index of the supplied character sequence
      * matching the supplied index. For more information about the indexing
@@ -449,7 +529,11 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue matches(final @Nullable String regex) {
-        return append(matchesCondition(regex));
+        return append(StringConditions.matches(regex));
+    }
+
+    public StringValue matches(final @Nullable Pattern pattern) {
+        return append(StringConditions.matches(pattern));
     }
 
     /**
@@ -467,32 +551,27 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue doesNotMatch(final @Nullable String regex) {
-
-        final ConditionName name = ConditionName.of("doesNotMatch", regex);
-
-        return append(
-                regex == null ?
-                        Conditions.fail(name, NULL_REGEX) :
-                        matchesCondition(regex).negated(name)
-        );
+        return append(StringConditions.doesNotMatch(regex));
     }
 
-    private Condition<String> matchesCondition(final @Nullable String regex) {
+    public StringValue doesNotMatch(final @Nullable Pattern pattern) {
+        return append(StringConditions.doesNotMatch(pattern));
+    }
 
-        final ConditionName name = ConditionName.of("matches", regex);
+    public StringValue includesMatchOf(final @Nullable String regex) {
+        return append(StringConditions.includesMatchOf(regex));
+    }
 
-        if (regex == null) {
-            return Conditions.fail(name, NULL_REGEX);
-        }
+    public StringValue includesMatchOf(final @Nullable Pattern pattern) {
+        return append(StringConditions.includesMatchOf(pattern));
+    }
 
-        return expression(s -> s.matches(regex))
-                .name(name)
-                .expected(Statement.of("matches[").value(regex).literal("]"))
-                .hint(Statement.of("Subject does not match '")
-                        .value(regex)
-                        .literal("' (the regex must match the entire string)"))
-                .explanation(Statement.of("Subject matches '").value(regex).literal("'"))
-                .build();
+    public StringValue excludesMatchOf(final @Nullable String regex) {
+        return append(StringConditions.excludesMatchOf(regex));
+    }
+
+    public StringValue excludesMatchOf(final @Nullable Pattern pattern) {
+        return append(StringConditions.excludesMatchOf(pattern));
     }
 
     /**
@@ -520,6 +599,30 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return append(
                 caseInsensitiveEqualTo(other).negated(ConditionName.of("isNotCaseInsensitiveEqualTo", other))
         );
+    }
+
+    public StringValue includesIgnoringCase(final @Nullable CharSequence desired) {
+        return append(StringConditions.includesIgnoringCase(asString(desired)));
+    }
+
+    public StringValue excludesIgnoringCase(final @Nullable CharSequence undesired) {
+        return append(StringConditions.excludesIgnoringCase(asString(undesired)));
+    }
+
+    public StringValue startsWithIgnoringCase(final @Nullable CharSequence desired) {
+        return append(StringConditions.startsWithIgnoringCase(asString(desired)));
+    }
+
+    public StringValue doesNotStartWithIgnoringCase(final @Nullable CharSequence undesired) {
+        return append(StringConditions.doesNotStartWithIgnoringCase(asString(undesired)));
+    }
+
+    public StringValue endsWithIgnoringCase(final @Nullable CharSequence desired) {
+        return append(StringConditions.endsWithIgnoringCase(asString(desired)));
+    }
+
+    public StringValue doesNotEndWithIgnoringCase(final @Nullable CharSequence undesired) {
+        return append(StringConditions.doesNotEndWithIgnoringCase(asString(undesired)));
     }
 
     private static Condition<String> caseInsensitiveEqualTo(final @Nullable String other) {

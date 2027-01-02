@@ -16,6 +16,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
@@ -880,13 +881,45 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
     void givenNullRegex_whenMatches_thenFalse() {
         newTestCase()
             .subject("ab")
-            .expression(value -> value.matches(null))
+            .expression(value -> value.matches((String) null))
             .result(false)
             .name("matches[(null)]")
             .expected("(always fails)")
             .actual("ab")
             .hint("Cannot match using a (null) regular expression")
             .run();
+    }
+
+    private static Stream<Case<String>> matchesPatternCases() {
+        return Stream.of(
+                passes("RING", "RING", "Subject matches 'r.*g'"),
+                fails("RINGS", "RINGS", "Subject does not match 'r.*g' (the regex must match the entire string)"),
+                fails("", "", "Subject does not match 'r.*g' (the regex must match the entire string)"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("matchesPatternCases")
+    void whenMatchesPattern_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.matches(Pattern.compile("r.*g", Pattern.CASE_INSENSITIVE)))
+                .name("matches[r.*g]")
+                .expected("matches[r.*g]")
+                .run();
+    }
+
+    @Test
+    void givenNullPattern_whenMatches_thenFalse() {
+        newTestCase()
+                .subject("ring")
+                .expression(value -> value.matches((Pattern) null))
+                .result(false)
+                .name("matches[(null)]")
+                .expected("(always fails)")
+                .actual("ring")
+                .hint("Cannot match using a (null) regular expression")
+                .run();
     }
 
     // -------------------------------------------------------------------------
@@ -897,7 +930,7 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
     void givenNullRegex_whenDoesNotMatch_thenFalse() {
         newTestCase()
             .subject("ab")
-            .expression(value -> value.doesNotMatch(null))
+            .expression(value -> value.doesNotMatch((String) null))
             .result(false)
             .name("doesNotMatch[(null)]")
             .expected("(always fails)")
@@ -930,6 +963,38 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .actual("ccc")
             .hint("Subject does not match 'a*b' (the regex must match the entire string)")
             .run();
+    }
+
+    private static Stream<Case<String>> doesNotMatchPatternCases() {
+        return Stream.of(
+                fails("RING", "RING", "Subject matches 'r.*g'"),
+                passes("RINGS", "RINGS", "Subject does not match 'r.*g' (the regex must match the entire string)"),
+                passes("", "", "Subject does not match 'r.*g' (the regex must match the entire string)"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotMatchPatternCases")
+    void whenDoesNotMatchPattern_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotMatch(Pattern.compile("r.*g", Pattern.CASE_INSENSITIVE)))
+                .name("doesNotMatch[r.*g]")
+                .expected("not[matches[r.*g]]")
+                .run();
+    }
+
+    @Test
+    void givenNullPattern_whenDoesNotMatch_thenFalse() {
+        newTestCase()
+                .subject("ring")
+                .expression(value -> value.doesNotMatch((Pattern) null))
+                .result(false)
+                .name("doesNotMatch[(null)]")
+                .expected("(always fails)")
+                .actual("ring")
+                .hint("Cannot match using a (null) regular expression")
+                .run();
     }
 
     // -------------------------------------------------------------------------
@@ -1756,5 +1821,829 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
                 .name("doesNotIncludeExactly[ab, 1]")
                 .expected("not[found 'ab' 1 time]")
                 .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isUpperCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isUpperCaseCases() {
+        return Stream.of(
+                passes("RING", "RING", "Every letter that has a case is upper case"),
+                passes("RING-1", "RING-1", "Every letter that has a case is upper case"),
+                passes("ÉOWYN", "ÉOWYN", "Every letter that has a case is upper case"),
+                fails("RiNG", "RiNG", "'i' at index 1 is not upper case"),
+                fails("", "", "Subject has no upper case letters"),
+                fails("123", "123", "Subject has no upper case letters"),
+                fails("Rǅ", "Rǅ", "'ǅ' at index 1 is not upper case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isUpperCaseCases")
+    void whenIsUpperCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isUpperCase())
+                .name("isUpperCase")
+                .expected("upper case")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotUpperCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotUpperCaseCases() {
+        return Stream.of(
+                fails("RING", "RING", "Every letter that has a case is upper case"),
+                fails("RING-1", "RING-1", "Every letter that has a case is upper case"),
+                fails("ÉOWYN", "ÉOWYN", "Every letter that has a case is upper case"),
+                passes("RiNG", "RiNG", "'i' at index 1 is not upper case"),
+                passes("", "", "Subject has no upper case letters"),
+                passes("123", "123", "Subject has no upper case letters"),
+                passes("Rǅ", "Rǅ", "'ǅ' at index 1 is not upper case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotUpperCaseCases")
+    void whenIsNotUpperCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotUpperCase())
+                .name("isNotUpperCase")
+                .expected("not upper case")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isLowerCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isLowerCaseCases() {
+        return Stream.of(
+                passes("ring", "ring", "Every letter that has a case is lower case"),
+                passes("ring-1", "ring-1", "Every letter that has a case is lower case"),
+                fails("riNg", "riNg", "'N' at index 2 is not lower case"),
+                fails("", "", "Subject has no lower case letters"),
+                fails("123", "123", "Subject has no lower case letters"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isLowerCaseCases")
+    void whenIsLowerCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isLowerCase())
+                .name("isLowerCase")
+                .expected("lower case")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotLowerCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotLowerCaseCases() {
+        return Stream.of(
+                fails("ring", "ring", "Every letter that has a case is lower case"),
+                fails("ring-1", "ring-1", "Every letter that has a case is lower case"),
+                passes("riNg", "riNg", "'N' at index 2 is not lower case"),
+                passes("", "", "Subject has no lower case letters"),
+                passes("123", "123", "Subject has no lower case letters"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotLowerCaseCases")
+    void whenIsNotLowerCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotLowerCase())
+                .name("isNotLowerCase")
+                .expected("not lower case")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isAscii
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isAsciiCases() {
+        return Stream.of(
+                passes("ring 1!", "ring 1!", "Every character is an ASCII character"),
+                passes("", "", "Every character is an ASCII character"),
+                fails("Éowyn", "Éowyn", "'É' at index 0 is not an ASCII character"),
+                fails("a💍", "a💍", "'💍' at index 1 is not an ASCII character"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isAsciiCases")
+    void whenIsAscii_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isAscii())
+                .name("isAscii")
+                .expected("ASCII")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotAscii
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotAsciiCases() {
+        return Stream.of(
+                fails("ring 1!", "ring 1!", "Every character is an ASCII character"),
+                fails("", "", "Every character is an ASCII character"),
+                passes("Éowyn", "Éowyn", "'É' at index 0 is not an ASCII character"),
+                passes("a💍", "a💍", "'💍' at index 1 is not an ASCII character"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotAsciiCases")
+    void whenIsNotAscii_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotAscii())
+                .name("isNotAscii")
+                .expected("not ASCII")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isHexadecimal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isHexadecimalCases() {
+        return Stream.of(
+                passes("00fFaA9", "00fFaA9", "Every character is a hexadecimal digit"),
+                fails("0x1F", "0x1F", "'x' at index 1 is not a hexadecimal digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isHexadecimalCases")
+    void whenIsHexadecimal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isHexadecimal())
+                .name("isHexadecimal")
+                .expected("hexadecimal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotHexadecimal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotHexadecimalCases() {
+        return Stream.of(
+                fails("00fFaA9", "00fFaA9", "Every character is a hexadecimal digit"),
+                passes("0x1F", "0x1F", "'x' at index 1 is not a hexadecimal digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotHexadecimalCases")
+    void whenIsNotHexadecimal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotHexadecimal())
+                .name("isNotHexadecimal")
+                .expected("not hexadecimal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyDigits
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> includesOnlyDigitsCases() {
+        return Stream.of(
+                passes("1937", "1937", "Every character is a digit"),
+                fails("19.37", "19.37", "'.' at index 2 is not a digit"),
+                fails("-1", "-1", "'-' at index 0 is not a digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesOnlyDigitsCases")
+    void whenIncludesOnlyDigits_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesOnlyDigits())
+                .name("includesOnlyDigits")
+                .expected("only digits")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyDigits
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotIncludeOnlyDigitsCases() {
+        return Stream.of(
+                fails("1937", "1937", "Every character is a digit"),
+                passes("19.37", "19.37", "'.' at index 2 is not a digit"),
+                passes("-1", "-1", "'-' at index 0 is not a digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeOnlyDigitsCases")
+    void whenDoesNotIncludeOnlyDigits_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeOnlyDigits())
+                .name("doesNotIncludeOnlyDigits")
+                .expected("not only digits")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyLetters
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> includesOnlyLettersCases() {
+        return Stream.of(
+                passes("Éowyn", "Éowyn", "Every character is a letter"),
+                passes("𐐀", "𐐀", "Every character is a letter"),
+                fails("Bag End", "Bag End", "' ' at index 3 is not a letter"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesOnlyLettersCases")
+    void whenIncludesOnlyLetters_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesOnlyLetters())
+                .name("includesOnlyLetters")
+                .expected("only letters")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyLetters
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotIncludeOnlyLettersCases() {
+        return Stream.of(
+                fails("Éowyn", "Éowyn", "Every character is a letter"),
+                fails("𐐀", "𐐀", "Every character is a letter"),
+                passes("Bag End", "Bag End", "' ' at index 3 is not a letter"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeOnlyLettersCases")
+    void whenDoesNotIncludeOnlyLetters_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeOnlyLetters())
+                .name("doesNotIncludeOnlyLetters")
+                .expected("not only letters")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyLettersOrDigits
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> includesOnlyLettersOrDigitsCases() {
+        return Stream.of(
+                passes("ring1", "ring1", "Every character is a letter or digit"),
+                fails("ring-1", "ring-1", "'-' at index 4 is not a letter or digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesOnlyLettersOrDigitsCases")
+    void whenIncludesOnlyLettersOrDigits_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesOnlyLettersOrDigits())
+                .name("includesOnlyLettersOrDigits")
+                .expected("only letters or digits")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyLettersOrDigits
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotIncludeOnlyLettersOrDigitsCases() {
+        return Stream.of(
+                fails("ring1", "ring1", "Every character is a letter or digit"),
+                passes("ring-1", "ring-1", "'-' at index 4 is not a letter or digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeOnlyLettersOrDigitsCases")
+    void whenDoesNotIncludeOnlyLettersOrDigits_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeOnlyLettersOrDigits())
+                .name("doesNotIncludeOnlyLettersOrDigits")
+                .expected("not only letters or digits")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isSingleLine
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isSingleLineCases() {
+        return Stream.of(
+                passes("One ring", "One ring", "Subject has no line breaks"),
+                passes("", "", "Subject has no line breaks"),
+                fails("One\nring", "One\nring", "Line break found at index 3"),
+                fails("One\r\nring", "One\r\nring", "Line break found at index 3"),
+                fails("ring\n", "ring\n", "Line break found at index 4"),
+                fails("\r", "\r", "Line break found at index 0"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isSingleLineCases")
+    void whenIsSingleLine_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isSingleLine())
+                .name("isSingleLine")
+                .expected("no line breaks")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotSingleLine
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotSingleLineCases() {
+        return Stream.of(
+                fails("One ring", "One ring", "Subject has no line breaks"),
+                fails("", "", "Subject has no line breaks"),
+                passes("One\nring", "One\nring", "Line break found at index 3"),
+                passes("One\r\nring", "One\r\nring", "Line break found at index 3"),
+                passes("ring\n", "ring\n", "Line break found at index 4"),
+                passes("\r", "\r", "Line break found at index 0"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotSingleLineCases")
+    void whenIsNotSingleLine_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotSingleLine())
+                .name("isNotSingleLine")
+                .expected("at least one line break")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // hasSurroundingWhitespace
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> hasSurroundingWhitespaceCases() {
+        return Stream.of(
+                passes(" ring", " ring", "Subject starts with whitespace"),
+                passes("ring\n", "ring\n", "Subject ends with whitespace"),
+                passes("\tring ", "\tring ", "Subject starts and ends with whitespace"),
+                passes(" ", " ", "Subject starts and ends with whitespace"),
+                fails("one ring", "one ring", "Subject does not start or end with whitespace"),
+                fails("", "", "Subject does not start or end with whitespace"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("hasSurroundingWhitespaceCases")
+    void whenHasSurroundingWhitespace_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.hasSurroundingWhitespace())
+                .name("hasSurroundingWhitespace")
+                .expected("surrounding whitespace")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveSurroundingWhitespace
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotHaveSurroundingWhitespaceCases() {
+        return Stream.of(
+                fails(" ring", " ring", "Subject starts with whitespace"),
+                fails("ring\n", "ring\n", "Subject ends with whitespace"),
+                fails("\tring ", "\tring ", "Subject starts and ends with whitespace"),
+                fails(" ", " ", "Subject starts and ends with whitespace"),
+                passes("one ring", "one ring", "Subject does not start or end with whitespace"),
+                passes("", "", "Subject does not start or end with whitespace"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotHaveSurroundingWhitespaceCases")
+    void whenDoesNotHaveSurroundingWhitespace_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveSurroundingWhitespace())
+                .name("doesNotHaveSurroundingWhitespace")
+                .expected("no surrounding whitespace")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // hasLineCountOf
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> hasLineCountOfCases() {
+        return Stream.of(
+                passes("a\nb", "line count = 2"),
+                passes("a\r\nb\n", "line count = 2"),
+                passes("\n\n", "line count = 2"),
+                fails("a", "line count = 1"),
+                fails("", "line count = 0"),
+                fails("a\n", "line count = 1"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("hasLineCountOfCases")
+    void whenHasLineCountOf_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.hasLineCountOf(2))
+                .name("hasLineCountOf[2]")
+                .expected("line count = 2")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveLineCountOf
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotHaveLineCountOfCases() {
+        return Stream.of(
+                fails("a\nb", "line count = 2"),
+                fails("a\r\nb\n", "line count = 2"),
+                fails("\n\n", "line count = 2"),
+                passes("a", "line count = 1"),
+                passes("", "line count = 0"),
+                passes("a\n", "line count = 1"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotHaveLineCountOfCases")
+    void whenDoesNotHaveLineCountOf_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveLineCountOf(2))
+                .name("doesNotHaveLineCountOf[2]")
+                .expected("line count != 2")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesMatchOf
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> includesMatchOfPatternCases() {
+        return Stream.of(
+                passes("one RiNGs", "one RiNGs", "'RiNG' at index 4 matches 'r.*g'"),
+                fails("sword", "sword", "Nothing in subject matches 'r.*g'"),
+                fails("", "", "Nothing in subject matches 'r.*g'"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesMatchOfPatternCases")
+    void whenIncludesMatchOfPattern_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesMatchOf(Pattern.compile("r.*g", Pattern.CASE_INSENSITIVE)))
+                .name("includesMatchOf[r.*g]")
+                .expected("includesMatchOf[r.*g]")
+                .run();
+    }
+
+    private static Stream<Case<String>> includesMatchOfCases() {
+        return Stream.of(
+                passes("one rings", "one rings", "'ring' at index 4 matches 'r.*g'"),
+                fails("sword", "sword", "Nothing in subject matches 'r.*g'"),
+                fails("", "", "Nothing in subject matches 'r.*g'"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesMatchOfCases")
+    void whenIncludesMatchOf_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesMatchOf("r.*g"))
+                .name("includesMatchOf[r.*g]")
+                .expected("includesMatchOf[r.*g]")
+                .run();
+    }
+
+    @Test
+    void givenNullString_whenIncludesMatchOf_thenFalse() {
+        newTestCase()
+                .subject("ring")
+                .expression(value -> value.includesMatchOf((String) null))
+                .result(false)
+                .name("includesMatchOf[(null)]")
+                .expected("(always fails)")
+                .actual("ring")
+                .hint("Cannot match using a (null) regular expression")
+                .run();
+    }
+
+    @Test
+    void givenNullPattern_whenIncludesMatchOf_thenFalse() {
+        newTestCase()
+                .subject("ring")
+                .expression(value -> value.includesMatchOf((Pattern) null))
+                .result(false)
+                .name("includesMatchOf[(null)]")
+                .expected("(always fails)")
+                .actual("ring")
+                .hint("Cannot match using a (null) regular expression")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesMatchOf
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> excludesMatchOfPatternCases() {
+        return Stream.of(
+                fails("one RiNGs", "one RiNGs", "'RiNG' at index 4 matches 'r.*g'"),
+                passes("sword", "sword", "Nothing in subject matches 'r.*g'"),
+                passes("", "", "Nothing in subject matches 'r.*g'"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("excludesMatchOfPatternCases")
+    void whenExcludesMatchOfPattern_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.excludesMatchOf(Pattern.compile("r.*g", Pattern.CASE_INSENSITIVE)))
+                .name("excludesMatchOf[r.*g]")
+                .expected("excludesMatchOf[r.*g]")
+                .run();
+    }
+
+    private static Stream<Case<String>> excludesMatchOfCases() {
+        return Stream.of(
+                fails("one rings", "one rings", "'ring' at index 4 matches 'r.*g'"),
+                passes("sword", "sword", "Nothing in subject matches 'r.*g'"),
+                passes("", "", "Nothing in subject matches 'r.*g'"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("excludesMatchOfCases")
+    void whenExcludesMatchOf_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.excludesMatchOf("r.*g"))
+                .name("excludesMatchOf[r.*g]")
+                .expected("excludesMatchOf[r.*g]")
+                .run();
+    }
+
+    @Test
+    void givenNullString_whenExcludesMatchOf_thenFalse() {
+        newTestCase()
+                .subject("ring")
+                .expression(value -> value.excludesMatchOf((String) null))
+                .result(false)
+                .name("excludesMatchOf[(null)]")
+                .expected("(always fails)")
+                .actual("ring")
+                .hint("Cannot match using a (null) regular expression")
+                .run();
+    }
+
+    @Test
+    void givenNullPattern_whenExcludesMatchOf_thenFalse() {
+        newTestCase()
+                .subject("ring")
+                .expression(value -> value.excludesMatchOf((Pattern) null))
+                .result(false)
+                .name("excludesMatchOf[(null)]")
+                .expected("(always fails)")
+                .actual("ring")
+                .hint("Cannot match using a (null) regular expression")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesIgnoringCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> includesIgnoringCaseCases() {
+        return Stream.of(
+                passes("One RiNg", "One RiNg", "'ring' found at index 4, ignoring case"),
+                passes("ring", "ring", "'ring' found at index 0, ignoring case"),
+                fails("One sword", "One sword", "Subject does not include 'ring', ignoring case"),
+                fails("rin", "rin", "Subject does not include 'ring', ignoring case"),
+                fails("", "", "Subject does not include 'ring', ignoring case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesIgnoringCaseCases")
+    void whenIncludesIgnoringCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesIgnoringCase("ring"))
+                .name("includesIgnoringCase[ring]")
+                .expected("includesIgnoringCase[ring]")
+                .run();
+    }
+
+    @Test
+    void givenEmptyAndNullArgument_whenIncludesIgnoringCase_thenOnlyEmptyFound() {
+        assertTrue(new StringValue("ring").includesIgnoringCase("").evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("").includesIgnoringCase("").evaluate(defaults()).isTrue());
+        assertFalse(new StringValue("ring").includesIgnoringCase(null).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // excludesIgnoringCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> excludesIgnoringCaseCases() {
+        return Stream.of(
+                fails("One RiNg", "One RiNg", "'ring' found at index 4, ignoring case"),
+                fails("ring", "ring", "'ring' found at index 0, ignoring case"),
+                passes("One sword", "One sword", "Subject does not include 'ring', ignoring case"),
+                passes("rin", "rin", "Subject does not include 'ring', ignoring case"),
+                passes("", "", "Subject does not include 'ring', ignoring case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("excludesIgnoringCaseCases")
+    void whenExcludesIgnoringCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.excludesIgnoringCase("ring"))
+                .name("excludesIgnoringCase[ring]")
+                .expected("excludesIgnoringCase[ring]")
+                .run();
+    }
+
+    @Test
+    void givenEmptyAndNullArgument_whenExcludesIgnoringCase_thenOnlyEmptyFound() {
+        assertFalse(new StringValue("ring").excludesIgnoringCase("").evaluate(defaults()).isTrue());
+        assertFalse(new StringValue("").excludesIgnoringCase("").evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("ring").excludesIgnoringCase(null).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // startsWithIgnoringCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> startsWithIgnoringCaseCases() {
+        return Stream.of(
+                passes("RINGS", "RINGS", "Subject starts with 'ring', ignoring case"),
+                passes("rInG", "rInG", "Subject starts with 'ring', ignoring case"),
+                fails("One RING", "One RING", "Subject does not start with 'ring', ignoring case"),
+                fails("ing", "ing", "Subject does not start with 'ring', ignoring case"),
+                fails("", "", "Subject does not start with 'ring', ignoring case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("startsWithIgnoringCaseCases")
+    void whenStartsWithIgnoringCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.startsWithIgnoringCase("ring"))
+                .name("startsWithIgnoringCase[ring]")
+                .expected("starts with 'ring', ignoring case")
+                .run();
+    }
+
+    @Test
+    void givenEmptyAndNullArgument_whenStartsWithIgnoringCase_thenOnlyEmptyFound() {
+        assertTrue(new StringValue("ring").startsWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("").startsWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertFalse(new StringValue("ring").startsWithIgnoringCase(null).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotStartWithIgnoringCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotStartWithIgnoringCaseCases() {
+        return Stream.of(
+                fails("RINGS", "RINGS", "Subject starts with 'ring', ignoring case"),
+                fails("rInG", "rInG", "Subject starts with 'ring', ignoring case"),
+                passes("One RING", "One RING", "Subject does not start with 'ring', ignoring case"),
+                passes("ing", "ing", "Subject does not start with 'ring', ignoring case"),
+                passes("", "", "Subject does not start with 'ring', ignoring case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotStartWithIgnoringCaseCases")
+    void whenDoesNotStartWithIgnoringCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotStartWithIgnoringCase("ring"))
+                .name("doesNotStartWithIgnoringCase[ring]")
+                .expected("does not start with 'ring', ignoring case")
+                .run();
+    }
+
+    @Test
+    void givenEmptyAndNullArgument_whenDoesNotStartWithIgnoringCase_thenOnlyEmptyFound() {
+        assertFalse(new StringValue("ring").doesNotStartWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertFalse(new StringValue("").doesNotStartWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("ring").doesNotStartWithIgnoringCase(null).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // endsWithIgnoringCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> endsWithIgnoringCaseCases() {
+        return Stream.of(
+                passes("One RING", "One RING", "Subject ends with 'ring', ignoring case"),
+                passes("rInG", "rInG", "Subject ends with 'ring', ignoring case"),
+                fails("RINGS", "RINGS", "Subject does not end with 'ring', ignoring case"),
+                fails("ing", "ing", "Subject does not end with 'ring', ignoring case"),
+                fails("", "", "Subject does not end with 'ring', ignoring case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("endsWithIgnoringCaseCases")
+    void whenEndsWithIgnoringCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.endsWithIgnoringCase("ring"))
+                .name("endsWithIgnoringCase[ring]")
+                .expected("ends with 'ring', ignoring case")
+                .run();
+    }
+
+    @Test
+    void givenEmptyAndNullArgument_whenEndsWithIgnoringCase_thenOnlyEmptyFound() {
+        assertTrue(new StringValue("ring").endsWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("").endsWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertFalse(new StringValue("ring").endsWithIgnoringCase(null).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotEndWithIgnoringCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> doesNotEndWithIgnoringCaseCases() {
+        return Stream.of(
+                fails("One RING", "One RING", "Subject ends with 'ring', ignoring case"),
+                fails("rInG", "rInG", "Subject ends with 'ring', ignoring case"),
+                passes("RINGS", "RINGS", "Subject does not end with 'ring', ignoring case"),
+                passes("ing", "ing", "Subject does not end with 'ring', ignoring case"),
+                passes("", "", "Subject does not end with 'ring', ignoring case"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotEndWithIgnoringCaseCases")
+    void whenDoesNotEndWithIgnoringCase_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotEndWithIgnoringCase("ring"))
+                .name("doesNotEndWithIgnoringCase[ring]")
+                .expected("does not end with 'ring', ignoring case")
+                .run();
+    }
+
+    @Test
+    void givenEmptyAndNullArgument_whenDoesNotEndWithIgnoringCase_thenOnlyEmptyFound() {
+        assertFalse(new StringValue("ring").doesNotEndWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertFalse(new StringValue("").doesNotEndWithIgnoringCase("").evaluate(defaults()).isTrue());
+        assertTrue(new StringValue("ring").doesNotEndWithIgnoringCase(null).evaluate(defaults()).isTrue());
     }
 }
