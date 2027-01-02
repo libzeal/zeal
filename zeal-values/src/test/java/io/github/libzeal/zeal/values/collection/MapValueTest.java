@@ -1833,4 +1833,255 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
 
         assertThrows(NullPointerException.class, () -> value.noValueSatisfies(null));
     }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveKeysExactly
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> doesNotHaveKeysExactlyCases() {
+        return Stream.of(
+                fails(mapOf("a", 1, "b", 1), "keys = [a, b]", "Subject has exactly the desired keys"),
+                passes(mapOf("a", 1), "keys = [a]", "Desired keys not found: [b], unexpected keys: []"),
+                passes(
+                        mapOf("a", 1, "b", 2, "c", 3),
+                        "keys = [a, b, c]",
+                        "Desired keys not found: [], unexpected keys: [c]"
+                ),
+                passes(mapOf(), "keys = []", "Desired keys not found: [a, b], unexpected keys: []"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotHaveKeysExactlyCases")
+    void whenDoesNotHaveKeysExactly_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveKeysExactly(List.of("a", "b")))
+                .name("doesNotHaveKeysExactly")
+                .expected("not[keys = [a, b]]")
+                .run();
+    }
+
+    @Test
+    void givenNullKeys_whenDoesNotHaveKeysExactly_thenFalse() {
+        newTestCase()
+                .subject(mapOf("a", 1))
+                .expression(value -> value.doesNotHaveKeysExactly(null))
+                .result(false)
+                .name("doesNotHaveKeysExactly")
+                .expected("(always fails)")
+                .actual(described(mapOf("a", 1)))
+                .hint("Cannot compare to (null) keys")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveKeysExactlyOf
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> doesNotHaveKeysExactlyOfCases() {
+        return Stream.of(
+                fails(mapOf("a", 1, "b", 1), "keys = [a, b]", "Subject has exactly the desired keys"),
+                passes(mapOf("a", 1), "keys = [a]", "Desired keys not found: [b], unexpected keys: []"),
+                passes(
+                        mapOf("a", 1, "b", 2, "c", 3),
+                        "keys = [a, b, c]",
+                        "Desired keys not found: [], unexpected keys: [c]"
+                ),
+                passes(mapOf(), "keys = []", "Desired keys not found: [a, b], unexpected keys: []"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotHaveKeysExactlyOfCases")
+    void whenDoesNotHaveKeysExactlyOf_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveKeysExactlyOf("a", "b"))
+                .name("doesNotHaveKeysExactly")
+                .expected("not[keys = [a, b]]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeValueExactly
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> doesNotIncludeValueExactlyCases() {
+        return Stream.of(
+                fails(mapOf("a", 1, "b", 1), "found '1' 2 times"),
+                passes(mapOf("a", 1), "found '1' 1 time"),
+                passes(mapOf(), "found '1' 0 times"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeValueExactlyCases")
+    void whenDoesNotIncludeValueExactly_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeValueExactly(1, 2))
+                .name("doesNotIncludeValueExactly[1, 2]")
+                .expected("not[found '1' 2 times]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeValueOnce
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> doesNotIncludeValueOnceCases() {
+        return Stream.of(
+                passes(mapOf("a", 1, "b", 1), "found '1' 2 times"),
+                fails(mapOf("a", 1), "found '1' 1 time"),
+                passes(mapOf(), "found '1' 0 times"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeValueOnceCases")
+    void whenDoesNotIncludeValueOnce_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeValueOnce(1))
+                .name("doesNotIncludeValueExactly[1, 1]")
+                .expected("not[found '1' 1 time]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveValueMatching
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> doesNotHaveValueMatchingCases() {
+        return Stream.of(
+                fails(mapOf("a", 2), "value for key 'a' satisfies condition", "Key 'a' maps to '2'"),
+                passes(mapOf("a", 1), "value for key 'a' does not satisfy condition", "Key 'a' maps to '1'"),
+                passes(mapOf("b", 2), "no entry for key 'a'", "Key 'a' not found in subject"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotHaveValueMatchingCases")
+    void whenDoesNotHaveValueMatching_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotHaveValueMatching("a", v -> v > 1))
+                .name("doesNotHaveValueMatching[a]")
+                .expected("not[value for key 'a' satisfies condition]")
+                .run();
+    }
+
+    @Test
+    void givenNullPredicate_whenDoesNotHaveValueMatching_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(Map.of("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.doesNotHaveValueMatching("a", null));
+    }
+
+    // -------------------------------------------------------------------------
+    // notAllEntriesSatisfy
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> notAllEntriesSatisfyCases() {
+        return Stream.of(
+                passes(
+                        mapOf("a", 2, "b", 1),
+                        "At least one entry does not satisfy condition",
+                        "The first entry that does not satisfy condition: entry[b=1]"
+                ),
+                fails(mapOf("a", 2), "All entries satisfy condition", "All entries satisfy condition"),
+                fails(mapOf(), "All entries satisfy condition", "All entries satisfy condition"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("notAllEntriesSatisfyCases")
+    void whenNotAllEntriesSatisfy_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.notAllEntriesSatisfy((k, v) -> v > 1))
+                .name("notAllEntriesSatisfy")
+                .expected("At least one entry does not satisfy condition")
+                .run();
+    }
+
+    @Test
+    void givenNullPredicate_whenNotAllEntriesSatisfy_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(Map.of("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.notAllEntriesSatisfy(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // notAllKeysSatisfy
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> notAllKeysSatisfyCases() {
+        return Stream.of(
+                passes(
+                        mapOf("a", 2, "b", 1),
+                        "At least one key does not satisfy condition",
+                        "The first key that does not satisfy condition: b"
+                ),
+                fails(mapOf("a", 2), "All keys satisfy condition", "All keys satisfy condition"),
+                fails(mapOf(), "All keys satisfy condition", "All keys satisfy condition"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("notAllKeysSatisfyCases")
+    void whenNotAllKeysSatisfy_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.notAllKeysSatisfy(k -> k.equals("a")))
+                .name("notAllKeysSatisfy")
+                .expected("At least one key does not satisfy condition")
+                .run();
+    }
+
+    @Test
+    void givenNullPredicate_whenNotAllKeysSatisfy_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(Map.of("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.notAllKeysSatisfy(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // notAllValuesSatisfy
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Map<String, Integer>>> notAllValuesSatisfyCases() {
+        return Stream.of(
+                passes(
+                        mapOf("a", 2, "b", 1),
+                        "At least one value does not satisfy condition",
+                        "The first value that does not satisfy condition: 1"
+                ),
+                fails(mapOf("a", 2), "All values satisfy condition", "All values satisfy condition"),
+                fails(mapOf(), "All values satisfy condition", "All values satisfy condition"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("notAllValuesSatisfyCases")
+    void whenNotAllValuesSatisfy_thenOutcomeIsCorrect(final Case<Map<String, Integer>> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.notAllValuesSatisfy(v -> v > 1))
+                .name("notAllValuesSatisfy")
+                .expected("At least one value does not satisfy condition")
+                .run();
+    }
+
+    @Test
+    void givenNullPredicate_whenNotAllValuesSatisfy_thenExceptionThrown() {
+
+        final MapValue<String, Integer> value = expression(Map.of("a", 1));
+
+        assertThrows(NullPointerException.class, () -> value.notAllValuesSatisfy(null));
+    }
 }

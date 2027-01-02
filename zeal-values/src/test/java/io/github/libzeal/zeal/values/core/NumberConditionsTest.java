@@ -154,4 +154,40 @@ class NumberConditionsTest {
     void givenNull_whenIsGreaterThanOrEqualTo_thenFails() {
         assertCannotCompareToNull(CONDITIONS.isGreaterThanOrEqualTo(null), "isGreaterThanOrEqualTo[(null)]");
     }
+
+    // -------------------------------------------------------------------------
+    // isBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsBetween_thenOnlyWithinBoundsPass() {
+        assertEquals(List.of(-1.0, 0.0, 1.0), passing(CONDITIONS.isBetween(-1.0, 1.0)));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotBetween_thenOnlyOutsideBoundsPass() {
+        assertEquals(List.of(-2.0, 2.0), passing(CONDITIONS.isNotBetween(-1.0, 1.0)));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMaxValue
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotMaxValue_thenAllButMaximumPass() {
+        assertEquals(List.of(-2.0, -1.0, 0.0, 1.0), passing(CONDITIONS.isNotMaxValue()));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMinValue
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotMinValue_thenAllButMinimumPass() {
+        assertEquals(List.of(-1.0, 0.0, 1.0, 2.0), passing(CONDITIONS.isNotMinValue()));
+    }
 }

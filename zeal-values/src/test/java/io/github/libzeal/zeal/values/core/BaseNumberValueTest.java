@@ -1,9 +1,17 @@
 package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.values.BaseValueTest;
+import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.stream.Stream;
+
+import static io.github.libzeal.zeal.values.core.test.Case.fails;
+import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public abstract class BaseNumberValueTest<T extends Number, E extends BaseNumberValue<T, E>>
         extends BaseValueTest<T, E> {
@@ -821,6 +829,180 @@ public abstract class BaseNumberValueTest<T extends Number, E extends BaseNumber
                 .name("isNotNegative")
                 .expected(">= " + described(zero))
                 .actual(described(negative))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isBetween
+    // -------------------------------------------------------------------------
+
+    Stream<Case<T>> isBetweenCases() {
+
+        final T negative = exampleNegativeValue();
+        final T zero = exampleZeroValue();
+        final T positive = examplePositiveValue();
+        final String within = " is between the lower bound of " + described(zero) +
+                " and the upper bound of " + described(positive);
+        final String tooLow = " is less than the lower bound of " + described(zero);
+        final String tooHigh = " is greater than the upper bound of " + described(positive);
+        final T minimum = exampleMinimumValue();
+        final T maximum = exampleMaximumValue();
+
+        return Stream.of(
+                passes(zero, described(zero), described(zero) + within),
+                passes(positive, described(positive), described(positive) + within),
+                fails(negative, described(negative), described(negative) + tooLow),
+                fails(minimum, described(minimum), described(minimum) + tooLow),
+                fails(maximum, described(maximum), described(maximum) + tooHigh),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isBetweenCases")
+    void whenIsBetween_thenOutcomeIsCorrect(final Case<T> testCase) {
+
+        final T zero = exampleZeroValue();
+        final T positive = examplePositiveValue();
+
+        newTestCase(testCase)
+                .expression(value -> value.isBetween(zero, positive))
+                .name("isBetween[" + described(zero) + ", " + described(positive) + "]")
+                .expected(described(zero) + " to " + described(positive))
+                .run();
+    }
+
+    @Test
+    void givenNullBound_whenIsBetween_thenFalse() {
+        final T zero = exampleZeroValue();
+        newTestCase()
+                .subject(zero)
+                .expression(value -> value.isBetween(zero, null))
+                .result(false)
+                .name("isBetween[" + described(zero) + ", (null)]")
+                .expected(CANNOT_COMPARE_TO_NULL)
+                .actual(described(zero))
+                .hint("Cannot compare to (null)")
+                .run();
+    }
+
+    @Test
+    void givenReversedBounds_whenIsBetween_thenThrows() {
+
+        final E value = expression(exampleZeroValue());
+        final T zero = exampleZeroValue();
+        final T positive = examplePositiveValue();
+
+        assertThrows(IllegalArgumentException.class, () -> value.isBetween(positive, zero));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotBetween
+    // -------------------------------------------------------------------------
+
+    Stream<Case<T>> isNotBetweenCases() {
+
+        final T negative = exampleNegativeValue();
+        final T zero = exampleZeroValue();
+        final T positive = examplePositiveValue();
+        final String within = " is between the lower bound of " + described(zero) +
+                " and the upper bound of " + described(positive);
+        final String tooLow = " is less than the lower bound of " + described(zero);
+        final String tooHigh = " is greater than the upper bound of " + described(positive);
+        final T minimum = exampleMinimumValue();
+        final T maximum = exampleMaximumValue();
+
+        return Stream.of(
+                fails(zero, described(zero), described(zero) + within),
+                fails(positive, described(positive), described(positive) + within),
+                passes(negative, described(negative), described(negative) + tooLow),
+                passes(minimum, described(minimum), described(minimum) + tooLow),
+                passes(maximum, described(maximum), described(maximum) + tooHigh),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotBetweenCases")
+    void whenIsNotBetween_thenOutcomeIsCorrect(final Case<T> testCase) {
+
+        final T zero = exampleZeroValue();
+        final T positive = examplePositiveValue();
+
+        newTestCase(testCase)
+                .expression(value -> value.isNotBetween(zero, positive))
+                .name("isNotBetween[" + described(zero) + ", " + described(positive) + "]")
+                .expected("not[" + described(zero) + " to " + described(positive) + "]")
+                .run();
+    }
+
+    @Test
+    void givenNullBound_whenIsNotBetween_thenFalse() {
+        final T zero = exampleZeroValue();
+        newTestCase()
+                .subject(zero)
+                .expression(value -> value.isNotBetween(zero, null))
+                .result(false)
+                .name("isNotBetween[" + described(zero) + ", (null)]")
+                .expected(CANNOT_COMPARE_TO_NULL)
+                .actual(described(zero))
+                .hint("Cannot compare to (null)")
+                .run();
+    }
+
+    @Test
+    void givenReversedBounds_whenIsNotBetween_thenThrows() {
+
+        final E value = expression(exampleZeroValue());
+        final T zero = exampleZeroValue();
+        final T positive = examplePositiveValue();
+
+        assertThrows(IllegalArgumentException.class, () -> value.isNotBetween(positive, zero));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMaxValue
+    // -------------------------------------------------------------------------
+
+    Stream<Case<T>> isNotMaxValueCases() {
+        return Stream.of(
+                fails(exampleMaximumValue(), described(exampleMaximumValue())),
+                passes(exampleMinimumValue(), described(exampleMinimumValue())),
+                passes(exampleZeroValue(), described(exampleZeroValue())),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotMaxValueCases")
+    void whenIsNotMaxValue_thenOutcomeIsCorrect(final Case<T> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotMaxValue())
+                .name("isNotMaxValue")
+                .expected("not[" + described(exampleMaximumValue()) + "]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMinValue
+    // -------------------------------------------------------------------------
+
+    Stream<Case<T>> isNotMinValueCases() {
+        return Stream.of(
+                fails(exampleMinimumValue(), described(exampleMinimumValue())),
+                passes(exampleMaximumValue(), described(exampleMaximumValue())),
+                passes(exampleZeroValue(), described(exampleZeroValue())),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotMinValueCases")
+    void whenIsNotMinValue_thenOutcomeIsCorrect(final Case<T> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotMinValue())
+                .name("isNotMinValue")
+                .expected("not[" + described(exampleMinimumValue()) + "]")
                 .run();
     }
 

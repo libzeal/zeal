@@ -300,4 +300,192 @@ class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
                 .hint("Element 1 at index 1 is less than element 2 at index 2")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeExactly
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> doesNotIncludeExactlyCases() {
+        return Stream.of(
+                fails(new int[]{1, 1, 2}, "found '1' 2 times"),
+                passes(new int[]{1, 2}, "found '1' 1 time"),
+                passes(new int[]{}, "found '1' 0 times"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeExactlyCases")
+    void whenDoesNotIncludeExactly_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeExactly(1, 2))
+                .name("doesNotIncludeExactly[1, 2]")
+                .expected("not[found '1' 2 times]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnce
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> doesNotIncludeOnceCases() {
+        return Stream.of(
+                passes(new int[]{1, 1, 2}, "found '1' 2 times"),
+                fails(new int[]{1, 2}, "found '1' 1 time"),
+                passes(new int[]{}, "found '1' 0 times"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeOnceCases")
+    void whenDoesNotIncludeOnce_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeOnce(1))
+                .name("doesNotIncludeExactly[1, 1]")
+                .expected("not[found '1' 1 time]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // notAllSatisfy
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> notAllSatisfyCases() {
+        return Stream.of(
+                passes(
+                        new int[]{2, 3, 1, 0},
+                        "At least one element does not satisfy condition",
+                        "The first element that does not satisfy condition: 1"
+                ),
+                fails(new int[]{2, 3}, "All elements satisfy condition", "All elements satisfy condition"),
+                fails(new int[]{}, "All elements satisfy condition", "All elements satisfy condition"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("notAllSatisfyCases")
+    void whenNotAllSatisfy_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.notAllSatisfy(i -> i > 1))
+                .name("notAllSatisfy")
+                .expected("At least one element does not satisfy condition")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotAscending
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> isNotAscendingCases() {
+        return Stream.of(
+                fails(new int[]{1, 2, 2}, "ascending", "All elements are in ascending order"),
+                passes(new int[]{1, 3, 2}, "not ascending", "Element 3 at index 1 is greater than element 2 at index 2"),
+                fails(new int[]{}, "ascending", "All elements are in ascending order"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotAscendingCases")
+    void whenIsNotAscending_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotAscending())
+                .name("isNotAscending")
+                .expected("not ascending")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotDescending
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> isNotDescendingCases() {
+        return Stream.of(
+                fails(new int[]{2, 2, 1}, "descending", "All elements are in descending order"),
+                passes(new int[]{1, 3, 2}, "not descending", "Element 1 at index 0 is less than element 3 at index 1"),
+                fails(new int[]{}, "descending", "All elements are in descending order"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotDescendingCases")
+    void whenIsNotDescending_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotDescending())
+                .name("isNotDescending")
+                .expected("not descending")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // minimumIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> minimumIsNotCases() {
+        return Stream.of(
+                fails(new int[]{2, 2}, "min = 2", "The minimum element is 2"),
+                passes(new int[]{4, 4}, "min = 4", "The minimum element is not 2"),
+                passes(new int[]{}, "empty", "An empty array has no minimum element"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("minimumIsNotCases")
+    void whenMinimumIsNot_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.minimumIsNot(2))
+                .name("minimumIsNot[2]")
+                .expected("not[min = 2]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // maximumIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> maximumIsNotCases() {
+        return Stream.of(
+                fails(new int[]{2, 2}, "max = 2", "The maximum element is 2"),
+                passes(new int[]{4, 4}, "max = 4", "The maximum element is not 2"),
+                passes(new int[]{}, "empty", "An empty array has no maximum element"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("maximumIsNotCases")
+    void whenMaximumIsNot_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.maximumIsNot(2))
+                .name("maximumIsNot[2]")
+                .expected("not[max = 2]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // sumIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<int[]>> sumIsNotCases() {
+        return Stream.of(
+                fails(new int[]{1, 2, 3}, "sum = 6", "The sum of the elements is 6"),
+                passes(new int[]{1, 2}, "sum = 3", "The sum of the elements is not 6"),
+                passes(new int[]{}, "sum = 0", "The sum of the elements is not 6"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("sumIsNotCases")
+    void whenSumIsNot_thenOutcomeIsCorrect(final Case<int[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.sumIsNot(6))
+                .name("sumIsNot[6]")
+                .expected("not[sum = 6]")
+                .run();
+    }
 }

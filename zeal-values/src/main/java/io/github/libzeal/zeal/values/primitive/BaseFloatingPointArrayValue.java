@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.values.primitive;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
+import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
@@ -73,31 +74,57 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
      *         is secret. The message does not include the tolerance.
      */
     public V sumIs(final double expected, final double tolerance) {
+        return append(sumIsCondition(ConditionName.of("sumIs", expected, tolerance), expected, tolerance));
+    }
 
-        final ConditionName name = ConditionName.of("sumIs", expected, tolerance);
+    /**
+     * Checks if the sum of all elements in the array is not equal to the
+     * supplied value, within the supplied tolerance. This condition passes if
+     * the sum is {@code NaN} or infinite.
+     * <p>
+     * See {@link #sumIs(double, double)} for how the sum is computed.
+     *
+     * @param undesired
+     *         The undesired sum.
+     * @param tolerance
+     *         The tolerance to account for the imprecision of floating point
+     *         numbers.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The supplied tolerance is negative or {@code NaN}.
+     * @throws SecretEvaluationException
+     *         The supplied tolerance is negative or {@code NaN} and this value
+     *         is secret. The message does not include the tolerance.
+     */
+    public V sumIsNot(final double undesired, final double tolerance) {
+
+        final ConditionName name = ConditionName.of("sumIsNot", undesired, tolerance);
+
+        return append(sumIsCondition(name, undesired, tolerance).negated(name));
+    }
+
+    private Condition<A> sumIsCondition(final ConditionName name, final double expected, final double tolerance) {
 
         if (!(tolerance >= 0)) {
             throw invalidTolerance(name, tolerance);
         }
 
-        final Statement expectedDisplay = Statement.of("sum within ").value(tolerance).literal(" of ").value(expected);
-
-        return append(
-                observing(this::sum)
-                        .passesIf(sum -> Math.abs(sum - expected) <= tolerance)
-                        .name(name)
-                        .expected(expectedDisplay)
-                        .actual(context -> Statement.of("sum = ").value(context.observed()))
-                        .hint(Statement.of("The sum of the elements differs from ")
-                                .value(expected)
-                                .literal(" by more than ")
-                                .value(tolerance))
-                        .explanation(Statement.of("The sum of the elements is within ")
-                                .value(tolerance)
-                                .literal(" of ")
-                                .value(expected))
-                        .build()
-        );
+        return observing(this::sum)
+                .passesIf(sum -> Math.abs(sum - expected) <= tolerance)
+                .name(name)
+                .expected(Statement.of("sum within ").value(tolerance).literal(" of ").value(expected))
+                .actual(context -> Statement.of("sum = ").value(context.observed()))
+                .hint(Statement.of("The sum of the elements differs from ")
+                        .value(expected)
+                        .literal(" by more than ")
+                        .value(tolerance))
+                .explanation(Statement.of("The sum of the elements is within ")
+                        .value(tolerance)
+                        .literal(" of ")
+                        .value(expected))
+                .build();
     }
 
     private RuntimeException invalidTolerance(final Description name, final double tolerance) {

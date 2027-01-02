@@ -113,4 +113,44 @@ class BaseFloatingPointValueTest {
     void whenGte_thenTrueIfGreaterOrEqual() {
         assertEquals(List.of(true, true, false), compareOne(OPERATIONS::gte));
     }
+
+    // -------------------------------------------------------------------------
+    // isNotFinite
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotFinite_thenOppositeResult() {
+        assertTrue(passes(new DoubleValue(Double.POSITIVE_INFINITY).isNotFinite()));
+        assertFalse(passes(new DoubleValue(Double.MAX_VALUE).isNotFinite()));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotInfinite
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotInfinite_thenOppositeResult() {
+        assertTrue(passes(new DoubleValue(Double.NaN).isNotInfinite()));
+        assertFalse(passes(new DoubleValue(Double.POSITIVE_INFINITY).isNotInfinite()));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotNaN
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotNaN_thenOppositeResult() {
+        assertTrue(passes(new DoubleValue(Double.POSITIVE_INFINITY).isNotNaN()));
+        assertFalse(passes(new DoubleValue(Double.NaN).isNotNaN()));
+    }
+
+    // -------------------------------------------------------------------------
+    // appendIsNotEqualTo
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenPredicate_whenAppendIsNotEqualTo_thenDecidesResult() {
+        assertFalse(passes(new DoubleValue(1.0).appendIsNotEqualTo(9.0, 0.1, subject -> subject == 1.0)));
+        assertTrue(passes(new DoubleValue(2.0).appendIsNotEqualTo(9.0, 0.1, subject -> subject == 1.0)));
+    }
 }

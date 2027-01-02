@@ -505,6 +505,116 @@ class MapConditionsTest {
     }
 
     // -------------------------------------------------------------------------
+    // doesNotHaveValueMatching
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenDoesNotHaveValueMatching_thenOnlyOtherValueOrMissingKeyPasses() {
+
+        final Predicate<Object> isGandalf = "Gandalf"::equals;
+
+        assertFails(
+                MapConditions.doesNotHaveValueMatching("Narya", isGandalf),
+                BEARERS,
+                "doesNotHaveValueMatching[Narya]",
+                "Key 'Narya' maps to 'Gandalf'"
+        );
+        assertPasses(
+                MapConditions.doesNotHaveValueMatching("Nenya", isGandalf),
+                BEARERS,
+                "doesNotHaveValueMatching[Nenya]",
+                "Key 'Nenya' maps to 'Galadriel'"
+        );
+        assertPasses(
+                MapConditions.doesNotHaveValueMatching("Vilya", isGandalf),
+                BEARERS,
+                "doesNotHaveValueMatching[Vilya]",
+                "Key 'Vilya' not found in subject"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveKeysExactly
+    // -------------------------------------------------------------------------
+
+    private static Condition<Map<String, Object>> doesNotHaveKeysExactly(final List<String> keys) {
+        return MapConditions.doesNotHaveKeysExactly(keys);
+    }
+
+    @Test
+    void givenSameKeys_whenDoesNotHaveKeysExactly_thenFails() {
+        assertFails(
+                doesNotHaveKeysExactly(List.of("Nenya", "Narya")),
+                BEARERS,
+                "doesNotHaveKeysExactly",
+                "Subject has exactly the desired keys"
+        );
+    }
+
+    @Test
+    void givenOtherKeys_whenDoesNotHaveKeysExactly_thenPassesWithDifference() {
+        assertPasses(
+                doesNotHaveKeysExactly(List.of("Narya", "Vilya")),
+                BEARERS,
+                "doesNotHaveKeysExactly",
+                "Desired keys not found: [Vilya], unexpected keys: [Nenya]"
+        );
+    }
+
+    @Test
+    void givenNullKeys_whenDoesNotHaveKeysExactly_thenFails() {
+        assertFails(doesNotHaveKeysExactly(null), BEARERS, "doesNotHaveKeysExactly", "Cannot compare to (null) keys");
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeValueExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenDoesNotIncludeValueExactly_thenOnlyOtherCountPasses() {
+        assertFails(
+                MapConditions.doesNotIncludeValueExactly("Gandalf", 1),
+                BEARERS,
+                "doesNotIncludeValueExactly[Gandalf, 1]",
+                null
+        );
+        assertPasses(
+                MapConditions.doesNotIncludeValueExactly("Gandalf", 2),
+                BEARERS,
+                "doesNotIncludeValueExactly[Gandalf, 2]",
+                null
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // notAllSatisfy
+    // -------------------------------------------------------------------------
+
+    private static Condition<Map<String, Object>> notAllKeysSatisfy(final Predicate<String> predicate) {
+        return MapConditions.notAllSatisfy(Noun.KEY, Map::keySet, predicate);
+    }
+
+    @Test
+    void givenAllMatch_whenNotAllSatisfy_thenFails() {
+        assertFails(
+                notAllKeysSatisfy(key -> key.startsWith("N")),
+                BEARERS,
+                "notAllKeysSatisfy",
+                "All keys satisfy condition"
+        );
+    }
+
+    @Test
+    void givenOneDoesNotMatch_whenNotAllSatisfy_thenPassesWithFirst() {
+        assertPasses(
+                notAllKeysSatisfy("Narya"::equals),
+                BEARERS,
+                "notAllKeysSatisfy",
+                "The first key that does not satisfy condition: Nenya"
+        );
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 

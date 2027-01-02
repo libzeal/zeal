@@ -4,22 +4,25 @@ import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.BaseValue;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A value used to evaluate {@link Character}s.
  *
  * @author Justin Albano
  */
-public final class CharacterValue extends BaseValue<Character, CharacterValue> {
+public final class CharacterValue extends BaseValue<Character, CharacterValue>
+        implements ComparableLike<Character, CharacterValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Character> IS_LOWER_CASE =
             characterCondition("isLowerCase", "lower case", Character::isLowerCase);
+    private static final Condition<Character> IS_NOT_LOWER_CASE = IS_LOWER_CASE.negated(ConditionName.of("isNotLowerCase"));
     private static final Condition<Character> IS_UPPER_CASE =
             characterCondition("isUpperCase", "upper case", Character::isUpperCase);
+    private static final Condition<Character> IS_NOT_UPPER_CASE = IS_UPPER_CASE.negated(ConditionName.of("isNotUpperCase"));
     private static final Condition<Character> IS_LETTER =
             characterCondition("isLetter", "a letter", Character::isLetter);
     private static final Condition<Character> IS_NOT_LETTER = IS_LETTER.negated(ConditionName.of("isNotLetter"));
@@ -55,6 +58,18 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue> {
     }
 
     /**
+     * Checks if the subject is not lower case. This condition passes if the
+     * subject has no case, such as a digit.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isLowerCase(char)
+     */
+    public CharacterValue isNotLowerCase() {
+        return append(IS_NOT_LOWER_CASE);
+    }
+
+    /**
      * Checks if the subject is upper case.
      *
      * @return This value (fluent interface).
@@ -63,6 +78,18 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue> {
      */
     public CharacterValue isUpperCase() {
         return append(IS_UPPER_CASE);
+    }
+
+    /**
+     * Checks if the subject is not upper case. This condition passes if the
+     * subject has no case, such as a digit.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isUpperCase(char)
+     */
+    public CharacterValue isNotUpperCase() {
+        return append(IS_NOT_UPPER_CASE);
     }
 
     /**

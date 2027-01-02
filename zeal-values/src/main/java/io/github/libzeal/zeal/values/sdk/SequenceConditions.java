@@ -1,7 +1,10 @@
 package io.github.libzeal.zeal.values.sdk;
 
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
-import io.github.libzeal.zeal.logic.unary.*;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -273,6 +276,33 @@ public final class SequenceConditions {
     }
 
     /**
+     * Creates a condition that checks that the supplied element does not occur
+     * the supplied number of times. It may occur more or fewer times, or not at
+     * all.
+     *
+     * @param desired
+     *         The element to search for.
+     * @param times
+     *         The number of times it should not occur.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
+    public static <T extends @Nullable Object, S> Condition<S> doesNotIncludeExactly(
+            final @Nullable T desired,
+            final long times,
+            final SequenceOperations<T, S> ops
+    ) {
+        return includesExactly(desired, times, ops)
+                .negated(ConditionName.of("doesNotIncludeExactly", desired, times));
+    }
+
+    /**
      * Starts a condition that counts the occurrences of an element in a
      * sequence:
      * <pre>{@code
@@ -413,16 +443,44 @@ public final class SequenceConditions {
         Objects.requireNonNull(predicate);
 
         final String expected = "All elements satisfy " + CONDITION;
+        final String notAllSatisfy = "At least one element does not satisfy " + CONDITION;
 
         return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, e -> !predicate.test(e)))
                 .passesIf(Observed::isMissing)
                 .name(ConditionName.of("allSatisfy"))
                 .expected(expected)
-                .actual(context -> Statement.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
+                .negatedExpected(notAllSatisfy)
+                .actual(context -> Statement.of(context.passed() ? expected : notAllSatisfy))
                 .hint(context -> Statement.of("The first element that does not satisfy " + CONDITION + ": ")
                         .value(context.observed().orElse(null)))
                 .explanation(expected)
                 .build();
+    }
+
+    /**
+     * Creates a condition that checks that at least one element does not
+     * satisfy the supplied predicate. If the sequence is empty, the condition
+     * fails.
+     *
+     * @param predicate
+     *         The predicate that at least one element should not satisfy.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public static <T extends @Nullable Object, S> Condition<S> notAllSatisfy(
+            final Predicate<? super T> predicate,
+            final SequenceOperations<T, S> ops
+    ) {
+        return allSatisfy(predicate, ops).negated(ConditionName.of("notAllSatisfy"));
     }
 
     /**

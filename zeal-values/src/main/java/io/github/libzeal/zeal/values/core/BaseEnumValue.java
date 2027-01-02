@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
  * @author Justin Albano
  */
 public abstract class BaseEnumValue<T extends Enum<T>, B extends BaseEnumValue<T, B>>
-        extends BaseValue<T, B> {
+        extends BaseValue<T, B>
+        implements ComparableLike<T, B> {
 
     /**
      * Creates an object expression with the supplied subject. This constructor

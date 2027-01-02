@@ -80,4 +80,54 @@ class BaseNumericArrayValueTest {
     void givenEmptyArray_whenMaximumIs_thenFails() {
         assertFalse(passes(new IntArrayValue(new int[] { }).maximumIs("any", element -> true)));
     }
+
+    // -------------------------------------------------------------------------
+    // isNotAscending
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotAscending_thenOnlyOutOfOrderPasses() {
+        assertFalse(passes(new IntArrayValue(new int[] { 3, 7, 9 }).isNotAscending()));
+        assertTrue(passes(new IntArrayValue(RINGS).isNotAscending()));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotDescending
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotDescending_thenOnlyOutOfOrderPasses() {
+        assertFalse(passes(new IntArrayValue(new int[] { 9, 7, 3 }).isNotDescending()));
+        assertTrue(passes(new IntArrayValue(RINGS).isNotDescending()));
+    }
+
+    // -------------------------------------------------------------------------
+    // minimumIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenMinimumIsNot_thenOnlyOtherMinimumPasses() {
+        assertFalse(passes(new IntArrayValue(RINGS).minimumIsNot("3", element -> element == 3)));
+        assertTrue(passes(new IntArrayValue(RINGS).minimumIsNot("7", element -> element == 7)));
+    }
+
+    @Test
+    void givenEmptyArray_whenMinimumIsNot_thenPasses() {
+        assertTrue(passes(new IntArrayValue(new int[] { }).minimumIsNot("any", element -> true)));
+    }
+
+    // -------------------------------------------------------------------------
+    // maximumIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenMaximumIsNot_thenOnlyOtherMaximumPasses() {
+        assertFalse(passes(new IntArrayValue(RINGS).maximumIsNot("9", element -> element == 9)));
+        assertTrue(passes(new IntArrayValue(RINGS).maximumIsNot("7", element -> element == 7)));
+    }
+
+    @Test
+    void givenEmptyArray_whenMaximumIsNot_thenPasses() {
+        assertTrue(passes(new IntArrayValue(new int[] { }).maximumIsNot("any", element -> true)));
+    }
 }

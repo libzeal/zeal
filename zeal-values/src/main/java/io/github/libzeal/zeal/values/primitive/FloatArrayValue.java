@@ -26,9 +26,9 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
     }
 
     /**
-     * Checks that the minimum value is the supplied value. {@code NaN} is a
-     * valid expected value and {@code -0.0} is distinct from {@code 0.0} and
-     * will not match with one another.
+     * Checks that the minimum value in the array is the supplied value.
+     * {@code NaN} is a valid expected value and {@code -0.0} is distinct from
+     * {@code 0.0} and will not match with one another.
      *
      * @param expected
      *         The expected minimum value.
@@ -40,9 +40,26 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
     }
 
     /**
-     * Checks that the maximum value is the supplied value. {@code NaN} is a
-     * valid expected value and {@code -0.0} is distinct from {@code 0.0} and
-     * will not match with one another.
+     * Checks that the minimum value in the array is not the supplied value.
+     * This condition passes if the array is empty, since it has no minimum
+     * value.
+     * <p>
+     * {@code NaN} is a valid undesired value and {@code -0.0} is distinct from
+     * {@code 0.0} and will not match with one another.
+     *
+     * @param undesired
+     *         The undesired minimum value.
+     *
+     * @return This value (fluent interface).
+     */
+    public FloatArrayValue minimumIsNot(final float undesired) {
+        return minimumIsNot(undesired, element -> Float.compare(element, undesired) == 0);
+    }
+
+    /**
+     * Checks that the maximum value in the array is the supplied value.
+     * {@code NaN} is a valid expected value and {@code -0.0} is distinct from
+     * {@code 0.0} and will not match with one another.
      *
      * @param expected
      *         The expected maximum value.
@@ -51,5 +68,22 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
      */
     public FloatArrayValue maximumIs(final float expected) {
         return maximumIs(expected, element -> Float.compare(element, expected) == 0);
+    }
+
+    /**
+     * Checks that the maximum value in the array is not the supplied value.
+     * This condition passes if the array is empty, since it has no maximum
+     * value.
+     * <p>
+     * {@code NaN} is a valid undesired value and {@code -0.0} is distinct from
+     * {@code 0.0} and will not match with one another.
+     *
+     * @param undesired
+     *         The undesired maximum value.
+     *
+     * @return This value (fluent interface).
+     */
+    public FloatArrayValue maximumIsNot(final float undesired) {
+        return maximumIsNot(undesired, element -> Float.compare(element, undesired) == 0);
     }
 }

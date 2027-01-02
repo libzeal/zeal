@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.values.BaseValue;
+import io.github.libzeal.zeal.values.sdk.RankOperations;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNumberValue<N, V>>
         extends BaseValue<N, V>
+        implements Ranked<N, V>, Signed<V>
         permits BaseWholeNumberValue, BaseFloatingPointValue {
 
     private final NumberConditions<N> conditions;
@@ -33,6 +35,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isLessThan(final @Nullable N value) {
         return append(conditions.isLessThan(value));
     }
@@ -46,6 +49,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isGreaterThan(final @Nullable N value) {
         return append(conditions.isGreaterThan(value));
     }
@@ -59,6 +63,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isLessThanOrEqualTo(final @Nullable N value) {
         return append(conditions.isLessThanOrEqualTo(value));
     }
@@ -72,8 +77,55 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isGreaterThanOrEqualTo(final @Nullable N value) {
         return append(conditions.isGreaterThanOrEqualTo(value));
+    }
+
+    /**
+     * Checks if the subject is between the supplied bounds, which are included.
+     * For example, the ages of Frodo (33) and Bilbo (111) are both between 33
+     * and 111. {@code NaN} is not between any bounds. The condition fails if
+     * either bound is {@code null}.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound, or either bound
+     *         has no order, such as {@code NaN}.
+     */
+    @Override
+    public V isBetween(final @Nullable N lower, final @Nullable N upper) {
+        return append(conditions.isBetween(lower, upper));
+    }
+
+    /**
+     * Checks if the subject is not between the supplied bounds, which are
+     * included. Therefore, a subject that is equal to either bound fails.
+     * <p>
+     * A subject that has no order, such as {@code NaN}, is not between any
+     * bounds, so the condition passes. The condition fails if either bound is
+     * {@code null}.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound, or either bound
+     *         has no order, such as {@code NaN}.
+     */
+    @Override
+    public V isNotBetween(final @Nullable N lower, final @Nullable N upper) {
+        return append(conditions.isNotBetween(lower, upper));
     }
 
     /**
@@ -86,6 +138,15 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
     }
 
     /**
+     * Checks if the subject is not equal to the maximum {@link N} value.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isNotMaxValue() {
+        return append(conditions.isNotMaxValue());
+    }
+
+    /**
      * Checks if the subject is equal to the minimum {@link N} value.
      *
      * @return This value (fluent interface).
@@ -95,10 +156,20 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
     }
 
     /**
+     * Checks if the subject is not equal to the minimum {@link N} value.
+     *
+     * @return This value (fluent interface).
+     */
+    public V isNotMinValue() {
+        return append(conditions.isNotMinValue());
+    }
+
+    /**
      * Checks if the subject is equal to 0.
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isZero() {
         return append(conditions.isZero());
     }
@@ -108,6 +179,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNotZero() {
         return append(conditions.isNotZero());
     }
@@ -117,6 +189,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isPositive() {
         return append(conditions.isPositive());
     }
@@ -126,6 +199,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNotPositive() {
         return append(conditions.isNotPositive());
     }
@@ -135,6 +209,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNegative() {
         return append(conditions.isNegative());
     }
@@ -144,6 +219,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNotNegative() {
         return append(conditions.isNotNegative());
     }
@@ -216,7 +292,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @author Justin Albano
      */
-    interface NumberOperations<N extends Number> {
+    interface NumberOperations<N extends Number> extends RankOperations<N> {
 
         /**
          * Obtains the zero value for the numeric subtype.
@@ -250,61 +326,5 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
          * @return True if the supplied values are equal; false otherwise.
          */
         boolean eq(N a, N b);
-
-        /**
-         * Checks if the first supplied value is less than the second supplied
-         * value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is less than the second
-         * supplied value; false otherwise.
-         */
-        boolean lt(N a, N b);
-
-        /**
-         * Checks if the first supplied value is greater than the second
-         * supplied value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is greater than the second
-         * supplied value; false otherwise.
-         */
-        boolean gt(N a, N b);
-
-        /**
-         * Checks if the first supplied value is greater than or equal to the
-         * second supplied value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is greater than or equal to
-         * the second supplied value; false otherwise.
-         */
-        boolean lte(N a, N b);
-
-        /**
-         * Checks if the first supplied value is less than or equal to the
-         * second supplied value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is less than or equal to the
-         * second supplied value; false otherwise.
-         */
-        boolean gte(N a, N b);
     }
 }

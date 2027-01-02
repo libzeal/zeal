@@ -302,6 +302,39 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         return hasKeysExactly(Arrays.asList(desired));
     }
 
+    /**
+     * Checks if the value does not have exactly the supplied keys: either a
+     * supplied key is missing or the subject has another key. This condition
+     * fails if the supplied keys are {@code null}.
+     * <p>
+     * See {@link #hasKeysExactly(Collection)} for how keys are compared.
+     *
+     * @param undesired
+     *         The undesired keys.
+     *
+     * @return This value (fluent interface).
+     */
+    public MapValue<K, V> doesNotHaveKeysExactly(final @Nullable Collection<? extends K> undesired) {
+        return append(MapConditions.doesNotHaveKeysExactly(undesired));
+    }
+
+    /**
+     * Checks if the value does not have exactly the supplied keys. See
+     * {@link #doesNotHaveKeysExactly(Collection)} for details.
+     *
+     * @param undesired
+     *         The undesired keys.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     */
+    @SafeVarargs
+    public final MapValue<K, V> doesNotHaveKeysExactlyOf(final K... undesired) {
+        return doesNotHaveKeysExactly(Arrays.asList(undesired));
+    }
+
     // -------------------------------------------------------------------------
     // Values
     // -------------------------------------------------------------------------
@@ -510,6 +543,36 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     }
 
     /**
+     * Checks that the supplied value does not occur the supplied number of
+     * times. It may occur more or fewer times, or not at all.
+     *
+     * @param desired
+     *         The value to search for.
+     * @param times
+     *         The number of times it should not occur.
+     *
+     * @return This value (fluent interface).
+     */
+    public MapValue<K, V> doesNotIncludeValueExactly(final V desired, final long times) {
+        return append(
+                MapConditions.doesNotIncludeValueExactly(desired, times)
+        );
+    }
+
+    /**
+     * Checks that the supplied value does not occur exactly once. It may occur
+     * more than once, or not at all.
+     *
+     * @param desired
+     *         The value to search for.
+     *
+     * @return This value (fluent interface).
+     */
+    public MapValue<K, V> doesNotIncludeValueOnce(final V desired) {
+        return doesNotIncludeValueExactly(desired, 1);
+    }
+
+    /**
      * Checks if the {@link Map} value (subject) includes the supplied value
      * more than the supplied number of times. See
      * {@link #includesValueExactly(Object, long)} for an example of how
@@ -647,6 +710,29 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> hasValueMatching(final K key, final Predicate<? super V> predicate) {
         return append(MapConditions.hasValueMatching(key, predicate));
+    }
+
+    /**
+     * Checks if the {@link Map} value (subject) does not include an entry
+     * matching the supplied key and whose value satisfies the supplied
+     * predicate. This condition passes if the key is missing or if the value of
+     * the key does not satisfy the predicate.
+     * <p>
+     * The predicate is not called if the key is missing, and the predicate may
+     * receive {@code null} if the key maps to a {@code null} value.
+     *
+     * @param key
+     *         The key of the entry.
+     * @param predicate
+     *         The predicate that the value should not satisfy.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public MapValue<K, V> doesNotHaveValueMatching(final K key, final Predicate<? super V> predicate) {
+        return append(MapConditions.doesNotHaveValueMatching(key, predicate));
     }
 
     /**
@@ -854,6 +940,29 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     }
 
     /**
+     * Checks if at least one entry of the {@link Map} value (subject) does not
+     * satisfy the supplied predicate. If the subject is empty, the condition
+     * fails.
+     *
+     * @param predicate
+     *         The predicate that at least one entry should not satisfy.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public MapValue<K, V> notAllEntriesSatisfy(final BiPredicate<? super K, ? super V> predicate) {
+        return append(
+                MapConditions.notAllSatisfy(
+                        Noun.ENTRY,
+                        MapConditions::entriesOf,
+                        asEntryPredicate(predicate)
+                )
+        );
+    }
+
+    /**
      * Checks if any of the entries of the {@link Map} value (subject) satisfy
      * the supplied predicate. If the subject is empty, the condition fails.
      *
@@ -915,6 +1024,23 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     }
 
     /**
+     * Checks if at least one key of the {@link Map} value (subject) does not
+     * satisfy the supplied predicate. If the subject is empty, the condition
+     * fails.
+     *
+     * @param predicate
+     *         The predicate that at least one key should not satisfy.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public MapValue<K, V> notAllKeysSatisfy(final Predicate<? super K> predicate) {
+        return append(MapConditions.notAllSatisfy(Noun.KEY, Map::keySet, predicate));
+    }
+
+    /**
      * Checks if any of the keys of the {@link Map} value (subject) satisfy the
      * supplied predicate. If the subject is empty, the condition fails.
      *
@@ -962,6 +1088,23 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> allValuesSatisfy(final Predicate<? super V> predicate) {
         return append(MapConditions.allSatisfy(Noun.VALUE, Map::values, predicate));
+    }
+
+    /**
+     * Checks if at least one value of the {@link Map} value (subject) does not
+     * satisfy the supplied predicate. If the subject is empty, the condition
+     * fails.
+     *
+     * @param predicate
+     *         The predicate that at least one value should not satisfy.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public MapValue<K, V> notAllValuesSatisfy(final Predicate<? super V> predicate) {
+        return append(MapConditions.notAllSatisfy(Noun.VALUE, Map::values, predicate));
     }
 
     /**

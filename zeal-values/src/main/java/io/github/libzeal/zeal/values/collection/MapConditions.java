@@ -18,6 +18,7 @@ import java.util.function.Predicate;
 
 final class MapConditions {
 
+    private static final String NULL_KEYS = "Cannot compare to (null) keys";
     private static final String CONDITION = "condition";
 
     private MapConditions() {
@@ -351,6 +352,14 @@ final class MapConditions {
                 .build();
     }
 
+    static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> doesNotHaveValueMatching(
+            final K key,
+            final Predicate<? super V> predicate
+    ) {
+        return MapConditions.<K, V>hasValueMatching(key, predicate)
+                .negated(ConditionName.of("doesNotHaveValueMatching", key));
+    }
+
     private static <V extends @Nullable Object> Statement lookupDisplay(final @Nullable Object key, final Observed<V> observed) {
         return observed.ifPresentOrElseGet(v -> entry(key, v), () -> missingKey(key));
     }
@@ -385,7 +394,7 @@ final class MapConditions {
     ) {
 
         if (desired == null) {
-            return Conditions.fail(ConditionName.of("hasKeysExactly"), "Cannot compare to (null) keys");
+            return Conditions.fail(ConditionName.of("hasKeysExactly"), NULL_KEYS);
         }
 
         final LinkedHashSet<? extends K> distinct = new LinkedHashSet<>(desired);
@@ -401,6 +410,17 @@ final class MapConditions {
                         .value(context.observed().unexpected()))
                 .explanation("Subject has exactly the desired keys")
                 .build();
+    }
+
+    static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> doesNotHaveKeysExactly(
+            final @Nullable Collection<? extends K> desired
+    ) {
+
+        final ConditionName name = ConditionName.of("doesNotHaveKeysExactly");
+
+        return desired == null ?
+                Conditions.fail(name, NULL_KEYS) :
+                MapConditions.<K, V>hasKeysExactly(desired).negated(name);
     }
 
     private record KeyDifference(
@@ -433,6 +453,16 @@ final class MapConditions {
         return Occurrences.counting("includesValue", MapConditions::occurrences);
     }
 
+    static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> doesNotIncludeValueExactly(
+            final V desired,
+            final long times
+    ) {
+        return MapConditions.<K, V>valueOccurrences()
+                .of(desired)
+                .exactly(times)
+                .negated(ConditionName.of("doesNotIncludeValueExactly", desired, times));
+    }
+
     private static long occurrences(final Map<?, ?> map, final @Nullable Object desired) {
         return map.values()
                 .stream()
@@ -453,19 +483,27 @@ final class MapConditions {
         Objects.requireNonNull(predicate);
 
         final String expected = "All " + noun.plural() + " satisfy " + CONDITION;
+        final String notAllSatisfy = "At least one " + noun.singular() + " does not satisfy " + CONDITION;
 
         return ConditionBuilder.observing((M m) -> CollectionOperations.findFirstMatchIn(elements.apply(m), x -> !predicate.test(x)))
                 .passesIf(Observed::isMissing)
                 .name(ConditionName.of("all" + capitalize(noun.plural()) + "Satisfy"))
                 .expected(expected)
-                .actual(context -> Statement.of(context.passed() ?
-                        expected :
-                        "At least one " + noun.singular() + " does not satisfy " + CONDITION
-                ))
+                .negatedExpected(notAllSatisfy)
+                .actual(context -> Statement.of(context.passed() ? expected : notAllSatisfy))
                 .hint(context -> Statement.of("The first " + noun.singular() + " that does not satisfy " + CONDITION + ": ")
                         .append(display(context.observed().orElse(null))))
                 .explanation(expected)
                 .build();
+    }
+
+    static <M, X extends @Nullable Object> Condition<M> notAllSatisfy(
+            final Noun noun,
+            final Function<M, Collection<X>> elements,
+            final Predicate<? super X> predicate
+    ) {
+        return allSatisfy(noun, elements, predicate)
+                .negated(ConditionName.of("notAll" + capitalize(noun.plural()) + "Satisfy"));
     }
 
     static <M, X extends @Nullable Object> Condition<M> anySatisfies(
