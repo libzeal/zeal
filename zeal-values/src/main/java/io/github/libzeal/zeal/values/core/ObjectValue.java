@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class SimpleObjectValue<T> extends BaseValue<T, SimpleObjectValue<T>> {
+public final class ObjectValue<T> extends BaseValue<T, ObjectValue<T>> {
 
     /**
      * Creates a new expression for the supplied subject.
@@ -19,7 +19,7 @@ public final class SimpleObjectValue<T> extends BaseValue<T, SimpleObjectValue<T
      * @param subject
      *         The subject of the expression.
      */
-    public SimpleObjectValue(final @Nullable T subject) {
+    public ObjectValue(final @Nullable T subject) {
         super(subject);
     }
 }

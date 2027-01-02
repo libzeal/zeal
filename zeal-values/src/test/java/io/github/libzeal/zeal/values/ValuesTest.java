@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.values.collection.*;
-import io.github.libzeal.zeal.values.core.SimpleEnumValue;
+import io.github.libzeal.zeal.values.core.EnumValue;
 import io.github.libzeal.zeal.values.core.boxed.BoxedShortValue;
 import io.github.libzeal.zeal.values.core.test.MockEnum;
 import io.github.libzeal.zeal.values.primitive.*;
@@ -275,8 +275,8 @@ class ValuesTest {
     }
 
     @Test
-    void givenEnum_whenValue_thenSimpleEnumValueReturned() {
-        assertInstanceOf(SimpleEnumValue.class, Values.value(MockEnum.YES));
+    void givenEnum_whenValue_thenEnumValueReturned() {
+        assertInstanceOf(EnumValue.class, Values.value(MockEnum.YES));
     }
 
     @Test
@@ -298,11 +298,11 @@ class ValuesTest {
     }
 
     @Test
-    void givenCollection_whenValue_thenSimpleCollectionValueReturned() {
+    void givenCollection_whenValue_thenCollectionValueReturned() {
 
         final Collection<String> hobbits = List.of("Frodo");
 
-        assertInstanceOf(SimpleCollectionValue.class, Values.value(hobbits));
+        assertInstanceOf(CollectionValue.class, Values.value(hobbits));
     }
 
     @Test

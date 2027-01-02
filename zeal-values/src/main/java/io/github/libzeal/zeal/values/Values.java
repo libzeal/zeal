@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.values.collection.*;
-import io.github.libzeal.zeal.values.core.SimpleEnumValue;
-import io.github.libzeal.zeal.values.core.SimpleObjectValue;
+import io.github.libzeal.zeal.values.core.EnumValue;
+import io.github.libzeal.zeal.values.core.ObjectValue;
 import io.github.libzeal.zeal.values.core.StringValue;
 import io.github.libzeal.zeal.values.core.boxed.*;
 import io.github.libzeal.zeal.values.primitive.*;
@@ -35,8 +35,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied value.
      */
-    public static <T> SimpleObjectValue<T> value(final @Nullable T value) {
-        return new SimpleObjectValue<>(value);
+    public static <T> ObjectValue<T> value(final @Nullable T value) {
+        return new ObjectValue<>(value);
     }
 
     /**
@@ -49,8 +49,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Enum}.
      */
-    public static <T extends Enum<T>> SimpleEnumValue<T> value(final @Nullable T value) {
-        return new SimpleEnumValue<>(value);
+    public static <T extends Enum<T>> EnumValue<T> value(final @Nullable T value) {
+        return new EnumValue<>(value);
     }
 
     /**
@@ -313,8 +313,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Collection}.
      */
-    public static <T extends @Nullable Object> SimpleCollectionValue<T> value(final @Nullable Collection<T> value) {
-        return new SimpleCollectionValue<>(value);
+    public static <T extends @Nullable Object> CollectionValue<T> value(final @Nullable Collection<T> value) {
+        return new CollectionValue<>(value);
     }
 
     /**

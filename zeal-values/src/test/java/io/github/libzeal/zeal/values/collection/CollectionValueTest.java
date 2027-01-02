@@ -7,16 +7,16 @@ import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.List;
 
-class SimpleCollectionValueTest extends BaseValueTest<Collection<String>, SimpleCollectionValue<String>>
-    implements BaseSequenceValueContract<Collection<String>, SimpleCollectionValue<String>> {
+class CollectionValueTest extends BaseValueTest<Collection<String>, CollectionValue<String>>
+    implements BaseSequenceValueContract<Collection<String>, CollectionValue<String>> {
 
     // ArrayDeque uses identity for equals and hashCode, so the same instances must be returned each time
     private static final Collection<String> VALUE_A = new ArrayDeque<>(List.of("foo"));
     private static final Collection<String> VALUE_B = new ArrayDeque<>(List.of("bar"));
 
     @Override
-    protected SimpleCollectionValue<String> expression(final Collection<String> value) {
-        return new SimpleCollectionValue<>(value);
+    protected CollectionValue<String> expression(final Collection<String> value) {
+        return new CollectionValue<>(value);
     }
 
     @Override

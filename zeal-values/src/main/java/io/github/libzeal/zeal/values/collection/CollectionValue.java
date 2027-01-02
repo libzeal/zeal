@@ -15,7 +15,7 @@ import java.util.Collection;
  *
  * @author Justin Albano
  */
-public final class SimpleCollectionValue<T extends @Nullable Object> extends BaseSequenceValue<Collection<T>, T, SimpleCollectionValue<T>> {
+public final class CollectionValue<T extends @Nullable Object> extends BaseSequenceValue<Collection<T>, T, CollectionValue<T>> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Collection<?>> IS_EMPTY = SizeConditions.isEmpty(Collection::size);
@@ -27,17 +27,17 @@ public final class SimpleCollectionValue<T extends @Nullable Object> extends Bas
      * @param subject
      *         The desired subject.
      */
-    public SimpleCollectionValue(final @Nullable Collection<T> subject) {
+    public CollectionValue(final @Nullable Collection<T> subject) {
         super(subject, "Collection value", new CollectionOperations<>());
     }
 
     @Override
-    public SimpleCollectionValue<T> isEmpty() {
+    public CollectionValue<T> isEmpty() {
         return append(IS_EMPTY);
     }
 
     @Override
-    public SimpleCollectionValue<T> isNotEmpty() {
+    public CollectionValue<T> isNotEmpty() {
         return append(IS_NOT_EMPTY);
     }
 }

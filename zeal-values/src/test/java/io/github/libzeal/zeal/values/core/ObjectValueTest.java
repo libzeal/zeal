@@ -10,11 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("java:S2187")
-class SimpleObjectValueTest extends BaseValueTest<Object, SimpleObjectValue<Object>> {
+class ObjectValueTest extends BaseValueTest<Object, ObjectValue<Object>> {
 
     @Override
-    protected SimpleObjectValue<Object> expression(Object value) {
-        return new SimpleObjectValue<>(value);
+    protected ObjectValue<Object> expression(Object value) {
+        return new ObjectValue<>(value);
     }
 
     @Override

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class SimpleEnumValue<T extends Enum<T>> extends BaseEnumValue<T, SimpleEnumValue<T>> {
+public final class EnumValue<T extends Enum<T>> extends BaseEnumValue<T, EnumValue<T>> {
 
     /**
      * Creates a new expression for the supplied subject.
@@ -18,7 +18,7 @@ public final class SimpleEnumValue<T extends Enum<T>> extends BaseEnumValue<T, S
      * @param subject
      *         The subject of the expression.
      */
-    public SimpleEnumValue(final @Nullable T subject) {
+    public EnumValue(final @Nullable T subject) {
         super(subject);
     }
 }

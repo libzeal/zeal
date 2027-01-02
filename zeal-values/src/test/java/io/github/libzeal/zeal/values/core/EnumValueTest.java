@@ -3,11 +3,11 @@ package io.github.libzeal.zeal.values.core;
 import io.github.libzeal.zeal.values.core.test.MockEnum;
 
 @SuppressWarnings("java:S2187")
-class SimpleEnumValueTest extends BaseEnumValueTest<MockEnum> {
+class EnumValueTest extends BaseEnumValueTest<MockEnum> {
 
     @Override
-    protected SimpleEnumValue<MockEnum> expression(MockEnum value) {
-        return new SimpleEnumValue<>(value);
+    protected EnumValue<MockEnum> expression(MockEnum value) {
+        return new EnumValue<>(value);
     }
 
     @Override
