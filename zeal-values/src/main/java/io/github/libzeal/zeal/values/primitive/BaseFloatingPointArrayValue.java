@@ -4,6 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
@@ -173,12 +174,29 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
         return super.isDescending();
     }
 
+    /**
+     * Checks if every element of the array is finite (it is neither infinite
+     * nor {@code NaN}). If the array is empty, the condition passes.
+     *
+     * @return This value (fluent interface).
+     */
     public V includesOnlyFinite() {
         return append(onlyFiniteCondition());
     }
 
+    /**
+     * Checks if at least one element of the array is infinite or {@code NaN}.
+     * If the array is empty, the condition fails.
+     *
+     * @return This value (fluent interface).
+     */
     public V doesNotIncludeOnlyFinite() {
-        return append(onlyFiniteCondition().negated(ConditionName.of("doesNotIncludeOnlyFinite")));
+        return append(
+                onlyFiniteCondition()
+                        .negated(
+                                ConditionName.of("doesNotIncludeOnlyFinite")
+                        )
+        );
     }
 
     private Condition<A> onlyFiniteCondition() {
@@ -187,7 +205,7 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
                 .name(ConditionName.of("includesOnlyFinite"))
                 .expected("only finite elements")
                 .negatedExpected("not only finite elements")
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(context -> context.observed().orElseGet(Statement::empty))
                 .explanation("Every element is finite")
                 .build();
@@ -245,7 +263,7 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
                 .passesIf(Optional::isEmpty)
                 .name(name)
                 .expected(Statement.ofValue(other).literal(" +/- ").value(tolerance))
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(context -> context.observed().orElseGet(Statement::empty))
                 .explanation(Statement.of("Every element is within ").value(tolerance).literal(" of expected"))
                 .build();

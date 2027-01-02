@@ -9,13 +9,7 @@ import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -53,8 +47,8 @@ import static java.util.Objects.requireNonNull;
  * applies to the conditions of subclasses, as long as they describe parameters
  * as values, rather than as part of the literal text around them. For example,
  * {@code ConditionName.of("isOlderThan", age)} is hidden, but
- * {@code ConditionName.of("isOlderThan " + age)} is not. If adding a condition throws
- * an exception, the exception must also leave out the subject and the
+ * {@code ConditionName.of("isOlderThan " + age)} is not. If adding a condition
+ * throws an exception, the exception must also leave out the subject and the
  * parameters of the condition if the value is secret (see
  * {@link #isSecret()}).
  *
@@ -64,8 +58,8 @@ import static java.util.Objects.requireNonNull;
  *         The type of the subclass. This type is an example of the
  *         <a href="https://stackoverflow.com/q/4173254/2403253">Curiously
  *         Recurring Template Pattern (CRTP)</a>, which allows the methods of
- *         this class to return the subclass, rather than {@link BaseValue}.
- *         The methods of the subclass are then still available after calling a
+ *         this class to return the subclass, rather than {@link BaseValue}. The
+ *         methods of the subclass are then still available after calling a
  *         method of this class, such as
  *         {@code new HobbitValue(frodo).isNotNull().isOlderThan(33)}.
  *
@@ -622,20 +616,112 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> extends UnaryAndEx
         );
     }
 
+    /**
+     * Checks if the subject is equal to at least one of the supplied values.
+     * Arrays are compared by their elements.
+     * <p>
+     * For example, {@code value(name).isOneOf("Frodo", "Sam")} passes if the
+     * name is {@code Sam}.
+     * <p>
+     * A {@code null} subject is only equal to a supplied value that is
+     * {@code null}. To supply a single {@code null}, use a collection instead,
+     * such as {@code isIn(Collections.singletonList(null))}. Otherwise, the
+     * {@code null} value will be confused as a {@code null} {@code Object[]}
+     * rather than an array containing a single {@code null} value (which will
+     * throw a {@link NullPointerException}).
+     *
+     * @param values
+     *         The values to compare. The condition fails if any of them is a
+     *         Zeal value, such as {@code value("Frodo")}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #isIn(Collection)
+     */
     @SafeVarargs
     public final E isOneOf(final @Nullable T... values) {
         return append(oneOfCondition("isOneOf", Arrays.asList(values)));
     }
 
+    /**
+     * Checks if the subject is not equal to any of the supplied values. Arrays
+     * are compared by their elements.
+     * <p>
+     * For example, {@code value(name).isNotOneOf("Sauron", "Saruman")} passes
+     * if the name is {@code Frodo}.
+     * <p>
+     * A {@code null} subject is only equal to a supplied value that is
+     * {@code null}. To supply a single {@code null}, use a collection instead,
+     * such as {@code isNotIn(Collections.singletonList(null))}. Otherwise, the
+     * {@code null} value will be confused as a {@code null} {@code Object[]}
+     * rather than an array containing a single {@code null} value (which will
+     * throw a {@link NullPointerException}).
+     *
+     * @param values
+     *         The values to compare. The condition fails if any of them is a
+     *         Zeal value, such as {@code value("Frodo")}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #isNotIn(Collection)
+     */
     @SafeVarargs
     public final E isNotOneOf(final @Nullable T... values) {
         return append(notOneOfCondition("isNotOneOf", Arrays.asList(values)));
     }
 
+    /**
+     * Checks if the subject is equal to at least one of the values in the
+     * supplied collection. Arrays are compared by their elements.
+     * <p>
+     * Two arrays are equal if they have equal elements in the same order,
+     * including any nested arrays. For example, two separate arrays that both
+     * contain {@code "Frodo"} and {@code "Sam"} are equal, even though
+     * {@link Object#equals(Object)} only considers an array equal to itself.
+     * <p>
+     * All other values are compared one at a time using {@code equals}, rather
+     * than using {@link Collection#contains(Object)}, so a collection that does
+     * not permit {@code null} can still be compared to a {@code null} subject.
+     *
+     * @param values
+     *         The values to compare. The condition fails if the collection is
+     *         {@code null} or if any of the values is a Zeal value, such as
+     *         {@code value("Frodo")}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isOneOf(Object[])
+     */
     public E isIn(final @Nullable Collection<? extends @Nullable T> values) {
         return append(oneOfCondition("isIn", values));
     }
 
+    /**
+     * Checks if the subject is not equal to any of the values in the supplied
+     * collection. Arrays are compared by their elements.
+     * <p>
+     * Two arrays are equal if they have equal elements in the same order,
+     * including any nested arrays. For example, two separate arrays that both
+     * contain {@code "Frodo"} and {@code "Sam"} are equal, even though
+     * {@link Object#equals(Object)} only considers an array equal to itself.
+     * <p>
+     * All other values are compared one at a time using {@code equals}, rather
+     * than using {@link Collection#contains(Object)}, so a collection that does
+     * not permit {@code null} can still be compared to a {@code null} subject.
+     *
+     * @param values
+     *         The values to compare. The condition fails if the collection is
+     *         {@code null} or if any of the values is a Zeal value, such as
+     *         {@code value("Frodo")}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isNotOneOf(Object[])
+     */
     public E isNotIn(final @Nullable Collection<? extends @Nullable T> values) {
         return append(notOneOfCondition("isNotIn", values));
     }

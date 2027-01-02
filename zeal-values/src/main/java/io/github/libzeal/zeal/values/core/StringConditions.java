@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.values.core;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
@@ -16,6 +17,13 @@ import java.util.regex.Pattern;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * Creates the conditions of a {@link StringValue} that are specific to text,
+ * such as checking its letters, its lines, or whether it matches a regular
+ * expression.
+ *
+ * @author Justin Albano
+ */
 final class StringConditions {
 
     private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
@@ -56,7 +64,7 @@ final class StringConditions {
             .name(ConditionName.of("isSingleLine"))
             .expected("no line breaks")
             .negatedExpected("at least one line break")
-            .actualValue(context -> context.subject())
+            .actualValue(Context::subject)
             .hint(context -> Statement.of("Line break found at index ").value(context.observed()))
             .explanation("Subject has no line breaks")
             .build();
@@ -66,7 +74,7 @@ final class StringConditions {
             .name(ConditionName.of("hasSurroundingWhitespace"))
             .expected("surrounding whitespace")
             .negatedExpected("no surrounding whitespace")
-            .actualValue(context -> context.subject())
+            .actualValue(Context::subject)
             .hint(context -> Statement.of(context.observed().description()))
             .explanation(context -> Statement.of(context.observed().description()))
             .build();
@@ -174,7 +182,7 @@ final class StringConditions {
                 .name(ConditionName.of(method))
                 .expected(description)
                 .negatedExpected("not " + description)
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(context -> context.observed()
                         .opposite()
                         .map(found -> found.isNot(description))
@@ -183,7 +191,9 @@ final class StringConditions {
                 .build();
     }
 
-    private record LetterCase(Optional<Found> desired, Optional<Found> opposite) {
+    private record LetterCase(
+            Optional<Found> desired, Optional<Found> opposite
+    ) {
 
         private static LetterCase of(
                 final String subject,
@@ -243,7 +253,7 @@ final class StringConditions {
                 .name(ConditionName.of(method))
                 .expected(description)
                 .negatedExpected("not " + description)
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(context -> context.observed().orElseGet(Statement::empty))
                 .explanation("Every character is " + character)
                 .build();
@@ -408,7 +418,7 @@ final class StringConditions {
                 .name(name)
                 .expected(Statement.of(name))
                 .negatedExpected(Statement.of(ConditionName.of("excludesMatchOf", regex)))
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(Statement.of("Nothing in subject matches '").value(regex).literal("'"))
                 .explanation(context -> context.observed()
                         .map(match -> match.describe(regex))
@@ -457,7 +467,7 @@ final class StringConditions {
                 .name(name)
                 .expected(Statement.of(name))
                 .negatedExpected(Statement.of(ConditionName.of("excludesIgnoringCase", desired)))
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(Statement.of("Subject does not include '").value(desired).literal("', ignoring case"))
                 .explanation(context -> Statement.of("'")
                         .value(desired)

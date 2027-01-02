@@ -191,10 +191,22 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
         return append(IS_NOT_WHITESPACE);
     }
 
+    /**
+     * Checks if the subject is an ASCII character, which is a character from 0
+     * through 127.
+     *
+     * @return This value (fluent interface).
+     */
     public CharacterValue isAscii() {
         return append(IS_ASCII);
     }
 
+    /**
+     * Checks if the subject is not an ASCII character, which is a character
+     * from 0 through 127.
+     *
+     * @return This value (fluent interface).
+     */
     public CharacterValue isNotAscii() {
         return append(IS_NOT_ASCII);
     }
@@ -203,18 +215,48 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
         return character <= LAST_ASCII_CHARACTER;
     }
 
+    /**
+     * Checks if the subject is a control character, such as a tab or a line
+     * break.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isISOControl(char)
+     */
     public CharacterValue isControl() {
         return append(IS_CONTROL);
     }
 
+    /**
+     * Checks if the subject is not a control character, such as a tab or a line
+     * break.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isISOControl(char)
+     */
     public CharacterValue isNotControl() {
         return append(IS_NOT_CONTROL);
     }
 
+    /**
+     * Checks if the subject is a printable character, which includes letters,
+     * digits, punctuation, symbols, accents, and spaces.
+     *
+     * @return This value (fluent interface).
+     */
     public CharacterValue isPrintable() {
         return append(IS_PRINTABLE);
     }
 
+    /**
+     * Checks if the subject is not a printable character. Control characters,
+     * invisible formatting characters, line and paragraph separators, private
+     * use characters, unassigned characters, and either half of a surrogate
+     * pair (such as an emoji) are not printable.
+     *
+     * @return This value (fluent interface).
+     */
     public CharacterValue isNotPrintable() {
         return append(IS_NOT_PRINTABLE);
     }

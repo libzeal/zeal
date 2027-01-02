@@ -1,5 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
+import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
@@ -89,10 +90,65 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
         return maximumIsNot(undesired, element -> Float.compare(element, undesired) == 0);
     }
 
+    /**
+     * Checks if the array has the same size as the supplied array and each
+     * element is within the supplied tolerance of the element at the same
+     * index.
+     * <p>
+     * For example, {@code [1.0, 2.0]} is equal to {@code [1.25, 1.5]} with a
+     * tolerance of {@code 0.5}, but not with a tolerance of {@code 0.25}, since
+     * {@code 2.0} and {@code 1.5} differ by {@code 0.5}.
+     * <p>
+     * {@code NaN} elements are not within any tolerance, and infinite elements
+     * are not within any finite tolerance, even if both arrays have the same
+     * element.
+     *
+     * @param other
+     *         The expected array. The condition fails if this array is
+     *         {@code null}.
+     * @param tolerance
+     *         The largest difference allowed between two elements (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The supplied tolerance is negative or {@code NaN}.
+     * @throws SecretEvaluationException
+     *         The supplied tolerance is negative or {@code NaN} and this value
+     *         is secret. The message does not include the tolerance.
+     */
     public FloatArrayValue isEqualTo(final float @Nullable [] other, final float tolerance) {
         return isEqualTo(other, tolerance, isWithin(tolerance));
     }
 
+    /**
+     * Checks if the array has a different size than the supplied array or at
+     * least one element is not within the supplied tolerance of the element at
+     * the same index.
+     * <p>
+     * For example, {@code [1.0, 2.0]} is not equal to {@code [1.25, 1.5]} with
+     * a tolerance of {@code 0.25}, since {@code 2.0} and {@code 1.5} differ by
+     * {@code 0.5}, but the arrays are equal with a tolerance of {@code 0.5}.
+     * <p>
+     * {@code NaN} elements are not within any tolerance, and infinite elements
+     * are not within any finite tolerance, even if both arrays have the same
+     * element. Therefore, with a finite tolerance, this condition passes if
+     * either array has one of these elements.
+     *
+     * @param other
+     *         The undesired array. The condition fails if this array is
+     *         {@code null}.
+     * @param tolerance
+     *         The largest difference allowed between two elements (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The supplied tolerance is negative or {@code NaN}.
+     * @throws SecretEvaluationException
+     *         The supplied tolerance is negative or {@code NaN} and this value
+     *         is secret. The message does not include the tolerance.
+     */
     public FloatArrayValue isNotEqualTo(final float @Nullable [] other, final float tolerance) {
         return isNotEqualTo(other, tolerance, isWithin(tolerance));
     }

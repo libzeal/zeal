@@ -7,11 +7,7 @@ import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Predicate;
 
 import static java.util.Objects.requireNonNull;
@@ -554,6 +550,26 @@ public final class SequenceConditions {
         return anySatisfies(predicate, ops).negated(ConditionName.of("noneSatisfies"));
     }
 
+    /**
+     * Creates a condition that checks if exactly the supplied number of
+     * elements satisfy the supplied predicate.
+     *
+     * @param count
+     *         The desired number of elements.
+     * @param predicate
+     *         The predicate used to test each element.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
     public static <T extends @Nullable Object, S> Condition<S> exactlySatisfy(
             final long count,
             final Predicate<? super T> predicate,
@@ -590,6 +606,26 @@ public final class SequenceConditions {
         return elements;
     }
 
+    /**
+     * Creates a condition that checks if the number of elements that satisfy
+     * the supplied predicate differs from the supplied number.
+     *
+     * @param count
+     *         The undesired number of elements.
+     * @param predicate
+     *         The predicate used to test each element.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotExactlySatisfy(
             final long count,
             final Predicate<? super T> predicate,
@@ -598,6 +634,30 @@ public final class SequenceConditions {
         return exactlySatisfy(count, predicate, ops).negated(ConditionName.of("doesNotExactlySatisfy", count));
     }
 
+    /**
+     * Creates a condition that checks if the value has exactly the supplied
+     * elements, in any order. An element that is supplied twice must also occur
+     * twice in the value. For example, {@code [Sam, Frodo]} has exactly the
+     * elements {@code Frodo} and {@code Sam}, but {@code [Sam, Frodo, Frodo]}
+     * does not.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param desired
+     *         The desired elements. The condition fails if this collection is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> hasElementsExactly(
             final @Nullable Collection<? extends @Nullable T> desired,
             final SequenceOperations<T, S> ops
@@ -619,6 +679,29 @@ public final class SequenceConditions {
                 .build();
     }
 
+    /**
+     * Creates a condition that checks if the value does not have exactly the
+     * supplied elements, in any order. This condition passes if an element is
+     * missing, is not one of the supplied elements, or occurs a different
+     * number of times.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param undesired
+     *         The undesired elements. The condition fails if this collection is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotHaveElementsExactly(
             final @Nullable Collection<? extends @Nullable T> undesired,
             final SequenceOperations<T, S> ops
@@ -681,6 +764,27 @@ public final class SequenceConditions {
                 .orElse(hint);
     }
 
+    /**
+     * Creates a condition that checks if every element of the value is one of
+     * the supplied elements. The value does not need to include all of the
+     * supplied elements, and it can include the same element more than once. If
+     * the value is empty, the condition passes.
+     * <p>
+     * For example, {@code [Frodo, Frodo]} includes only {@code Frodo} and
+     * {@code Sam}, but {@code [Frodo, Gollum]} does not.
+     *
+     * @param desired
+     *         The elements that the value can include. The condition passes if
+     *         this collection is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> includesOnly(
             final @Nullable Collection<? extends @Nullable T> desired,
             final SequenceOperations<T, S> ops
@@ -738,6 +842,23 @@ public final class SequenceConditions {
         }
     }
 
+    /**
+     * Creates a condition that checks if at least one element of the value is
+     * not one of the supplied elements. If the value is empty, the condition
+     * fails.
+     *
+     * @param undesired
+     *         The elements to compare. The condition passes if this collection
+     *         is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotIncludeOnly(
             final @Nullable Collection<? extends @Nullable T> undesired,
             final SequenceOperations<T, S> ops
@@ -750,6 +871,24 @@ public final class SequenceConditions {
                 includesOnly(undesired, ops).negated(name);
     }
 
+    /**
+     * Creates a condition that checks if at least one element occurs more than
+     * once in the value.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> hasDuplicates(final SequenceOperations<T, S> ops) {
 
         final String duplicates = "duplicate elements";
@@ -783,6 +922,24 @@ public final class SequenceConditions {
         return duplicates;
     }
 
+    /**
+     * Creates a condition that checks if every element occurs only once in the
+     * value. If the value is empty, the condition passes.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotHaveDuplicates(final SequenceOperations<T, S> ops) {
         return hasDuplicates(ops).negated(ConditionName.of("doesNotHaveDuplicates"));
     }

@@ -3,16 +3,12 @@ package io.github.libzeal.zeal.values.sdk;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Context;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 
 /**
@@ -317,6 +313,24 @@ public final class OrderedSequenceConditions {
                 .negated(ConditionName.of("excludes", undesired));
     }
 
+    /**
+     * Creates a condition that checks if the supplied element first occurs at
+     * the supplied index. The index of an element that does not occur is
+     * {@code -1}.
+     *
+     * @param desired
+     *         The element to find.
+     * @param index
+     *         The desired first index.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> firstIndexOfIs(
             final @Nullable T desired,
             final int index,
@@ -338,6 +352,24 @@ public final class OrderedSequenceConditions {
                 Statement.of("Desired element first found at index ").value(index);
     }
 
+    /**
+     * Creates a condition that checks if the supplied element's first
+     * occurrence is not at the supplied index. The index of an element that
+     * does not occur is {@code -1}.
+     *
+     * @param undesired
+     *         The element to find.
+     * @param index
+     *         The undesired first index.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> firstIndexOfIsNot(
             final @Nullable T undesired,
             final int index,
@@ -347,6 +379,24 @@ public final class OrderedSequenceConditions {
                 .negated(ConditionName.of("firstIndexOfIsNot", undesired, index));
     }
 
+    /**
+     * Creates a condition that checks if the elements of the value are sorted
+     * by the supplied comparator. Elements that are equal according to the
+     * comparator can be in any order. If the value is empty or has one element,
+     * the condition passes.
+     *
+     * @param comparator
+     *         The comparator used to order the elements. The condition fails if
+     *         this comparator is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> isSortedBy(
             final @Nullable Comparator<? super T> comparator,
             final OrderedSequenceOperations<T, S> ops
@@ -363,7 +413,7 @@ public final class OrderedSequenceConditions {
                 .name(name)
                 .expected("sorted")
                 .negatedExpected("not sorted")
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(context -> context.observed().orElseGet(Statement::empty))
                 .explanation("All elements are in order (using comparator)")
                 .build();
@@ -397,6 +447,23 @@ public final class OrderedSequenceConditions {
         return Optional.empty();
     }
 
+    /**
+     * Creates a condition that checks if at least one element of the value is
+     * out of order according to the supplied comparator. If the value is empty
+     * or has one element, the condition fails.
+     *
+     * @param comparator
+     *         The comparator used to order the elements. The condition fails if
+     *         this comparator is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> isNotSortedBy(
             final @Nullable Comparator<? super T> comparator,
             final OrderedSequenceOperations<T, S> ops
@@ -409,6 +476,28 @@ public final class OrderedSequenceConditions {
                 isSortedBy(comparator, ops).negated(name);
     }
 
+    /**
+     * Creates a condition that checks if the value includes all of the supplied
+     * elements in the same order. Other elements can be between them. If no
+     * elements are supplied, the condition passes.
+     * <p>
+     * For example, {@code [Frodo, Sam, Merry]} includes {@code Frodo} and
+     * {@code Merry} in order, but does not include {@code Merry} and
+     * {@code Frodo} in order. An element that is supplied twice must also occur
+     * twice in the value.
+     *
+     * @param desired
+     *         The desired elements. The condition passes if this collection is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> includesInOrder(
             final @Nullable Collection<? extends @Nullable T> desired,
             final OrderedSequenceOperations<T, S> ops
@@ -443,7 +532,7 @@ public final class OrderedSequenceConditions {
                 .name(name)
                 .expected(includes)
                 .negatedExpected(excludes)
-                .actualValue(context -> context.subject())
+                .actualValue(Context::subject)
                 .hint(context -> context.observed().orElseGet(Statement::empty))
                 .explanation(Statement.of("Subject ").append(includes))
                 .build();
@@ -481,6 +570,24 @@ public final class OrderedSequenceConditions {
         return Optional.empty();
     }
 
+    /**
+     * Creates a condition that checks if the value does not include all of the
+     * supplied elements in the same order. This condition passes if an element
+     * is missing or is in another order. If no elements are supplied, the
+     * condition fails.
+     *
+     * @param undesired
+     *         The undesired elements. The condition passes if this collection
+     *         is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotIncludeInOrder(
             final @Nullable Collection<? extends @Nullable T> undesired,
             final OrderedSequenceOperations<T, S> ops
@@ -501,6 +608,24 @@ public final class OrderedSequenceConditions {
         return undesired == null ? Conditions.pass(name, NULL_DESIRED_HINT) : condition.negated(name);
     }
 
+    /**
+     * Creates a condition that checks if the first elements of the value are
+     * the supplied elements, in the same order. For example,
+     * {@code [Frodo, Sam, Merry]} starts with all of {@code [Frodo, Sam]}. If
+     * no elements are supplied, the condition passes.
+     *
+     * @param desired
+     *         The desired first elements. The condition passes if this
+     *         collection is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> startsWithAll(
             final @Nullable Collection<? extends @Nullable T> desired,
             final OrderedSequenceOperations<T, S> ops
@@ -534,7 +659,7 @@ public final class OrderedSequenceConditions {
 
         for (final @Nullable Object expected : desired) {
 
-            final @Nullable Object element = elements.get(index);
+            final Object element = elements.get(index);
 
             if (!Objects.equals(element, expected)) {
                 return Optional.of(
@@ -554,6 +679,23 @@ public final class OrderedSequenceConditions {
         return Optional.empty();
     }
 
+    /**
+     * Creates a condition that checks if the first elements of the value are
+     * not the supplied elements, in the same order. If no elements are
+     * supplied, the condition fails.
+     *
+     * @param undesired
+     *         The undesired first elements. The condition passes if this
+     *         collection is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotStartWithAll(
             final @Nullable Collection<? extends @Nullable T> undesired,
             final OrderedSequenceOperations<T, S> ops
@@ -561,6 +703,24 @@ public final class OrderedSequenceConditions {
         return negated("doesNotStartWithAll", undesired, startsWithAll(undesired, ops));
     }
 
+    /**
+     * Creates a condition that checks if the last elements of the value are the
+     * supplied elements, in the same order. For example,
+     * {@code [Frodo, Sam, Merry]} ends with all of {@code [Sam, Merry]}. If no
+     * elements are supplied, the condition passes.
+     *
+     * @param desired
+     *         The desired last elements. The condition passes if this
+     *         collection is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> endsWithAll(
             final @Nullable Collection<? extends @Nullable T> desired,
             final OrderedSequenceOperations<T, S> ops
@@ -575,6 +735,23 @@ public final class OrderedSequenceConditions {
         );
     }
 
+    /**
+     * Creates a condition that checks if the last elements of the value are not
+     * the supplied elements, in the same order. If no elements are supplied,
+     * the condition fails.
+     *
+     * @param undesired
+     *         The undesired last elements. The condition passes if this
+     *         collection is {@code null}.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotEndWithAll(
             final @Nullable Collection<? extends @Nullable T> undesired,
             final OrderedSequenceOperations<T, S> ops

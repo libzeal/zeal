@@ -58,10 +58,22 @@ public abstract sealed class BaseWholeNumberValue<N extends Number, V extends Ba
         return append(IS_ODD);
     }
 
+    /**
+     * Checks if the subject is a power of two, such as 1, 2, 4, or 1,024. Zero
+     * and negative numbers are not powers of two.
+     *
+     * @return This value (fluent interface).
+     */
     public V isPowerOfTwo() {
         return append(IS_POWER_OF_TWO);
     }
 
+    /**
+     * Checks if the subject is not a power of two. This condition passes if the
+     * subject is zero or negative.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotPowerOfTwo() {
         return append(IS_NOT_POWER_OF_TWO);
     }
@@ -70,10 +82,54 @@ public abstract sealed class BaseWholeNumberValue<N extends Number, V extends Ba
         return number > 0 && Long.bitCount(number) == 1;
     }
 
+    /**
+     * Checks if the subject is a multiple of the supplied number, which means
+     * that the subject can be divided by that number without a remainder. For
+     * example, 9 is a multiple of 3.
+     * <p>
+     * If the subject is zero, the condition passes, since zero divided by any
+     * other number has no remainder. For example, 0 is a multiple of 3, because
+     * 0 divided by 3 is 0 with a remainder of 0.
+     * <p>
+     * The supplied number cannot be zero, since dividing by zero has no result.
+     * If zero is supplied, this method throws an exception, regardless of the
+     * subject.
+     *
+     * @param divisor
+     *         The number to divide the subject by. This number can be
+     *         negative.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The supplied divisor is zero.
+     */
     public V isMultipleOf(final long divisor) {
         return append(multipleOfCondition(divisor));
     }
 
+    /**
+     * Checks if the subject is not a multiple of the supplied number, which
+     * means that the subject cannot be divided by that number without a
+     * remainder. For example, 10 is not a multiple of 3.
+     * <p>
+     * If the subject is zero, the condition fails, since zero divided by any
+     * other number has no remainder, which makes zero a multiple of that
+     * number.
+     * <p>
+     * The supplied number cannot be zero, since dividing by zero has no result.
+     * If zero is supplied, this method throws an exception, regardless of the
+     * subject.
+     *
+     * @param divisor
+     *         The number to divide the subject by. This number can be
+     *         negative.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The supplied divisor is zero.
+     */
     public V isNotMultipleOf(final long divisor) {
         return append(multipleOfCondition(divisor).negated(ConditionName.of("isNotMultipleOf", divisor)));
     }

@@ -96,10 +96,22 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(IS_NOT_NAN);
     }
 
+    /**
+     * Checks if the subject has no fractional part, such as {@code 3.0} or
+     * {@code -0.0}. {@code NaN} and infinite numbers are not whole numbers.
+     *
+     * @return This value (fluent interface).
+     */
     public V isWholeNumber() {
         return append(IS_WHOLE_NUMBER);
     }
 
+    /**
+     * Checks if the subject has a fractional part, such as {@code 3.5}. This
+     * condition also passes if the subject is {@code NaN} or infinite.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotWholeNumber() {
         return append(IS_NOT_WHOLE_NUMBER);
     }

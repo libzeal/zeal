@@ -40,8 +40,8 @@ final class LookAlikeHint {
      * @param <S>
      *         The type of the sequence.
      *
-     * @return The hint, or an empty {@link Optional} if no element looks the
-     * same.
+     * @return An {@link Optional} populated with the hint, or an empty
+     * {@link Optional} if no element looks the same.
      */
     static <T extends @Nullable Object, S> Optional<Statement> of(
             final Collection<? extends @Nullable T> missing,
@@ -60,6 +60,18 @@ final class LookAlikeHint {
         return among(missing, candidates);
     }
 
+    /**
+     * Creates a hint if one of the missing elements looks the same as one of
+     * the included elements, such as the numbers {@code 1} and {@code 1L}.
+     *
+     * @param missing
+     *         The desired elements that were not found.
+     * @param included
+     *         The elements to compare them to.
+     *
+     * @return An {@link Optional} populated with the hint, or an empty
+     * {@link Optional} if none of the elements look the same.
+     */
     static Optional<Statement> among(
             final Collection<? extends @Nullable Object> missing,
             final Iterable<? extends @Nullable Object> included

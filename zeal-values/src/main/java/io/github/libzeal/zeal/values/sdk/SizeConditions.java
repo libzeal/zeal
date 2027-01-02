@@ -10,8 +10,8 @@ import java.util.function.IntPredicate;
 import java.util.function.ToIntFunction;
 
 /**
- * A set of common conditions for sized values. These conditions are used by
- * the supported first-party sized values and is also intended for use by
+ * A set of common conditions for sized values. These conditions are used by the
+ * supported first-party sized values and is also intended for use by
  * third-party sized values.
  *
  * @author Justin Albano
@@ -155,8 +155,8 @@ public final class SizeConditions {
     }
 
     /**
-     * Creates a condition that checks if a value is longer than or equal to
-     * the supplied size.
+     * Creates a condition that checks if a value is longer than or equal to the
+     * supplied size.
      *
      * @param expected
      *         The desired lower bound.
@@ -165,13 +165,33 @@ public final class SizeConditions {
      * @param <S>
      *         The type of the value.
      *
-     * @return A condition that checks if a value is longer than or equal to
-     * the supplied size.
+     * @return A condition that checks if a value is longer than or equal to the
+     * supplied size.
      */
     public static <S> Condition<S> isLongerThanOrEqualTo(final int expected, final ToIntFunction<? super S> size) {
         return size(size, ConditionName.of("isLongerThanOrEqualTo", expected), ">= ", expected, observed -> observed >= expected);
     }
 
+    /**
+     * Creates a condition that checks if the size of the subject is between the
+     * supplied bounds, which are included.
+     * <p>
+     * If the condition fails, the hint states which bound was exceeded.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     * @param size
+     *         The function used to get the size of the subject.
+     * @param <S>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound.
+     */
     public static <S> Condition<S> hasSizeBetween(
             final int lower,
             final int upper,
@@ -206,6 +226,24 @@ public final class SizeConditions {
                 observed.literal(" is greater than the upper bound of ").value(upper);
     }
 
+    /**
+     * Creates a condition that checks if the size of the subject is not between
+     * the supplied bounds, which are included.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     * @param size
+     *         The function used to get the size of the subject.
+     * @param <S>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound.
+     */
     public static <S> Condition<S> doesNotHaveSizeBetween(
             final int lower,
             final int upper,
