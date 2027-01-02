@@ -6,10 +6,22 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
+import io.github.libzeal.zeal.values.core.ComparableLike;
+import io.github.libzeal.zeal.values.core.Ranked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
 
+/**
+ * Creates the conditions of a {@link Ranked} value.
+ * <p>
+ * A value whose subject is {@link Comparable} does not need this class, since
+ * {@link ComparableLike} already provides these conditions. This class is for
+ * values that compare their subjects in another way, which is supplied using
+ * {@link RankOperations}.
+ *
+ * @author Justin Albano
+ */
 public final class RankedConditions {
 
     private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
@@ -17,6 +29,20 @@ public final class RankedConditions {
     private RankedConditions() {
     }
 
+    /**
+     * Creates a condition that checks if the subject is less than the supplied
+     * value.
+     *
+     * @param value
+     *         The value to compare. The condition fails if this value is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to compare the values.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     */
     public static <T> Condition<T> isLessThan(final @Nullable T value, final RankOperations<T> ops) {
         return comparison(ConditionName.of("isLessThan", value), "<", value, ops::lt);
     }
@@ -38,18 +64,84 @@ public final class RankedConditions {
                 .build();
     }
 
+    /**
+     * Creates a condition that checks if the subject is less than or equal to
+     * the supplied value.
+     *
+     * @param value
+     *         The value to compare. The condition fails if this value is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to compare the values.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     */
     public static <T> Condition<T> isLessThanOrEqualTo(final @Nullable T value, final RankOperations<T> ops) {
         return comparison(ConditionName.of("isLessThanOrEqualTo", value), "<=", value, ops::lte);
     }
 
+    /**
+     * Creates a condition that checks if the subject is greater than the
+     * supplied value.
+     *
+     * @param value
+     *         The value to compare. The condition fails if this value is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to compare the values.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     */
     public static <T> Condition<T> isGreaterThan(final @Nullable T value, final RankOperations<T> ops) {
         return comparison(ConditionName.of("isGreaterThan", value), ">", value, ops::gt);
     }
 
+    /**
+     * Creates a condition that checks if the subject is greater than or equal
+     * to the supplied value.
+     *
+     * @param value
+     *         The value to compare. The condition fails if this value is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to compare the values.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     */
     public static <T> Condition<T> isGreaterThanOrEqualTo(final @Nullable T value, final RankOperations<T> ops) {
         return comparison(ConditionName.of("isGreaterThanOrEqualTo", value), ">=", value, ops::gte);
     }
 
+    /**
+     * Creates a condition that checks if the subject is between the supplied
+     * bounds, which are included.
+     * <p>
+     * If the condition fails, the hint states which bound was exceeded.
+     *
+     * @param lower
+     *         The lower bound (inclusive). The condition fails if this bound is
+     *         {@code null}.
+     * @param upper
+     *         The upper bound (inclusive). The condition fails if this bound is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to compare the values.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound, or either bound
+     *         has no order, such as {@code NaN}. The message does not include
+     *         the bounds, since they may be used to check a secret.
+     */
     public static <T> Condition<T> isBetween(
             final @Nullable T lower,
             final @Nullable T upper,
@@ -105,6 +197,32 @@ public final class RankedConditions {
         }
     }
 
+    /**
+     * Creates a condition that checks if the subject is not between the
+     * supplied bounds, which are included. Therefore, a subject that is equal
+     * to either bound fails.
+     * <p>
+     * A subject that has no order, such as {@code NaN}, is not between any
+     * bounds, so the condition passes.
+     *
+     * @param lower
+     *         The lower bound (inclusive). The condition fails if this bound is
+     *         {@code null}.
+     * @param upper
+     *         The upper bound (inclusive). The condition fails if this bound is
+     *         {@code null}.
+     * @param ops
+     *         The operations used to compare the values.
+     * @param <T>
+     *         The type of the subject.
+     *
+     * @return The condition.
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound, or either bound
+     *         has no order, such as {@code NaN}. The message does not include
+     *         the bounds, since they may be used to check a secret.
+     */
     public static <T> Condition<T> isNotBetween(
             final @Nullable T lower,
             final @Nullable T upper,

@@ -49,12 +49,26 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
         return append(sumIsCondition(expected));
     }
 
+    /**
+     * Checks that the sum is not equal to the supplied value. This condition
+     * passes if the sum is outside the range of a {@code long}.
+     *
+     * @param undesired
+     *         The undesired sum.
+     *
+     * @return This value (fluent interface).
+     */
     public V sumIsNot(final long undesired) {
-        return append(sumIsCondition(undesired).negated(ConditionName.of("sumIsNot", undesired)));
+        return append(
+                sumIsCondition(undesired)
+                        .negated(ConditionName.of("sumIsNot", undesired)
+                        )
+        );
     }
 
     /**
-     * Checks that the minimum is equal to the supplied value.
+     * Checks that the minimum value in the array is equal to the supplied
+     * value.
      *
      * @param expected
      *         The expected minimum.
@@ -65,12 +79,23 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
         return minimumIs(expected, element -> element.longValue() == expected);
     }
 
+    /**
+     * Checks that the minimum value in the array is not equal to the supplied
+     * value. This condition passes if the array is empty, since it has no
+     * minimum element.
+     *
+     * @param undesired
+     *         The undesired minimum.
+     *
+     * @return This value (fluent interface).
+     */
     public V minimumIsNot(final long undesired) {
         return minimumIsNot(undesired, element -> element.longValue() == undesired);
     }
 
     /**
-     * Checks that the maximum is equal to the supplied value.
+     * Checks that the maximum value in the array is equal to the supplied
+     * value.
      *
      * @param expected
      *         The expected maximum.
@@ -81,6 +106,16 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
         return maximumIs(expected, element -> element.longValue() == expected);
     }
 
+    /**
+     * Checks that the maximum value in the array is not equal to the supplied
+     * value. This condition passes if the array is empty, since it has no
+     * maximum element.
+     *
+     * @param undesired
+     *         The undesired maximum.
+     *
+     * @return This value (fluent interface).
+     */
     public V maximumIsNot(final long undesired) {
         return maximumIsNot(undesired, element -> element.longValue() == undesired);
     }

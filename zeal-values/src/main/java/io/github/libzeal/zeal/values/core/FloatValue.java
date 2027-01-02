@@ -45,6 +45,20 @@ public final class FloatValue extends BaseFloatingPointValue<Float, FloatValue> 
         return appendIsEqualTo(value, delta, isWithin(value, delta));
     }
 
+    /**
+     * Checks if the subject is not equal within the supplied delta. This
+     * condition passes if the subject is {@code NaN}.
+     * <p>
+     * Note: The formula used to evaluate the predicate is:
+     * <pre>{@code !(abs(subject - value) <= delta)}</pre>
+     *
+     * @param value
+     *         The value to compare to the subject.
+     * @param delta
+     *         The delta used to compare the undesired value to the subject.
+     *
+     * @return This value (fluent interface).
+     */
     public FloatValue isNotEqualTo(final Float value, final Float delta) {
         return appendIsNotEqualTo(value, delta, isWithin(value, delta));
     }

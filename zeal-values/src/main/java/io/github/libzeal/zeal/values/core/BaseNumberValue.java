@@ -82,11 +82,47 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
         return append(conditions.isGreaterThanOrEqualTo(value));
     }
 
+    /**
+     * Checks if the subject is between the supplied bounds, which are included.
+     * For example, the ages of Frodo (33) and Bilbo (111) are both between 33
+     * and 111. {@code NaN} is not between any bounds. The condition fails if
+     * either bound is {@code null}.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound, or either bound
+     *         has no order, such as {@code NaN}.
+     */
     @Override
     public V isBetween(final @Nullable N lower, final @Nullable N upper) {
         return append(conditions.isBetween(lower, upper));
     }
 
+    /**
+     * Checks if the subject is not between the supplied bounds, which are
+     * included. Therefore, a subject that is equal to either bound fails.
+     * <p>
+     * A subject that has no order, such as {@code NaN}, is not between any
+     * bounds, so the condition passes. The condition fails if either bound is
+     * {@code null}.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound, or either bound
+     *         has no order, such as {@code NaN}.
+     */
     @Override
     public V isNotBetween(final @Nullable N lower, final @Nullable N upper) {
         return append(conditions.isNotBetween(lower, upper));
@@ -101,6 +137,11 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
         return append(conditions.isMaxValue());
     }
 
+    /**
+     * Checks if the subject is not equal to the maximum {@link N} value.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotMaxValue() {
         return append(conditions.isNotMaxValue());
     }
@@ -114,6 +155,11 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
         return append(conditions.isMinValue());
     }
 
+    /**
+     * Checks if the subject is not equal to the minimum {@link N} value.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotMinValue() {
         return append(conditions.isNotMinValue());
     }

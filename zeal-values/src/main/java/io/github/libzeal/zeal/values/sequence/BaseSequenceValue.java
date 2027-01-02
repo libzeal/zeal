@@ -271,12 +271,32 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
         return includesExactly(desired, 1);
     }
 
+    /**
+     * Checks that the supplied element does not occur the supplied number of
+     * times. It may occur more or fewer times, or not at all.
+     *
+     * @param desired
+     *         The element to search for.
+     * @param times
+     *         The number of times it should not occur.
+     *
+     * @return This value (fluent interface).
+     */
     public V doesNotIncludeExactly(final @Nullable T desired, final long times) {
         return append(
                 SequenceConditions.doesNotIncludeExactly(desired, times, operations)
         );
     }
 
+    /**
+     * Checks that the supplied element does not occur exactly once. It may
+     * occur more than once, or not at all.
+     *
+     * @param desired
+     *         The element to search for.
+     *
+     * @return This value (fluent interface).
+     */
     public V doesNotIncludeOnce(final @Nullable T desired) {
         return doesNotIncludeExactly(desired, 1);
     }
@@ -371,6 +391,18 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
         );
     }
 
+    /**
+     * Checks that at least one element of the value does not satisfy the
+     * supplied predicate. If the value is empty, the condition fails.
+     *
+     * @param predicate
+     *         The predicate that at least one element should not satisfy.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
     public V notAllSatisfy(final Predicate<? super T> predicate) {
         return append(
                 SequenceConditions.notAllSatisfy(predicate, operations)

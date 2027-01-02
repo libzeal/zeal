@@ -4,9 +4,9 @@ import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.values.BaseValue;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A value used to evaluate {@link Character}s.
@@ -57,6 +57,14 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
         return append(IS_LOWER_CASE);
     }
 
+    /**
+     * Checks if the subject is not lower case. This condition passes if the
+     * subject has no case, such as a digit.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isLowerCase(char)
+     */
     public CharacterValue isNotLowerCase() {
         return append(IS_NOT_LOWER_CASE);
     }
@@ -72,6 +80,14 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
         return append(IS_UPPER_CASE);
     }
 
+    /**
+     * Checks if the subject is not upper case. This condition passes if the
+     * subject has no case, such as a digit.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isUpperCase(char)
+     */
     public CharacterValue isNotUpperCase() {
         return append(IS_NOT_UPPER_CASE);
     }

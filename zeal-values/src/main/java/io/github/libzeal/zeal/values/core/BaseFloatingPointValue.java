@@ -42,6 +42,12 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(IS_FINITE);
     }
 
+    /**
+     * Checks if the subject is not finite: it is either infinite or not a
+     * number (NaN).
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotFinite() {
         return append(IS_NOT_FINITE);
     }
@@ -55,6 +61,12 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(IS_INFINITE);
     }
 
+    /**
+     * Checks if the subject is not infinite. This condition passes if the
+     * subject is not a number (NaN).
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotInfinite() {
         return append(IS_NOT_INFINITE);
     }
@@ -68,6 +80,12 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(IS_NAN);
     }
 
+    /**
+     * Checks if the subject is a number, rather than not a number (NaN). This
+     * condition passes if the subject is infinite.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotNaN() {
         return append(IS_NOT_NAN);
     }
@@ -90,6 +108,20 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(isEqualToCondition(value, delta, isWithinDelta));
     }
 
+    /**
+     * Appends a check that the subject is not equal to the supplied value
+     * within a delta.
+     *
+     * @param value
+     *         The value to compare to the subject.
+     * @param delta
+     *         The delta.
+     * @param isWithinDelta
+     *         The predicate that checks if a subject is within the delta of the
+     *         value.
+     *
+     * @return This value (fluent interface).
+     */
     final V appendIsNotEqualTo(final N value, final N delta, final Predicate<N> isWithinDelta) {
         return append(
                 isEqualToCondition(value, delta, isWithinDelta)

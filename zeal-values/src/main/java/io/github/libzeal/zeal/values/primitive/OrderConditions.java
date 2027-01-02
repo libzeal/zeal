@@ -17,8 +17,12 @@ import java.util.function.Function;
  *
  * @param isAscending
  *         Checks if no element is greater than the next element.
+ * @param isNotAscending
+ *         Checks if any element is greater than the next element.
  * @param isDescending
  *         Checks if no element is less than the next element.
+ * @param isNotDescending
+ *         Checks if any element is less than the next element.
  * @param <A>
  *         The type of the array (such as {@code int[]}).
  *

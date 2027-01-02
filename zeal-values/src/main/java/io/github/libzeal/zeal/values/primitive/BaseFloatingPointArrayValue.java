@@ -77,6 +77,27 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
         return append(sumIsCondition(ConditionName.of("sumIs", expected, tolerance), expected, tolerance));
     }
 
+    /**
+     * Checks if the sum of all elements in the array is not equal to the
+     * supplied value, within the supplied tolerance. This condition passes if
+     * the sum is {@code NaN} or infinite.
+     * <p>
+     * See {@link #sumIs(double, double)} for how the sum is computed.
+     *
+     * @param undesired
+     *         The undesired sum.
+     * @param tolerance
+     *         The tolerance to account for the imprecision of floating point
+     *         numbers.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The supplied tolerance is negative or {@code NaN}.
+     * @throws SecretEvaluationException
+     *         The supplied tolerance is negative or {@code NaN} and this value
+     *         is secret. The message does not include the tolerance.
+     */
     public V sumIsNot(final double undesired, final double tolerance) {
 
         final ConditionName name = ConditionName.of("sumIsNot", undesired, tolerance);

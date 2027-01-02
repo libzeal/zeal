@@ -2,16 +2,8 @@ package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
-import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
-import io.github.libzeal.zeal.values.sdk.Observed;
-import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
-import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
-import io.github.libzeal.zeal.values.sdk.SequenceConditions;
-import io.github.libzeal.zeal.values.sdk.SizeConditions;
+import io.github.libzeal.zeal.logic.unary.*;
+import io.github.libzeal.zeal.values.sdk.*;
 import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
@@ -171,12 +163,32 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return includesExactly(desired, 1);
     }
 
+    /**
+     * Checks that the supplied text does not occur the supplied number of
+     * times. It may occur more or fewer times, or not at all.
+     *
+     * @param desired
+     *         The text to search for.
+     * @param times
+     *         The number of times it should not occur.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue doesNotIncludeExactly(final @Nullable CharSequence desired, final long times) {
         return append(
                 SequenceConditions.doesNotIncludeExactly(asString(desired), times, STRING_OPERATIONS)
         );
     }
 
+    /**
+     * Checks that the supplied text does not occur exactly once. It may occur
+     * more than once, or not at all.
+     *
+     * @param desired
+     *         The text to search for.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue doesNotIncludeOnce(final @Nullable CharSequence desired) {
         return doesNotIncludeExactly(desired, 1);
     }
@@ -495,6 +507,15 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return append(caseInsensitiveEqualTo(other));
     }
 
+    /**
+     * Checks if the supplied argument does not equal the subject, ignoring
+     * case.
+     *
+     * @param other
+     *         The string that should not match.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isNotCaseInsensitiveEqualTo(final @Nullable String other) {
         return append(
                 caseInsensitiveEqualTo(other).negated(ConditionName.of("isNotCaseInsensitiveEqualTo", other))

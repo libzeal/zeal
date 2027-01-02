@@ -1,7 +1,10 @@
 package io.github.libzeal.zeal.values.sdk;
 
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
-import io.github.libzeal.zeal.logic.unary.*;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Conditions;
+import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -272,6 +275,24 @@ public final class SequenceConditions {
         return occurrences(ops).of(desired).exactly(times);
     }
 
+    /**
+     * Creates a condition that checks that the supplied element does not occur
+     * the supplied number of times. It may occur more or fewer times, or not at
+     * all.
+     *
+     * @param desired
+     *         The element to search for.
+     * @param times
+     *         The number of times it should not occur.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     */
     public static <T extends @Nullable Object, S> Condition<S> doesNotIncludeExactly(
             final @Nullable T desired,
             final long times,
@@ -436,6 +457,25 @@ public final class SequenceConditions {
                 .build();
     }
 
+    /**
+     * Creates a condition that checks that at least one element does not
+     * satisfy the supplied predicate. If the sequence is empty, the condition
+     * fails.
+     *
+     * @param predicate
+     *         The predicate that at least one element should not satisfy.
+     * @param ops
+     *         The operations used to read the sequence.
+     * @param <T>
+     *         The type of the elements in the sequence.
+     * @param <S>
+     *         The type of the sequence.
+     *
+     * @return The condition.
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
     public static <T extends @Nullable Object, S> Condition<S> notAllSatisfy(
             final Predicate<? super T> predicate,
             final SequenceOperations<T, S> ops

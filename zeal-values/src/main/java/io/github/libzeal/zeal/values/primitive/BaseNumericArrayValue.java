@@ -62,6 +62,12 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         return append(orderConditions.isAscending());
     }
 
+    /**
+     * Checks if the value (array) is not sorted in ascending order. An array
+     * with fewer than two elements is always sorted, so the condition fails.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotAscending() {
         return append(orderConditions.isNotAscending());
     }
@@ -76,6 +82,12 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         return append(orderConditions.isDescending());
     }
 
+    /**
+     * Checks if the value (array) is not sorted in descending order. An array
+     * with fewer than two elements is always sorted, so the condition fails.
+     *
+     * @return This value (fluent interface).
+     */
     public V isNotDescending() {
         return append(orderConditions.isNotDescending());
     }
