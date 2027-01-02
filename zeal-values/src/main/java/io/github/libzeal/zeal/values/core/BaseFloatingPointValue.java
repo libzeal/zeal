@@ -28,6 +28,12 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
             .expected("NaN")
             .build();
     private static final Condition<Number> IS_NOT_NAN = IS_NAN.negated(ConditionName.of("isNotNaN"));
+    private static final Condition<Number> IS_WHOLE_NUMBER = ConditionBuilder.<Number>of(n -> isWholeNumber(n.doubleValue()))
+            .name(ConditionName.of("isWholeNumber"))
+            .expected("a whole number")
+            .negatedExpected("not a whole number")
+            .build();
+    private static final Condition<Number> IS_NOT_WHOLE_NUMBER = IS_WHOLE_NUMBER.negated(ConditionName.of("isNotWholeNumber"));
 
     BaseFloatingPointValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name, conditions);
@@ -88,6 +94,18 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
      */
     public V isNotNaN() {
         return append(IS_NOT_NAN);
+    }
+
+    public V isWholeNumber() {
+        return append(IS_WHOLE_NUMBER);
+    }
+
+    public V isNotWholeNumber() {
+        return append(IS_NOT_WHOLE_NUMBER);
+    }
+
+    private static boolean isWholeNumber(final double number) {
+        return Double.isFinite(number) && Math.rint(number) == number;
     }
 
     /**

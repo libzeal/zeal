@@ -16,6 +16,8 @@ import java.util.function.Predicate;
 public final class CharacterValue extends BaseValue<Character, CharacterValue>
         implements ComparableLike<Character, CharacterValue> {
 
+    private static final char LAST_ASCII_CHARACTER = 127;
+
     // These conditions have no arguments, so every value shares them
     private static final Condition<Character> IS_LOWER_CASE =
             characterCondition("isLowerCase", "lower case", Character::isLowerCase);
@@ -35,6 +37,15 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
     private static final Condition<Character> IS_WHITESPACE =
             characterCondition("isWhitespace", "whitespace", Character::isWhitespace);
     private static final Condition<Character> IS_NOT_WHITESPACE = IS_WHITESPACE.negated(ConditionName.of("isNotWhitespace"));
+    private static final Condition<Character> IS_ASCII =
+            characterCondition("isAscii", "an ASCII character", CharacterValue::isAscii);
+    private static final Condition<Character> IS_NOT_ASCII = IS_ASCII.negated(ConditionName.of("isNotAscii"));
+    private static final Condition<Character> IS_CONTROL =
+            characterCondition("isControl", "a control character", Character::isISOControl);
+    private static final Condition<Character> IS_NOT_CONTROL = IS_CONTROL.negated(ConditionName.of("isNotControl"));
+    private static final Condition<Character> IS_PRINTABLE =
+            characterCondition("isPrintable", "a printable character", CharacterValue::isPrintable);
+    private static final Condition<Character> IS_NOT_PRINTABLE = IS_PRINTABLE.negated(ConditionName.of("isNotPrintable"));
 
     /**
      * Creates a new Character value.
@@ -178,6 +189,47 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
      */
     public CharacterValue isNotWhitespace() {
         return append(IS_NOT_WHITESPACE);
+    }
+
+    public CharacterValue isAscii() {
+        return append(IS_ASCII);
+    }
+
+    public CharacterValue isNotAscii() {
+        return append(IS_NOT_ASCII);
+    }
+
+    private static boolean isAscii(final char character) {
+        return character <= LAST_ASCII_CHARACTER;
+    }
+
+    public CharacterValue isControl() {
+        return append(IS_CONTROL);
+    }
+
+    public CharacterValue isNotControl() {
+        return append(IS_NOT_CONTROL);
+    }
+
+    public CharacterValue isPrintable() {
+        return append(IS_PRINTABLE);
+    }
+
+    public CharacterValue isNotPrintable() {
+        return append(IS_NOT_PRINTABLE);
+    }
+
+    private static boolean isPrintable(final char character) {
+        return switch (Character.getType(character)) {
+            case Character.CONTROL,
+                 Character.FORMAT,
+                 Character.SURROGATE,
+                 Character.PRIVATE_USE,
+                 Character.UNASSIGNED,
+                 Character.LINE_SEPARATOR,
+                 Character.PARAGRAPH_SEPARATOR -> false;
+            default -> true;
+        };
     }
 
     private static Condition<Character> characterCondition(

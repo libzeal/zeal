@@ -153,4 +153,14 @@ class BaseFloatingPointValueTest {
         assertFalse(passes(new DoubleValue(1.0).appendIsNotEqualTo(9.0, 0.1, subject -> subject == 1.0)));
         assertTrue(passes(new DoubleValue(2.0).appendIsNotEqualTo(9.0, 0.1, subject -> subject == 1.0)));
     }
+
+    // -------------------------------------------------------------------------
+    // isWholeNumber
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLargestNumber_whenIsWholeNumber_thenPasses() {
+        assertTrue(passes(new DoubleValue(Double.MAX_VALUE).isWholeNumber()));
+        assertFalse(passes(new DoubleValue(Double.MIN_VALUE).isWholeNumber()));
+    }
 }
