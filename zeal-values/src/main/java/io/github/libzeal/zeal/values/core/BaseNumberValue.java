@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNumberValue<N, V>>
         extends BaseValue<N, V>
+        implements Ranked<N, V>, Signed<V>
         permits BaseWholeNumberValue, BaseFloatingPointValue {
 
     private final NumberConditions<N> conditions;
@@ -33,6 +34,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isLessThan(final @Nullable N value) {
         return append(conditions.isLessThan(value));
     }
@@ -46,6 +48,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isGreaterThan(final @Nullable N value) {
         return append(conditions.isGreaterThan(value));
     }
@@ -59,6 +62,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isLessThanOrEqualTo(final @Nullable N value) {
         return append(conditions.isLessThanOrEqualTo(value));
     }
@@ -72,6 +76,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isGreaterThanOrEqualTo(final @Nullable N value) {
         return append(conditions.isGreaterThanOrEqualTo(value));
     }
@@ -99,6 +104,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isZero() {
         return append(conditions.isZero());
     }
@@ -108,6 +114,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNotZero() {
         return append(conditions.isNotZero());
     }
@@ -117,6 +124,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isPositive() {
         return append(conditions.isPositive());
     }
@@ -126,6 +134,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNotPositive() {
         return append(conditions.isNotPositive());
     }
@@ -135,6 +144,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNegative() {
         return append(conditions.isNegative());
     }
@@ -144,6 +154,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @return This value (fluent interface).
      */
+    @Override
     public V isNotNegative() {
         return append(conditions.isNotNegative());
     }
