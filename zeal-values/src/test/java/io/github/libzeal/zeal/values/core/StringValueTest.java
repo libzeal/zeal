@@ -2022,6 +2022,518 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
     }
 
     // -------------------------------------------------------------------------
+    // isOctal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isOctalCases() {
+        return Stream.of(
+                passes("0755", "0755", "Every character is an octal digit"),
+                passes("07", "07", "Every character is an octal digit"),
+                passes("0", "0", "Every character is an octal digit"),
+                fails("0o7", "0o7", "'o' at index 1 is not an octal digit"),
+                fails("78", "78", "'8' at index 1 is not an octal digit"),
+                fails("-7", "-7", "'-' at index 0 is not an octal digit"),
+                fails("7_7", "7_7", "'_' at index 1 is not an octal digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isOctalCases")
+    void whenIsOctal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isOctal())
+                .name("isOctal")
+                .expected("octal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotOctal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotOctalCases() {
+        return Stream.of(
+                fails("0755", "0755", "Every character is an octal digit"),
+                fails("07", "07", "Every character is an octal digit"),
+                fails("0", "0", "Every character is an octal digit"),
+                passes("0o7", "0o7", "'o' at index 1 is not an octal digit"),
+                passes("78", "78", "'8' at index 1 is not an octal digit"),
+                passes("-7", "-7", "'-' at index 0 is not an octal digit"),
+                passes("7_7", "7_7", "'_' at index 1 is not an octal digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotOctalCases")
+    void whenIsNotOctal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotOctal())
+                .name("isNotOctal")
+                .expected("not octal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isBinary
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isBinaryCases() {
+        return Stream.of(
+                passes("101", "101", "Every character is a binary digit"),
+                passes("0", "0", "Every character is a binary digit"),
+                fails("0b1", "0b1", "'b' at index 1 is not a binary digit"),
+                fails("102", "102", "'2' at index 2 is not a binary digit"),
+                fails("-1", "-1", "'-' at index 0 is not a binary digit"),
+                fails("1_1", "1_1", "'_' at index 1 is not a binary digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isBinaryCases")
+    void whenIsBinary_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isBinary())
+                .name("isBinary")
+                .expected("binary")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotBinary
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotBinaryCases() {
+        return Stream.of(
+                fails("101", "101", "Every character is a binary digit"),
+                fails("0", "0", "Every character is a binary digit"),
+                passes("0b1", "0b1", "'b' at index 1 is not a binary digit"),
+                passes("102", "102", "'2' at index 2 is not a binary digit"),
+                passes("-1", "-1", "'-' at index 0 is not a binary digit"),
+                passes("1_1", "1_1", "'_' at index 1 is not a binary digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotBinaryCases")
+    void whenIsNotBinary_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotBinary())
+                .name("isNotBinary")
+                .expected("not binary")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isPrefixedHexadecimal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isPrefixedHexadecimalCases() {
+        return Stream.of(
+                passes("0x1F", "0x1F", "Every character after the prefix is a hexadecimal digit"),
+                passes("0X1f", "0X1f", "Every character after the prefix is a hexadecimal digit"),
+                passes("0x0", "0x0", "Every character after the prefix is a hexadecimal digit"),
+                fails("1F", "1F", "Subject does not start with the prefix 0x"),
+                fails("-0x1F", "-0x1F", "Subject does not start with the prefix 0x"),
+                fails("0x", "0x", "Subject has no digits after the prefix 0x"),
+                fails("0xG", "0xG", "'G' at index 2 is not a hexadecimal digit"),
+                fails("0xF_F", "0xF_F", "'_' at index 3 is not a hexadecimal digit"),
+                fails("0x1FL", "0x1FL", "'L' at index 4 is not a hexadecimal digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isPrefixedHexadecimalCases")
+    void whenIsPrefixedHexadecimal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isPrefixedHexadecimal())
+                .name("isPrefixedHexadecimal")
+                .expected("hexadecimal with the prefix 0x")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotPrefixedHexadecimal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotPrefixedHexadecimalCases() {
+        return Stream.of(
+                fails("0x1F", "0x1F", "Every character after the prefix is a hexadecimal digit"),
+                fails("0X1f", "0X1f", "Every character after the prefix is a hexadecimal digit"),
+                fails("0x0", "0x0", "Every character after the prefix is a hexadecimal digit"),
+                passes("1F", "1F", "Subject does not start with the prefix 0x"),
+                passes("-0x1F", "-0x1F", "Subject does not start with the prefix 0x"),
+                passes("0x", "0x", "Subject has no digits after the prefix 0x"),
+                passes("0xG", "0xG", "'G' at index 2 is not a hexadecimal digit"),
+                passes("0xF_F", "0xF_F", "'_' at index 3 is not a hexadecimal digit"),
+                passes("0x1FL", "0x1FL", "'L' at index 4 is not a hexadecimal digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotPrefixedHexadecimalCases")
+    void whenIsNotPrefixedHexadecimal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotPrefixedHexadecimal())
+                .name("isNotPrefixedHexadecimal")
+                .expected("not hexadecimal with the prefix 0x")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isPrefixedOctal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isPrefixedOctalCases() {
+        return Stream.of(
+                passes("0755", "0755", "Every character after the prefix is an octal digit"),
+                passes("00", "00", "Every character after the prefix is an octal digit"),
+                fails("755", "755", "Subject does not start with the prefix 0"),
+                fails("-07", "-07", "Subject does not start with the prefix 0"),
+                fails("0", "0", "Subject has no digits after the prefix 0"),
+                fails("0o7", "0o7", "'o' at index 1 is not an octal digit"),
+                fails("089", "089", "'8' at index 1 is not an octal digit"),
+                fails("07_7", "07_7", "'_' at index 2 is not an octal digit"),
+                fails("07L", "07L", "'L' at index 2 is not an octal digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isPrefixedOctalCases")
+    void whenIsPrefixedOctal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isPrefixedOctal())
+                .name("isPrefixedOctal")
+                .expected("octal with the prefix 0")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotPrefixedOctal
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotPrefixedOctalCases() {
+        return Stream.of(
+                fails("0755", "0755", "Every character after the prefix is an octal digit"),
+                fails("00", "00", "Every character after the prefix is an octal digit"),
+                passes("755", "755", "Subject does not start with the prefix 0"),
+                passes("-07", "-07", "Subject does not start with the prefix 0"),
+                passes("0", "0", "Subject has no digits after the prefix 0"),
+                passes("0o7", "0o7", "'o' at index 1 is not an octal digit"),
+                passes("089", "089", "'8' at index 1 is not an octal digit"),
+                passes("07_7", "07_7", "'_' at index 2 is not an octal digit"),
+                passes("07L", "07L", "'L' at index 2 is not an octal digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotPrefixedOctalCases")
+    void whenIsNotPrefixedOctal_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotPrefixedOctal())
+                .name("isNotPrefixedOctal")
+                .expected("not octal with the prefix 0")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isPrefixedBinary
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isPrefixedBinaryCases() {
+        return Stream.of(
+                passes("0b101", "0b101", "Every character after the prefix is a binary digit"),
+                passes("0B1", "0B1", "Every character after the prefix is a binary digit"),
+                fails("101", "101", "Subject does not start with the prefix 0b"),
+                fails("-0b1", "-0b1", "Subject does not start with the prefix 0b"),
+                fails("0b", "0b", "Subject has no digits after the prefix 0b"),
+                fails("0b2", "0b2", "'2' at index 2 is not a binary digit"),
+                fails("0b1_1", "0b1_1", "'_' at index 3 is not a binary digit"),
+                fails("0b1L", "0b1L", "'L' at index 3 is not a binary digit"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isPrefixedBinaryCases")
+    void whenIsPrefixedBinary_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isPrefixedBinary())
+                .name("isPrefixedBinary")
+                .expected("binary with the prefix 0b")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotPrefixedBinary
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotPrefixedBinaryCases() {
+        return Stream.of(
+                fails("0b101", "0b101", "Every character after the prefix is a binary digit"),
+                fails("0B1", "0B1", "Every character after the prefix is a binary digit"),
+                passes("101", "101", "Subject does not start with the prefix 0b"),
+                passes("-0b1", "-0b1", "Subject does not start with the prefix 0b"),
+                passes("0b", "0b", "Subject has no digits after the prefix 0b"),
+                passes("0b2", "0b2", "'2' at index 2 is not a binary digit"),
+                passes("0b1_1", "0b1_1", "'_' at index 3 is not a binary digit"),
+                passes("0b1L", "0b1L", "'L' at index 3 is not a binary digit"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotPrefixedBinaryCases")
+    void whenIsNotPrefixedBinary_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotPrefixedBinary())
+                .name("isNotPrefixedBinary")
+                .expected("not binary with the prefix 0b")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isHexadecimalLiteral
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isHexadecimalLiteralCases() {
+        return Stream.of(
+                passes("0x1F", "0x1F", "Subject is a hexadecimal literal that fits in an int"),
+                passes("0X1f", "0X1f", "Subject is a hexadecimal literal that fits in an int"),
+                passes("0xFF__FF", "0xFF__FF", "Subject is a hexadecimal literal that fits in an int"),
+                passes("0xFFFFFFFF", "0xFFFFFFFF", "Subject is a hexadecimal literal that fits in an int"),
+                passes("0x1FL", "0x1FL", "Subject is a hexadecimal literal that fits in a long"),
+                passes("0x1FFFFFFFFl", "0x1FFFFFFFFl", "Subject is a hexadecimal literal that fits in a long"),
+                fails("1F", "1F", "Subject does not start with the prefix 0x"),
+                fails("-0x1F", "-0x1F", "Subject does not start with the prefix 0x"),
+                fails("0x", "0x", "Subject has no digits after the prefix 0x"),
+                fails("0xL", "0xL", "Subject has no digits after the prefix 0x"),
+                fails("0xG", "0xG", "'G' at index 2 is not a hexadecimal digit"),
+                fails("0x1.8p3", "0x1.8p3", "'.' at index 3 is not a hexadecimal digit"),
+                fails("0x_F", "0x_F", "'_' at index 2 is not between two digits"),
+                fails("0x1F_", "0x1F_", "'_' at index 4 is not between two digits"),
+                fails("0x1F_L", "0x1F_L", "'_' at index 4 is not between two digits"),
+                fails(
+                        "0x1FFFFFFFF",
+                        "0x1FFFFFFFF",
+                        "Subject does not fit in an int (add an L to the end to make it a long)"
+                ),
+                fails("0x1FFFFFFFFFFFFFFFF", "0x1FFFFFFFFFFFFFFFF", "Subject does not fit in a long"),
+                fails("0x1FFFFFFFFFFFFFFFFL", "0x1FFFFFFFFFFFFFFFFL", "Subject does not fit in a long"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isHexadecimalLiteralCases")
+    void whenIsHexadecimalLiteral_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isHexadecimalLiteral())
+                .name("isHexadecimalLiteral")
+                .expected("a hexadecimal literal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotHexadecimalLiteral
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotHexadecimalLiteralCases() {
+        return Stream.of(
+                fails("0x1F", "0x1F", "Subject is a hexadecimal literal that fits in an int"),
+                fails("0X1f", "0X1f", "Subject is a hexadecimal literal that fits in an int"),
+                fails("0xFF__FF", "0xFF__FF", "Subject is a hexadecimal literal that fits in an int"),
+                fails("0xFFFFFFFF", "0xFFFFFFFF", "Subject is a hexadecimal literal that fits in an int"),
+                fails("0x1FL", "0x1FL", "Subject is a hexadecimal literal that fits in a long"),
+                fails("0x1FFFFFFFFl", "0x1FFFFFFFFl", "Subject is a hexadecimal literal that fits in a long"),
+                passes("1F", "1F", "Subject does not start with the prefix 0x"),
+                passes("-0x1F", "-0x1F", "Subject does not start with the prefix 0x"),
+                passes("0x", "0x", "Subject has no digits after the prefix 0x"),
+                passes("0xL", "0xL", "Subject has no digits after the prefix 0x"),
+                passes("0xG", "0xG", "'G' at index 2 is not a hexadecimal digit"),
+                passes("0x1.8p3", "0x1.8p3", "'.' at index 3 is not a hexadecimal digit"),
+                passes("0x_F", "0x_F", "'_' at index 2 is not between two digits"),
+                passes("0x1F_", "0x1F_", "'_' at index 4 is not between two digits"),
+                passes("0x1F_L", "0x1F_L", "'_' at index 4 is not between two digits"),
+                passes(
+                        "0x1FFFFFFFF",
+                        "0x1FFFFFFFF",
+                        "Subject does not fit in an int (add an L to the end to make it a long)"
+                ),
+                passes("0x1FFFFFFFFFFFFFFFF", "0x1FFFFFFFFFFFFFFFF", "Subject does not fit in a long"),
+                passes("0x1FFFFFFFFFFFFFFFFL", "0x1FFFFFFFFFFFFFFFFL", "Subject does not fit in a long"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotHexadecimalLiteralCases")
+    void whenIsNotHexadecimalLiteral_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotHexadecimalLiteral())
+                .name("isNotHexadecimalLiteral")
+                .expected("not a hexadecimal literal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isOctalLiteral
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isOctalLiteralCases() {
+        return Stream.of(
+                passes("0755", "0755", "Subject is an octal literal that fits in an int"),
+                passes("07_55", "07_55", "Subject is an octal literal that fits in an int"),
+                passes("0_755", "0_755", "Subject is an octal literal that fits in an int"),
+                passes("037777777777", "037777777777", "Subject is an octal literal that fits in an int"),
+                passes("0755L", "0755L", "Subject is an octal literal that fits in a long"),
+                passes("040000000000L", "040000000000L", "Subject is an octal literal that fits in a long"),
+                fails("755", "755", "Subject does not start with the prefix 0"),
+                fails("0", "0", "Subject has no digits after the prefix 0"),
+                fails("0L", "0L", "Subject has no digits after the prefix 0"),
+                fails("0o7", "0o7", "'o' at index 1 is not an octal digit"),
+                fails("0_", "0_", "'_' at index 1 is not between two digits"),
+                fails("07_", "07_", "'_' at index 2 is not between two digits"),
+                fails(
+                        "040000000000",
+                        "040000000000",
+                        "Subject does not fit in an int (add an L to the end to make it a long)"
+                ),
+                fails("02000000000000000000000L", "02000000000000000000000L", "Subject does not fit in a long"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isOctalLiteralCases")
+    void whenIsOctalLiteral_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isOctalLiteral())
+                .name("isOctalLiteral")
+                .expected("an octal literal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotOctalLiteral
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotOctalLiteralCases() {
+        return Stream.of(
+                fails("0755", "0755", "Subject is an octal literal that fits in an int"),
+                fails("07_55", "07_55", "Subject is an octal literal that fits in an int"),
+                fails("0_755", "0_755", "Subject is an octal literal that fits in an int"),
+                fails("037777777777", "037777777777", "Subject is an octal literal that fits in an int"),
+                fails("0755L", "0755L", "Subject is an octal literal that fits in a long"),
+                fails("040000000000L", "040000000000L", "Subject is an octal literal that fits in a long"),
+                passes("755", "755", "Subject does not start with the prefix 0"),
+                passes("0", "0", "Subject has no digits after the prefix 0"),
+                passes("0L", "0L", "Subject has no digits after the prefix 0"),
+                passes("0o7", "0o7", "'o' at index 1 is not an octal digit"),
+                passes("0_", "0_", "'_' at index 1 is not between two digits"),
+                passes("07_", "07_", "'_' at index 2 is not between two digits"),
+                passes(
+                        "040000000000",
+                        "040000000000",
+                        "Subject does not fit in an int (add an L to the end to make it a long)"
+                ),
+                passes("02000000000000000000000L", "02000000000000000000000L", "Subject does not fit in a long"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotOctalLiteralCases")
+    void whenIsNotOctalLiteral_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotOctalLiteral())
+                .name("isNotOctalLiteral")
+                .expected("not an octal literal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isBinaryLiteral
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isBinaryLiteralCases() {
+        return Stream.of(
+                passes("0b101", "0b101", "Subject is a binary literal that fits in an int"),
+                passes("0B1", "0B1", "Subject is a binary literal that fits in an int"),
+                passes("0b11_00", "0b11_00", "Subject is a binary literal that fits in an int"),
+                passes("0b1L", "0b1L", "Subject is a binary literal that fits in a long"),
+                fails("101", "101", "Subject does not start with the prefix 0b"),
+                fails("0b", "0b", "Subject has no digits after the prefix 0b"),
+                fails("0b2", "0b2", "'2' at index 2 is not a binary digit"),
+                fails("0b_1", "0b_1", "'_' at index 2 is not between two digits"),
+                fails("0b1_", "0b1_", "'_' at index 3 is not between two digits"),
+                fails("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isBinaryLiteralCases")
+    void whenIsBinaryLiteral_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isBinaryLiteral())
+                .name("isBinaryLiteral")
+                .expected("a binary literal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotBinaryLiteral
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotBinaryLiteralCases() {
+        return Stream.of(
+                fails("0b101", "0b101", "Subject is a binary literal that fits in an int"),
+                fails("0B1", "0B1", "Subject is a binary literal that fits in an int"),
+                fails("0b11_00", "0b11_00", "Subject is a binary literal that fits in an int"),
+                fails("0b1L", "0b1L", "Subject is a binary literal that fits in a long"),
+                passes("101", "101", "Subject does not start with the prefix 0b"),
+                passes("0b", "0b", "Subject has no digits after the prefix 0b"),
+                passes("0b2", "0b2", "'2' at index 2 is not a binary digit"),
+                passes("0b_1", "0b_1", "'_' at index 2 is not between two digits"),
+                passes("0b1_", "0b1_", "'_' at index 3 is not between two digits"),
+                passes("", "", "Subject is empty"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotBinaryLiteralCases")
+    void whenIsNotBinaryLiteral_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotBinaryLiteral())
+                .name("isNotBinaryLiteral")
+                .expected("not a binary literal")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
     // includesOnlyDigits
     // -------------------------------------------------------------------------
 

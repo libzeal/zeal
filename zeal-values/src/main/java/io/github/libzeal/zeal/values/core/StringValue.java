@@ -198,7 +198,7 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue isHexadecimal() {
-        return append(StringConditions.isHexadecimal());
+        return append(Radix.HEXADECIMAL.isUnprefixed());
     }
 
     /**
@@ -208,7 +208,71 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue isNotHexadecimal() {
-        return append(StringConditions.isNotHexadecimal());
+        return append(Radix.HEXADECIMAL.isNotUnprefixed());
+    }
+
+    public StringValue isOctal() {
+        return append(Radix.OCTAL.isUnprefixed());
+    }
+
+    public StringValue isNotOctal() {
+        return append(Radix.OCTAL.isNotUnprefixed());
+    }
+
+    public StringValue isBinary() {
+        return append(Radix.BINARY.isUnprefixed());
+    }
+
+    public StringValue isNotBinary() {
+        return append(Radix.BINARY.isNotUnprefixed());
+    }
+
+    public StringValue isPrefixedHexadecimal() {
+        return append(Radix.HEXADECIMAL.isPrefixed());
+    }
+
+    public StringValue isNotPrefixedHexadecimal() {
+        return append(Radix.HEXADECIMAL.isNotPrefixed());
+    }
+
+    public StringValue isPrefixedOctal() {
+        return append(Radix.OCTAL.isPrefixed());
+    }
+
+    public StringValue isNotPrefixedOctal() {
+        return append(Radix.OCTAL.isNotPrefixed());
+    }
+
+    public StringValue isPrefixedBinary() {
+        return append(Radix.BINARY.isPrefixed());
+    }
+
+    public StringValue isNotPrefixedBinary() {
+        return append(Radix.BINARY.isNotPrefixed());
+    }
+
+    public StringValue isHexadecimalLiteral() {
+        return append(Radix.HEXADECIMAL.isLiteral());
+    }
+
+    public StringValue isNotHexadecimalLiteral() {
+        return append(Radix.HEXADECIMAL.isNotLiteral());
+    }
+
+    public StringValue isOctalLiteral() {
+        return append(Radix.OCTAL.isLiteral());
+    }
+
+    public StringValue isNotOctalLiteral() {
+        return append(Radix.OCTAL.isNotLiteral());
+    }
+
+    public StringValue isBinaryLiteral() {
+        return append(Radix.BINARY.isLiteral());
+    }
+
+    public StringValue isNotBinaryLiteral() {
+        return append(Radix.BINARY.isNotLiteral());
     }
 
     /**

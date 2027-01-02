@@ -66,18 +66,6 @@ class StringConditionsTest {
     }
 
     // -------------------------------------------------------------------------
-    // isHexadecimal
-    // -------------------------------------------------------------------------
-
-    @Test
-    void givenDigitsOfOtherScripts_whenIsHexadecimal_thenFail() {
-        assertEquals(
-                List.of("fF"),
-                passing(StringConditions.isHexadecimal(), "\u0663", "g", "G", "fF")
-        );
-    }
-
-    // -------------------------------------------------------------------------
     // hasLineCountOf
     // -------------------------------------------------------------------------
 

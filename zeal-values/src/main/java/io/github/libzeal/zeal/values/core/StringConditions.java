@@ -8,7 +8,6 @@ import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HexFormat;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.IntPredicate;
@@ -26,8 +25,8 @@ import static java.util.Objects.requireNonNull;
  */
 final class StringConditions {
 
-    private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private static final String EMPTY = "Subject is empty";
+    private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private static final int LAST_ASCII_CHARACTER = 127;
 
     // These conditions have no arguments, so every value shares them
@@ -40,9 +39,6 @@ final class StringConditions {
     private static final Condition<String> IS_ASCII =
             everyCharacter("isAscii", "ASCII", "an ASCII character", character -> character <= LAST_ASCII_CHARACTER);
     private static final Condition<String> IS_NOT_ASCII = IS_ASCII.negated(ConditionName.of("isNotAscii"));
-    private static final Condition<String> IS_HEXADECIMAL =
-            notEmptyAndEveryCharacter("isHexadecimal", "hexadecimal", "a hexadecimal digit", HexFormat::isHexDigit);
-    private static final Condition<String> IS_NOT_HEXADECIMAL = IS_HEXADECIMAL.negated(ConditionName.of("isNotHexadecimal"));
     private static final Condition<String> INCLUDES_ONLY_DIGITS =
             notEmptyAndEveryCharacter("includesOnlyDigits", "only digits", "a digit", Character::isDigit);
     private static final Condition<String> DOES_NOT_INCLUDE_ONLY_DIGITS =
@@ -112,14 +108,6 @@ final class StringConditions {
         return IS_NOT_ASCII;
     }
 
-    static Condition<String> isHexadecimal() {
-        return IS_HEXADECIMAL;
-    }
-
-    static Condition<String> isNotHexadecimal() {
-        return IS_NOT_HEXADECIMAL;
-    }
-
     static Condition<String> includesOnlyDigits() {
         return INCLUDES_ONLY_DIGITS;
     }
@@ -146,9 +134,9 @@ final class StringConditions {
 
     private record Found(int index, String character) {
 
-        private static Optional<Found> first(final String subject, final IntPredicate test) {
+        private static Optional<Found> first(final String subject, final int start, final IntPredicate test) {
 
-            int index = 0;
+            int index = start;
 
             while (index < subject.length()) {
 
@@ -201,8 +189,8 @@ final class StringConditions {
                 final IntPredicate isOpposite
         ) {
             return new LetterCase(
-                    Found.first(subject, isDesired),
-                    Found.first(subject, character -> isOpposite.test(character) || Character.isTitleCase(character))
+                    Found.first(subject, 0, isDesired),
+                    Found.first(subject, 0, character -> isOpposite.test(character) || Character.isTitleCase(character))
             );
         }
 
@@ -217,10 +205,10 @@ final class StringConditions {
             final String character,
             final IntPredicate test
     ) {
-        return characters(method, description, character, subject -> firstOther(subject, character, test));
+        return characters(method, description, character, subject -> firstOther(subject, 0, character, test));
     }
 
-    private static Condition<String> notEmptyAndEveryCharacter(
+    static Condition<String> notEmptyAndEveryCharacter(
             final String method,
             final String description,
             final String character,
@@ -230,16 +218,21 @@ final class StringConditions {
                 method,
                 description,
                 character,
-                subject -> subject.isEmpty() ? Optional.of(Statement.of(EMPTY)) : firstOther(subject, character, test)
+                subject -> subject.isEmpty() ? Optional.of(emptySubject()) : firstOther(subject, 0, character, test)
         );
     }
 
-    private static Optional<Statement> firstOther(
+    static Statement emptySubject() {
+        return Statement.of(EMPTY);
+    }
+
+    static Optional<Statement> firstOther(
             final String subject,
+            final int start,
             final String character,
             final IntPredicate test
     ) {
-        return Found.first(subject, test.negate()).map(found -> found.isNot(character));
+        return Found.first(subject, start, test.negate()).map(found -> found.isNot(character));
     }
 
     private static Condition<String> characters(
