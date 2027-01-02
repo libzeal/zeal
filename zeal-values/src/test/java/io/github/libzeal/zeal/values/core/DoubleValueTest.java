@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DoubleValueTest extends BaseNumberValueTest<Double, DoubleValue> {
 
@@ -198,5 +199,77 @@ class DoubleValueTest extends BaseNumberValueTest<Double, DoubleValue> {
                 .expected("< 0.0")
                 .actual("-0.0")
                 .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isBetween
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isBetweenSpecialCases() {
+
+        final String within = " is between the lower bound of 0.0 and the upper bound of 1.0";
+
+        return Stream.of(
+                passes(0.0, "0.0", "0.0" + within),
+                passes(-0.0, "-0.0", "-0.0" + within),
+                fails(Double.NaN, "NaN", "NaN is not between any bounds"),
+                fails(Double.POSITIVE_INFINITY, "Infinity", "Infinity is greater than the upper bound of 1.0"),
+                fails(Double.NEGATIVE_INFINITY, "-Infinity", "-Infinity is less than the lower bound of 0.0")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isBetweenSpecialCases")
+    void givenSpecialValue_whenIsBetween_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isBetween(0.0, 1.0))
+                .name("isBetween[0.0, 1.0]")
+                .expected("0.0 to 1.0")
+                .run();
+    }
+
+    @Test
+    void givenNaNBound_whenIsBetween_thenThrows() {
+
+        final DoubleValue value = expression(0.5);
+
+        assertThrows(IllegalArgumentException.class, () -> value.isBetween(Double.NaN, 1.0));
+        assertThrows(IllegalArgumentException.class, () -> value.isBetween(0.0, Double.NaN));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotBetween
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isNotBetweenSpecialCases() {
+
+        final String within = " is between the lower bound of 0.0 and the upper bound of 1.0";
+
+        return Stream.of(
+                fails(0.0, "0.0", "0.0" + within),
+                fails(-0.0, "-0.0", "-0.0" + within),
+                passes(Double.NaN, "NaN", "NaN is not between any bounds"),
+                passes(Double.POSITIVE_INFINITY, "Infinity", "Infinity is greater than the upper bound of 1.0"),
+                passes(Double.NEGATIVE_INFINITY, "-Infinity", "-Infinity is less than the lower bound of 0.0")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotBetweenSpecialCases")
+    void givenSpecialValue_whenIsNotBetween_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotBetween(0.0, 1.0))
+                .name("isNotBetween[0.0, 1.0]")
+                .expected("not[0.0 to 1.0]")
+                .run();
+    }
+
+    @Test
+    void givenNaNBound_whenIsNotBetween_thenThrows() {
+
+        final DoubleValue value = expression(0.5);
+
+        assertThrows(IllegalArgumentException.class, () -> value.isNotBetween(Double.NaN, 1.0));
+        assertThrows(IllegalArgumentException.class, () -> value.isNotBetween(0.0, Double.NaN));
     }
 }

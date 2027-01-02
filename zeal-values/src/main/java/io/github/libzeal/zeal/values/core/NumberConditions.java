@@ -4,9 +4,9 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import io.github.libzeal.zeal.values.core.BaseNumberValue.NumberOperations;
+import io.github.libzeal.zeal.values.sdk.RankedConditions;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
@@ -25,8 +25,6 @@ import java.util.function.BiPredicate;
  * @author Justin Albano
  */
 final class NumberConditions<N extends Number> {
-
-    private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
 
     private final NumberOperations<N> operations;
     private final Condition<N> isMaxValue;
@@ -73,14 +71,9 @@ final class NumberConditions<N extends Number> {
     private static <N extends Number> Condition<N> comparison(
             final Description name,
             final String operator,
-            final @Nullable N value,
+            final N value,
             final BiPredicate<N, N> test
     ) {
-
-        if (value == null) {
-            return Conditions.fail(name, CANNOT_COMPARE_TO_NULL);
-        }
-
         return ConditionBuilder.<N>of(n -> test.test(n, value))
                 .name(name)
                 .expected(Statement.of(operator + " ").value(value))
@@ -120,18 +113,26 @@ final class NumberConditions<N extends Number> {
     }
 
     Condition<N> isLessThan(final @Nullable N value) {
-        return comparison(ConditionName.of("isLessThan", value), "<", value, operations::lt);
+        return RankedConditions.isLessThan(value, operations);
     }
 
     Condition<N> isGreaterThan(final @Nullable N value) {
-        return comparison(ConditionName.of("isGreaterThan", value), ">", value, operations::gt);
+        return RankedConditions.isGreaterThan(value, operations);
     }
 
     Condition<N> isLessThanOrEqualTo(final @Nullable N value) {
-        return comparison(ConditionName.of("isLessThanOrEqualTo", value), "<=", value, operations::lte);
+        return RankedConditions.isLessThanOrEqualTo(value, operations);
     }
 
     Condition<N> isGreaterThanOrEqualTo(final @Nullable N value) {
-        return comparison(ConditionName.of("isGreaterThanOrEqualTo", value), ">=", value, operations::gte);
+        return RankedConditions.isGreaterThanOrEqualTo(value, operations);
+    }
+
+    Condition<N> isBetween(final @Nullable N lower, final @Nullable N upper) {
+        return RankedConditions.isBetween(lower, upper, operations);
+    }
+
+    Condition<N> isNotBetween(final @Nullable N lower, final @Nullable N upper) {
+        return RankedConditions.isNotBetween(lower, upper, operations);
     }
 }

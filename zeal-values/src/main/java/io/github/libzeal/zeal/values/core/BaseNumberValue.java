@@ -1,6 +1,7 @@
 package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.values.BaseValue;
+import io.github.libzeal.zeal.values.sdk.RankOperations;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -79,6 +80,16 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
     @Override
     public V isGreaterThanOrEqualTo(final @Nullable N value) {
         return append(conditions.isGreaterThanOrEqualTo(value));
+    }
+
+    @Override
+    public V isBetween(final @Nullable N lower, final @Nullable N upper) {
+        return append(conditions.isBetween(lower, upper));
+    }
+
+    @Override
+    public V isNotBetween(final @Nullable N lower, final @Nullable N upper) {
+        return append(conditions.isNotBetween(lower, upper));
     }
 
     /**
@@ -227,7 +238,7 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      *
      * @author Justin Albano
      */
-    interface NumberOperations<N extends Number> {
+    interface NumberOperations<N extends Number> extends RankOperations<N> {
 
         /**
          * Obtains the zero value for the numeric subtype.
@@ -261,61 +272,5 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
          * @return True if the supplied values are equal; false otherwise.
          */
         boolean eq(N a, N b);
-
-        /**
-         * Checks if the first supplied value is less than the second supplied
-         * value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is less than the second
-         * supplied value; false otherwise.
-         */
-        boolean lt(N a, N b);
-
-        /**
-         * Checks if the first supplied value is greater than the second
-         * supplied value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is greater than the second
-         * supplied value; false otherwise.
-         */
-        boolean gt(N a, N b);
-
-        /**
-         * Checks if the first supplied value is greater than or equal to the
-         * second supplied value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is greater than or equal to
-         * the second supplied value; false otherwise.
-         */
-        boolean lte(N a, N b);
-
-        /**
-         * Checks if the first supplied value is less than or equal to the
-         * second supplied value.
-         *
-         * @param a
-         *         The first value.
-         * @param b
-         *         The second value.
-         *
-         * @return True if the first supplied value is less than or equal to the
-         * second supplied value; false otherwise.
-         */
-        boolean gte(N a, N b);
     }
 }

@@ -416,7 +416,15 @@ class SecretChecksIT {
         }
         catch (final InvocationTargetException e) {
 
-            assertHidden(assertInstanceOf(SecretEvaluationException.class, e.getCause(), check.toString()), secrets);
+            final Throwable thrown = e.getCause();
+
+            // An invalid argument, such as reversed bounds, does not depend on
+            // the secret, so it can be reported if the message does not show it
+            if (!(thrown instanceof IllegalArgumentException)) {
+                assertInstanceOf(SecretEvaluationException.class, thrown, check.toString());
+            }
+
+            assertHidden(thrown, secrets);
 
             return false;
         }
@@ -466,7 +474,7 @@ class SecretChecksIT {
     // Assertions
     // -------------------------------------------------------------------------
 
-    private static void assertHidden(final SecretEvaluationException exception, final Secrets secrets) {
+    private static void assertHidden(final Throwable exception, final Secrets secrets) {
         assertHidden(exception.toString(), secrets);
         assertNull(exception.getCause());
         assertEquals(0, exception.getSuppressed().length);
