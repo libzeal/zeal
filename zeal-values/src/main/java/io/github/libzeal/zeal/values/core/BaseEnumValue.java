@@ -67,7 +67,12 @@ public abstract class BaseEnumValue<T extends Enum<T>, B extends BaseEnumValue<T
      * @return This value (fluent interface).
      */
     public B ordinalIsNot(final int ordinal) {
-        return append(ordinalCondition(ordinal).negated(ConditionName.of("ordinalIsNot", ordinal)));
+        return append(
+                ordinalCondition(ordinal)
+                        .negated(
+                                ConditionName.of("ordinalIsNot", ordinal)
+                        )
+        );
     }
 
     private Condition<T> ordinalCondition(final int ordinal) {
@@ -99,7 +104,12 @@ public abstract class BaseEnumValue<T extends Enum<T>, B extends BaseEnumValue<T
      * @return This value (fluent interface).
      */
     public B nameIsNot(final String name) {
-        return append(nameCondition(name).negated(ConditionName.of("nameIsNot", name)));
+        return append(
+                nameCondition(name)
+                        .negated(
+                                ConditionName.of("nameIsNot", name)
+                        )
+        );
     }
 
     private Condition<T> nameCondition(final String name) {
@@ -133,7 +143,12 @@ public abstract class BaseEnumValue<T extends Enum<T>, B extends BaseEnumValue<T
      * @return This value (fluent interface).
      */
     public B caseInsensitiveNameIsNot(final String name) {
-        return append(caseInsensitiveNameCondition(name).negated(ConditionName.of("caseInsensitiveNameIsNot", name)));
+        return append(
+                caseInsensitiveNameCondition(name)
+                        .negated(
+                                ConditionName.of("caseInsensitiveNameIsNot", name)
+                        )
+        );
     }
 
     private Condition<T> caseInsensitiveNameCondition(final String name) {
