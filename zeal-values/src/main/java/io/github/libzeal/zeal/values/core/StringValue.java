@@ -23,7 +23,8 @@ import java.util.regex.PatternSyntaxException;
  *
  * @author Justin Albano
  */
-public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue> {
+public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue>
+        implements ComparableLike<String, StringValue> {
 
     private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private static final StringOperations CHARACTER_OPERATIONS = new StringOperations();

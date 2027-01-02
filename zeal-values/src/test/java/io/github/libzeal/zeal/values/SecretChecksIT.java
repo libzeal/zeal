@@ -124,6 +124,9 @@ class SecretChecksIT {
             arguments.addAll(partsOf(secrets.first()));
             arguments.addAll(partsOf(secrets.second()));
         }
+        else if (type == Comparable.class) {
+            arguments.addAll(List.of(secrets.first(), secrets.second()));
+        }
         else if (type == String.class || type == CharSequence.class) {
             arguments.addAll(List.of("mellon", "friend", "MELLON", "[mellon", ".*"));
         }

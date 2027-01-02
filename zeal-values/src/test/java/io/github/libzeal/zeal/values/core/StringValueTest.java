@@ -1527,4 +1527,152 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
             .hint("No elements satisfy condition")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isLessThan
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isLessThanCases() {
+        return Stream.of(
+                passes("Frodo", "Frodo"),
+                fails("Merry", "Merry"),
+                fails("Pippin", "Pippin"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isLessThanCases")
+    void whenIsLessThan_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isLessThan("Merry"))
+                .name("isLessThan[Merry]")
+                .expected("< Merry")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isLessThanOrEqualTo
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isLessThanOrEqualToCases() {
+        return Stream.of(
+                passes("Frodo", "Frodo"),
+                passes("Merry", "Merry"),
+                fails("Pippin", "Pippin"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isLessThanOrEqualToCases")
+    void whenIsLessThanOrEqualTo_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isLessThanOrEqualTo("Merry"))
+                .name("isLessThanOrEqualTo[Merry]")
+                .expected("<= Merry")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isGreaterThan
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isGreaterThanCases() {
+        return Stream.of(
+                fails("Frodo", "Frodo"),
+                fails("Merry", "Merry"),
+                passes("Pippin", "Pippin"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isGreaterThanCases")
+    void whenIsGreaterThan_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isGreaterThan("Merry"))
+                .name("isGreaterThan[Merry]")
+                .expected("> Merry")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isGreaterThanOrEqualTo
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isGreaterThanOrEqualToCases() {
+        return Stream.of(
+                fails("Frodo", "Frodo"),
+                passes("Merry", "Merry"),
+                passes("Pippin", "Pippin"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isGreaterThanOrEqualToCases")
+    void whenIsGreaterThanOrEqualTo_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isGreaterThanOrEqualTo("Merry"))
+                .name("isGreaterThanOrEqualTo[Merry]")
+                .expected(">= Merry")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isBetween
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isBetweenCases() {
+
+        final String within = " is between the lower bound of Frodo and the upper bound of Pippin";
+
+        return Stream.of(
+                fails("Aragorn", "Aragorn", "Aragorn is less than the lower bound of Frodo"),
+                passes("Frodo", "Frodo", "Frodo" + within),
+                passes("Merry", "Merry", "Merry" + within),
+                passes("Pippin", "Pippin", "Pippin" + within),
+                fails("Sam", "Sam", "Sam is greater than the upper bound of Pippin"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isBetweenCases")
+    void whenIsBetween_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isBetween("Frodo", "Pippin"))
+                .name("isBetween[Frodo, Pippin]")
+                .expected("Frodo to Pippin")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotBetween
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> isNotBetweenCases() {
+
+        final String within = " is between the lower bound of Frodo and the upper bound of Pippin";
+
+        return Stream.of(
+                passes("Aragorn", "Aragorn", "Aragorn is less than the lower bound of Frodo"),
+                fails("Frodo", "Frodo", "Frodo" + within),
+                fails("Merry", "Merry", "Merry" + within),
+                fails("Pippin", "Pippin", "Pippin" + within),
+                passes("Sam", "Sam", "Sam is greater than the upper bound of Pippin"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotBetweenCases")
+    void whenIsNotBetween_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotBetween("Frodo", "Pippin"))
+                .name("isNotBetween[Frodo, Pippin]")
+                .expected("not[Frodo to Pippin]")
+                .run();
+    }
 }

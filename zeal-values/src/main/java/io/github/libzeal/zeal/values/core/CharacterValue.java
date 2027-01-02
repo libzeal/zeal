@@ -13,7 +13,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class CharacterValue extends BaseValue<Character, CharacterValue> {
+public final class CharacterValue extends BaseValue<Character, CharacterValue>
+        implements ComparableLike<Character, CharacterValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Character> IS_LOWER_CASE =
