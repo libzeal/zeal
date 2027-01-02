@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.values.core;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 /**
  * A value used to evaluate {@link Float}s.
  *
@@ -40,6 +42,14 @@ public final class FloatValue extends BaseFloatingPointValue<Float, FloatValue> 
      * @return This value (fluent interface).
      */
     public FloatValue isEqualTo(final Float value, final Float delta) {
-        return appendIsEqualTo(value, delta, subject -> Math.abs(subject - value) <= delta);
+        return appendIsEqualTo(value, delta, isWithin(value, delta));
+    }
+
+    public FloatValue isNotEqualTo(final Float value, final Float delta) {
+        return appendIsNotEqualTo(value, delta, isWithin(value, delta));
+    }
+
+    private static Predicate<Float> isWithin(final Float value, final Float delta) {
+        return subject -> Math.abs(subject - value) <= delta;
     }
 }

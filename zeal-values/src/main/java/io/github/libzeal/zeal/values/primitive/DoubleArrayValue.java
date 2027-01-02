@@ -39,6 +39,10 @@ public final class DoubleArrayValue extends BaseFloatingPointArrayValue<double[]
         return minimumIs(expected, element -> Double.compare(element, expected) == 0);
     }
 
+    public DoubleArrayValue minimumIsNot(final double undesired) {
+        return minimumIsNot(undesired, element -> Double.compare(element, undesired) == 0);
+    }
+
     /**
      * Checks that the maximum value is the supplied value. {@code NaN} is a
      * valid expected value and {@code -0.0} is distinct from {@code 0.0} and
@@ -51,5 +55,9 @@ public final class DoubleArrayValue extends BaseFloatingPointArrayValue<double[]
      */
     public DoubleArrayValue maximumIs(final double expected) {
         return maximumIs(expected, element -> Double.compare(element, expected) == 0);
+    }
+
+    public DoubleArrayValue maximumIsNot(final double undesired) {
+        return maximumIsNot(undesired, element -> Double.compare(element, undesired) == 0);
     }
 }

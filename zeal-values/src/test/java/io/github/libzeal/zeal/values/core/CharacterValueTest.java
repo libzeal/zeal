@@ -432,4 +432,50 @@ public class CharacterValueTest extends BaseValueTest<Character,
                 .expected("not[F to P]")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isNotLowerCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Character>> isNotLowerCaseCases() {
+        return Stream.of(
+                fails('c', "c"),
+                passes('C', "C"),
+                passes('1', "1"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotLowerCaseCases")
+    void whenIsNotLowerCase_thenOutcomeIsCorrect(final Case<Character> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotLowerCase())
+                .name("isNotLowerCase")
+                .expected("not lower case")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotUpperCase
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Character>> isNotUpperCaseCases() {
+        return Stream.of(
+                passes('c', "c"),
+                fails('C', "C"),
+                passes('1', "1"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotUpperCaseCases")
+    void whenIsNotUpperCase_thenOutcomeIsCorrect(final Case<Character> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotUpperCase())
+                .name("isNotUpperCase")
+                .expected("not upper case")
+                .run();
+    }
 }

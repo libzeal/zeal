@@ -17,14 +17,17 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
             .name(ConditionName.of("isFinite"))
             .expected("finite")
             .build();
+    private static final Condition<Number> IS_NOT_FINITE = IS_FINITE.negated(ConditionName.of("isNotFinite"));
     private static final Condition<Number> IS_INFINITE = ConditionBuilder.<Number>of(n -> Double.isInfinite(n.doubleValue()))
             .name(ConditionName.of("isInfinite"))
             .expected("infinite")
             .build();
+    private static final Condition<Number> IS_NOT_INFINITE = IS_INFINITE.negated(ConditionName.of("isNotInfinite"));
     private static final Condition<Number> IS_NAN = ConditionBuilder.<Number>of(n -> Double.isNaN(n.doubleValue()))
             .name(ConditionName.of("isNaN"))
             .expected("NaN")
             .build();
+    private static final Condition<Number> IS_NOT_NAN = IS_NAN.negated(ConditionName.of("isNotNaN"));
 
     BaseFloatingPointValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name, conditions);
@@ -39,6 +42,10 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(IS_FINITE);
     }
 
+    public V isNotFinite() {
+        return append(IS_NOT_FINITE);
+    }
+
     /**
      * Checks if the subject is infinite.
      *
@@ -48,6 +55,10 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
         return append(IS_INFINITE);
     }
 
+    public V isNotInfinite() {
+        return append(IS_NOT_INFINITE);
+    }
+
     /**
      * Checks if the subject is not a number (NaN).
      *
@@ -55,6 +66,10 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
      */
     public V isNaN() {
         return append(IS_NAN);
+    }
+
+    public V isNotNaN() {
+        return append(IS_NOT_NAN);
     }
 
     /**
@@ -72,17 +87,26 @@ abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFlo
      * @return This value (fluent interface).
      */
     final V appendIsEqualTo(final N value, final N delta, final Predicate<N> isWithinDelta) {
+        return append(isEqualToCondition(value, delta, isWithinDelta));
+    }
+
+    final V appendIsNotEqualTo(final N value, final N delta, final Predicate<N> isWithinDelta) {
+        return append(
+                isEqualToCondition(value, delta, isWithinDelta)
+                        .negated(ConditionName.of("isNotEqualTo", value, delta))
+        );
+    }
+
+    private Condition<N> isEqualToCondition(final N value, final N delta, final Predicate<N> isWithinDelta) {
 
         // Each type compares using its own arithmetic, since widening a float
         // to a double could change which values are within the delta
-        return append(
-                expression(isWithinDelta)
-                        .name(ConditionName.of("isEqualTo", value, delta))
-                        .expected(Statement.ofValue(value).literal(" +/- ").value(delta))
-                        .hint(Statement.of("Subject is not within ").value(delta).literal(" of ").value(value))
-                        .explanation(Statement.of("Subject is within ").value(delta).literal(" of ").value(value))
-                        .build()
-        );
+        return expression(isWithinDelta)
+                .name(ConditionName.of("isEqualTo", value, delta))
+                .expected(Statement.ofValue(value).literal(" +/- ").value(delta))
+                .hint(Statement.of("Subject is not within ").value(delta).literal(" of ").value(value))
+                .explanation(Statement.of("Subject is within ").value(delta).literal(" of ").value(value))
+                .build();
     }
 
     /**

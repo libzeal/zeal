@@ -172,4 +172,22 @@ class NumberConditionsTest {
     void whenIsNotBetween_thenOnlyOutsideBoundsPass() {
         assertEquals(List.of(-2.0, 2.0), passing(CONDITIONS.isNotBetween(-1.0, 1.0)));
     }
+
+    // -------------------------------------------------------------------------
+    // isNotMaxValue
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotMaxValue_thenAllButMaximumPass() {
+        assertEquals(List.of(-2.0, -1.0, 0.0, 1.0), passing(CONDITIONS.isNotMaxValue()));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMinValue
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenIsNotMinValue_thenAllButMinimumPass() {
+        assertEquals(List.of(-1.0, 0.0, 1.0, 2.0), passing(CONDITIONS.isNotMinValue()));
+    }
 }

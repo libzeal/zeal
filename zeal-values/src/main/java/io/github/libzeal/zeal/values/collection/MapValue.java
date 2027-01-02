@@ -302,6 +302,15 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         return hasKeysExactly(Arrays.asList(desired));
     }
 
+    public MapValue<K, V> doesNotHaveKeysExactly(final @Nullable Collection<? extends K> undesired) {
+        return append(MapConditions.doesNotHaveKeysExactly(undesired));
+    }
+
+    @SafeVarargs
+    public final MapValue<K, V> doesNotHaveKeysExactlyOf(final K... undesired) {
+        return doesNotHaveKeysExactly(Arrays.asList(undesired));
+    }
+
     // -------------------------------------------------------------------------
     // Values
     // -------------------------------------------------------------------------
@@ -509,6 +518,16 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         return includesValueExactly(desired, 1);
     }
 
+    public MapValue<K, V> doesNotIncludeValueExactly(final V desired, final long times) {
+        return append(
+                MapConditions.doesNotIncludeValueExactly(desired, times)
+        );
+    }
+
+    public MapValue<K, V> doesNotIncludeValueOnce(final V desired) {
+        return doesNotIncludeValueExactly(desired, 1);
+    }
+
     /**
      * Checks if the {@link Map} value (subject) includes the supplied value
      * more than the supplied number of times. See
@@ -647,6 +666,10 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> hasValueMatching(final K key, final Predicate<? super V> predicate) {
         return append(MapConditions.hasValueMatching(key, predicate));
+    }
+
+    public MapValue<K, V> doesNotHaveValueMatching(final K key, final Predicate<? super V> predicate) {
+        return append(MapConditions.doesNotHaveValueMatching(key, predicate));
     }
 
     /**
@@ -853,6 +876,16 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         );
     }
 
+    public MapValue<K, V> notAllEntriesSatisfy(final BiPredicate<? super K, ? super V> predicate) {
+        return append(
+                MapConditions.notAllSatisfy(
+                        Noun.ENTRY,
+                        MapConditions::entriesOf,
+                        asEntryPredicate(predicate)
+                )
+        );
+    }
+
     /**
      * Checks if any of the entries of the {@link Map} value (subject) satisfy
      * the supplied predicate. If the subject is empty, the condition fails.
@@ -914,6 +947,10 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         return append(MapConditions.allSatisfy(Noun.KEY, Map::keySet, predicate));
     }
 
+    public MapValue<K, V> notAllKeysSatisfy(final Predicate<? super K> predicate) {
+        return append(MapConditions.notAllSatisfy(Noun.KEY, Map::keySet, predicate));
+    }
+
     /**
      * Checks if any of the keys of the {@link Map} value (subject) satisfy the
      * supplied predicate. If the subject is empty, the condition fails.
@@ -962,6 +999,10 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
      */
     public MapValue<K, V> allValuesSatisfy(final Predicate<? super V> predicate) {
         return append(MapConditions.allSatisfy(Noun.VALUE, Map::values, predicate));
+    }
+
+    public MapValue<K, V> notAllValuesSatisfy(final Predicate<? super V> predicate) {
+        return append(MapConditions.notAllSatisfy(Noun.VALUE, Map::values, predicate));
     }
 
     /**

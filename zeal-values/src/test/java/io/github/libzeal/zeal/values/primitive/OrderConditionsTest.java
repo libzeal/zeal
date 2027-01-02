@@ -64,4 +64,44 @@ class OrderConditionsTest {
                 "Element 1 at index 1 is less than element 2 at index 2"
         );
     }
+
+    // -------------------------------------------------------------------------
+    // isNotAscending
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @MethodSource("ascending")
+    void givenAscending_whenIsNotAscending_thenFails(final int[] array) {
+        assertFails(CONDITIONS.isNotAscending(), array, "isNotAscending", "All elements are in ascending order");
+    }
+
+    @Test
+    void givenOutOfOrder_whenIsNotAscending_thenPassesWithFirstPair() {
+        assertPasses(
+                CONDITIONS.isNotAscending(),
+                new int[] { 1, 3, 2, 1 },
+                "isNotAscending",
+                "Element 3 at index 1 is greater than element 2 at index 2"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotDescending
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @MethodSource("descending")
+    void givenDescending_whenIsNotDescending_thenFails(final int[] array) {
+        assertFails(CONDITIONS.isNotDescending(), array, "isNotDescending", "All elements are in descending order");
+    }
+
+    @Test
+    void givenOutOfOrder_whenIsNotDescending_thenPassesWithFirstPair() {
+        assertPasses(
+                CONDITIONS.isNotDescending(),
+                new int[] { 3, 1, 2, 1 },
+                "isNotDescending",
+                "Element 1 at index 1 is less than element 2 at index 2"
+        );
+    }
 }

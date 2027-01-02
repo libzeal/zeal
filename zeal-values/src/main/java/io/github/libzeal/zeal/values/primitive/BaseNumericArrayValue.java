@@ -62,6 +62,10 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         return append(orderConditions.isAscending());
     }
 
+    public V isNotAscending() {
+        return append(orderConditions.isNotAscending());
+    }
+
     /**
      * Checks if the value (array) is sorted in descending order. Duplicates are
      * allowed for this condition.
@@ -72,8 +76,18 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
         return append(orderConditions.isDescending());
     }
 
+    public V isNotDescending() {
+        return append(orderConditions.isNotDescending());
+    }
+
     final V minimumIs(final Object expected, final Predicate<? super T> matches) {
         return append(minimumIsCondition(expected, matches));
+    }
+
+    final V minimumIsNot(final Object expected, final Predicate<? super T> matches) {
+        return append(
+                minimumIsCondition(expected, matches).negated(ConditionName.of("minimumIsNot", expected))
+        );
     }
 
     private Condition<A> minimumIsCondition(final Object expected, final Predicate<? super T> matches) {
@@ -86,6 +100,12 @@ abstract class BaseNumericArrayValue<A, T extends Number, V extends BaseNumericA
 
     final V maximumIs(final Object expected, final Predicate<? super T> matches) {
         return append(maximumIsCondition(expected, matches));
+    }
+
+    final V maximumIsNot(final Object expected, final Predicate<? super T> matches) {
+        return append(
+                maximumIsCondition(expected, matches).negated(ConditionName.of("maximumIsNot", expected))
+        );
     }
 
     private Condition<A> maximumIsCondition(final Object expected, final Predicate<? super T> matches) {

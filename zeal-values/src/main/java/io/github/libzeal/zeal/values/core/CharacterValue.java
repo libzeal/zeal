@@ -19,8 +19,10 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
     // These conditions have no arguments, so every value shares them
     private static final Condition<Character> IS_LOWER_CASE =
             characterCondition("isLowerCase", "lower case", Character::isLowerCase);
+    private static final Condition<Character> IS_NOT_LOWER_CASE = IS_LOWER_CASE.negated(ConditionName.of("isNotLowerCase"));
     private static final Condition<Character> IS_UPPER_CASE =
             characterCondition("isUpperCase", "upper case", Character::isUpperCase);
+    private static final Condition<Character> IS_NOT_UPPER_CASE = IS_UPPER_CASE.negated(ConditionName.of("isNotUpperCase"));
     private static final Condition<Character> IS_LETTER =
             characterCondition("isLetter", "a letter", Character::isLetter);
     private static final Condition<Character> IS_NOT_LETTER = IS_LETTER.negated(ConditionName.of("isNotLetter"));
@@ -55,6 +57,10 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
         return append(IS_LOWER_CASE);
     }
 
+    public CharacterValue isNotLowerCase() {
+        return append(IS_NOT_LOWER_CASE);
+    }
+
     /**
      * Checks if the subject is upper case.
      *
@@ -64,6 +70,10 @@ public final class CharacterValue extends BaseValue<Character, CharacterValue>
      */
     public CharacterValue isUpperCase() {
         return append(IS_UPPER_CASE);
+    }
+
+    public CharacterValue isNotUpperCase() {
+        return append(IS_NOT_UPPER_CASE);
     }
 
     /**

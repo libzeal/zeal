@@ -74,4 +74,39 @@ class BaseWholeNumberArrayValueTest {
     void givenOtherMaximum_whenMaximumIs_thenFails() {
         assertFalse(passes(new IntArrayValue(RINGS).maximumIs(7)));
     }
+
+    // -------------------------------------------------------------------------
+    // minimumIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenMinimumIsNot_thenOnlyOtherMinimumPasses() {
+        assertFalse(passes(new IntArrayValue(RINGS).minimumIsNot(3)));
+        assertTrue(passes(new IntArrayValue(RINGS).minimumIsNot(7)));
+    }
+
+    // -------------------------------------------------------------------------
+    // maximumIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenMaximumIsNot_thenOnlyOtherMaximumPasses() {
+        assertFalse(passes(new IntArrayValue(RINGS).maximumIsNot(9)));
+        assertTrue(passes(new IntArrayValue(RINGS).maximumIsNot(7)));
+    }
+
+    // -------------------------------------------------------------------------
+    // sumIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenSumIsNot_thenOnlyOtherSumPasses() {
+        assertFalse(passes(new IntArrayValue(RINGS).sumIsNot(19)));
+        assertTrue(passes(new IntArrayValue(RINGS).sumIsNot(20)));
+    }
+
+    @Test
+    void givenSumThatOverflows_whenSumIsNot_thenPasses() {
+        assertTrue(passes(new LongArrayValue(new long[] { Long.MAX_VALUE, 1 }).sumIsNot(Long.MIN_VALUE)));
+    }
 }

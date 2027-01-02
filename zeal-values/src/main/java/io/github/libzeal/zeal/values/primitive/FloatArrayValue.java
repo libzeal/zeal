@@ -39,6 +39,10 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
         return minimumIs(expected, element -> Float.compare(element, expected) == 0);
     }
 
+    public FloatArrayValue minimumIsNot(final float undesired) {
+        return minimumIsNot(undesired, element -> Float.compare(element, undesired) == 0);
+    }
+
     /**
      * Checks that the maximum value is the supplied value. {@code NaN} is a
      * valid expected value and {@code -0.0} is distinct from {@code 0.0} and
@@ -51,5 +55,9 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
      */
     public FloatArrayValue maximumIs(final float expected) {
         return maximumIs(expected, element -> Float.compare(element, expected) == 0);
+    }
+
+    public FloatArrayValue maximumIsNot(final float undesired) {
+        return maximumIsNot(undesired, element -> Float.compare(element, undesired) == 0);
     }
 }

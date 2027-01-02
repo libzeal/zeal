@@ -272,4 +272,100 @@ class DoubleValueTest extends BaseNumberValueTest<Double, DoubleValue> {
         assertThrows(IllegalArgumentException.class, () -> value.isNotBetween(Double.NaN, 1.0));
         assertThrows(IllegalArgumentException.class, () -> value.isNotBetween(0.0, Double.NaN));
     }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isNotEqualToWithToleranceCases() {
+        return Stream.of(
+                passes(-0.1, "-0.1", "Subject is not within 1.0 of 1.0"),
+                fails(0.0, "0.0", "Subject is within 1.0 of 1.0"),
+                fails(2.0, "2.0", "Subject is within 1.0 of 1.0"),
+                passes(2.1, "2.1", "Subject is not within 1.0 of 1.0"),
+                passes(Double.NaN, "NaN", "Subject is not within 1.0 of 1.0"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotEqualToWithToleranceCases")
+    void whenIsNotEqualToWithTolerance_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotEqualTo(1.0, 1.0))
+                .name("isNotEqualTo[1.0, 1.0]")
+                .expected("not[1.0 +/- 1.0]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotFinite
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isNotFiniteCases() {
+        return Stream.of(
+                fails(1.0, "1.0"),
+                passes(Double.NaN, "NaN"),
+                passes(Double.POSITIVE_INFINITY, "Infinity"),
+                passes(Double.NEGATIVE_INFINITY, "-Infinity"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotFiniteCases")
+    void whenIsNotFinite_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotFinite())
+                .name("isNotFinite")
+                .expected("not[finite]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotInfinite
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isNotInfiniteCases() {
+        return Stream.of(
+                passes(1.0, "1.0"),
+                passes(Double.NaN, "NaN"),
+                fails(Double.POSITIVE_INFINITY, "Infinity"),
+                fails(Double.NEGATIVE_INFINITY, "-Infinity"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotInfiniteCases")
+    void whenIsNotInfinite_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotInfinite())
+                .name("isNotInfinite")
+                .expected("not[infinite]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotNaN
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isNotNaNCases() {
+        return Stream.of(
+                passes(1.0, "1.0"),
+                fails(Double.NaN, "NaN"),
+                passes(Double.POSITIVE_INFINITY, "Infinity"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotNaNCases")
+    void whenIsNotNaN_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotNaN())
+                .name("isNotNaN")
+                .expected("not[NaN]")
+                .run();
+    }
 }

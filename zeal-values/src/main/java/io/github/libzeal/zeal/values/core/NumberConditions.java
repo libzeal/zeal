@@ -28,7 +28,9 @@ final class NumberConditions<N extends Number> {
 
     private final NumberOperations<N> operations;
     private final Condition<N> isMaxValue;
+    private final Condition<N> isNotMaxValue;
     private final Condition<N> isMinValue;
+    private final Condition<N> isNotMinValue;
     private final Condition<N> isZero;
     private final Condition<N> isNotZero;
     private final Condition<N> isPositive;
@@ -48,7 +50,9 @@ final class NumberConditions<N extends Number> {
 
         this.operations = operations;
         this.isMaxValue = equalTo("isMaxValue", operations.max(), operations);
+        this.isNotMaxValue = isMaxValue.negated(ConditionName.of("isNotMaxValue"));
         this.isMinValue = equalTo("isMinValue", operations.min(), operations);
+        this.isNotMinValue = isMinValue.negated(ConditionName.of("isNotMinValue"));
         this.isZero = equalTo("isZero", zero, operations);
         this.isNotZero = isZero.negated(ConditionName.of("isNotZero"));
         this.isPositive = comparison(ConditionName.of("isPositive"), ">", zero, operations::gt);
@@ -84,8 +88,16 @@ final class NumberConditions<N extends Number> {
         return isMaxValue;
     }
 
+    Condition<N> isNotMaxValue() {
+        return isNotMaxValue;
+    }
+
     Condition<N> isMinValue() {
         return isMinValue;
+    }
+
+    Condition<N> isNotMinValue() {
+        return isNotMinValue;
     }
 
     Condition<N> isZero() {

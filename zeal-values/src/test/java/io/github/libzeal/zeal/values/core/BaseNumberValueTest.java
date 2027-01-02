@@ -961,6 +961,52 @@ public abstract class BaseNumberValueTest<T extends Number, E extends BaseNumber
     }
 
     // -------------------------------------------------------------------------
+    // isNotMaxValue
+    // -------------------------------------------------------------------------
+
+    Stream<Case<T>> isNotMaxValueCases() {
+        return Stream.of(
+                fails(exampleMaximumValue(), described(exampleMaximumValue())),
+                passes(exampleMinimumValue(), described(exampleMinimumValue())),
+                passes(exampleZeroValue(), described(exampleZeroValue())),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotMaxValueCases")
+    void whenIsNotMaxValue_thenOutcomeIsCorrect(final Case<T> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotMaxValue())
+                .name("isNotMaxValue")
+                .expected("not[" + described(exampleMaximumValue()) + "]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMinValue
+    // -------------------------------------------------------------------------
+
+    Stream<Case<T>> isNotMinValueCases() {
+        return Stream.of(
+                fails(exampleMinimumValue(), described(exampleMinimumValue())),
+                passes(exampleMaximumValue(), described(exampleMaximumValue())),
+                passes(exampleZeroValue(), described(exampleZeroValue())),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotMinValueCases")
+    void whenIsNotMinValue_thenOutcomeIsCorrect(final Case<T> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotMinValue())
+                .name("isNotMinValue")
+                .expected("not[" + described(exampleMinimumValue()) + "]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 

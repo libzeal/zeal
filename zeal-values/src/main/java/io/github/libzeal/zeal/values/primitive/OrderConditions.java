@@ -24,7 +24,12 @@ import java.util.function.Function;
  *
  * @author Justin Albano
  */
-record OrderConditions<A>(Condition<A> isAscending, Condition<A> isDescending) {
+record OrderConditions<A>(
+        Condition<A> isAscending,
+        Condition<A> isNotAscending,
+        Condition<A> isDescending,
+        Condition<A> isNotDescending
+) {
 
     /**
      * Creates the order conditions of a type of array.
@@ -47,9 +52,16 @@ record OrderConditions<A>(Condition<A> isAscending, Condition<A> isDescending) {
 
         final Comparator<? super T> reversed = order.reversed();
 
+        final Condition<A> isAscending =
+                condition("isAscending", "ascending", "greater", array -> firstOutOfOrder(array, operations, order));
+        final Condition<A> isDescending =
+                condition("isDescending", "descending", "less", array -> firstOutOfOrder(array, operations, reversed));
+
         return new OrderConditions<>(
-                condition("isAscending", "ascending", "greater", array -> firstOutOfOrder(array, operations, order)),
-                condition("isDescending", "descending", "less", array -> firstOutOfOrder(array, operations, reversed))
+                isAscending,
+                isAscending.negated(ConditionName.of("isNotAscending")),
+                isDescending,
+                isDescending.negated(ConditionName.of("isNotDescending"))
         );
     }
 
@@ -63,6 +75,7 @@ record OrderConditions<A>(Condition<A> isAscending, Condition<A> isDescending) {
                 .passesIf(Optional::isEmpty)
                 .name(ConditionName.of(method))
                 .expected(order)
+                .negatedExpected("not " + order)
                 .actual(context -> Statement.of(context.passed() ? order : "not " + order))
                 .hint(context -> context.observed()
                         .map(pair -> pair.describe(comparison))

@@ -49,6 +49,10 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
         return append(sumIsCondition(expected));
     }
 
+    public V sumIsNot(final long undesired) {
+        return append(sumIsCondition(undesired).negated(ConditionName.of("sumIsNot", undesired)));
+    }
+
     /**
      * Checks that the minimum is equal to the supplied value.
      *
@@ -61,6 +65,10 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
         return minimumIs(expected, element -> element.longValue() == expected);
     }
 
+    public V minimumIsNot(final long undesired) {
+        return minimumIsNot(undesired, element -> element.longValue() == undesired);
+    }
+
     /**
      * Checks that the maximum is equal to the supplied value.
      *
@@ -71,6 +79,10 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
      */
     public V maximumIs(final long expected) {
         return maximumIs(expected, element -> element.longValue() == expected);
+    }
+
+    public V maximumIsNot(final long undesired) {
+        return maximumIsNot(undesired, element -> element.longValue() == undesired);
     }
 
     private Condition<A> sumIsCondition(final long expected) {

@@ -271,6 +271,16 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
         return includesExactly(desired, 1);
     }
 
+    public V doesNotIncludeExactly(final @Nullable T desired, final long times) {
+        return append(
+                SequenceConditions.doesNotIncludeExactly(desired, times, operations)
+        );
+    }
+
+    public V doesNotIncludeOnce(final @Nullable T desired) {
+        return doesNotIncludeExactly(desired, 1);
+    }
+
     /**
      * Checks that the desired element occurs more than the desired number of
      * times.
@@ -358,6 +368,12 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
     public V allSatisfy(final Predicate<? super T> predicate) {
         return append(
                 SequenceConditions.allSatisfy(predicate, operations)
+        );
+    }
+
+    public V notAllSatisfy(final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.notAllSatisfy(predicate, operations)
         );
     }
 

@@ -256,4 +256,77 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .hint("All elements are in descending order")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // minimumIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> minimumIsNotCases() {
+        return Stream.of(
+                fails(new double[]{0.0}, "min = 0.0", "The minimum element is 0.0"),
+                passes(new double[]{-0.0}, "min = -0.0", "The minimum element is not 0.0"),
+                passes(new double[]{}, "empty", "An empty array has no minimum element"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("minimumIsNotCases")
+    void whenMinimumIsNot_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.minimumIsNot(0.0))
+                .name("minimumIsNot[0.0]")
+                .expected("not[min = 0.0]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // maximumIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> maximumIsNotCases() {
+        return Stream.of(
+                fails(new double[]{0.0}, "max = 0.0", "The maximum element is 0.0"),
+                passes(new double[]{-0.0}, "max = -0.0", "The maximum element is not 0.0"),
+                passes(new double[]{}, "empty", "An empty array has no maximum element"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("maximumIsNotCases")
+    void whenMaximumIsNot_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.maximumIsNot(0.0))
+                .name("maximumIsNot[0.0]")
+                .expected("not[max = 0.0]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // sumIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> sumIsNotCases() {
+        return Stream.of(
+                fails(new double[]{1.5, 3.0}, "sum = 4.5", "The sum of the elements is within 0.5 of 4.0"),
+                passes(new double[]{1.5, 3.5}, "sum = 5.0", "The sum of the elements differs from 4.0 by more than 0.5"),
+                passes(
+                        new double[]{Double.NaN},
+                        "sum = NaN",
+                        "The sum of the elements differs from 4.0 by more than 0.5"
+                ),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("sumIsNotCases")
+    void whenSumIsNot_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.sumIsNot(4.0, 0.5))
+                .name("sumIsNot[4.0, 0.5]")
+                .expected("not[sum within 0.5 of 4.0]")
+                .run();
+    }
 }

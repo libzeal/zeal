@@ -337,4 +337,43 @@ class SequenceConditionsTest {
                 "No elements satisfy condition"
         );
     }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenDoesNotIncludeExactly_thenOnlyOtherCountPasses() {
+        assertTrue(passes(SequenceConditions.doesNotIncludeExactly("Frodo", 1, OPERATIONS)));
+        assertFalse(passes(SequenceConditions.doesNotIncludeExactly("Frodo", 2, OPERATIONS)));
+    }
+
+    // -------------------------------------------------------------------------
+    // notAllSatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullPredicate_whenNotAllSatisfy_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> SequenceConditions.notAllSatisfy(null, OPERATIONS));
+    }
+
+    @Test
+    void givenAllMatch_whenNotAllSatisfy_thenFails() {
+        assertFails(
+                SequenceConditions.notAllSatisfy(element -> element instanceof String, OPERATIONS),
+                HOBBITS,
+                "notAllSatisfy",
+                "All elements satisfy condition"
+        );
+    }
+
+    @Test
+    void givenOneDoesNotMatch_whenNotAllSatisfy_thenPassesWithFirst() {
+        assertPasses(
+                SequenceConditions.notAllSatisfy("Frodo"::equals, OPERATIONS),
+                HOBBITS,
+                "notAllSatisfy",
+                "The first element that does not satisfy condition: Sam"
+        );
+    }
 }

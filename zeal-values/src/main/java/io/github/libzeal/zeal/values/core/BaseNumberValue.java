@@ -101,6 +101,10 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
         return append(conditions.isMaxValue());
     }
 
+    public V isNotMaxValue() {
+        return append(conditions.isNotMaxValue());
+    }
+
     /**
      * Checks if the subject is equal to the minimum {@link N} value.
      *
@@ -108,6 +112,10 @@ public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNum
      */
     public V isMinValue() {
         return append(conditions.isMinValue());
+    }
+
+    public V isNotMinValue() {
+        return append(conditions.isNotMinValue());
     }
 
     /**

@@ -272,6 +272,15 @@ public final class SequenceConditions {
         return occurrences(ops).of(desired).exactly(times);
     }
 
+    public static <T extends @Nullable Object, S> Condition<S> doesNotIncludeExactly(
+            final @Nullable T desired,
+            final long times,
+            final SequenceOperations<T, S> ops
+    ) {
+        return includesExactly(desired, times, ops)
+                .negated(ConditionName.of("doesNotIncludeExactly", desired, times));
+    }
+
     /**
      * Starts a condition that counts the occurrences of an element in a
      * sequence:
@@ -413,16 +422,25 @@ public final class SequenceConditions {
         Objects.requireNonNull(predicate);
 
         final String expected = "All elements satisfy " + CONDITION;
+        final String notAllSatisfy = "At least one element does not satisfy " + CONDITION;
 
         return ConditionBuilder.observing((S s) -> ops.findFirstSatisfying(s, e -> !predicate.test(e)))
                 .passesIf(Observed::isMissing)
                 .name(ConditionName.of("allSatisfy"))
                 .expected(expected)
-                .actual(context -> Statement.of(context.passed() ? expected : "At least one element does not satisfy " + CONDITION))
+                .negatedExpected(notAllSatisfy)
+                .actual(context -> Statement.of(context.passed() ? expected : notAllSatisfy))
                 .hint(context -> Statement.of("The first element that does not satisfy " + CONDITION + ": ")
                         .value(context.observed().orElse(null)))
                 .explanation(expected)
                 .build();
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> notAllSatisfy(
+            final Predicate<? super T> predicate,
+            final SequenceOperations<T, S> ops
+    ) {
+        return allSatisfy(predicate, ops).negated(ConditionName.of("notAllSatisfy"));
     }
 
     /**

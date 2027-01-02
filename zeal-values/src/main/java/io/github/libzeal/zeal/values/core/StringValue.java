@@ -171,6 +171,16 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return includesExactly(desired, 1);
     }
 
+    public StringValue doesNotIncludeExactly(final @Nullable CharSequence desired, final long times) {
+        return append(
+                SequenceConditions.doesNotIncludeExactly(asString(desired), times, STRING_OPERATIONS)
+        );
+    }
+
+    public StringValue doesNotIncludeOnce(final @Nullable CharSequence desired) {
+        return doesNotIncludeExactly(desired, 1);
+    }
+
     /**
      * Checks if the value includes the supplied character sequence the supplied
      * number of times. For more information about the inclusion and exclusion
@@ -482,12 +492,20 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue isCaseInsensitiveEqualTo(final @Nullable String other) {
+        return append(caseInsensitiveEqualTo(other));
+    }
+
+    public StringValue isNotCaseInsensitiveEqualTo(final @Nullable String other) {
         return append(
-                StringEqualityBuilder.equalTo(other)
-                        .ignoringCase()
-                        .name(ConditionName.of("isCaseInsensitiveEqualTo", other))
-                        .build()
+                caseInsensitiveEqualTo(other).negated(ConditionName.of("isNotCaseInsensitiveEqualTo", other))
         );
+    }
+
+    private static Condition<String> caseInsensitiveEqualTo(final @Nullable String other) {
+        return StringEqualityBuilder.equalTo(other)
+                .ignoringCase()
+                .name(ConditionName.of("isCaseInsensitiveEqualTo", other))
+                .build();
     }
 
     private static final class StringOperations implements OrderedSequenceOperations<Character, String> {

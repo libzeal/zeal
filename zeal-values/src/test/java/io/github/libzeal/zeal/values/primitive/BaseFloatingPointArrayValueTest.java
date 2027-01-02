@@ -79,4 +79,33 @@ class BaseFloatingPointArrayValueTest {
     void givenDescending_whenIsDescending_thenPasses() {
         assertTrue(passes(new DoubleArrayValue(new double[] { 1.5, 0.5 }).isDescending()));
     }
+
+    // -------------------------------------------------------------------------
+    // sumIsNot
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenSumIsNot_thenOnlySumOutsideTolerancePasses() {
+        assertFalse(passes(new DoubleArrayValue(LEAGUES).sumIsNot(4.5, 0.5)));
+        assertTrue(passes(new DoubleArrayValue(LEAGUES).sumIsNot(4.5, 0.25)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = { -0.1, Double.NaN })
+    void givenInvalidTolerance_whenSumIsNot_thenExceptionThrown(final double tolerance) {
+
+        final DoubleArrayValue value = new DoubleArrayValue(LEAGUES);
+
+        assertThrows(IllegalArgumentException.class, () -> value.sumIsNot(4.0, tolerance));
+    }
+
+    @Test
+    void givenInvalidToleranceAndSecret_whenSumIsNot_thenToleranceHidden() {
+
+        final DoubleArrayValue value = Secrets.secret(new DoubleArrayValue(LEAGUES));
+        final SecretEvaluationException thrown =
+                assertThrows(SecretEvaluationException.class, () -> value.sumIsNot(4.0, -0.1));
+
+        assertFalse(thrown.getMessage().contains("-0.1"));
+    }
 }
