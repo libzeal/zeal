@@ -61,7 +61,8 @@ abstract class BaseWholeNumberArrayValue<A, T extends Number, V extends BaseWhol
     public V sumIsNot(final long undesired) {
         return append(
                 sumIsCondition(undesired)
-                        .negated(ConditionName.of("sumIsNot", undesired)
+                        .negated(
+                                ConditionName.of("sumIsNot", undesired)
                         )
         );
     }
