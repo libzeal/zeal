@@ -12,7 +12,7 @@ import static java.util.Objects.requireNonNull;
 /**
  * A chain of expressions where new expressions can be inserted at the head
  * (prepend) or the tail (append). This chain is used by implementations of
- * {@link ObjectValue} for storing the conditions that will be bound when the
+ * {@link BaseValue} for storing the conditions that will be bound when the
  * value is evaluated.
  *
  * @param <S>

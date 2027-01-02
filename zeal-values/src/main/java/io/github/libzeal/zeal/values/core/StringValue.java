@@ -12,7 +12,7 @@ import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import io.github.libzeal.zeal.values.sdk.SequenceConditions;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
-import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -23,7 +23,7 @@ import java.util.regex.PatternSyntaxException;
  *
  * @author Justin Albano
  */
-public final class StringValue extends OrderedSequenceValue<String, Character, StringValue> {
+public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue> {
 
     private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private static final StringOperations CHARACTER_OPERATIONS = new StringOperations();

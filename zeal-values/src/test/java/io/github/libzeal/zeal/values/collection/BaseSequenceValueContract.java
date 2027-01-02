@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
-import io.github.libzeal.zeal.values.sequence.SequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseSequenceValue;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.stream.IntStream;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-interface SequenceValueContract<S, E extends SequenceValue<S, String, E>> {
+interface BaseSequenceValueContract<S, E extends BaseSequenceValue<S, String, E>> {
 
     String NULL_DESIRED_HINT = "Desired elements is (null), which passes by default";
 

@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends BoxedWholeNumberValue<N, V>>
-        extends BoxedNumberValue<N, V>
+public abstract sealed class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWholeNumberValue<N, V>>
+        extends BaseBoxedNumberValue<N, V>
         permits BoxedByteValue, BoxedShortValue, BoxedIntegerValue, BoxedLongValue {
 
     // These conditions have no arguments, so every value shares them
@@ -29,7 +29,7 @@ public abstract sealed class BoxedWholeNumberValue<N extends Number, V extends B
             .expected("odd")
             .build();
 
-    BoxedWholeNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
+    BaseBoxedWholeNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name, conditions);
     }
 

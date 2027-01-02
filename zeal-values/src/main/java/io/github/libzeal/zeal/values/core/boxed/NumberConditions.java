@@ -6,7 +6,7 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.core.boxed.BoxedNumberValue.BoxedNumberOperations;
+import io.github.libzeal.zeal.values.core.boxed.BaseBoxedNumberValue.BoxedNumberOperations;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;

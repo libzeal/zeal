@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.AbstractList;
@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ListValueTest extends ObjectValueTest<List<String>, ListValue<String>>
-    implements OrderedSequenceValueContract<List<String>, ListValue<String>> {
+class ListValueTest extends BaseValueTest<List<String>, ListValue<String>>
+    implements BaseOrderedSequenceValueContract<List<String>, ListValue<String>> {
 
     @Override
     protected ListValue<String> expression(final List<String> value) {

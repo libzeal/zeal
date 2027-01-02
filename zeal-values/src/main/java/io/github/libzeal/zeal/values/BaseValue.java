@@ -26,7 +26,7 @@ import static java.util.Objects.requireNonNull;
  * <pre>{@code
  * record Hobbit(String name, int age) {}
  *
- * final class HobbitValue extends ObjectValue<Hobbit, HobbitValue> {
+ * final class HobbitValue extends BaseValue<Hobbit, HobbitValue> {
  *
  *     HobbitValue(@Nullable Hobbit hobbit) {
  *         super(hobbit, "Hobbit");
@@ -43,7 +43,7 @@ import static java.util.Objects.requireNonNull;
  * }
  * }</pre>
  * <p>
- * A value can be marked as secret (see {@link Secrets#secret(ObjectValue)}),
+ * A value can be marked as secret (see {@link Secrets#secret(BaseValue)}),
  * which hides the subject and the parameters of its conditions. This also
  * applies to the conditions of subclasses, as long as they describe parameters
  * as values, rather than as part of the literal text around them. For example,
@@ -59,14 +59,14 @@ import static java.util.Objects.requireNonNull;
  *         The type of the subclass. This type is an example of the
  *         <a href="https://stackoverflow.com/q/4173254/2403253">Curiously
  *         Recurring Template Pattern (CRTP)</a>, which allows the methods of
- *         this class to return the subclass, rather than {@link ObjectValue}.
+ *         this class to return the subclass, rather than {@link BaseValue}.
  *         The methods of the subclass are then still available after calling a
  *         method of this class, such as
  *         {@code new HobbitValue(frodo).isNotNull().isOlderThan(33)}.
  *
  * @author Justin Albano
  */
-public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryAndExpression<T> {
+public abstract class BaseValue<T, E extends BaseValue<T, E>> extends UnaryAndExpression<T> {
 
     private static final String NULL_TYPE = "Cannot compare to a (null) type";
     private static final String NULL_COMPARATOR = "Cannot compare using a (null) comparator";
@@ -97,7 +97,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * @param subject
      *         The subject of the value.
      */
-    protected ObjectValue(final @Nullable T subject) {
+    protected BaseValue(final @Nullable T subject) {
         this(subject, "Object value");
     }
 
@@ -109,7 +109,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      * @param name
      *         The name of the value.
      */
-    protected ObjectValue(final @Nullable T subject, final String name) {
+    protected BaseValue(final @Nullable T subject, final String name) {
         this.name = Phrase.labeled(name, subject);
         this.subject = subject;
         this.chain = new UnaryExpressionChain<>();
@@ -154,7 +154,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
     }
 
     /**
-     * Marks this value as secret (see {@link Secrets#secret(ObjectValue)}).
+     * Marks this value as secret (see {@link Secrets#secret(BaseValue)}).
      *
      * @throws PossibleSecretLeakException
      *         Conditions were added to this value before it was marked.
@@ -170,7 +170,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
 
     /**
      * Checks if this value was marked as secret (see
-     * {@link Secrets#secret(ObjectValue)}).
+     * {@link Secrets#secret(BaseValue)}).
      * <p>
      * <strong>Note</strong>: Evaluating a secret value already hides the
      * subject and the parameters of its conditions. A subclass only needs this
@@ -441,7 +441,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      */
     public E isExactly(final @Nullable Object other) {
         return append(
-                other instanceof ObjectValue<?, ?> ?
+                other instanceof BaseValue<?, ?> ?
                         Conditions.fail(ConditionName.of("isExactly", other), WRAPPED_VALUE) :
                         Conditions.exactly(other)
         );
@@ -474,7 +474,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
         final Description name = ConditionName.of("isNotExactly", other);
 
         return append(
-                other instanceof ObjectValue<?, ?> ?
+                other instanceof BaseValue<?, ?> ?
                         Conditions.fail(name, WRAPPED_VALUE) :
                         Conditions.<T>exactly(other).negated(name)
         );
@@ -523,7 +523,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
      */
     public E isEqualTo(final @Nullable Object other) {
         return append(
-                other instanceof ObjectValue<?, ?> ?
+                other instanceof BaseValue<?, ?> ?
                         Conditions.fail(ConditionName.of("isEqualTo", other), WRAPPED_VALUE) :
                         Conditions.equalTo(other)
         );
@@ -581,7 +581,7 @@ public abstract class ObjectValue<T, E extends ObjectValue<T, E>> extends UnaryA
         final Description name = ConditionName.of("isNotEqualTo", other);
 
         return append(
-                other instanceof ObjectValue<?, ?> ?
+                other instanceof BaseValue<?, ?> ?
                         Conditions.fail(name, WRAPPED_VALUE) :
                         Conditions.<T>equalTo(other).negated(name)
         );

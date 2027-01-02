@@ -39,7 +39,7 @@ import java.util.function.Predicate;
  * <ul>
  *     <li>Text that is written by the caller, such as the message supplied to
  *     an assertion, the name of a condition, or the name supplied to
- *     {@link ObjectValue#satisfies(String, Predicate)}</li>
+ *     {@link BaseValue#satisfies(String, Predicate)}</li>
  *     <li>A secret that is supplied to a condition of a value that is not
  *     marked, such as {@code value(username).isNotEqualTo(password)}. Mark the
  *     value being checked instead, such as
@@ -83,7 +83,7 @@ public final class Secrets {
      * @throws PossibleSecretLeakException
      *         Conditions were added to the value before it was marked.
      */
-    public static <V extends ObjectValue<?, V>> V secret(final V value) {
+    public static <V extends BaseValue<?, V>> V secret(final V value) {
 
         value.markSecret();
 

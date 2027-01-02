@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class SimpleEnumValue<T extends Enum<T>> extends EnumValue<T, SimpleEnumValue<T>> {
+public final class SimpleEnumValue<T extends Enum<T>> extends BaseEnumValue<T, SimpleEnumValue<T>> {
 
     /**
      * Creates a new expression for the supplied subject.

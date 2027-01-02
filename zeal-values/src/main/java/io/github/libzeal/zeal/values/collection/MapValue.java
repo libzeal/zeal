@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import io.github.libzeal.zeal.values.collection.MapConditions.Noun;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
-import io.github.libzeal.zeal.values.sequence.SizedValue;
+import io.github.libzeal.zeal.values.sequence.Sized;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -34,8 +34,8 @@ import java.util.function.Predicate;
  * @author Justin Albano
  */
 public final class MapValue<K extends @Nullable Object, V extends @Nullable Object>
-        extends ObjectValue<Map<K, V>, MapValue<K, V>>
-        implements SizedValue<MapValue<K, V>> {
+        extends BaseValue<Map<K, V>, MapValue<K, V>>
+        implements Sized<MapValue<K, V>> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Map<?, ?>> IS_EMPTY = SizeConditions.isEmpty(Map::size);

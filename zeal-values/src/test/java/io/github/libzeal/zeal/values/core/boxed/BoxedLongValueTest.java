@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-class BoxedLongValueTest extends BoxedWholeNumberValueTest<Long, BoxedLongValue> {
+class BoxedLongValueTest extends BaseBoxedWholeNumberValueTest<Long, BoxedLongValue> {
 
     @Override
     protected BoxedLongValue expression(final Long value) {

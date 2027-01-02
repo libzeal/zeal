@@ -6,7 +6,7 @@ import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Conditions;
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-class StringValueTest extends ObjectValueTest<String, StringValue> {
+class StringValueTest extends BaseValueTest<String, StringValue> {
 
     private static final String NOT_AT_INDEX_0 =
             "Index 0 is within bounds, but the desired element was not found there";

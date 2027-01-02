@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.sequence;
 
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import io.github.libzeal.zeal.values.sdk.SequenceConditions;
 import io.github.libzeal.zeal.values.sdk.SequenceOperations;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
@@ -27,9 +27,9 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public abstract class SequenceValue<S, T extends @Nullable Object, V extends SequenceValue<S, T, V>>
-        extends ObjectValue<S, V>
-        implements SizedValue<V> {
+public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends BaseSequenceValue<S, T, V>>
+        extends BaseValue<S, V>
+        implements Sized<V> {
 
     private final SequenceOperations<T, S> operations;
 
@@ -46,7 +46,7 @@ public abstract class SequenceValue<S, T extends @Nullable Object, V extends Seq
      * @throws NullPointerException
      *         The name or operations are {@code null}.
      */
-    protected SequenceValue(final @Nullable S subject, final String name, final SequenceOperations<T, S> operations) {
+    protected BaseSequenceValue(final @Nullable S subject, final String name, final SequenceOperations<T, S> operations) {
         super(subject, name);
         this.operations = requireNonNull(operations);
     }

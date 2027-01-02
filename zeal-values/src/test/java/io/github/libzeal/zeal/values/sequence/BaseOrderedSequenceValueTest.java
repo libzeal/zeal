@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class OrderedSequenceValueTest {
+class BaseOrderedSequenceValueTest {
 
     @Test
     void givenNullOperations_whenConstruct_thenExceptionThrown() {
@@ -38,7 +38,7 @@ class OrderedSequenceValueTest {
     }
 
     private static final class TestOrderedSequenceValue
-            extends OrderedSequenceValue<List<String>, String, TestOrderedSequenceValue> {
+            extends BaseOrderedSequenceValue<List<String>, String, TestOrderedSequenceValue> {
 
         private TestOrderedSequenceValue(
                 final List<String> subject, final String name,

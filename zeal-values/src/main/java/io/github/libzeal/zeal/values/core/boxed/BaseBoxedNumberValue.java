@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -13,13 +13,13 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public abstract sealed class BoxedNumberValue<N extends Number, V extends BoxedNumberValue<N, V>>
-        extends ObjectValue<N, V>
-        permits BoxedWholeNumberValue, BaseBoxedFloatingPointValue {
+public abstract sealed class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberValue<N, V>>
+        extends BaseValue<N, V>
+        permits BaseBoxedWholeNumberValue, BaseBoxedFloatingPointValue {
 
     private final NumberConditions<N> conditions;
 
-    BoxedNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
+    BaseBoxedNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name);
         this.conditions = conditions;
     }

@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.core.boxed;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedCharacterValue extends ObjectValue<Character, BoxedCharacterValue> {
+public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharacterValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Character> IS_LOWER_CASE =

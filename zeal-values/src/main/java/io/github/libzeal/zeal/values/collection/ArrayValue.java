@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.sdk.Observed;
 import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
-import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -18,7 +18,7 @@ import java.util.function.Predicate;
  *
  * @author Justin Albano
  */
-public final class ArrayValue<T extends @Nullable Object> extends OrderedSequenceValue<T[], T, ArrayValue<T>> {
+public final class ArrayValue<T extends @Nullable Object> extends BaseOrderedSequenceValue<T[], T, ArrayValue<T>> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<@Nullable Object[]> IS_EMPTY = SizeConditions.isEmpty(array -> array.length);

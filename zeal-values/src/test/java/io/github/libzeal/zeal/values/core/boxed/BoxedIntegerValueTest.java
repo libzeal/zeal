@@ -9,7 +9,7 @@ import java.util.function.Predicate;
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class BoxedIntegerValueTest extends BoxedWholeNumberValueTest<Integer, BoxedIntegerValue> {
+class BoxedIntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, BoxedIntegerValue> {
 
     @Override
     protected BoxedIntegerValue expression(final Integer value) {

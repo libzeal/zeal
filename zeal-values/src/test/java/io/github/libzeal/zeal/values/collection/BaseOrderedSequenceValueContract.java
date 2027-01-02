@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.collection;
 
-import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.junit.jupiter.api.Test;
 
-interface OrderedSequenceValueContract<S, E extends OrderedSequenceValue<S, String, E>>
-    extends SequenceValueContract<S, E> {
+interface BaseOrderedSequenceValueContract<S, E extends BaseOrderedSequenceValue<S, String, E>>
+    extends BaseSequenceValueContract<S, E> {
 
     @Override
     default String includedHint() {

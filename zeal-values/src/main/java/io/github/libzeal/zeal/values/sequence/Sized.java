@@ -8,7 +8,7 @@ package io.github.libzeal.zeal.values.sequence;
  *
  * @author Justin Albano
  */
-public interface SizedValue<V extends SizedValue<V>> {
+public interface Sized<V extends Sized<V>> {
 
     /**
      * Checks if the value is empty.

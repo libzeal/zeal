@@ -11,7 +11,7 @@ import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 
-class BoxedFloatValueTest extends BoxedNumberValueTest<Float, BoxedFloatValue> {
+class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValue> {
 
     @Override
     protected BoxedFloatValue expression(final Float value) {

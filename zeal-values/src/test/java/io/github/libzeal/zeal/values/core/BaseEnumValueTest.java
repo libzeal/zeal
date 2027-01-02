@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core;
 
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("java:S2187")
-abstract class EnumValueTest<T extends Enum<T>> extends ObjectValueTest<T, SimpleEnumValue<T>> {
+abstract class BaseEnumValueTest<T extends Enum<T>> extends BaseValueTest<T, SimpleEnumValue<T>> {
 
     // -------------------------------------------------------------------------
     // ordinalIs

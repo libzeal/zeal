@@ -20,8 +20,8 @@ import static java.util.Objects.requireNonNull;
  *
  * @author Justin Albano
  */
-public abstract class OrderedSequenceValue<S, T extends @Nullable Object, V extends OrderedSequenceValue<S, T, V>>
-        extends SequenceValue<S, T, V> {
+public abstract class BaseOrderedSequenceValue<S, T extends @Nullable Object, V extends BaseOrderedSequenceValue<S, T, V>>
+        extends BaseSequenceValue<S, T, V> {
 
     private final OrderedSequenceOperations<T, S> operations;
 
@@ -38,7 +38,7 @@ public abstract class OrderedSequenceValue<S, T extends @Nullable Object, V exte
      * @throws NullPointerException
      *         The name or operations are {@code null}.
      */
-    protected OrderedSequenceValue(final @Nullable S subject, final String name, final OrderedSequenceOperations<T, S> operations) {
+    protected BaseOrderedSequenceValue(final @Nullable S subject, final String name, final OrderedSequenceOperations<T, S> operations) {
         super(subject, name, operations);
         this.operations = requireNonNull(operations);
     }

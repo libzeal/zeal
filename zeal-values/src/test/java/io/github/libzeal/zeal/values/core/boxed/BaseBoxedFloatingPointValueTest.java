@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.values.core.boxed.BaseBoxedFloatingPointValue.FloatingPointOperations;
-import io.github.libzeal.zeal.values.core.boxed.BoxedNumberValue.BoxedNumberOperations;
+import io.github.libzeal.zeal.values.core.boxed.BaseBoxedNumberValue.BoxedNumberOperations;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

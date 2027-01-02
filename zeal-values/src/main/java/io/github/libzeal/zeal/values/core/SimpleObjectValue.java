@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core;
 
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class SimpleObjectValue<T> extends ObjectValue<T, SimpleObjectValue<T>> {
+public final class SimpleObjectValue<T> extends BaseValue<T, SimpleObjectValue<T>> {
 
     /**
      * Creates a new expression for the supplied subject.

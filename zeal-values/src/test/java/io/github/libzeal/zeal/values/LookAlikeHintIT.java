@@ -217,7 +217,7 @@ class LookAlikeHintIT {
         assertHintOnlyWithoutSecret(() -> value((Object) 1), value -> value.is(Conditions.oneOf(1L)));
     }
 
-    private static <V extends ObjectValue<?, V>> void assertHintOnlyWithoutSecret(
+    private static <V extends BaseValue<?, V>> void assertHintOnlyWithoutSecret(
             final Supplier<V> value,
             final UnaryOperator<V> check
     ) {

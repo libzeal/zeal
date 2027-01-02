@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.evaluation.Rationale;
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-class MapValueTest extends ObjectValueTest<Map<String, Integer>, MapValue<String, Integer>> {
+class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, Integer>> {
 
     private static final String NULL_KEYS_HINT = "Desired keys is (null), which passes by default";
     private static final String NULL_VALUES_HINT = "Desired values is (null), which passes by default";

@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.core.boxed;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedBooleanValue extends ObjectValue<Boolean, BoxedBooleanValue> {
+public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Boolean> IS_TRUE = ConditionBuilder.<Boolean>of(Boolean::booleanValue)

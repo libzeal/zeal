@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
-import io.github.libzeal.zeal.values.sequence.OrderedSequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.List;
  *
  * @author Justin Albano
  */
-public final class ListValue<T extends @Nullable Object> extends OrderedSequenceValue<List<T>, T, ListValue<T>> {
+public final class ListValue<T extends @Nullable Object> extends BaseOrderedSequenceValue<List<T>, T, ListValue<T>> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<List<?>> IS_EMPTY = SizeConditions.isEmpty(List::size);

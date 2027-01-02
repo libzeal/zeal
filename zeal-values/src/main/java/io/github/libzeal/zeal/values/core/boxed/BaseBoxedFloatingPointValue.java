@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Predicate;
 
 abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
-        extends BoxedNumberValue<N, V>
+        extends BaseBoxedNumberValue<N, V>
         permits BoxedFloatValue, BoxedDoubleValue {
 
     // These conditions have no arguments, so every value shares them

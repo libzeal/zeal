@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
+public abstract class BaseValueTest<T, E extends BaseValue<T, E>> {
 
     private static final String WRAPPED_VALUE = "Cannot compare to a wrapped value. Pass the value itself, such as "
             + "value(name).isEqualTo(\"Frodo\"), instead of value(name).isEqualTo(value(\"Frodo\")). If either one is "
@@ -117,7 +117,7 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     void givenNull_whenIsNull_thenTrue() {
         newTestCase()
                 .subject(null)
-                .expression(ObjectValue::isNull)
+                .expression(BaseValue::isNull)
                 .result(true)
                 .name("isNull")
                 .expected("(null)")
@@ -129,7 +129,7 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     void givenNonNull_whenIsNull_thenFalse() {
         newTestCase()
                 .subject(nonNullValueA())
-                .expression(ObjectValue::isNull)
+                .expression(BaseValue::isNull)
                 .result(false)
                 .name("isNull")
                 .expected("(null)")
@@ -145,7 +145,7 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     void givenNull_whenIsNotNull_thenFalse() {
         newTestCase()
                 .subject(null)
-                .expression(ObjectValue::isNotNull)
+                .expression(BaseValue::isNotNull)
                 .result(false)
                 .name("isNotNull")
                 .expected("not (null)")
@@ -157,7 +157,7 @@ public abstract class ObjectValueTest<T, E extends ObjectValue<T, E>> {
     void givenNonNull_whenIsNotNull_thenTrue() {
         newTestCase()
                 .subject(nonNullValueA())
-                .expression(ObjectValue::isNotNull)
+                .expression(BaseValue::isNotNull)
                 .result(true)
                 .name("isNotNull")
                 .expected("not (null)")

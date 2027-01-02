@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values.collection;
 
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.values.sdk.SizeConditions;
-import io.github.libzeal.zeal.values.sequence.SequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -15,7 +15,7 @@ import java.util.Collection;
  *
  * @author Justin Albano
  */
-public final class SimpleCollectionValue<T extends @Nullable Object> extends SequenceValue<Collection<T>, T, SimpleCollectionValue<T>> {
+public final class SimpleCollectionValue<T extends @Nullable Object> extends BaseSequenceValue<Collection<T>, T, SimpleCollectionValue<T>> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Collection<?>> IS_EMPTY = SizeConditions.isEmpty(Collection::size);

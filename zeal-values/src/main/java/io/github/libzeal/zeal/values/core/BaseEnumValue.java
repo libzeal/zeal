@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values.core;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,12 +16,12 @@ import org.jspecify.annotations.Nullable;
  *         The type of the subclass. This type is an example of the
  *         <a href="https://stackoverflow.com/q/4173254/2403253">Curiously
  *         Recurring Template Pattern (CRTP)</a>. For more information, see
- *         {@link ObjectValue}.
+ *         {@link BaseValue}.
  *
  * @author Justin Albano
  */
-public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
-        extends ObjectValue<T, B> {
+public abstract class BaseEnumValue<T extends Enum<T>, B extends BaseEnumValue<T, B>>
+        extends BaseValue<T, B> {
 
     /**
      * Creates an object expression with the supplied subject. This constructor
@@ -30,7 +30,7 @@ public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
      * @param subject
      *         The subject of the expression.
      */
-    protected EnumValue(final @Nullable T subject) {
+    protected BaseEnumValue(final @Nullable T subject) {
         this(subject, "Enum value");
     }
 
@@ -42,7 +42,7 @@ public abstract class EnumValue<T extends Enum<T>, B extends EnumValue<T, B>>
      * @param name
      *         The name of the expression.
      */
-    protected EnumValue(final @Nullable T subject, final String name) {
+    protected BaseEnumValue(final @Nullable T subject, final String name) {
         super(subject, name);
     }
 
