@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-class ByteValueTest extends BaseBoxedWholeNumberValueTest<Byte, ByteValue> {
+class ByteValueTest extends BaseWholeNumberValueTest<Byte, ByteValue> {
 
     @Override
     protected ByteValue expression(final Byte value) {

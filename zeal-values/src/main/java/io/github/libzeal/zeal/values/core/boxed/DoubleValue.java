@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class DoubleValue extends BaseBoxedFloatingPointValue<Double, DoubleValue> {
+public final class DoubleValue extends BaseFloatingPointValue<Double, DoubleValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final NumberConditions<Double> CONDITIONS = new NumberConditions<>(new FloatingPointOperations<>(

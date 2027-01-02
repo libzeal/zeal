@@ -13,13 +13,13 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public abstract sealed class BaseBoxedNumberValue<N extends Number, V extends BaseBoxedNumberValue<N, V>>
+public abstract sealed class BaseNumberValue<N extends Number, V extends BaseNumberValue<N, V>>
         extends BaseValue<N, V>
-        permits BaseBoxedWholeNumberValue, BaseBoxedFloatingPointValue {
+        permits BaseWholeNumberValue, BaseFloatingPointValue {
 
     private final NumberConditions<N> conditions;
 
-    BaseBoxedNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
+    BaseNumberValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name);
         this.conditions = conditions;
     }
@@ -216,7 +216,7 @@ public abstract sealed class BaseBoxedNumberValue<N extends Number, V extends Ba
      *
      * @author Justin Albano
      */
-    interface BoxedNumberOperations<N extends Number> {
+    interface NumberOperations<N extends Number> {
 
         /**
          * Obtains the zero value for the numeric subtype.

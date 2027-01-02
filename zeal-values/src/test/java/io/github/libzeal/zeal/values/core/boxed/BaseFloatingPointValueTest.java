@@ -1,8 +1,8 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.values.core.boxed.BaseBoxedFloatingPointValue.FloatingPointOperations;
-import io.github.libzeal.zeal.values.core.boxed.BaseBoxedNumberValue.BoxedNumberOperations;
+import io.github.libzeal.zeal.values.core.boxed.BaseFloatingPointValue.FloatingPointOperations;
+import io.github.libzeal.zeal.values.core.boxed.BaseNumberValue.NumberOperations;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class BaseBoxedFloatingPointValueTest {
+class BaseFloatingPointValueTest {
 
-    private static final BoxedNumberOperations<Double> OPERATIONS = new FloatingPointOperations<>(0.0, -1.0, 1.0);
+    private static final NumberOperations<Double> OPERATIONS = new FloatingPointOperations<>(0.0, -1.0, 1.0);
 
     private static boolean passes(final Expression expression) {
         return expression.evaluate(defaults()).isTrue();

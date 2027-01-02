@@ -8,8 +8,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
 
-abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
-        extends BaseBoxedNumberValue<N, V>
+abstract sealed class BaseFloatingPointValue<N extends Number, V extends BaseFloatingPointValue<N, V>>
+        extends BaseNumberValue<N, V>
         permits FloatValue, DoubleValue {
 
     // These conditions have no arguments, so every value shares them
@@ -26,7 +26,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
             .expected("NaN")
             .build();
 
-    BaseBoxedFloatingPointValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
+    BaseFloatingPointValue(final @Nullable N subject, final String name, final NumberConditions<N> conditions) {
         super(subject, name, conditions);
     }
 
@@ -104,7 +104,7 @@ abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends Ba
     record FloatingPointOperations<N extends Number>(
             N zero, N min, N max
     )
-            implements BoxedNumberOperations<N> {
+            implements NumberOperations<N> {
 
         @Override
         public boolean eq(final N a, final N b) {

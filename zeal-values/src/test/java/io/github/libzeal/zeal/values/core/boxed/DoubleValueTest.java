@@ -11,7 +11,7 @@ import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 
-class DoubleValueTest extends BaseBoxedNumberValueTest<Double, DoubleValue> {
+class DoubleValueTest extends BaseNumberValueTest<Double, DoubleValue> {
 
     @Override
     protected DoubleValue expression(final Double value) {

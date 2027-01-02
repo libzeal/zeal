@@ -6,7 +6,7 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.core.boxed.BaseBoxedNumberValue.BoxedNumberOperations;
+import io.github.libzeal.zeal.values.core.boxed.BaseNumberValue.NumberOperations;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;
@@ -28,7 +28,7 @@ final class NumberConditions<N extends Number> {
 
     private static final String CANNOT_COMPARE_TO_NULL = "Cannot compare to (null)";
 
-    private final BoxedNumberOperations<N> operations;
+    private final NumberOperations<N> operations;
     private final Condition<N> isMaxValue;
     private final Condition<N> isMinValue;
     private final Condition<N> isZero;
@@ -44,7 +44,7 @@ final class NumberConditions<N extends Number> {
      * @param operations
      *         The operations used to compare numbers of that type.
      */
-    NumberConditions(final BoxedNumberOperations<N> operations) {
+    NumberConditions(final NumberOperations<N> operations) {
 
         final N zero = operations.zero();
 
@@ -62,7 +62,7 @@ final class NumberConditions<N extends Number> {
     private static <N extends Number> Condition<N> equalTo(
             final String name,
             final N value,
-            final BoxedNumberOperations<N> operations
+            final NumberOperations<N> operations
     ) {
         return ConditionBuilder.<N>of(n -> operations.eq(n, value))
                 .name(ConditionName.of(name))

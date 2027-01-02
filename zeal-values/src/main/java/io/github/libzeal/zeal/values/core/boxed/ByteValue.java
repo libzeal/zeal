@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
  * @author Justin Albano
  */
 public final class ByteValue
-        extends BaseBoxedWholeNumberValue<Byte, ByteValue> {
+        extends BaseWholeNumberValue<Byte, ByteValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final NumberConditions<Byte> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(

@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class LongValue extends BaseBoxedWholeNumberValue<Long, LongValue> {
+public final class LongValue extends BaseWholeNumberValue<Long, LongValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final NumberConditions<Long> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(

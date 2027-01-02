@@ -1,7 +1,7 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
 import io.github.libzeal.zeal.logic.unary.Condition;
-import io.github.libzeal.zeal.values.core.boxed.BaseBoxedFloatingPointValue.FloatingPointOperations;
+import io.github.libzeal.zeal.values.core.boxed.BaseFloatingPointValue.FloatingPointOperations;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

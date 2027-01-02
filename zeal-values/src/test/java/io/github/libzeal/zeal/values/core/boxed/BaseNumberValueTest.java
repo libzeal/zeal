@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 
-public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseBoxedNumberValue<T, E>>
+public abstract class BaseNumberValueTest<T extends Number, E extends BaseNumberValue<T, E>>
         extends BaseValueTest<T, E> {
 
     private static final String CANNOT_COMPARE_TO_NULL = "(always fails)";
@@ -501,7 +501,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T max = exampleMaximumValue();
         newTestCase()
                 .subject(max)
-                .expression(BaseBoxedNumberValue::isMaxValue)
+                .expression(BaseNumberValue::isMaxValue)
                 .result(true)
                 .name("isMaxValue")
                 .expected(String.valueOf(max))
@@ -515,7 +515,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T min = exampleMinimumValue();
         newTestCase()
                 .subject(min)
-                .expression(BaseBoxedNumberValue::isMaxValue)
+                .expression(BaseNumberValue::isMaxValue)
                 .result(false)
                 .name("isMaxValue")
                 .expected(String.valueOf(max))
@@ -533,7 +533,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T min = exampleMinimumValue();
         newTestCase()
                 .subject(max)
-                .expression(BaseBoxedNumberValue::isMinValue)
+                .expression(BaseNumberValue::isMinValue)
                 .result(false)
                 .name("isMinValue")
                 .expected(String.valueOf(min))
@@ -546,7 +546,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T min = exampleMinimumValue();
         newTestCase()
                 .subject(min)
-                .expression(BaseBoxedNumberValue::isMinValue)
+                .expression(BaseNumberValue::isMinValue)
                 .result(true)
                 .name("isMinValue")
                 .expected(String.valueOf(min))
@@ -564,7 +564,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T positive = examplePositiveValue();
         newTestCase()
                 .subject(positive)
-                .expression(BaseBoxedNumberValue::isZero)
+                .expression(BaseNumberValue::isZero)
                 .result(false)
                 .name("isZero")
                 .expected(described(zero))
@@ -577,7 +577,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T zero = exampleZeroValue();
         newTestCase()
                 .subject(zero)
-                .expression(BaseBoxedNumberValue::isZero)
+                .expression(BaseNumberValue::isZero)
                 .result(true)
                 .name("isZero")
                 .expected(described(zero))
@@ -591,7 +591,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T negative = exampleNegativeValue();
         newTestCase()
                 .subject(negative)
-                .expression(BaseBoxedNumberValue::isZero)
+                .expression(BaseNumberValue::isZero)
                 .result(false)
                 .name("isZero")
                 .expected(described(zero))
@@ -609,7 +609,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T positive = examplePositiveValue();
         newTestCase()
                 .subject(positive)
-                .expression(BaseBoxedNumberValue::isNotZero)
+                .expression(BaseNumberValue::isNotZero)
                 .result(true)
                 .name("isNotZero")
                 .expected("not[" + described(zero) + "]")
@@ -622,7 +622,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T zero = exampleZeroValue();
         newTestCase()
                 .subject(zero)
-                .expression(BaseBoxedNumberValue::isNotZero)
+                .expression(BaseNumberValue::isNotZero)
                 .result(false)
                 .name("isNotZero")
                 .expected("not[" + described(zero) + "]")
@@ -636,7 +636,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T negative = exampleNegativeValue();
         newTestCase()
                 .subject(negative)
-                .expression(BaseBoxedNumberValue::isNotZero)
+                .expression(BaseNumberValue::isNotZero)
                 .result(true)
                 .name("isNotZero")
                 .expected("not[" + described(zero) + "]")
@@ -654,7 +654,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T positive = examplePositiveValue();
         newTestCase()
                 .subject(positive)
-                .expression(BaseBoxedNumberValue::isPositive)
+                .expression(BaseNumberValue::isPositive)
                 .result(true)
                 .name("isPositive")
                 .expected("> " + described(zero))
@@ -667,7 +667,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T zero = exampleZeroValue();
         newTestCase()
                 .subject(zero)
-                .expression(BaseBoxedNumberValue::isPositive)
+                .expression(BaseNumberValue::isPositive)
                 .result(false)
                 .name("isPositive")
                 .expected("> " + described(zero))
@@ -681,7 +681,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T negative = exampleNegativeValue();
         newTestCase()
                 .subject(negative)
-                .expression(BaseBoxedNumberValue::isPositive)
+                .expression(BaseNumberValue::isPositive)
                 .result(false)
                 .name("isPositive")
                 .expected("> " + described(zero))
@@ -699,7 +699,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T positive = examplePositiveValue();
         newTestCase()
                 .subject(positive)
-                .expression(BaseBoxedNumberValue::isNotPositive)
+                .expression(BaseNumberValue::isNotPositive)
                 .result(false)
                 .name("isNotPositive")
                 .expected("<= " + described(zero))
@@ -712,7 +712,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T zero = exampleZeroValue();
         newTestCase()
                 .subject(zero)
-                .expression(BaseBoxedNumberValue::isNotPositive)
+                .expression(BaseNumberValue::isNotPositive)
                 .result(true)
                 .name("isNotPositive")
                 .expected("<= " + described(zero))
@@ -726,7 +726,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T negative = exampleNegativeValue();
         newTestCase()
                 .subject(negative)
-                .expression(BaseBoxedNumberValue::isNotPositive)
+                .expression(BaseNumberValue::isNotPositive)
                 .result(true)
                 .name("isNotPositive")
                 .expected("<= " + described(zero))
@@ -744,7 +744,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T positive = examplePositiveValue();
         newTestCase()
                 .subject(positive)
-                .expression(BaseBoxedNumberValue::isNegative)
+                .expression(BaseNumberValue::isNegative)
                 .result(false)
                 .name("isNegative")
                 .expected("< " + described(zero))
@@ -757,7 +757,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T zero = exampleZeroValue();
         newTestCase()
                 .subject(zero)
-                .expression(BaseBoxedNumberValue::isNegative)
+                .expression(BaseNumberValue::isNegative)
                 .result(false)
                 .name("isNegative")
                 .expected("< " + described(zero))
@@ -771,7 +771,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T negative = exampleNegativeValue();
         newTestCase()
                 .subject(negative)
-                .expression(BaseBoxedNumberValue::isNegative)
+                .expression(BaseNumberValue::isNegative)
                 .result(true)
                 .name("isNegative")
                 .expected("< " + described(zero))
@@ -789,7 +789,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T positive = examplePositiveValue();
         newTestCase()
                 .subject(positive)
-                .expression(BaseBoxedNumberValue::isNotNegative)
+                .expression(BaseNumberValue::isNotNegative)
                 .result(true)
                 .name("isNotNegative")
                 .expected(">= " + described(zero))
@@ -802,7 +802,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T zero = exampleZeroValue();
         newTestCase()
                 .subject(zero)
-                .expression(BaseBoxedNumberValue::isNotNegative)
+                .expression(BaseNumberValue::isNotNegative)
                 .result(true)
                 .name("isNotNegative")
                 .expected(">= " + described(zero))
@@ -816,7 +816,7 @@ public abstract class BaseBoxedNumberValueTest<T extends Number, E extends BaseB
         final T negative = exampleNegativeValue();
         newTestCase()
                 .subject(negative)
-                .expression(BaseBoxedNumberValue::isNotNegative)
+                .expression(BaseNumberValue::isNotNegative)
                 .result(false)
                 .name("isNotNegative")
                 .expected(">= " + described(zero))
