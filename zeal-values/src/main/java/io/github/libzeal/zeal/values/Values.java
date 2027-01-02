@@ -1,10 +1,7 @@
 package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.values.collection.*;
-import io.github.libzeal.zeal.values.core.SimpleEnumValue;
-import io.github.libzeal.zeal.values.core.SimpleObjectValue;
-import io.github.libzeal.zeal.values.core.StringValue;
-import io.github.libzeal.zeal.values.core.boxed.*;
+import io.github.libzeal.zeal.values.core.*;
 import io.github.libzeal.zeal.values.primitive.*;
 import org.jspecify.annotations.Nullable;
 
@@ -35,8 +32,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied value.
      */
-    public static <T> SimpleObjectValue<T> value(final @Nullable T value) {
-        return new SimpleObjectValue<>(value);
+    public static <T> ObjectValue<T> value(final @Nullable T value) {
+        return new ObjectValue<>(value);
     }
 
     /**
@@ -49,8 +46,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Enum}.
      */
-    public static <T extends Enum<T>> SimpleEnumValue<T> value(final @Nullable T value) {
-        return new SimpleEnumValue<>(value);
+    public static <T extends Enum<T>> EnumValue<T> value(final @Nullable T value) {
+        return new EnumValue<>(value);
     }
 
     /**
@@ -73,8 +70,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@code long}.
      */
-    public static BoxedLongValue value(final @Nullable Long value) {
-        return new BoxedLongValue(value);
+    public static LongValue value(final @Nullable Long value) {
+        return new LongValue(value);
     }
 
     /**
@@ -85,8 +82,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Integer}.
      */
-    public static BoxedIntegerValue value(final @Nullable Integer value) {
-        return new BoxedIntegerValue(value);
+    public static IntegerValue value(final @Nullable Integer value) {
+        return new IntegerValue(value);
     }
 
     /**
@@ -97,8 +94,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Double}.
      */
-    public static BoxedDoubleValue value(final @Nullable Double value) {
-        return new BoxedDoubleValue(value);
+    public static DoubleValue value(final @Nullable Double value) {
+        return new DoubleValue(value);
     }
 
     /**
@@ -109,8 +106,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Float}.
      */
-    public static BoxedFloatValue value(final @Nullable Float value) {
-        return new BoxedFloatValue(value);
+    public static FloatValue value(final @Nullable Float value) {
+        return new FloatValue(value);
     }
 
     /**
@@ -121,8 +118,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Boolean}.
      */
-    public static BoxedBooleanValue value(final @Nullable Boolean value) {
-        return new BoxedBooleanValue(value);
+    public static BooleanValue value(final @Nullable Boolean value) {
+        return new BooleanValue(value);
     }
 
     /**
@@ -133,8 +130,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Byte}.
      */
-    public static BoxedByteValue value(final @Nullable Byte value) {
-        return new BoxedByteValue(value);
+    public static ByteValue value(final @Nullable Byte value) {
+        return new ByteValue(value);
     }
 
     /**
@@ -145,8 +142,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Short}.
      */
-    public static BoxedShortValue value(final @Nullable Short value) {
-        return new BoxedShortValue(value);
+    public static ShortValue value(final @Nullable Short value) {
+        return new ShortValue(value);
     }
 
     /**
@@ -157,8 +154,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Character}.
      */
-    public static BoxedCharacterValue value(final @Nullable Character value) {
-        return new BoxedCharacterValue(value);
+    public static CharacterValue value(final @Nullable Character value) {
+        return new CharacterValue(value);
     }
 
     // -------------------------------------------------------------------------
@@ -313,8 +310,8 @@ public final class Values {
      *
      * @return A value that wraps the supplied {@link Collection}.
      */
-    public static <T extends @Nullable Object> SimpleCollectionValue<T> value(final @Nullable Collection<T> value) {
-        return new SimpleCollectionValue<>(value);
+    public static <T extends @Nullable Object> CollectionValue<T> value(final @Nullable Collection<T> value) {
+        return new CollectionValue<>(value);
     }
 
     /**

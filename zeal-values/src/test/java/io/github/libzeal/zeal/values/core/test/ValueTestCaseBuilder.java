@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core.test;
 
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 
 import java.util.function.Function;
 
-public final class ValueTestCaseBuilder<S, V extends ObjectValue<S, V>> {
+public final class ValueTestCaseBuilder<S, V extends BaseValue<S, V>> {
 
     private final Function<S, V> expressionFactory;
     private S subject;
@@ -19,7 +19,7 @@ public final class ValueTestCaseBuilder<S, V extends ObjectValue<S, V>> {
         this.expressionFactory = expressionFactory;
     }
 
-    public static <T, V extends ObjectValue<T, V>> ValueTestCaseBuilder<T, V> forValue(final Function<T, V> expressionFactory) {
+    public static <T, V extends BaseValue<T, V>> ValueTestCaseBuilder<T, V> forValue(final Function<T, V> expressionFactory) {
         return new ValueTestCaseBuilder<>(expressionFactory);
     }
 

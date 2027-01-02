@@ -4,7 +4,7 @@ import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
@@ -17,7 +17,7 @@ import java.util.Iterator;
  *
  * @author Justin Albano
  */
-public final class IteratorValue<T extends @Nullable Object> extends ObjectValue<Iterator<T>, IteratorValue<T>> {
+public final class IteratorValue<T extends @Nullable Object> extends BaseValue<Iterator<T>, IteratorValue<T>> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Iterator<?>> HAS_NEXT = ConditionBuilder.observing((Iterator<?> i) -> i.hasNext())

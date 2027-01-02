@@ -279,11 +279,11 @@ class SecretChecksIT {
     // Checks
     // -------------------------------------------------------------------------
 
-    private static ObjectValue<?, ?> secret(final Secrets secrets, final Object subject) {
+    private static BaseValue<?, ?> secret(final Secrets secrets, final Object subject) {
         try {
 
-            final ObjectValue<?, ?> value =
-                    (ObjectValue<?, ?>) Values.class.getMethod("value", secrets.type()).invoke(null, subject);
+            final BaseValue<?, ?> value =
+                    (BaseValue<?, ?>) Values.class.getMethod("value", secrets.type()).invoke(null, subject);
 
             value.markSecret();
 
@@ -294,9 +294,9 @@ class SecretChecksIT {
         }
     }
 
-    private static List<Method> checksOf(final ObjectValue<?, ?> value) {
+    private static List<Method> checksOf(final BaseValue<?, ?> value) {
         return Stream.of(value.getClass().getMethods())
-                .filter(method -> ObjectValue.class.isAssignableFrom(method.getReturnType()))
+                .filter(method -> BaseValue.class.isAssignableFrom(method.getReturnType()))
                 .filter(method -> !method.isBridge() && !Modifier.isStatic(method.getModifiers()))
                 .toList();
     }
@@ -355,8 +355,8 @@ class SecretChecksIT {
             for (final List<Object> arguments : argumentsOf(check, secrets)) {
                 for (final Object subject : Arrays.asList(secrets.first(), secrets.second(), null)) {
 
-                    final ObjectValue<?, ?> passing = secret(secrets, subject);
-                    final ObjectValue<?, ?> skipping = secret(secrets, subject).is(Conditions.fail("fails", "Always"));
+                    final BaseValue<?, ?> passing = secret(secrets, subject);
+                    final BaseValue<?, ?> skipping = secret(secrets, subject).is(Conditions.fail("fails", "Always"));
 
                     if (!add(check, passing, arguments, secrets) || !add(check, skipping, arguments, secrets)) {
                         continue;
@@ -404,7 +404,7 @@ class SecretChecksIT {
      */
     private static boolean add(
             final Method check,
-            final ObjectValue<?, ?> value,
+            final BaseValue<?, ?> value,
             final List<Object> arguments,
             final Secrets secrets
     ) throws IllegalAccessException {

@@ -1,9 +1,9 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
-class ByteArrayValueTest extends ObjectValueTest<byte[], ByteArrayValue> {
+class ByteArrayValueTest extends BaseValueTest<byte[], ByteArrayValue> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final byte[] VALUE_A = {1};

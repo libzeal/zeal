@@ -2,7 +2,7 @@ package io.github.libzeal.zeal.values.core.test;
 
 import io.github.libzeal.zeal.logic.evaluation.CompoundEvaluation;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class ValueTestCaseRunner {
 
-    public static <S, V extends ObjectValue<S, V>> void run(
+    public static <S, V extends BaseValue<S, V>> void run(
             final ValueTestCase<S, V> testCase) {
 
         final V expression = testCase.expressionFactory().apply(testCase.subject());

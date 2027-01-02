@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core.test;
 
-import io.github.libzeal.zeal.values.ObjectValue;
+import io.github.libzeal.zeal.values.BaseValue;
 
 import java.util.function.Function;
 
-public record ValueTestCase<S, V extends ObjectValue<S, V>>(
+public record ValueTestCase<S, V extends BaseValue<S, V>>(
     Function<S, V> expressionFactory,
     S subject,
     Boolean expectedResult,

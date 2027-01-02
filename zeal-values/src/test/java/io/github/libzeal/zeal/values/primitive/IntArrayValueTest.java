@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,7 +15,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 // Covers the sequence checks inherited by every primitive array (through the shared operations) and the checks shared
 // by the whole-number arrays. The other whole-number array tests only cover what differs for their element type.
-class IntArrayValueTest extends ObjectValueTest<int[], IntArrayValue> {
+class IntArrayValueTest extends BaseValueTest<int[], IntArrayValue> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final int[] VALUE_A = {1};

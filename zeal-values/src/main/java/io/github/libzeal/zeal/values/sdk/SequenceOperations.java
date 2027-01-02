@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.sdk;
 
-import io.github.libzeal.zeal.values.sequence.SequenceValue;
+import io.github.libzeal.zeal.values.sequence.BaseSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 
 /**
  * A common set of operations for all sequences. These operations are used by
- * {@link SequenceValue} or third party implementations to perform common
+ * {@link BaseSequenceValue} or third party implementations to perform common
  * operations.
  *
  * @param <T>

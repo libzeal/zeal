@@ -1,6 +1,6 @@
 package io.github.libzeal.zeal.values.primitive;
 
-import io.github.libzeal.zeal.values.ObjectValueTest;
+import io.github.libzeal.zeal.values.BaseValueTest;
 import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,7 +14,7 @@ import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-class DoubleArrayValueTest extends ObjectValueTest<double[], DoubleArrayValue> {
+class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
 
     // Arrays use identity for equals, hashCode, and toString, so the same instances must be returned each time
     private static final double[] VALUE_A = {1};

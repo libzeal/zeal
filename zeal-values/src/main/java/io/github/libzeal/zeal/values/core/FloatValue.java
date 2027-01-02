@@ -1,0 +1,45 @@
+package io.github.libzeal.zeal.values.core;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A value used to evaluate {@link Float}s.
+ *
+ * @author Justin Albano
+ */
+public final class FloatValue extends BaseFloatingPointValue<Float, FloatValue> {
+
+    // These conditions have no arguments, so every value shares them
+    private static final NumberConditions<Float> CONDITIONS = new NumberConditions<>(new FloatingPointOperations<>(
+            0.0f,
+            -Float.MAX_VALUE,
+            Float.MAX_VALUE
+    ));
+
+    /**
+     * Creates a new Float value.
+     *
+     * @param subject
+     *         The desired subject.
+     */
+    public FloatValue(final @Nullable Float subject) {
+        super(subject, "Float value", CONDITIONS);
+    }
+
+    /**
+     * Checks if the subject is equal within the supplied delta.
+     * <p>
+     * Note: The formula used to evaluate the predicate is:
+     * <pre>{@code abs(subject - value) <= delta}</pre>
+     *
+     * @param value
+     *         The value to compare to the subject.
+     * @param delta
+     *         The delta used to compare the expected value to the subject.
+     *
+     * @return This value (fluent interface).
+     */
+    public FloatValue isEqualTo(final Float value, final Float delta) {
+        return appendIsEqualTo(value, delta, subject -> Math.abs(subject - value) <= delta);
+    }
+}

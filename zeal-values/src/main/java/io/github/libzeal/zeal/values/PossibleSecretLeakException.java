@@ -15,7 +15,7 @@ package io.github.libzeal.zeal.values;
  * }</pre>
  *
  * @author Justin Albano
- * @see Secrets#secret(ObjectValue)
+ * @see Secrets#secret(BaseValue)
  */
 public final class PossibleSecretLeakException extends IllegalStateException {
 
