@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.core.boxed;
+package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.values.BaseValueTest;
 import io.github.libzeal.zeal.values.core.test.Case;

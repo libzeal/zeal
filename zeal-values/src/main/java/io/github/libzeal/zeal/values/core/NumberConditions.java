@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.core.boxed;
+package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
@@ -6,7 +6,7 @@ import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
 import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
-import io.github.libzeal.zeal.values.core.boxed.BaseNumberValue.NumberOperations;
+import io.github.libzeal.zeal.values.core.BaseNumberValue.NumberOperations;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiPredicate;

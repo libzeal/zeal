@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.core.boxed;
+package io.github.libzeal.zeal.values.core;
 
 class ShortValueTest extends BaseWholeNumberValueTest<Short, ShortValue> {
 

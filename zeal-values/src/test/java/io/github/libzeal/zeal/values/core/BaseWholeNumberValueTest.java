@@ -1,4 +1,4 @@
-package io.github.libzeal.zeal.values.core.boxed;
+package io.github.libzeal.zeal.values.core;
 
 import org.junit.jupiter.api.Test;
 

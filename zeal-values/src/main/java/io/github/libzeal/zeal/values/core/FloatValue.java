@@ -1,29 +1,29 @@
-package io.github.libzeal.zeal.values.core.boxed;
+package io.github.libzeal.zeal.values.core;
 
 import org.jspecify.annotations.Nullable;
 
 /**
- * A value used to evaluate {@link Double}s.
+ * A value used to evaluate {@link Float}s.
  *
  * @author Justin Albano
  */
-public final class DoubleValue extends BaseFloatingPointValue<Double, DoubleValue> {
+public final class FloatValue extends BaseFloatingPointValue<Float, FloatValue> {
 
     // These conditions have no arguments, so every value shares them
-    private static final NumberConditions<Double> CONDITIONS = new NumberConditions<>(new FloatingPointOperations<>(
-            0.0,
-            -Double.MAX_VALUE,
-            Double.MAX_VALUE
+    private static final NumberConditions<Float> CONDITIONS = new NumberConditions<>(new FloatingPointOperations<>(
+            0.0f,
+            -Float.MAX_VALUE,
+            Float.MAX_VALUE
     ));
 
     /**
-     * Creates a new Double value.
+     * Creates a new Float value.
      *
      * @param subject
      *         The desired subject.
      */
-    public DoubleValue(final @Nullable Double subject) {
-        super(subject, "Double value", CONDITIONS);
+    public FloatValue(final @Nullable Float subject) {
+        super(subject, "Float value", CONDITIONS);
     }
 
     /**
@@ -39,7 +39,7 @@ public final class DoubleValue extends BaseFloatingPointValue<Double, DoubleValu
      *
      * @return This value (fluent interface).
      */
-    public DoubleValue isEqualTo(final Double value, final Double delta) {
+    public FloatValue isEqualTo(final Float value, final Float delta) {
         return appendIsEqualTo(value, delta, subject -> Math.abs(subject - value) <= delta);
     }
 }

@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.values.collection.*;
 import io.github.libzeal.zeal.values.core.EnumValue;
-import io.github.libzeal.zeal.values.core.boxed.ShortValue;
+import io.github.libzeal.zeal.values.core.ShortValue;
 import io.github.libzeal.zeal.values.core.test.MockEnum;
 import io.github.libzeal.zeal.values.primitive.*;
 import org.junit.jupiter.api.Test;

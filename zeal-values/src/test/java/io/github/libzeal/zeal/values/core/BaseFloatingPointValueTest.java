@@ -1,8 +1,8 @@
-package io.github.libzeal.zeal.values.core.boxed;
+package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.Expression;
-import io.github.libzeal.zeal.values.core.boxed.BaseFloatingPointValue.FloatingPointOperations;
-import io.github.libzeal.zeal.values.core.boxed.BaseNumberValue.NumberOperations;
+import io.github.libzeal.zeal.values.core.BaseFloatingPointValue.FloatingPointOperations;
+import io.github.libzeal.zeal.values.core.BaseNumberValue.NumberOperations;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

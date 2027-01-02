@@ -1,10 +1,7 @@
 package io.github.libzeal.zeal.values;
 
 import io.github.libzeal.zeal.values.collection.*;
-import io.github.libzeal.zeal.values.core.EnumValue;
-import io.github.libzeal.zeal.values.core.ObjectValue;
-import io.github.libzeal.zeal.values.core.StringValue;
-import io.github.libzeal.zeal.values.core.boxed.*;
+import io.github.libzeal.zeal.values.core.*;
 import io.github.libzeal.zeal.values.primitive.*;
 import org.jspecify.annotations.Nullable;
 
