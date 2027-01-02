@@ -3,7 +3,7 @@ package io.github.libzeal.zeal.values;
 import io.github.libzeal.zeal.logic.unary.UnaryExpression;
 import io.github.libzeal.zeal.values.collection.*;
 import io.github.libzeal.zeal.values.core.EnumValue;
-import io.github.libzeal.zeal.values.core.boxed.BoxedShortValue;
+import io.github.libzeal.zeal.values.core.boxed.ShortValue;
 import io.github.libzeal.zeal.values.core.test.MockEnum;
 import io.github.libzeal.zeal.values.primitive.*;
 import org.junit.jupiter.api.Test;
@@ -107,19 +107,19 @@ class ValuesTest {
     }
 
     @Test
-    void givenValidValue_whenValueBoxedShort_thenBoxedShortValueReturned() {
+    void givenValidValue_whenValueBoxedShort_thenShortValueReturned() {
 
         final UnaryExpression<?> expression = Values.value((short) 1);
 
-        assertInstanceOf(BoxedShortValue.class, expression);
+        assertInstanceOf(ShortValue.class, expression);
     }
 
     @Test
-    void givenNullValue_whenValueBoxedShort_thenBoxedShortValueReturned() {
+    void givenNullValue_whenValueBoxedShort_thenShortValueReturned() {
 
         final UnaryExpression<?> expression = Values.value((Short) null);
 
-        assertInstanceOf(BoxedShortValue.class, expression);
+        assertInstanceOf(ShortValue.class, expression);
     }
 
     @Test

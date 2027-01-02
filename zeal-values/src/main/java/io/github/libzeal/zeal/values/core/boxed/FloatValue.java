@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, BoxedFloatValue> {
+public final class FloatValue extends BaseBoxedFloatingPointValue<Float, FloatValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final NumberConditions<Float> CONDITIONS = new NumberConditions<>(new FloatingPointOperations<>(
@@ -22,7 +22,7 @@ public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, Bo
      * @param subject
      *         The desired subject.
      */
-    public BoxedFloatValue(final @Nullable Float subject) {
+    public FloatValue(final @Nullable Float subject) {
         super(subject, "Float value", CONDITIONS);
     }
 
@@ -39,7 +39,7 @@ public final class BoxedFloatValue extends BaseBoxedFloatingPointValue<Float, Bo
      *
      * @return This value (fluent interface).
      */
-    public BoxedFloatValue isEqualTo(final Float value, final Float delta) {
+    public FloatValue isEqualTo(final Float value, final Float delta) {
         return appendIsEqualTo(value, delta, subject -> Math.abs(subject - value) <= delta);
     }
 }

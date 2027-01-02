@@ -3,11 +3,11 @@ package io.github.libzeal.zeal.values.core.boxed;
 import io.github.libzeal.zeal.values.BaseValueTest;
 import org.junit.jupiter.api.Test;
 
-public class BoxedBooleanValueTest extends BaseValueTest<Boolean, BoxedBooleanValue> {
+public class BooleanValueTest extends BaseValueTest<Boolean, BooleanValue> {
 
     @Override
-    protected BoxedBooleanValue expression(final Boolean value) {
-        return new BoxedBooleanValue(value);
+    protected BooleanValue expression(final Boolean value) {
+        return new BooleanValue(value);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class BoxedBooleanValueTest extends BaseValueTest<Boolean, BoxedBooleanVa
     void givenTrue_whenIsTrue_thenTrue() {
         newTestCase()
             .subject(true)
-            .expression(BoxedBooleanValue::isTrue)
+            .expression(BooleanValue::isTrue)
             .result(true)
             .name("isTrue")
             .expected("true")
@@ -40,7 +40,7 @@ public class BoxedBooleanValueTest extends BaseValueTest<Boolean, BoxedBooleanVa
     void givenFalse_whenIsTrue_thenFalse() {
         newTestCase()
             .subject(false)
-            .expression(BoxedBooleanValue::isTrue)
+            .expression(BooleanValue::isTrue)
             .result(false)
             .name("isTrue")
             .expected("true")
@@ -56,7 +56,7 @@ public class BoxedBooleanValueTest extends BaseValueTest<Boolean, BoxedBooleanVa
     void givenTrue_whenIsFalse_thenFalse() {
         newTestCase()
             .subject(true)
-            .expression(BoxedBooleanValue::isFalse)
+            .expression(BooleanValue::isFalse)
             .result(false)
             .name("isFalse")
             .expected("false")
@@ -68,7 +68,7 @@ public class BoxedBooleanValueTest extends BaseValueTest<Boolean, BoxedBooleanVa
     void givenFalse_whenIsFalse_thenTrue() {
         newTestCase()
             .subject(false)
-            .expression(BoxedBooleanValue::isFalse)
+            .expression(BooleanValue::isFalse)
             .result(true)
             .name("isFalse")
             .expected("false")

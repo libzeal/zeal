@@ -11,12 +11,12 @@ import java.util.stream.Stream;
 import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
 
-public class BoxedCharacterValueTest extends BaseValueTest<Character,
-        BoxedCharacterValue> {
+public class CharacterValueTest extends BaseValueTest<Character,
+        CharacterValue> {
 
     @Override
-    protected BoxedCharacterValue expression(final Character value) {
-        return new BoxedCharacterValue(value);
+    protected CharacterValue expression(final Character value) {
+        return new CharacterValue(value);
     }
 
     @Override
@@ -37,7 +37,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenLowerCase_whenIsLowerCase_thenTrue() {
         newTestCase()
             .subject('c')
-            .expression(BoxedCharacterValue::isLowerCase)
+            .expression(CharacterValue::isLowerCase)
             .result(true)
             .name("isLowerCase")
             .expected("lower case")
@@ -49,7 +49,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenUpperCase_whenIsLowerCase_thenFalse() {
         newTestCase()
             .subject('C')
-            .expression(BoxedCharacterValue::isLowerCase)
+            .expression(CharacterValue::isLowerCase)
             .result(false)
             .name("isLowerCase")
             .expected("lower case")
@@ -65,7 +65,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenLowerCase_whenIsUpperCase_thenFalse() {
         newTestCase()
             .subject('c')
-            .expression(BoxedCharacterValue::isUpperCase)
+            .expression(CharacterValue::isUpperCase)
             .result(false)
             .name("isUpperCase")
             .expected("upper case")
@@ -77,7 +77,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenUpperCase_whenIsUpperCase_thenTrue() {
         newTestCase()
             .subject('C')
-            .expression(BoxedCharacterValue::isUpperCase)
+            .expression(CharacterValue::isUpperCase)
             .result(true)
             .name("isUpperCase")
             .expected("upper case")
@@ -93,7 +93,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenDigit_whenIsLetter_thenFalse() {
         newTestCase()
             .subject('1')
-            .expression(BoxedCharacterValue::isLetter)
+            .expression(CharacterValue::isLetter)
             .result(false)
             .name("isLetter")
             .expected("a letter")
@@ -105,7 +105,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenLetter_whenIsLetter_thenTrue() {
         newTestCase()
             .subject('C')
-            .expression(BoxedCharacterValue::isLetter)
+            .expression(CharacterValue::isLetter)
             .result(true)
             .name("isLetter")
             .expected("a letter")
@@ -121,7 +121,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenDigit_whenIsNotLetter_thenTrue() {
         newTestCase()
             .subject('1')
-            .expression(BoxedCharacterValue::isNotLetter)
+            .expression(CharacterValue::isNotLetter)
             .result(true)
             .name("isNotLetter")
             .expected("not a letter")
@@ -133,7 +133,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenLetter_whenIsNotLetter_thenFalse() {
         newTestCase()
             .subject('C')
-            .expression(BoxedCharacterValue::isNotLetter)
+            .expression(CharacterValue::isNotLetter)
             .result(false)
             .name("isNotLetter")
             .expected("not a letter")
@@ -149,7 +149,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenDigit_whenIsDigit_thenTrue() {
         newTestCase()
             .subject('1')
-            .expression(BoxedCharacterValue::isDigit)
+            .expression(CharacterValue::isDigit)
             .result(true)
             .name("isDigit")
             .expected("a digit")
@@ -161,7 +161,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenLetter_whenIsDigit_thenFalse() {
         newTestCase()
             .subject('C')
-            .expression(BoxedCharacterValue::isDigit)
+            .expression(CharacterValue::isDigit)
             .result(false)
             .name("isDigit")
             .expected("a digit")
@@ -177,7 +177,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenDigit_whenIsNotDigit_thenFalse() {
         newTestCase()
             .subject('1')
-            .expression(BoxedCharacterValue::isNotDigit)
+            .expression(CharacterValue::isNotDigit)
             .result(false)
             .name("isNotDigit")
             .expected("not a digit")
@@ -189,7 +189,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     void givenLetter_whenIsNotDigit_thenTrue() {
         newTestCase()
             .subject('C')
-            .expression(BoxedCharacterValue::isNotDigit)
+            .expression(CharacterValue::isNotDigit)
             .result(true)
             .name("isNotDigit")
             .expected("not a digit")
@@ -213,7 +213,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     @MethodSource("isLetterOrDigitCases")
     void whenIsLetterOrDigit_thenOutcomeIsCorrect(final Case<Character> testCase) {
         newTestCase(testCase)
-                .expression(BoxedCharacterValue::isLetterOrDigit)
+                .expression(CharacterValue::isLetterOrDigit)
                 .name("isLetterOrDigit")
                 .expected("a letter or digit")
                 .run();
@@ -235,7 +235,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     @MethodSource("isNotLetterOrDigitCases")
     void whenIsNotLetterOrDigit_thenOutcomeIsCorrect(final Case<Character> testCase) {
         newTestCase(testCase)
-                .expression(BoxedCharacterValue::isNotLetterOrDigit)
+                .expression(CharacterValue::isNotLetterOrDigit)
                 .name("isNotLetterOrDigit")
                 .expected("not a letter or digit")
                 .run();
@@ -257,7 +257,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     @MethodSource("isWhitespaceCases")
     void whenIsWhitespace_thenOutcomeIsCorrect(final Case<Character> testCase) {
         newTestCase(testCase)
-                .expression(BoxedCharacterValue::isWhitespace)
+                .expression(CharacterValue::isWhitespace)
                 .name("isWhitespace")
                 .expected("whitespace")
                 .run();
@@ -279,7 +279,7 @@ public class BoxedCharacterValueTest extends BaseValueTest<Character,
     @MethodSource("isNotWhitespaceCases")
     void whenIsNotWhitespace_thenOutcomeIsCorrect(final Case<Character> testCase) {
         newTestCase(testCase)
-                .expression(BoxedCharacterValue::isNotWhitespace)
+                .expression(CharacterValue::isNotWhitespace)
                 .name("isNotWhitespace")
                 .expected("not whitespace")
                 .run();

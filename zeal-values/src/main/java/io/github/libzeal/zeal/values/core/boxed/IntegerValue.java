@@ -7,8 +7,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedIntegerValue
-        extends BaseBoxedWholeNumberValue<Integer, BoxedIntegerValue> {
+public final class IntegerValue
+        extends BaseBoxedWholeNumberValue<Integer, IntegerValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final NumberConditions<Integer> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(
@@ -23,7 +23,7 @@ public final class BoxedIntegerValue
      * @param subject
      *         The desired subject.
      */
-    public BoxedIntegerValue(final @Nullable Integer subject) {
+    public IntegerValue(final @Nullable Integer subject) {
         super(subject, "Integer value", CONDITIONS);
     }
 }

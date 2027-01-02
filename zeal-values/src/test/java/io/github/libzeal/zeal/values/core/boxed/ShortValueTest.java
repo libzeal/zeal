@@ -1,10 +1,10 @@
 package io.github.libzeal.zeal.values.core.boxed;
 
-class BoxedShortValueTest extends BaseBoxedWholeNumberValueTest<Short, BoxedShortValue> {
+class ShortValueTest extends BaseBoxedWholeNumberValueTest<Short, ShortValue> {
 
     @Override
-    protected BoxedShortValue expression(final Short value) {
-        return new BoxedShortValue(value);
+    protected ShortValue expression(final Short value) {
+        return new ShortValue(value);
     }
 
     @Override

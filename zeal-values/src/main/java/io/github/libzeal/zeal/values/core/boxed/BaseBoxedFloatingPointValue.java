@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 
 abstract sealed class BaseBoxedFloatingPointValue<N extends Number, V extends BaseBoxedFloatingPointValue<N, V>>
         extends BaseBoxedNumberValue<N, V>
-        permits BoxedFloatValue, BoxedDoubleValue {
+        permits FloatValue, DoubleValue {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Number> IS_FINITE = ConditionBuilder.<Number>of(n -> Double.isFinite(n.doubleValue()))

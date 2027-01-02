@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedShortValue extends BaseBoxedWholeNumberValue<Short, BoxedShortValue> {
+public final class ShortValue extends BaseBoxedWholeNumberValue<Short, ShortValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final NumberConditions<Short> CONDITIONS = new NumberConditions<>(new WholeNumberOperations<>(
@@ -22,7 +22,7 @@ public final class BoxedShortValue extends BaseBoxedWholeNumberValue<Short, Boxe
      * @param subject
      *         The desired subject.
      */
-    public BoxedShortValue(final @Nullable Short subject) {
+    public ShortValue(final @Nullable Short subject) {
         super(subject, "Short value", CONDITIONS);
     }
 }

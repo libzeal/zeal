@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharacterValue> {
+public final class CharacterValue extends BaseValue<Character, CharacterValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Character> IS_LOWER_CASE =
@@ -39,7 +39,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      * @param subject
      *         The desired subject.
      */
-    public BoxedCharacterValue(final @Nullable Character subject) {
+    public CharacterValue(final @Nullable Character subject) {
         super(subject, "Character value");
     }
 
@@ -50,7 +50,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isLowerCase(char)
      */
-    public BoxedCharacterValue isLowerCase() {
+    public CharacterValue isLowerCase() {
         return append(IS_LOWER_CASE);
     }
 
@@ -61,7 +61,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isUpperCase(char)
      */
-    public BoxedCharacterValue isUpperCase() {
+    public CharacterValue isUpperCase() {
         return append(IS_UPPER_CASE);
     }
 
@@ -72,7 +72,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isLetter(char)
      */
-    public BoxedCharacterValue isLetter() {
+    public CharacterValue isLetter() {
         return append(IS_LETTER);
     }
 
@@ -83,7 +83,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isLetter(char)
      */
-    public BoxedCharacterValue isNotLetter() {
+    public CharacterValue isNotLetter() {
         return append(IS_NOT_LETTER);
     }
 
@@ -94,7 +94,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isDigit(char)
      */
-    public BoxedCharacterValue isDigit() {
+    public CharacterValue isDigit() {
         return append(IS_DIGIT);
     }
 
@@ -105,7 +105,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isDigit(char)
      */
-    public BoxedCharacterValue isNotDigit() {
+    public CharacterValue isNotDigit() {
         return append(IS_NOT_DIGIT);
     }
 
@@ -116,7 +116,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isLetterOrDigit(char)
      */
-    public BoxedCharacterValue isLetterOrDigit() {
+    public CharacterValue isLetterOrDigit() {
         return append(IS_LETTER_OR_DIGIT);
     }
 
@@ -127,7 +127,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isLetterOrDigit(char)
      */
-    public BoxedCharacterValue isNotLetterOrDigit() {
+    public CharacterValue isNotLetterOrDigit() {
         return append(IS_NOT_LETTER_OR_DIGIT);
     }
 
@@ -138,7 +138,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isWhitespace(char)
      */
-    public BoxedCharacterValue isWhitespace() {
+    public CharacterValue isWhitespace() {
         return append(IS_WHITESPACE);
     }
 
@@ -149,7 +149,7 @@ public final class BoxedCharacterValue extends BaseValue<Character, BoxedCharact
      *
      * @see Character#isWhitespace(char)
      */
-    public BoxedCharacterValue isNotWhitespace() {
+    public CharacterValue isNotWhitespace() {
         return append(IS_NOT_WHITESPACE);
     }
 

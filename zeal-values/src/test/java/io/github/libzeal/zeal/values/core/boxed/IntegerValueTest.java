@@ -9,11 +9,11 @@ import java.util.function.Predicate;
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class BoxedIntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, BoxedIntegerValue> {
+class IntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, IntegerValue> {
 
     @Override
-    protected BoxedIntegerValue expression(final Integer value) {
-        return new BoxedIntegerValue(value);
+    protected IntegerValue expression(final Integer value) {
+        return new IntegerValue(value);
     }
 
     @Override
@@ -60,7 +60,7 @@ class BoxedIntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, Boxed
 
         final Predicate<Object> nonNull = Objects::nonNull;
 
-        assertTrue(new BoxedIntegerValue(1).satisfies(nonNull).evaluate(defaults()).isTrue());
+        assertTrue(new IntegerValue(1).satisfies(nonNull).evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------
@@ -72,7 +72,7 @@ class BoxedIntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, Boxed
 
         final Comparator<Number> byValue = Comparator.comparingDouble(Number::doubleValue);
 
-        assertTrue(new BoxedIntegerValue(1).isEqualTo(1, byValue).evaluate(defaults()).isTrue());
+        assertTrue(new IntegerValue(1).isEqualTo(1, byValue).evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------
@@ -84,7 +84,7 @@ class BoxedIntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, Boxed
 
         final Predicate<Number> negative = number -> number.doubleValue() < 0;
 
-        assertTrue(new BoxedIntegerValue(1).doesNotSatisfy(negative).evaluate(defaults()).isTrue());
+        assertTrue(new IntegerValue(1).doesNotSatisfy(negative).evaluate(defaults()).isTrue());
     }
 
     // -------------------------------------------------------------------------
@@ -96,6 +96,6 @@ class BoxedIntegerValueTest extends BaseBoxedWholeNumberValueTest<Integer, Boxed
 
         final Comparator<Number> byValue = Comparator.comparingDouble(Number::doubleValue);
 
-        assertTrue(new BoxedIntegerValue(1).isNotEqualTo(2, byValue).evaluate(defaults()).isTrue());
+        assertTrue(new IntegerValue(1).isNotEqualTo(2, byValue).evaluate(defaults()).isTrue());
     }
 }

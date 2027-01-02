@@ -30,13 +30,13 @@ class BaseBoxedFloatingPointValueTest {
 
     @Test
     void givenNumber_whenIsFinite_thenPasses() {
-        assertTrue(passes(new BoxedDoubleValue(1.0).isFinite()));
+        assertTrue(passes(new DoubleValue(1.0).isFinite()));
     }
 
     @ParameterizedTest
     @ValueSource(doubles = { Double.POSITIVE_INFINITY, Double.NaN })
     void givenInfinityOrNaN_whenIsFinite_thenFails(final double subject) {
-        assertFalse(passes(new BoxedDoubleValue(subject).isFinite()));
+        assertFalse(passes(new DoubleValue(subject).isFinite()));
     }
 
     // -------------------------------------------------------------------------
@@ -45,13 +45,13 @@ class BaseBoxedFloatingPointValueTest {
 
     @Test
     void givenInfinity_whenIsInfinite_thenPasses() {
-        assertTrue(passes(new BoxedDoubleValue(Double.NEGATIVE_INFINITY).isInfinite()));
+        assertTrue(passes(new DoubleValue(Double.NEGATIVE_INFINITY).isInfinite()));
     }
 
     @ParameterizedTest
     @ValueSource(doubles = { 1.0, Double.NaN })
     void givenNumberOrNaN_whenIsInfinite_thenFails(final double subject) {
-        assertFalse(passes(new BoxedDoubleValue(subject).isInfinite()));
+        assertFalse(passes(new DoubleValue(subject).isInfinite()));
     }
 
     // -------------------------------------------------------------------------
@@ -60,12 +60,12 @@ class BaseBoxedFloatingPointValueTest {
 
     @Test
     void givenNaN_whenIsNaN_thenPasses() {
-        assertTrue(passes(new BoxedDoubleValue(Double.NaN).isNaN()));
+        assertTrue(passes(new DoubleValue(Double.NaN).isNaN()));
     }
 
     @Test
     void givenNumber_whenIsNaN_thenFails() {
-        assertFalse(passes(new BoxedDoubleValue(1.0).isNaN()));
+        assertFalse(passes(new DoubleValue(1.0).isNaN()));
     }
 
     // -------------------------------------------------------------------------
@@ -74,8 +74,8 @@ class BaseBoxedFloatingPointValueTest {
 
     @Test
     void givenPredicate_whenAppendIsEqualTo_thenDecidesResult() {
-        assertTrue(passes(new BoxedDoubleValue(1.0).appendIsEqualTo(9.0, 0.1, subject -> subject == 1.0)));
-        assertFalse(passes(new BoxedDoubleValue(2.0).appendIsEqualTo(9.0, 0.1, subject -> subject == 1.0)));
+        assertTrue(passes(new DoubleValue(1.0).appendIsEqualTo(9.0, 0.1, subject -> subject == 1.0)));
+        assertFalse(passes(new DoubleValue(2.0).appendIsEqualTo(9.0, 0.1, subject -> subject == 1.0)));
     }
 
     // -------------------------------------------------------------------------

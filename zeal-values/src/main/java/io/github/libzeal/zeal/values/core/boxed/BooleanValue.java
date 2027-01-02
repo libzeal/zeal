@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Justin Albano
  */
-public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValue> {
+public final class BooleanValue extends BaseValue<Boolean, BooleanValue> {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Boolean> IS_TRUE = ConditionBuilder.<Boolean>of(Boolean::booleanValue)
@@ -29,7 +29,7 @@ public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValu
      * @param subject
      *         The desired subject.
      */
-    public BoxedBooleanValue(final @Nullable Boolean subject) {
+    public BooleanValue(final @Nullable Boolean subject) {
         super(subject, "Boolean value");
     }
 
@@ -38,7 +38,7 @@ public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValu
      *
      * @return This value (fluent interface).
      */
-    public BoxedBooleanValue isTrue() {
+    public BooleanValue isTrue() {
         return append(IS_TRUE);
     }
 
@@ -47,7 +47,7 @@ public final class BoxedBooleanValue extends BaseValue<Boolean, BoxedBooleanValu
      *
      * @return This value (fluent interface).
      */
-    public BoxedBooleanValue isFalse() {
+    public BooleanValue isFalse() {
         return append(IS_FALSE);
     }
 }

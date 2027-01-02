@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract sealed class BaseBoxedWholeNumberValue<N extends Number, V extends BaseBoxedWholeNumberValue<N, V>>
         extends BaseBoxedNumberValue<N, V>
-        permits BoxedByteValue, BoxedShortValue, BoxedIntegerValue, BoxedLongValue {
+        permits ByteValue, ShortValue, IntegerValue, LongValue {
 
     // These conditions have no arguments, so every value shares them
     private static final Condition<Number> IS_EVEN = ConditionBuilder.<Number>of(n -> n.longValue() % 2 == 0)

@@ -11,73 +11,60 @@ import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 
-class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValue> {
+class DoubleValueTest extends BaseBoxedNumberValueTest<Double, DoubleValue> {
 
     @Override
-    protected BoxedFloatValue expression(final Float value) {
-        return new BoxedFloatValue(value);
+    protected DoubleValue expression(final Double value) {
+        return new DoubleValue(value);
     }
 
     @Override
-    protected Float exampleNegativeValue() {
-        return -1.0f;
+    protected Double exampleNegativeValue() {
+        return -1.0;
     }
 
     @Override
-    protected Float exampleZeroValue() {
-        return 0.0f;
+    protected Double exampleZeroValue() {
+        return 0.0;
     }
 
     @Override
-    protected Float examplePositiveValue() {
-        return 1.0f;
+    protected Double examplePositiveValue() {
+        return 1.0;
     }
 
     @Override
-    protected Float exampleMaximumValue() {
-        return Float.MAX_VALUE;
+    protected Double exampleMaximumValue() {
+        return Double.MAX_VALUE;
     }
 
     @Override
-    protected Float exampleMinimumValue() {
-        return -Float.MAX_VALUE;
+    protected Double exampleMinimumValue() {
+        return -Double.MAX_VALUE;
     }
 
     // -------------------------------------------------------------------------
     // isEqualTo
     // -------------------------------------------------------------------------
 
-    private static Stream<Case<Float>> isEqualToWithToleranceCases() {
+    private static Stream<Case<Double>> isEqualToWithToleranceCases() {
         return Stream.of(
-                fails(-0.1f, described(-0.1f), "Subject is not within 1.0 of 1.0"),
-                passes(0.0f, described(0.0f), "Subject is within 1.0 of 1.0"),
-                passes(0.1f, described(0.1f), "Subject is within 1.0 of 1.0"),
-                passes(1.9f, described(1.9f), "Subject is within 1.0 of 1.0"),
-                passes(2.0f, described(2.0f), "Subject is within 1.0 of 1.0"),
-                fails(2.1f, described(2.1f), "Subject is not within 1.0 of 1.0")
+                fails(-0.1, described(-0.1), "Subject is not within 1.0 of 1.0"),
+                passes(0.0, described(0.0), "Subject is within 1.0 of 1.0"),
+                passes(0.1, described(0.1), "Subject is within 1.0 of 1.0"),
+                passes(1.9, described(1.9), "Subject is within 1.0 of 1.0"),
+                passes(2.0, described(2.0), "Subject is within 1.0 of 1.0"),
+                fails(2.1, described(2.1), "Subject is not within 1.0 of 1.0")
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("isEqualToWithToleranceCases")
-    void whenIsEqualToWithTolerance_thenOutcomeIsCorrect(final Case<Float> testCase) {
+    void whenIsEqualToWithTolerance_thenOutcomeIsCorrect(final Case<Double> testCase) {
         newTestCase(testCase)
-                .expression(value -> value.isEqualTo(1.0f, 1.0f))
+                .expression(value -> value.isEqualTo(1.0, 1.0))
                 .name("isEqualTo[1.0, 1.0]")
                 .expected("1.0 +/- 1.0")
-                .run();
-    }
-
-    @Test
-    void givenDifferenceRoundedToDeltaInFloat_whenIsEqualToWithTolerance_thenTrue() {
-        newTestCase()
-                .subject(1.07f)
-                .expression(value -> value.isEqualTo(0.1f, 0.97f))
-                .result(true)
-                .name("isEqualTo[0.1, 0.97]")
-                .expected("0.1 +/- 0.97")
-                .actual(described(1.07f))
-                .hint("Subject is within 0.97 of 0.1")
                 .run();
     }
 
@@ -85,19 +72,19 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     // isFinite
     // -------------------------------------------------------------------------
 
-    private static Stream<Case<Float>> isFiniteCases() {
+    private static Stream<Case<Double>> isFiniteCases() {
         return Stream.of(
-                fails(Float.POSITIVE_INFINITY, described(Float.POSITIVE_INFINITY)),
-                fails(Float.NEGATIVE_INFINITY, described(Float.NEGATIVE_INFINITY)),
-                passes(0.0f, described(0.0f))
+                fails(Double.POSITIVE_INFINITY, described(Double.POSITIVE_INFINITY)),
+                fails(Double.NEGATIVE_INFINITY, described(Double.NEGATIVE_INFINITY)),
+                passes(0.0, described(0.0))
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("isFiniteCases")
-    void whenIsFinite_thenOutcomeIsCorrect(final Case<Float> testCase) {
+    void whenIsFinite_thenOutcomeIsCorrect(final Case<Double> testCase) {
         newTestCase(testCase)
-                .expression(BoxedFloatValue::isFinite)
+                .expression(DoubleValue::isFinite)
                 .name("isFinite")
                 .expected("finite")
                 .run();
@@ -107,19 +94,19 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     // isInfinite
     // -------------------------------------------------------------------------
 
-    private static Stream<Case<Float>> isInfiniteCases() {
+    private static Stream<Case<Double>> isInfiniteCases() {
         return Stream.of(
-                passes(Float.POSITIVE_INFINITY, described(Float.POSITIVE_INFINITY)),
-                passes(Float.NEGATIVE_INFINITY, described(Float.NEGATIVE_INFINITY)),
-                fails(0.0f, described(0.0f))
+                passes(Double.POSITIVE_INFINITY, described(Double.POSITIVE_INFINITY)),
+                passes(Double.NEGATIVE_INFINITY, described(Double.NEGATIVE_INFINITY)),
+                fails(0.0, described(0.0))
         );
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("isInfiniteCases")
-    void whenIsInfinite_thenOutcomeIsCorrect(final Case<Float> testCase) {
+    void whenIsInfinite_thenOutcomeIsCorrect(final Case<Double> testCase) {
         newTestCase(testCase)
-                .expression(BoxedFloatValue::isInfinite)
+                .expression(DoubleValue::isInfinite)
                 .name("isInfinite")
                 .expected("infinite")
                 .run();
@@ -132,12 +119,12 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     @Test
     void givenNaN_whenIsNaN_thenTrue() {
         newTestCase()
-                .subject(Float.NaN)
-                .expression(BoxedFloatValue::isNaN)
+                .subject(Double.NaN)
+                .expression(DoubleValue::isNaN)
                 .result(true)
                 .name("isNaN")
                 .expected("NaN")
-                .actual(described(Float.NaN))
+                .actual(described(Double.NaN))
                 .run();
     }
 
@@ -145,7 +132,7 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     void givenZero_whenIsNaN_thenFalse() {
         newTestCase()
                 .subject(exampleZeroValue())
-                .expression(BoxedFloatValue::isNaN)
+                .expression(DoubleValue::isNaN)
                 .result(false)
                 .name("isNaN")
                 .expected("NaN")
@@ -160,24 +147,24 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     @Test
     void givenSmallestPositive_whenIsMinValue_thenFalse() {
         newTestCase()
-                .subject(Float.MIN_VALUE)
-                .expression(BoxedFloatValue::isMinValue)
+                .subject(Double.MIN_VALUE)
+                .expression(DoubleValue::isMinValue)
                 .result(false)
                 .name("isMinValue")
-                .expected(String.valueOf(-Float.MAX_VALUE))
-                .actual(String.valueOf(Float.MIN_VALUE))
+                .expected(String.valueOf(-Double.MAX_VALUE))
+                .actual(String.valueOf(Double.MIN_VALUE))
                 .run();
     }
 
     @Test
     void givenNegativeMax_whenIsMinValue_thenTrue() {
         newTestCase()
-                .subject(-Float.MAX_VALUE)
-                .expression(BoxedFloatValue::isMinValue)
+                .subject(-Double.MAX_VALUE)
+                .expression(DoubleValue::isMinValue)
                 .result(true)
                 .name("isMinValue")
-                .expected(String.valueOf(-Float.MAX_VALUE))
-                .actual(String.valueOf(-Float.MAX_VALUE))
+                .expected(String.valueOf(-Double.MAX_VALUE))
+                .actual(String.valueOf(-Double.MAX_VALUE))
                 .run();
     }
 
@@ -188,8 +175,8 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     @Test
     void givenNaN_whenIsPositive_thenFalse() {
         newTestCase()
-                .subject(Float.NaN)
-                .expression(BoxedFloatValue::isPositive)
+                .subject(Double.NaN)
+                .expression(DoubleValue::isPositive)
                 .result(false)
                 .name("isPositive")
                 .expected("> 0.0")
@@ -204,8 +191,8 @@ class BoxedFloatValueTest extends BaseBoxedNumberValueTest<Float, BoxedFloatValu
     @Test
     void givenNegativeZero_whenIsNegative_thenFalse() {
         newTestCase()
-                .subject(-0.0f)
-                .expression(BoxedFloatValue::isNegative)
+                .subject(-0.0)
+                .expression(DoubleValue::isNegative)
                 .result(false)
                 .name("isNegative")
                 .expected("< 0.0")
