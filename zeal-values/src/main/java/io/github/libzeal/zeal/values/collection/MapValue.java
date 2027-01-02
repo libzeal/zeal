@@ -99,6 +99,16 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         return append(SizeConditions.isShorterThanOrEqualTo(size, Map::size));
     }
 
+    @Override
+    public MapValue<K, V> hasSizeBetween(final int lower, final int upper) {
+        return append(SizeConditions.hasSizeBetween(lower, upper, Map::size));
+    }
+
+    @Override
+    public MapValue<K, V> doesNotHaveSizeBetween(final int lower, final int upper) {
+        return append(SizeConditions.doesNotHaveSizeBetween(lower, upper, Map::size));
+    }
+
     // -------------------------------------------------------------------------
     // Keys
     // -------------------------------------------------------------------------
@@ -333,6 +343,24 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     @SafeVarargs
     public final MapValue<K, V> doesNotHaveKeysExactlyOf(final K... undesired) {
         return doesNotHaveKeysExactly(Arrays.asList(undesired));
+    }
+
+    public MapValue<K, V> includesOnlyKeys(final @Nullable Collection<? extends K> desired) {
+        return append(MapConditions.includesOnlyKeys(desired));
+    }
+
+    @SafeVarargs
+    public final MapValue<K, V> includesOnlyKeysOf(final K... desired) {
+        return includesOnlyKeys(Arrays.asList(desired));
+    }
+
+    public MapValue<K, V> doesNotIncludeOnlyKeys(final @Nullable Collection<? extends K> undesired) {
+        return append(MapConditions.doesNotIncludeOnlyKeys(undesired));
+    }
+
+    @SafeVarargs
+    public final MapValue<K, V> doesNotIncludeOnlyKeysOf(final K... undesired) {
+        return doesNotIncludeOnlyKeys(Arrays.asList(undesired));
     }
 
     // -------------------------------------------------------------------------

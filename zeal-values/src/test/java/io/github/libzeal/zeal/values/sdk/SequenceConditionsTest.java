@@ -3,6 +3,7 @@ package io.github.libzeal.zeal.values.sdk;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
@@ -375,5 +376,233 @@ class SequenceConditionsTest {
                 "notAllSatisfy",
                 "The first element that does not satisfy condition: Sam"
         );
+    }
+
+    // -------------------------------------------------------------------------
+    // hasElementsExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOtherOrder_whenHasElementsExactly_thenPasses() {
+        assertPasses(
+                SequenceConditions.hasElementsExactly(List.of("Sam", "Frodo", "Frodo"), OPERATIONS),
+                HOBBITS,
+                "hasElementsExactly",
+                "Subject has exactly the desired elements"
+        );
+    }
+
+    @Test
+    void givenDuplicateDesiredOnce_whenHasElementsExactly_thenFails() {
+        assertFails(
+                SequenceConditions.hasElementsExactly(List.of("Frodo", "Sam"), OPERATIONS),
+                HOBBITS,
+                "hasElementsExactly",
+                "Desired elements not found: [], unexpected elements: [Frodo]"
+        );
+    }
+
+    @Test
+    void givenDuplicateMissing_whenHasElementsExactly_thenFails() {
+        assertFails(
+                SequenceConditions.hasElementsExactly(List.of("Frodo", "Frodo", "Sam", "Sam"), OPERATIONS),
+                HOBBITS,
+                "hasElementsExactly",
+                "Desired elements not found: [Sam], unexpected elements: []"
+        );
+    }
+
+    @Test
+    void givenNullElements_whenHasElementsExactly_thenCompared() {
+        assertPasses(
+                SequenceConditions.hasElementsExactly(Arrays.asList(null, "Sam"), OPERATIONS),
+                Arrays.asList("Sam", null),
+                "hasElementsExactly",
+                "Subject has exactly the desired elements"
+        );
+    }
+
+    @Test
+    void givenLookAlike_whenHasElementsExactly_thenHintShowsTypes() {
+        assertFails(
+                SequenceConditions.hasElementsExactly(List.of(1L), OPERATIONS),
+                List.of(1),
+                "hasElementsExactly",
+                "Desired elements not found: [1], unexpected elements: [1]. "
+                        + "Subject does not include 1 (Long), but it includes 1 (Integer)"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveElementsExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenOtherOrder_whenDoesNotHaveElementsExactly_thenFails() {
+        assertFails(
+                SequenceConditions.doesNotHaveElementsExactly(List.of("Sam", "Frodo", "Frodo"), OPERATIONS),
+                HOBBITS,
+                "doesNotHaveElementsExactly",
+                "Subject has exactly the desired elements"
+        );
+    }
+
+    @Test
+    void givenDuplicateDesiredOnce_whenDoesNotHaveElementsExactly_thenPasses() {
+        assertPasses(
+                SequenceConditions.doesNotHaveElementsExactly(List.of("Frodo", "Sam"), OPERATIONS),
+                HOBBITS,
+                "doesNotHaveElementsExactly",
+                "Desired elements not found: [], unexpected elements: [Frodo]"
+        );
+    }
+
+    @Test
+    void givenDuplicateMissing_whenDoesNotHaveElementsExactly_thenPasses() {
+        assertPasses(
+                SequenceConditions.doesNotHaveElementsExactly(List.of("Frodo", "Frodo", "Sam", "Sam"), OPERATIONS),
+                HOBBITS,
+                "doesNotHaveElementsExactly",
+                "Desired elements not found: [Sam], unexpected elements: []"
+        );
+    }
+
+    @Test
+    void givenNullElements_whenDoesNotHaveElementsExactly_thenCompared() {
+        assertFails(
+                SequenceConditions.doesNotHaveElementsExactly(Arrays.asList(null, "Sam"), OPERATIONS),
+                Arrays.asList("Sam", null),
+                "doesNotHaveElementsExactly",
+                "Subject has exactly the desired elements"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLookAlike_whenIncludesOnly_thenHintShowsTypes() {
+        assertFails(
+                SequenceConditions.includesOnly(List.of(1L), OPERATIONS),
+                List.of(1),
+                "includesOnly",
+                "Unexpected elements: [1]. "
+                        + "Subject does not include 1 (Long), but it includes 1 (Integer)"
+        );
+    }
+
+    @Test
+    void givenLookAlikeThatIsIncluded_whenIncludesOnly_thenHintHasNoTypes() {
+        assertFails(
+                SequenceConditions.includesOnly(List.of(1L), OPERATIONS),
+                List.of(1, 1L),
+                "includesOnly",
+                "Unexpected elements: [1]"
+        );
+    }
+
+    @Test
+    void givenNullElement_whenIncludesOnlyOthers_thenFails() {
+        assertFails(
+                SequenceConditions.includesOnly(List.of("Sam"), OPERATIONS),
+                Arrays.asList("Sam", null),
+                "includesOnly",
+                "Unexpected elements: [(null)]"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenDuplicates_whenDoesNotIncludeOnly_thenFails() {
+        assertFails(
+                SequenceConditions.doesNotIncludeOnly(List.of("Frodo", "Sam", "Gollum"), OPERATIONS),
+                HOBBITS,
+                "doesNotIncludeOnly",
+                "Subject includes only the desired elements"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // hasDuplicates
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenElementThreeTimes_whenHasDuplicates_thenPassesWithElementOnce() {
+        assertPasses(
+                SequenceConditions.hasDuplicates(OPERATIONS),
+                Arrays.asList("Sam", null, "Sam", "Frodo", "Sam", null),
+                "hasDuplicates",
+                "Elements that occur more than once: [Sam, (null)]"
+        );
+    }
+
+    @Test
+    void givenNaN_whenHasDuplicates_thenPasses() {
+        assertPasses(
+                SequenceConditions.hasDuplicates(OPERATIONS),
+                List.of(Double.NaN, Double.NaN),
+                "hasDuplicates",
+                "Elements that occur more than once: [NaN]"
+        );
+    }
+
+    @Test
+    void givenPositiveAndNegativeZero_whenHasDuplicates_thenFails() {
+        assertFails(
+                SequenceConditions.hasDuplicates(OPERATIONS),
+                List.of(0.0, -0.0),
+                "hasDuplicates",
+                "No element occurs more than once"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveDuplicates
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenDuplicates_whenDoesNotHaveDuplicates_thenFails() {
+        assertFails(
+                SequenceConditions.doesNotHaveDuplicates(OPERATIONS),
+                HOBBITS,
+                "doesNotHaveDuplicates",
+                "Elements that occur more than once: [Frodo]"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // exactlySatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullPredicate_whenExactlySatisfy_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> SequenceConditions.exactlySatisfy(1, null, OPERATIONS));
+    }
+
+    @Test
+    void whenExactlySatisfy_thenOnlySameCountPasses() {
+        assertFalse(passes(SequenceConditions.exactlySatisfy(1, "Frodo"::equals, OPERATIONS)));
+        assertTrue(passes(SequenceConditions.exactlySatisfy(2, "Frodo"::equals, OPERATIONS)));
+        assertFalse(passes(SequenceConditions.exactlySatisfy(3, "Frodo"::equals, OPERATIONS)));
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotExactlySatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNullPredicate_whenDoesNotExactlySatisfy_thenExceptionThrown() {
+        assertThrows(NullPointerException.class, () -> SequenceConditions.doesNotExactlySatisfy(1, null, OPERATIONS));
+    }
+
+    @Test
+    void whenDoesNotExactlySatisfy_thenOnlyOtherCountPasses() {
+        assertTrue(passes(SequenceConditions.doesNotExactlySatisfy(1, "Frodo"::equals, OPERATIONS)));
+        assertFalse(passes(SequenceConditions.doesNotExactlySatisfy(2, "Frodo"::equals, OPERATIONS)));
+        assertTrue(passes(SequenceConditions.doesNotExactlySatisfy(3, "Frodo"::equals, OPERATIONS)));
     }
 }

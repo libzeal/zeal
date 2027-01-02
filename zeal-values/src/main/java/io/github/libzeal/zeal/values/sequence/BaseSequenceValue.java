@@ -107,6 +107,20 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
         );
     }
 
+    @Override
+    public V hasSizeBetween(final int lower, final int upper) {
+        return append(
+                SizeConditions.hasSizeBetween(lower, upper, operations::size)
+        );
+    }
+
+    @Override
+    public V doesNotHaveSizeBetween(final int lower, final int upper) {
+        return append(
+                SizeConditions.doesNotHaveSizeBetween(lower, upper, operations::size)
+        );
+    }
+
     /**
      * Checks that the value includes the supplied element.
      *
@@ -241,6 +255,62 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
     @SafeVarargs
     public final V excludesAnyOf(final @Nullable T... desired) {
         return excludesAny(Arrays.asList(desired));
+    }
+
+    public V includesOnly(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.includesOnly(desired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V includesOnlyOf(final @Nullable T... desired) {
+        return includesOnly(Arrays.asList(desired));
+    }
+
+    public V doesNotIncludeOnly(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                SequenceConditions.doesNotIncludeOnly(undesired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V doesNotIncludeOnlyOf(final @Nullable T... undesired) {
+        return doesNotIncludeOnly(Arrays.asList(undesired));
+    }
+
+    public V hasElementsExactly(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.hasElementsExactly(desired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V hasElementsExactlyOf(final @Nullable T... desired) {
+        return hasElementsExactly(Arrays.asList(desired));
+    }
+
+    public V doesNotHaveElementsExactly(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                SequenceConditions.doesNotHaveElementsExactly(undesired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V doesNotHaveElementsExactlyOf(final @Nullable T... undesired) {
+        return doesNotHaveElementsExactly(Arrays.asList(undesired));
+    }
+
+    public V hasDuplicates() {
+        return append(
+                SequenceConditions.hasDuplicates(operations)
+        );
+    }
+
+    public V doesNotHaveDuplicates() {
+        return append(
+                SequenceConditions.doesNotHaveDuplicates(operations)
+        );
     }
 
     /**
@@ -442,6 +512,18 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
     public V noneSatisfies(final Predicate<? super T> predicate) {
         return append(
                 SequenceConditions.noneSatisfies(predicate, operations)
+        );
+    }
+
+    public V exactlySatisfy(final long count, final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.exactlySatisfy(count, predicate, operations)
+        );
+    }
+
+    public V doesNotExactlySatisfy(final long count, final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.doesNotExactlySatisfy(count, predicate, operations)
         );
     }
 }

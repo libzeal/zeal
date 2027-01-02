@@ -171,4 +171,47 @@ public final class SizeConditions {
     public static <S> Condition<S> isLongerThanOrEqualTo(final int expected, final ToIntFunction<? super S> size) {
         return size(size, ConditionName.of("isLongerThanOrEqualTo", expected), ">= ", expected, observed -> observed >= expected);
     }
+
+    public static <S> Condition<S> hasSizeBetween(
+            final int lower,
+            final int upper,
+            final ToIntFunction<? super S> size
+    ) {
+
+        if (lower > upper) {
+            throw new IllegalArgumentException("The lower bound must be less than or equal to the upper bound");
+        }
+
+        return ConditionBuilder.observing((S s) -> size.applyAsInt(s))
+                .passesIf(observed -> observed >= lower && observed <= upper)
+                .name(ConditionName.of("hasSizeBetween", lower, upper))
+                .expected(Statement.of(SIZE).value(lower).literal(" to ").value(upper))
+                .actual(context -> Statement.of(SIZE + "= ").value(context.observed()))
+                .hint(context -> outside(context.observed(), lower, upper))
+                .explanation(context -> Statement.of("Size ")
+                        .value(context.observed())
+                        .literal(" is between the lower bound of ")
+                        .value(lower)
+                        .literal(" and the upper bound of ")
+                        .value(upper))
+                .build();
+    }
+
+    private static Statement outside(final int size, final int lower, final int upper) {
+
+        final Statement observed = Statement.of("Size ").value(size);
+
+        return size < lower ?
+                observed.literal(" is less than the lower bound of ").value(lower) :
+                observed.literal(" is greater than the upper bound of ").value(upper);
+    }
+
+    public static <S> Condition<S> doesNotHaveSizeBetween(
+            final int lower,
+            final int upper,
+            final ToIntFunction<? super S> size
+    ) {
+        return SizeConditions.<S>hasSizeBetween(lower, upper, size)
+                .negated(ConditionName.of("doesNotHaveSizeBetween", lower, upper));
+    }
 }

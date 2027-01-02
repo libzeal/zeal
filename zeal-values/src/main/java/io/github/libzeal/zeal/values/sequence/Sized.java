@@ -83,4 +83,8 @@ public interface Sized<V extends Sized<V>> {
      * @return This value (fluent interface).
      */
     V isShorterThanOrEqualTo(int size);
+
+    V hasSizeBetween(int lower, int upper);
+
+    V doesNotHaveSizeBetween(int lower, int upper);
 }

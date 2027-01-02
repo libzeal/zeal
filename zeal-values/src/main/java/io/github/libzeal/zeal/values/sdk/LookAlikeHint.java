@@ -57,7 +57,14 @@ final class LookAlikeHint {
         // so that a subject that cannot be read does not hide the failure
         final Iterable<T> candidates = () -> firstElementsOf(subject, ops).iterator();
 
-        return LookAlike.find(missing, candidates)
+        return among(missing, candidates);
+    }
+
+    static Optional<Statement> among(
+            final Collection<? extends @Nullable Object> missing,
+            final Iterable<? extends @Nullable Object> included
+    ) {
+        return LookAlike.find(missing, included)
                 .map(lookAlike -> Statement.of("Subject does not include ")
                         .append(Statement.of(lookAlike.desired()))
                         .literal(", but it includes ")

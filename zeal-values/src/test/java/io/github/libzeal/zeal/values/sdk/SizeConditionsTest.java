@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SizeConditionsTest {
 
@@ -88,5 +89,49 @@ class SizeConditionsTest {
     @Test
     void whenIsLongerThanOrEqualTo_thenSizeAndLargerPass() {
         assertEquals(List.of(2, 3), passing(SizeConditions.isLongerThanOrEqualTo(2, size -> size)));
+    }
+
+    // -------------------------------------------------------------------------
+    // hasSizeBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenHasSizeBetween_thenOnlySizesWithinBoundsPass() {
+        assertEquals(List.of(1, 2), passing(SizeConditions.hasSizeBetween(1, 2, size -> size)));
+    }
+
+    @Test
+    void givenEqualBounds_whenHasSizeBetween_thenOnlySizePasses() {
+        assertEquals(List.of(2), passing(SizeConditions.hasSizeBetween(2, 2, size -> size)));
+    }
+
+    @Test
+    void givenReversedBounds_whenHasSizeBetween_thenExceptionThrown() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> SizeConditions.<Integer>hasSizeBetween(2, 1, size -> size)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveSizeBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    void whenDoesNotHaveSizeBetween_thenOnlySizesOutsideBoundsPass() {
+        assertEquals(List.of(0, 3), passing(SizeConditions.doesNotHaveSizeBetween(1, 2, size -> size)));
+    }
+
+    @Test
+    void givenEqualBounds_whenDoesNotHaveSizeBetween_thenAllOtherSizesPass() {
+        assertEquals(List.of(0, 1, 3), passing(SizeConditions.doesNotHaveSizeBetween(2, 2, size -> size)));
+    }
+
+    @Test
+    void givenReversedBounds_whenDoesNotHaveSizeBetween_thenExceptionThrown() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> SizeConditions.<Integer>doesNotHaveSizeBetween(2, 1, size -> size)
+        );
     }
 }

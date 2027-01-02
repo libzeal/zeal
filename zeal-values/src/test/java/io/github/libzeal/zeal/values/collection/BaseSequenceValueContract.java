@@ -954,4 +954,488 @@ interface BaseSequenceValueContract<S, E extends BaseSequenceValue<S, String, E>
             .hint("No elements satisfy condition")
             .run();
     }
+
+    // -------------------------------------------------------------------------
+    // hasSizeBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenShorter_whenHasSizeBetween_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a"))
+            .expression(value -> value.hasSizeBetween(2, 3))
+            .result(false)
+            .name("hasSizeBetween[2, 3]")
+            .expected("size 2 to 3")
+            .actual("size = 1")
+            .hint("Size 1 is less than the lower bound of 2")
+            .run();
+    }
+
+    @Test
+    default void givenSizeWithinBounds_whenHasSizeBetween_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.hasSizeBetween(2, 3))
+            .result(true)
+            .name("hasSizeBetween[2, 3]")
+            .expected("size 2 to 3")
+            .actual("size = 2")
+            .hint("Size 2 is between the lower bound of 2 and the upper bound of 3")
+            .run();
+    }
+
+    @Test
+    default void givenLonger_whenHasSizeBetween_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "b", "c", "d"))
+            .expression(value -> value.hasSizeBetween(2, 3))
+            .result(false)
+            .name("hasSizeBetween[2, 3]")
+            .expected("size 2 to 3")
+            .actual("size = 4")
+            .hint("Size 4 is greater than the upper bound of 3")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveSizeBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenShorter_whenDoesNotHaveSizeBetween_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a"))
+            .expression(value -> value.doesNotHaveSizeBetween(2, 3))
+            .result(true)
+            .name("doesNotHaveSizeBetween[2, 3]")
+            .expected("not[size 2 to 3]")
+            .actual("size = 1")
+            .hint("Size 1 is less than the lower bound of 2")
+            .run();
+    }
+
+    @Test
+    default void givenSizeWithinBounds_whenDoesNotHaveSizeBetween_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.doesNotHaveSizeBetween(2, 3))
+            .result(false)
+            .name("doesNotHaveSizeBetween[2, 3]")
+            .expected("not[size 2 to 3]")
+            .actual("size = 2")
+            .hint("Size 2 is between the lower bound of 2 and the upper bound of 3")
+            .run();
+    }
+
+    @Test
+    default void givenLonger_whenDoesNotHaveSizeBetween_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "b", "c", "d"))
+            .expression(value -> value.doesNotHaveSizeBetween(2, 3))
+            .result(true)
+            .name("doesNotHaveSizeBetween[2, 3]")
+            .expected("not[size 2 to 3]")
+            .actual("size = 4")
+            .hint("Size 4 is greater than the upper bound of 3")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // hasElementsExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameElementsInSameOrder_whenHasElementsExactly_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.hasElementsExactly(List.of("a", "b")))
+            .result(true)
+            .name("hasElementsExactly")
+            .expected("elements = [a, b]")
+            .actual("elements = [a, b]")
+            .hint("Subject has exactly the desired elements")
+            .run();
+    }
+
+    @Test
+    default void givenMissingAndUnexpected_whenHasElementsExactly_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "c"))
+            .expression(value -> value.hasElementsExactly(List.of("a", "b")))
+            .result(false)
+            .name("hasElementsExactly")
+            .expected("elements = [a, b]")
+            .actual("elements = [a, c]")
+            .hint("Desired elements not found: [b], unexpected elements: [c]")
+            .run();
+    }
+
+    @Test
+    default void givenNullDesired_whenHasElementsExactly_thenFalse() {
+
+        final S subject = subjectOf("a");
+
+        newTestCase()
+            .subject(subject)
+            .expression(value -> value.hasElementsExactly(null))
+            .result(false)
+            .name("hasElementsExactly")
+            .expected("(always fails)")
+            .actual(described(subject))
+            .hint("Cannot compare to (null) elements")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // hasElementsExactlyOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameElements_whenHasElementsExactlyOf_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.hasElementsExactlyOf("a", "b"))
+            .result(true)
+            .name("hasElementsExactly")
+            .expected("elements = [a, b]")
+            .actual("elements = [a, b]")
+            .hint("Subject has exactly the desired elements")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveElementsExactly
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameElementsInSameOrder_whenDoesNotHaveElementsExactly_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.doesNotHaveElementsExactly(List.of("a", "b")))
+            .result(false)
+            .name("doesNotHaveElementsExactly")
+            .expected("not[elements = [a, b]]")
+            .actual("elements = [a, b]")
+            .hint("Subject has exactly the desired elements")
+            .run();
+    }
+
+    @Test
+    default void givenMissingAndUnexpected_whenDoesNotHaveElementsExactly_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "c"))
+            .expression(value -> value.doesNotHaveElementsExactly(List.of("a", "b")))
+            .result(true)
+            .name("doesNotHaveElementsExactly")
+            .expected("not[elements = [a, b]]")
+            .actual("elements = [a, c]")
+            .hint("Desired elements not found: [b], unexpected elements: [c]")
+            .run();
+    }
+
+    @Test
+    default void givenNullDesired_whenDoesNotHaveElementsExactly_thenFalse() {
+
+        final S subject = subjectOf("a");
+
+        newTestCase()
+            .subject(subject)
+            .expression(value -> value.doesNotHaveElementsExactly(null))
+            .result(false)
+            .name("doesNotHaveElementsExactly")
+            .expected("(always fails)")
+            .actual(described(subject))
+            .hint("Cannot compare to (null) elements")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveElementsExactlyOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameElements_whenDoesNotHaveElementsExactlyOf_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.doesNotHaveElementsExactlyOf("a", "b"))
+            .result(false)
+            .name("doesNotHaveElementsExactly")
+            .expected("not[elements = [a, b]]")
+            .actual("elements = [a, b]")
+            .hint("Subject has exactly the desired elements")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnly
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSomeOfDesired_whenIncludesOnly_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a"))
+            .expression(value -> value.includesOnly(List.of("a", "b")))
+            .result(true)
+            .name("includesOnly")
+            .expected("only elements [a, b]")
+            .actual("elements = [a]")
+            .hint("Subject includes only the desired elements")
+            .run();
+    }
+
+    @Test
+    default void givenUnexpectedElement_whenIncludesOnly_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "c"))
+            .expression(value -> value.includesOnly(List.of("a", "b")))
+            .result(false)
+            .name("includesOnly")
+            .expected("only elements [a, b]")
+            .actual("elements = [a, c]")
+            .hint("Unexpected elements: [c]")
+            .run();
+    }
+
+    @Test
+    default void givenEmpty_whenIncludesOnly_thenTrue() {
+        newTestCase()
+            .subject(subjectOf())
+            .expression(value -> value.includesOnly(List.of("a", "b")))
+            .result(true)
+            .name("includesOnly")
+            .expected("only elements [a, b]")
+            .actual("elements = []")
+            .hint("Subject includes only the desired elements")
+            .run();
+    }
+
+    @Test
+    default void givenNullDesired_whenIncludesOnly_thenTrue() {
+
+        final S subject = subjectOf("a");
+
+        newTestCase()
+            .subject(subject)
+            .expression(value -> value.includesOnly(null))
+            .result(true)
+            .name("includesOnly")
+            .expected("(always passes)")
+            .actual(described(subject))
+            .hint("Desired elements is (null), which passes by default")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameElements_whenIncludesOnlyOf_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("b"))
+            .expression(value -> value.includesOnlyOf("a", "b"))
+            .result(true)
+            .name("includesOnly")
+            .expected("only elements [a, b]")
+            .actual("elements = [b]")
+            .hint("Subject includes only the desired elements")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnly
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSomeOfDesired_whenDoesNotIncludeOnly_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a"))
+            .expression(value -> value.doesNotIncludeOnly(List.of("a", "b")))
+            .result(false)
+            .name("doesNotIncludeOnly")
+            .expected("not only elements [a, b]")
+            .actual("elements = [a]")
+            .hint("Subject includes only the desired elements")
+            .run();
+    }
+
+    @Test
+    default void givenUnexpectedElement_whenDoesNotIncludeOnly_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "c"))
+            .expression(value -> value.doesNotIncludeOnly(List.of("a", "b")))
+            .result(true)
+            .name("doesNotIncludeOnly")
+            .expected("not only elements [a, b]")
+            .actual("elements = [a, c]")
+            .hint("Unexpected elements: [c]")
+            .run();
+    }
+
+    @Test
+    default void givenEmpty_whenDoesNotIncludeOnly_thenFalse() {
+        newTestCase()
+            .subject(subjectOf())
+            .expression(value -> value.doesNotIncludeOnly(List.of("a", "b")))
+            .result(false)
+            .name("doesNotIncludeOnly")
+            .expected("not only elements [a, b]")
+            .actual("elements = []")
+            .hint("Subject includes only the desired elements")
+            .run();
+    }
+
+    @Test
+    default void givenNullDesired_whenDoesNotIncludeOnly_thenTrue() {
+
+        final S subject = subjectOf("a");
+
+        newTestCase()
+            .subject(subject)
+            .expression(value -> value.doesNotIncludeOnly(null))
+            .result(true)
+            .name("doesNotIncludeOnly")
+            .expected("(always passes)")
+            .actual(described(subject))
+            .hint("Desired elements is (null), which passes by default")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameElements_whenDoesNotIncludeOnlyOf_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("b"))
+            .expression(value -> value.doesNotIncludeOnlyOf("a", "b"))
+            .result(false)
+            .name("doesNotIncludeOnly")
+            .expected("not only elements [a, b]")
+            .actual("elements = [b]")
+            .hint("Subject includes only the desired elements")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // exactlySatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameCount_whenExactlySatisfy_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.exactlySatisfy(1, e -> e.equals("b")))
+            .result(true)
+            .name("exactlySatisfy[1]")
+            .expected("number of elements that satisfy condition = 1")
+            .actual("number of elements that satisfy condition = 1")
+            .hint("Elements that satisfy condition: [b]")
+            .run();
+    }
+
+    @Test
+    default void givenNoElementSatisfies_whenExactlySatisfy_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a"))
+            .expression(value -> value.exactlySatisfy(1, e -> e.equals("b")))
+            .result(false)
+            .name("exactlySatisfy[1]")
+            .expected("number of elements that satisfy condition = 1")
+            .actual("number of elements that satisfy condition = 0")
+            .hint("Elements that satisfy condition: []")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotExactlySatisfy
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenSameCount_whenDoesNotExactlySatisfy_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.doesNotExactlySatisfy(1, e -> e.equals("b")))
+            .result(false)
+            .name("doesNotExactlySatisfy[1]")
+            .expected("not[number of elements that satisfy condition = 1]")
+            .actual("number of elements that satisfy condition = 1")
+            .hint("Elements that satisfy condition: [b]")
+            .run();
+    }
+
+    @Test
+    default void givenNoElementSatisfies_whenDoesNotExactlySatisfy_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a"))
+            .expression(value -> value.doesNotExactlySatisfy(1, e -> e.equals("b")))
+            .result(true)
+            .name("doesNotExactlySatisfy[1]")
+            .expected("not[number of elements that satisfy condition = 1]")
+            .actual("number of elements that satisfy condition = 0")
+            .hint("Elements that satisfy condition: []")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // hasDuplicates
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenEmpty_whenHasDuplicates_thenFalse() {
+        newTestCase()
+            .subject(subjectOf())
+            .expression(value -> value.hasDuplicates())
+            .result(false)
+            .name("hasDuplicates")
+            .expected("duplicate elements")
+            .actual("no duplicate elements")
+            .hint("No element occurs more than once")
+            .run();
+    }
+
+    @Test
+    default void givenDifferentElements_whenHasDuplicates_thenFalse() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.hasDuplicates())
+            .result(false)
+            .name("hasDuplicates")
+            .expected("duplicate elements")
+            .actual("no duplicate elements")
+            .hint("No element occurs more than once")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveDuplicates
+    // -------------------------------------------------------------------------
+
+    @Test
+    default void givenEmpty_whenDoesNotHaveDuplicates_thenTrue() {
+        newTestCase()
+            .subject(subjectOf())
+            .expression(value -> value.doesNotHaveDuplicates())
+            .result(true)
+            .name("doesNotHaveDuplicates")
+            .expected("no duplicate elements")
+            .actual("no duplicate elements")
+            .hint("No element occurs more than once")
+            .run();
+    }
+
+    @Test
+    default void givenDifferentElements_whenDoesNotHaveDuplicates_thenTrue() {
+        newTestCase()
+            .subject(subjectOf("a", "b"))
+            .expression(value -> value.doesNotHaveDuplicates())
+            .result(true)
+            .name("doesNotHaveDuplicates")
+            .expected("no duplicate elements")
+            .actual("no duplicate elements")
+            .hint("No element occurs more than once")
+            .run();
+    }
 }

@@ -19,6 +19,10 @@ class LookAlikeHintTest {
 
     private static final ObjectListOperations OPERATIONS = new ObjectListOperations();
 
+    // -------------------------------------------------------------------------
+    // of
+    // -------------------------------------------------------------------------
+
     @Test
     void givenSameTextWithOtherType_whenOf_thenHintShowsTypes() {
 
@@ -64,6 +68,35 @@ class LookAlikeHintTest {
 
         assertEquals(Optional.empty(), LookAlikeHint.of(List.of(1L), subject, new IterableOperations()));
     }
+
+    // -------------------------------------------------------------------------
+    // among
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLookAlike_whenAmong_thenHintShowsTypes() {
+
+        final Condition<String> condition = ConditionBuilder.<String>of(subject -> false)
+                .name(ConditionName.of("fails"))
+                .hint(context -> LookAlikeHint.among(List.of(1L), List.of(2, 1)).orElseThrow())
+                .build();
+
+        assertFails(
+                condition,
+                "ring",
+                "fails",
+                "Subject does not include 1 (Long), but it includes 1 (Integer)"
+        );
+    }
+
+    @Test
+    void givenNoLookAlike_whenAmong_thenEmpty() {
+        assertEquals(Optional.empty(), LookAlikeHint.among(List.of(1L), List.of(2, 3)));
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
     private static final class IterableOperations implements SequenceOperations<Object, Iterable<Object>> {
 

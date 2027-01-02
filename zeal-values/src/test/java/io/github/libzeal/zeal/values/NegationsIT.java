@@ -57,6 +57,7 @@ class NegationsIT {
             new Rule("includes(.*)", "excludes$1"),
             new Rule("includes(.*)", "doesNotInclude$1"),
             new Rule("satisfies", "doesNotSatisfy"),
+            new Rule("exactlySatisfy", "doesNotExactlySatisfy"),
             new Rule("matches", "doesNotMatch"),
             new Rule("startsWith(.*)", "doesNotStartWith$1"),
             new Rule("endsWith(.*)", "doesNotEndWith$1"),
