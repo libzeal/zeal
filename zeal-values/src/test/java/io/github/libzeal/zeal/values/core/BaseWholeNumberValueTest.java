@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.values.core;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 public abstract class BaseWholeNumberValueTest<T extends Number, E extends BaseWholeNumberValue<T, E>>
     extends BaseNumberValueTest<T, E> {
 
@@ -131,6 +133,30 @@ public abstract class BaseWholeNumberValueTest<T extends Number, E extends BaseW
             .expected("odd")
             .actual("-2")
             .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isMultipleOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenZeroDivisor_whenIsMultipleOf_thenExceptionThrown() {
+
+        final E value = expression(exampleZeroValue());
+
+        assertThrows(IllegalArgumentException.class, () -> value.isMultipleOf(0));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotMultipleOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenZeroDivisor_whenIsNotMultipleOf_thenExceptionThrown() {
+
+        final E value = expression(exampleZeroValue());
+
+        assertThrows(IllegalArgumentException.class, () -> value.isNotMultipleOf(0));
     }
 
     // -------------------------------------------------------------------------

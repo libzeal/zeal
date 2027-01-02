@@ -83,4 +83,36 @@ public interface Sized<V extends Sized<V>> {
      * @return This value (fluent interface).
      */
     V isShorterThanOrEqualTo(int size);
+
+    /**
+     * Checks if the size of the value is between the supplied bounds, which are
+     * included.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound.
+     */
+    V hasSizeBetween(int lower, int upper);
+
+    /**
+     * Checks if the size of the value is not between the supplied bounds, which
+     * are included. Therefore, a size that is equal to either bound fails.
+     *
+     * @param lower
+     *         The lower bound (inclusive).
+     * @param upper
+     *         The upper bound (inclusive).
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws IllegalArgumentException
+     *         The lower bound is greater than the upper bound.
+     */
+    V doesNotHaveSizeBetween(int lower, int upper);
 }

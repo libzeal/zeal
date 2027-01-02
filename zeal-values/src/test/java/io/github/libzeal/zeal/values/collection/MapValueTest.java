@@ -9,6 +9,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.AbstractMap.SimpleEntry;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +26,7 @@ import static io.github.libzeal.zeal.values.core.test.Case.passes;
 import static io.github.libzeal.zeal.values.core.test.Described.described;
 import static java.util.Map.entry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
@@ -2083,5 +2086,252 @@ class MapValueTest extends BaseValueTest<Map<String, Integer>, MapValue<String, 
         final MapValue<String, Integer> value = expression(Map.of("a", 1));
 
         assertThrows(NullPointerException.class, () -> value.notAllValuesSatisfy(null));
+    }
+
+    // -------------------------------------------------------------------------
+    // hasSizeBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenShorter_whenHasSizeBetween_thenFalse() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.hasSizeBetween(2, 3))
+            .result(false)
+            .name("hasSizeBetween[2, 3]")
+            .expected("size 2 to 3")
+            .actual("size = 1")
+            .hint("Size 1 is less than the lower bound of 2")
+            .run();
+    }
+
+    @Test
+    void givenSizeWithinBounds_whenHasSizeBetween_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1, "b", 2))
+            .expression(value -> value.hasSizeBetween(2, 3))
+            .result(true)
+            .name("hasSizeBetween[2, 3]")
+            .expected("size 2 to 3")
+            .actual("size = 2")
+            .hint("Size 2 is between the lower bound of 2 and the upper bound of 3")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotHaveSizeBetween
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenShorter_whenDoesNotHaveSizeBetween_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.doesNotHaveSizeBetween(2, 3))
+            .result(true)
+            .name("doesNotHaveSizeBetween[2, 3]")
+            .expected("not[size 2 to 3]")
+            .actual("size = 1")
+            .hint("Size 1 is less than the lower bound of 2")
+            .run();
+    }
+
+    @Test
+    void givenSizeWithinBounds_whenDoesNotHaveSizeBetween_thenFalse() {
+        newTestCase()
+            .subject(mapOf("a", 1, "b", 2))
+            .expression(value -> value.doesNotHaveSizeBetween(2, 3))
+            .result(false)
+            .name("doesNotHaveSizeBetween[2, 3]")
+            .expected("not[size 2 to 3]")
+            .actual("size = 2")
+            .hint("Size 2 is between the lower bound of 2 and the upper bound of 3")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyKeys
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSomeOfDesired_whenIncludesOnlyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.includesOnlyKeys(List.of("a", "b")))
+            .result(true)
+            .name("includesOnlyKeys")
+            .expected("only keys [a, b]")
+            .actual("keys = [a]")
+            .hint("Subject includes only the desired keys")
+            .run();
+    }
+
+    @Test
+    void givenUnexpectedKey_whenIncludesOnlyKeys_thenFalse() {
+        newTestCase()
+            .subject(mapOf("a", 1, "c", 2))
+            .expression(value -> value.includesOnlyKeys(List.of("a", "b")))
+            .result(false)
+            .name("includesOnlyKeys")
+            .expected("only keys [a, b]")
+            .actual("keys = [a, c]")
+            .hint("Unexpected keys: [c]")
+            .run();
+    }
+
+    @Test
+    void givenEmpty_whenIncludesOnlyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf())
+            .expression(value -> value.includesOnlyKeys(List.of("a", "b")))
+            .result(true)
+            .name("includesOnlyKeys")
+            .expected("only keys [a, b]")
+            .actual("keys = []")
+            .hint("Subject includes only the desired keys")
+            .run();
+    }
+
+    @Test
+    void givenNullDesired_whenIncludesOnlyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.includesOnlyKeys(null))
+            .result(true)
+            .name("includesOnlyKeys")
+            .expected("(always passes)")
+            .actual("{a=1}")
+            .hint("Desired keys is (null), which passes by default")
+            .run();
+    }
+
+    @Test
+    void givenSortedMapWithCaseInsensitiveOrder_whenIncludesOnlyKeysWithDifferentCase_thenTrue() {
+        newTestCase()
+            .subject(caseInsensitiveMapOf("a", 1, "b", 2))
+            .expression(value -> value.includesOnlyKeysOf("A", "B", null))
+            .result(true)
+            .name("includesOnlyKeys")
+            .expected("only keys [A, B, (null)]")
+            .actual("keys = [a, b]")
+            .hint("Subject includes only the desired keys")
+            .run();
+    }
+
+    @Test
+    void givenSortedMapWithUnexpectedKey_whenIncludesOnlyKeys_thenFalse() {
+        newTestCase()
+            .subject(caseInsensitiveMapOf("a", 1, "b", 2))
+            .expression(value -> value.includesOnlyKeysOf("A"))
+            .result(false)
+            .name("includesOnlyKeys")
+            .expected("only keys [A]")
+            .actual("keys = [a, b]")
+            .hint("Unexpected keys: [b]")
+            .run();
+    }
+
+    @Test
+    void givenNullKey_whenIncludesOnlyKeys_thenOnlyNullMatches() {
+
+        final Map<String, Integer> hashed = new HashMap<>();
+        final Map<String, Integer> sorted = new TreeMap<>(Comparator.nullsFirst(Comparator.<String>naturalOrder()));
+
+        hashed.put(null, 1);
+        sorted.put(null, 1);
+
+        assertTrue(new MapValue<>(hashed).includesOnlyKeysOf("a", null).evaluate(defaults()).isTrue());
+        assertTrue(new MapValue<>(sorted).includesOnlyKeysOf("a", null).evaluate(defaults()).isTrue());
+        assertFalse(new MapValue<>(hashed).includesOnlyKeysOf("a").evaluate(defaults()).isTrue());
+        assertFalse(new MapValue<>(sorted).includesOnlyKeysOf("a").evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyKeysOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSomeOfDesired_whenIncludesOnlyKeysOf_thenTrue() {
+        newTestCase()
+            .subject(mapOf("b", 1))
+            .expression(value -> value.includesOnlyKeysOf("a", "b"))
+            .result(true)
+            .name("includesOnlyKeys")
+            .expected("only keys [a, b]")
+            .actual("keys = [b]")
+            .hint("Subject includes only the desired keys")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyKeys
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSomeOfDesired_whenDoesNotIncludeOnlyKeys_thenFalse() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.doesNotIncludeOnlyKeys(List.of("a", "b")))
+            .result(false)
+            .name("doesNotIncludeOnlyKeys")
+            .expected("not only keys [a, b]")
+            .actual("keys = [a]")
+            .hint("Subject includes only the desired keys")
+            .run();
+    }
+
+    @Test
+    void givenUnexpectedKey_whenDoesNotIncludeOnlyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1, "c", 2))
+            .expression(value -> value.doesNotIncludeOnlyKeys(List.of("a", "b")))
+            .result(true)
+            .name("doesNotIncludeOnlyKeys")
+            .expected("not only keys [a, b]")
+            .actual("keys = [a, c]")
+            .hint("Unexpected keys: [c]")
+            .run();
+    }
+
+    @Test
+    void givenEmpty_whenDoesNotIncludeOnlyKeys_thenFalse() {
+        newTestCase()
+            .subject(mapOf())
+            .expression(value -> value.doesNotIncludeOnlyKeys(List.of("a", "b")))
+            .result(false)
+            .name("doesNotIncludeOnlyKeys")
+            .expected("not only keys [a, b]")
+            .actual("keys = []")
+            .hint("Subject includes only the desired keys")
+            .run();
+    }
+
+    @Test
+    void givenNullDesired_whenDoesNotIncludeOnlyKeys_thenTrue() {
+        newTestCase()
+            .subject(mapOf("a", 1))
+            .expression(value -> value.doesNotIncludeOnlyKeys(null))
+            .result(true)
+            .name("doesNotIncludeOnlyKeys")
+            .expected("(always passes)")
+            .actual("{a=1}")
+            .hint("Desired keys is (null), which passes by default")
+            .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyKeysOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenSomeOfDesired_whenDoesNotIncludeOnlyKeysOf_thenFalse() {
+        newTestCase()
+            .subject(mapOf("b", 1))
+            .expression(value -> value.doesNotIncludeOnlyKeysOf("a", "b"))
+            .result(false)
+            .name("doesNotIncludeOnlyKeys")
+            .expected("not only keys [a, b]")
+            .actual("keys = [b]")
+            .hint("Subject includes only the desired keys")
+            .run();
     }
 }

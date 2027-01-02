@@ -28,6 +28,7 @@ import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
@@ -135,6 +136,9 @@ class SecretChecksIT {
         }
         else if (type == Character.class) {
             arguments.addAll(List.of('\u03A9', '\u0416', 'm'));
+        }
+        else if (type == Pattern.class) {
+            arguments.addAll(List.of(Pattern.compile("mellon"), Pattern.compile("fr"), Pattern.compile(".*")));
         }
         else if (type == Class.class) {
             arguments.addAll(List.of(secrets.first().getClass(), Thread.class, Object.class));

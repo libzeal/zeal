@@ -2,12 +2,16 @@ package io.github.libzeal.zeal.values.core;
 
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
-import io.github.libzeal.zeal.logic.unary.*;
+import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Statement;
+import io.github.libzeal.zeal.logic.unary.StringEqualityBuilder;
 import io.github.libzeal.zeal.values.sdk.*;
 import io.github.libzeal.zeal.values.sequence.BaseOrderedSequenceValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
@@ -18,7 +22,6 @@ import java.util.regex.PatternSyntaxException;
 public final class StringValue extends BaseOrderedSequenceValue<String, Character, StringValue>
         implements ComparableLike<String, StringValue> {
 
-    private static final String NULL_REGEX = "Cannot match using a (null) regular expression";
     private static final StringOperations CHARACTER_OPERATIONS = new StringOperations();
     private static final StringOnStringOperations STRING_OPERATIONS = new StringOnStringOperations();
 
@@ -76,6 +79,462 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      */
     public StringValue isNotBlank() {
         return append(IS_NOT_BLANK);
+    }
+
+    /**
+     * Checks if the subject has no line breaks ({@code \n} or {@code \r}). An
+     * empty string passes, and a string that ends with a line break fails.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isSingleLine() {
+        return append(StringConditions.isSingleLine());
+    }
+
+    /**
+     * Checks if the subject has at least one line break ({@code \n} or
+     * {@code \r}), including one at the end.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotSingleLine() {
+        return append(StringConditions.isNotSingleLine());
+    }
+
+    /**
+     * Checks if the subject starts or ends with whitespace, such as a space, a
+     * tab, or a line break.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isWhitespace(char)
+     */
+    public StringValue hasSurroundingWhitespace() {
+        return append(StringConditions.hasSurroundingWhitespace());
+    }
+
+    /**
+     * Checks if the subject does not start or end with whitespace, such as a
+     * space, a tab, or a line break. An empty string passes.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isWhitespace(char)
+     */
+    public StringValue doesNotHaveSurroundingWhitespace() {
+        return append(StringConditions.doesNotHaveSurroundingWhitespace());
+    }
+
+    /**
+     * Checks if the subject has at least one upper case letter and no lower
+     * case letters. Characters that have no case, such as digits, are ignored.
+     * Therefore, {@code "RING-1"} passes, but {@code ""} and {@code "123"}
+     * fail.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isUpperCase() {
+        return append(StringConditions.isUpperCase());
+    }
+
+    /**
+     * Checks if the subject has no upper case letters or has at least one lower
+     * case letter. Therefore, {@code ""} and {@code "123"} pass.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotUpperCase() {
+        return append(StringConditions.isNotUpperCase());
+    }
+
+    /**
+     * Checks if the subject has at least one lower case letter and no upper
+     * case letters. Characters that have no case, such as digits, are ignored.
+     * Therefore, {@code "ring-1"} passes, but {@code ""} and {@code "123"}
+     * fail.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isLowerCase() {
+        return append(StringConditions.isLowerCase());
+    }
+
+    /**
+     * Checks if the subject has no lower case letters or has at least one upper
+     * case letter. Therefore, {@code ""} and {@code "123"} pass.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotLowerCase() {
+        return append(StringConditions.isNotLowerCase());
+    }
+
+    /**
+     * Checks if the subject only has ASCII characters, which are the characters
+     * from 0 through 127. An empty string passes.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isAscii() {
+        return append(StringConditions.isAscii());
+    }
+
+    /**
+     * Checks if the subject has at least one character that is not an ASCII
+     * character, such as the first letter of {@code "Éowyn"}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotAscii() {
+        return append(StringConditions.isNotAscii());
+    }
+
+    /**
+     * Checks if the subject only has hexadecimal digits: {@code 0} through
+     * {@code 9}, {@code a} through {@code f}, and {@code A} through {@code F}.
+     * An empty string and a string with a prefix, such as {@code "0x1F"}, both
+     * fail.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isHexadecimal() {
+        return append(Radix.HEXADECIMAL.isUnprefixed());
+    }
+
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * a hexadecimal digit, such as the prefix in {@code "0x1F"}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotHexadecimal() {
+        return append(Radix.HEXADECIMAL.isNotUnprefixed());
+    }
+
+    /**
+     * Checks if the subject only has octal digits: {@code 0} through {@code 7}.
+     * An empty string fails.
+     * <p>
+     * For example, {@code "755"} passes, but {@code "789"} fails. The Java
+     * prefix of an octal number, {@code 0}, is also an octal digit, so
+     * {@code "0755"} passes both this condition and
+     * {@link #isPrefixedOctal()}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isOctal() {
+        return append(Radix.OCTAL.isUnprefixed());
+    }
+
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * an octal digit, such as the {@code 8} in {@code "789"}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotOctal() {
+        return append(Radix.OCTAL.isNotUnprefixed());
+    }
+
+    /**
+     * Checks if the subject only has binary digits: {@code 0} and {@code 1}. An
+     * empty string and a string with a prefix, such as {@code "0b101"}, both
+     * fail.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isBinary() {
+        return append(Radix.BINARY.isUnprefixed());
+    }
+
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * a binary digit, such as the prefix {@code 0b} in {@code "0b101"}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isNotBinary() {
+        return append(Radix.BINARY.isNotUnprefixed());
+    }
+
+    /**
+     * Checks if the subject starts with {@code 0x} or {@code 0X}, followed by
+     * at least one hexadecimal digit and nothing else.
+     * <p>
+     * For example, {@code "0x1F"} passes, but {@code "1F"}, {@code "0x"}, and
+     * {@code "0xG"} fail.
+     * <p>
+     * Signs, underscores, and suffixes are not digits, so {@code "-0x1F"},
+     * {@code "0xFF_FF"}, and {@code "0x1FL"} all fail. For a condition that
+     * allows the underscores and suffixes of Java, see
+     * {@link #isHexadecimalLiteral()}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isPrefixedHexadecimal() {
+        return append(Radix.HEXADECIMAL.isPrefixed());
+    }
+
+    /**
+     * Checks if the subject does not start with {@code 0x} or {@code 0X}, has
+     * no digits after the prefix, or has at least one character after the
+     * prefix that is not a hexadecimal digit. For example, {@code "1F"},
+     * {@code "0x"}, and {@code "0xG"} all pass.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedHexadecimal()
+     */
+    public StringValue isNotPrefixedHexadecimal() {
+        return append(Radix.HEXADECIMAL.isNotPrefixed());
+    }
+
+    /**
+     * Checks if the subject starts with {@code 0}, followed by at least one
+     * octal digit and nothing else.
+     * <p>
+     * For example, {@code "0755"} passes, but {@code "755"} and {@code "089"}
+     * fail. {@code "0"} also fails, since there are no digits after the prefix.
+     * The prefix {@code 0o}, which some other languages use, is not supported.
+     * <p>
+     * Signs, underscores, and suffixes are not digits, so {@code "-0755"},
+     * {@code "07_55"}, and {@code "0755L"} all fail. For a condition that
+     * allows the underscores and suffixes of Java, see
+     * {@link #isOctalLiteral()}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isPrefixedOctal() {
+        return append(Radix.OCTAL.isPrefixed());
+    }
+
+    /**
+     * Checks if the subject does not start with {@code 0}, has no digits after
+     * the prefix, or has at least one character after the prefix that is not an
+     * octal digit. For example, {@code "755"}, {@code "0"}, and {@code "089"}
+     * all pass.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedOctal()
+     */
+    public StringValue isNotPrefixedOctal() {
+        return append(Radix.OCTAL.isNotPrefixed());
+    }
+
+    /**
+     * Checks if the subject starts with {@code 0b} or {@code 0B}, followed by
+     * at least one binary digit and nothing else.
+     * <p>
+     * For example, {@code "0b101"} passes, but {@code "101"}, {@code "0b"}, and
+     * {@code "0b2"} fail.
+     * <p>
+     * Signs, underscores, and suffixes are not digits, so {@code "-0b101"},
+     * {@code "0b11_00"}, and {@code "0b101L"} all fail. For a condition that
+     * allows the underscores and suffixes of Java, see
+     * {@link #isBinaryLiteral()}. Since {@code b} is a hexadecimal digit,
+     * {@code "0b101"} also passes {@link #isHexadecimal()}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue isPrefixedBinary() {
+        return append(Radix.BINARY.isPrefixed());
+    }
+
+    /**
+     * Checks if the subject does not start with {@code 0b} or {@code 0B}, has
+     * no digits after the prefix, or has at least one character after the
+     * prefix that is not a binary digit. For example, {@code "101"},
+     * {@code "0b"}, and {@code "0b2"} all pass.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedBinary()
+     */
+    public StringValue isNotPrefixedBinary() {
+        return append(Radix.BINARY.isNotPrefixed());
+    }
+
+    /**
+     * Checks if the subject is a hexadecimal whole number that is written as
+     * Java allows it in source code. For example, {@code "0x1F"},
+     * {@code "0xFF_FF"}, and {@code "0x1FL"} all pass.
+     * <p>
+     * The prefix is {@code 0x} or {@code 0X}. Underscores can only be between
+     * two digits, so {@code "0x_1F"} and {@code "0x1F_"} both fail.
+     * <p>
+     * The number must fit in the 32 bits of an {@code int}, or in the 64 bits
+     * of a {@code long} if the subject ends with {@code L} or {@code l}. For
+     * example, {@code "0x1FFFFFFFF"} fails, but {@code "0x1FFFFFFFFL"} passes.
+     * <p>
+     * A sign is not part of a literal, so {@code "-0x1F"} fails. Floating-point
+     * numbers, such as {@code "0x1.8p3"}, also fail.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedHexadecimal()
+     */
+    public StringValue isHexadecimalLiteral() {
+        return append(Radix.HEXADECIMAL.isLiteral());
+    }
+
+    /**
+     * Checks if the subject is not a hexadecimal whole number that is written
+     * as Java allows it in source code.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isHexadecimalLiteral()
+     */
+    public StringValue isNotHexadecimalLiteral() {
+        return append(Radix.HEXADECIMAL.isNotLiteral());
+    }
+
+    /**
+     * Checks if the subject is an octal whole number that is written as Java
+     * allows it in source code. For example, {@code "0755"}, {@code "07_55"},
+     * and {@code "0755L"} all pass.
+     * <p>
+     * The prefix is {@code 0}. {@code "0"} fails, since Java defines it as a
+     * decimal literal. Underscores can only be between two digits. Since the
+     * prefix is also a digit, {@code "0_755"} passes, but {@code "0755_"}
+     * fails.
+     * <p>
+     * The number must fit in the 32 bits of an {@code int}, or in the 64 bits
+     * of a {@code long} if the subject ends with {@code L} or {@code l}. For
+     * example, {@code "040000000000"} fails, but {@code "040000000000L"}
+     * passes.
+     * <p>
+     * A sign is not part of a literal, so {@code "-0755"} fails.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedOctal()
+     */
+    public StringValue isOctalLiteral() {
+        return append(Radix.OCTAL.isLiteral());
+    }
+
+    /**
+     * Checks if the subject is not an octal whole number that is written as
+     * Java allows it in source code.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isOctalLiteral()
+     */
+    public StringValue isNotOctalLiteral() {
+        return append(Radix.OCTAL.isNotLiteral());
+    }
+
+    /**
+     * Checks if the subject is a binary whole number that is written as Java
+     * allows it in source code. For example, {@code "0b101"},
+     * {@code "0b11_00"}, and {@code "0b101L"} all pass.
+     * <p>
+     * The prefix is {@code 0b} or {@code 0B}. Underscores can only be between
+     * two digits, so {@code "0b_101"} and {@code "0b101_"} both fail.
+     * <p>
+     * The number must fit in the 32 bits of an {@code int}, or in the 64 bits
+     * of a {@code long} if the subject ends with {@code L} or {@code l}. For
+     * example, a literal with 33 digits that starts with {@code 1} fails unless
+     * it ends with {@code L}.
+     * <p>
+     * A sign is not part of a literal, so {@code "-0b101"} fails.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedBinary()
+     */
+    public StringValue isBinaryLiteral() {
+        return append(Radix.BINARY.isLiteral());
+    }
+
+    /**
+     * Checks if the subject is not a binary whole number that is written as
+     * Java allows it in source code.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isBinaryLiteral()
+     */
+    public StringValue isNotBinaryLiteral() {
+        return append(Radix.BINARY.isNotLiteral());
+    }
+
+    /**
+     * Checks if the subject only has digits, which can be from any language. An
+     * empty string fails. Signs and decimal points are not digits, so
+     * {@code "-1"} and {@code "1.5"} both fail.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isDigit(int)
+     */
+    public StringValue includesOnlyDigits() {
+        return append(StringConditions.includesOnlyDigits());
+    }
+
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * a digit.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isDigit(int)
+     */
+    public StringValue doesNotIncludeOnlyDigits() {
+        return append(StringConditions.doesNotIncludeOnlyDigits());
+    }
+
+    /**
+     * Checks if the subject only has letters, which can be from any language.
+     * An empty string fails. Spaces are not letters, so {@code "Bag End"}
+     * fails.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isLetter(int)
+     */
+    public StringValue includesOnlyLetters() {
+        return append(StringConditions.includesOnlyLetters());
+    }
+
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * a letter.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isLetter(int)
+     */
+    public StringValue doesNotIncludeOnlyLetters() {
+        return append(StringConditions.doesNotIncludeOnlyLetters());
+    }
+
+    /**
+     * Checks if the subject only has letters or digits, which can be from any
+     * language. An empty string fails. Spaces are neither, so {@code "Bag End"}
+     * fails.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isLetterOrDigit(int)
+     */
+    public StringValue includesOnlyLettersOrDigits() {
+        return append(StringConditions.includesOnlyLettersOrDigits());
+    }
+
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * a letter or a digit.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see Character#isLetterOrDigit(int)
+     */
+    public StringValue doesNotIncludeOnlyLettersOrDigits() {
+        return append(StringConditions.doesNotIncludeOnlyLettersOrDigits());
     }
 
     /**
@@ -327,6 +786,74 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
     }
 
     /**
+     * Checks if the supplied character sequence first occurs at the supplied
+     * index. The index of a character sequence that does not occur, or that is
+     * {@code null}, is {@code -1}.
+     *
+     * @param desired
+     *         The character sequence to find.
+     * @param index
+     *         The desired first index.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see String#indexOf(String)
+     */
+    public StringValue firstIndexOfIs(final @Nullable CharSequence desired, final int index) {
+        return append(
+                OrderedSequenceConditions.firstIndexOfIs(asString(desired), index, STRING_OPERATIONS)
+        );
+    }
+
+    /**
+     * Checks if the supplied character sequence does not first occur at the
+     * supplied index. The index of a character sequence that does not occur, or
+     * that is {@code null}, is {@code -1}.
+     *
+     * @param undesired
+     *         The character sequence to find.
+     * @param index
+     *         The undesired first index.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see String#indexOf(String)
+     */
+    public StringValue firstIndexOfIsNot(final @Nullable CharSequence undesired, final int index) {
+        return append(
+                OrderedSequenceConditions.firstIndexOfIsNot(asString(undesired), index, STRING_OPERATIONS)
+        );
+    }
+
+    /**
+     * Checks if the subject has the supplied number of lines. Lines are counted
+     * in the same way as {@link String#lines()}: an empty string has 0 lines,
+     * and a line break at the end does not add another line.
+     *
+     * @param count
+     *         The desired number of lines.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue hasLineCountOf(final int count) {
+        return append(StringConditions.hasLineCountOf(count));
+    }
+
+    /**
+     * Checks if the subject does not have the supplied number of lines. Lines
+     * are counted in the same way as {@link String#lines()}: an empty string
+     * has 0 lines, and a line break at the end does not add another line.
+     *
+     * @param count
+     *         The undesired number of lines.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue doesNotHaveLineCountOf(final int count) {
+        return append(StringConditions.doesNotHaveLineCountOf(count));
+    }
+
+    /**
      * Checks if the value has a last index of the supplied character sequence
      * matching the supplied index. For more information about the indexing
      * logic, see {@link #hasAtIndex(CharSequence, int)}.
@@ -449,7 +976,23 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue matches(final @Nullable String regex) {
-        return append(matchesCondition(regex));
+        return append(StringConditions.matches(regex));
+    }
+
+    /**
+     * Checks if the supplied pattern matches the entire subject. This version
+     * is useful if the pattern has flags, such as
+     * {@link Pattern#CASE_INSENSITIVE}, or if the same pattern is used more
+     * than once, since a pattern is only compiled when it is created.
+     *
+     * @param pattern
+     *         The pattern to match. The condition fails if the pattern is
+     *         {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue matches(final @Nullable Pattern pattern) {
+        return append(StringConditions.matches(pattern));
     }
 
     /**
@@ -467,32 +1010,87 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
      * @return This value (fluent interface).
      */
     public StringValue doesNotMatch(final @Nullable String regex) {
-
-        final ConditionName name = ConditionName.of("doesNotMatch", regex);
-
-        return append(
-                regex == null ?
-                        Conditions.fail(name, NULL_REGEX) :
-                        matchesCondition(regex).negated(name)
-        );
+        return append(StringConditions.doesNotMatch(regex));
     }
 
-    private Condition<String> matchesCondition(final @Nullable String regex) {
+    /**
+     * Checks if the supplied pattern does not match the entire subject.
+     *
+     * @param pattern
+     *         The pattern to not match. The condition fails if the pattern is
+     *         {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue doesNotMatch(final @Nullable Pattern pattern) {
+        return append(StringConditions.doesNotMatch(pattern));
+    }
 
-        final ConditionName name = ConditionName.of("matches", regex);
+    /**
+     * Checks if any part of the subject matches the supplied regular
+     * expression. For example, {@code "The One Ring"} includes a match of
+     * {@code "R[a-z]+"}. Unlike this condition, {@link #matches(String)} must
+     * match the entire subject.
+     * <p>
+     * If the regular expression is invalid, evaluating this value throws a
+     * {@link PatternSyntaxException}, whose message includes the regular
+     * expression. If this value is secret, a {@link SecretEvaluationException}
+     * that does not include it is thrown instead.
+     *
+     * @param regex
+     *         The regular expression to find. The condition fails if the
+     *         regular expression is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue includesMatchOf(final @Nullable String regex) {
+        return append(StringConditions.includesMatchOf(regex));
+    }
 
-        if (regex == null) {
-            return Conditions.fail(name, NULL_REGEX);
-        }
+    /**
+     * Checks if any part of the subject matches the supplied pattern. Unlike
+     * this condition, {@link #matches(Pattern)} must match the entire subject.
+     *
+     * @param pattern
+     *         The pattern to find. The condition fails if the pattern is
+     *         {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue includesMatchOf(final @Nullable Pattern pattern) {
+        return append(StringConditions.includesMatchOf(pattern));
+    }
 
-        return expression(s -> s.matches(regex))
-                .name(name)
-                .expected(Statement.of("matches[").value(regex).literal("]"))
-                .hint(Statement.of("Subject does not match '")
-                        .value(regex)
-                        .literal("' (the regex must match the entire string)"))
-                .explanation(Statement.of("Subject matches '").value(regex).literal("'"))
-                .build();
+    /**
+     * Checks if no part of the subject matches the supplied regular
+     * expression.
+     * <p>
+     * If the regular expression is invalid, evaluating this value throws a
+     * {@link PatternSyntaxException}, whose message includes the regular
+     * expression. If this value is secret, a {@link SecretEvaluationException}
+     * that does not include it is thrown instead.
+     *
+     * @param regex
+     *         The regular expression that should not be found. The condition
+     *         fails if the regular expression is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue excludesMatchOf(final @Nullable String regex) {
+        return append(StringConditions.excludesMatchOf(regex));
+    }
+
+    /**
+     * Checks if no part of the subject matches the supplied pattern.
+     *
+     * @param pattern
+     *         The pattern that should not be found. The condition fails if the
+     *         pattern is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public StringValue excludesMatchOf(final @Nullable Pattern pattern) {
+        return append(StringConditions.excludesMatchOf(pattern));
     }
 
     /**
@@ -520,6 +1118,109 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return append(
                 caseInsensitiveEqualTo(other).negated(ConditionName.of("isNotCaseInsensitiveEqualTo", other))
         );
+    }
+
+    /**
+     * Checks if the subject includes the supplied character sequence, ignoring
+     * case. For example, {@code "The One Ring"} includes {@code "ring"}. Case
+     * is ignored in the same way as {@link String#equalsIgnoreCase(String)}.
+     *
+     * @param desired
+     *         The desired character sequence. The condition fails if this
+     *         character sequence is {@code null}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #includes(CharSequence)
+     */
+    public StringValue includesIgnoringCase(final @Nullable CharSequence desired) {
+        return append(StringConditions.includesIgnoringCase(asString(desired)));
+    }
+
+    /**
+     * Checks if the subject excludes the supplied character sequence, ignoring
+     * case. Case is ignored in the same way as
+     * {@link String#equalsIgnoreCase(String)}.
+     *
+     * @param undesired
+     *         The undesired character sequence. The condition passes if this
+     *         character sequence is {@code null}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #excludes(CharSequence)
+     */
+    public StringValue excludesIgnoringCase(final @Nullable CharSequence undesired) {
+        return append(StringConditions.excludesIgnoringCase(asString(undesired)));
+    }
+
+    /**
+     * Checks if the subject starts with the supplied character sequence,
+     * ignoring case. For example, {@code "Gandalf the Grey"} starts with
+     * {@code "gandalf"}. Case is ignored in the same way as
+     * {@link String#equalsIgnoreCase(String)}.
+     *
+     * @param desired
+     *         The desired character sequence. The condition fails if this
+     *         character sequence is {@code null}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #startsWith(CharSequence)
+     */
+    public StringValue startsWithIgnoringCase(final @Nullable CharSequence desired) {
+        return append(StringConditions.startsWithIgnoringCase(asString(desired)));
+    }
+
+    /**
+     * Checks if the subject does not start with the supplied character
+     * sequence, ignoring case. Case is ignored in the same way as
+     * {@link String#equalsIgnoreCase(String)}.
+     *
+     * @param undesired
+     *         The undesired character sequence. The condition passes if this
+     *         character sequence is {@code null}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #doesNotStartWith(CharSequence)
+     */
+    public StringValue doesNotStartWithIgnoringCase(final @Nullable CharSequence undesired) {
+        return append(StringConditions.doesNotStartWithIgnoringCase(asString(undesired)));
+    }
+
+    /**
+     * Checks if the subject ends with the supplied character sequence, ignoring
+     * case. For example, {@code "The One Ring"} ends with {@code "ring"}. Case
+     * is ignored in the same way as {@link String#equalsIgnoreCase(String)}.
+     *
+     * @param desired
+     *         The desired character sequence. The condition fails if this
+     *         character sequence is {@code null}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #endsWith(CharSequence)
+     */
+    public StringValue endsWithIgnoringCase(final @Nullable CharSequence desired) {
+        return append(StringConditions.endsWithIgnoringCase(asString(desired)));
+    }
+
+    /**
+     * Checks if the subject does not end with the supplied character sequence,
+     * ignoring case. Case is ignored in the same way as
+     * {@link String#equalsIgnoreCase(String)}.
+     *
+     * @param undesired
+     *         The undesired character sequence. The condition passes if this
+     *         character sequence is {@code null}.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #doesNotEndWith(CharSequence)
+     */
+    public StringValue doesNotEndWithIgnoringCase(final @Nullable CharSequence undesired) {
+        return append(StringConditions.doesNotEndWithIgnoringCase(asString(undesired)));
     }
 
     private static Condition<String> caseInsensitiveEqualTo(final @Nullable String other) {

@@ -12,6 +12,7 @@ import io.github.libzeal.zeal.values.core.test.ValueTestCaseBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -1092,5 +1093,277 @@ public abstract class BaseValueTest<T, E extends BaseValue<T, E>> {
         value.isEqualTo(nonNullValueB());
 
         assertEquals("isEqualTo[(secret)]", value.children().getFirst().name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // isOneOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    final void givenEqualValue_whenIsOneOf_thenTrue() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isOneOf(a, b))
+                .result(true)
+                .name("isOneOf")
+                .expected("one of " + described(List.of(a, b)))
+                .actual(described(a))
+                .hint(described(a) + " is one of " + described(List.of(a, b)))
+                .run();
+    }
+
+    @Test
+    final void givenOtherValue_whenIsOneOf_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isOneOf(b))
+                .result(false)
+                .name("isOneOf")
+                .expected("one of " + described(List.of(b)))
+                .actual(described(a))
+                .hint(described(a) + " is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    @Test
+    final void givenNullSubjectAndNullValue_whenIsOneOf_thenTrue() {
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isOneOf((T) null))
+                .result(true)
+                .name("isOneOf")
+                .expected("one of [(null)]")
+                .actual("(null)")
+                .hint("(null) is one of [(null)]")
+                .run();
+    }
+
+    @Test
+    final void givenNullSubject_whenIsOneOf_thenFalse() {
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isOneOf(b))
+                .result(false)
+                .name("isOneOf")
+                .expected("one of " + described(List.of(b)))
+                .actual("(null)")
+                .hint("(null) is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isIn
+    // -------------------------------------------------------------------------
+
+    @Test
+    final void givenEqualValue_whenIsIn_thenTrue() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isIn(List.of(a, b)))
+                .result(true)
+                .name("isIn")
+                .expected("one of " + described(List.of(a, b)))
+                .actual(described(a))
+                .hint(described(a) + " is one of " + described(List.of(a, b)))
+                .run();
+    }
+
+    @Test
+    final void givenOtherValue_whenIsIn_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isIn(List.of(b)))
+                .result(false)
+                .name("isIn")
+                .expected("one of " + described(List.of(b)))
+                .actual(described(a))
+                .hint(described(a) + " is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    @Test
+    final void givenNullSubjectAndNullValue_whenIsIn_thenTrue() {
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isIn(Collections.singletonList(null)))
+                .result(true)
+                .name("isIn")
+                .expected("one of [(null)]")
+                .actual("(null)")
+                .hint("(null) is one of [(null)]")
+                .run();
+    }
+
+    @Test
+    final void givenNullSubject_whenIsIn_thenFalse() {
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isIn(List.of(b)))
+                .result(false)
+                .name("isIn")
+                .expected("one of " + described(List.of(b)))
+                .actual("(null)")
+                .hint("(null) is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    @Test
+    final void givenNullValues_whenIsIn_thenFalse() {
+        final T a = nonNullValueA();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isIn(null))
+                .result(false)
+                .name("isIn")
+                .expected("(always fails)")
+                .actual(described(a))
+                .hint("Cannot compare to (null) values")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotOneOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    final void givenEqualValue_whenIsNotOneOf_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isNotOneOf(a, b))
+                .result(false)
+                .name("isNotOneOf")
+                .expected("none of " + described(List.of(a, b)))
+                .actual(described(a))
+                .hint(described(a) + " is one of " + described(List.of(a, b)))
+                .run();
+    }
+
+    @Test
+    final void givenOtherValue_whenIsNotOneOf_thenTrue() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isNotOneOf(b))
+                .result(true)
+                .name("isNotOneOf")
+                .expected("none of " + described(List.of(b)))
+                .actual(described(a))
+                .hint(described(a) + " is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    @Test
+    final void givenNullSubjectAndNullValue_whenIsNotOneOf_thenFalse() {
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isNotOneOf((T) null))
+                .result(false)
+                .name("isNotOneOf")
+                .expected("none of [(null)]")
+                .actual("(null)")
+                .hint("(null) is one of [(null)]")
+                .run();
+    }
+
+    @Test
+    final void givenNullSubject_whenIsNotOneOf_thenTrue() {
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isNotOneOf(b))
+                .result(true)
+                .name("isNotOneOf")
+                .expected("none of " + described(List.of(b)))
+                .actual("(null)")
+                .hint("(null) is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotIn
+    // -------------------------------------------------------------------------
+
+    @Test
+    final void givenEqualValue_whenIsNotIn_thenFalse() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isNotIn(List.of(a, b)))
+                .result(false)
+                .name("isNotIn")
+                .expected("none of " + described(List.of(a, b)))
+                .actual(described(a))
+                .hint(described(a) + " is one of " + described(List.of(a, b)))
+                .run();
+    }
+
+    @Test
+    final void givenOtherValue_whenIsNotIn_thenTrue() {
+        final T a = nonNullValueA();
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isNotIn(List.of(b)))
+                .result(true)
+                .name("isNotIn")
+                .expected("none of " + described(List.of(b)))
+                .actual(described(a))
+                .hint(described(a) + " is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    @Test
+    final void givenNullSubjectAndNullValue_whenIsNotIn_thenFalse() {
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isNotIn(Collections.singletonList(null)))
+                .result(false)
+                .name("isNotIn")
+                .expected("none of [(null)]")
+                .actual("(null)")
+                .hint("(null) is one of [(null)]")
+                .run();
+    }
+
+    @Test
+    final void givenNullSubject_whenIsNotIn_thenTrue() {
+        final T b = nonNullValueB();
+        newTestCase()
+                .subject(null)
+                .expression(value -> value.isNotIn(List.of(b)))
+                .result(true)
+                .name("isNotIn")
+                .expected("none of " + described(List.of(b)))
+                .actual("(null)")
+                .hint("(null) is not one of " + described(List.of(b)))
+                .run();
+    }
+
+    @Test
+    final void givenNullValues_whenIsNotIn_thenFalse() {
+        final T a = nonNullValueA();
+        newTestCase()
+                .subject(a)
+                .expression(value -> value.isNotIn(null))
+                .result(false)
+                .name("isNotIn")
+                .expected("(always fails)")
+                .actual(described(a))
+                .hint("Cannot compare to (null) values")
+                .run();
     }
 }

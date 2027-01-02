@@ -368,4 +368,60 @@ class DoubleValueTest extends BaseNumberValueTest<Double, DoubleValue> {
                 .expected("not[NaN]")
                 .run();
     }
+
+    // -------------------------------------------------------------------------
+    // isWholeNumber
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isWholeNumberCases() {
+        return Stream.of(
+                passes(2.0, "2.0"),
+                passes(-0.0, "-0.0"),
+                passes(-3.0, "-3.0"),
+                fails(2.5, "2.5"),
+                fails(-0.1, "-0.1"),
+                fails(Double.NaN, "NaN"),
+                fails(Double.POSITIVE_INFINITY, "Infinity"),
+                fails(Double.NEGATIVE_INFINITY, "-Infinity"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isWholeNumberCases")
+    void whenIsWholeNumber_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isWholeNumber())
+                .name("isWholeNumber")
+                .expected("a whole number")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotWholeNumber
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<Double>> isNotWholeNumberCases() {
+        return Stream.of(
+                fails(2.0, "2.0"),
+                fails(-0.0, "-0.0"),
+                fails(-3.0, "-3.0"),
+                passes(2.5, "2.5"),
+                passes(-0.1, "-0.1"),
+                passes(Double.NaN, "NaN"),
+                passes(Double.POSITIVE_INFINITY, "Infinity"),
+                passes(Double.NEGATIVE_INFINITY, "-Infinity"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotWholeNumberCases")
+    void whenIsNotWholeNumber_thenOutcomeIsCorrect(final Case<Double> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotWholeNumber())
+                .name("isNotWholeNumber")
+                .expected("not a whole number")
+                .run();
+    }
 }

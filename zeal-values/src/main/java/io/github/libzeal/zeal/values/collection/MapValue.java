@@ -99,6 +99,16 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
         return append(SizeConditions.isShorterThanOrEqualTo(size, Map::size));
     }
 
+    @Override
+    public MapValue<K, V> hasSizeBetween(final int lower, final int upper) {
+        return append(SizeConditions.hasSizeBetween(lower, upper, Map::size));
+    }
+
+    @Override
+    public MapValue<K, V> doesNotHaveSizeBetween(final int lower, final int upper) {
+        return append(SizeConditions.doesNotHaveSizeBetween(lower, upper, Map::size));
+    }
+
     // -------------------------------------------------------------------------
     // Keys
     // -------------------------------------------------------------------------
@@ -333,6 +343,130 @@ public final class MapValue<K extends @Nullable Object, V extends @Nullable Obje
     @SafeVarargs
     public final MapValue<K, V> doesNotHaveKeysExactlyOf(final K... undesired) {
         return doesNotHaveKeysExactly(Arrays.asList(undesired));
+    }
+
+    /**
+     * Checks if every key of the value is one of the supplied keys. The value
+     * does not need to include all of the supplied keys. If the value is empty,
+     * the condition passes. For a condition that requires all of the keys, see
+     * {@link #hasKeysExactly(Collection)}.
+     * <p>
+     * For example, if the supplied keys are {@code Frodo} and {@code Sam}, a
+     * value with the keys:
+     * <ul>
+     *     <li>{@code [Frodo, Sam]} passes</li>
+     *     <li>{@code [Frodo]} passes, since {@code Sam} does not need to be
+     *     included</li>
+     *     <li>{@code [Frodo, Gollum]} fails, since {@code Gollum} is not one of
+     *     the supplied keys</li>
+     * </ul>
+     * <p>
+     * A sorted map compares keys using its comparator. For example, a
+     * {@link TreeMap} that ignores case treats {@code a} and {@code A} as the
+     * same key.
+     *
+     * @param desired
+     *         The keys that the value can include. The condition passes if this
+     *         collection is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public MapValue<K, V> includesOnlyKeys(final @Nullable Collection<? extends K> desired) {
+        return append(MapConditions.includesOnlyKeys(desired));
+    }
+
+    /**
+     * Checks if every key of the value is one of the supplied keys. The value
+     * does not need to include all of the supplied keys. If the value is empty,
+     * the condition passes. For a condition that requires all of the keys, see
+     * {@link #hasKeysExactly(Collection)}.
+     * <p>
+     * For example, if the supplied keys are {@code Frodo} and {@code Sam}, a
+     * value with the keys:
+     * <ul>
+     *     <li>{@code [Frodo, Sam]} passes</li>
+     *     <li>{@code [Frodo]} passes, since {@code Sam} does not need to be
+     *     included</li>
+     *     <li>{@code [Frodo, Gollum]} fails, since {@code Gollum} is not one of
+     *     the supplied keys</li>
+     * </ul>
+     * <p>
+     * A sorted map compares keys using its comparator. For example, a
+     * {@link TreeMap} that ignores case treats {@code a} and {@code A} as the
+     * same key.
+     *
+     * @param desired
+     *         The keys that the value can include.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #includesOnlyKeys(Collection)
+     */
+    @SafeVarargs
+    public final MapValue<K, V> includesOnlyKeysOf(final K... desired) {
+        return includesOnlyKeys(Arrays.asList(desired));
+    }
+
+    /**
+     * Checks if at least one key of the value is not one of the supplied keys.
+     * If the value is empty, the condition fails.
+     * <p>
+     * For example, if the supplied keys are {@code Frodo} and {@code Sam}, a
+     * value with the keys:
+     * <ul>
+     *     <li>{@code [Frodo, Gollum]} passes, since {@code Gollum} is not one
+     *     of the supplied keys</li>
+     *     <li>{@code [Gollum]} passes, for the same reason</li>
+     *     <li>{@code [Frodo, Sam]} fails, since both keys were supplied</li>
+     *     <li>{@code [Frodo]} fails, since {@code Frodo} was supplied</li>
+     * </ul>
+     * <p>
+     * A sorted map compares keys using its comparator. For example, a
+     * {@link TreeMap} that ignores case treats {@code a} and {@code A} as the
+     * same key.
+     *
+     * @param undesired
+     *         The keys to compare. The condition passes if this collection is
+     *         {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public MapValue<K, V> doesNotIncludeOnlyKeys(final @Nullable Collection<? extends K> undesired) {
+        return append(MapConditions.doesNotIncludeOnlyKeys(undesired));
+    }
+
+    /**
+     * Checks if at least one key of the value is not one of the supplied keys.
+     * If the value is empty, the condition fails.
+     * <p>
+     * For example, if the supplied keys are {@code Frodo} and {@code Sam}, a
+     * value with the keys:
+     * <ul>
+     *     <li>{@code [Frodo, Gollum]} passes, since {@code Gollum} is not one
+     *     of the supplied keys</li>
+     *     <li>{@code [Gollum]} passes, for the same reason</li>
+     *     <li>{@code [Frodo, Sam]} fails, since both keys were supplied</li>
+     *     <li>{@code [Frodo]} fails, since {@code Frodo} was supplied</li>
+     * </ul>
+     * <p>
+     * A sorted map compares keys using its comparator. For example, a
+     * {@link TreeMap} that ignores case treats {@code a} and {@code A} as the
+     * same key.
+     *
+     * @param undesired
+     *         The keys to compare.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #doesNotIncludeOnlyKeys(Collection)
+     */
+    @SafeVarargs
+    public final MapValue<K, V> doesNotIncludeOnlyKeysOf(final K... undesired) {
+        return doesNotIncludeOnlyKeys(Arrays.asList(undesired));
     }
 
     // -------------------------------------------------------------------------

@@ -107,6 +107,20 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
         );
     }
 
+    @Override
+    public V hasSizeBetween(final int lower, final int upper) {
+        return append(
+                SizeConditions.hasSizeBetween(lower, upper, operations::size)
+        );
+    }
+
+    @Override
+    public V doesNotHaveSizeBetween(final int lower, final int upper) {
+        return append(
+                SizeConditions.doesNotHaveSizeBetween(lower, upper, operations::size)
+        );
+    }
+
     /**
      * Checks that the value includes the supplied element.
      *
@@ -241,6 +255,211 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
     @SafeVarargs
     public final V excludesAnyOf(final @Nullable T... desired) {
         return excludesAny(Arrays.asList(desired));
+    }
+
+    /**
+     * Checks if every element of the value is one of the supplied elements. The
+     * value does not need to include all of the supplied elements, and it can
+     * include the same element more than once. If the value is empty, the
+     * condition passes.
+     * <p>
+     * For example, {@code [Frodo, Frodo]} includes only {@code Frodo} and
+     * {@code Sam}, but {@code [Frodo, Gollum]} does not.
+     *
+     * @param desired
+     *         The elements that the value can include. The condition passes if
+     *         this collection is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V includesOnly(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.includesOnly(desired, operations)
+        );
+    }
+
+    /**
+     * Checks if every element of the value is one of the supplied elements. The
+     * value does not need to include all of the supplied elements, and it can
+     * include the same element more than once. If the value is empty, the
+     * condition passes.
+     * <p>
+     * For example, {@code [Frodo, Frodo]} includes only {@code Frodo} and
+     * {@code Sam}, but {@code [Frodo, Gollum]} does not.
+     *
+     * @param desired
+     *         The elements that the value can include.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #includesOnly(Collection)
+     */
+    @SafeVarargs
+    public final V includesOnlyOf(final @Nullable T... desired) {
+        return includesOnly(Arrays.asList(desired));
+    }
+
+    /**
+     * Checks if at least one element of the value is not one of the supplied
+     * elements. If the value is empty, the condition fails.
+     *
+     * @param undesired
+     *         The elements to compare. The condition passes if this collection
+     *         is {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V doesNotIncludeOnly(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                SequenceConditions.doesNotIncludeOnly(undesired, operations)
+        );
+    }
+
+    /**
+     * Checks if at least one element of the value is not one of the supplied
+     * elements. If the value is empty, the condition fails.
+     *
+     * @param undesired
+     *         The elements to compare.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #doesNotIncludeOnly(Collection)
+     */
+    @SafeVarargs
+    public final V doesNotIncludeOnlyOf(final @Nullable T... undesired) {
+        return doesNotIncludeOnly(Arrays.asList(undesired));
+    }
+
+    /**
+     * Checks if the value has exactly the supplied elements, in any order. An
+     * element that is supplied twice must also occur twice in the value. For
+     * example, {@code [Sam, Frodo]} has exactly the elements {@code Frodo} and
+     * {@code Sam}, but {@code [Sam, Frodo, Frodo]} does not.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param desired
+     *         The desired elements. The condition fails if this collection is
+     *         {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V hasElementsExactly(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                SequenceConditions.hasElementsExactly(desired, operations)
+        );
+    }
+
+    /**
+     * Checks if the value has exactly the supplied elements, in any order. An
+     * element that is supplied twice must also occur twice in the value. For
+     * example, {@code [Sam, Frodo]} has exactly the elements {@code Frodo} and
+     * {@code Sam}, but {@code [Sam, Frodo, Frodo]} does not.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param desired
+     *         The desired elements.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #hasElementsExactly(Collection)
+     */
+    @SafeVarargs
+    public final V hasElementsExactlyOf(final @Nullable T... desired) {
+        return hasElementsExactly(Arrays.asList(desired));
+    }
+
+    /**
+     * Checks if the value does not have exactly the supplied elements, in any
+     * order. This condition passes if an element is missing, is not one of the
+     * supplied elements, or occurs a different number of times.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param undesired
+     *         The undesired elements. The condition fails if this collection is
+     *         {@code null}.
+     *
+     * @return This value (fluent interface).
+     */
+    public V doesNotHaveElementsExactly(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                SequenceConditions.doesNotHaveElementsExactly(undesired, operations)
+        );
+    }
+
+    /**
+     * Checks if the value does not have exactly the supplied elements, in any
+     * order. This condition passes if an element is missing, is not one of the
+     * supplied elements, or occurs a different number of times.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @param undesired
+     *         The undesired elements.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied varargs argument is {@code null}.
+     * @see #doesNotHaveElementsExactly(Collection)
+     */
+    @SafeVarargs
+    public final V doesNotHaveElementsExactlyOf(final @Nullable T... undesired) {
+        return doesNotHaveElementsExactly(Arrays.asList(undesired));
+    }
+
+    /**
+     * Checks if at least one element occurs more than once in the value.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @return This value (fluent interface).
+     */
+    public V hasDuplicates() {
+        return append(
+                SequenceConditions.hasDuplicates(operations)
+        );
+    }
+
+    /**
+     * Checks if every element occurs only once in the value. If the value is
+     * empty, the condition passes.
+     * <p>
+     * Elements are only compared using {@link Object#equals(Object)}, so they
+     * do not need a hash code or an order. Each element can be compared to all
+     * of the others, so this condition is slow for very large values, such as
+     * those with more than 100,000 elements.
+     *
+     * @return This value (fluent interface).
+     */
+    public V doesNotHaveDuplicates() {
+        return append(
+                SequenceConditions.doesNotHaveDuplicates(operations)
+        );
     }
 
     /**
@@ -442,6 +661,46 @@ public abstract class BaseSequenceValue<S, T extends @Nullable Object, V extends
     public V noneSatisfies(final Predicate<? super T> predicate) {
         return append(
                 SequenceConditions.noneSatisfies(predicate, operations)
+        );
+    }
+
+    /**
+     * Checks if exactly the supplied number of elements satisfy the supplied
+     * predicate.
+     *
+     * @param count
+     *         The desired number of elements.
+     * @param predicate
+     *         The predicate used to test each element.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public V exactlySatisfy(final long count, final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.exactlySatisfy(count, predicate, operations)
+        );
+    }
+
+    /**
+     * Checks if the number of elements that satisfy the supplied predicate
+     * differs from the supplied number.
+     *
+     * @param count
+     *         The undesired number of elements.
+     * @param predicate
+     *         The predicate used to test each element.
+     *
+     * @return This value (fluent interface).
+     *
+     * @throws NullPointerException
+     *         The supplied predicate is {@code null}.
+     */
+    public V doesNotExactlySatisfy(final long count, final Predicate<? super T> predicate) {
+        return append(
+                SequenceConditions.doesNotExactlySatisfy(count, predicate, operations)
         );
     }
 }

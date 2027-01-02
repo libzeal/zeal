@@ -5,11 +5,13 @@ import io.github.libzeal.zeal.values.core.test.Case;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
 import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
+import static io.github.libzeal.zeal.values.core.test.Described.described;
 
 public class CharacterValueTest extends BaseValueTest<Character,
         CharacterValue> {
@@ -476,6 +478,186 @@ public class CharacterValueTest extends BaseValueTest<Character,
                 .expression(value -> value.isNotUpperCase())
                 .name("isNotUpperCase")
                 .expected("not upper case")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isAscii
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(chars = { 'a', '7', ' ', '\0', '\177' })
+    void givenMatching_whenIsAscii_thenTrue(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isAscii)
+                .result(true)
+                .name("isAscii")
+                .expected("an ASCII character")
+                .actual(described(subject))
+                .run();
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = { '\u0080', '\u00E9', '\u03A9' })
+    void givenOther_whenIsAscii_thenFalse(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isAscii)
+                .result(false)
+                .name("isAscii")
+                .expected("an ASCII character")
+                .actual(described(subject))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotAscii
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(chars = { '\u0080', '\u00E9', '\u03A9' })
+    void givenOther_whenIsNotAscii_thenTrue(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isNotAscii)
+                .result(true)
+                .name("isNotAscii")
+                .expected("not an ASCII character")
+                .actual(described(subject))
+                .run();
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = { 'a', '7', ' ', '\0', '\177' })
+    void givenMatching_whenIsNotAscii_thenFalse(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isNotAscii)
+                .result(false)
+                .name("isNotAscii")
+                .expected("not an ASCII character")
+                .actual(described(subject))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isControl
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(chars = { '\n', '\0', '\177', '\u0080' })
+    void givenMatching_whenIsControl_thenTrue(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isControl)
+                .result(true)
+                .name("isControl")
+                .expected("a control character")
+                .actual(described(subject))
+                .run();
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = { 'a', ' ', '\u200B' })
+    void givenOther_whenIsControl_thenFalse(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isControl)
+                .result(false)
+                .name("isControl")
+                .expected("a control character")
+                .actual(described(subject))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotControl
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(chars = { 'a', ' ', '\u200B' })
+    void givenOther_whenIsNotControl_thenTrue(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isNotControl)
+                .result(true)
+                .name("isNotControl")
+                .expected("not a control character")
+                .actual(described(subject))
+                .run();
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = { '\n', '\0', '\177', '\u0080' })
+    void givenMatching_whenIsNotControl_thenFalse(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isNotControl)
+                .result(false)
+                .name("isNotControl")
+                .expected("not a control character")
+                .actual(described(subject))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isPrintable
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(chars = { 'a', '7', ' ', '!', '\u00E9', '\u0301', '\u20AC', '\u00A0' })
+    void givenMatching_whenIsPrintable_thenTrue(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isPrintable)
+                .result(true)
+                .name("isPrintable")
+                .expected("a printable character")
+                .actual(described(subject))
+                .run();
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = { '\n', '\177', '\u200B', '\uD83D', '\uE000', '\u0378', '\u2028', '\u2029' })
+    void givenOther_whenIsPrintable_thenFalse(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isPrintable)
+                .result(false)
+                .name("isPrintable")
+                .expected("a printable character")
+                .actual(described(subject))
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotPrintable
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @ValueSource(chars = { '\n', '\177', '\u200B', '\uD83D', '\uE000', '\u0378', '\u2028', '\u2029' })
+    void givenOther_whenIsNotPrintable_thenTrue(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isNotPrintable)
+                .result(true)
+                .name("isNotPrintable")
+                .expected("not a printable character")
+                .actual(described(subject))
+                .run();
+    }
+
+    @ParameterizedTest
+    @ValueSource(chars = { 'a', '7', ' ', '!', '\u00E9', '\u0301', '\u20AC', '\u00A0' })
+    void givenMatching_whenIsNotPrintable_thenFalse(final char subject) {
+        newTestCase()
+                .subject(subject)
+                .expression(CharacterValue::isNotPrintable)
+                .result(false)
+                .name("isNotPrintable")
+                .expected("not a printable character")
+                .actual(described(subject))
                 .run();
     }
 }

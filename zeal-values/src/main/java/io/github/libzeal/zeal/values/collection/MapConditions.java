@@ -423,6 +423,71 @@ final class MapConditions {
                 MapConditions.<K, V>hasKeysExactly(desired).negated(name);
     }
 
+    static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> includesOnlyKeys(
+            final @Nullable Collection<? extends K> desired
+    ) {
+
+        final ConditionName name = ConditionName.of("includesOnlyKeys");
+
+        if (desired == null) {
+            return Conditions.pass(name, nullDesired(Noun.KEY));
+        }
+
+        return ConditionBuilder.observing((Map<K, V> m) -> UnexpectedKeys.of(m, desired))
+                .passesIf(keys -> keys.unexpected().isEmpty())
+                .name(name)
+                .expected(Statement.of("only keys ").value(desired))
+                .negatedExpected(Statement.of("not only keys ").value(desired))
+                .actual(context -> Statement.of("keys = ").value(context.observed().actual()))
+                .hint(context -> Statement.of("Unexpected keys: ").value(context.observed().unexpected()))
+                .explanation("Subject includes only the desired keys")
+                .build();
+    }
+
+    private record UnexpectedKeys(List<?> actual, List<?> unexpected) {
+
+        private static <K extends @Nullable Object> UnexpectedKeys of(
+                final Map<K, ?> map,
+                final Collection<? extends K> desired
+        ) {
+
+            // A sorted map finds its keys using its comparator, such as one that
+            // ignores case
+            final Comparator<? super K> comparator = map instanceof final SortedMap<K, ?> sorted ?
+                    sorted.comparator() :
+                    null;
+
+            final Set<K> distinct = new HashSet<>(desired);
+            final List<K> actual = new ArrayList<>(map.keySet());
+            final Predicate<K> isDesired = comparator == null ?
+                    distinct::contains :
+                    key -> distinct.contains(key) || isAnySame(key, distinct, comparator);
+
+            return new UnexpectedKeys(actual, filter(actual, isDesired.negate()));
+        }
+
+        private static <K extends @Nullable Object> boolean isAnySame(
+                final K key,
+                final Collection<K> desired,
+                final Comparator<? super K> comparator
+        ) {
+            // Some comparators do not permit null, which is then only the same
+            // as null
+            return key != null && desired.stream().anyMatch(d -> d != null && comparator.compare(key, d) == 0);
+        }
+    }
+
+    static <K extends @Nullable Object, V extends @Nullable Object> Condition<Map<K, V>> doesNotIncludeOnlyKeys(
+            final @Nullable Collection<? extends K> undesired
+    ) {
+
+        final ConditionName name = ConditionName.of("doesNotIncludeOnlyKeys");
+
+        return undesired == null ?
+                Conditions.pass(name, nullDesired(Noun.KEY)) :
+                MapConditions.<K, V>includesOnlyKeys(undesired).negated(name);
+    }
+
     private record KeyDifference(
             List<?> actual, List<?> notFound, List<?> unexpected,
             boolean sizeMatches
