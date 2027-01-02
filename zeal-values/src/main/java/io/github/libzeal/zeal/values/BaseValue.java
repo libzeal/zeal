@@ -4,13 +4,18 @@ import io.github.libzeal.zeal.logic.Expression;
 import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.describe.Description.Phrase;
+import io.github.libzeal.zeal.logic.describe.LookAlike;
 import io.github.libzeal.zeal.logic.unary.*;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder.Observing;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -73,6 +78,7 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> extends UnaryAndEx
     private static final String WRAPPED_VALUE = "Cannot compare to a wrapped value. Pass the value itself, such as "
             + "value(name).isEqualTo(\"Frodo\"), instead of value(name).isEqualTo(value(\"Frodo\")). If either one is "
             + "secret, mark the value being checked, such as secret(value(password)).isNotEqualTo(username).";
+    private static final String NULL_VALUES = "Cannot compare to (null) values";
     private static final String SATISFIES_PREDICATE = "satisfies predicate";
     private static final String DOES_NOT_SATISFY_PREDICATE = "does not satisfy predicate";
 
@@ -614,6 +620,83 @@ public abstract class BaseValue<T, E extends BaseValue<T, E>> extends UnaryAndEx
                         Conditions.fail(name, NULL_COMPARATOR) :
                         comparatorEqualTo(other, comparator).negated(name)
         );
+    }
+
+    @SafeVarargs
+    public final E isOneOf(final @Nullable T... values) {
+        return append(oneOfCondition("isOneOf", Arrays.asList(values)));
+    }
+
+    @SafeVarargs
+    public final E isNotOneOf(final @Nullable T... values) {
+        return append(notOneOfCondition("isNotOneOf", Arrays.asList(values)));
+    }
+
+    public E isIn(final @Nullable Collection<? extends @Nullable T> values) {
+        return append(oneOfCondition("isIn", values));
+    }
+
+    public E isNotIn(final @Nullable Collection<? extends @Nullable T> values) {
+        return append(notOneOfCondition("isNotIn", values));
+    }
+
+    private Condition<T> oneOfCondition(
+            final String method,
+            final @Nullable Collection<? extends @Nullable T> values
+    ) {
+
+        final Description name = ConditionName.of(method);
+
+        return invalidValues(values)
+                .map(reason -> Conditions.<T>fail(name, reason))
+                .orElseGet(() -> equalToAny(name, requireNonNull(values)));
+    }
+
+    private Condition<T> notOneOfCondition(
+            final String method,
+            final @Nullable Collection<? extends @Nullable T> values
+    ) {
+
+        final Description name = ConditionName.of(method);
+
+        return invalidValues(values)
+                .map(reason -> Conditions.<T>fail(name, reason))
+                .orElseGet(() -> equalToAny(name, requireNonNull(values)).negated(name));
+    }
+
+    private static Optional<String> invalidValues(final @Nullable Collection<?> values) {
+
+        if (values == null) {
+            return Optional.of(NULL_VALUES);
+        }
+
+        final boolean isAnyWrapped = values.stream().anyMatch(BaseValue.class::isInstance);
+
+        return isAnyWrapped ? Optional.of(WRAPPED_VALUE) : Optional.empty();
+    }
+
+    private Condition<T> equalToAny(final Description name, final Collection<? extends @Nullable T> values) {
+        return nullableExpression(subject -> values.stream().anyMatch(value -> Objects.deepEquals(subject, value)))
+                .name(name)
+                .expected(Statement.of("one of ").value(values))
+                .negatedExpected(Statement.of("none of ").value(values))
+                .hint(context -> notOneOfHint(context.subject(), values))
+                .explanation(context -> Statement.ofValue(context.subject()).literal(" is one of ").value(values))
+                .build();
+    }
+
+    private static Statement notOneOfHint(final @Nullable Object subject, final Collection<?> values) {
+
+        final Statement hint = Statement.ofValue(subject).literal(" is not one of ").value(values);
+
+        return LookAlike.find(Collections.singletonList(subject), values)
+                .map(lookAlike -> Statement.of(lookAlike.desired())
+                        .literal(" is not one of ")
+                        .value(values)
+                        .literal(", but ")
+                        .append(Statement.of(lookAlike.found()))
+                        .literal(" is"))
+                .orElse(hint);
     }
 
     private Condition<T> comparatorEqualTo(final T other, final @Nullable Comparator<? super T> comparator) {

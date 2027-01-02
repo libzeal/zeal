@@ -1,12 +1,17 @@
 package io.github.libzeal.zeal.values.core;
 
+import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.evaluation.Evaluation;
 import io.github.libzeal.zeal.values.BaseValueTest;
 import io.github.libzeal.zeal.values.Values;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Optional;
+
 import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SuppressWarnings("java:S2187")
@@ -136,5 +141,68 @@ class ObjectValueTest extends BaseValueTest<Object, ObjectValue<Object>> {
 
         assertTrue(evaluation.isTrue());
         assertEquals("Object value: (toString() failed: IllegalStateException)", evaluation.name().toString());
+    }
+
+    // -------------------------------------------------------------------------
+    // isOneOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenWrappedValue_whenIsOneOf_thenFails() {
+
+        final Object wrapped = new StringValue("Frodo");
+        final Evaluation evaluation = new ObjectValue<Object>("Frodo").isOneOf(wrapped).evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+    }
+
+    @Test
+    void givenValueThatLooksTheSame_whenIsOneOf_thenHintShowsTypes() {
+
+        final Evaluation evaluation = new ObjectValue<Object>(7).isOneOf(7L, 9L).evaluate(defaults()).evaluated().get(0);
+
+        assertEquals(
+                Optional.of("7 (Integer) is not one of [7, 9], but 7 (Long) is"),
+                evaluation.rationale().hint().map(Description::toString)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // isIn
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenWrappedValue_whenIsIn_thenFails() {
+
+        final Object wrapped = new StringValue("Frodo");
+        final Evaluation evaluation = new ObjectValue<Object>("Frodo").isIn(List.of(wrapped)).evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotOneOf
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenWrappedValue_whenIsNotOneOf_thenFails() {
+
+        final Object wrapped = new StringValue("Frodo");
+        final Evaluation evaluation = new ObjectValue<Object>("Frodo").isNotOneOf(wrapped).evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotIn
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenWrappedValue_whenIsNotIn_thenFails() {
+
+        final Object wrapped = new StringValue("Frodo");
+        final Evaluation evaluation = new ObjectValue<Object>("Frodo").isNotIn(List.of(wrapped)).evaluate(defaults());
+
+        assertFalse(evaluation.isTrue());
     }
 }
