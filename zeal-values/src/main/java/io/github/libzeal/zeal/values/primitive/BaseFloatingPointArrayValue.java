@@ -4,10 +4,13 @@ import io.github.libzeal.zeal.logic.describe.Description;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.evaluation.SecretEvaluationException;
 import io.github.libzeal.zeal.logic.unary.Condition;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -127,7 +130,7 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
                 .build();
     }
 
-    private RuntimeException invalidTolerance(final Description name, final double tolerance) {
+    private RuntimeException invalidTolerance(final Description name, final Number tolerance) {
 
         final IllegalArgumentException invalid =
                 new IllegalArgumentException("Tolerance must be zero or greater, but was " + tolerance);
@@ -168,5 +171,121 @@ abstract class BaseFloatingPointArrayValue<A, T extends Number, V extends BaseFl
     @Override
     public V isDescending() {
         return super.isDescending();
+    }
+
+    public V includesOnlyFinite() {
+        return append(onlyFiniteCondition());
+    }
+
+    public V doesNotIncludeOnlyFinite() {
+        return append(onlyFiniteCondition().negated(ConditionName.of("doesNotIncludeOnlyFinite")));
+    }
+
+    private Condition<A> onlyFiniteCondition() {
+        return observing(this::firstNotFinite)
+                .passesIf(Optional::isEmpty)
+                .name(ConditionName.of("includesOnlyFinite"))
+                .expected("only finite elements")
+                .negatedExpected("not only finite elements")
+                .actualValue(context -> context.subject())
+                .hint(context -> context.observed().orElseGet(Statement::empty))
+                .explanation("Every element is finite")
+                .build();
+    }
+
+    private Optional<Statement> firstNotFinite(final A array) {
+
+        for (int i = 0; i < operations().size(array); i++) {
+
+            final T element = operations().elementAt(array, i);
+
+            if (!Double.isFinite(element.doubleValue())) {
+                return Optional.of(elementAt(i, element).literal(" is not finite"));
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    private static Statement elementAt(final int index, final Object element) {
+        return Statement.of("Element ").value(element).literal(" at index ").value(index);
+    }
+
+    final V isEqualTo(final @Nullable A other, final T tolerance, final BiPredicate<T, T> isWithinTolerance) {
+
+        final ConditionName name = ConditionName.of("isEqualTo", other, tolerance);
+
+        return append(isEqualToCondition(name, other, tolerance, isWithinTolerance));
+    }
+
+    final V isNotEqualTo(final @Nullable A other, final T tolerance, final BiPredicate<T, T> isWithinTolerance) {
+
+        final ConditionName name = ConditionName.of("isNotEqualTo", other, tolerance);
+        final Condition<A> condition = isEqualToCondition(name, other, tolerance, isWithinTolerance);
+
+        return append(other == null ? condition : condition.negated(name));
+    }
+
+    private Condition<A> isEqualToCondition(
+            final ConditionName name,
+            final @Nullable A other,
+            final T tolerance,
+            final BiPredicate<T, T> isWithinTolerance
+    ) {
+
+        if (!(tolerance.doubleValue() >= 0)) {
+            throw invalidTolerance(name, tolerance);
+        }
+
+        if (other == null) {
+            return Conditions.fail(name, "Cannot compare to a (null) array");
+        }
+
+        return observing(array -> firstDifference(array, other, tolerance, isWithinTolerance))
+                .passesIf(Optional::isEmpty)
+                .name(name)
+                .expected(Statement.ofValue(other).literal(" +/- ").value(tolerance))
+                .actualValue(context -> context.subject())
+                .hint(context -> context.observed().orElseGet(Statement::empty))
+                .explanation(Statement.of("Every element is within ").value(tolerance).literal(" of expected"))
+                .build();
+    }
+
+    private Optional<Statement> firstDifference(
+            final A array,
+            final A other,
+            final T tolerance,
+            final BiPredicate<T, T> isWithinTolerance
+    ) {
+
+        final int size = operations().size(array);
+        final int otherSize = operations().size(other);
+
+        if (size != otherSize) {
+            return Optional.of(
+                    Statement.of("Size ")
+                            .value(size)
+                            .literal(" is not equal to the expected size of ")
+                            .value(otherSize)
+            );
+        }
+
+        for (int i = 0; i < size; i++) {
+
+            final T element = operations().elementAt(array, i);
+            final T expected = operations().elementAt(other, i);
+
+            if (!isWithinTolerance.test(element, expected)) {
+                return Optional.of(
+                        elementAt(i, element)
+                                .literal(" is not within ")
+                                .value(tolerance)
+                                .literal(" of ")
+                                .value(expected)
+                );
+            }
+        }
+
+        return Optional.empty();
     }
 }

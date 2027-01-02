@@ -4,6 +4,10 @@ import io.github.libzeal.zeal.values.sdk.OrderedSequenceConditions;
 import io.github.libzeal.zeal.values.sdk.OrderedSequenceOperations;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -103,6 +107,18 @@ public abstract class BaseOrderedSequenceValue<S, T extends @Nullable Object, V 
         );
     }
 
+    public V firstIndexOfIs(final @Nullable T desired, final int index) {
+        return append(
+                OrderedSequenceConditions.firstIndexOfIs(desired, index, operations)
+        );
+    }
+
+    public V firstIndexOfIsNot(final @Nullable T undesired, final int index) {
+        return append(
+                OrderedSequenceConditions.firstIndexOfIsNot(undesired, index, operations)
+        );
+    }
+
     /**
      * Checks that the last occurrence of the desired element is at the desired
      * index.
@@ -168,6 +184,28 @@ public abstract class BaseOrderedSequenceValue<S, T extends @Nullable Object, V 
         );
     }
 
+    public V startsWithAll(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                OrderedSequenceConditions.startsWithAll(desired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V startsWithAllOf(final @Nullable T... desired) {
+        return startsWithAll(Arrays.asList(desired));
+    }
+
+    public V doesNotStartWithAll(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                OrderedSequenceConditions.doesNotStartWithAll(undesired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V doesNotStartWithAllOf(final @Nullable T... undesired) {
+        return doesNotStartWithAll(Arrays.asList(undesired));
+    }
+
     /**
      * Checks that the sequence ends with the supplied element.
      *
@@ -193,6 +231,62 @@ public abstract class BaseOrderedSequenceValue<S, T extends @Nullable Object, V 
     public V doesNotEndWith(final @Nullable T desired) {
         return append(
                 OrderedSequenceConditions.doesNotEndWith(desired, operations)
+        );
+    }
+
+    public V endsWithAll(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                OrderedSequenceConditions.endsWithAll(desired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V endsWithAllOf(final @Nullable T... desired) {
+        return endsWithAll(Arrays.asList(desired));
+    }
+
+    public V doesNotEndWithAll(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                OrderedSequenceConditions.doesNotEndWithAll(undesired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V doesNotEndWithAllOf(final @Nullable T... undesired) {
+        return doesNotEndWithAll(Arrays.asList(undesired));
+    }
+
+    public V includesInOrder(final @Nullable Collection<? extends @Nullable T> desired) {
+        return append(
+                OrderedSequenceConditions.includesInOrder(desired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V includesInOrderOf(final @Nullable T... desired) {
+        return includesInOrder(Arrays.asList(desired));
+    }
+
+    public V doesNotIncludeInOrder(final @Nullable Collection<? extends @Nullable T> undesired) {
+        return append(
+                OrderedSequenceConditions.doesNotIncludeInOrder(undesired, operations)
+        );
+    }
+
+    @SafeVarargs
+    public final V doesNotIncludeInOrderOf(final @Nullable T... undesired) {
+        return doesNotIncludeInOrder(Arrays.asList(undesired));
+    }
+
+    public V isSortedBy(final @Nullable Comparator<? super T> comparator) {
+        return append(
+                OrderedSequenceConditions.isSortedBy(comparator, operations)
+        );
+    }
+
+    public V isNotSortedBy(final @Nullable Comparator<? super T> comparator) {
+        return append(
+                OrderedSequenceConditions.isNotSortedBy(comparator, operations)
         );
     }
 }

@@ -2646,4 +2646,60 @@ class StringValueTest extends BaseValueTest<String, StringValue> {
         assertFalse(new StringValue("").doesNotEndWithIgnoringCase("").evaluate(defaults()).isTrue());
         assertTrue(new StringValue("ring").doesNotEndWithIgnoringCase(null).evaluate(defaults()).isTrue());
     }
+
+    // -------------------------------------------------------------------------
+    // firstIndexOfIs
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> firstIndexOfIsCases() {
+        return Stream.of(
+                passes("a ring ring", "2", "Desired element first found at index 2"),
+                fails("ring ring", "0", "Desired element first found at index 0"),
+                fails("sword", "not found", "Desired element not found in subject"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("firstIndexOfIsCases")
+    void whenFirstIndexOfIs_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.firstIndexOfIs("ring", 2))
+                .name("firstIndexOfIs[ring, 2]")
+                .expected("2")
+                .run();
+    }
+
+    @Test
+    void givenNullArgument_whenFirstIndexOfIs_thenNeverFound() {
+        assertTrue(new StringValue("ring").firstIndexOfIs((String) null, -1).evaluate(defaults()).isTrue());
+    }
+
+    // -------------------------------------------------------------------------
+    // firstIndexOfIsNot
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<String>> firstIndexOfIsNotCases() {
+        return Stream.of(
+                fails("a ring ring", "2", "Desired element first found at index 2"),
+                passes("ring ring", "0", "Desired element first found at index 0"),
+                passes("sword", "not found", "Desired element not found in subject"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("firstIndexOfIsNotCases")
+    void whenFirstIndexOfIsNot_thenOutcomeIsCorrect(final Case<String> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.firstIndexOfIsNot("ring", 2))
+                .name("firstIndexOfIsNot[ring, 2]")
+                .expected("not[2]")
+                .run();
+    }
+
+    @Test
+    void givenNullArgument_whenFirstIndexOfIsNot_thenNeverFound() {
+        assertTrue(new StringValue("ring").firstIndexOfIsNot((String) null, 0).evaluate(defaults()).isTrue());
+    }
 }

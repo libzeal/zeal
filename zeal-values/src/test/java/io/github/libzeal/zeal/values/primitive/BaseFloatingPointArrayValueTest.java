@@ -108,4 +108,50 @@ class BaseFloatingPointArrayValueTest {
 
         assertFalse(thrown.getMessage().contains("-0.1"));
     }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenInvalidToleranceAndSecret_whenIsEqualTo_thenToleranceHidden() {
+
+        final DoubleArrayValue value = Secrets.secret(new DoubleArrayValue(LEAGUES));
+        final SecretEvaluationException thrown =
+                assertThrows(SecretEvaluationException.class, () -> value.isEqualTo(LEAGUES, -0.1));
+
+        assertFalse(thrown.getMessage().contains("-0.1"));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenInvalidToleranceAndSecret_whenIsNotEqualTo_thenToleranceHidden() {
+
+        final DoubleArrayValue value = Secrets.secret(new DoubleArrayValue(LEAGUES));
+        final SecretEvaluationException thrown =
+                assertThrows(SecretEvaluationException.class, () -> value.isNotEqualTo(LEAGUES, -0.1));
+
+        assertFalse(thrown.getMessage().contains("-0.1"));
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyFinite
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLargestElement_whenIncludesOnlyFinite_thenPasses() {
+        assertTrue(passes(new DoubleArrayValue(new double[] { Double.MAX_VALUE }).includesOnlyFinite()));
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyFinite
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenLargestElement_whenDoesNotIncludeOnlyFinite_thenFails() {
+        assertFalse(passes(new DoubleArrayValue(new double[] { Double.MAX_VALUE }).doesNotIncludeOnlyFinite()));
+    }
 }

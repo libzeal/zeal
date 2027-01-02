@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.values.primitive;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.BiPredicate;
+
 /**
  * A value used to evaluate {@code double[]} values.
  *
@@ -85,5 +87,17 @@ public final class DoubleArrayValue extends BaseFloatingPointArrayValue<double[]
      */
     public DoubleArrayValue maximumIsNot(final double undesired) {
         return maximumIsNot(undesired, element -> Double.compare(element, undesired) == 0);
+    }
+
+    public DoubleArrayValue isEqualTo(final double @Nullable [] other, final double tolerance) {
+        return isEqualTo(other, tolerance, isWithin(tolerance));
+    }
+
+    public DoubleArrayValue isNotEqualTo(final double @Nullable [] other, final double tolerance) {
+        return isNotEqualTo(other, tolerance, isWithin(tolerance));
+    }
+
+    private static BiPredicate<Double, Double> isWithin(final double tolerance) {
+        return (element, expected) -> Math.abs(element - expected) <= tolerance;
     }
 }

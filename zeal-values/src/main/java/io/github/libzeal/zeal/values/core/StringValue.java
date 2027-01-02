@@ -398,6 +398,18 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         );
     }
 
+    public StringValue firstIndexOfIs(final @Nullable CharSequence desired, final int index) {
+        return append(
+                OrderedSequenceConditions.firstIndexOfIs(asString(desired), index, STRING_OPERATIONS)
+        );
+    }
+
+    public StringValue firstIndexOfIsNot(final @Nullable CharSequence undesired, final int index) {
+        return append(
+                OrderedSequenceConditions.firstIndexOfIsNot(asString(undesired), index, STRING_OPERATIONS)
+        );
+    }
+
     public StringValue hasLineCountOf(final int count) {
         return append(StringConditions.hasLineCountOf(count));
     }

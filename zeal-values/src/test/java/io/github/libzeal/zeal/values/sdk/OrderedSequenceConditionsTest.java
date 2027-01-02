@@ -2,6 +2,7 @@ package io.github.libzeal.zeal.values.sdk;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static io.github.libzeal.zeal.values.core.test.ConditionAssertions.assertFails;
@@ -267,6 +268,116 @@ class OrderedSequenceConditionsTest {
                 HOBBITS,
                 "excludes[Gollum]",
                 "Subject does not include 'Gollum'"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // firstIndexOfIs
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenMissingElement_whenFirstIndexOfIsNegativeOne_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.firstIndexOfIs("Gollum", -1, OPERATIONS),
+                List.of("Sam"),
+                "firstIndexOfIs[Gollum, -1]",
+                "Desired element not found in subject"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // includesInOrder
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenDuplicateDesired_whenIncludesInOrder_thenEachFoundOnce() {
+        assertFails(
+                OrderedSequenceConditions.includesInOrder(List.of("Sam", "Sam"), OPERATIONS),
+                List.of("Sam", "Frodo"),
+                "includesInOrder",
+                "'Sam' not found after 'Sam' at index 0"
+        );
+    }
+
+    @Test
+    void givenNoDesired_whenIncludesInOrder_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.includesInOrder(List.of(), OPERATIONS),
+                List.of(),
+                "includesInOrder",
+                "Subject includes [] in order"
+        );
+    }
+
+    @Test
+    void givenNullElements_whenIncludesInOrder_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.includesInOrder(Arrays.asList(null, "Sam"), OPERATIONS),
+                Arrays.asList("Frodo", null, "Sam"),
+                "includesInOrder",
+                "Subject includes [(null), Sam] in order"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // startsWithAll
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNoDesired_whenStartsWithAll_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.startsWithAll(List.of(), OPERATIONS),
+                List.of(),
+                "startsWithAll",
+                "Subject starts with []"
+        );
+    }
+
+    @Test
+    void givenNullElement_whenStartsWithAll_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.startsWithAll(Arrays.asList(null, null), OPERATIONS),
+                Arrays.asList(null, null),
+                "startsWithAll",
+                "Subject starts with [(null), (null)]"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // endsWithAll
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenNoDesired_whenEndsWithAll_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.endsWithAll(List.of(), OPERATIONS),
+                List.of(),
+                "endsWithAll",
+                "Subject ends with []"
+        );
+    }
+
+    @Test
+    void givenNullElement_whenEndsWithAll_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.endsWithAll(Arrays.asList(null, null), OPERATIONS),
+                Arrays.asList(null, null),
+                "endsWithAll",
+                "Subject ends with [(null), (null)]"
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // isSortedBy
+    // -------------------------------------------------------------------------
+
+    @Test
+    void givenEqualElements_whenIsSortedBy_thenPasses() {
+        assertPasses(
+                OrderedSequenceConditions.isSortedBy((a, b) -> 0, OPERATIONS),
+                List.of("Sam", "Frodo"),
+                "isSortedBy",
+                "All elements are in order (using comparator)"
         );
     }
 }

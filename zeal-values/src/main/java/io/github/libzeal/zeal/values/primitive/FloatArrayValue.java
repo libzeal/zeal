@@ -2,6 +2,8 @@ package io.github.libzeal.zeal.values.primitive;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.BiPredicate;
+
 /**
  * A value used to evaluate {@code float[]} values.
  *
@@ -85,5 +87,17 @@ public final class FloatArrayValue extends BaseFloatingPointArrayValue<float[], 
      */
     public FloatArrayValue maximumIsNot(final float undesired) {
         return maximumIsNot(undesired, element -> Float.compare(element, undesired) == 0);
+    }
+
+    public FloatArrayValue isEqualTo(final float @Nullable [] other, final float tolerance) {
+        return isEqualTo(other, tolerance, isWithin(tolerance));
+    }
+
+    public FloatArrayValue isNotEqualTo(final float @Nullable [] other, final float tolerance) {
+        return isNotEqualTo(other, tolerance, isWithin(tolerance));
+    }
+
+    private static BiPredicate<Float, Float> isWithin(final float tolerance) {
+        return (element, expected) -> Math.abs(element - expected) <= tolerance;
     }
 }

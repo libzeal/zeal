@@ -6,11 +6,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
+import static io.github.libzeal.zeal.logic.evaluation.EvaluationConfiguration.defaults;
 import static io.github.libzeal.zeal.values.core.test.Case.fails;
 import static io.github.libzeal.zeal.values.core.test.Case.passes;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -327,6 +330,146 @@ class DoubleArrayValueTest extends BaseValueTest<double[], DoubleArrayValue> {
                 .expression(value -> value.sumIsNot(4.0, 0.5))
                 .name("sumIsNot[4.0, 0.5]")
                 .expected("not[sum within 0.5 of 4.0]")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // isEqualTo
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> isEqualToWithToleranceCases() {
+        return Stream.of(
+                passes(new double[] { 1.0, 2.0 }, "[1.0, 2.0]", "Every element is within 0.5 of expected"),
+                passes(new double[] { 1.5, 1.5 }, "[1.5, 1.5]", "Every element is within 0.5 of expected"),
+                fails(new double[] { 1.0, 3.0 }, "[1.0, 3.0]", "Element 3.0 at index 1 is not within 0.5 of 2.0"),
+                fails(new double[] { 1.0, Double.NaN }, "[1.0, NaN]", "Element NaN at index 1 is not within 0.5 of 2.0"),
+                fails(new double[] { 1.0 }, "[1.0]", "Size 1 is not equal to the expected size of 2"),
+                fails(new double[0], "[]", "Size 0 is not equal to the expected size of 2"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isEqualToWithToleranceCases")
+    void whenIsEqualToWithTolerance_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isEqualTo(new double[] { 1.0, 2.0 }, 0.5))
+                .name("isEqualTo[[1.0, 2.0], 0.5]")
+                .expected("[1.0, 2.0] +/- 0.5")
+                .run();
+    }
+
+    @Test
+    void givenNullArray_whenIsEqualToWithTolerance_thenFalse() {
+        assertFalse(new DoubleArrayValue(new double[] { 1.0 }).isEqualTo(null, 0.5).evaluate(defaults()).isTrue());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = { -0.1, Double.NaN })
+    void givenInvalidTolerance_whenIsEqualTo_thenExceptionThrown(final double tolerance) {
+
+        final DoubleArrayValue value = new DoubleArrayValue(new double[] { 1.0 });
+
+        assertThrows(IllegalArgumentException.class, () -> value.isEqualTo(new double[] { 1.0 }, tolerance));
+    }
+
+    // -------------------------------------------------------------------------
+    // isNotEqualTo
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> isNotEqualToWithToleranceCases() {
+        return Stream.of(
+                fails(new double[] { 1.0, 2.0 }, "[1.0, 2.0]", "Every element is within 0.5 of expected"),
+                fails(new double[] { 1.5, 1.5 }, "[1.5, 1.5]", "Every element is within 0.5 of expected"),
+                passes(new double[] { 1.0, 3.0 }, "[1.0, 3.0]", "Element 3.0 at index 1 is not within 0.5 of 2.0"),
+                passes(
+                        new double[] { 1.0, Double.NaN },
+                        "[1.0, NaN]",
+                        "Element NaN at index 1 is not within 0.5 of 2.0"
+                ),
+                passes(new double[] { 1.0 }, "[1.0]", "Size 1 is not equal to the expected size of 2"),
+                passes(new double[0], "[]", "Size 0 is not equal to the expected size of 2"),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("isNotEqualToWithToleranceCases")
+    void whenIsNotEqualToWithTolerance_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.isNotEqualTo(new double[] { 1.0, 2.0 }, 0.5))
+                .name("isNotEqualTo[[1.0, 2.0], 0.5]")
+                .expected("not[[1.0, 2.0] +/- 0.5]")
+                .run();
+    }
+
+    @Test
+    void givenNullArray_whenIsNotEqualToWithTolerance_thenFalse() {
+        assertFalse(new DoubleArrayValue(new double[] { 1.0 }).isNotEqualTo(null, 0.5).evaluate(defaults()).isTrue());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = { -0.1, Double.NaN })
+    void givenInvalidTolerance_whenIsNotEqualTo_thenExceptionThrown(final double tolerance) {
+
+        final DoubleArrayValue value = new DoubleArrayValue(new double[] { 1.0 });
+
+        assertThrows(IllegalArgumentException.class, () -> value.isNotEqualTo(new double[] { 1.0 }, tolerance));
+    }
+
+    // -------------------------------------------------------------------------
+    // includesOnlyFinite
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> includesOnlyFiniteCases() {
+        return Stream.of(
+                passes(new double[] { 1.0, -0.0 }, "[1.0, -0.0]", "Every element is finite"),
+                passes(new double[0], "[]", "Every element is finite"),
+                fails(new double[] { 1.0, Double.NaN }, "[1.0, NaN]", "Element NaN at index 1 is not finite"),
+                fails(
+                        new double[] { Double.POSITIVE_INFINITY },
+                        "[Infinity]",
+                        "Element Infinity at index 0 is not finite"
+                ),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("includesOnlyFiniteCases")
+    void whenIncludesOnlyFinite_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.includesOnlyFinite())
+                .name("includesOnlyFinite")
+                .expected("only finite elements")
+                .run();
+    }
+
+    // -------------------------------------------------------------------------
+    // doesNotIncludeOnlyFinite
+    // -------------------------------------------------------------------------
+
+    private static Stream<Case<double[]>> doesNotIncludeOnlyFiniteCases() {
+        return Stream.of(
+                fails(new double[] { 1.0, -0.0 }, "[1.0, -0.0]", "Every element is finite"),
+                fails(new double[0], "[]", "Every element is finite"),
+                passes(new double[] { 1.0, Double.NaN }, "[1.0, NaN]", "Element NaN at index 1 is not finite"),
+                passes(
+                        new double[] { Double.POSITIVE_INFINITY },
+                        "[Infinity]",
+                        "Element Infinity at index 0 is not finite"
+                ),
+                fails(null, "(null)")
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("doesNotIncludeOnlyFiniteCases")
+    void whenDoesNotIncludeOnlyFinite_thenOutcomeIsCorrect(final Case<double[]> testCase) {
+        newTestCase(testCase)
+                .expression(value -> value.doesNotIncludeOnlyFinite())
+                .name("doesNotIncludeOnlyFinite")
+                .expected("not only finite elements")
                 .run();
     }
 }

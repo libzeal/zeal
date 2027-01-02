@@ -3,10 +3,16 @@ package io.github.libzeal.zeal.values.sdk;
 import io.github.libzeal.zeal.logic.describe.Description.ConditionName;
 import io.github.libzeal.zeal.logic.unary.Condition;
 import io.github.libzeal.zeal.logic.unary.ConditionBuilder;
+import io.github.libzeal.zeal.logic.unary.Conditions;
 import io.github.libzeal.zeal.logic.unary.Statement;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -19,6 +25,8 @@ import java.util.function.Function;
 public final class OrderedSequenceConditions {
 
     private static final String NOT_FOUND = "not found";
+    private static final String NULL_COMPARATOR = "Cannot compare using a (null) comparator";
+    private static final String NULL_DESIRED_HINT = "Desired elements is (null), which passes by default";
 
     private OrderedSequenceConditions() {
     }
@@ -307,5 +315,270 @@ public final class OrderedSequenceConditions {
         return inclusion(undesired, ops)
                 .build()
                 .negated(ConditionName.of("excludes", undesired));
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> firstIndexOfIs(
+            final @Nullable T desired,
+            final int index,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return ConditionBuilder.observing((S s) -> ops.indexOf(s, desired))
+                .passesIf(firstIndex -> firstIndex == index)
+                .name(ConditionName.of("firstIndexOfIs", desired, index))
+                .expectedValue(index)
+                .actualValue(context -> context.observed() == -1 ? NOT_FOUND : context.observed())
+                .hint(context -> firstFoundAt(context.observed()))
+                .explanation(context -> firstFoundAt(context.observed()))
+                .build();
+    }
+
+    private static Statement firstFoundAt(final int index) {
+        return index == -1 ?
+                Statement.of("Desired element not found in subject") :
+                Statement.of("Desired element first found at index ").value(index);
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> firstIndexOfIsNot(
+            final @Nullable T undesired,
+            final int index,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return firstIndexOfIs(undesired, index, ops)
+                .negated(ConditionName.of("firstIndexOfIsNot", undesired, index));
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> isSortedBy(
+            final @Nullable Comparator<? super T> comparator,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+
+        final ConditionName name = ConditionName.of("isSortedBy");
+
+        if (comparator == null) {
+            return Conditions.fail(name, NULL_COMPARATOR);
+        }
+
+        return ConditionBuilder.observing((S s) -> firstOutOfOrder(SequenceConditions.elementsOf(s, ops), comparator))
+                .passesIf(Optional::isEmpty)
+                .name(name)
+                .expected("sorted")
+                .negatedExpected("not sorted")
+                .actualValue(context -> context.subject())
+                .hint(context -> context.observed().orElseGet(Statement::empty))
+                .explanation("All elements are in order (using comparator)")
+                .build();
+    }
+
+    private static <T extends @Nullable Object> Optional<Statement> firstOutOfOrder(
+            final List<T> elements,
+            final Comparator<? super T> comparator
+    ) {
+
+        for (int i = 0; i + 1 < elements.size(); i++) {
+
+            final T current = elements.get(i);
+            final T next = elements.get(i + 1);
+
+            if (comparator.compare(current, next) > 0) {
+                return Optional.of(
+                        Statement.of("Element '")
+                                .value(current)
+                                .literal("' at index ")
+                                .value(i)
+                                .literal(" belongs after element '")
+                                .value(next)
+                                .literal("' at index ")
+                                .value(i + 1)
+                                .literal(" (using comparator)")
+                );
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> isNotSortedBy(
+            final @Nullable Comparator<? super T> comparator,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+
+        final ConditionName name = ConditionName.of("isNotSortedBy");
+
+        return comparator == null ?
+                Conditions.fail(name, NULL_COMPARATOR) :
+                isSortedBy(comparator, ops).negated(name);
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> includesInOrder(
+            final @Nullable Collection<? extends @Nullable T> desired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return elements(
+                "includesInOrder",
+                Statement.of("includes ").value(desired).literal(" in order"),
+                Statement.of("does not include ").value(desired).literal(" in order"),
+                desired,
+                ops,
+                OrderedSequenceConditions::firstNotInOrder
+        );
+    }
+
+    private static <T extends @Nullable Object, S> Condition<S> elements(
+            final String method,
+            final Statement includes,
+            final Statement excludes,
+            final @Nullable Collection<? extends @Nullable T> desired,
+            final OrderedSequenceOperations<T, S> ops,
+            final FindProblem findProblem
+    ) {
+
+        final ConditionName name = ConditionName.of(method);
+
+        if (desired == null) {
+            return Conditions.pass(name, NULL_DESIRED_HINT);
+        }
+
+        return ConditionBuilder.observing((S s) -> findProblem.in(SequenceConditions.elementsOf(s, ops), desired))
+                .passesIf(Optional::isEmpty)
+                .name(name)
+                .expected(includes)
+                .negatedExpected(excludes)
+                .actualValue(context -> context.subject())
+                .hint(context -> context.observed().orElseGet(Statement::empty))
+                .explanation(Statement.of("Subject ").append(includes))
+                .build();
+    }
+
+    @FunctionalInterface
+    private interface FindProblem {
+
+        Optional<Statement> in(
+                List<? extends @Nullable Object> elements,
+                Collection<? extends @Nullable Object> desired
+        );
+    }
+
+    private static Optional<Statement> firstNotInOrder(
+            final List<? extends @Nullable Object> elements,
+            final Collection<? extends @Nullable Object> desired
+    ) {
+
+        int next = 0;
+        Statement after = Statement.empty();
+
+        for (final @Nullable Object element : desired) {
+
+            final int offset = elements.subList(next, elements.size()).indexOf(element);
+
+            if (offset == -1) {
+                return Optional.of(Statement.of("'").value(element).literal("' not found").append(after));
+            }
+
+            after = Statement.of(" after '").value(element).literal("' at index ").value(next + offset);
+            next += offset + 1;
+        }
+
+        return Optional.empty();
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> doesNotIncludeInOrder(
+            final @Nullable Collection<? extends @Nullable T> undesired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return negated("doesNotIncludeInOrder", undesired, includesInOrder(undesired, ops));
+    }
+
+    private static <S> Condition<S> negated(
+            final String method,
+            final @Nullable Collection<?> undesired,
+            final Condition<S> condition
+    ) {
+
+        final ConditionName name = ConditionName.of(method);
+
+        // The negation also passes by default, as it does when excluding (null)
+        // elements
+        return undesired == null ? Conditions.pass(name, NULL_DESIRED_HINT) : condition.negated(name);
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> startsWithAll(
+            final @Nullable Collection<? extends @Nullable T> desired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return elements(
+                "startsWithAll",
+                Statement.of("starts with ").value(desired),
+                Statement.of("does not start with ").value(desired),
+                desired,
+                ops,
+                (elements, expected) -> firstDifference(elements, expected, 0)
+        );
+    }
+
+    private static Optional<Statement> firstDifference(
+            final List<? extends @Nullable Object> elements,
+            final Collection<? extends @Nullable Object> desired,
+            final int start
+    ) {
+
+        if (elements.size() < desired.size()) {
+            return Optional.of(
+                    Statement.of("Size ")
+                            .value(elements.size())
+                            .literal(" is less than the number of desired elements, ")
+                            .value(desired.size())
+            );
+        }
+
+        int index = start;
+
+        for (final @Nullable Object expected : desired) {
+
+            final @Nullable Object element = elements.get(index);
+
+            if (!Objects.equals(element, expected)) {
+                return Optional.of(
+                        Statement.of("Element '")
+                                .value(element)
+                                .literal("' at index ")
+                                .value(index)
+                                .literal(" is not '")
+                                .value(expected)
+                                .literal("'")
+                );
+            }
+
+            index++;
+        }
+
+        return Optional.empty();
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> doesNotStartWithAll(
+            final @Nullable Collection<? extends @Nullable T> undesired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return negated("doesNotStartWithAll", undesired, startsWithAll(undesired, ops));
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> endsWithAll(
+            final @Nullable Collection<? extends @Nullable T> desired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return elements(
+                "endsWithAll",
+                Statement.of("ends with ").value(desired),
+                Statement.of("does not end with ").value(desired),
+                desired,
+                ops,
+                (elements, expected) -> firstDifference(elements, expected, elements.size() - expected.size())
+        );
+    }
+
+    public static <T extends @Nullable Object, S> Condition<S> doesNotEndWithAll(
+            final @Nullable Collection<? extends @Nullable T> undesired,
+            final OrderedSequenceOperations<T, S> ops
+    ) {
+        return negated("doesNotEndWithAll", undesired, endsWithAll(undesired, ops));
     }
 }
