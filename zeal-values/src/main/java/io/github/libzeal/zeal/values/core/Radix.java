@@ -13,6 +13,13 @@ import java.util.function.Function;
 
 import static java.util.Objects.requireNonNull;
 
+/**
+ * The bases of numbers, other than decimal, that Java supports in source code.
+ * Each one creates the conditions that check if a string is a number in that
+ * base.
+ *
+ * @author Justin Albano
+ */
 enum Radix {
 
     HEXADECIMAL("Hexadecimal", "a", "0x", 4),
@@ -80,26 +87,59 @@ enum Radix {
         return subject.endsWith("L") || subject.endsWith("l");
     }
 
+    /**
+     * Obtains the condition that checks if a string only has digits of this
+     * radix, without a prefix.
+     *
+     * @return The condition.
+     */
     Condition<String> isUnprefixed() {
         return isUnprefixed;
     }
 
+    /**
+     * Obtains the negation of {@link #isUnprefixed()}.
+     *
+     * @return The condition.
+     */
     Condition<String> isNotUnprefixed() {
         return isNotUnprefixed;
     }
 
+    /**
+     * Obtains the condition that checks if a string is the prefix of this
+     * radix, followed by only digits of this radix.
+     *
+     * @return The condition.
+     */
     Condition<String> isPrefixed() {
         return isPrefixed;
     }
 
+    /**
+     * Obtains the negation of {@link #isPrefixed()}.
+     *
+     * @return The condition.
+     */
     Condition<String> isNotPrefixed() {
         return isNotPrefixed;
     }
 
+    /**
+     * Obtains the condition that checks if a string is a whole number of this
+     * radix that is written as Java allows it in source code.
+     *
+     * @return The condition.
+     */
     Condition<String> isLiteral() {
         return isLiteral;
     }
 
+    /**
+     * Obtains the negation of {@link #isLiteral()}.
+     *
+     * @return The condition.
+     */
     Condition<String> isNotLiteral() {
         return isNotLiteral;
     }
@@ -181,6 +221,16 @@ enum Radix {
         return Optional.empty();
     }
 
+    /**
+     * Obtains the number of bits that are needed to store a number. Every digit
+     * after the first one that is not zero uses the same number of bits.
+     *
+     * @param digits
+     *         The prefix and the digits, which can include underscores, but not
+     *         a suffix.
+     *
+     * @return The number of bits, which is zero if every digit is zero.
+     */
     private long bitsOf(final String digits) {
 
         long bits = 0;

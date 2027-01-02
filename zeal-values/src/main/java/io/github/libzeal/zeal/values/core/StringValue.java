@@ -211,66 +211,253 @@ public final class StringValue extends BaseOrderedSequenceValue<String, Characte
         return append(Radix.HEXADECIMAL.isNotUnprefixed());
     }
 
+    /**
+     * Checks if the subject only has octal digits: {@code 0} through {@code 7}.
+     * An empty string fails.
+     * <p>
+     * For example, {@code "755"} passes, but {@code "789"} fails. The Java
+     * prefix of an octal number, {@code 0}, is also an octal digit, so
+     * {@code "0755"} passes both this condition and
+     * {@link #isPrefixedOctal()}.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isOctal() {
         return append(Radix.OCTAL.isUnprefixed());
     }
 
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * an octal digit, such as the {@code 8} in {@code "789"}.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isNotOctal() {
         return append(Radix.OCTAL.isNotUnprefixed());
     }
 
+    /**
+     * Checks if the subject only has binary digits: {@code 0} and {@code 1}. An
+     * empty string and a string with a prefix, such as {@code "0b101"}, both
+     * fail.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isBinary() {
         return append(Radix.BINARY.isUnprefixed());
     }
 
+    /**
+     * Checks if the subject is empty or has at least one character that is not
+     * a binary digit, such as the prefix {@code 0b} in {@code "0b101"}.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isNotBinary() {
         return append(Radix.BINARY.isNotUnprefixed());
     }
 
+    /**
+     * Checks if the subject starts with {@code 0x} or {@code 0X}, followed by
+     * at least one hexadecimal digit and nothing else.
+     * <p>
+     * For example, {@code "0x1F"} passes, but {@code "1F"}, {@code "0x"}, and
+     * {@code "0xG"} fail.
+     * <p>
+     * Signs, underscores, and suffixes are not digits, so {@code "-0x1F"},
+     * {@code "0xFF_FF"}, and {@code "0x1FL"} all fail. For a condition that
+     * allows the underscores and suffixes of Java, see
+     * {@link #isHexadecimalLiteral()}.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isPrefixedHexadecimal() {
         return append(Radix.HEXADECIMAL.isPrefixed());
     }
 
+    /**
+     * Checks if the subject does not start with {@code 0x} or {@code 0X}, has
+     * no digits after the prefix, or has at least one character after the
+     * prefix that is not a hexadecimal digit. For example, {@code "1F"},
+     * {@code "0x"}, and {@code "0xG"} all pass.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedHexadecimal()
+     */
     public StringValue isNotPrefixedHexadecimal() {
         return append(Radix.HEXADECIMAL.isNotPrefixed());
     }
 
+    /**
+     * Checks if the subject starts with {@code 0}, followed by at least one
+     * octal digit and nothing else.
+     * <p>
+     * For example, {@code "0755"} passes, but {@code "755"} and {@code "089"}
+     * fail. {@code "0"} also fails, since there are no digits after the prefix.
+     * The prefix {@code 0o}, which some other languages use, is not supported.
+     * <p>
+     * Signs, underscores, and suffixes are not digits, so {@code "-0755"},
+     * {@code "07_55"}, and {@code "0755L"} all fail. For a condition that
+     * allows the underscores and suffixes of Java, see
+     * {@link #isOctalLiteral()}.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isPrefixedOctal() {
         return append(Radix.OCTAL.isPrefixed());
     }
 
+    /**
+     * Checks if the subject does not start with {@code 0}, has no digits after
+     * the prefix, or has at least one character after the prefix that is not an
+     * octal digit. For example, {@code "755"}, {@code "0"}, and {@code "089"}
+     * all pass.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedOctal()
+     */
     public StringValue isNotPrefixedOctal() {
         return append(Radix.OCTAL.isNotPrefixed());
     }
 
+    /**
+     * Checks if the subject starts with {@code 0b} or {@code 0B}, followed by
+     * at least one binary digit and nothing else.
+     * <p>
+     * For example, {@code "0b101"} passes, but {@code "101"}, {@code "0b"}, and
+     * {@code "0b2"} fail.
+     * <p>
+     * Signs, underscores, and suffixes are not digits, so {@code "-0b101"},
+     * {@code "0b11_00"}, and {@code "0b101L"} all fail. For a condition that
+     * allows the underscores and suffixes of Java, see
+     * {@link #isBinaryLiteral()}. Since {@code b} is a hexadecimal digit,
+     * {@code "0b101"} also passes {@link #isHexadecimal()}.
+     *
+     * @return This value (fluent interface).
+     */
     public StringValue isPrefixedBinary() {
         return append(Radix.BINARY.isPrefixed());
     }
 
+    /**
+     * Checks if the subject does not start with {@code 0b} or {@code 0B}, has
+     * no digits after the prefix, or has at least one character after the
+     * prefix that is not a binary digit. For example, {@code "101"},
+     * {@code "0b"}, and {@code "0b2"} all pass.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedBinary()
+     */
     public StringValue isNotPrefixedBinary() {
         return append(Radix.BINARY.isNotPrefixed());
     }
 
+    /**
+     * Checks if the subject is a hexadecimal whole number that is written as
+     * Java allows it in source code. For example, {@code "0x1F"},
+     * {@code "0xFF_FF"}, and {@code "0x1FL"} all pass.
+     * <p>
+     * The prefix is {@code 0x} or {@code 0X}. Underscores can only be between
+     * two digits, so {@code "0x_1F"} and {@code "0x1F_"} both fail.
+     * <p>
+     * The number must fit in the 32 bits of an {@code int}, or in the 64 bits
+     * of a {@code long} if the subject ends with {@code L} or {@code l}. For
+     * example, {@code "0x1FFFFFFFF"} fails, but {@code "0x1FFFFFFFFL"} passes.
+     * <p>
+     * A sign is not part of a literal, so {@code "-0x1F"} fails. Floating-point
+     * numbers, such as {@code "0x1.8p3"}, also fail.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedHexadecimal()
+     */
     public StringValue isHexadecimalLiteral() {
         return append(Radix.HEXADECIMAL.isLiteral());
     }
 
+    /**
+     * Checks if the subject is not a hexadecimal whole number that is written
+     * as Java allows it in source code.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isHexadecimalLiteral()
+     */
     public StringValue isNotHexadecimalLiteral() {
         return append(Radix.HEXADECIMAL.isNotLiteral());
     }
 
+    /**
+     * Checks if the subject is an octal whole number that is written as Java
+     * allows it in source code. For example, {@code "0755"}, {@code "07_55"},
+     * and {@code "0755L"} all pass.
+     * <p>
+     * The prefix is {@code 0}. {@code "0"} fails, since Java defines it as a
+     * decimal literal. Underscores can only be between two digits. Since the
+     * prefix is also a digit, {@code "0_755"} passes, but {@code "0755_"}
+     * fails.
+     * <p>
+     * The number must fit in the 32 bits of an {@code int}, or in the 64 bits
+     * of a {@code long} if the subject ends with {@code L} or {@code l}. For
+     * example, {@code "040000000000"} fails, but {@code "040000000000L"}
+     * passes.
+     * <p>
+     * A sign is not part of a literal, so {@code "-0755"} fails.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedOctal()
+     */
     public StringValue isOctalLiteral() {
         return append(Radix.OCTAL.isLiteral());
     }
 
+    /**
+     * Checks if the subject is not an octal whole number that is written as
+     * Java allows it in source code.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isOctalLiteral()
+     */
     public StringValue isNotOctalLiteral() {
         return append(Radix.OCTAL.isNotLiteral());
     }
 
+    /**
+     * Checks if the subject is a binary whole number that is written as Java
+     * allows it in source code. For example, {@code "0b101"},
+     * {@code "0b11_00"}, and {@code "0b101L"} all pass.
+     * <p>
+     * The prefix is {@code 0b} or {@code 0B}. Underscores can only be between
+     * two digits, so {@code "0b_101"} and {@code "0b101_"} both fail.
+     * <p>
+     * The number must fit in the 32 bits of an {@code int}, or in the 64 bits
+     * of a {@code long} if the subject ends with {@code L} or {@code l}. For
+     * example, a literal with 33 digits that starts with {@code 1} fails unless
+     * it ends with {@code L}.
+     * <p>
+     * A sign is not part of a literal, so {@code "-0b101"} fails.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isPrefixedBinary()
+     */
     public StringValue isBinaryLiteral() {
         return append(Radix.BINARY.isLiteral());
     }
 
+    /**
+     * Checks if the subject is not a binary whole number that is written as
+     * Java allows it in source code.
+     *
+     * @return This value (fluent interface).
+     *
+     * @see #isBinaryLiteral()
+     */
     public StringValue isNotBinaryLiteral() {
         return append(Radix.BINARY.isNotLiteral());
     }
